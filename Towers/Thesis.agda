@@ -3,6 +3,7 @@ module Towers.Thesis where
 
 import Towers.Identity
 import Towers.Diagrams
+import Towers.Suffix
 import Towers.Parallel
 import Towers.Counterexample
 import Towers.Skipped

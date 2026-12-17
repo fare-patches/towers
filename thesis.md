@@ -53,6 +53,43 @@ arrows. A sufficient repair is that the upper layer accepts each possible
 lower overshoot from an observable state, yielding an observable endpoint
 and a simple abstract effect, and that abstract overshoots compose.
 
+### How weak completeness and observability correspond
+
+[Suffix](Towers/Suffix.agda) gives two conditions on a span
+$X \xleftarrow{F} E \xrightarrow{G} Y$. Start at an object $x$ of $E$.
+
+* `Extend` asks that every effect from $F(x)$ can be followed by a simple
+  suffix so the composite is $F(g)$ for some $g$ from $x$.
+* `Transfer` asks that every **simple** effect from $F(x)$ lifts exactly
+  to an effect $g$ from $x$ with $G(g)$ simple.
+
+| Requested side | Extend | Transfer |
+| --- | --- | --- |
+| Abstract, $F=\phi$ | Weak completeness | Completeness for simple effects |
+| Concrete, $F=j$ | Observability | Observation and simplicity preserved along simple effects |
+
+Exchanging the legs swaps rows. In each composition theorem, pair an
+extension on one side with a transfer from the other side. For weak
+completeness, the upper layer interprets the lower overshoot. For
+observability, the lower layer lifts the upper recovery. The suffixes
+compose in the abstract and concrete categories respectively.
+
+This symmetry is exact for the **statements on spans**. It need not give
+a duality of categories of implementations. The reversed span would require
+$\phi$ to serve as the concrete inclusion. In general it need not even
+be faithful. Taking opposite categories would turn suffixes into prefixes.
+
+If middle policies differ, write $S_U$ for upper concrete simplicity and
+$S_L$ for lower abstract simplicity. A sufficient match for weak completeness
+is $S_L \subseteq S_U$ (`OvershootCompatibility.Compatible`). Recovery uses
+$S_U \subseteq S_L$ (`Composition.MiddleCompatible`).
+
+With a shared middle policy and simple effects closed under identities and
+composition, `WeakImplementations` and `ObservableImplementations` are wild
+categories. The identity and composition operations first produce witnesses.
+Only membership in each subcategory is propositionally truncated, so the
+laws compare spans independently of the choice of witnesses.
+
 ## §3.2.3 — Advancement and liveness
 
 `ImmediateProgress` names the former one-arrow `IsLive`. It requires an
