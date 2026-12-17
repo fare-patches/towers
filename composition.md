@@ -81,6 +81,10 @@ The proofs of `total-compose` and `cofull-compose` use the general left-leg
 theorems through this comparison. They retain actual preimages. The
 library also proves separate, propositionally truncated versions.
 
+For general spans, [Span.Properties](https://github.com/fare-patches/cubical-categorical-logic/blob/9e526f41e13e3691687666aa69ec9847177049d0/Cubical/Categories/Span/Properties.agda)
+proves both unit laws and associativity up to isomorphism of apexes.
+The associator preserves both chosen paths between middle objects.
+
 ## Checking the proofs
 
 With Agda 2.8.0, register the two `.agda-lib` files at these revisions.
@@ -88,9 +92,9 @@ With Agda 2.8.0, register the two `.agda-lib` files at these revisions.
 | Library | Git revision |
 | --- | --- |
 | agda/cubical | [`92166033326aa59800a580b428125f3c654b5e45`](https://github.com/agda/cubical/tree/92166033326aa59800a580b428125f3c654b5e45) |
-| fare-patches/cubical-categorical-logic | [`ad6dacef6a6b3d2dd33c11d1b7c22bea2e61e3de`](https://github.com/fare-patches/cubical-categorical-logic/tree/ad6dacef6a6b3d2dd33c11d1b7c22bea2e61e3de) |
+| fare-patches/cubical-categorical-logic | [`9e526f41e13e3691687666aa69ec9847177049d0`](https://github.com/fare-patches/cubical-categorical-logic/tree/9e526f41e13e3691687666aa69ec9847177049d0) |
 
-The fork builds [span composition](https://github.com/fare-patches/cubical-categorical-logic/blob/ad6dacef6a6b3d2dd33c11d1b7c22bea2e61e3de/Cubical/Categories/Span.agda) on a [path pullback](https://github.com/fare-patches/cubical-categorical-logic/blob/ad6dacef6a6b3d2dd33c11d1b7c22bea2e61e3de/Cubical/Categories/Limits/Pullback/Path.agda).
+The fork builds [span composition](https://github.com/fare-patches/cubical-categorical-logic/blob/9e526f41e13e3691687666aa69ec9847177049d0/Cubical/Categories/Span.agda) on a [path pullback](https://github.com/fare-patches/cubical-categorical-logic/blob/9e526f41e13e3691687666aa69ec9847177049d0/Cubical/Categories/Limits/Pullback/Path.agda).
 In [Towers.Spans](Towers/Spans.agda), `Bridge.embed` uses the universal property
 to map the specialized composite into that pullback. `Bridge.comparison-law`
 recovers both legs and the chosen path between the middle functors.
