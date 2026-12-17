@@ -8,6 +8,10 @@ the [cubical][2] and [cubical-categorical-logic][3] libraries.
 [2]: https://github.com/agda/cubical
 [3]: https://github.com/um-catlab/cubical-categorical-logic
 
+[Thesis correspondence](thesis.md) tracks the definitions, identity and composition proofs, and corrections by subsection.
+
+[Which properties survive composition?](climbing.md) maps the Climbing paper and slides to the Agda proofs and counterexamples.
+
 [When observability composes](composition.md) documents the Agda records, the two composition lemmas, and a finite counterexample.
 
 ## Papers and Talks by Francois-Rene Rideau on the topic

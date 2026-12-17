@@ -3,7 +3,9 @@
 Sections and Pages relative to <https://fare.tunes.org/files/tmp/phd/thesis.pdf>
 taken at thesis-draft-119-ga030e4e committed on 2023-07-18T21:44:24+02:00.
 
-## Most Urgent
+See [the current thesis audit](thesis.md) for checked results. The list below records the original plan and includes items since completed.
+
+## Original priorities
 
 ### 3.3.1 p.59 Composition.
 Define a category in which the objects are
@@ -38,7 +40,7 @@ that doesn't include null transitions (categorical identities).
 ### 3.2.3 p.52 Liveness
 Category of live implementations between observed semantics with advancing subsets.
 
-## POSTPONE these developments until later
+## Originally postponed
 
 ### 3.2.2 p.50 Totality
 Observed semantics where the implementation is a total pro-functor,

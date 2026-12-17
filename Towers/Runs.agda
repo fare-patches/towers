@@ -1,0 +1,113 @@
+module Towers.Runs where
+
+open import Cubical.Foundations.Prelude
+open import Cubical.Data.Sigma
+open import Cubical.Categories.Category
+open import Cubical.Categories.Functor.Base
+open import Towers.Implementation
+open import Towers.Climbing
+
+module _ {ℓ} where
+ open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
+
+ -- A productive tree of cumulative arrows. Membership may carry a
+ -- position in a particular infinite run, even if an arrow repeats.
+ module Tree (C : Category ℓ ℓ) (x : Category.ob C) where
+  Nodes = ∀ {y} → C [ x , y ] → Type ℓ
+  Productive : Test C → Nodes → Type ℓ
+  Productive S T = ∀ {y} (f : C [ x , y ]) → T f →
+    Σ[ z ∈ Category.ob C ] Σ[ g ∈ C [ y , z ] ] S g × T (f ⋆⟨ C ⟩ g)
+  Closed : Nodes → Type ℓ
+  Closed T = ∀ {y z} (f : C [ x , y ]) (g : C [ y , z ]) →
+    T (f ⋆⟨ C ⟩ g) → T f
+
+ module Runs {A C : Category ℓ ℓ} (I : Implementation A C) where
+  open Implementation _ _ I
+  Hit : Test A → (x : O.ob) → Tree.Nodes C (x .fst) → Type ℓ
+  Hit P x T =
+    Σ[ y ∈ O.ob ] Σ[ f ∈ O.Hom[ x , y ] ] T f × P (Functor.F-hom Φ {x} {y} f)
+
+  -- Weak runs include cuts within a step. Strong runs expose only
+  -- actual positions and use the chosen atomic steps for productivity.
+  IsLive : Test A → Test C → Type (ℓ-suc ℓ)
+  IsLive P S = (x : O.ob) (T : Tree.Nodes C (x .fst)) →
+    T (Category.id C) → Tree.Productive C _ S T → Tree.Closed C _ T → Hit P x T
+
+  IsStronglyLive : Test A → Test C → Type (ℓ-suc ℓ)
+  IsStronglyLive P S = (x : O.ob) (T : Tree.Nodes C (x .fst)) →
+    T (Category.id C) → Tree.Productive C _ S T → Hit P x T
+
+ module Tower {A M C : Category ℓ ℓ} (U : Implementation A M) (L : Implementation M C)
+              (P : Test A) (Q : Test M) (R : Test C) where
+  open Compose U L
+  module Upper = Runs U
+  module Lower = Runs L
+  module Composite = Runs (U I∘ L)
+
+  module Image (x : B.O.ob) (T : Tree.Nodes C (x .fst))
+               (root : T (Category.id C)) (next : Tree.Productive C _ R T) where
+   F = B.Φ
+   -- Use equality of endpoint/arrow pairs so we can transport the
+   -- upper observation evidence without assuming it is unique.
+   Arr = Σ[ m ∈ Category.ob M ] M [ F ⟅ x ⟆ , m ]
+   image : (y : B.O.ob) → B.O.Hom[ x , y ] → Arr
+   image y f = F ⟅ y ⟆ , Functor.F-hom F {x} {y} f
+
+   S : Tree.Nodes M (F ⟅ x ⟆)
+   S {m} u = Σ[ y ∈ B.O.ob ] Σ[ f ∈ B.O.Hom[ x , y ] ] T f × (image y f ≡ (m , u))
+
+   start : S (Category.id M)
+   start = x , Category.id C , root , (λ i → _ , Functor.F-id F {x} i)
+
+   Tail : (y : B.O.ob) → B.O.Hom[ x , y ] → Tree.Nodes C (y .fst)
+   Tail y f g = T (f ⋆⟨ C ⟩ g)
+
+   here : ∀ y f → T f → Tail y f (Category.id C)
+   here y f = subst T (sym (Category.⋆IdR C f))
+
+   more : ∀ y f → Tree.Productive C _ R (Tail y f)
+   more y f g t with next (f ⋆⟨ C ⟩ g) t
+   ... | z , h , rh , th = z , h , rh , subst T (Category.⋆Assoc C f g h) th
+
+   step : (∀ y f → T f → Lower.Hit Q y (Tail y f)) → Tree.Productive M _ Q S
+   step hit u (y , f , tf , eq) with hit y f tf
+   ... | z , g , tg , qg = subst Extend eq
+     (F ⟅ z ⟆ , Functor.F-hom F {y} {z} g , qg ,
+       (z , (f ⋆⟨ C ⟩ g) , tg , (λ i → _ , Functor.F-seq F {x} {y} {z} f g i)))
+     where
+     Extend : Arr → Type ℓ
+     Extend (m , v) = Σ[ n ∈ Category.ob M ] Σ[ w ∈ M [ m , n ] ] Q w × S (v ⋆⟨ M ⟩ w)
+
+   finish : ∀ ux → Upper.Hit P (_ , ux) S → Composite.Hit P (x .fst , x .snd , ux) T
+   finish ux ((m , um) , u , (y , f , tf , eq) , pu) =
+     (y .fst , y .snd , z .fst) , f , tf , z .snd
+     where
+     Good : Arr → Type ℓ
+     Good (n , v) = Σ[ un ∈ H.isObservable n ] P (Functor.F-hom H.Φ {F ⟅ x ⟆ , ux} {n , un} v)
+     z = subst Good (sym eq) (um , pu)
+
+   closed : Low.Cuts → Tree.Closed C _ T → Tree.Closed M _ S
+   closed cuts cut {y = m} u v (y , f , tf , eq)
+     with subst Split (sym eq) (v , refl)
+     where
+     Split : Arr → Type ℓ
+     Split (n , h) = Σ[ w ∈ M [ m , n ] ] (u ⋆⟨ M ⟩ w) ≡ h
+   ... | w , uw with cuts x y f u w uw
+   ... | z , g , r , gr , p , pg =
+     z , g , cut g r (subst T (sym gr) tf) , (λ i → p i , pg i)
+
+  live-compose : Upper.IsLive P Q → Lower.IsLive Q R → Low.Cuts → Composite.IsLive P R
+  live-compose hi lo cuts (c , lc , uc) T root next cut =
+    finish uc (hi (_ , uc) S start (step hit) (closed cuts cut))
+    where
+    open Image (c , lc) T root next
+    hit : ∀ y f → T f → Lower.Hit Q y (Tail y f)
+    hit y f tf = lo y (Tail y f) (here y f tf) (more y f)
+      (λ g h t → cut (f ⋆⟨ C ⟩ g) h (subst T (sym (Category.⋆Assoc C f g h)) t))
+
+  -- Q here is the upper atomic-step test. The lower witness must
+  -- supply such a step, not merely a nonempty sequence of them.
+  strong-compose : Upper.IsStronglyLive P Q → Lower.IsStronglyLive Q R → Composite.IsStronglyLive P R
+  strong-compose hi lo (c , lc , uc) T root next =
+    finish uc (hi (_ , uc) S start (step λ y f tf → lo y (Tail y f) (here y f tf) (more y f)))
+    where open Image (c , lc) T root next

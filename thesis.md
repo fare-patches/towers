@@ -1,0 +1,110 @@
+# Thesis correspondence
+
+Run `agda Towers/Thesis.agda` with the [pinned dependencies](composition.md#checking-the-proofs).
+The reference is the chapter *Properties of Implementations* in `10-semantics.tex`.
+Existentials supply witnesses. In particular, object and hom surjectivity here
+give choices of preimages. Merely truncated surjectivity would need separate proofs.
+
+## §§3.1 and 3.3.1 — Partiality, soundness and category laws
+
+[Implementation](Towers/Implementation.agda) restricts the concrete category
+to the full subcategory on observable states. Its interpretation functor
+carries every effect between chosen endpoints. An effect need not have a
+canonical decomposition.
+
+[Laws](Towers/Laws.agda) packages a category with its simplicity predicate as
+a system. A span carries its own observation witnesses and interpretation.
+`realize` supplies the endpoint predicates to the original implementation
+record. Composition uses the original implementation composition.
+`left`, `right` and `assoc` are paths of spans. Univalence removes unit
+witnesses and reassociates nested pairs without assuming proof irrelevance.
+`Implementations` is a wild category, with arrows from abstract to concrete.
+We have not shown that its hom types are sets.
+
+## §3.2.2 — Completeness
+
+[Identity](Towers/Identity.agda) gives the identity proofs. See
+[Lifting](Towers/Lifting.agda), [Climbing](Towers/Climbing.agda) and
+[Implementation](Towers/Implementation.agda) for the definitions and composites.
+
+| Property | Identity | Composition | Sufficient conditions |
+| --- | --- | --- | --- |
+| Unrestricted completeness | `strong→complete strong` | `unrestricted-compose` | None |
+| Completeness for simple arrows | `complete` | `complete-compose` | Middle tests compatible, automatic for a shared system |
+| Totality | `total` | `total-compose` | None |
+| Cofullness | `cofull` | `cofull-compose` | None |
+| Strong completeness | `strong` | `strong-compose` | None |
+| Weak completeness | `weak` | `weak-compose` | Identity overshoot allowed for the unit. For composition see below. |
+
+Totality is co-surjectivity on objects. Cofullness is fullness of the
+interpretation functor. Fixing representations rules out no abstract effect.
+The inclusion of observable states is full independently. Strong completeness
+is the conjunction. It implies unrestricted completeness. Conversely,
+unrestricted completeness plus conversion between representations of the
+same meaning implies cofullness. Conversion lifts the identity along the
+specified equality of meanings.
+
+**Correction to the blanket composition claim.** In [Overshoot](Towers/Overshoot.agda)
+the top has 0 → 1, the middle has 0 → 1 → 2, and the bottom jumps 0 → 2.
+The lower layer realizes a request for 1 by overshooting to 2. The upper
+layer sees only 0 and 1. Both are weakly complete, yet the composite cannot
+realize the request even with overshoot. All simplicity tests accept all
+arrows. A sufficient repair is that the upper layer accepts each possible
+lower overshoot from an observable state, yielding an observable endpoint
+and a simple abstract effect, and that abstract overshoots compose.
+
+## §3.2.3 — Advancement and liveness
+
+`ImmediateProgress` names the former one-arrow `IsLive`. It requires an
+actual factorization of the given arrow. [Runs](Towers/Runs.agda) reserves
+`IsLive` for eventual progress. See the [composition table](climbing.md)
+for the cut hypothesis, the skipped-prefix counterexample and strong liveness.
+
+[Bounds](Towers/Bounds.agda) distinguishes chosen step boundaries from
+arbitrary cuts. `Uniform` supplies a concrete threshold for every abstract
+threshold. `bounded→live` needs evidence that executions reach the threshold.
+Positive real increments alone can have a finite sum. `count-diverges`
+supplies this evidence for counting steps. `BoundedStrong` uses a fixed
+number of steps. Use the atomic test for strong step preservation.
+`bounded→strong` and `step→strong` prove the corresponding implications.
+The identity realizes the same thresholds and preserves atomic steps.
+
+## §3.2.4 — Co-liveness
+
+[Progress](Towers/Progress.agda) proves co-liveness composes at matching
+advancement structures. Relevance implies advance preservation.
+[Terminal](Towers/Terminal.agda) refutes the thesis's sufficient condition
+for relevance to imply co-liveness. The abstract system has no advances.
+The concrete system can advance from an observable state to an invisible
+terminal state. Relevance is vacuous and non-advances preserve observability.
+
+A sufficient repair requires reachable terminal states to be observable.
+Recovery plus reflection of observation along non-advances suffices.
+For the reverse construction of relevance we require a recovered prefix
+to have advanced at both levels or still admit abstract progress.
+For identity relevance we assume decidable advancement and preservation
+of enabledness by non-advancing effects.
+
+## §3.2.5 — Observability
+
+[Observation](Towers/Observation.agda) defines restricted, budgeted and
+strong variants. Strong observation gives a meaning on reachable states
+independent of the recovery up to the supplied relation. Agreement with
+the original interpretation uses safe identities. The identity case needs
+safe futures to agree modulo that relation. [Composition](composition.md)
+covers ordinary recovery and its counterexample.
+
+## §§2.3 and 3.3 — Parallel systems
+
+[Parallel](Towers/Parallel.agda) constructs independent products and proves
+componentwise completeness and recovery. A barrier on a decidable selection
+recovers those components and proves that all others perform identity effects.
+The proof assumes identities are safe. It does not assume the product can
+execute on an arbitrary shared machine.
+
+## Remaining work
+
+Audit the stronger liveness and observation variants individually for
+composition and hypotheses. Formalize the general control constructions,
+communication constraints and the remaining examples from Chapter 2.
+This development does not cover later thesis chapters.

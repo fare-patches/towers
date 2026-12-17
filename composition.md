@@ -62,8 +62,8 @@ Keep *observability* as the project-level concept. Use *safe-point recovery* and
 
 ## Review of the existing model
 
-* The three holes at the end of the original module concern the proposed wild category. There is a mathematical obstruction to its two unit laws. The composite takes abstract simplicity from its upper factor and concrete simplicity from its lower factor. The identity supplies `Unit*` for both. Placing it above an implementation overwrites abstract simplicity; placing it below overwrites concrete simplicity. On the terminal category choose the overwritten predicate constantly empty. Equality of the implementations would induce an equality between the empty and unit types. One repair is to equip the objects with simplicity policies and require each morphism to use its endpoint policies. An alternative is to keep policies external to the category of bare implementations. The composition lemmas here work with the existing morphism-local parameters.
-* `IsLive.proof` returns a prefix and suffix with the correct intermediate endpoint, but never asks for their composite to equal the supplied execution. In a category with parallel paths these witnesses may describe a different execution. If liveness is meant to factor the given execution, require the equation as a field of the witness.
+* [Laws.agda](Towers/Laws.agda) proves both unit laws and associativity. Simplicity belongs to the endpoint systems. In the older representation a constant-true identity test would overwrite the adjacent implementation’s test.
+* `ImmediateProgress.proof` now requires a factorization of the supplied execution. See [the liveness results](climbing.md).
 * `isObservable`, both simplicity predicates, and `Advancement.isAdvancing` take values in `Type`. Describing them as subsets would ordinarily require proposition-valued membership. The present types allow richer evidence, and the interpretation can depend on that evidence. The composition proofs preserve it.
 
 
@@ -75,4 +75,4 @@ With Agda 2.8.0, register the `.agda-lib` files for `agda/cubical` at `5c1bccf5d
 agda Towers/Counterexample.agda
 ```
 
-This checks both composition lemmas and the counterexample without allowing unsolved metas. The unfinished wild-category declaration lives in `Towers/WildCatDraft.agda` and can be explored independently.
+This checks both composition lemmas and the counterexample without allowing unsolved metas. Check the full development with `agda Towers/Thesis.agda`.

@@ -99,7 +99,7 @@ module Impl {ℓa ℓP ℓP' ℓP''} (A : Category ℓ ℓ') (C : Category ℓ''
         ] isObservable c'' × isSimpleC-hom g
 
 
-  record IsLive : Type ((ℓ-max (ℓ-max ℓ ℓ')
+  record ImmediateProgress : Type ((ℓ-max (ℓ-max ℓ ℓ')
             (ℓ-max (ℓ-max ℓ'' ℓ''') (ℓ-suc (ℓ-max ℓP (ℓ-max ℓP' ℓa)))))) where
     field
      advancementA : Advancement A ℓa
@@ -117,6 +117,7 @@ module Impl {ℓa ℓP ℓP' ℓP''} (A : Category ℓ ℓ') (C : Category ℓ''
        Σ[ isObs-c'' ∈ isObservable c'' ]
        Σ[ f' ∈ C.Hom[ c , c'' ] ]
        Σ[ g ∈ C.Hom[ c'' , c' ] ]
+       ((f' ⋆⟨ C ⟩ g) ≡ f) ×
        advA.isAdvancing (Functor.F-hom Φ {_ , isObs-c} {_ , isObs-c''}  f')
 
 
