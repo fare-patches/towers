@@ -78,6 +78,11 @@ module _ {ℓ} where
 
   module _ (D : Advancement cat ℓ) where
    open Progress self D D
+   immediate : ImmediateProgress
+   ImmediateProgress.advancementA immediate = D
+   ImmediateProgress.advancementC immediate = D
+   ImmediateProgress.proof immediate f pf _ = _ , tt* , f , Category.id cat , Category.⋆IdR cat f , pf
+
    advance : PreservesAdvance
    advance x h ph = (_ , tt*) , h , ph , ph
 

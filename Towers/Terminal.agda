@@ -37,3 +37,10 @@ relevant _ (_ , _ , ())
 fails : Example.IsColive → ⊥
 fails live = live (false , tt , tt) {true} (λ _ → tt)
   (λ { (_ , _ , (n , _)) → n tt }) .fst .snd
+
+-- Even the diagram's additional A^s conclusion holds for non-advances.
+open import Towers.Diagrams
+diagram-preserves : Diagrams.Forward (upper I∘ lower)
+  (λ {x} {y} f → Advancement.isAdvancing abstractMotion {x} {y} f → ⊥)
+  (λ f → Advancement.isAdvancing strict f → ⊥)
+diagram-preserves x f nf = preserves f nf (x .snd) , λ p → p

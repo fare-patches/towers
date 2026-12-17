@@ -108,3 +108,25 @@ Audit the stronger liveness and observation variants individually for
 composition and hypotheses. Formalize the general control constructions,
 communication constraints and the remaining examples from Chapter 2.
 This development does not cover later thesis chapters.
+
+## Diagram audit
+
+The identifiers below refer to the supplied `diagram-db.lisp`. Black data
+are inputs and blue data are witnesses. [Diagrams](Towers/Diagrams.agda)
+keeps the written variants distinct where the prose changes a label.
+
+| Diagram | Agda reading and editorial action |
+| --- | --- |
+| `soundness`, `completeness` | The two directions use the functor and `Unrestricted`. Neither label carries a simplicity budget. |
+| `totality`, `fullness` | `IsTotal`, `IsCofull`. Rename the second in the thesis. Both concrete endpoints are inputs for cofullness. |
+| `step-completeness` | `StepComplete` limits the request to A₁ and allows arbitrary C. The lower layer may need to lift a non-atomic effect. |
+| `weak-completeness` | `Weak` uses A. `IsWeaklyComplete` allows the prose's optional Aˢ restriction. Label the restricted variant separately. Both have checked counterexamples to unconditional composition. |
+| `non-advancing-preserves-observability` | `Forward` supplies both the endpoint and the Aˢ conclusion. The reversed diagram uses `Backward`. Both compose. `PreservesObservation` alone only supplies the endpoint. State whether simple means non-advancing here. |
+| `liveness`, `bounded-liveness` | Interior cuts are permitted. `ImmediateProgress` concerns a single advancing effect and should not be called liveness. |
+| `strong-liveness`, `bounded-strong-liveness` | Use actual atomic boundaries. `MeasuredStrong` tests the cumulative effect of an arbitrary segment. The step count specialization requires its own bound. |
+| `relevance`, `advance-preservation` | The abstract advance in the premise witnesses enabledness. The output advance can differ. Relevance tests the whole extended concrete arrow. The terminal counterexample satisfies the forward diagram even with the Aˢ conclusion. |
+| `observability`, `observability-3` | Only the suffix is constrained. Its observable endpoint suffices for the functor to interpret the whole composite. The two recovery effects require closure for composition. |
+
+The thesis calls the concrete inclusion injective. Agda permits distinct
+witnesses of observability for one state. Require proposition-valued fibers
+when literal injectivity of the inclusion on objects is intended.

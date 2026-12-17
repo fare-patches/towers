@@ -42,3 +42,16 @@ fails : Lifting.IsWeaklyComplete (high I∘ lower) → ⊥
 fails weak with weak (false , tt , tt) {b , tt} zero-≤
 ... | (false , _) , _ , k , _ = ¬-<-zero k
 ... | (true , _ , ()) , _
+
+-- The same failure for the literal diagram (unrestricted A overshoot).
+open import Towers.Diagrams
+diagram-high : Diagrams.Weak high
+diagram-high = Diagrams.forget-overshoot high upper-weak
+
+diagram-low : Diagrams.Weak lower
+diagram-low = Diagrams.forget-overshoot lower lower-weak
+
+diagram-fails : Diagrams.Weak (high I∘ lower) → ⊥
+diagram-fails weak with weak (false , tt , tt) {b , tt} zero-≤
+... | (false , _) , _ , k , _ = ¬-<-zero k
+... | (true , _ , ()) , _
