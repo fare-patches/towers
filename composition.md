@@ -67,12 +67,32 @@ Keep *observability* as the project-level concept. Use *safe-point recovery* and
 * `isObservable`, both simplicity predicates, and `Advancement.isAdvancing` take values in `Type`. Describing them as subsets would ordinarily require proposition-valued membership. The present types allow richer evidence, and the interpretation can depend on that evidence. The composition proofs preserve it.
 
 
+## Relation to general spans
+
+[Spans.agda](Towers/Spans.agda) maps an implementation to a span with the
+interpretation on the left and the full inclusion on the right. The general
+composite keeps a path between the two middle objects, and a dependent
+path relating the two middle effects. The specialized composite makes the
+middle objects agree by construction.
+
+`Bridge.objects` and `Bridge.effects` give isomorphisms of the object types
+and corresponding hom-sets. Both legs commute with the comparison functor.
+The proofs of `total-compose` and `cofull-compose` use the general left-leg
+theorems through this comparison. They retain actual preimages. The
+library also proves separate, propositionally truncated versions.
+
 ## Checking the proofs
 
-With Agda 2.8.0, register the `.agda-lib` files for `agda/cubical` at `5c1bccf5d4868f854a78fdc11f68593c17f41aad` and `um-catlab/cubical-categorical-logic` at `3a1f2fea115ac6a6c1ec7640681ddf2ddfccad96`. From the root run
+With Agda 2.8.0, register the two `.agda-lib` files at these revisions.
+
+| Library | Git revision |
+| --- | --- |
+| agda/cubical | [`92166033326aa59800a580b428125f3c654b5e45`](https://github.com/agda/cubical/tree/92166033326aa59800a580b428125f3c654b5e45) |
+| fare-patches/cubical-categorical-logic | [`8d358a2b387a165ae776810a4fb5aabd919f5238`](https://github.com/fare-patches/cubical-categorical-logic/tree/8d358a2b387a165ae776810a4fb5aabd919f5238) |
+
+The second revision adds [Cubical.Categories.Span](https://github.com/fare-patches/cubical-categorical-logic/blob/8d358a2b387a165ae776810a4fb5aabd919f5238/Cubical/Categories/Span.agda) to upstream main at `1c96ddfa`.
+Run the complete development from the repository root.
 
 ```sh
-agda Towers/Counterexample.agda
+agda -W error Towers/Thesis.agda
 ```
-
-This checks both composition lemmas and the counterexample without allowing unsolved metas. Check the full development with `agda Towers/Thesis.agda`.

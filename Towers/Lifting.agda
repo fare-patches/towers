@@ -8,6 +8,7 @@ open import Cubical.Data.Nat using (ℕ; zero; suc)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
+open import Towers.Spans
 open import Towers.Climbing
 
 module _ {ℓ} where
@@ -84,9 +85,7 @@ module _ {ℓ} where
   module Lower = Implementation _ _ L
 
   cofull-compose : H.IsCofull → B.IsCofull → D.IsCofull
-  cofull-compose hi lo (x , lx , ux) (y , ly , uy) h with hi (_ , ux) (_ , uy) h
-  ... | u , p with lo (x , lx) (y , ly) u
-  ... | f , q = f , cong (Functor.F-hom Upper.Φ {_ , ux} {_ , uy}) q ∙ p
+  cofull-compose = Bridge.cofull U L
 
   strong-compose : H.IsStronglyComplete → B.IsStronglyComplete → D.IsStronglyComplete
   strong-compose (a , b) (c , d) = Compose.total-compose U L a c , cofull-compose b d

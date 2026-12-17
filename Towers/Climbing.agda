@@ -8,6 +8,7 @@ open import Cubical.Data.Nat.Order using (_≤_)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
+open import Towers.Spans
 
 module _ {ℓ} where
  open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
@@ -65,12 +66,7 @@ module _ {ℓ} where
   sound-compose = D.Φ
 
   total-compose : High.Total → Low.Total → Both.Total
-  total-compose hi lo a with hi a
-  ... | (m , um) , p with lo m
-  ... | (x , lx) , q =
-    (x , lx , z .fst) , z .snd
-    where
-    z = subst (λ b → Σ[ ub ∈ H.isObservable b ] H.Φ ⟅ b , ub ⟆ ≡ a) (sym q) (um , p)
+  total-compose = Bridge.total U L
 
   unrestricted-compose : High.Unrestricted → Low.Unrestricted → Both.Unrestricted
   Impl.Implementation.IsComplete.proof (unrestricted-compose hi lo) =
