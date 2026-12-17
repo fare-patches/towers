@@ -2,8 +2,8 @@
 
 Run `agda Towers/Thesis.agda` with the [pinned dependencies](composition.md#checking-the-proofs).
 The reference is the chapter *Properties of Implementations* in `10-semantics.tex`.
-Existentials supply witnesses. In particular, object and hom surjectivity here
-give choices of preimages. Merely truncated surjectivity would need separate proofs.
+The original implementation records supply witnesses. The general span
+development distinguishes chosen lifts from mere existence.
 
 ## §§3.1 and 3.3.1 — Partiality, soundness and category laws
 
@@ -11,6 +11,35 @@ give choices of preimages. Merely truncated surjectivity would need separate pro
 to the full subcategory on observable states. Its interpretation functor
 carries every effect between chosen endpoints. An effect need not have a
 canonical decomposition.
+
+### Fullness of the concrete leg
+
+[Fullness](Towers/Fullness.agda) starts with an arbitrary span
+$A \xleftarrow{\phi} O \xrightarrow{j} C$.
+For fixed $x,y$ in $O$, `IsFull` says that every concrete effect from
+$j(x)$ to $j(y)$ has a preimage in $O(x,y)$. `Soundness.Justifies` is
+equivalent. It explicitly asks for an abstract effect related to the
+given concrete effect by that same span. It says nothing about what
+external observers can distinguish.
+
+* `IsFull` uses Cubical's propositionally truncated existence.
+  `HasLifts` supplies a preimage. Both hold for the identity, compose,
+  and follow from the original implementation record.
+* `Meaning.Determined` requires equal abstract images whenever the
+  concrete images agree, for fixed endpoints. It holds for identities,
+  composes, and follows from faithfulness of $j$.
+* With fullness, this agreement is necessary and sufficient for a
+  functorial interpretation of all concrete effects between those
+  witnesses that agrees with $\phi$. The interpretation is unique on
+  each hom-set. `Descent` eliminates truncation into the abstract hom-set
+  using agreement, without choosing representatives.
+
+[Ambiguity](Towers/Ambiguity.agda) checks three one-state examples.
+A concrete effect can be missing, two lifts can disagree on its meaning,
+or two distinct lifts can agree. The last case admits an interpretation
+even though the concrete leg is unfaithful.
+
+### Category laws for the original representation
 
 [Laws](Towers/Laws.agda) packages a category with its simplicity predicate as
 a system. A span carries its own observation witnesses and interpretation.

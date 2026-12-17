@@ -1,6 +1,8 @@
 -- Check the complete development, including the negative results.
 module Towers.Thesis where
 
+import Towers.Fullness
+import Towers.Ambiguity
 import Towers.Identity
 import Towers.Diagrams
 import Towers.Suffix
