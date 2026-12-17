@@ -88,9 +88,13 @@ With Agda 2.8.0, register the two `.agda-lib` files at these revisions.
 | Library | Git revision |
 | --- | --- |
 | agda/cubical | [`92166033326aa59800a580b428125f3c654b5e45`](https://github.com/agda/cubical/tree/92166033326aa59800a580b428125f3c654b5e45) |
-| fare-patches/cubical-categorical-logic | [`8d358a2b387a165ae776810a4fb5aabd919f5238`](https://github.com/fare-patches/cubical-categorical-logic/tree/8d358a2b387a165ae776810a4fb5aabd919f5238) |
+| fare-patches/cubical-categorical-logic | [`ad6dacef6a6b3d2dd33c11d1b7c22bea2e61e3de`](https://github.com/fare-patches/cubical-categorical-logic/tree/ad6dacef6a6b3d2dd33c11d1b7c22bea2e61e3de) |
 
-The second revision adds [Cubical.Categories.Span](https://github.com/fare-patches/cubical-categorical-logic/blob/8d358a2b387a165ae776810a4fb5aabd919f5238/Cubical/Categories/Span.agda) to upstream main at `1c96ddfa`.
+The fork builds [span composition](https://github.com/fare-patches/cubical-categorical-logic/blob/ad6dacef6a6b3d2dd33c11d1b7c22bea2e61e3de/Cubical/Categories/Span.agda) on a [path pullback](https://github.com/fare-patches/cubical-categorical-logic/blob/ad6dacef6a6b3d2dd33c11d1b7c22bea2e61e3de/Cubical/Categories/Limits/Pullback/Path.agda).
+In [Towers.Spans](Towers/Spans.agda), `Bridge.embed` uses the universal property
+to map the specialized composite into that pullback. `Bridge.comparison-law`
+recovers both legs and the chosen path between the middle functors.
+
 Run the complete development from the repository root.
 
 ```sh

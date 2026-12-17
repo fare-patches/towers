@@ -15,27 +15,27 @@ module _ {ℓ} where
 
  -- For A ← O → C, fullness concerns j : O → C. Cofullness concerns φ : O → A.
  -- In both cases the two objects of O are fixed before asking for an effect.
- IsFull : S.Span A C → Type ℓ
+ IsFull : S.Span A C ℓ ℓ → Type ℓ
  IsFull I = Functor.isFull (S.Span.right I)
 
- HasLifts : S.Span A C → Type ℓ
- HasLifts I = S.Lifts (S.Span.right I)
+ HasLifts : S.Span A C ℓ ℓ → Type ℓ
+ HasLifts I = S.SplitFull (S.Span.right I)
 
- full-id : IsFull (S.identity {A = A})
- full-id {A} = S.Identity.full A
+ full-id : IsFull (S.idSpan A)
+ full-id {A} = S.SpanIdentity.full A
 
- full-compose : (U : S.Span A M) (L : S.Span M C) →
-   IsFull U → IsFull L → IsFull (S.compose U L)
- full-compose = S.Composition.full-right
+ full-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
+   IsFull U → IsFull L → IsFull (S.composeSpan U L)
+ full-compose = S.SpanComposition.full-right
 
- lifts-id : HasLifts (S.identity {A = A})
- lifts-id {A} = S.Identity.lifts A
+ lifts-id : HasLifts (S.idSpan A)
+ lifts-id {A} = S.SpanIdentity.lifts A
 
- lifts-compose : (U : S.Span A M) (L : S.Span M C) →
-   HasLifts U → HasLifts L → HasLifts (S.compose U L)
- lifts-compose = S.Composition.lifts-right
+ lifts-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
+   HasLifts U → HasLifts L → HasLifts (S.composeSpan U L)
+ lifts-compose = S.SpanComposition.lifts-right
 
- forget-choice : (I : S.Span A C) → HasLifts I → IsFull I
+ forget-choice : (I : S.Span A C ℓ ℓ) → HasLifts I → IsFull I
  forget-choice I choose x y f = ∣ choose x y f ∣₁
 
  -- The original implementation record builds in even the chosen lifts.
@@ -46,7 +46,7 @@ module _ {ℓ} where
   full : IsFull (asSpan I)
   full = forget-choice (asSpan I) lifts
 
- module Meaning (I : S.Span A C) where
+ module Meaning (I : S.Span A C ℓ ℓ) where
   open S.Span I renaming (apex to O; left to φ; right to j)
   open Functor
 
@@ -119,24 +119,24 @@ module _ {ℓ} where
     (∀ {x y} (u : O [ x , y ]) → k {x} {y} (F-hom j u) ≡ F-hom φ u) → Determined
   necessary k law {x} {y} u v p = sym (law u) ∙ cong (k {x} {y}) p ∙ law v
 
- determined-id : Meaning.Determined (S.identity {A = A})
+ determined-id : Meaning.Determined (S.idSpan A)
  determined-id f g e = e
 
  -- First use lower agreement, then transport back across the fixed
  -- middle endpoint paths before using upper agreement.
- determined-compose : (U : S.Span A M) (L : S.Span M C) →
-   Meaning.Determined U → Meaning.Determined L → Meaning.Determined (S.compose U L)
+ determined-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
+   Meaning.Determined U → Meaning.Determined L → Meaning.Determined (S.composeSpan U L)
  determined-compose {M = M} U L hi lo {x} {y} ((u , f) , p) ((v , g) , q) e =
    hi u v (sym (fromPathP {A = back} (λ i → p (~ i))) ∙
      cong (transport (λ i → back i)) (lo f g e) ∙
      fromPathP {A = back} (λ i → q (~ i)))
    where
-   back = λ i → M [ x .snd .snd (~ i) , y .snd .snd (~ i) ]
+   back = λ i → M [ x .snd (~ i) , y .snd (~ i) ]
 
  -- Fullness admits a direct reading in terms of abstract effects.
  -- The witness includes the correspondence, not just an arbitrary
  -- abstract effect with the right endpoints.
- module Soundness (I : S.Span A C) where
+ module Soundness (I : S.Span A C ℓ ℓ) where
   open S.Span I renaming (apex to O; left to φ; right to j)
   open Functor
 
