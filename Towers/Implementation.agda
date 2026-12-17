@@ -69,6 +69,8 @@ module Impl {ℓa ℓP ℓP' ℓP''} (A : Category ℓ ℓ') (C : Category ℓ''
   module O = Category O
 
   field
+   -- The implementation is cofull when Φ is full. Earlier drafts of the thesis
+   -- incorrectly called this implementation property “fullness”.
    Φ : Functor O A
 
 
