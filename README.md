@@ -6,7 +6,7 @@ the [cubical][2] and [cubical-categorical-logic][3] libraries.
 
 [1]: https://fare.tunes.org/tmp/phd/thesis.pdf
 [2]: https://github.com/agda/cubical
-[3]: https://github.com/fare-patches/cubical-categorical-logic/tree/9e526f41e13e3691687666aa69ec9847177049d0
+[3]: https://github.com/fare-patches/cubical-categorical-logic/tree/2dd808a330289d2dbb759cccd86e9416717d927e
 
 This branch uses the [pinned dependency revisions](composition.md#checking-the-proofs). [Towers/Spans.agda](Towers/Spans.agda) compares the specialized implementation composite with the general span of functors.
 

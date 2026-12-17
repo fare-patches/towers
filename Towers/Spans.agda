@@ -7,6 +7,10 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Instances.FullSubcategory using (FullInclusion)
 import Cubical.Categories.Span as S
+open import Cubical.Categories.Span.Properties using (SpanIso)
+open import Cubical.Categories.Span.Map using (SpanCat; SpanMap)
+open import Cubical.Categories.Span.Inverse using (spanMapIso)
+open import Cubical.WildCat.Base using (WildCatIso)
 open import Cubical.Categories.Limits.Pullback.Path using (module PathPullback)
 open import Towers.Implementation
 
@@ -19,7 +23,8 @@ module _ {ℓ} where
 
  -- In the specialized composite the two middle states agree by construction.
  -- The general composite stores their equality and the matching effect.
- module Bridge {A M C : Category ℓ ℓ} (U : Implementation A M) (L : Implementation M C) where
+ module Bridge {A M C : Category ℓ ℓ}
+               (U : Implementation A M) (L : Implementation M C) where
   module H = Implementation _ _ U
   module B = Implementation _ _ L
   module D = Implementation _ _ (U I∘ L)
@@ -73,19 +78,45 @@ module _ {ℓ} where
     (λ { ((u , f) , match) → Σ≡Prop (P.unique (point x) (point y))
          (λ i → match (~ i) , f) }) (λ _ → refl)
 
-  abstract-leg : S.Span.left (S.composeSpan (asSpan U) (asSpan L)) ∘F embed ≡ D.Φ
+  abstract-leg :
+    S.Span.left (S.composeSpan (asSpan U) (asSpan L)) ∘F embed ≡ D.Φ
   abstract-leg = Functor≡ (λ _ → refl) (λ _ → refl)
 
   concrete-leg : S.Span.right (S.composeSpan (asSpan U) (asSpan L)) ∘F embed ≡
     S.Span.right (asSpan (U I∘ L))
   concrete-leg = Functor≡ (λ _ → refl) (λ _ → refl)
 
-  total : S.SplitSurjectiveOb H.Φ → S.SplitSurjectiveOb B.Φ → S.SplitSurjectiveOb D.Φ
-  total hi lo a with Generic.covers-left hi lo a
-  ... | w , p with normalize w
-  ... | z , q = z , cong (λ u → H.Φ ⟅ u .fst .fst ⟆) q ∙ p
+  -- Normalization changes the upper witness, leaving the lower arrow intact.
+  project : Functor P.apex D.O
+  project .Functor.F-ob w = normalize w .fst
+  project .Functor.F-hom g = g .fst .snd
+  project .Functor.F-id = refl
+  project .Functor.F-seq _ _ = refl
+
+  comparisonIso :
+    SpanIso (asSpan (U I∘ L)) (S.composeSpan (asSpan U) (asSpan L))
+  comparisonIso .SpanIso.forward = embed
+  comparisonIso .SpanIso.backward = project
+  comparisonIso .SpanIso.retract = Functor≡ (Iso.ret objects) (λ _ → refl)
+  comparisonIso .SpanIso.section = Functor≡ (Iso.sec objects)
+    (λ { {x} {y} ((u , f) , match) → ΣPathPProp (P.unique x y)
+         (λ i → match (~ i) , f) })
+  comparisonIso .SpanIso.triangle₁ = abstract-leg
+  comparisonIso .SpanIso.triangle₂ = concrete-leg
+
+  comparisonMapIso :
+    WildCatIso (SpanCat A C ℓ ℓ)
+      (asSpan (U I∘ L)) (S.composeSpan (asSpan U) (asSpan L))
+  comparisonMapIso = spanMapIso comparisonIso
+
+  total : S.SplitSurjectiveOb H.Φ → S.SplitSurjectiveOb B.Φ →
+    S.SplitSurjectiveOb D.Φ
+  total hi lo a =
+    let w , p = Generic.covers₁ hi lo a
+        back = WildCatIso.inv comparisonMapIso
+    in (SpanMap.map back ⟅ w ⟆) , (λ i → SpanMap.leg₁ back i ⟅ w ⟆) ∙ p
 
   cofull : S.SplitFull H.Φ → S.SplitFull B.Φ → S.SplitFull D.Φ
-  cofull hi lo x y h with Generic.lifts-left hi lo (embed ⟅ x ⟆) (embed ⟅ y ⟆) h
+  cofull hi lo x y h with Generic.lifts₁ hi lo (embed ⟅ x ⟆) (embed ⟅ y ⟆) h
   ... | ((u , f) , match) , p =
     f , cong (Functor.F-hom H.Φ {(upper ⟅ x ⟆)} {(upper ⟅ y ⟆)}) (sym match) ∙ p

@@ -75,15 +75,25 @@ composite keeps a path between the two middle objects, and a dependent
 path relating the two middle effects. The specialized composite makes the
 middle objects agree by construction.
 
-`Bridge.objects` and `Bridge.effects` give isomorphisms of the object types
-and corresponding hom-sets. Both legs commute with the comparison functor.
-The proofs of `total-compose` and `cofull-compose` use the general left-leg
-theorems through this comparison. They retain actual preimages. The
-library also proves separate, propositionally truncated versions.
+The comparison is an isomorphism of spans. `Bridge.embed` inserts the
+reflexive match. Its inverse, `Bridge.project`, transports the upper
+observability witness along the middle path and keeps the lower arrow.
+`Bridge.comparisonMapIso` proves that both composites are identity span
+maps, including their two commuting paths.
 
-For general spans, [Span.Properties](https://github.com/fare-patches/cubical-categorical-logic/blob/9e526f41e13e3691687666aa69ec9847177049d0/Cubical/Categories/Span/Properties.agda)
-proves both unit laws and associativity up to isomorphism of apexes.
-The associator preserves both chosen paths between middle objects.
+The proof of `total-compose` uses `covers₁` to choose a preimage in the
+general composite. It sends that preimage back along the inverse span map
+and uses the first leg triangle to identify its abstract meaning.
+For `cofull-compose`, `lifts₁` chooses a pair of matching arrows. The
+lower arrow gives the concrete lift, and the match proves that it
+has the required interpretation. Both proofs use the chosen witnesses.
+
+At fixed apex levels the span maps form a wild category. The
+[horizontal composition functor](https://github.com/fare-patches/cubical-categorical-logic/blob/2dd808a330289d2dbb759cccd86e9416717d927e/Cubical/Categories/Span/Horizontal.agda)
+preserves identities and satisfies interchange. The
+[coherence proofs](https://github.com/fare-patches/cubical-categorical-logic/blob/2dd808a330289d2dbb759cccd86e9416717d927e/Cubical/Categories/Span/Coherence.agda)
+establish naturality of the unitors and associator, the triangle, and
+the pentagon without requiring the object types to be sets.
 
 ## Checking the proofs
 
@@ -92,9 +102,9 @@ With Agda 2.8.0, register the two `.agda-lib` files at these revisions.
 | Library | Git revision |
 | --- | --- |
 | agda/cubical | [`92166033326aa59800a580b428125f3c654b5e45`](https://github.com/agda/cubical/tree/92166033326aa59800a580b428125f3c654b5e45) |
-| fare-patches/cubical-categorical-logic | [`9e526f41e13e3691687666aa69ec9847177049d0`](https://github.com/fare-patches/cubical-categorical-logic/tree/9e526f41e13e3691687666aa69ec9847177049d0) |
+| fare-patches/cubical-categorical-logic | [`2dd808a330289d2dbb759cccd86e9416717d927e`](https://github.com/fare-patches/cubical-categorical-logic/tree/2dd808a330289d2dbb759cccd86e9416717d927e) |
 
-The fork builds [span composition](https://github.com/fare-patches/cubical-categorical-logic/blob/9e526f41e13e3691687666aa69ec9847177049d0/Cubical/Categories/Span.agda) on a [path pullback](https://github.com/fare-patches/cubical-categorical-logic/blob/9e526f41e13e3691687666aa69ec9847177049d0/Cubical/Categories/Limits/Pullback/Path.agda).
+The fork builds [span composition](https://github.com/fare-patches/cubical-categorical-logic/blob/2dd808a330289d2dbb759cccd86e9416717d927e/Cubical/Categories/Span.agda) on a [path pullback](https://github.com/fare-patches/cubical-categorical-logic/blob/2dd808a330289d2dbb759cccd86e9416717d927e/Cubical/Categories/Limits/Pullback/Path.agda).
 In [Towers.Spans](Towers/Spans.agda), `Bridge.embed` uses the universal property
 to map the specialized composite into that pullback. `Bridge.comparison-law`
 recovers both legs and the chosen path between the middle functors.
