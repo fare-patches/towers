@@ -51,16 +51,16 @@ module _ {ℓ} where
   ObservationWitness = fiber concrete
 
   IsComplete : Test A → Test C → Type ℓ
-  IsComplete P Q = (x : O.ob) {z : Category.ob A}
-    (h : A [ Φ ⟅ x ⟆ , z ]) → P h →
-    Σ[ y ∈ O.ob ] Σ[ g ∈ O.Hom[ x , y ] ] Q (effect g) ×
+  IsComplete isSimpleA isSimpleC = (x : O.ob) {z : Category.ob A}
+    (h : A [ Φ ⟅ x ⟆ , z ]) → isSimpleA h →
+    Σ[ y ∈ O.ob ] Σ[ g ∈ O.Hom[ x , y ] ] isSimpleC (effect g) ×
       (Σ[ p ∈ Φ ⟅ y ⟆ ≡ z ] PathP (λ i → A [ Φ ⟅ x ⟆ , p i ])
         (Functor.F-hom Φ g) h)
 
   IsObservableFrom : Test C → O.ob → Type ℓ
-  IsObservableFrom Q x = {z : Category.ob C} (f : C [ concrete x , z ]) →
+  IsObservableFrom isSimple x = {z : Category.ob C} (f : C [ concrete x , z ]) →
     Σ[ y ∈ O.ob ] Σ[ g ∈ O.Hom[ x , y ] ] Σ[ k ∈ C [ z , concrete y ] ]
-      Q k × (effect g ≡ (f ⋆⟨ C ⟩ k))
+      isSimple k × (effect g ≡ (f ⋆⟨ C ⟩ k))
 
   IsObservable : Test C → Type ℓ
-  IsObservable Q = (x : O.ob) → IsObservableFrom Q x
+  IsObservable isSimple = (x : O.ob) → IsObservableFrom isSimple x

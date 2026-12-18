@@ -68,9 +68,10 @@ A `Progress` structure specifies `isProgress`, excludes identities and
 is closed under composition on either side by arbitrary transitions.
 `isStuttering` is its negation. Decidability is a separate hypothesis.
 A change of state need not count as progress. Each property supplies its own
-simplicity tests. For an implementation `I` from `A` to `C`, `IsComplete I P Q`
-uses `P : Test A` for requests and `Q : Test C` for realizations.
-`IsObservable I Q` tests the recovery suffix alone. The same implementation
+simplicity tests. For an implementation `I` from `A` to `C`,
+`IsComplete I isSimpleA isSimpleC` uses `isSimpleA : Test A` for requests
+and `isSimpleC : Test C` for realizations. In `IsObservable I isSimple`,
+only the recovery suffix must satisfy `isSimple`. The same implementation
 can satisfy one recovery budget and fail another.
 
 | English | Agda | Meaning |
