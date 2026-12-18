@@ -12,7 +12,7 @@ open import Cubical.Data.Empty using (⊥)
 open import Cubical.Data.Sigma using (snd; _,_)
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
-open import Towers.Implementation using (IsFullyFaithful; IsSound)
+open import Towers.Soundness using (IsSound)
 open import Towers.Structural
 open import Towers.Counterexamples.Effects
 

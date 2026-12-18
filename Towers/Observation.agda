@@ -41,6 +41,11 @@ module _ {ℓ} {A C : Category ℓ ℓ} (I : Implementation A C) where
      isSimple k × PathP (λ i → C [ p i , j ⟅ y ⟆ ]) (j .F-hom g) (h ⋆⟨ C ⟩ k))
    (ext x)
 
+module _ {ℓ} (X : System {ℓ}) (simple : Test X)
+  (ids : ∀ {x} → simple (Category.id X {x})) where
+ observable-id : IsObservable (IdImpl X) simple
+ observable-id x {z} f = z , f , Category.id X , ids , sym (Category.⋆IdR X f)
+
 module _ {ℓ} {C : Category ℓ ℓ} where
  ComposableTests : Test C → Test C → Test C → Type ℓ
  ComposableTests P Q R = ∀ {x y z} (s : C [ x , y ]) (t : C [ y , z ]) →
@@ -154,6 +159,23 @@ module _ {ℓ} where
    agrees (obs , unique) ids x =
      unique x (Category.id C) (forget-effect obs x (Category.id C))
        (x , Category.id C , ids)
+
+ module _ (X : System {ℓ}) (simple : Test X)
+   (ids : ∀ {x} → simple (Category.id X {x})) where
+  open Observation (IdImpl X)
+
+  bounded-observable-id : (B : Test X) →
+    (∀ {x} → B (Category.id X {x})) → Bounded simple B
+  bounded-observable-id B b =
+    observable-id X (λ f → simple f × B f) (ids , b)
+
+  -- Simple transitions from the same state must end in equivalent states.
+  strongly-observable-id : (E : Category.ob X → Category.ob X → Type ℓ) →
+    (∀ {x y z} (f : X [ x , y ]) (g : X [ x , z ]) →
+      simple f → simple g → E y z) →
+    IsStronglyObservable simple E
+  strongly-observable-id E agree = observable-id X simple ids , λ _ _ r s →
+    agree (r .snd .fst) (s .snd .fst) (r .snd .snd) (s .snd .snd)
 
  -- Only the two suffixes contribute to the cost after interruption.
  module _ {A M C : Category ℓ ℓ} (U : Implementation A M)

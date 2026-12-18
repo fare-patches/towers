@@ -18,7 +18,8 @@ open import Cubical.Categories.Instances.FullSubcategory
   using (FullInclusion; FullSubcategory)
 open import Towers.Implementation
 import Cubical.Categories.Span as S
-open import Towers.Climbing
+open import Towers.Bounds using (module Bounds)
+open import Towers.Progress using (IsProgressPreservingFor)
 
 chain : {X : Type₀} → (X → ℕ) → Category ℓ-zero ℓ-zero
 chain {X} rank .Category.ob = X
@@ -71,7 +72,10 @@ Q {x} {y} _ = 2 + height x ≤ height y
 R : Test C
 R {x} {y} _ = 2 + rank x ≤ rank y
 
-open Compose upper lower
+module Upper = Bounds upper
+module Lower = Bounds lower
+module Composite = Bounds (upper I⋆ lower)
+
 lo : Lower.IsBoundedlyLive Q R
 lo x {z} f r = z , f , ≤-refl , isProp≤ _ _ , r
 
@@ -102,21 +106,22 @@ abstractProgress {x} {y} _ = topRank x < topRank y
 progress : Test C
 progress {x} {y} _ = rank x < rank y
 
-upper-progresses : Upper.ProgressPreserving abstractProgress P
+upper-progresses : IsProgressPreservingFor upper abstractProgress P
 upper-progresses (a , _) _ _ = (b , tt) , zero-≤ , ≤-refl , ≤-refl
 upper-progresses (b , _) {a} _ p = Cubical.Data.Empty.rec (¬-<-zero p)
 upper-progresses (b , _) {b} _ p = Cubical.Data.Empty.rec (¬m<m p)
 upper-progresses (b , _) {c} _ p = Cubical.Data.Empty.rec (¬m<m p)
 upper-progresses (c , ()) _ _
 
-lower-progresses : Lower.ProgressPreserving P progress
+lower-progresses : IsProgressPreservingFor lower P progress
 lower-progresses false _ _ = true , zero-≤ , ≤-sucℕ , ≤-sucℕ
 lower-progresses true {a} _ p = Cubical.Data.Empty.rec (¬-<-zero p)
 lower-progresses true {b} _ p =
   Cubical.Data.Empty.rec (¬-<-zero (pred-≤-pred p))
 lower-progresses true {c} _ p = Cubical.Data.Empty.rec (¬m<m p)
 
-progress-fails : Composite.ProgressPreserving abstractProgress progress → ⊥
+progress-fails :
+  IsProgressPreservingFor (upper I⋆ lower) abstractProgress progress → ⊥
 progress-fails ap with ap (((a , tt) , false) , refl) {b} zero-≤ ≤-refl
 ... | ((_ , false) , _) , _ , p , _ = ¬m<m p
 ... | (((z , oz) , true) , e) , _ = subst visible e oz

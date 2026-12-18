@@ -7,8 +7,6 @@ module Towers.Structural where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
-open import Cubical.Functions.Embedding
-  using (isEmbedding→Inj; isEmbedding-∘; isEmbedding→hasPropFibers)
 open import Cubical.Foundations.Equiv
   using (idEquiv; equivCtr)
 open import Cubical.HITs.PropositionalTruncation as PT
@@ -27,7 +25,7 @@ module Modal (D : S.ModalFamily) {ℓ} where
   A M C : Category ℓ ℓ
 
  IsTotal : Implementation A C → Type ℓ
- IsTotal I = S.◯SurjectiveOb D (S.Span.left I)
+ IsTotal I = S.◯SurjectiveOb D (View.Φ I)
 
  total-id : IsTotal (IdImpl A)
  total-id x = Modality.η (S.ModalFamily.at D) (x , refl)
@@ -37,7 +35,7 @@ module Modal (D : S.ModalFamily) {ℓ} where
  total-compose = S.SpanComposition.covers₁ D
 
  IsSurjective : Implementation A C → Type ℓ
- IsSurjective I = S.◯SurjectiveOb D (S.Span.right I)
+ IsSurjective I = S.◯SurjectiveOb D (View.j I)
 
  surjective-id : IsSurjective (IdImpl A)
  surjective-id x = Modality.η (S.ModalFamily.at D) (x , refl)
@@ -47,7 +45,7 @@ module Modal (D : S.ModalFamily) {ℓ} where
  surjective-compose = S.SpanComposition.covers₂ D
 
  IsLocallyTotal : Implementation A C → Type ℓ
- IsLocallyTotal I = S.◯Full D (S.Span.left I)
+ IsLocallyTotal I = S.◯Full D (View.Φ I)
 
  locally-total-id : IsLocallyTotal (IdImpl A)
  locally-total-id x y f = Modality.η (S.ModalFamily.at D) (f , refl)
@@ -57,7 +55,7 @@ module Modal (D : S.ModalFamily) {ℓ} where
  locally-total-compose = S.SpanComposition.lifts₁ D
 
  IsFull : Implementation A C → Type ℓ
- IsFull I = S.◯Full D (S.Span.right I)
+ IsFull I = S.◯Full D (View.j I)
 
  full-id : IsFull (IdImpl A)
  full-id x y f = Modality.η (S.ModalFamily.at D) (f , refl)
@@ -86,18 +84,21 @@ module _ {ℓ} where
  private variable
   A M C : Category ℓ ℓ
 
+ IsFullyFaithful : Implementation A C → Type ℓ
+ IsFullyFaithful I = Functor.isFullyFaithful (View.j I)
+
  fully-faithful-id : IsFullyFaithful (IdImpl A)
  fully-faithful-id x y = idEquiv _ .snd
 
  fully-faithful-compose : (U : Implementation A M) (L : Implementation M C) →
    IsFullyFaithful U → IsFullyFaithful L → IsFullyFaithful (U I⋆ L)
  fully-faithful-compose U L hi lo =
-   isFullyFaithfulG∘F {F = P.π₂} {G = S.Span.right L}
+   isFullyFaithfulG∘F {F = P.π₂} {G = View.j L}
      (P.fullyFaithful₂ hi) lo
-   where module P = PathPullback (S.Span.right U) (S.Span.left L)
+   where module P = PathPullback (View.j U) (View.Φ L)
 
  IsFaithful : Implementation A C → Type ℓ
- IsFaithful I = Functor.isFaithful (S.Span.right I)
+ IsFaithful I = Functor.isFaithful (View.j I)
 
  faithful-id : IsFaithful (IdImpl A)
  faithful-id _ _ _ _ e = e
@@ -105,19 +106,8 @@ module _ {ℓ} where
  faithful-compose : (U : Implementation A M) (L : Implementation M C) →
    IsFaithful U → IsFaithful L → IsFaithful (U I⋆ L)
  faithful-compose U L hi lo =
-   isFaithfulG∘F {F = P.π₂} {G = S.Span.right L} (P.faithful₂ hi) lo
-   where module P = PathPullback (S.Span.right U) (S.Span.left L)
-
- sound-id : IsSound (IdImpl A)
- sound-id .fst x y = idEquiv _ .snd
- sound-id {A = A} .snd = fully-faithful-id {A = A}
-
- sound-compose : (U : Implementation A M) (L : Implementation M C) →
-   IsSound U → IsSound L → IsSound (U I⋆ L)
- sound-compose U L hi lo =
-   isEmbedding-∘ (lo .fst) (P.embedding₂ (hi .fst)) ,
-   fully-faithful-compose U L (hi .snd) (lo .snd)
-   where module P = PathPullback (S.Span.right U) (S.Span.left L)
+   isFaithfulG∘F {F = P.π₂} {G = View.j L} (P.faithful₂ hi) lo
+   where module P = PathPullback (View.j U) (View.Φ L)
 
  fullyFaithful→splitFull : (I : Implementation A C) → IsFullyFaithful I →
    SplitFull I
@@ -125,26 +115,22 @@ module _ {ℓ} where
 
  fullyFaithful→faithful : (I : Implementation A C) →
    IsFullyFaithful I → IsFaithful I
- fullyFaithful→faithful I h = isFullyFaithful→Faithful {F = S.Span.right I} h
+ fullyFaithful→faithful I h = isFullyFaithful→Faithful {F = View.j I} h
 
  forget-choice : (I : Implementation A C) → SplitFull I → IsFull I
  forget-choice I choose x y f = ∣ choose x y f ∣₁
 
- observationUnique : (I : Implementation A C) → IsSound I →
-   (c : Category.ob C) → isProp (View.ObservationWitness I c)
- observationUnique I h = isEmbedding→hasPropFibers (h .fst)
-
  module Meaning (I : Implementation A C) where
-  open S.Span I renaming (apex to O; left to φ; right to j)
+  open View I using (O; Φ; j)
   open Functor
 
   -- Fullness guarantees existence. The abstract meaning may still depend
-  -- on which lift we use. Only agreement after applying φ is needed.
+  -- on which lift we use. Only agreement after applying Φ is needed.
   IsLocallyInjective = ∀ {x y} (f g : O [ x , y ]) →
-    F-hom j f ≡ F-hom j g → F-hom φ f ≡ F-hom φ g
+    F-hom j f ≡ F-hom j g → F-hom Φ f ≡ F-hom Φ g
 
   faithful→locallyInjective : isFaithful j → IsLocallyInjective
-  faithful→locallyInjective faithful f g p = cong (F-hom φ) (faithful _ _ f g p)
+  faithful→locallyInjective faithful f g p = cong (F-hom Φ) (faithful _ _ f g p)
 
   -- Keep the observable objects and admit every concrete effect between
   -- their images. Distinct witnesses at the same state remain distinct.
@@ -167,46 +153,46 @@ module _ {ℓ} where
   module Descent (full : IsFull I) (agree : IsLocallyInjective) where
    module D = Category domain
 
-   interpret : ∀ {x y} → D.Hom[ x , y ] → A [ φ ⟅ x ⟆ , φ ⟅ y ⟆ ]
+   interpret : ∀ {x y} → D.Hom[ x , y ] → A [ Φ ⟅ x ⟆ , Φ ⟅ y ⟆ ]
    interpret {x} {y} f = PT.rec→Set (Category.isSetHom A)
-     (λ w → F-hom φ (w .fst))
+     (λ w → F-hom Φ (w .fst))
      (λ w v → agree (w .fst) (v .fst) (w .snd ∙ sym (v .snd))) (full x y f)
 
    computes : ∀ {x y} (u : O [ x , y ]) →
-     interpret {x} {y} (F-hom j u) ≡ F-hom φ u
+     interpret {x} {y} (F-hom j u) ≡ F-hom Φ u
    computes {x} {y} u = cong
-     (PT.rec→Set (Category.isSetHom A) (λ w → F-hom φ (w .fst))
+     (PT.rec→Set (Category.isSetHom A) (λ w → F-hom Φ (w .fst))
        (λ w v → agree (w .fst) (v .fst) (w .snd ∙ sym (v .snd))))
      (squash₁ (full x y (F-hom j u)) ∣ u , refl ∣₁)
 
    meaning : Functor domain A
-   meaning .F-ob = F-ob φ
+   meaning .F-ob = F-ob Φ
    meaning .F-hom {x} {y} = interpret {x} {y}
    meaning .F-id {x} = cong (interpret {x} {x}) (sym (F-id j)) ∙
-     computes (Category.id O) ∙ F-id φ
+     computes (Category.id O) ∙ F-id Φ
    meaning .F-seq {x} {y} {z} f g = PT.rec2 (Category.isSetHom A _ _)
      (λ { (u , p) (v , q) →
        cong (interpret {x} {z}) (sym (F-seq j u v ∙
          cong₂ (Category._⋆_ C) p q)) ∙
-       computes (u ⋆⟨ O ⟩ v) ∙ F-seq φ u v ∙
+       computes (u ⋆⟨ O ⟩ v) ∙ F-seq Φ u v ∙
        cong₂ (Category._⋆_ A)
          (sym (computes u) ∙ cong (interpret {x} {y}) p)
          (sym (computes v) ∙ cong (interpret {y} {z}) q) })
      (full x y f) (full y z g)
 
-   factor : meaning ∘F project ≡ φ
+   factor : meaning ∘F project ≡ Φ
    factor = Functor≡ (λ _ → refl) computes
 
-   unique : ∀ {x y} (k : D.Hom[ x , y ] → A [ φ ⟅ x ⟆ , φ ⟅ y ⟆ ]) →
-     ((u : O [ x , y ]) → k (F-hom j u) ≡ F-hom φ u) →
+   unique : ∀ {x y} (k : D.Hom[ x , y ] → A [ Φ ⟅ x ⟆ , Φ ⟅ y ⟆ ]) →
+     ((u : O [ x , y ]) → k (F-hom j u) ≡ F-hom Φ u) →
      k ≡ interpret {x} {y}
    unique {x} {y} k law = funExt λ f → PT.rec (Category.isSetHom A _ _)
      (λ { (u , p) → cong k (sym p) ∙ law u ∙ sym (computes u) ∙
         cong (interpret {x} {y}) p }) (full x y f)
 
   -- Agreement is also necessary for any such interpretation.
-  necessary : (k : ∀ {x y} → domain [ x , y ] → A [ φ ⟅ x ⟆ , φ ⟅ y ⟆ ]) →
-    (∀ {x y} (u : O [ x , y ]) → k {x} {y} (F-hom j u) ≡ F-hom φ u) →
+  necessary : (k : ∀ {x y} → domain [ x , y ] → A [ Φ ⟅ x ⟆ , Φ ⟅ y ⟆ ]) →
+    (∀ {x y} (u : O [ x , y ]) → k {x} {y} (F-hom j u) ≡ F-hom Φ u) →
       IsLocallyInjective
   necessary k law {x} {y} u v p = sym (law u) ∙ cong (k {x} {y}) p ∙ law v
 
@@ -228,14 +214,10 @@ module _ {ℓ} where
 
  -- Agreement of images ignores multiplicity in the apex.
  module _ (I : Implementation A C) where
-  open S.Span I renaming (apex to O; left to φ; right to j)
-  IsInjective = (x y : Category.ob O) → j ⟅ x ⟆ ≡ j ⟅ y ⟆ → φ ⟅ x ⟆ ≡ φ ⟅ y ⟆
-  IsFunctional = (x y : Category.ob O) → φ ⟅ x ⟆ ≡ φ ⟅ y ⟆ → j ⟅ x ⟆ ≡ j ⟅ y ⟆
+  open View I using (O; Φ; j)
+  IsInjective = (x y : Category.ob O) → j ⟅ x ⟆ ≡ j ⟅ y ⟆ → Φ ⟅ x ⟆ ≡ Φ ⟅ y ⟆
+  IsFunctional = (x y : Category.ob O) → Φ ⟅ x ⟆ ≡ Φ ⟅ y ⟆ → j ⟅ x ⟆ ≡ j ⟅ y ⟆
   IsLocallyFunctional = Meaning.IsLocallyInjective (S.converseSpan I)
-
-  sound→injective : IsSound I → IsInjective
-  sound→injective h x y e = cong (Functor.F-ob φ)
-    (isEmbedding→Inj (h .fst) x y e)
 
  injective-id : IsInjective (IdImpl A)
  injective-id _ _ e = e

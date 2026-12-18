@@ -1,3 +1,8 @@
+{-
+  A productive tree describes the prefixes of a run. Ordinary liveness
+  allows a cut inside a step. Strong liveness requires a hit at one of
+  the chosen positions.
+-}
 module Towers.Runs where
 
 open import Cubical.Foundations.Prelude
@@ -5,7 +10,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
-open import Towers.Climbing
+open import Towers.Cuts
 open import Towers.Paths
 
 module _ {ℓ} where
@@ -28,8 +33,6 @@ module _ {ℓ} where
     Σ[ y ∈ O.ob ] Σ[ f ∈ O.Hom[ x , y ] ]
       T (effect f) × P (Functor.F-hom Φ {x} {y} f)
 
-  -- Ordinary liveness includes cuts within a step. Strong liveness uses
-  -- actual positions and use the chosen atomic steps for productivity.
   IsLive : Test A → Test C → Type (ℓ-suc ℓ)
   IsLive P S = (x : O.ob) (T : Tree.Nodes C (concrete x)) →
     T (Category.id C) → Tree.Productive C _ S T → Tree.Closed C _ T → Hit P x T
@@ -37,6 +40,25 @@ module _ {ℓ} where
   IsStronglyLive : Test A → Test C → Type (ℓ-suc ℓ)
   IsStronglyLive P S = (x : O.ob) (T : Tree.Nodes C (concrete x)) →
     T (Category.id C) → Tree.Productive C _ S T → Hit P x T
+
+  strong→live : (P : Test A) (S : Test C) → IsStronglyLive P S → IsLive P S
+  strong→live P S b x T i more _ = b x T i more
+
+  step→strong : (atomic P : Test A) (S : Test C) →
+    (∀ {x y} (f : A [ x , y ]) → atomic f → P f) →
+    IsStronglyLive atomic S → IsStronglyLive P S
+  step→strong atomic P S sub b x T i more with b x T i more
+  ... | y , g , tg , ag = y , g , tg , sub _ ag
+
+ module _ (X : System {ℓ}) where
+  open Runs (IdImpl X)
+
+  strongly-live-id : (P : Test X) → IsStronglyLive P P
+  strongly-live-id P x T i more with more (Category.id X) i
+  ... | y , g , pg , tg = y , g , subst T (Category.⋆IdL X g) tg , pg
+
+  live-id : (P : Test X) → IsLive P P
+  live-id P = strong→live P P (strongly-live-id P)
 
  module Tower {A M C : Category ℓ ℓ} (U : Implementation A M)
               (L : Implementation M C)
@@ -122,7 +144,7 @@ module _ {ℓ} where
      ((h , g) , stitch M p (sym (cong fst eq)) e (λ i → eq (~ i) .snd)) ,
      tg , ph
 
-   closed : Properties.Cuts L → Tree.Closed C _ T → Tree.Closed M _ S
+   closed : AdmitsCuts L → Tree.Closed C _ T → Tree.Closed M _ S
    closed cuts cut {y = m} u v (y , f , tf , eq)
      with subst Split (sym eq) (v , refl)
      where
@@ -132,7 +154,7 @@ module _ {ℓ} where
    ... | z , g , r , gr , p , pg =
      z , g , cut (VL.effect g) r (subst T (sym gr) tf) , (λ i → p i , pg i)
 
-  live-compose : Upper.IsLive P Q → Lower.IsLive Q R → Properties.Cuts L →
+  live-compose : Upper.IsLive P Q → Lower.IsLive Q R → AdmitsCuts L →
     Composite.IsLive P R
   live-compose hi lo cuts ((u , x) , p) T root next cut =
     finish u p (At.live u hi p S start (step hit) (closed cuts cut))

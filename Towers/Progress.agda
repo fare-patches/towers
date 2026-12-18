@@ -13,7 +13,7 @@ open import Cubical.Data.Nat using (ℕ; zero; suc)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
-open import Towers.Climbing
+open import Towers.Completeness
 open import Towers.Observation using (IsObservable)
 open import Towers.Structural using (SplitFull)
 open import Cubical.Data.Sum using (_⊎_; inl; inr)
@@ -36,6 +36,31 @@ record Progress (A : Category ℓ ℓ') ℓa :
 
 module _ {ℓ} where
 
+ -- The lifting argument works for arbitrary tests. Dynamics specializes
+ -- it to progress predicates closed under extension on either side.
+ module _ {A C : System {ℓ}} (I : Implementation A C) where
+  open View I
+
+  IsProgressPreservingFor : Test A → Test C → Type ℓ
+  IsProgressPreservingFor isProgressA isProgressC =
+    ∀ (x : O.ob) {a} (h : A [ Φ ⟅ x ⟆ , a ]) → isProgressA h →
+    Σ[ y ∈ O.ob ] Σ[ f ∈ O.Hom[ x , y ] ]
+      isProgressC (effect f) × isProgressA (Functor.F-hom Φ f)
+
+ progress-id : (X : System {ℓ}) (P : Test X) →
+   IsProgressPreservingFor (IdImpl X) P P
+ progress-id X P x h ph = _ , h , ph , ph
+
+ module _ {A M C : System {ℓ}} (U : Implementation A M)
+   (L : Implementation M C) (P : Test A) (Q : Test M) (R : Test C) where
+  progress-compose : IsProgressPreservingFor U P Q → IsComplete L Q R →
+    IsProgressPreservingFor (U I⋆ L) P R
+  progress-compose hi lo ((x , y) , p) h ph with hi x h ph
+  ... | m , u , qu , pu with liftAlong L {Q} {R} lo y (sym p)
+    (View.effect U u) qu
+  ... | z , k , rk , q , e =
+    ((m , z) , sym q) , ((u , k) , λ i → e (~ i)) , rk , pu
+
  module Motion (X : Category ℓ ℓ) (D : Progress X ℓ) where
   open Progress D
   Enabled : Category.ob X → Type ℓ
@@ -43,7 +68,7 @@ module _ {ℓ} where
   Terminal : Category.ob X → Type ℓ
   Terminal x = Enabled x → ⊥
 
-  -- Following an arrow from a terminal state still leaves us terminal.
+  -- Following a transition from a terminal state still leaves us terminal.
   terminal-after : ∀ {x y} → X [ x , y ] → Terminal x → Terminal y
   terminal-after f stop (z , g , adv) = stop (z , (f ⋆⟨ X ⟩ g) , transˡ f g adv)
 
@@ -70,7 +95,7 @@ module _ {ℓ} where
         CC.isProgress (effect u) × AA.isProgress (Functor.F-hom Φ u)
 
   IsProgressPreserving =
-    Properties.ProgressPreserving I AA.isProgress CC.isProgress
+    IsProgressPreservingFor I AA.isProgress CC.isProgress
 
   deadEndFree→progressPreserving : IsDeadEndFree → IsProgressPreserving
   deadEndFree→progressPreserving rel x {a} h ph
@@ -163,6 +188,23 @@ module _ {ℓ} where
     ... | inl (z , f , pf) with recov x f
     ... | y , u , g , _ , e = y , u , pu , reflect x y u pu
       where pu = subst CC.isProgress (sym e) (CC.transʳ f g pf)
+
+ module _ (X : System {ℓ}) (D : Progress X ℓ) where
+  open Dynamics (IdImpl X) D D
+
+  termination-sound-id : IsTerminationSound
+  termination-sound-id x {z} f stop = (z , refl) , stop
+
+  dead-end-free-id : (∀ {x y} (f : X [ x , y ]) →
+    (AA.isProgress f → ⊥) → P.Enabled x → P.Enabled y) →
+    (∀ {x y} (f : X [ x , y ]) →
+      AA.isProgress f ⊎ (AA.isProgress f → ⊥)) →
+    IsDeadEndFree
+  dead-end-free-id stable dec x pa f with dec f
+  ... | inl pf =
+    _ , Category.id X , _ , refl , AA.transʳ f _ pf , AA.transʳ f _ pf
+  ... | inr np with stable f np pa
+  ... | y , g , pg = y , g , _ , refl , AA.transˡ f g pg , AA.transˡ f g pg
 
  module ProgressComposition {A M C : Category ℓ ℓ}
    (U : Implementation A M) (L : Implementation M C)

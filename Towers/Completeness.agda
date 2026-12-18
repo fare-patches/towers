@@ -39,6 +39,13 @@ module _ {ℓ} {A C : Category ℓ ℓ} (I : Implementation A C) where
      (Σ[ q ∈ Φ ⟅ y ⟆ ≡ z ] PathP (λ i → A [ p i , q i ]) (Φ .F-hom g) h))
    (lifting x)
 
+module _ {ℓ} (X : System {ℓ}) where
+ complete-id : (P : Test X) → IsComplete (IdImpl X) P P
+ complete-id P x {y} h sh = y , h , sh , refl , refl
+
+ complete-all-id : IsCompleteForAllTransitions (IdImpl X)
+ complete-all-id = complete-id (λ _ → Unit* {ℓ})
+
 module _ {ℓ} {M : Category ℓ ℓ} where
  -- MU and ML are the simplicity tests on M chosen by U and L.
  MiddleCompatible : Test M → Test M → Type ℓ

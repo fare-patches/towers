@@ -7,24 +7,25 @@ also name totality, progress preservation and two infinite-run properties.
 For those I follow [the thesis](https://fare.tunes.org/tmp/phd/thesis.pdf), §§3.2.2–3.2.4.
 All existentials here give witnesses.
 
-| Property | Definition | Composition and sufficient assumptions |
-| --- | --- | --- |
-| Soundness | `IsSound` requires $j$ to embed states and be fully faithful | `Structural.sound-compose`, no extra assumptions |
-| Termination soundness | Every reachable terminal state has a terminal meaning | `termination-sound-compose`, matching progress and lower `SplitFull` |
-| Completeness, all transitions | `IsCompleteForAllTransitions` | `complete-all-compose`, no extra assumptions |
-| Completeness, simple transitions | `IsComplete` | `complete-compose`, compatible middle tests |
-| Bounded liveness | `IsBoundedlyLive` | `bounded-compose`, matching middle test and lower `Cuts` |
-| Observability | `IsObservable` | `observable-compose`, lower simple lifting, compatible middle tests and `ComposableTests` for the two suffixes and their composite |
-| Totality | `SplitTotal` | `Structural.split-total-compose`, no extra assumptions |
-| Progress preservation | `ProgressPreserving` | `progress-compose`, lower layer lifts the requested progress transition |
-| Liveness | `IsLive` | `live-compose`, matching progress and lower `Cuts` |
-| Strong liveness | `IsStronglyLive` | `strongly-live-compose`, lower output qualifies as an upper atomic step |
+| Property | Definition | Identity | Composition and sufficient assumptions |
+| --- | --- | --- | --- |
+| [Soundness](Towers/Soundness.agda) | `IsSound` | `sound-id` | `sound-compose`, no extra assumptions |
+| [Totality](Towers/Structural.agda) | `SplitTotal` | `split-total-id` | `split-total-compose`, no extra assumptions |
+| [Completeness, all transitions](Towers/Completeness.agda) | `IsCompleteForAllTransitions` | `complete-all-id` | `complete-all-compose`, no extra assumptions |
+| [Completeness, simple transitions](Towers/Completeness.agda) | `IsComplete` | `complete-id` | `complete-compose`, compatible middle tests |
+| [Observability](Towers/Observation.agda) | `IsObservable` | `observable-id`, simple identities | `observable-compose`, lower simple lifting, compatible middle tests and `ComposableTests` for suffixes |
+| [Progress preservation](Towers/Progress.agda) | `IsProgressPreservingFor` | `progress-id` | `progress-compose`, lower layer lifts the requested progress transition |
+| [Termination soundness](Towers/Progress.agda) | `IsTerminationSound` | `termination-sound-id` | `termination-sound-compose`, matching progress structures and lower `SplitFull` |
+| [Cuts](Towers/Cuts.agda) | `AdmitsCuts` | `cuts-id` | `cuts-compose`, no extra assumptions |
+| [Bounded liveness](Towers/Bounds.agda) | `IsBoundedlyLive` | `bounded-id` | `bounded-compose`, matching middle test and lower `AdmitsCuts` |
+| [Liveness](Towers/Runs.agda) | `IsLive` | `live-id` | `live-compose`, matching progress and lower `AdmitsCuts` |
+| [Strong liveness](Towers/Runs.agda) | `IsStronglyLive` | `strongly-live-id` | `strongly-live-compose`, lower output qualifies as an upper atomic step |
 
-Start with [Implementation](Towers/Implementation.agda).
-[Completeness](Towers/Completeness.agda) and [Observation](Towers/Observation.agda)
-formalize [the recovery argument](composition.md). [Climbing](Towers/Climbing.agda)
-covers progress, bounded liveness and cuts. [Runs](Towers/Runs.agda)
-handles infinite runs. The order is always upper layer first.
+[Implementation](Towers/Implementation.agda) defines the identity and
+composition, upper layer first. The identity proofs use the same test
+on both sides. See [the recovery argument](composition.md) for how
+completeness supports the composition of observability.
+
 For bounded liveness, choose a measure and a threshold for each system.
 For example, use $P(h) = (m \leq \ell_A(h))$ for abstract transitions and
 $Q(f) = (n \leq \ell_C(f))$ for concrete transitions. The measures can
@@ -45,7 +46,7 @@ interprets just 0 and 1 by inclusion. Length is the difference of ranks.
 * The composite observes only 0. Its length-2 execution has no observable
   prefix of positive abstract length (`fails`).
 
-`Cuts` lets the lower implementation realize the upper cut as a prefix of
+`AdmitsCuts` lets the lower implementation realize the upper cut as a prefix of
 the **given** concrete execution. Realizing that prefix on some other branch
 would not help. The proof appends the remaining two concrete suffixes.
 `cuts-compose` lets this hypothesis propagate up a tower.
@@ -62,9 +63,9 @@ See `progress-compose` and `complete-compose`.
 
 ## Infinite runs
 
-A tree assigns evidence to cumulative arrows from the starting state.
+A tree assigns evidence to cumulative transitions from the starting state.
 It contains the identity, and each membership witness gives a next permitted
-step and membership of the extended arrow. An infinite sequence gives such
+step and membership of the extended transition. An infinite sequence gives such
 a tree by recording positions. Conversely one may iterate the extension
 witness from the root to select a sequence. For ordinary liveness include all
 factorizations of prefixes. From an interior cut one can append the residual
@@ -74,7 +75,7 @@ Strong liveness keeps the actual positions and takes atomic steps as inputs.
 The image tree stores a concrete witness for each middle prefix. Lower
 liveness applied to the remaining tree supplies its next step. Upper
 liveness selects a node, whose stored witness yields the composite hit.
-Liveness uses `Cuts` to close the image under prefixes. Strong liveness
+Liveness uses `AdmitsCuts` to close the image under prefixes. Strong liveness
 needs no such closure, but an arbitrary progress block need not be atomic.
 
 ## Checking

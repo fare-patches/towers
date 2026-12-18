@@ -8,6 +8,7 @@ relational vocabulary to adding “co-” to a property of the interpretation.
 ## Conventions
 
 The prefix `Is` names a condition and does not imply proof irrelevance.
+Use a verb when the predicate reads as a clause, as in `AdmitsCuts`.
 Use a noun for the data we manipulate. For example, an
 `ObservationWitness c` consists of a representative x in O and a path
 j(x) ≡ c. There can be several such witnesses. For a sound implementation,
@@ -30,7 +31,7 @@ An implementation is partial if some abstract state has no implementation.
 In composition proofs, `Upper`, `Lower` and `Composite` name the property
 modules for `U`, `L` and `U I⋆ L`. Use `VU`, `VL` and `VC` for their
 respective `View` modules. For example, `VL.Φ` interprets the lower
-layer and `Lower.Cuts` states a property of that layer.
+layer and `Lower.IsLive` states a property of that layer.
 
 ## Structural properties
 
@@ -85,9 +86,11 @@ can satisfy one recovery budget and fail another.
 | boundedly observable | `IsBoundedlyObservable` | Recovery has a uniform cost bound. |
 | strongly observable | `IsStronglyObservable` | Recovery exists and simple observable futures agree up to the supplied relation. |
 | live | `IsLive` | A productive tree closed under taking prefixes contains observable abstract progress. |
+| admits cuts | `AdmitsCuts` | Every factorization of an observed transition’s meaning has its first factor realized by an observable prefix of that same transition. |
 | boundedly live | `IsBoundedlyLive` | A sufficiently long transition factors through an observable prefix making abstract progress. |
 | strongly live | `IsStronglyLive` | Require a hit at an actual position of a productive tree, even without prefix closure. |
 | step-complete | `IsStepComplete` | Each specified abstract step has a concrete realization of arbitrary length. |
+| progress-preserving for given tests | `IsProgressPreservingFor` | If the abstract test can be met, some observed transition meets both tests. |
 | progress-preserving | `IsProgressPreserving` | Abstract enabledness guarantees an observable transition making progress on both sides. |
 | dead-end-free | `IsDeadEndFree` | When abstract progress is enabled, every concrete prefix extends to observable progress on both sides. |
 | termination-sound | `IsTerminationSound` | Every reachable concrete state with no progress is observable and has a terminal meaning. |
@@ -147,7 +150,9 @@ particular formalism requires specifying its transitions and observations.
 | observable | AG EF, home space, reachability | Recovery is relative to a specified implementation and budget. |
 | strongly observable | refinement mapping, commit point | Compare the possible meanings after simple recovery. |
 | live | divergence freedom, well-founded stuttering | The choice of progress predicates matters. |
+| admits cuts | `AdmitsCuts` | Every factorization of an observed transition’s meaning has its first factor realized by an observable prefix of that same transition. |
 | boundedly live | bounded response | A bound adds a finite test for violations. |
+| progress-preserving for given tests | `IsProgressPreservingFor` | If the abstract test can be met, some observed transition meets both tests. |
 | progress-preserving | relative deadlock freedom in Event-B | An available abstract move need not be the one realized. |
 | progress, stuttering | visible and internal actions, TLA stuttering | The designation applies to arbitrary transitions, including composites. |
 | dead-end-free | dead ends in planning, failures refinement | An escape must exist after each prefix. A run may still ignore it. |

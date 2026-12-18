@@ -12,7 +12,8 @@ open import Cubical.Data.Sigma using (snd; _,_)
 import Cubical.HITs.PropositionalTruncation as PT
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
-open import Towers.Implementation using (Implementation; IsSound)
+open import Towers.Implementation using (Implementation)
+open import Towers.Soundness using (IsSound)
 open import Towers.Structural
 open import Towers.Observation using (module Observation; IsObservable)
 open import Towers.Counterexamples.Effects

@@ -1,3 +1,8 @@
+{-
+  Bounded liveness finds an observable prefix of a given concrete
+  transition. A uniform family of bounds can use any threshold tests.
+  Counting chosen steps supplies one such family of tests.
+-}
 module Towers.Bounds where
 
 open import Cubical.Foundations.Prelude
@@ -8,15 +13,14 @@ open import Cubical.Data.Nat using (ℕ; zero; suc)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
-open import Towers.Climbing
-
+open import Towers.Cuts
 open import Towers.Runs
 open import Cubical.Data.Sum using (_⊎_; inl; inr)
 
 module _ {ℓ} where
 
  module Count (C : Category ℓ ℓ) (step : Test C) (x : Category.ob C) where
-  -- A chosen factorization, never a canonical history of an arrow.
+  -- A chosen factorization, never a canonical history of a transition.
   data Segment : ℕ → {y : Category.ob C} → C [ x , y ] → Type ℓ where
    start : Segment zero (Category.id C)
    next : ∀ {n y z} {f : C [ x , y ]} (s : Segment n f)
@@ -43,8 +47,11 @@ module _ {ℓ} where
  module Bounds {A C : Category ℓ ℓ} (I : Implementation A C) where
   open View I
   open Runs I
-  open Properties I
 
+  IsBoundedlyLive : Test A → Test C → Type ℓ
+  IsBoundedlyLive P Q = ∀ (x : O.ob) {z} (f : C [ concrete x , z ]) → Q f →
+    Σ[ y ∈ O.ob ] Σ[ g ∈ O.Hom[ x , y ] ] Σ[ r ∈ C [ concrete y , z ] ]
+      ((effect g ⋆⟨ C ⟩ r) ≡ f) × P (Functor.F-hom Φ {x} {y} g)
   -- A bound for each demanded abstract threshold. Threshold tests can
   -- come from lengths or from factorization counts.
   Uniform : (ℕ → Test A) → (ℕ → Test C) → Type ℓ
@@ -84,11 +91,44 @@ module _ {ℓ} where
   ... | y , f , s , tf , incl with b x s
   ... | z , g , at , pg = z , g , incl at , pg
 
-  strong→live : (P : Test A) (S : Test C) → IsStronglyLive P S → IsLive P S
-  strong→live P S b x T i more _ = b x T i more
+ module _ (X : System {ℓ}) where
+  open Bounds (IdImpl X)
 
-  step→strong : (atomic P : Test A) (S : Test C) →
-    (∀ {x y} (f : A [ x , y ]) → atomic f → P f) →
-    IsStronglyLive atomic S → IsStronglyLive P S
-  step→strong atomic P S sub b x T i more with b x T i more
-  ... | y , g , tg , ag = y , g , tg , sub _ ag
+  bounded-id : (P : Test X) → IsBoundedlyLive P P
+  bounded-id P x f pf = _ , f , Category.id X , Category.⋆IdR X f , pf
+
+  uniform-id : (P : ℕ → Test X) → Uniform P P
+  uniform-id P n = n , bounded-id (P n)
+
+ module _ {A M C : System {ℓ}} (U : Implementation A M)
+   (L : Implementation M C) where
+  private module VU = View U
+  private module VL = View L
+  private module Upper = Bounds U
+  private module Lower = Bounds L
+  private module Composite = Bounds (U I⋆ L)
+
+  module _ (P : Test A) (Q : Test M) (R : Test C) where
+   bounded-compose : Upper.IsBoundedlyLive P Q → Lower.IsBoundedlyLive Q R →
+     AdmitsCuts L → Composite.IsBoundedlyLive P R
+   bounded-compose hi lo cuts ((x , y) , p) f rf with lo y f rf
+   ... | z , g , r , gr , qg with upper (VL.Φ ⟅ y ⟆) p
+     (Functor.F-hom VL.Φ g) qg
+     where
+     upper : (b : Category.ob M) (e : VU.concrete x ≡ b) →
+       (h : M [ b , VL.Φ ⟅ z ⟆ ]) → Q h →
+       Σ[ m ∈ VU.O.ob ] Σ[ u ∈ VU.O.Hom[ x , m ] ]
+       Σ[ v ∈ M [ VU.concrete m , VL.Φ ⟅ z ⟆ ] ]
+       PathP (λ i → M [ e i , VL.Φ ⟅ z ⟆ ]) (VU.effect u ⋆⟨ M ⟩ v) h ×
+         P (Functor.F-hom VU.Φ u)
+     upper b = J (λ c e → (h : M [ c , VL.Φ ⟅ z ⟆ ]) → Q h →
+       Σ[ m ∈ VU.O.ob ] Σ[ u ∈ VU.O.Hom[ x , m ] ]
+       Σ[ v ∈ M [ VU.concrete m , VL.Φ ⟅ z ⟆ ] ]
+       PathP (λ i → M [ e i , VL.Φ ⟅ z ⟆ ]) (VU.effect u ⋆⟨ M ⟩ v) h ×
+         P (Functor.F-hom VU.Φ u)) (hi x)
+   ... | m , u , v , uv , pu with cutAlong L cuts y z g (sym p) refl
+     (VU.effect u) v (λ i → uv (~ i))
+   ... | w , k , t , kt , q , e =
+     ((m , w) , sym q) , ((u , k) , λ i → e (~ i)) , (t ⋆⟨ C ⟩ r) ,
+     (sym (Category.⋆Assoc C (VL.effect k) t r) ∙
+       cong (λ b → b ⋆⟨ C ⟩ r) kt ∙ gr) , pu

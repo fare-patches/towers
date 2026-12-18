@@ -1,13 +1,11 @@
 {-
   An implementation of A in C is a span A ← O → C. Neither leg is
-  constrained. IsSound singles out full subcategory inclusions.
+  constrained. View names the two legs and their actions.
 -}
 module Towers.Implementation where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv using (fiber)
-open import Cubical.Functions.Embedding using (isEmbedding)
-open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
@@ -50,11 +48,3 @@ module _ {ℓ} where
   -- A witness retains the apex object and its path to the given state.
   ObservationWitness : Category.ob C → Type ℓ
   ObservationWitness = fiber concrete
-
- -- Full faithfulness fixes the observable endpoints. Soundness also
- -- makes the choice of an observable witness over a state unique.
- IsFullyFaithful : Implementation A C → Type ℓ
- IsFullyFaithful I = Functor.isFullyFaithful (View.j I)
-
- IsSound : Implementation A C → Type ℓ
- IsSound I = isEmbedding (View.concrete I) × IsFullyFaithful I

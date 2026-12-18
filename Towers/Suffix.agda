@@ -10,7 +10,6 @@ open import Cubical.WildCat.Bicategory.Displayed
 open import Cubical.WildCat.Bicategory.Homotopy
 open import Cubical.Categories.Span.Bicategory using (Spans)
 open import Towers.Implementation
-open import Towers.Identity
 
 module _ {ℓ} where
 
@@ -36,8 +35,8 @@ module _ {ℓ} where
    IsComplete f (simple A) (simple C)
 
  recover-id : RecoverComplete {A} {A} (IdImpl (base A))
- recover-id {A} = Identity.observable (base A) (simple A) (ids A) ,
-   Identity.complete (base A) (simple A)
+ recover-id {A} = observable-id (base A) (simple A) (ids A) ,
+   complete-id (base A) (simple A)
 
  -- Upper recovery travels DOWN via lower IsComplete. Concatenate in C.
  recover-seq : {f : Arrow A M} {g : Arrow M C} →

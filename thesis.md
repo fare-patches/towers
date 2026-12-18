@@ -12,7 +12,7 @@ and a concrete effect. Neither effect needs a canonical decomposition.
 
 ### Soundness and fullness of the concrete leg
 
-[Implementation](Towers/Implementation.agda) defines soundness for a span
+[Soundness](Towers/Soundness.agda) defines soundness for a span
 $A \xleftarrow{\phi} O \xrightarrow{j} C$.
 A span is `IsSound` when its concrete leg $j$ presents a full subcategory of
 $C$. This has two independent requirements.
@@ -153,16 +153,15 @@ no condition on the choice of an initial representation by totality.
 
 ## §3.2.2 — Completeness
 
-[Identity](Towers/Identity.agda) gives the identity proofs. See
 [Completeness](Towers/Completeness.agda) and [Structural](Towers/Structural.agda)
-for the composition proofs.
+give the identity and composition proofs alongside the properties.
 
 | Property | Identity | Composition | Sufficient conditions |
 | --- | --- | --- | --- |
-| Completeness for all transitions | `totalLocallyTotal→completeForAllTransitions (total , locallyTotal)` | `complete-all-compose` | None |
-| Completeness for simple arrows | `complete` | `complete-compose` | Middle tests compatible, automatic for a shared `SimpleSystem` |
-| Totality | `total` | `Structural.split-total-compose` | None |
-| Local totality | `locallyTotal` | `Structural.split-locally-total-compose` | None |
+| Completeness for all transitions | `complete-all-id` | `complete-all-compose` | None |
+| Completeness for simple transitions | `complete-id` | `complete-compose` | Middle tests compatible, automatic for a shared `SimpleSystem` |
+| Totality | `Structural.split-total-id` | `Structural.split-total-compose` | None |
+| Local totality | `Structural.split-locally-total-id` | `Structural.split-locally-total-compose` | None |
 
 Totality means that the interpretation covers every abstract state.
 Local totality means that it is full at each fixed pair of representatives.
@@ -203,7 +202,7 @@ unreachable from 0.
 admits no proof of progress. Use `IsBoundedlyLive` with progress as both
 tests for the old one-transition condition. [Runs](Towers/Runs.agda)
 defines `IsLive` for eventual progress. See the [composition table](climbing.md)
-for the cut hypothesis and strong liveness.
+for [the cut hypothesis](Towers/Cuts.agda) and strong liveness.
 [Skipped](Towers/Counterexamples/Skipped.agda) shows how a lower transition can jump
 over the only upper-observable point of progress. Both bounded liveness
 and progress preservation can then fail to compose.
@@ -214,14 +213,17 @@ threshold. `bounded→live` needs evidence that executions reach the threshold.
 Positive real increments alone can have a finite sum. `count-diverges`
 supplies this evidence for counting steps. `BoundedStrong` uses a fixed
 number of steps. Use the atomic test for strong step preservation.
-`bounded→strong` and `step→strong` prove the corresponding implications.
-The identity realizes the same thresholds and preserves atomic steps.
+`bounded→strong` proves the first implication. [Runs](Towers/Runs.agda)
+gives `step→strong` and `strong→live`.
+On the identity, `bounded-id` and `uniform-id` reuse the requested thresholds.
+`strongly-live-id` takes the first productive step and `live-id` follows.
 
 ## §3.2.4 — Termination soundness and dead-end freedom
 
 [Progress](Towers/Progress.agda) proves that termination soundness composes with
 matching progress structures and `SplitFull` on the lower concrete leg.
-The lower terminal witness gives the endpoint. Lifting the prefix between
+The identity has the same progress test on both sides (`termination-sound-id`).
+For composition, the lower terminal witness gives the endpoint. Lifting the prefix between
 the fixed endpoints gives a middle transition to which the upper theorem
 applies. Soundness of the lower layer supplies these lifts.
 `IsTerminationSound` requires every reachable terminal
@@ -231,7 +233,8 @@ there is no outgoing progress transition. Identities are always available.
 `IsDeadEndFree` (formerly relevance) requires that when the starting
 meaning permits progress, every concrete prefix extends to observable
 progress on both sides. Taking the empty prefix gives progress preservation.
-For the converse, recovery must yield progress on both sides or leave
+For the identity, `dead-end-free-id` assumes that progress is decidable
+and that stuttering preserves enabledness. For the converse, recovery must yield progress on both sides or leave
 abstract progress enabled (`ProgressOrEnabled`).
 
 [Terminal](Towers/Counterexamples/Terminal.agda) separates the two properties.
@@ -252,7 +255,9 @@ without assuming that state spaces are sets.
 
 ## §3.2.5 — Observability
 
-`observable-compose` allows separate tests for lower recovery, lower
+When identities are simple, `observable-id` appends the identity at the
+endpoint. The same proof gives `bounded-observable-id` if the budget
+also admits identities. `observable-compose` allows separate tests for lower recovery, lower
 lifting and composite recovery. For subadditive costs,
 `bounded-observable-compose` adds the two concrete budgets.
 
@@ -270,7 +275,7 @@ distinction matters even with a single state.
 [Observation](Towers/Observation.agda) defines restricted, budgeted and
 strong variants. Strong observation gives a meaning on reachable states
 independent of the recovery up to the supplied relation. Agreement with
-the original interpretation uses simple identities. The identity case needs
+the original interpretation uses simple identities. The identity case (`strongly-observable-id`) needs
 simple futures to agree modulo that relation. [Composition](composition.md)
 covers ordinary recovery and its counterexample.
 

@@ -14,10 +14,9 @@ open import Cubical.Categories.Instances.FullSubcategory
 open import Cubical.Foundations.Equiv using (idEquiv)
 open import Cubical.Data.Sigma
 import Cubical.Categories.Span as S
-open import Towers.Implementation using
-  (Implementation; System; IsSound; IsFullyFaithful)
-open import Towers.Structural using
-  (IsInjective; observationUnique)
+open import Towers.Implementation using (Implementation; System)
+open import Towers.Structural using (IsInjective; IsFullyFaithful)
+open import Towers.Soundness using (IsSound; observationUnique)
 
 module _ {ℓ} (X : System {ℓ}) where
  observe : Type ℓ → Implementation X X
