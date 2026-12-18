@@ -82,10 +82,6 @@ open Modal S.split public renaming
   ; full-compose to split-full-compose
   )
 
-module Interpretation {ℓ} {A C : Category ℓ ℓ} (I : Implementation A C) where
- IsEmbeddingOnStates = isEmbedding (Functor.F-ob (S.Span.left I))
- IsFaithful = Functor.isFaithful (S.Span.left I)
-
 module _ {ℓ} where
  private variable
   A M C : Category ℓ ℓ
@@ -267,18 +263,6 @@ module _ {ℓ} where
   sound→injective : IsSound I → IsInjective
   sound→injective h x y e = cong (Functor.F-ob φ)
     (isEmbedding→Inj (h .fst) x y e)
-
-  embedding→functional : Interpretation.IsEmbeddingOnStates I → IsFunctional
-  embedding→functional h x y e = cong (Functor.F-ob j)
-    (isEmbedding→Inj h x y e)
-
-  faithful→locallyFunctional : Interpretation.IsFaithful I → IsLocallyFunctional
-  faithful→locallyFunctional = Meaning.faithful→locallyInjective
-    (S.converseSpan I)
-
-  locallyFunctional→faithful : IsFaithful I → IsLocallyFunctional →
-    Interpretation.IsFaithful I
-  locallyFunctional→faithful h agree x y f g e = h x y f g (agree f g e)
 
  injective-id : IsInjective (IdImpl A)
  injective-id _ _ e = e

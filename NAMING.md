@@ -30,8 +30,7 @@ An implementation is partial if some abstract state has no implementation.
 ## Structural properties
 
 Relational names read downwards. Unqualified functor names refer to j.
-The `Interpretation` namespace refers to φ. “Locally”
-fixes two objects of O before considering transitions. Thus totality
+“Locally” fixes two objects of O before considering transitions. Thus totality
 and local totality concern the left leg. Earlier drafts called local
 totality “fullness”, and the code later called it “cofullness”.
 
@@ -49,12 +48,9 @@ totality “fullness”, and the code later called it “cofullness”.
 | fully faithful | `IsFullyFaithful` | j induces equivalences on hom-sets |
 | sound | `IsSound` | j embeds states and is fully faithful |
 
-For an arbitrary span, φ can identify witnesses with the same concrete
-image. The stronger conditions on φ are `Interpretation.IsEmbeddingOnStates`
-and `Interpretation.IsFaithful`. In a sound span the local functionality test
-is equivalent to faithfulness of φ. Agreement on state images alone
-does not imply that the fibers of j are propositions. Soundness requires
-that stronger property, without assuming state spaces are sets.
+Injectivity allows several witnesses over the same concrete state if
+they agree on its abstract meaning. Soundness requires the fibers of j
+to be propositions, without assuming that state spaces are sets.
 
 Structural existence tests use pointwise propositional truncation.
 `SplitTotal`, `SplitLocallyTotal`, `SplitSurjective` and `SplitFull` supply
