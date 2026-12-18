@@ -20,8 +20,7 @@ module _ {ℓ} where
    base : System {ℓ}
    simple : Test base
    ids : ∀ {x} → simple (Category.id base {x})
-   closed : ∀ {x y z} (f : base [ x , y ]) (g : base [ y , z ]) →
-     simple f → simple g → simple (f ⋆⟨ base ⟩ g)
+   closed : BottomClosed {C = base} simple
  open SimpleSystem
 
  private variable
@@ -44,8 +43,8 @@ module _ {ℓ} where
    RecoverComplete {A} {M} f → RecoverComplete {M} {C} g →
    RecoverComplete {A} {C} (f I⋆ g)
  recover-seq {A} {M} {C} {f} {g} (o , u) (r , l) =
-   Composition.observable-compose f g {simple M} {simple M} {simple C}
-     (λ _ s → s) (closed C) o r l ,
+   Composition.observable-compose f g {simple M} {simple M}
+     {simple C} {simple C} {simple C} (λ _ s → s) (closed C) o r l ,
    Composition.complete-compose f g {simple A} {simple M} {simple M}
      {simple C} (λ _ s → s) u l
 

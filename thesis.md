@@ -233,6 +233,10 @@ without assuming that state spaces are sets.
 
 ## §3.2.5 — Observability
 
+`observable-compose` allows separate tests for lower recovery, lower
+lifting and composite recovery. For subadditive costs,
+`bounded-observable-compose` adds the two concrete budgets.
+
 [Suffix](Towers/Suffix.agda) constructs `ObservableImplementations` for
 systems with a shared middle test and simple transitions closed under
 identity and composition. Its morphisms carry both recovery and exact
@@ -282,7 +286,7 @@ keeps the written variants distinct where the prose changes a label.
 | `liveness`, `bounded-liveness` | Interior cuts are permitted. A single progress transition is the special bound discussed above. |
 | `strong-liveness`, `bounded-strong-liveness` | Use actual atomic boundaries. `MeasuredStrong` tests the cumulative effect of an arbitrary segment. The step count specialization requires its own bound. |
 | `relevance`, `advance-preservation` | The abstract progress transition in the premise witnesses enabledness. The output transition can differ. Dead-end freedom tests the whole extended concrete arrow. The terminal counterexample satisfies `PreservesObservation`. |
-| `observability`, `observability-3` | Only the suffix is constrained. An observable endpoint suffices given `SplitFull`. Otherwise require an apex transition for the whole composite. The two recovery effects require closure for composition. |
+| `observability`, `observability-3` | Only the suffix is constrained. An observable endpoint suffices given `SplitFull`. Otherwise require an apex transition for the whole composite. The two suffixes must compose into an accepted suffix. Their tests may differ. |
 
 The thesis calls the concrete inclusion injective. Agda permits distinct
 witnesses of observability for one state. Require proposition-valued fibers

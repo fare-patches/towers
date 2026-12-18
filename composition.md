@@ -15,12 +15,17 @@ The upper implementation $P \xleftarrow{G} U \xrightarrow{i} A$ composes
 with it by pullback $U \times_A O$. A lower transition appears in the
 pullback with an upper transition matching its interpretation.
 
-Each completeness or observability claim specifies which transitions count as simple. Write $S_C$ for lower concrete simplicity and $S_P$ for upper abstract simplicity. At the shared middle level, distinguish $S_M^U$ (upper concrete) and $S_M^L$ (lower abstract). The sufficient hypotheses for the conjunction are
+At the middle level, $S_M^U$ tests transitions produced by the upper
+implementation and $S_M^L$ tests requests accepted by the lower one.
+Both composition proofs use `MiddleCompatible`, which gives
+$S_M^U(u) \to S_M^L(u)$ for every middle transition $u$.
 
-1. $S_M^U(u) \to S_M^L(u)$ for each middle arrow $u$ (`MiddleCompatible`).
-2. Two composable $S_C$ arrows have $S_C$ composite (`BottomClosed`).
-
-Using the same wide subcategory at each interface is one way to satisfy the hypotheses. The proofs below require neither identity closure nor proof irrelevance. The lifting and recovery properties supply actual witnesses.
+Observability also uses three tests on concrete transitions.
+`ComposableTests R L T` says that whenever $s$ passes the lower recovery
+test $R$ and $t$ passes the lower lifting test $L$, their composite
+$t\circ s$ passes the resulting recovery test $T$. Choosing the same
+test for all three gives the special case `BottomClosed`. Neither proof
+requires identity closure or proof irrelevance.
 
 * **Observability (safe-point recovery).** Start at $o$ in $O$ and take a
   concrete prefix $f:j(o)\to x$. Find a transition $h:o\to y$ in $O$ and a
@@ -33,20 +38,20 @@ Using the same wide subcategory at each interface is one way to satisfy the hypo
 
 ## Composition theorem
 
-If both layers have observability and completeness with compatible middle
-tests and composition-closed bottom simplicity, their composite has both
-properties. Start at $(b,o)$ in the pullback. We suppress transport along
+If both layers are observable and complete under the compatibility
+conditions above, the composite is observable with test $T$ and
+complete with concrete test $L$. Start at $(b,o)$ in the pullback. We suppress transport along
 the matching path $i(b)=F(o)$ in the following argument.
 
 **Recovery.** Interrupt after a concrete prefix $f:j(o)\to x$.
 
-1. Lower recovery yields a simple $s:x\to j(y)$ and $h:o\to y$ with
+1. Lower recovery yields $s:x\to j(y)$ passing $R$ and $h:o\to y$ with
    $j(h)=s\circ f$. The interpretation $F(h)$ is a middle prefix.
 2. Upper recovery yields a simple $u:F(y)\to i(d)$ and $v:b\to d$ with
    $i(v)=u\circ F(h)$. The middle compatibility hypothesis makes $u$
    eligible for lower lifting.
 3. Lower lifting at **$y$** yields $k:y\to w$ with $F(k)=u$ and $j(k)$
-   simple. Thus $j(k)\circ s$ is simple. The transition $(v,k\circ h)$
+   passing $L$. Thus $j(k)\circ s$ passes $T$. The transition $(v,k\circ h)$
    belongs to the pullback because $i(v)=F(k\circ h)$. Its concrete
    effect is $j(k)\circ s\circ f$.
 
@@ -66,11 +71,13 @@ even when states have higher paths.
 
 ## If “simple” means bounded
 
-For separate parameters it suffices that upper recovery outputs middle suffixes accepted by lower lifting, and that concatenating the two bottom suffixes fits the composite recovery parameter. Likewise upper lifts must land in the domain of lower lifting. This formulation also works for fixed length budgets, which generally fail closure under concatenation.
+[Observation](Towers/Observation.agda) proves `bounded-observable-compose`
+for any subadditive concrete cost. If lower recovery costs at most $r$
+and lifting an accepted middle suffix costs at most $l$, composite
+recovery costs at most $r+l$. For instance, two budgets of 100 give a
+budget of 200. The interrupted prefix contributes nothing to this sum.
 
-`_I⋆_` composes implementations independently of budgets. The theorem
-`observable-compose` uses a single composition-closed bottom test. A bound
-that grows under composition needs a corresponding bound on the result. For example, take additive path length and monotone bounds. Let lower and upper recovery cost at most $r_L$ and $r_U$ steps in their respective concrete machines. Suppose lifting a simple middle transition of length at most $n$ costs at most $L(n)$ bottom steps, and lifting a simple top transition of length at most $n$ costs at most $U(n)$ middle steps. Provided the domains include the bounds used, composite recovery costs at most $r_L+L(r_U)$ and composite lifting costs at most $L(U(n))$. The interrupted prefix is already executed and contributes nothing to the recovery budget.
+For example, take additive path length and monotone bounds. Let lower and upper recovery cost at most $r_L$ and $r_U$ steps in their respective concrete machines. Suppose lifting a simple middle transition of length at most $n$ costs at most $L(n)$ bottom steps, and lifting a simple top transition of length at most $n$ costs at most $U(n)$ middle steps. Provided the domains include the bounds used, composite recovery costs at most $r_L+L(r_U)$ and composite lifting costs at most $L(U(n))$.
 
 ## A finite counterexample
 

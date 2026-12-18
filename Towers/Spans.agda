@@ -37,6 +37,14 @@ module _ {ℓ} {A C : Category ℓ ℓ} (I : Implementation A C) where
      isSimple k × PathP (λ i → C [ p i , j ⟅ y ⟆ ]) (j .F-hom g) (h ⋆⟨ C ⟩ k))
    (ext x)
 
+module _ {ℓ} {C : Category ℓ ℓ} where
+ ComposableTests : Test C → Test C → Test C → Type ℓ
+ ComposableTests P Q R = ∀ {x y z} (s : C [ x , y ]) (t : C [ y , z ]) →
+   P s → Q t → R (s ⋆⟨ C ⟩ t)
+
+ BottomClosed : Test C → Type ℓ
+ BottomClosed S = ComposableTests S S S
+
 module Composition {ℓ} {A M C : Category ℓ ℓ}
     (U : Implementation A M) (L : Implementation M C) where
  module H = View U
@@ -63,10 +71,6 @@ module Composition {ℓ} {A M C : Category ℓ ℓ}
  ... | v , g , sg , q , e = ((u , v) , sym q) , ((f , g) , λ i → e (~ i)) ,
    sg , eq
 
- BottomClosed : Test C → Type ℓ
- BottomClosed isSimpleC = ∀ {x y z} (s : C [ x , y ]) (t : C [ y , z ]) →
-   isSimpleC s → isSimpleC t → isSimpleC (s ⋆⟨ C ⟩ t)
-
  -- The first path changes the source, the second changes the target.
  stitch : ∀ {a b c d} (p : a ≡ b) (q : c ≡ d)
   {f : M [ a , c ]} {g : M [ b , c ]} {h : M [ b , d ]} →
@@ -77,20 +81,24 @@ module Composition {ℓ} {A M C : Category ℓ ℓ}
    comp (λ k → M [ p (i ∨ ~ k) , q (i ∧ k) ])
      (λ k → λ { (i = i0) → s (~ k) ; (i = i1) → t k }) g
 
+ -- The concrete suffix first restores lower observability, then
+ -- realizes the middle suffix requested by the upper implementation.
  observable-compose :
-   {isSimpleMU isSimpleML : Test M} {isSimpleC : Test C} →
-   MiddleCompatible isSimpleMU isSimpleML → BottomClosed isSimpleC →
-   H.IsObservable isSimpleMU → B.IsObservable isSimpleC →
-   B.IsComplete isSimpleML isSimpleC →
-   D.IsObservable isSimpleC
- observable-compose {isSimpleMU} compat closed hi lo lifting ((x , y) , p) f
+   {isSimpleMU isSimpleML : Test M} →
+   {lowerSuffix liftedSuffix compositeSuffix : Test C} →
+   MiddleCompatible isSimpleMU isSimpleML →
+   ComposableTests {C = C} lowerSuffix liftedSuffix compositeSuffix →
+   H.IsObservable isSimpleMU → B.IsObservable lowerSuffix →
+   B.IsComplete isSimpleML liftedSuffix →
+   D.IsObservable compositeSuffix
+ observable-compose {isSimpleMU} compat combine hi lo lifting ((x , y) , p) f
    with lo y f
  ... | z , g , s , ss , e with extendAlong U {isSimpleMU} hi x p
    (B.Φ .F-hom {y} {z} g)
  ... | u , h , t , qt , a with lifting z t (compat t qt)
  ... | v , k , sk , q , b =
    ((u , v) , sym q) , ((h , g ⋆⟨ B.O ⟩ k) , match) ,
-   (s ⋆⟨ C ⟩ B.effect k) , closed s _ ss sk ,
+   (s ⋆⟨ C ⟩ B.effect k) , combine s _ ss sk ,
    (B.j .F-seq g k ∙ cong (λ r → r ⋆⟨ C ⟩ B.effect k) e ∙
     C .⋆Assoc f s (B.effect k))
    where

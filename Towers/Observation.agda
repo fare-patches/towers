@@ -4,14 +4,18 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Data.Unit
 open import Cubical.Data.Empty using (⊥)
-open import Cubical.Data.Nat using (ℕ; zero; suc)
+open import Cubical.Data.Nat using (ℕ; _+_)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
+open import Towers.Spans using (module Composition)
 open import Towers.Structural using (SplitFull)
-open import Cubical.Data.Nat.Order using (_≤_)
+open import Cubical.Data.Nat.Order using (_≤_; ≤-trans; ≤-+-≤)
 
 module _ {ℓ} where
+
+ within : {C : Category ℓ ℓ} → (∀ {x y} → C [ x , y ] → ℕ) → ℕ → Test C
+ within cost n f = Lift ℓ (cost f ≤ n)
 
  module Observation {A C : Category ℓ ℓ} (I : Implementation A C) where
   open View I
@@ -49,7 +53,7 @@ module _ {ℓ} where
    Bounded budget = IsObservable (λ f → isSimple f × budget f)
 
    IsBoundedlyObservable : (∀ {x y} → C [ x , y ] → ℕ) → Type ℓ
-   IsBoundedlyObservable cost = Σ[ n ∈ ℕ ] Bounded (λ f → Lift ℓ (cost f ≤ n))
+   IsBoundedlyObservable cost = Σ[ n ∈ ℕ ] Bounded (within {C} cost n)
 
    forget-bound : (budget : Test C) → Bounded budget → IsObservable isSimple
    forget-bound budget obs x f with obs x f
@@ -81,3 +85,23 @@ module _ {ℓ} where
    agrees (obs , unique) ids x =
      unique x (Category.id C) (forget-effect obs x (Category.id C))
        (x , Category.id C , ids)
+
+ -- Only the two suffixes contribute to the cost after interruption.
+ module _ {A M C : Category ℓ ℓ} (U : Implementation A M)
+   (L : Implementation M C) (cost : ∀ {x y} → C [ x , y ] → ℕ) where
+  private
+   budget = within {C} cost
+
+  bounded-observable-compose :
+    (subadditive : ∀ {x y z} (s : C [ x , y ]) (t : C [ y , z ]) →
+      cost (s ⋆⟨ C ⟩ t) ≤ cost s + cost t) →
+    (isSimpleM : Test M) (r l : ℕ) →
+    View.IsObservable U isSimpleM →
+    View.IsObservable L (budget r) →
+    View.IsComplete L isSimpleM (budget l) →
+    View.IsObservable (U I⋆ L) (budget (r + l))
+  bounded-observable-compose subadditive isSimpleM r l =
+    Composition.observable-compose U L {isSimpleM} {isSimpleM}
+      {budget r} {budget l} {budget (r + l)} (λ _ p → p)
+      (λ s t p q → lift (≤-trans (subadditive s t)
+        (≤-+-≤ (lower p) (lower q))))

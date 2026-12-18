@@ -14,7 +14,7 @@ All existentials here give witnesses.
 | Completeness, all transitions | `IsCompleteForAllTransitions` | `complete-all-compose`, no extra assumptions |
 | Completeness, simple transitions | `IsComplete` | `complete-compose`, compatible middle tests |
 | Bounded liveness | `IsBoundedlyLive` | `bounded-compose`, matching middle test and lower `Cuts` |
-| Observability | `IsObservable` | `observable-compose`, lower simple lifting, compatible middle tests and closure of bottom simplicity under composition |
+| Observability | `IsObservable` | `observable-compose`, lower simple lifting, compatible middle tests and `ComposableTests` for the two suffixes and their composite |
 | Totality | `SplitTotal` | `total-compose`, no extra assumptions |
 | Progress preservation | `ProgressPreserving` | `progress-compose`, lower layer lifts the requested progress transition |
 | Liveness | `IsLive` | `live-compose`, matching progress and lower `Cuts` |
