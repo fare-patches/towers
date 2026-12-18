@@ -140,18 +140,21 @@ componentwise. Applying `decorated` admits all span maps. To preserve
 choices of states, start with marked spans. To preserve chosen lifts as
 well, use `HomProperty₂` to restrict comparisons by a proposition.
 
-[Towers.Category](Towers/Category.agda) assembles
-`PreservingTotalLocallyTotalBicategory` and
-`PreservingTotalLocallyTotalCategory` from these
-[presentations](Towers/TotalLocallyTotal/Base.agda). The graph of a
-chosen representative marks an object by a state and a path from its
-representative to that object. Composition pairs marks. A comparison
-acts on marks and preserves selected transitions. The equivalence
-[`Towers.TotalLocallyTotal.comparisons`](Towers/TotalLocallyTotal/Properties.agda)
-identifies this data with a span map,
-a path in each fiber carrying the chosen representative to the target
-choice, and preservation of selected transitions. The path includes the
-proof of meaning. `representatives` extracts it from a comparison.
+[Towers.Category](Towers/Category.agda) specializes Cubical's
+[`SpansWithChoices`](https://github.com/fare-patches/cubical/blob/2f8bca0d2f6f536bb4296a4bd167498cfb676f5b/Cubical/Categories/Span/Choices.agda)
+as `PreservingTotalLocallyTotalBicategory`. Its homotopy category is
+`PreservingTotalLocallyTotalCategory`.
+
+Given an implementation $I$ and witnesses `s : SplitTotal I` and
+`l : SplitLocallyTotal I`, use `withChoices I (s , l)` from
+`Cubical.Categories.Span.Choices`. It marks an apex object by an abstract
+state and a path from its chosen representative to that object.
+Composition pairs marks. A comparison acts on marks and preserves
+selected transitions. The equivalence `comparisons` identifies this
+data with a span map, a path in each fiber carrying the chosen
+representative to the target choice, and preservation of selected
+transitions. The path includes the proof of meaning.
+`representatives` extracts it from a comparison.
 
 `Forgetful.bicategory P` and `Forgetful.category P` retain the evidence
 on 1-cells and allow every comparison. The identity span map then gives an

@@ -15,7 +15,7 @@ make check
 `Towers/` and typechecks it with warnings treated as errors. If Agda 2.8.0
 is installed as `agda-2.8`, run `make check AGDA=agda-2.8`.
 
-[cubical]: https://github.com/fare-patches/cubical/tree/1de9c9031b75d5da291de4ffee1b693e546b0e69
+[cubical]: https://github.com/fare-patches/cubical/tree/2f8bca0d2f6f536bb4296a4bd167498cfb676f5b
 
 [Naming conventions](NAMING.md) distinguish existence from chosen witnesses.
 
@@ -44,7 +44,7 @@ For example, `Towers.Completeness` re-exports
 | [PreservingLocallyTotalBicategory](Towers/Category.agda) | Chosen transition lifts at all observable endpoints |
 
 Both constructions allow lifts that need not respect composition.
-Each ordinary category identifies presentations up to comparisons
+Each ordinary category identifies implementations up to comparisons
 invertible **with those preservation requirements**. State spaces may
 have higher paths. Transition categories may have equations.
 

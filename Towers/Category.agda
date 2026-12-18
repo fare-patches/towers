@@ -13,11 +13,10 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Span.Bicategory using (Spans; SpanCategory)
 open import Cubical.Categories.Span.Map using (idSpanMap; ⋆MapIdL)
 import Cubical.Categories.Span.Split as L
-import Cubical.Categories.Span.Marked as M
+open import Cubical.Categories.Span.Choices using (SpansWithChoices)
 open import Cubical.WildCat.Base using (WildCatIso; wildiso)
 open import Cubical.WildCat.Bicategory
 open import Cubical.WildCat.Bicategory.Decorated
-open import Cubical.WildCat.Bicategory.HomProperty₂
 open import Cubical.WildCat.Bicategory.Homotopy
 open import Towers.Implementation
 open import Towers.Soundness.Properties using (soundDecoration)
@@ -26,8 +25,6 @@ open import Towers.Structural
 open import Towers.Test using (SimpleSystem)
 open import Towers.Observation.Composition
   using (observableAndCompleteDecoration)
-open import Towers.TotalLocallyTotal.Preservation
-  using (presentationDecoration; preserving)
 
 open Functor
 
@@ -118,8 +115,7 @@ module _ {ℓ : Level} where
   PreservingTotalLocallyTotalBicategory :
     WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
   PreservingTotalLocallyTotalBicategory =
-    restrict (decorated M.MarkedSpans (λ X → X) presentationDecoration)
-      preserving
+    SpansWithChoices {ℓ} {ℓ}
 
   PreservingTotalLocallyTotalCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
   PreservingTotalLocallyTotalCategory =
