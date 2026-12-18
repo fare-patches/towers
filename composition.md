@@ -105,7 +105,7 @@ The earlier term “safe” refers to the simplicity test in these arguments.
 
 ## Review of the existing model
 
-* The library's [Span.Properties](https://github.com/fare-patches/cubical/blob/10fa8497e693f98941379e351b4d54452a9bb48b/Cubical/Categories/Span/Properties.agda) proves both unit laws and associativity. The laws require no simplicity tests. [Test.agda](Towers/Test.agda) fixes a test on each `SimpleSystem` when a category needs matching tests.
+* The library's [Span.Properties](https://github.com/fare-patches/cubical/blob/365876e5125c0c252792a8b13c627a95214e1f8c/Cubical/Categories/Span/Properties.agda) proves both unit laws and associativity. The laws require no simplicity tests. [Test.agda](Towers/Test.agda) fixes a test on each `SimpleSystem` when a category needs matching tests.
 * `BoundedLiveness` now requires a factorization of the supplied execution. See [the liveness results](climbing.md).
 * `ObservationWitness`, both simplicity predicates, and `Progress.isProgress` take values in `Type`. Describing them as subsets would ordinarily require proposition-valued membership. The present types allow richer evidence, and the interpretation can depend on that evidence. The composition proofs preserve it.
 
@@ -118,40 +118,40 @@ their middle effects. The outer functors give its abstract and concrete
 effects.
 
 At fixed apex levels the span maps form a wild category. The
-[horizontal composition functor](https://github.com/fare-patches/cubical/blob/10fa8497e693f98941379e351b4d54452a9bb48b/Cubical/Categories/Span/Horizontal.agda)
+[horizontal composition functor](https://github.com/fare-patches/cubical/blob/365876e5125c0c252792a8b13c627a95214e1f8c/Cubical/Categories/Span/Horizontal.agda)
 preserves identities and satisfies interchange. The
-[coherence proofs](https://github.com/fare-patches/cubical/blob/10fa8497e693f98941379e351b4d54452a9bb48b/Cubical/Categories/Span/Coherence.agda)
+[coherence proofs](https://github.com/fare-patches/cubical/blob/365876e5125c0c252792a8b13c627a95214e1f8c/Cubical/Categories/Span/Coherence.agda)
 establish naturality of the unitors and associator, the triangle, and
 the pentagon without requiring the object types to be sets.
-The [wild bicategory of spans](https://github.com/fare-patches/cubical/blob/10fa8497e693f98941379e351b4d54452a9bb48b/Cubical/Categories/Span/Bicategory.agda) packages these laws.
+The [wild bicategory of spans](https://github.com/fare-patches/cubical/blob/365876e5125c0c252792a8b13c627a95214e1f8c/Cubical/Categories/Span/Bicategory.agda) packages these laws.
 [Towers.Category](Towers/Category.agda) uses it to construct
 [categories of implementations](thesis.md#ordinary-categories-and-wild-bicategories).
 
 ### Chosen and truncated lifts
 
 [Structural](Towers/Structural.agda) gives implementation names to
-[Cubical's relational laws](https://github.com/fare-patches/cubical/blob/10fa8497e693f98941379e351b4d54452a9bb48b/Cubical/Categories/Span/Relation/Properties.agda).
+[Cubical's relational laws](https://github.com/fare-patches/cubical/blob/365876e5125c0c252792a8b13c627a95214e1f8c/Cubical/Categories/Span/Relation/Properties.agda).
 In `TotalityLaws`, `leftTotalCompose` and `rightTotalCompose` give
 composition of totality and surjectivity. Their local counterparts
 `locallyLeftTotalCompose` and `locallyRightTotalCompose` give composition
 of local totality and fullness. The same laws apply to pointwise
 truncated fibers (`propTruncFamily`) and chosen preimages (`identityFamily`).
 
-The [grid example](https://github.com/fare-patches/cubical/blob/10fa8497e693f98941379e351b4d54452a9bb48b/Cubical/Categories/Span/Split/Examples.agda)
+The [grid example](https://github.com/fare-patches/cubical/blob/365876e5125c0c252792a8b13c627a95214e1f8c/Cubical/Categories/Span/Split/Examples.agda)
 shows why chosen lifts need not respect composition. East and north
 commute on the grid. Recording them as distinct letters in a word
 breaks that equation.
 
 For three spans, `leftTotalAssoc` and `locallyLeftTotalAssoc` in
-[Span.Relation.Properties](https://github.com/fare-patches/cubical/blob/10fa8497e693f98941379e351b4d54452a9bb48b/Cubical/Categories/Span/Relation/Properties.agda)
+[Span.Relation.Properties](https://github.com/fare-patches/cubical/blob/365876e5125c0c252792a8b13c627a95214e1f8c/Cubical/Categories/Span/Relation/Properties.agda)
 both hold by `refl`. Applying the associator to a chosen object or effect
 gives the other bracketing's choice, including the equation in its fiber.
 In `SplitSpans`, every comparison preserves the selected lifts.
-[`SpansWithChoices`](https://github.com/fare-patches/cubical/blob/10fa8497e693f98941379e351b4d54452a9bb48b/Cubical/Categories/Span/Choices.agda)
+[`SpansWithChoices`](https://github.com/fare-patches/cubical/blob/365876e5125c0c252792a8b13c627a95214e1f8c/Cubical/Categories/Span/Choices.agda)
 also requires an action on marks, so comparisons preserve the chosen
 representatives as well.
 
-The [equivalence for marked spans](https://github.com/fare-patches/cubical/blob/10fa8497e693f98941379e351b4d54452a9bb48b/Cubical/Categories/Span/Marked/Equivalence.agda)
+The [equivalence for marked spans](https://github.com/fare-patches/cubical/blob/365876e5125c0c252792a8b13c627a95214e1f8c/Cubical/Categories/Span/Marked/Equivalence.agda)
 uses a marked representative over each state and uniqueness in that
 marked fiber. For a fixed span map, `actions` identifies an action on
 marks with a path in each target fiber preserving the representative
@@ -163,11 +163,11 @@ map, even when states have higher paths.
 ## Checking the proofs
 
 Use Agda 2.8.0 and register `cubical.agda-lib` from the
-[pinned Cubical fork](https://github.com/fare-patches/cubical/tree/10fa8497e693f98941379e351b4d54452a9bb48b).
+[pinned Cubical fork](https://github.com/fare-patches/cubical/tree/365876e5125c0c252792a8b13c627a95214e1f8c).
 This revision is on the `spans` branch of `fare-patches/cubical`.
 It is the only library Towers needs.
 
-The fork builds [span composition](https://github.com/fare-patches/cubical/blob/10fa8497e693f98941379e351b4d54452a9bb48b/Cubical/Categories/Span.agda) on a [path pullback](https://github.com/fare-patches/cubical/blob/10fa8497e693f98941379e351b4d54452a9bb48b/Cubical/Categories/Instances/PathPullback.agda).
+The fork builds [span composition](https://github.com/fare-patches/cubical/blob/365876e5125c0c252792a8b13c627a95214e1f8c/Cubical/Categories/Span.agda) on a [path pullback](https://github.com/fare-patches/cubical/blob/365876e5125c0c252792a8b13c627a95214e1f8c/Cubical/Categories/Instances/PathPullback.agda).
 
 Run the complete development from the repository root.
 

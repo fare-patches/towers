@@ -67,7 +67,7 @@ Faithfulness and full faithfulness are functor properties.
 | locally functional | `isLocallyFunctional` | `isLocallyRightUnique` | equal abstract transitions give equal concrete transitions |
 | locally injective | `isLocallyInjective` | `isLocallyLeftUnique` | equal concrete transitions give equal abstract transitions |
 | faithful | `isFaithful` | `isFaithful j` | j is faithful |
-| fully faithful | `isFullyFaithful` | `isFullyFaithful j` | j induces equivalences on hom-sets |
+| fully faithful (anafunctorial soundness) | `isFullyFaithful` | `isFullyFaithful j` | j induces equivalences on hom-sets |
 | sound | `isSound` | Defined in Towers | j embeds states and is fully faithful |
 
 Injectivity allows several witnesses over the same concrete state if
