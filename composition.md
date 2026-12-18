@@ -24,7 +24,7 @@ Observability also uses three tests on concrete transitions.
 `ComposableTests R L T` says that whenever $s$ passes the lower recovery
 test $R$ and $t$ passes the lower lifting test $L$, their composite
 $t\circ s$ passes the resulting recovery test $T$. Choosing the same
-test for all three gives the special case `BottomClosed`. Neither proof
+test for all three gives the special case `IsClosedUnderComposition`. Neither proof
 requires identity closure or proof irrelevance.
 
 * **Observability (safe-point recovery).** Start at $o$ in $O$ and take a

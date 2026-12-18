@@ -20,7 +20,7 @@ module _ {ℓ} where
    base : System {ℓ}
    simple : Test base
    ids : ∀ {x} → simple (Category.id base {x})
-   closed : BottomClosed {C = base} simple
+   closed : IsClosedUnderComposition {C = base} simple
  open SimpleSystem
 
  private variable

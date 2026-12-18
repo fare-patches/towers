@@ -42,8 +42,8 @@ module _ {ℓ} {C : Category ℓ ℓ} where
  ComposableTests P Q R = ∀ {x y z} (s : C [ x , y ]) (t : C [ y , z ]) →
    P s → Q t → R (s ⋆⟨ C ⟩ t)
 
- BottomClosed : Test C → Type ℓ
- BottomClosed S = ComposableTests S S S
+ IsClosedUnderComposition : Test C → Type ℓ
+ IsClosedUnderComposition S = ComposableTests S S S
 
 module Composition {ℓ} {A M C : Category ℓ ℓ}
     (U : Implementation A M) (L : Implementation M C) where
