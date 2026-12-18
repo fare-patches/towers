@@ -25,17 +25,17 @@ strict .Progress.idIsNotProgress (n , p) = n p
 strict .Progress.transˡ f g (n , p) = (λ x → n (f x)) , p
 strict .Progress.transʳ f g (n , p) = n , g p
 
-module Example = Dynamics (upper I⋆ lower) abstractMotion strict
+module Composite = Dynamics (upper I⋆ lower) abstractMotion strict
 
-preserves : Example.PreservesObservation
+preserves : Composite.PreservesObservation
 preserves {false} {false} _ _ o = o
 preserves {false} {true} f no _ = Cubical.Data.Empty.rec (no ((λ x → x) , tt))
 preserves {true} _ _ o = Cubical.Data.Empty.rec (invisible o)
 
-deadEndFree : Example.IsDeadEndFree
+deadEndFree : Composite.IsDeadEndFree
 deadEndFree _ (_ , _ , ())
 
-fails : Example.IsTerminationSound → ⊥
+fails : Composite.IsTerminationSound → ⊥
 fails sound = invisible (sound start {true} (λ _ → tt)
   (λ { (_ , _ , (n , _)) → n tt }) .fst)
 

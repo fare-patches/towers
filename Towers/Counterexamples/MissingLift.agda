@@ -58,7 +58,7 @@ upper : Implementation Middle Middle
 upper = S.span (FullSubcategory Middle Visible)
   (FullInclusion _ _) (FullInclusion _ _)
 
-module T = View (upper I⋆ lower)
+module VC = View (upper I⋆ lower)
 
 lower-observable : IsObservable lower (λ _ → Unit)
 lower-observable x {y} f = y , f , (λ x → x) , tt , refl
@@ -72,10 +72,10 @@ upper-fails-stay : IsObservable upper (λ {x} {y} _ → x ≡ y) → ⊥
 upper-fails-stay obs with obs (false , tt) {true} (λ _ → tt)
 ... | (z , oz) , _ , _ , p , _ = subst Visible (sym p) oz
 
-start : T.O.ob
+start : VC.O.ob
 start = ((false , tt) , false) , refl
 
-invisible : T.ObservationWitness true → ⊥
+invisible : VC.ObservationWitness true → ⊥
 invisible ((((z , oz) , y) , p) , q) = subst Visible (p ∙ q) oz
 
 composite-fails : IsObservable (upper I⋆ lower) (λ _ → Unit) → ⊥

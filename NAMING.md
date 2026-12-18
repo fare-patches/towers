@@ -27,6 +27,11 @@ computations are objects and implementations up to invertible comparison
 are morphisms. The comparison determines which choices are significant.
 An implementation is partial if some abstract state has no implementation.
 
+In composition proofs, `Upper`, `Lower` and `Composite` name the property
+modules for `U`, `L` and `U I⋆ L`. Use `VU`, `VL` and `VC` for their
+respective `View` modules. For example, `VL.Φ` interprets the lower
+layer and `Lower.Cuts` states a property of that layer.
+
 ## Structural properties
 
 Relational names read downwards. Unqualified functor names refer to j.

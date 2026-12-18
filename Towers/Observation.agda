@@ -51,8 +51,8 @@ module _ {ℓ} {C : Category ℓ ℓ} where
 
 module _ {ℓ} {A M C : Category ℓ ℓ}
     (U : Implementation A M) (L : Implementation M C) where
- private module H = View U
- private module B = View L
+ private module VU = View U
+ private module VL = View L
 
  -- The concrete suffix first restores lower observability, then
  -- realizes the middle suffix requested by the upper implementation.
@@ -67,19 +67,19 @@ module _ {ℓ} {A M C : Category ℓ ℓ}
  observable-compose {isSimpleMU} compat combine hi lo lifting ((x , y) , p) f
    with lo y f
  ... | z , g , s , ss , e with extendAlong U {isSimpleMU} hi x p
-   (B.Φ .F-hom {y} {z} g)
+   (VL.Φ .F-hom {y} {z} g)
  ... | u , h , t , qt , a with lifting z t (compat t qt)
  ... | v , k , sk , q , b =
-   ((u , v) , sym q) , ((h , g ⋆⟨ B.O ⟩ k) , match) ,
-   (s ⋆⟨ C ⟩ B.effect k) , combine s _ ss sk ,
-   (B.j .F-seq g k ∙ cong (λ r → r ⋆⟨ C ⟩ B.effect k) e ∙
-    C .⋆Assoc f s (B.effect k))
+   ((u , v) , sym q) , ((h , g ⋆⟨ VL.O ⟩ k) , match) ,
+   (s ⋆⟨ C ⟩ VL.effect k) , combine s _ ss sk ,
+   (VL.j .F-seq g k ∙ cong (λ r → r ⋆⟨ C ⟩ VL.effect k) e ∙
+    C .⋆Assoc f s (VL.effect k))
    where
-   match : PathP (λ i → M [ p i , q (~ i) ]) (H.effect h)
-     (B.Φ .F-hom {y} {v} (g ⋆⟨ B.O ⟩ k))
+   match : PathP (λ i → M [ p i , q (~ i) ]) (VU.effect h)
+     (VL.Φ .F-hom {y} {v} (g ⋆⟨ VL.O ⟩ k))
    match = stitch M p (sym q) a
-     ((λ i → B.Φ .F-hom {y} {z} g ⋆⟨ M ⟩ b (~ i)) ▷
-       sym (B.Φ .F-seq {y} {z} {v} g k))
+     ((λ i → VL.Φ .F-hom {y} {z} g ⋆⟨ M ⟩ b (~ i)) ▷
+       sym (VL.Φ .F-seq {y} {z} {v} g k))
 
 module _ {ℓ} where
 

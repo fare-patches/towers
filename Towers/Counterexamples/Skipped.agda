@@ -72,10 +72,10 @@ R : Test C
 R {x} {y} _ = 2 + rank x ≤ rank y
 
 open Compose upper lower
-lo : Low.IsBoundedlyLive Q R
+lo : Lower.IsBoundedlyLive Q R
 lo x {z} f r = z , f , ≤-refl , isProp≤ _ _ , r
 
-hi : High.IsBoundedlyLive P Q
+hi : Upper.IsBoundedlyLive P Q
 hi (a , _) {a} f q = Cubical.Data.Empty.rec (¬-<-zero q)
 hi (a , _) {b} f q = (b , tt) , f , ≤-refl , isProp≤ _ _ , ≤-refl
 hi (a , _) {c} f q = (b , tt) , zero-≤ , ≤-sucℕ , isProp≤ _ _ , ≤-refl
@@ -84,7 +84,7 @@ hi (b , _) {b} f q = Cubical.Data.Empty.rec (¬-<-zero (pred-≤-pred q))
 hi (b , _) {c} f q = Cubical.Data.Empty.rec (¬m<m q)
 hi (c , ()) f q
 
-fails : Both.IsBoundedlyLive P R → ⊥
+fails : Composite.IsBoundedlyLive P R → ⊥
 fails live with live (((a , tt) , false) , refl) {true} zero-≤ ≤-refl
 ... | (((z , oz) , false) , e) , _ , _ , _ , p =
   ¬-<-zero (subst (λ w → 0 < height w) e p)
@@ -102,21 +102,21 @@ abstractProgress {x} {y} _ = topRank x < topRank y
 progress : Test C
 progress {x} {y} _ = rank x < rank y
 
-upper-progresses : High.ProgressPreserving abstractProgress P
+upper-progresses : Upper.ProgressPreserving abstractProgress P
 upper-progresses (a , _) _ _ = (b , tt) , zero-≤ , ≤-refl , ≤-refl
 upper-progresses (b , _) {a} _ p = Cubical.Data.Empty.rec (¬-<-zero p)
 upper-progresses (b , _) {b} _ p = Cubical.Data.Empty.rec (¬m<m p)
 upper-progresses (b , _) {c} _ p = Cubical.Data.Empty.rec (¬m<m p)
 upper-progresses (c , ()) _ _
 
-lower-progresses : Low.ProgressPreserving P progress
+lower-progresses : Lower.ProgressPreserving P progress
 lower-progresses false _ _ = true , zero-≤ , ≤-sucℕ , ≤-sucℕ
 lower-progresses true {a} _ p = Cubical.Data.Empty.rec (¬-<-zero p)
 lower-progresses true {b} _ p =
   Cubical.Data.Empty.rec (¬-<-zero (pred-≤-pred p))
 lower-progresses true {c} _ p = Cubical.Data.Empty.rec (¬m<m p)
 
-progress-fails : Both.ProgressPreserving abstractProgress progress → ⊥
+progress-fails : Composite.ProgressPreserving abstractProgress progress → ⊥
 progress-fails ap with ap (((a , tt) , false) , refl) {b} zero-≤ ≤-refl
 ... | ((_ , false) , _) , _ , p , _ = ¬m<m p
 ... | (((z , oz) , true) , e) , _ = subst visible e oz

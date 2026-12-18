@@ -71,28 +71,28 @@ module _ {ℓ} where
  module DiagramComposition {A M C : Category ℓ ℓ}
    (U : Implementation A M) (L : Implementation M C)
    (P : Test A) (Q : Test M) (R : Test C) where
-  module H = Diagrams U
-  module B = Diagrams L
-  module D = Diagrams (U I⋆ L)
-  module Low = View L
+  module Upper = Diagrams U
+  module Lower = Diagrams L
+  module Composite = Diagrams (U I⋆ L)
+  module VU = View U
+  module VL = View L
 
-  module High = View U
-
-  backward-compose : H.Backward P Q → B.Backward Q R → D.Backward P R
+  backward-compose : Upper.Backward P Q → Lower.Backward Q R →
+    Composite.Backward P R
   backward-compose hi lo ((x , y) , p) f rf with lo y f rf
-  ... | v , g , qg , eq with along p (Functor.F-hom Low.Φ g) qg
+  ... | v , g , qg , eq with along p (Functor.F-hom VL.Φ g) qg
     where
-    Goal : (m : Category.ob M) → High.concrete x ≡ m → Type ℓ
-    Goal m r = (t : M [ Low.Φ ⟅ v ⟆ , m ]) → Q t →
-      Σ[ u ∈ High.O.ob ] Σ[ h ∈ High.O.Hom[ u , x ] ]
-        P (Functor.F-hom High.Φ h) ×
-        (Σ[ q ∈ High.concrete u ≡ Low.Φ ⟅ v ⟆ ]
-          PathP (λ i → M [ q i , r i ]) (High.effect h) t)
-    along : ∀ {m} (r : High.concrete x ≡ m) → Goal m r
+    Goal : (m : Category.ob M) → VU.concrete x ≡ m → Type ℓ
+    Goal m r = (t : M [ VL.Φ ⟅ v ⟆ , m ]) → Q t →
+      Σ[ u ∈ VU.O.ob ] Σ[ h ∈ VU.O.Hom[ u , x ] ]
+        P (Functor.F-hom VU.Φ h) ×
+        (Σ[ q ∈ VU.concrete u ≡ VL.Φ ⟅ v ⟆ ]
+          PathP (λ i → M [ q i , r i ]) (VU.effect h) t)
+    along : ∀ {m} (r : VU.concrete x ≡ m) → Goal m r
     along = J Goal (hi x)
   ... | u , h , ph , q , e = ((u , v) , q) , ((h , g) , e) , ph , eq
 
   -- Sufficient for the step diagram if the lower layer lifts all effects.
-  step-compose : H.IsStepComplete P → IsCompleteForAllTransitions L →
-    D.IsStepComplete P
+  step-compose : Upper.IsStepComplete P → IsCompleteForAllTransitions L →
+    Composite.IsStepComplete P
   step-compose = complete-compose U L {P} (λ _ s → s)

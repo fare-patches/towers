@@ -167,21 +167,20 @@ module _ {ℓ} where
  module ProgressComposition {A M C : Category ℓ ℓ}
    (U : Implementation A M) (L : Implementation M C)
    (DA : Progress A ℓ) (DM : Progress M ℓ) (DC : Progress C ℓ) where
-  module High = Dynamics U DA DM
-  module Low = Dynamics L DM DC
-  module Both = Dynamics (U I⋆ L) DA DC
-  module H = View U
-  module B = View L
+  module Upper = Dynamics U DA DM
+  module Lower = Dynamics L DM DC
+  module Composite = Dynamics (U I⋆ L) DA DC
+  module VL = View L
 
   -- The terminal witness identifies the endpoint. We still need a
   -- transition in the lower apex to interpret the concrete prefix.
-  termination-sound-compose : SplitFull L → High.IsTerminationSound →
-    Low.IsTerminationSound → Both.IsTerminationSound
+  termination-sound-compose : SplitFull L → Upper.IsTerminationSound →
+    Lower.IsTerminationSound → Composite.IsTerminationSound
   termination-sound-compose full hi lo ((x , y) , p) {z} f stop
     with lo y f stop
   ... | (w , q) , middle with full y w
-    (subst (λ c → C [ B.concrete y , c ]) (sym q) f)
+    (subst (λ c → C [ VL.concrete y , c ]) (sym q) f)
   ... | g , _ with hi x
-    (subst (λ m → M [ m , B.Φ ⟅ w ⟆ ]) (sym p) (Functor.F-hom B.Φ g))
+    (subst (λ m → M [ m , VL.Φ ⟅ w ⟆ ]) (sym p) (Functor.F-hom VL.Φ g))
     middle
   ... | (v , r) , top = (((v , w) , r) , q) , top
