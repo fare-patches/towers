@@ -60,10 +60,12 @@ Each such state has a unique observation witness, and each transition
 between them has a unique lift.
 
 Interpreting transitions between **fixed witnesses** requires less.
-In [Towers.Descent](Towers/Descent.agda), `Meaning.domain` keeps the
-objects of $O$ and takes all morphisms from $j(x)$ to $j(y)$ in $C$.
+In [Towers.Interpretation](Towers/Interpretation.agda), `Meaning.fullImage`
+is the full image of $j$. It keeps the objects of $O$ and takes all
+morphisms from $j(x)$ to $j(y)$ in $C$. Thus `project` is the identity
+on objects, and the functor from the full image to $C$ is fully faithful.
 If $j$ is full and parallel lifts agree under $\phi$, then
-`Meaning.Descent.meaning` interprets this domain in $A$ without choosing
+`Meaning.Descent.meaning` interprets the full image in $A$ without choosing
 lifts. Its `factor` law states `meaning ∘F project ≡ Φ`.
 `Meaning.necessary` proves that any such interpretation requires agreement,
 and `Meaning.Descent.unique` proves uniqueness on each hom-set.

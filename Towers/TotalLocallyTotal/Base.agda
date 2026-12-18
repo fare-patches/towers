@@ -24,7 +24,7 @@ module _ {ℓ} where
     no-eta-equality
     constructor presents
     field
-      lifts : L.ChosenLifts (T .unmarked)
+      lifts : SplitLocallyTotal (T .unmarked)
       choice : E.Choice T
 
   Presented : System {ℓ} → System {ℓ} → Type (ℓ-suc ℓ)

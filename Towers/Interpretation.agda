@@ -2,7 +2,7 @@
   Descend the abstract meaning of an effect through a full concrete
   leg. Agreement on parallel lifts suffices even when lifts differ.
 -}
-module Towers.Descent where
+module Towers.Interpretation where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -22,26 +22,27 @@ module _ {ℓ} {A C : System {ℓ}} where
     faithful→locallyInjective : Functor.isFaithful j → isLocallyInjective I
     faithful→locallyInjective = R.faithfulRight→locallyLeftUnique I
 
-    -- Keep the observable objects and admit every concrete effect between
-    -- their images. Distinct witnesses at the same state remain distinct.
-    domain : System {ℓ}
-    domain .Category.ob = Category.ob O
-    domain .Category.Hom[_,_] x y = C [ j ⟅ x ⟆ , j ⟅ y ⟆ ]
-    domain .Category.id = Category.id C
-    domain .Category._⋆_ = Category._⋆_ C
-    domain .Category.⋆IdL = Category.⋆IdL C
-    domain .Category.⋆IdR = Category.⋆IdR C
-    domain .Category.⋆Assoc = Category.⋆Assoc C
-    domain .Category.isSetHom = Category.isSetHom C
+    -- Factor j through its full image. The first functor is the identity
+    -- on objects and the second is fully faithful. Distinct witnesses
+    -- over the same concrete state remain distinct.
+    fullImage : System {ℓ}
+    fullImage .Category.ob = Category.ob O
+    fullImage .Category.Hom[_,_] x y = C [ j ⟅ x ⟆ , j ⟅ y ⟆ ]
+    fullImage .Category.id = Category.id C
+    fullImage .Category._⋆_ = Category._⋆_ C
+    fullImage .Category.⋆IdL = Category.⋆IdL C
+    fullImage .Category.⋆IdR = Category.⋆IdR C
+    fullImage .Category.⋆Assoc = Category.⋆Assoc C
+    fullImage .Category.isSetHom = Category.isSetHom C
 
-    project : Functor O domain
+    project : Functor O fullImage
     project .F-ob x = x
     project .F-hom = F-hom j
     project .F-id = F-id j
     project .F-seq = F-seq j
 
     module Descent (full : isFull I) (agree : isLocallyInjective I) where
-      module D = Category domain
+      module D = Category fullImage
 
       interpret : ∀ {x y} → D.Hom[ x , y ] → A [ Φ ⟅ x ⟆ , Φ ⟅ y ⟆ ]
       interpret {x} {y} f = PT.rec→Set (Category.isSetHom A)
@@ -55,7 +56,7 @@ module _ {ℓ} {A C : System {ℓ}} where
           (λ w v → agree (w .fst) (v .fst) (w .snd ∙ sym (v .snd))))
         (squash₁ (full x y (F-hom j u)) ∣ u , refl ∣₁)
 
-      meaning : Functor domain A
+      meaning : Functor fullImage A
       meaning .F-ob = F-ob Φ
       meaning .F-hom {x} {y} = interpret {x} {y}
       meaning .F-id {x} = cong (interpret {x} {x}) (sym (F-id j)) ∙
@@ -81,7 +82,7 @@ module _ {ℓ} {A C : System {ℓ}} where
            cong (interpret {x} {y}) p }) (full x y f)
 
     -- Agreement is also necessary for any such interpretation.
-    necessary : (k : ∀ {x y} → domain [ x , y ] → A [ Φ ⟅ x ⟆ , Φ ⟅ y ⟆ ]) →
+    necessary : (k : ∀ {x y} → fullImage [ x , y ] → A [ Φ ⟅ x ⟆ , Φ ⟅ y ⟆ ]) →
       (∀ {x y} (u : O [ x , y ]) → k {x} {y} (F-hom j u) ≡ F-hom Φ u) →
         isLocallyInjective I
     necessary k law {x} {y} u v p = sym (law u) ∙ cong (k {x} {y}) p ∙ law v

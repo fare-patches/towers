@@ -14,19 +14,18 @@ open import Cubical.Modalities.Family
   using (ModalFamily; identityFamily; propTruncFamily)
 open import Cubical.Modalities.Modality using (Modality)
 open import Towers.Implementation
-open import Towers.Structural using (module Modal)
+open import Towers.Structural using (◯Total; ◯LocallyTotal)
 open import Towers.Completeness.Base
   using (Realization; module ModalCompleteness)
 
 module Decomposition (D : ModalFamily) {ℓ} {A C : System {ℓ}}
                      (I : Implementation A C) where
   open View I
-  open Modal D
   open ModalCompleteness D I
   open ModalFamily D using (bind; fmap)
   open Modality (ModalFamily.modalityAt D {ℓ}) using (◯)
 
-  locallyTotal→convertible : LocallyTotal I → Convertibility
+  locallyTotal→convertible : ◯LocallyTotal D I → Convertibility
   locallyTotal→convertible locallyTotal x y p =
     locallyTotal x y (subst (λ a → A [ Φ ⟅ x ⟆ , a ]) p (Category.id A))
 
@@ -42,7 +41,7 @@ module Decomposition (D : ModalFamily) {ℓ} {A C : System {ℓ}}
        Category.⋆IdR A f ∙ sym (substRefl {B = λ d → A [ a , d ]} f))
 
   completeConvertible→locallyTotal :
-    CompletenessForAllTransitions → Convertibility → LocallyTotal I
+    CompletenessForAllTransitions → Convertibility → ◯LocallyTotal D I
   completeConvertible→locallyTotal comp convert x y h =
     bind (comp x h tt*) λ { (z , f , _ , p , q) →
       fmap (λ { (g , r) → (f ⋆⟨ O ⟩ g) ,
@@ -52,7 +51,7 @@ module Decomposition (D : ModalFamily) {ℓ} {A C : System {ℓ}}
         (convert z y p) }
 
   totalLocallyTotal→completeForAllTransitions :
-    Total I × LocallyTotal I → CompletenessForAllTransitions
+    ◯Total D I × ◯LocallyTotal D I → CompletenessForAllTransitions
   totalLocallyTotal→completeForAllTransitions (total , local) x {a} h _ =
     bind (total a) λ { (y , p) →
       subst (λ b → (u : A [ Φ ⟅ x ⟆ , b ]) →
@@ -61,10 +60,10 @@ module Decomposition (D : ModalFamily) {ℓ} {A C : System {ℓ}}
                        (local x y u)) h }
 
   decomposition :
-    ((Total I × LocallyTotal I) →
-      Total I × CompletenessForAllTransitions × Convertibility) ×
-    ((Total I × CompletenessForAllTransitions × Convertibility) →
-      Total I × LocallyTotal I)
+    ((◯Total D I × ◯LocallyTotal D I) →
+      ◯Total D I × CompletenessForAllTransitions × Convertibility) ×
+    ((◯Total D I × CompletenessForAllTransitions × Convertibility) →
+      ◯Total D I × ◯LocallyTotal D I)
   decomposition .fst w = w .fst ,
     totalLocallyTotal→completeForAllTransitions w ,
     locallyTotal→convertible (w .snd)

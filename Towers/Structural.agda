@@ -18,14 +18,6 @@ open import Cubical.Modalities.Family
 open import Cubical.WildCat.Bicategory.Decorated using (Decoration)
 open import Towers.Implementation
 
-module Modal (D : ModalFamily) where
-  open R.Totality D public renaming
-    ( LeftTotal to Total
-    ; RightTotal to Surjective
-    ; LocallyLeftTotal to LocallyTotal
-    ; LocallyRightTotal to Full
-    )
-
 module ModalLaws (D : ModalFamily) where
   open R.TotalityLaws D public renaming
     ( leftTotalId to totalId
@@ -51,7 +43,11 @@ open ModalLaws identityFamily public renaming
   )
 
 open R public using () renaming
-  ( isLeftTotal to isTotal
+  ( ◯LeftTotal to ◯Total
+  ; ◯RightTotal to ◯Surjective
+  ; ◯LocallyLeftTotal to ◯LocallyTotal
+  ; ◯LocallyRightTotal to ◯Full
+  ; isLeftTotal to isTotal
   ; isRightTotal to isSurjective
   ; isLocallyLeftTotal to isLocallyTotal
   ; isLocallyRightTotal to isFull
