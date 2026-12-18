@@ -77,8 +77,11 @@ These hypotheses alone do not give a unique witness for each observable state.
 
 ### Anafunctors in either direction
 
-In Makkai’s [span formulation of anafunctors](https://emis.de/ft/9145#page=2),
-the leg over the source is surjective on objects and fully faithful.
+[Makkai (1996)](https://doi.org/10.1016/0022-4049(95)00029-1) introduced
+anafunctors for ordinary categories. In the span formulation recalled by
+[Roberts (2012, p. 789)](https://emis.de/ft/9145#page=2), the leg over
+the source is surjective on objects and fully faithful.
+
 Reading backwards, fully faithful $j$ gives a partial anafunctor from
 $C$ to $A$, defined on the observable part of $C$. Between two witnesses
 over the same concrete state, the unique lift of its identity is an
@@ -87,11 +90,12 @@ surjective on objects, this interpretation covers all of $C$ without
 choosing witnesses. Soundness adds uniqueness up to a path in the fiber.
 When $O$ and $C$ are univalent,
 full faithfulness already implies this embedding on objects
-([`isFullyFaithful→isEmbd-ob`](https://github.com/fare-patches/cubical/blob/365876e5125c0c252792a8b13c627a95214e1f8c/Cubical/Categories/Functor/Properties.agda)).
+([`isFullyFaithful→isEmbd-ob`](https://github.com/fare-patches/cubical/blob/cd2edd6d92eab909f2dec4d5804044cc41b405cd/Cubical/Categories/Functor/Properties.agda)).
 
 Reading forwards, totality, local totality and faithfulness of $\phi$
-give an anafunctor from $A$ to $C$. Choosing representatives and lifts yields
-an ordinary compiler $A \to C$ via [`inducedFunctor`](#adding-properties).
+give an anafunctor from $A$ to $C$. Given representatives and lifts,
+[`inducedFunctor`](https://github.com/fare-patches/cubical/blob/cd2edd6d92eab909f2dec4d5804044cc41b405cd/Cubical/Categories/Span/Relation/Functor.agda)
+constructs an ordinary compiler $A \to C$ directly from the span.
 Here the identity of an abstract state lifts to an isomorphism between
 its representatives, relating different concrete encodings under $j$.
 
@@ -161,7 +165,7 @@ choices of states, start with marked spans. To preserve chosen lifts as
 well, use `HomProperty₂` to restrict comparisons by a proposition.
 
 [Towers.Category](Towers/Category.agda) specializes Cubical's
-[`SpansWithChoices`](https://github.com/fare-patches/cubical/blob/365876e5125c0c252792a8b13c627a95214e1f8c/Cubical/Categories/Span/Choices.agda)
+[`SpansWithChoices`](https://github.com/fare-patches/cubical/blob/cd2edd6d92eab909f2dec4d5804044cc41b405cd/Cubical/Categories/Span/Choices.agda)
 as `PreservingTotalLocallyTotalBicategory`. Its homotopy category is
 `PreservingTotalLocallyTotalCategory`.
 
@@ -176,8 +180,9 @@ representative to the target choice, and preservation of selected
 transitions. The path includes the proof of meaning.
 `cellRepresentatives` extracts it from a comparison.
 
-When $\phi$ is faithful, `inducedFunctor` sends each abstract transition
-to the concrete effect of its unique lift between the chosen representatives.
+For a span with choices, `inducedFunctorWithChoices` passes the stored
+representatives and lifts to `inducedFunctor`. When $\phi$ is faithful,
+each abstract transition has a unique lift between the chosen representatives.
 Uniqueness forces these lifts to respect identities and composition.
 
 `Forgetful.bicategory P` and `Forgetful.category P` retain the evidence
