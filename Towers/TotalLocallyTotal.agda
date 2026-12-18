@@ -1,12 +1,11 @@
 {-
   Choose representatives for all states and lifts between all
   observable endpoints. These choices are independent. A comparison
-  acts on state marks and preserves selected arrows.
+  acts on state marks and preserves selected transitions.
 -}
 module Towers.TotalLocallyTotal where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Foundations.Isomorphism using (Iso)
 open import Cubical.Foundations.Equiv using (_≃_)
 open import Cubical.Data.Sigma
 open import Cubical.Data.Unit
@@ -16,74 +15,42 @@ import Cubical.Categories.Span as S
 import Cubical.Categories.Span.Marked as M
 import Cubical.Categories.Span.Marked.Equivalence as E
 import Cubical.Categories.Span.Split as L
-open import Cubical.Categories.Span.Map using (SpanMap)
-open import Cubical.WildCat.Base using (WildCatIso; idIso)
 open import Cubical.WildCat.Bicategory using (WildBicategory)
 import Cubical.WildCat.Base as W
 open import Cubical.WildCat.Bicategory.Displayed
 open import Cubical.WildCat.Bicategory.HomProperty₂
 open import Towers.Laws
 open import Towers.Category
-open import Towers.Spans
-import Towers.Split as Split
 
 open Composable
 open M.Marked
 open Functor
-open WildCatIso
-open SpanMap
 
 module _ {ℓ} where
   private variable
     X Y Z : System {ℓ}
 
-  record Presentation (X Y : System {ℓ}) (T : M.Marked X Y)
-    : Type (ℓ-suc ℓ) where
+  record Presentation (X Y : System {ℓ}) (T : M.Marked X Y) : Type ℓ where
     constructor presents
     field
       lifts : L.Chosen X Y (T .base)
-      split : Split.Presentation X Y (T .base , lifts)
-
-    realized = split .fst
-    presenting = split .snd .snd
-    forward = presenting .mor .fst
-
-    field
-      states : total .holds realized
-      unique : M.Unique T
-      pick : ∀ a → T .Mark (forward .map ⟅ states a .fst ⟆)
-
-    choice : E.Choice T
-    choice = E.choice
-      (λ a → forward .map ⟅ states a .fst ⟆ ,
-        (λ i → forward .leg₁ i ⟅ states a .fst ⟆) ∙ states a .snd)
-      pick unique
+      choice : E.Choice T
 
   open Presentation
+  open E.Choice
 
   operations : Decoration M.MarkedSpans (λ X → X) Presentation
   operations .Decoration.one X = presents (L.choices .Decoration.one X)
-    (Split.closed .Decoration.one X) (total .onId X)
-    (M.uniqueOne X) (λ _ → tt*)
+    (E.choice (total .onId X) (λ _ → tt*) (M.uniqueOne X))
   operations .Decoration.seq X Y Z {U} {V} p q =
     presents (L.choices .Decoration.seq X Y Z
       {U .base} {V .base} (p .lifts) (q .lifts))
-      (Split.closed .Decoration.seq X Y Z
-        {U .base , p .lifts} {V .base , q .lifts} (p .split) (q .split))
-      (total .onSeq f g (p .states) (q .states))
-      (M.uniqueSeq U V (p .unique) (q .unique)) marks
+      (E.choice (total .onSeq (U .base) (V .base) (s .rep) (t .rep))
+        (λ a → s .pick a , t .pick (S.Span.right (U .base) ⟅ s .rep a .fst ⟆))
+        (M.uniqueSeq U V (s .unique) (t .unique)))
     where
-    f = realized p
-    g = realized q
-    module D = Bridge f g
-    i = forward p .map
-    j = forward q .map
-    F : D.P.Obj → Type ℓ
-    F ((x , y) , _) = U .Mark (i ⟅ x ⟆) × V .Mark (j ⟅ y ⟆)
-    marks = λ a → subst F
-      (sym (Iso.sec D.objects
-        (D.Generic.covers₁ (p .states) (q .states) a .fst)))
-      (p .pick a , q .pick (S.Span.right (canonical f) ⟅ p .states a .fst ⟆))
+    s = p .choice
+    t = q .choice
 
   private
     Arrow = λ (X Y : System {ℓ}) →
@@ -121,9 +88,8 @@ module _ {ℓ} where
   TotalLocallyTotalCategory = Closed.category both
 
   present : (f : Span X Y) → (total and locallyTotal) .holds f → Arrow X Y
-  present f (s , l) = M.graph (canonical f) s ,
-    presents l (f , l , idIso) s (M.uniqueGraph (canonical f) s)
-      (λ a → a , refl)
+  present f (s , l) = M.graph f s ,
+    presents l (E.choice s (λ a → a , refl) (M.uniqueGraph f s))
 
   module _ {X Y : System {ℓ}} (F G : Arrow X Y) where
     private
@@ -131,7 +97,7 @@ module _ {ℓ} where
       Keeps = E.PreservesChoice (choice (F .snd)) (choice (G .snd))
 
     -- Changing the description of the state action leaves the span
-    -- map and its proof of preservation of selected arrows intact.
+    -- map and its proof of preservation of selected transitions intact.
     comparisons : Cells ≃
       (Σ[ p ∈ Σ _ Keeps ] L.Preserves (underlying F) (underlying G) (p .fst))
     comparisons = Σ-cong-equiv-fst

@@ -10,34 +10,38 @@ open import Cubical.Foundations.Univalence using (ua; uaβ)
 open import Cubical.Data.Bool using (Bool; true; true≢false; false; notEquiv)
 open import Cubical.Data.Empty using (⊥)
 open import Cubical.Categories.Category using (Category)
-open import Cubical.Categories.Instances.FullSubcategory using (FullInclusion)
-open import Towers.Laws
-open import Towers.Implementation using (module Impl)
-open import Towers.Spans using (asSpan)
+open import Cubical.Categories.Instances.FullSubcategory
+open import Cubical.Foundations.Equiv using (idEquiv)
+open import Cubical.Data.Sigma
+import Cubical.Categories.Span as S
+open import Towers.Laws using (Span; System)
 open import Towers.Structural using
-  (IsSound; IsFullyFaithful; IsInjective; module FromImplementation)
+  (IsSound; IsFullyFaithful; IsInjective; observationUnique)
+
+module _ {ℓ} (X : System {ℓ}) where
+ observe : Type ℓ → Span X X
+ observe D = S.span (FullSubcategory X (λ _ → D))
+   (FullInclusion X _) (FullInclusion X _)
 
 module _ (X : System {ℓ-zero}) (x : Category.ob X) where
   private
-    observe : Type₀ → Span X X
-    observe D = span (λ _ → D) (FullInclusion X _)
+    swap : observe X Bool ≡ observe X Bool
+    swap = cong (observe X) (ua notEquiv)
 
-    swap : observe Bool ≡ observe Bool
-    swap = cong observe (ua notEquiv)
+    act : observe X Bool ≡ observe X Bool → Bool
+    act p = transport (λ i → Category.ob (S.Span.apex (p i))) (x , false) .snd
 
-    act : observe Bool ≡ observe Bool → Bool
-    act p = transport (λ i → Impl.Implementation.isObservable (p i) x) false
+  -- Full faithfulness alone cannot rule out duplicated states.
+  fullyFaithful : IsFullyFaithful (observe X Bool)
+  fullyFaithful _ _ = idEquiv _ .snd
 
-  -- The arrow condition alone cannot rule out duplicated states.
-  fullyFaithful : IsFullyFaithful (asSpan (observe Bool))
-  fullyFaithful = FromImplementation.fullyFaithful (observe Bool)
-
-  agrees : IsInjective (asSpan (observe Bool))
+  agrees : IsInjective (observe X Bool)
   agrees _ _ p = p
 
-  notSound : IsSound (asSpan (observe Bool)) → ⊥
+  notSound : IsSound (observe X Bool) → ⊥
   notSound h = true≢false
-    (FromImplementation.unique (observe Bool) h x true false)
+    (λ i → observationUnique (observe X Bool) h x
+      ((x , true) , refl) ((x , false) , refl) i .fst .snd)
 
   notSetImplementations : isSet (Span X X) → ⊥
   notSetImplementations set = true≢false
@@ -45,18 +49,12 @@ module _ (X : System {ℓ-zero}) (x : Category.ob X) where
      transportRefl false)
 
 -- The same obstruction occurs one dimension higher. A comparison can
--- choose a type as its output witness, keeping every state and arrow fixed.
+-- choose a type as its output witness, keeping every state and effect fixed.
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Span.Map using (SpanMap)
-open import Cubical.Data.Sigma
-open import Towers.Category using (canonical)
-
 module _ (X : System {ℓ-suc ℓ-zero}) (x : Category.ob X) where
   private
-    I₀ : Span X X
-    I₀ = span (λ _ → Type₀) (FullInclusion X _)
-
-    T = canonical I₀
+    T = observe X Type₀
 
     choose : Type₀ → SpanMap T T
     choose D .SpanMap.map .Functor.F-ob (y , _) = y , D

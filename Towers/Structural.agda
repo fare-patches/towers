@@ -7,11 +7,10 @@ module Towers.Structural where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
-open import Cubical.Foundations.HLevels using (isOfHLevelRespectEquiv)
 open import Cubical.Functions.Embedding
   using (isEmbedding→Inj; isEmbedding; isEmbedding-∘; isEmbedding→hasPropFibers)
 open import Cubical.Foundations.Equiv
-  using (idEquiv; equivCtr; fiber; _≃_; invEquiv)
+  using (idEquiv; equivCtr)
 open import Cubical.HITs.PropositionalTruncation as PT
   using (∣_∣₁; squash₁; ∥_∥₁)
 open import Cubical.Categories.Category
@@ -22,7 +21,6 @@ open import Cubical.Categories.Limits.Pullback.Path using (module PathPullback)
 import Cubical.Categories.Span as S
 open import Cubical.Modalities.Modality using (Modality)
 open import Towers.Implementation
-open import Towers.Spans
 
 module Modal (D : S.ModalFamily) {ℓ} where
  private variable
@@ -93,7 +91,7 @@ module _ {ℓ} where
   A M C : Category ℓ ℓ
 
  ObservationAt : S.Span A C ℓ ℓ → Category.ob C → Type ℓ
- ObservationAt I = fiber (Functor.F-ob (S.Span.right I))
+ ObservationAt = View.isObservable
 
  -- Full faithfulness fixes the observable endpoints. Soundness also
  -- makes the choice of an observable witness over a state unique.
@@ -147,32 +145,9 @@ module _ {ℓ} where
  forget-choice : (I : S.Span A C ℓ ℓ) → SplitFull I → IsFull I
  forget-choice I choose x y f = ∣ choose x y f ∣₁
 
- -- In the original full subcategory, j acts by identity on each hom-set.
- module FromImplementation
-   (I : Impl.Implementation {ℓP = ℓ} A C) where
-  open Impl.Implementation I using (isObservable)
-
-  fullyFaithful : IsFullyFaithful (asSpan I)
-  fullyFaithful x y = idEquiv _ .snd
-
-  Unique = (c : Category.ob C) → isProp (isObservable c)
-
-  sound : Unique → IsSound (asSpan I)
-  sound unique = (λ _ _ → isEmbeddingFstΣProp unique) , fullyFaithful
-
-  observationFiber : (c : Category.ob C) →
-    isObservable c ≃ ObservationAt (asSpan I) c
-  observationFiber = fiberProjEquiv _ isObservable
-
-  unique : IsSound (asSpan I) → Unique
-  unique h c = isOfHLevelRespectEquiv 1 (invEquiv (observationFiber c))
-    (isEmbedding→hasPropFibers (h .fst) c)
-
-  lifts : SplitFull (asSpan I)
-  lifts = fullyFaithful→splitFull (asSpan I) fullyFaithful
-
-  full : IsFull (asSpan I)
-  full = forget-choice (asSpan I) lifts
+ observationUnique : (I : S.Span A C ℓ ℓ) → IsSound I →
+   (c : Category.ob C) → isProp (ObservationAt I c)
+ observationUnique I h = isEmbedding→hasPropFibers (h .fst)
 
  module Meaning (I : S.Span A C ℓ ℓ) where
   open S.Span I renaming (apex to O; left to φ; right to j)

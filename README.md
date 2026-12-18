@@ -21,11 +21,12 @@ is installed as `agda-2.8`, run `make check AGDA=agda-2.8`.
 
 [Naming conventions](NAMING.md) distinguish existence from chosen witnesses.
 
-For an arbitrary span $A \xleftarrow{\phi} O \xrightarrow{j} C$,
+An [implementation](Towers/Implementation.agda) is an arbitrary span $A \xleftarrow{\phi} O \xrightarrow{j} C$.
+The observation witnesses at $c$ form the fiber of $j$ over $c$.
 [`IsSound`](Towers/Structural.agda) means that $j$ presents a full subcategory
 of $C$. It embeds observable states and is fully faithful on transitions.
-A concrete state may be unobservable. If it is observable, its observation
-witness is unique up to a path. See [sound spans](thesis.md#soundness-and-fullness-of-the-concrete-leg).
+A concrete state may be unobservable. In a sound implementation, its observation
+witness is unique up to a path whenever one exists. See [sound spans](thesis.md#soundness-and-fullness-of-the-concrete-leg).
 
 ## Which choices must a comparison preserve?
 
@@ -46,13 +47,13 @@ choices. In `ForgetfulTotalLocallyTotalCategory` changing those choices
 alone always gives the same arrow.
 
 See the [pinned dependency revisions](composition.md#checking-the-proofs)
-and [comparison with the general span composite](Towers/Spans.agda).
+and [proofs of composition by path pullback](Towers/Spans.agda).
 
 [Thesis correspondence](thesis.md) tracks the definitions, identity and composition proofs, and corrections by subsection.
 
 [Which properties survive composition?](climbing.md) maps the Climbing paper and slides to the Agda proofs and counterexamples.
 
-[When observability composes](composition.md) documents the Agda records, the two composition lemmas, and a finite counterexample.
+[When observability composes](composition.md) documents the span definitions, the two composition lemmas, and a finite counterexample.
 
 ## Papers and Talks by Francois-Rene Rideau on the topic
 

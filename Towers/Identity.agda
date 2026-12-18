@@ -9,9 +9,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Climbing
-open import Towers.Spans using (asSpan)
-open import Towers.Structural using (IsSound; module FromImplementation)
-
+open import Towers.Structural using (IsSound; sound-id)
 open import Towers.Lifting
 open import Towers.Observation
 open import Towers.Progress
@@ -20,49 +18,49 @@ open import Towers.Bounds
 open import Towers.Laws
 
 module _ {ℓ} where
- open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
 
  open import Cubical.Data.Sum using (inl; inr; _⊎_)
  module Identity (X : System {ℓ}) where
   self = identity {X = X}
-  open Implementation _ _ self
+  open View self hiding (IsPrefixComplete)
   open Lifting self
   open Properties self
   open Runs self
   open Bounds self
   open Observation self
 
-  sound : IsSound (asSpan self)
-  sound = FromImplementation.sound self (λ _ → isPropUnit*)
+  sound : IsSound self
+  sound = sound-id {A = X}
 
   total : SplitTotal
-  total x = (x , tt*) , refl
+  total x = x , refl
 
   locallyTotal : SplitLocallyTotal
   locallyTotal x y h = h , refl
 
   complete : (P : Test X) → IsComplete P P
-  IsComplete.proof (complete P) h sh = (_ , tt*) , h , sh , refl , refl
+  complete P x {y} h sh = y , h , sh , refl , refl
 
   cuts : Cuts
-  cuts x y f u v p = (_ , tt*) , u , v , p , refl , refl
+  cuts x y f u v p = _ , u , v , p , refl , refl
 
   bounded : (P : Test X) → IsBoundedlyLive P P
-  bounded P x f pf = (_ , tt*) , f , Category.id X , Category.⋆IdR X f , pf
+  bounded P x f pf = _ , f , Category.id X , Category.⋆IdR X f , pf
 
   uniform : (P : ℕ → Test X) → Uniform P P
   uniform P n = n , bounded (P n)
 
   strong-step : (P : Test X) → IsStronglyLive P P
   strong-step P x T i more with more (Category.id X) i
-  ... | y , g , pg , tg = (y , tt*) , g , subst T (Category.⋆IdL X g) tg , pg
+  ... | y , g , pg , tg = y , g , subst T (Category.⋆IdL X g) tg , pg
 
   live : (P : Test X) → IsLive P P
   live P = strong→live P P (strong-step P)
 
   module _ (simple : Test X) (ids : ∀ {x} → simple (Category.id X {x})) where
    observable : IsObservable simple
-   IsObservable.proof observable f _ = _ , Category.id X , tt* , ids
+   observable x {z} f = z , f , Category.id X , ids ,
+     sym (Category.⋆IdR X f)
 
    prefix-complete : IsPrefixComplete simple
    prefix-complete = complete→prefix simple ids
@@ -70,7 +68,8 @@ module _ {ℓ} where
 
    bounded-observation : (B : Test X) →
      (∀ {x} → B (Category.id X {x})) → Bounded simple B
-   bounded-observation B b x _ f = (_ , tt*) , Category.id X , ids , b
+   bounded-observation B b x {z} f = z , f , Category.id X , (ids , b) ,
+     sym (Category.⋆IdR X f)
 
    -- All safe futures must agree modulo the chosen abstract equivalence.
    unique : (E : Category.ob X → Category.ob X → Type ℓ) →
@@ -83,10 +82,10 @@ module _ {ℓ} where
   module _ (D : Progress X ℓ) where
    open Dynamics self D D
    progressPreserving : IsProgressPreserving
-   progressPreserving x h ph = (_ , tt*) , h , ph , ph
+   progressPreserving x h ph = _ , h , ph , ph
 
    terminationSound : IsTerminationSound
-   terminationSound x f stop = tt* , stop
+   terminationSound x {z} f stop = (z , refl) , stop
 
    deadEndFree : (∀ {x y} (f : X [ x , y ]) →
      (AA.isProgress f → ⊥) → P.Enabled x → P.Enabled y) →
@@ -95,6 +94,6 @@ module _ {ℓ} where
      IsDeadEndFree
    deadEndFree stable dec x pa f with dec f
    ... | inl pf =
-     (_ , tt*) , Category.id X , AA.transʳ f _ pf , AA.transʳ f _ pf
+     _ , Category.id X , _ , refl , AA.transʳ f _ pf , AA.transʳ f _ pf
    ... | inr np with stable f np pa
-   ... | y , g , pg = (y , tt*) , g , AA.transˡ f g pg , AA.transˡ f g pg
+   ... | y , g , pg = y , g , _ , refl , AA.transˡ f g pg , AA.transˡ f g pg

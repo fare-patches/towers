@@ -8,20 +8,20 @@ open import Cubical.Data.Nat using (ℕ; zero; suc)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
-open import Towers.Spans
 import Towers.Structural as Structural
 open import Towers.Climbing
+open import Towers.Spans
+import Cubical.Categories.Span as S
 
 module _ {ℓ} where
- open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
 
  module Lifting {A C : Category ℓ ℓ} (I : Implementation A C) where
-  open Implementation _ _ I
+  open View I hiding (IsPrefixComplete)
   open Properties I
 
   -- Local totality fixes both representatives.
   -- Like IsComplete, this supplies witnesses without truncation.
-  SplitLocallyTotal = Structural.SplitLocallyTotal (asSpan I)
+  SplitLocallyTotal = Structural.SplitLocallyTotal I
 
   -- Identities between equal meanings require transport in Cubical Agda.
   IsConvertible = (x y : O.ob) (p : Φ ⟅ x ⟆ ≡ Φ ⟅ y ⟆) →
@@ -47,17 +47,15 @@ module _ {ℓ} where
   complete-convertible→locallyTotal : IsCompleteForAllTransitions →
     IsConvertible → SplitLocallyTotal
   complete-convertible→locallyTotal comp convert x y h
-    with Impl.Implementation.IsComplete.proof comp {o = x} h tt*
+    with comp x h tt*
   ... | z , f , _ , p , q with convert z y p
-  ... | g , r = (f ⋆⟨ C ⟩ g) , (Functor.F-seq Φ {x} {z} {y} f g ∙
+  ... | g , r = (f ⋆⟨ O ⟩ g) , (Functor.F-seq Φ {x} {z} {y} f g ∙
     cong (λ t → Functor.F-hom Φ {x} {z} f ⋆⟨ A ⟩ t) r ∙
     whisker (Functor.F-hom Φ {x} {z} f) p ∙ fromPathP q)
 
   totalLocallyTotal→completeForAllTransitions :
     SplitTotal × SplitLocallyTotal → IsCompleteForAllTransitions
-  Impl.Implementation.IsComplete.proof
-    (totalLocallyTotal→completeForAllTransitions (total , locallyTotal))
-    {o = x} {a' = a} h _
+  totalLocallyTotal→completeForAllTransitions (total , locallyTotal) x {a} h _
     with total a
   ... | y , p = subst (λ b → (u : A [ Φ ⟅ x ⟆ , b ]) →
       Σ[ z ∈ O.ob ] Σ[ f ∈ O.Hom[ x , z ] ] Unit* {ℓ} ×
@@ -93,10 +91,10 @@ module _ {ℓ} where
        subst (λ a → A [ Φ ⟅ x ⟆ , a ]) p (Category.id A) ∥₁
 
    mere-decomposition :
-     (IsTotal (asSpan I) × IsLocallyTotal (asSpan I) →
-       IsTotal (asSpan I) × Complete × Conversion) ×
-     (IsTotal (asSpan I) × Complete × Conversion →
-       IsTotal (asSpan I) × IsLocallyTotal (asSpan I))
+     (IsTotal I × IsLocallyTotal I →
+       IsTotal I × Complete × Conversion) ×
+     (IsTotal I × Complete × Conversion →
+       IsTotal I × IsLocallyTotal I)
    mere-decomposition .fst (t , l) = t , complete ,
      λ x y p → l x y (subst (λ a → A [ Φ ⟅ x ⟆ , a ]) p (Category.id A))
      where
@@ -110,7 +108,7 @@ module _ {ℓ} where
        (t a)
    mere-decomposition .snd (t , c , v) = t , λ x y h → PT.rec squash₁
      (λ { (z , f , p , q) → PT.map
-       (λ { (g , r) → (f ⋆⟨ C ⟩ g) , (Functor.F-seq Φ {x} {z} {y} f g ∙
+       (λ { (g , r) → (f ⋆⟨ O ⟩ g) , (Functor.F-seq Φ {x} {z} {y} f g ∙
          cong (λ a → Functor.F-hom Φ {x} {z} f ⋆⟨ A ⟩ a) r ∙
          whisker (Functor.F-hom Φ {x} {z} f) p ∙ fromPathP q) })
        (v z y p) }) (c x h)
@@ -118,14 +116,12 @@ module _ {ℓ} where
   -- The thesis calls this weak completeness. The request h is a
   -- prefix of Φ(g) by factorization, with a simple suffix k.
   IsPrefixComplete : Test A → Type ℓ
-  IsPrefixComplete P = (x : O.ob) {a : Category.ob A} (h : A [ Φ ⟅ x ⟆ , a ]) →
-    Σ[ y ∈ O.ob ] Σ[ g ∈ O.Hom[ x , y ] ] Σ[ k ∈ A [ a , Φ ⟅ y ⟆ ] ]
-      P k × (Functor.F-hom Φ {x} {y} g ≡ (h ⋆⟨ A ⟩ k))
+  IsPrefixComplete = View.IsPrefixComplete I
 
   complete→prefix : (P : Test A) → (∀ {a} → P (Category.id A {a})) →
     IsCompleteForAllTransitions → IsPrefixComplete P
   complete→prefix P ids realize x h
-    with Impl.Implementation.IsComplete.proof realize {o = x} h tt*
+    with realize x h tt*
   ... | y , g , _ , p , q = y , g , subst goal (λ i → p i , q i)
     (Category.id A , ids , sym (Category.⋆IdR A _))
     where
@@ -138,36 +134,27 @@ module _ {ℓ} where
   module H = Lifting U
   module B = Lifting L
   module D = Lifting (U I⋆ L)
-  module Upper = Implementation _ _ U
-  module Lower = Implementation _ _ L
+  module Upper = View U
+  module Lower = View L
 
   locally-total-compose : H.SplitLocallyTotal → B.SplitLocallyTotal →
     D.SplitLocallyTotal
-  locally-total-compose = Bridge.locallyTotal U L
+  locally-total-compose = Structural.split-locally-total-compose U L
 
   -- An overshoot allowed by L must remain visible to U, and its
   -- interpretation must be allowed as extra work at the top.
-  AcceptsOvershoot : Test A → Test M → Type ℓ
-  AcceptsOvershoot P Q =
-    (m : Upper.O.ob) {n : Category.ob M}
-    (v : M [ m .fst , n ]) → Q v →
-      Σ[ un ∈ Upper.isObservable n ] P
-        (Functor.F-hom Upper.Φ {m} {n , un} v)
+  AcceptsOvershoot = Upper.Forward
 
-  ClosedOvershoot : Test A → Type ℓ
-  ClosedOvershoot P = ∀ {a b c} (u : A [ a , b ]) (v : A [ b , c ]) →
-    P u → P v →
-      P (u ⋆⟨ A ⟩ v)
+  -- Apply recovery composition with the legs exchanged. Swapping
+  -- the two factors reverses the path between middle states.
+  module Dual = Composition (S.converseSpan L) (S.converseSpan U)
+  ClosedOvershoot = Dual.BottomClosed
 
   prefix-compose : (P : Test A) (Q : Test M) →
     AcceptsOvershoot P Q → ClosedOvershoot P →
     H.IsPrefixComplete P → B.IsPrefixComplete Q → D.IsPrefixComplete P
-  prefix-compose P Q accept closed hi lo (x , lx , ux) h with hi (_ , ux) h
-  ... | m , u , k , sk , pu with lo (x , lx) u
-  ... | y , g , v , sv , pg with accept m v sv
-  ... | uy , sw = (y .fst , y .snd , uy) , g , (k ⋆⟨ A ⟩ w) , closed k w sk sw ,
-    (cong (Functor.F-hom Upper.Φ {_ , ux} {_ , uy}) pg ∙
-     Functor.F-seq Upper.Φ {_ , ux} {m} {_ , uy} u v ∙
-     cong (λ e → e ⋆⟨ A ⟩ w) pu ∙ Category.⋆Assoc A h k w)
-    where
-    w = Functor.F-hom Upper.Φ {m} {_ , uy} v
+  prefix-compose P Q accept closed hi lo ((x , y) , p) h
+    with Dual.observable-compose {Q} {Q} {P} (λ _ s → s) closed lo hi
+      accept ((y , x) , sym p) h
+  ... | ((v , u) , q) , ((g , f) , e) , rest =
+    ((u , v) , sym q) , ((f , g) , λ i → e (~ i)) , rest

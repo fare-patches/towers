@@ -2,16 +2,16 @@
 
 An observable implementation can always bring an interrupted computation to one of its own safe points. At that point the machine may still be halfway through an operation of the language above it. To finish the upper operation, the lower implementation must realize the particular continuation chosen by the upper implementation, starting at the concrete state where it just stopped.
 
-This note states the argument for categories of transitions and partial interpretations. It develops the argument in François-René Rideau, [The Semantics of Reflective Systems](https://fare.tunes.org/tmp/phd/thesis.pdf), §§3.2.2 and 3.2.5. The formal statements are `Composition.observable-compose` and `Composition.complete-compose` in [Towers/Implementation.agda](Towers/Implementation.agda).
+This note states the argument for categories of transitions and partial interpretations. It develops the argument in François-René Rideau, [The Semantics of Reflective Systems](https://fare.tunes.org/tmp/phd/thesis.pdf), §§3.2.2 and 3.2.5. The formal statements are `Composition.observable-compose` and `Composition.complete-compose` in [Towers/Spans.agda](Towers/Spans.agda).
 
 ## Model
 
 Write the lower implementation as $A \xleftarrow{F} O \xrightarrow{j} C$.
-In `Impl.Implementation`, $O$ pairs a concrete state with evidence for
-`isObservable`. The right leg projects to the state and is fully faithful.
-It embeds states exactly when each observation type is a proposition.
-The left leg $F$ interprets the transitions between those pairs.
-The upper implementation $P \xleftarrow{G} U \rightarrow A$ composes
+The apex $O$ and the two functors are independent data. A witness that
+$c$ is observable consists of $x$ in $O$ and a path from $j(x)$ to $c$.
+Soundness makes these witnesses unique and $j$ fully faithful.
+Neither composition theorem below requires soundness.
+The upper implementation $P \xleftarrow{G} U \xrightarrow{i} A$ composes
 with it by pullback $U \times_A O$. A lower transition appears in the
 pullback with an upper transition matching its interpretation.
 
@@ -20,26 +20,49 @@ Each completeness or observability claim specifies which transitions count as si
 1. $S_M^U(u) \to S_M^L(u)$ for each middle arrow $u$ (`MiddleCompatible`).
 2. Two composable $S_C$ arrows have $S_C$ composite (`BottomClosed`).
 
-Using the same wide subcategory at each interface is one way to satisfy the hypotheses. The proofs below require neither identity closure nor proof irrelevance. The implementation records use witness types and their operations return actual witnesses.
+Using the same wide subcategory at each interface is one way to satisfy the hypotheses. The proofs below require neither identity closure nor proof irrelevance. The lifting and recovery properties supply actual witnesses.
 
-* **Observability (safe-point recovery).** From an observable state $o$, take any concrete prefix $f:o\to x$. There exist a simple suffix $s:x\to y$ and an observable arrow $h:o\to y$ whose underlying concrete arrow is $s\circ f$. This last equation makes the whole recovered execution interpretable, even when the interruption itself has no interpretation. In a full observable subcategory the observable endpoint suffices.
-* **Completeness on simple transitions.** For each observable $o$ and each $u:F(o)\to a$ satisfying $S_M^L$, there exists an observable arrow $k:o\to y$ whose underlying arrow is in $S_C$ and whose interpretation is exactly $u$. This quantifies over every starting representation. The endpoint and the choice of lift may depend on that representation.
+* **Observability (safe-point recovery).** Start at $o$ in $O$ and take a
+  concrete prefix $f:j(o)\to x$. Find a transition $h:o\to y$ in $O$ and a
+  simple suffix $s:x\to j(y)$ satisfying $j(h)=s\circ f$. The equation
+  makes the whole recovered execution interpretable. An observable endpoint
+  alone suffices when $j$ supplies lifts between fixed endpoints.
+* **Completeness on simple transitions.** For each $o$ in $O$ and each
+  $u:F(o)\to a$ satisfying $S_M^L$, find $k:o\to y$ in $O$ with $j(k)$
+  simple and $F(k)=u$. The endpoint and the lift may depend on $o$.
 
 ## Composition theorem
 
-If both layers have observability and completeness with compatible middle parameters and composition-closed bottom simplicity, their composite has both properties.
+If both layers have observability and completeness with compatible middle
+tests and composition-closed bottom simplicity, their composite has both
+properties. Start at $(b,o)$ in the pullback. We suppress transport along
+the matching path $i(b)=F(o)$ in the following argument.
 
-**Recovery.** Start at a composite-observable state $o$ and interrupt after an arbitrary concrete prefix $f:o\to x$.
+**Recovery.** Interrupt after a concrete prefix $f:j(o)\to x$.
 
-1. Lower recovery yields $s:x\to y$ in $S_C$ and $h=s\circ f$ in $O$. Thus $F(h):F(o)\to F(y)$ is a middle prefix starting at an upper-observable state.
-2. Upper recovery on that prefix yields $u:F(y)\to z$ satisfying $S_M^U$, hence $S_M^L$, such that $u\circ F(h)$ belongs to $U$.
-3. Lower lifting at **$y$** yields $k:y\to w$ observable and simple in the concrete system with $F(k)=u$. The recovery suffix $k\circ s$ is simple. The entire recovered path $k\circ h$ is lower-observable and its image is $u\circ F(h)$ by functoriality. Thus the entire path is composite-observable.
+1. Lower recovery yields a simple $s:x\to j(y)$ and $h:o\to y$ with
+   $j(h)=s\circ f$. The interpretation $F(h)$ is a middle prefix.
+2. Upper recovery yields a simple $u:F(y)\to i(d)$ and $v:b\to d$ with
+   $i(v)=u\circ F(h)$. The middle compatibility hypothesis makes $u$
+   eligible for lower lifting.
+3. Lower lifting at **$y$** yields $k:y\to w$ with $F(k)=u$ and $j(k)$
+   simple. Thus $j(k)\circ s$ is simple. The transition $(v,k\circ h)$
+   belongs to the pullback because $i(v)=F(k\circ h)$. Its concrete
+   effect is $j(k)\circ s\circ f$.
 
-**Lifting.** Given a simple top transition starting at $G(F(o))$, lift through $G$ from $F(o)$ to obtain an upper-observable transition simple in the middle system $u$. Lift $u$ through $F$ from $o$. The second lift is simple in the concrete system, belongs to the pullback together with $u$, and has the prescribed top interpretation. No uniqueness is required.
+**Lifting.** Given a simple top transition starting at $G(b)$, lift it
+through $G$ from $b$. The result $v$ has simple middle effect $i(v)$.
+Lift that effect through $F$ from $o$ to get $k$. The pair $(v,k)$ has
+the requested interpretation and simple concrete effect $j(k)$.
 
 Only lower lifting is used for composite recovery. Upper lifting enters when proving composite lifting, which lets the argument iterate up a finite tower.
 
-The endpoint of a lift in `IsComplete.proof` agrees with the prescribed endpoint by a path $p$, and the interpreted arrow agrees by a dependent path over $p$. For recovery, transport the upper endpoint’s observation witness backwards along $p$. For completeness, transport the upper lift’s endpoint witness and its arrow equation together along the equality of (endpoint, arrow) pairs. This works even if a state has several observation witnesses.
+A pullback state includes a path between middle states. `liftAlong` and
+`extendAlong` use path induction to start a lift or extension across that
+path. The two resulting transitions must match along the paths at both
+endpoints. `stitch` combines a change of source and a change of target
+into the required dependent path. This retains the choice of representatives
+even when states have higher paths.
 
 ## If “simple” means bounded
 
@@ -78,26 +101,13 @@ The earlier term “safe” refers to the simplicity test in these arguments.
 * `isObservable`, both simplicity predicates, and `Progress.isProgress` take values in `Type`. Describing them as subsets would ordinarily require proposition-valued membership. The present types allow richer evidence, and the interpretation can depend on that evidence. The composition proofs preserve it.
 
 
-## Relation to general spans
+## Composition and comparisons
 
-[Spans.agda](Towers/Spans.agda) maps an implementation to a span with the
-interpretation on the left and the full inclusion on the right. The general
-composite keeps a path between the two middle objects, and a dependent
-path relating the two middle effects. The specialized composite makes the
-middle objects agree by construction.
-
-The comparison is an isomorphism of spans. `Bridge.embed` inserts the
-reflexive match. Its inverse, `Bridge.project`, transports the upper
-observability witness along the middle path and keeps the lower arrow.
-`Bridge.comparisonMapIso` proves that both composites are identity span
-maps, including their two commuting paths.
-
-The proof of `total-compose` uses `covers₁` to choose a preimage in the
-general composite. It sends that preimage back along the inverse span map
-and uses the first leg triangle to identify its abstract meaning.
-For `locally-total-compose`, `lifts₁` chooses a pair of matching arrows. The
-lower arrow gives the concrete lift, and the match proves that it
-has the required interpretation. Both proofs use the chosen witnesses.
+`_I⋆_` is the library's `composeSpan`. A composite transition consists of
+an upper transition, a lower transition, and the dependent path matching
+their middle effects. The outer functors give its abstract and concrete
+effects. Totality and local totality use the library's `covers₁` and
+`lifts₁` directly.
 
 At fixed apex levels the span maps form a wild category. The
 [horizontal composition functor](https://github.com/fare-patches/cubical-categorical-logic/blob/b28a4f9f6c94b9f688e698bcb51366f576b7d554/Cubical/Categories/Span/Horizontal.agda)
@@ -146,9 +156,6 @@ With Agda 2.8.0, register the two `.agda-lib` files at these revisions.
 | fare-patches/cubical-categorical-logic | [`b28a4f9f6c94b9f688e698bcb51366f576b7d554`](https://github.com/fare-patches/cubical-categorical-logic/tree/b28a4f9f6c94b9f688e698bcb51366f576b7d554) |
 
 The fork builds [span composition](https://github.com/fare-patches/cubical-categorical-logic/blob/b28a4f9f6c94b9f688e698bcb51366f576b7d554/Cubical/Categories/Span.agda) on a [path pullback](https://github.com/fare-patches/cubical-categorical-logic/blob/b28a4f9f6c94b9f688e698bcb51366f576b7d554/Cubical/Categories/Limits/Pullback/Path.agda).
-In [Towers.Spans](Towers/Spans.agda), `Bridge.embed` uses the universal property
-to map the specialized composite into that pullback. `Bridge.comparison-law`
-recovers both legs and the chosen path between the middle functors.
 
 Run the complete development from the repository root.
 

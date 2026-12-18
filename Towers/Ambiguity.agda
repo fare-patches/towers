@@ -75,7 +75,22 @@ include-id .Functor.F-seq _ _ = refl
 
 open import Cubical.HITs.PropositionalTruncation as PT
 open import Cubical.Data.Empty using (isProp⊥)
-open import Cubical.Data.Sigma using (snd)
+open import Cubical.Data.Sigma using (snd; _,_)
 
-missing : IsFull (S.span Silent 𝟙⟨ Silent ⟩ include-id) → ⊥
+-- Every state is observable. After the missing event, even an
+-- unrestricted suffix cannot make the composite interpretable.
+open import Towers.Implementation using (Implementation; module View)
+open import Towers.Observation using (module Observation)
+
+silentOnly : Implementation Silent Effects
+silentOnly = S.span Silent 𝟙⟨ Silent ⟩ include-id
+
+missing : IsFull silentOnly → ⊥
 missing all = PT.rec isProp⊥ (λ w → true≢false (w .snd)) (all tt tt false)
+
+endpointRecovery : Observation.EndpointRecovery silentOnly (λ _ → Unit)
+endpointRecovery x f = tt , true , tt
+
+noRecovery : View.IsObservable silentOnly (λ _ → Unit) → ⊥
+noRecovery recover with recover tt {tt} false
+... | _ , _ , _ , _ , eq = true≢false eq

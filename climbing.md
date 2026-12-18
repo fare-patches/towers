@@ -9,8 +9,9 @@ All existentials here give witnesses.
 
 | Property | Definition | Composition and sufficient assumptions |
 | --- | --- | --- |
-| Soundness | `IsSound` requires $j$ to embed states and be fully faithful | `Structural.sound-compose` for spans, `Compose.sound-compose` for the original representation |
-| Completeness, all arrows | `IsCompleteForAllTransitions` | `complete-all-compose`, no extra assumptions |
+| Soundness | `IsSound` requires $j$ to embed states and be fully faithful | `Structural.sound-compose`, no extra assumptions |
+| Termination soundness | Every reachable terminal state has a terminal meaning | `termination-sound-compose`, matching progress and lower `SplitFull` |
+| Completeness, all transitions | `IsCompleteForAllTransitions` | `complete-all-compose`, no extra assumptions |
 | Completeness, simple transitions | `IsComplete` | `complete-compose`, compatible middle tests |
 | Bounded liveness | `IsBoundedlyLive` | `bounded-compose`, matching middle test and lower `Cuts` |
 | Observability | `IsObservable` | `observable-compose`, lower simple lifting, compatible middle tests and closure of bottom simplicity under composition |
@@ -20,7 +21,7 @@ All existentials here give witnesses.
 | Strong liveness | `IsStronglyLive` | `strongly-live-compose`, lower output qualifies as an upper atomic step |
 
 See [Implementation](Towers/Implementation.agda) and [the recovery argument](composition.md)
-for the original proofs, [Climbing](Towers/Climbing.agda) for the finite results,
+for the span definitions and composition proofs, [Climbing](Towers/Climbing.agda) for the finite results,
 and [Runs](Towers/Runs.agda) for infinite runs. The order is always upper layer first.
 The tests are parameters. For the bounded diagram use `atLeast` with each length
 and threshold, or supply the corresponding predicates for real-valued lengths.

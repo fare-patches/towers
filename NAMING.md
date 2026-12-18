@@ -13,7 +13,7 @@ such a designation is given. Transitions need not have a decomposition
 into steps, and different decompositions can agree.
 
 An implementation goes down from abstract A to concrete C. Its span is
-$A \\xleftarrow{\\phi} O \\xrightarrow{j} C$. Both legs are functors.
+$A \xleftarrow{\phi} O \xrightarrow{j} C$. Both legs are functors.
 The interpretation φ goes up. The concrete leg j presents the observable
 part of C in a sound implementation. Arbitrary spans can be unsound.
 Composition is written `U I⋆ L`, upper layer first. In the resulting category,
@@ -73,7 +73,7 @@ can satisfy one recovery budget and fail another.
 | complete for all transitions | `IsCompleteForAllTransitions` | Lift every abstract transition, with arbitrary concrete cost. |
 | prefix-complete | `IsPrefixComplete` | Every requested abstract transition h factors a realizable effect as h followed by a simple suffix. |
 | convertible | `IsConvertible` | Move between any specified representations of the same state with identity abstract effect. |
-| observable | `IsObservable` | Every transition from an observable state admits a simple recovery to an observable state. |
+| observable | `IsObservable` | Every concrete prefix from j(x) admits a simple suffix making the composite the image under j of a transition from x in O. |
 | boundedly observable | `IsBoundedlyObservable` | Recovery has a uniform cost bound. |
 | strongly observable | `IsStronglyObservable` | Recovery exists and simple observable futures agree up to the supplied relation. |
 | live | `IsLive` | A productive tree closed under taking prefixes contains observable abstract progress. |

@@ -2,15 +2,13 @@
 
 Run `make check` with the [pinned dependencies](composition.md#checking-the-proofs).
 The reference is the chapter *Properties of Implementations* in `10-semantics.tex`.
-The original implementation records supply witnesses. The general span
-development distinguishes chosen lifts from mere existence.
+The span development distinguishes chosen lifts from mere existence.
 
 ## §§3.1 and 3.3.1 — Partiality, soundness and category laws
 
-[Implementation](Towers/Implementation.agda) represents an observable state
-by a concrete state and an observation witness. Its interpretation functor
-carries every effect between chosen endpoints. An effect need not have a
-canonical decomposition.
+[Implementation](Towers/Implementation.agda) takes the apex and both
+functors as data. A transition in the apex has an abstract interpretation
+and a concrete effect. Neither effect needs a canonical decomposition.
 
 ### Soundness and fullness of the concrete leg
 
@@ -27,12 +25,9 @@ $C$. This has two independent requirements.
   equivalence. Every concrete transition between the given endpoints
   has a unique lift.
 
-`ObservationAt I c` is the fiber of the concrete leg over $c$. In the
-original record, `FromImplementation.observationFiber` identifies this
-fiber with the supplied `isObservable c` up to equivalence. Full faithfulness
-holds by construction.
-The first holds exactly when `isObservable c` is a proposition for every
-$c$ (`FromImplementation.sound` and `FromImplementation.unique`). The Boolean witnesses in
+`ObservationAt I c` and `View.isObservable I c` both denote the fiber
+of the concrete leg over $c$. `observationUnique` proves that soundness
+makes this fiber a proposition. The Boolean witnesses in
 [ObservationWitnesses](Towers/Counterexamples/ObservationWitnesses.agda)
 give a fully faithful example that fails this test even though all
 witnesses agree on their abstract meaning (`agrees`).
@@ -51,7 +46,7 @@ external observers can distinguish.
 
 * `IsFull` uses Cubical's propositionally truncated existence.
   `SplitFull` supplies a preimage. Both hold for the identity, compose,
-  and follow from the original implementation record.
+  and follow from full faithfulness of $j$.
 * `Meaning.IsLocallyInjective` requires equal abstract images whenever the
   concrete images agree, for fixed endpoints. It holds for identities,
   composes, and follows from faithfulness of $j$.
@@ -67,33 +62,20 @@ or two distinct lifts can agree. The last case admits an interpretation
 even though the concrete leg is unfaithful. The proof `notFullyFaithful` shows
 that fullness and agreement together are strictly weaker than `IsFullyFaithful`.
 
-### Category laws for the original representation
-
-[Laws](Towers/Laws.agda) takes plain categories as systems.
-Its morphisms are the original implementations, composed by `_I⋆_`.
-Simplicity enters when stating a property. For example, one can vary
-the permitted recovery suffix while keeping the implementation fixed.
-`left`, `right` and `assoc` are paths of spans. Univalence removes unit
-witnesses and reassociates nested pairs without assuming proof irrelevance.
-`Implementations` is a wild category, with arrows from abstract to concrete.
-Its raw hom types need not be sets.
-
 ### Ordinary categories and wild bicategories
 
-[Category](Towers/Category.agda) proves the laws at two levels.
+[Laws](Towers/Laws.agda) takes plain categories as systems and uses
+the library's path pullback for `_I⋆_`. The left and right unit laws and
+associativity are isomorphisms of spans. No simplicity tests are required.
 
-* In `ImplementationBicategory`, a 1-cell carries an implementation, a
-  presenting span, and an isomorphism from its canonical span to the
-  presentation. A 2-cell is a map of the presenting spans. Thus the
-  specialized composition `seq` can compute with the observation witnesses
-  while the general path pullback supplies the associator and unitors.
-* In `ImplementationCategory`, the arrows are classes of 1-cells under
-  invertible comparisons. Horizontal composition respects this relation.
-  The unitors and associator give equalities in the quotient, whose hom
-  types are sets. `Forgetful.represents` identifies every presentation with its
-  canonical implementation. `Forgetful.arrow-id` and `Forgetful.arrow-seq` show that
-  the original identity and composition induce the category operations.
-  `Forgetful.forgetToSpans` is the functor into the ordinary category of spans.
+* In `ImplementationBicategory` a 1-cell is a span. A 2-cell maps the
+  apexes and supplies a commuting path for each leg.
+* In `ImplementationCategory` a morphism is a class of spans up to
+  invertible comparison. The unit and associativity isomorphisms give
+  equations in this category. [Category](Towers/Category.agda) also
+  constructs decorated versions. In `Forgetful`, `arrow-id` and `arrow-seq`
+  follow by reflexivity because the decorated operations use the same
+  identity and composition.
 
 Why keep the wild version? [ObservationWitnesses](Towers/Counterexamples/ObservationWitnesses.agda)
 gives two obstructions. Two Boolean witnesses per state can be exchanged
@@ -145,10 +127,7 @@ directions. This is stronger than knowing that some lift exists.
 
 In the path pullback an effect is selected precisely when both component
 effects are selected. The associator rebrackets those effects, retaining
-both matches. `Composition.comparison` proves that the passage between
-Towers' specialized composite and the general pullback preserves selection
-in both directions. This also covers the normalization of observation
-witnesses in the inverse map.
+both matches.
 
 The condition concerns chosen effects at fixed endpoints. It imposes
 no condition on the choice of an initial representation by totality.
@@ -157,7 +136,7 @@ no condition on the choice of an initial representation by totality.
 
 [Identity](Towers/Identity.agda) gives the identity proofs. See
 [Lifting](Towers/Lifting.agda), [Climbing](Towers/Climbing.agda) and
-[Implementation](Towers/Implementation.agda) for the definitions and composites.
+[Spans](Towers/Spans.agda) for the composition proofs.
 
 | Property | Identity | Composition | Sufficient conditions |
 | --- | --- | --- | --- |
@@ -202,7 +181,7 @@ and a simple abstract effect, and that abstract overshoots compose.
 
 ### How prefix completeness and observability correspond
 
-[Suffix](Towers/Suffix.agda) gives two conditions on a span
+[Implementation](Towers/Implementation.agda) gives two conditions on a span
 $X \xleftarrow{F} E \xrightarrow{G} Y$. Start at an object $x$ of $E$.
 
 * `Extend` asks that every effect from $F(x)$ can be followed by a simple
@@ -221,10 +200,11 @@ completeness, the upper layer interprets the lower overshoot. For
 observability, the lower layer lifts the upper recovery. The suffixes
 compose in the abstract and concrete categories respectively.
 
-This symmetry is exact for the **statements on spans**. It need not give
-a duality of categories of implementations. The reversed span would require
-$\phi$ to serve as the concrete inclusion. In general it need not even
-be faithful. Taking opposite categories would turn suffixes into prefixes.
+`LiftingComposition.prefix-compose` applies `observable-compose` to the
+converse spans in reverse order. Swapping the two factors reverses the
+matching path. This works for arbitrary spans. Soundness need not survive
+the swap because the interpretation may identify distinct transitions.
+Taking opposite categories would turn suffixes into prefixes.
 
 If middle policies differ, write $S_U$ for upper concrete simplicity and
 $S_L$ for lower abstract simplicity. A sufficient match for prefix completeness
@@ -232,10 +212,10 @@ is $S_L \subseteq S_U$ (`OvershootCompatibility.Compatible`). Recovery uses
 $S_U \subseteq S_L$ (`Composition.MiddleCompatible`).
 
 With a shared middle policy and simple effects closed under identities and
-composition, `PrefixCompleteImplementations` and `ObservableImplementations` are wild
-categories. The identity and composition operations first produce witnesses.
-Only membership in each subcategory is propositionally truncated, so the
-laws compare spans independently of the choice of witnesses.
+composition, [Suffix](Towers/Suffix.agda) builds the ordinary categories
+`PrefixCompleteImplementations` and `ObservableImplementations` from
+decorated wild bicategories. The 1-cells carry witnesses. Comparisons
+may forget those choices.
 
 ## §3.2.3 — Progress and liveness
 
@@ -257,7 +237,11 @@ The identity realizes the same thresholds and preserves atomic steps.
 ## §3.2.4 — Termination soundness and dead-end freedom
 
 [Progress](Towers/Progress.agda) proves that termination soundness composes with
-matching progress structures. `IsTerminationSound` requires every reachable terminal
+matching progress structures and `SplitFull` on the lower concrete leg.
+The lower terminal witness gives the endpoint. Lifting the prefix between
+the fixed endpoints gives a middle transition to which the upper theorem
+applies. Soundness of the lower layer supplies these lifts.
+`IsTerminationSound` requires every reachable terminal
 concrete state to be observable with terminal meaning. Terminal means
 there is no outgoing progress transition. Identities are always available.
 
@@ -284,6 +268,12 @@ of concrete progress at observable endpoints. These hypotheses suffice
 without assuming that state spaces are sets.
 
 ## §3.2.5 — Observability
+
+In an arbitrary span the recovered concrete execution must be the image
+of an apex transition from the given representative. `forget-effect` forgets
+that transition to obtain endpoint recovery. `lift-recovery` reconstructs it
+given `SplitFull`. [Ambiguity](Towers/Ambiguity.agda) shows why the
+distinction matters even with a single state.
 
 [Observation](Towers/Observation.agda) defines restricted, budgeted and
 strong variants. Strong observation gives a meaning on reachable states
@@ -323,7 +313,7 @@ keeps the written variants distinct where the prose changes a label.
 | `liveness`, `bounded-liveness` | Interior cuts are permitted. A single progress transition is the special bound discussed above. |
 | `strong-liveness`, `bounded-strong-liveness` | Use actual atomic boundaries. `MeasuredStrong` tests the cumulative effect of an arbitrary segment. The step count specialization requires its own bound. |
 | `relevance`, `advance-preservation` | The abstract progress transition in the premise witnesses enabledness. The output transition can differ. Dead-end freedom tests the whole extended concrete arrow. The terminal counterexample satisfies the forward diagram even with the Aˢ conclusion. |
-| `observability`, `observability-3` | Only the suffix is constrained. Its observable endpoint suffices for the functor to interpret the whole composite. The two recovery effects require closure for composition. |
+| `observability`, `observability-3` | Only the suffix is constrained. An observable endpoint suffices given `SplitFull`. Otherwise require an apex transition for the whole composite. The two recovery effects require closure for composition. |
 
 The thesis calls the concrete inclusion injective. Agda permits distinct
 witnesses of observability for one state. Require proposition-valued fibers

@@ -11,17 +11,17 @@ open import Towers.Implementation
 open import Towers.Climbing
 
 open import Towers.Lifting
-open import Towers.Laws
+open import Towers.Laws using (identity)
+open import Towers.Spans
 open import Towers.Bounds
 open import Towers.Runs
 
 module _ {ℓ} where
- open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
 
  open import Cubical.Data.Sum using (inl)
  -- Literal versions of the diagrams with tests supplied separately.
  module Diagrams {A C : Category ℓ ℓ} (I : Implementation A C) where
-  open Implementation _ _ I
+  open View I hiding (Forward)
 
   -- The prefix completeness diagram permits any suffix. The prose
   -- also considers the restriction to simple suffixes.
@@ -37,21 +37,22 @@ module _ {ℓ} where
   IsStepComplete atomic = IsComplete atomic (λ _ → Unit* {ℓ})
 
   -- stuttering-preserves-observability and its reverse variant.
-  Forward : Test A → Test C → Type ℓ
-  Forward P Q = (x : O.ob) {z : Category.ob C} (f : C [ x .fst , z ]) → Q f →
-    Σ[ oz ∈ isObservable z ] P (Functor.F-hom Φ {x} {z , oz} f)
+  Forward = View.Forward I
 
   Backward : Test A → Test C → Type ℓ
-  Backward P Q = (z : O.ob) {x : Category.ob C} (f : C [ x , z .fst ]) → Q f →
-    Σ[ ox ∈ isObservable x ] P (Functor.F-hom Φ {x , ox} {z} f)
+  Backward P Q = (z : O.ob) {x : Category.ob C}
+    (f : C [ x , concrete z ]) → Q f →
+    Σ[ y ∈ O.ob ] Σ[ g ∈ O.Hom[ y , z ] ] P (Functor.F-hom Φ g) ×
+      (Σ[ p ∈ concrete y ≡ x ]
+        PathP (λ i → C [ p i , concrete z ]) (effect g) f)
 
   -- bounded-strong-liveness tests the total effect of an arbitrary
   -- atomic segment, not necessarily the number of atomic steps.
   MeasuredStrong : Test A → Test C → Test C → Type ℓ
   MeasuredStrong P Q S = (x : O.ob) {n : ℕ} {y : Category.ob C}
-    {f : C [ x .fst , y ]}
-    (s : Count.Segment C S (x .fst) n f) → Q f →
-    Runs.Hit I P x (Count.At C S (x .fst) s)
+    {f : C [ concrete x , y ]}
+    (s : Count.Segment C S (concrete x) n f) → Q f →
+    Runs.Hit I P x (Count.At C S (concrete x) s)
 
   measured→counted : (P : Test A) (Q S : Test C) (n : ℕ) →
     (∀ {x y} {f : C [ x , y ]} → Count.Segment C S x n f → Q f) →
@@ -64,24 +65,24 @@ module _ {ℓ} where
 
   prefix-complete : PrefixComplete
   prefix-complete x h =
-    (_ , tt*) , h , Category.id X , tt* , sym (Category.⋆IdR X h)
+    _ , h , Category.id X , tt* , sym (Category.⋆IdR X h)
 
   step : (P : Test X) → IsStepComplete P
-  Impl.Implementation.IsComplete.proof (step P) h _ =
-    (_ , tt*) , h , tt* , refl , refl
+  step P x h _ =
+    _ , h , tt* , refl , refl
 
   forward : (P : Test X) → Forward P P
-  forward P x f p = tt* , p
+  forward P x f p = _ , f , p , refl , refl
 
   backward : (P : Test X) → Backward P P
-  backward P x f p = tt* , p
+  backward P x f p = _ , f , p , refl , refl
 
   measured : (P S : Test X) → MeasuredStrong P P S
-  measured P S x {f = f} s pf = (_ , tt*) , f , last s , pf
+  measured P S x {f = f} s pf = _ , f , last s , pf
     where
-    last : ∀ {n y} {u : X [ x .fst , y ]}
-      (t : Count.Segment X S (x .fst) n u) →
-      Count.At X S (x .fst) t u
+    last : ∀ {n y} {u : X [ x , y ]}
+      (t : Count.Segment X S x n u) →
+      Count.At X S x t u
     last Count.start = refl
     last (Count.next _ _ _) = Cubical.Data.Sum.inl refl
 
@@ -91,22 +92,34 @@ module _ {ℓ} where
   module H = Diagrams U
   module B = Diagrams L
   module D = Diagrams (U I⋆ L)
-  module Low = Implementation _ _ L
+  module Low = View L
+
+  module High = View U
 
   forward-compose : H.Forward P Q → B.Forward Q R → D.Forward P R
-  forward-compose hi lo (x , lx , ux) {z} f rf with lo (x , lx) f rf
-  ... | lz , qf with hi (_ , ux) (Functor.F-hom Low.Φ {x , lx} {z , lz} f) qf
-  ... | uz , pf = (lz , uz) , pf
+  forward-compose hi lo ((x , y) , p) f rf with lo y f rf
+  ... | v , g , qg , eq with liftAlong High.j High.Φ {Q} {P} hi x p
+    (Functor.F-hom Low.Φ g) qg
+  ... | u , h , ph , q , e = ((u , v) , q) , ((h , g) , e) , ph , eq
 
   backward-compose : H.Backward P Q → B.Backward Q R → D.Backward P R
-  backward-compose hi lo (z , lz , uz) {x} f rf with lo (z , lz) f rf
-  ... | lx , qf with hi (_ , uz) (Functor.F-hom Low.Φ {x , lx} {z , lz} f) qf
-  ... | ux , pf = (lx , ux) , pf
+  backward-compose hi lo ((x , y) , p) f rf with lo y f rf
+  ... | v , g , qg , eq with along p (Functor.F-hom Low.Φ g) qg
+    where
+    Goal : (m : Category.ob M) → High.concrete x ≡ m → Type ℓ
+    Goal m r = (t : M [ Low.Φ ⟅ v ⟆ , m ]) → Q t →
+      Σ[ u ∈ High.O.ob ] Σ[ h ∈ High.O.Hom[ u , x ] ]
+        P (Functor.F-hom High.Φ h) ×
+        (Σ[ q ∈ High.concrete u ≡ Low.Φ ⟅ v ⟆ ]
+          PathP (λ i → M [ q i , r i ]) (High.effect h) t)
+    along : ∀ {m} (r : High.concrete x ≡ m) → Goal m r
+    along = J Goal (hi x)
+  ... | u , h , ph , q , e = ((u , v) , q) , ((h , g) , e) , ph , eq
 
   -- Sufficient for the step diagram if the lower layer lifts all effects.
   step-compose : H.IsStepComplete P → Properties.IsCompleteForAllTransitions L →
     D.IsStepComplete P
-  step-compose = Composition.complete-compose U L (λ _ s → s)
+  step-compose = Composition.complete-compose U L {P} (λ _ s → s)
 
  module PrefixDiagramComposition {A M C : Category ℓ ℓ}
    (U : Implementation A M) (L : Implementation M C) where

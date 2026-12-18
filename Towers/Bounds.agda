@@ -14,7 +14,6 @@ open import Towers.Runs
 open import Cubical.Data.Sum using (_⊎_; inl; inr)
 
 module _ {ℓ} where
- open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
 
  module Count (C : Category ℓ ℓ) (step : Test C) (x : Category.ob C) where
   -- A chosen factorization, never a canonical history of an arrow.
@@ -31,16 +30,18 @@ module _ {ℓ} where
   along : (T : Tree.Nodes C x) {a b : Arr} → T (a .snd) → a ≡ b → T (b .snd)
   along T t p = subst (λ a → T (a .snd)) p t
 
-  sample : (T : Tree.Nodes C x) → T (Category.id C) → Tree.Productive C x step T →
+  sample : (T : Tree.Nodes C x) → T (Category.id C) →
+    Tree.Productive C x step T →
     (n : ℕ) → Σ[ y ∈ Category.ob C ] Σ[ f ∈ C [ x , y ] ] Σ[ s ∈ Segment n f ]
       T f × (∀ {z} {u : C [ x , z ]} → At s u → T u)
   sample T i more zero = _ , _ , start , i , λ p → along T i p
   sample T i more (suc n) with sample T i more n
   ... | y , f , s , tf , incl with more f tf
-  ... | z , g , pg , tg = z , _ , next s g pg , tg , λ { (inl p) → along T tg p ; (inr at) → incl at }
+  ... | z , g , pg , tg = z , _ , next s g pg , tg ,
+    λ { (inl p) → along T tg p ; (inr at) → incl at }
 
  module Bounds {A C : Category ℓ ℓ} (I : Implementation A C) where
-  open Implementation _ _ I
+  open View I
   open Runs I
   open Properties I
 
@@ -50,32 +51,36 @@ module _ {ℓ} where
   Uniform P Q = (n : ℕ) → Σ[ m ∈ ℕ ] IsBoundedlyLive (P n) (Q m)
 
   LongEnough : Test C → Test C → Type (ℓ-suc ℓ)
-  LongEnough S Q = (x : O.ob) (T : Tree.Nodes C (x .fst)) →
+  LongEnough S Q = (x : O.ob) (T : Tree.Nodes C (concrete x)) →
     T (Category.id C) → Tree.Productive C _ S T →
-    Σ[ z ∈ Category.ob C ] Σ[ f ∈ C [ x .fst , z ] ] T f × Q f
+    Σ[ z ∈ Category.ob C ] Σ[ f ∈ C [ concrete x , z ] ] T f × Q f
 
   bounded→live : (P : Test A) (S Q : Test C) →
     IsBoundedlyLive P Q → LongEnough S Q → IsLive P S
   bounded→live P S Q bounded diverges x T i more closed with diverges x T i more
   ... | z , f , tf , qf with bounded x f qf
-  ... | y , g , r , eq , pg = y , g , closed g r (subst T (sym eq) tf) , pg
+  ... | y , g , r , eq , pg =
+    y , g , closed (effect g) r (subst T (sym eq) tf) , pg
 
   counted : (S : Test C) (n : ℕ) → Test C
   counted S n {x} f = Count.Segment C S x n f
 
   count-diverges : (S : Test C) (n : ℕ) → LongEnough S (counted S n)
-  count-diverges S n x T i more with Count.sample C S (x .fst) T i more n
+  count-diverges S n x T i more with Count.sample C S (concrete x) T i more n
   ... | y , f , s , tf , _ = y , f , tf , s
 
   -- The chosen observable prefix must occur at an actual segment boundary.
   -- With P = atomic abstract step this is bounded strong step preservation.
   BoundedStrong : Test A → Test C → ℕ → Type ℓ
-  BoundedStrong P S n = (x : O.ob) {y : Category.ob C} {f : C [ x .fst , y ]}
-    (s : Count.Segment C S (x .fst) n f) → Hit P x (Count.At C S (x .fst) s)
+  BoundedStrong P S n = (x : O.ob) {y : Category.ob C}
+    {f : C [ concrete x , y ]}
+    (s : Count.Segment C S (concrete x) n f) →
+    Hit P x (Count.At C S (concrete x) s)
 
   bounded→strong : (P : Test A) (S : Test C) (n : ℕ) →
     BoundedStrong P S n → IsStronglyLive P S
-  bounded→strong P S n b x T i more with Count.sample C S (x .fst) T i more n
+  bounded→strong P S n b x T i more
+    with Count.sample C S (concrete x) T i more n
   ... | y , f , s , tf , incl with b x s
   ... | z , g , at , pg = z , g , incl at , pg
 

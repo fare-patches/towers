@@ -1,123 +1,91 @@
+{-
+  A pullback state includes a path between middle states. Move requests
+  along this path while retaining the matching path on transitions.
+-}
 module Towers.Spans where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
-open import Cubical.Foundations.Isomorphism using (Iso; iso)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
-open import Cubical.Categories.Instances.FullSubcategory using (FullInclusion)
-import Cubical.Categories.Span as S
-open import Cubical.Categories.Span.Properties using (SpanIso)
-open import Cubical.Categories.Span.Map using (SpanCat; SpanMap)
-open import Cubical.Categories.Span.Inverse using (spanMapIso)
-open import Cubical.WildCat.Base using (WildCatIso)
-open import Cubical.Categories.Limits.Pullback.Path using (module PathPullback)
 open import Towers.Implementation
 
-module _ {ℓ} where
- open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
+open Category
+open Functor
 
- asSpan : ∀ {A C} → Implementation A C → S.Span A C ℓ ℓ
- asSpan {C = C} I = S.span O Φ (FullInclusion C isObservable)
-   where open Implementation _ _ I
+module _ {ℓ} {E X Y : Category ℓ ℓ}
+         (F : Functor E X) (G : Functor E Y) where
+ open Legs F G
 
- -- In the specialized composite the two middle states agree by construction.
- -- The general composite stores their equality and the matching effect.
- module Bridge {A M C : Category ℓ ℓ}
-               (U : Implementation A M) (L : Implementation M C) where
-  module H = Implementation _ _ U
-  module B = Implementation _ _ L
-  module D = Implementation _ _ (U I⋆ L)
-  module P = PathPullback (S.Span.right (asSpan U)) B.Φ
-  module Generic = S.SpanComposition S.split (asSpan U) (asSpan L)
+ liftAlong : {P : Test X} {Q : Test Y} → Transfer P Q →
+   (x : E .ob) {m z : X .ob} (p : F ⟅ x ⟆ ≡ m)
+   (h : X [ m , z ]) → P h →
+   Σ[ y ∈ E .ob ] Σ[ g ∈ E [ x , y ] ] Q (G .F-hom g) ×
+     (Σ[ q ∈ F ⟅ y ⟆ ≡ z ] PathP (λ i → X [ p i , q i ]) (F .F-hom g) h)
+ liftAlong {P} {Q} lifting x {z = z} = J (λ m p →
+   (h : X [ m , z ]) → P h →
+   Σ[ y ∈ E .ob ] Σ[ g ∈ E [ x , y ] ] Q (G .F-hom g) ×
+     (Σ[ q ∈ F ⟅ y ⟆ ≡ z ] PathP (λ i → X [ p i , q i ]) (F .F-hom g) h))
+   (lifting x)
 
-  module Cone = P.Universal D.O
+ extendAlong : {P : Test X} → Extend P →
+   (x : E .ob) {m z : X .ob} (p : F ⟅ x ⟆ ≡ m) (h : X [ m , z ]) →
+   Σ[ y ∈ E .ob ] Σ[ g ∈ E [ x , y ] ] Σ[ k ∈ X [ z , F ⟅ y ⟆ ] ]
+     P k × PathP (λ i → X [ p i , F ⟅ y ⟆ ]) (F .F-hom g) (h ⋆⟨ X ⟩ k)
+ extendAlong {P} ext x {z = z} = J (λ m p → (h : X [ m , z ]) →
+   Σ[ y ∈ E .ob ] Σ[ g ∈ E [ x , y ] ] Σ[ k ∈ X [ z , F ⟅ y ⟆ ] ]
+     P k × PathP (λ i → X [ p i , F ⟅ y ⟆ ]) (F .F-hom g) (h ⋆⟨ X ⟩ k))
+   (ext x)
 
-  -- Project the specialized composite to the two original domains.
-  upper : Functor D.O H.O
-  upper .Functor.F-ob (x , lx , ux) = (B.Φ ⟅ x , lx ⟆) , ux
-  upper .Functor.F-hom {x , lx , _} {y , ly , _} =
-    Functor.F-hom B.Φ {x , lx} {y , ly}
-  upper .Functor.F-id {x , lx , _} = Functor.F-id B.Φ {x , lx}
-  upper .Functor.F-seq {x , lx , _} {y , ly , _} {z , lz , _} =
-    Functor.F-seq B.Φ {x , lx} {y , ly} {z , lz}
+module Composition {ℓ} {A M C : Category ℓ ℓ}
+    (U : Implementation A M) (L : Implementation M C) where
+ module H = View U
+ module B = View L
+ module D = View (U I⋆ L)
 
-  lowerLeg : Functor D.O B.O
-  lowerLeg .Functor.F-ob (x , lx , _) = x , lx
-  lowerLeg .Functor.F-hom f = f
-  lowerLeg .Functor.F-id = refl
-  lowerLeg .Functor.F-seq _ _ = refl
+ MiddleCompatible : Test M → Test M → Type ℓ
+ MiddleCompatible Q R = ∀ {x y} (u : M [ x , y ]) → Q u → R u
 
-  comparison : Cone.Cone
-  comparison = upper , lowerLeg , Functor≡ (λ _ → refl) (λ _ → refl)
+ complete-compose : {P : Test A} {Q R : Test M} {S : Test C} →
+   MiddleCompatible Q R → H.IsComplete P Q → B.IsComplete R S →
+   D.IsComplete P S
+ complete-compose {R = R} {S = S} compat hi lo ((x , y) , p) h ph
+   with hi x h ph
+ ... | u , f , qf , eq with liftAlong B.Φ B.j {R} {S} lo y (sym p)
+   (H.effect f) (compat _ qf)
+ ... | v , g , sg , q , e = ((u , v) , sym q) , ((f , g) , λ i → e (~ i)) ,
+   sg , eq
 
-  embed : Functor D.O P.apex
-  embed = Cone.pair comparison
+ BottomClosed : Test C → Type ℓ
+ BottomClosed S = ∀ {x y z} (s : C [ x , y ]) (t : C [ y , z ]) →
+   S s → S t → S (s ⋆⟨ C ⟩ t)
 
-  comparison-law : Cone.cone embed ≡ comparison
-  comparison-law = Cone.β comparison
+ -- The first path changes the source, the second changes the target.
+ stitch : ∀ {a b c d} (p : a ≡ b) (q : c ≡ d)
+  {f : M [ a , c ]} {g : M [ b , c ]} {h : M [ b , d ]} →
+  PathP (λ i → M [ p i , c ]) f g →
+  PathP (λ i → M [ b , q i ]) g h →
+  PathP (λ i → M [ p i , q i ]) f h
+ stitch p q {g = g} s t i =
+   comp (λ k → M [ p (i ∨ ~ k) , q (i ∧ k) ])
+     (λ k → λ { (i = i0) → s (~ k) ; (i = i1) → t k }) g
 
-  point = Functor.F-ob embed
-
-  -- Move the upper witness along the middle path, retaining its meaning.
-  normalize : (w : P.Obj) → Σ[ z ∈ D.O.ob ] Functor.F-ob embed z ≡ w
-  normalize (((m , um) , x) , p) =
-    (x .fst , x .snd , subst H.isObservable p um) ,
-    (λ i → ((p (~ i) , subst-filler H.isObservable p um (~ i)) , x) ,
-           λ j → p (~ i ∨ j))
-
-  -- The general pullback and the specialized domain have equivalent
-  -- object types and equivalent hom-sets, even for nontrivial witnesses.
-  objects : Iso D.O.ob P.Obj
-  objects = iso point (λ w → normalize w .fst) (λ w → normalize w .snd)
-    (λ { (x , lx , ux) i → x , lx , substRefl {B = H.isObservable} ux i })
-
-  effects : (x y : D.O.ob) →
-    Iso (D.O.Hom[ x , y ]) (P.apex [ point x , point y ])
-  effects x y = iso (Functor.F-hom embed {x} {y}) (λ g → g .fst .snd)
-    (λ { ((u , f) , match) → Σ≡Prop (P.unique (point x) (point y))
-         (λ i → match (~ i) , f) }) (λ _ → refl)
-
-  abstract-leg :
-    S.Span.left (S.composeSpan (asSpan U) (asSpan L)) ∘F embed ≡ D.Φ
-  abstract-leg = Functor≡ (λ _ → refl) (λ _ → refl)
-
-  concrete-leg : S.Span.right (S.composeSpan (asSpan U) (asSpan L)) ∘F embed ≡
-    S.Span.right (asSpan (U I⋆ L))
-  concrete-leg = Functor≡ (λ _ → refl) (λ _ → refl)
-
-  -- Normalization changes the upper witness, leaving the lower arrow intact.
-  project : Functor P.apex D.O
-  project .Functor.F-ob w = normalize w .fst
-  project .Functor.F-hom g = g .fst .snd
-  project .Functor.F-id = refl
-  project .Functor.F-seq _ _ = refl
-
-  comparisonIso :
-    SpanIso (asSpan (U I⋆ L)) (S.composeSpan (asSpan U) (asSpan L))
-  comparisonIso .SpanIso.forward = embed
-  comparisonIso .SpanIso.backward = project
-  comparisonIso .SpanIso.retract = Functor≡ (Iso.ret objects) (λ _ → refl)
-  comparisonIso .SpanIso.section = Functor≡ (Iso.sec objects)
-    (λ { {x} {y} ((u , f) , match) → ΣPathPProp (P.unique x y)
-         (λ i → match (~ i) , f) })
-  comparisonIso .SpanIso.triangle₁ = abstract-leg
-  comparisonIso .SpanIso.triangle₂ = concrete-leg
-
-  comparisonMapIso :
-    WildCatIso (SpanCat A C ℓ ℓ)
-      (asSpan (U I⋆ L)) (S.composeSpan (asSpan U) (asSpan L))
-  comparisonMapIso = spanMapIso comparisonIso
-
-  total : S.SplitSurjectiveOb H.Φ → S.SplitSurjectiveOb B.Φ →
-    S.SplitSurjectiveOb D.Φ
-  total hi lo a =
-    let w , p = Generic.covers₁ hi lo a
-        back = WildCatIso.inv comparisonMapIso
-    in (SpanMap.map back ⟅ w ⟆) , (λ i → SpanMap.leg₁ back i ⟅ w ⟆) ∙ p
-
-  locallyTotal : S.SplitFull H.Φ → S.SplitFull B.Φ → S.SplitFull D.Φ
-  locallyTotal hi lo x y h
-    with Generic.lifts₁ hi lo (embed ⟅ x ⟆) (embed ⟅ y ⟆) h
-  ... | ((u , f) , match) , p =
-    f , cong (Functor.F-hom H.Φ {(upper ⟅ x ⟆)} {(upper ⟅ y ⟆)}) (sym match) ∙ p
+ observable-compose : {Q R : Test M} {S : Test C} →
+   MiddleCompatible Q R → BottomClosed S →
+   H.IsObservable Q → B.IsObservable S → B.IsComplete R S → D.IsObservable S
+ observable-compose {Q} compat closed hi lo lifting ((x , y) , p) f
+   with lo y f
+ ... | z , g , s , ss , e with extendAlong H.j H.Φ {Q} hi x p
+   (B.Φ .F-hom {y} {z} g)
+ ... | u , h , t , qt , a with lifting z t (compat t qt)
+ ... | v , k , sk , q , b =
+   ((u , v) , sym q) , ((h , g ⋆⟨ B.O ⟩ k) , match) ,
+   (s ⋆⟨ C ⟩ B.effect k) , closed s _ ss sk ,
+   (B.j .F-seq g k ∙ cong (λ r → r ⋆⟨ C ⟩ B.effect k) e ∙
+    C .⋆Assoc f s (B.effect k))
+   where
+   match : PathP (λ i → M [ p i , q (~ i) ]) (H.effect h)
+     (B.Φ .F-hom {y} {v} (g ⋆⟨ B.O ⟩ k))
+   match = stitch p (sym q) a
+     ((λ i → B.Φ .F-hom {y} {z} g ⋆⟨ M ⟩ b (~ i)) ▷
+       sym (B.Φ .F-seq {y} {z} {v} g k))
