@@ -15,6 +15,7 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Instances.FullSubcategory
   using (FullInclusion; FullSubcategory)
 open import Towers.Implementation
+open import Towers.Observation using (IsObservable)
 import Cubical.Categories.Span as S
 
 -- The preorder on two objects induced by implication between their labels.
@@ -57,19 +58,17 @@ upper : Implementation Middle Middle
 upper = S.span (FullSubcategory Middle Visible)
   (FullInclusion _ _) (FullInclusion _ _)
 
-module L = View lower
-module U = View upper
 module T = View (upper I⋆ lower)
 
-lower-observable : L.IsObservable (λ _ → Unit)
+lower-observable : IsObservable lower (λ _ → Unit)
 lower-observable x {y} f = y , f , (λ x → x) , tt , refl
 
-upper-observable : U.IsObservable (λ _ → Unit)
+upper-observable : IsObservable upper (λ _ → Unit)
 upper-observable x f = (false , tt) , (λ _ → tt) , (λ _ → tt) , tt , refl
 
 -- The same upper layer cannot recover if the suffix must stay put.
 -- In this preorder every endomorphism is the identity.
-upper-fails-stay : U.IsObservable (λ {x} {y} _ → x ≡ y) → ⊥
+upper-fails-stay : IsObservable upper (λ {x} {y} _ → x ≡ y) → ⊥
 upper-fails-stay obs with obs (false , tt) {true} (λ _ → tt)
 ... | (z , oz) , _ , _ , p , _ = subst Visible (sym p) oz
 
@@ -79,7 +78,7 @@ start = ((false , tt) , false) , refl
 invisible : T.ObservationWitness true → ⊥
 invisible ((((z , oz) , y) , p) , q) = subst Visible (p ∙ q) oz
 
-composite-fails : T.IsObservable (λ _ → Unit) → ⊥
+composite-fails : IsObservable (upper I⋆ lower) (λ _ → Unit) → ⊥
 composite-fails obs with obs start {true} (λ _ → tt)
 ... | ((_ , false) , _) , _ , finish , _ = finish tt
 ... | ((x , true) , p) , _ = invisible (((x , true) , p) , refl)

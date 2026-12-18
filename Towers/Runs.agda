@@ -6,7 +6,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Climbing
-open import Towers.Spans
+open import Towers.Paths
 
 module _ {ℓ} where
 
@@ -42,7 +42,6 @@ module _ {ℓ} where
               (L : Implementation M C)
               (P : Test A) (Q : Test M) (R : Test C) where
   open Compose U L
-  open Composition U L using (stitch)
   module Upper = Runs U
   module Lower = Runs L
   module Composite = Runs (U I⋆ L)
@@ -119,7 +118,7 @@ module _ {ℓ} where
      Composite.Hit P ((u , x) , p) T
    finish u p (w , h , v , e , (y , g , tg , eq) , ph) =
      ((w , y) , sym (cong fst eq)) ,
-     ((h , g) , stitch p (sym (cong fst eq)) e (λ i → eq (~ i) .snd)) ,
+     ((h , g) , stitch M p (sym (cong fst eq)) e (λ i → eq (~ i) .snd)) ,
      tg , ph
 
    closed : Low.Cuts → Tree.Closed C _ T → Tree.Closed M _ S

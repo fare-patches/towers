@@ -12,9 +12,8 @@ open import Cubical.Data.Nat using (ℕ; zero; suc)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
-open import Towers.Climbing
 
-open import Towers.Spans
+open import Towers.Completeness
 open import Towers.Bounds
 open import Towers.Runs
 
@@ -27,7 +26,7 @@ module _ {ℓ} where
 
   -- step-completeness asks for an A₁ step but permits any C effect.
   IsStepComplete : Test A → Type ℓ
-  IsStepComplete atomic = IsComplete atomic (λ _ → Unit* {ℓ})
+  IsStepComplete atomic = IsComplete I atomic (λ _ → Unit* {ℓ})
 
   Backward : Test A → Test C → Type ℓ
   Backward P Q = (z : O.ob) {x : Category.ob C}
@@ -94,6 +93,6 @@ module _ {ℓ} where
   ... | u , h , ph , q , e = ((u , v) , q) , ((h , g) , e) , ph , eq
 
   -- Sufficient for the step diagram if the lower layer lifts all effects.
-  step-compose : H.IsStepComplete P → Properties.IsCompleteForAllTransitions L →
+  step-compose : H.IsStepComplete P → IsCompleteForAllTransitions L →
     D.IsStepComplete P
-  step-compose = Composition.complete-compose U L {P} (λ _ s → s)
+  step-compose = complete-compose U L {P} (λ _ s → s)

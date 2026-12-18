@@ -23,7 +23,7 @@ is installed as `agda-2.8`, run `make check AGDA=agda-2.8`.
 
 An [implementation](Towers/Implementation.agda) is an arbitrary span $A \xleftarrow{\phi} O \xrightarrow{j} C$.
 The observation witnesses at $c$ form the fiber of $j$ over $c$.
-[`IsSound`](Towers/Structural.agda) means that $j$ presents a full subcategory
+[`IsSound`](Towers/Implementation.agda) means that $j$ presents a full subcategory
 of $C$. It embeds observable states and is fully faithful on transitions.
 A concrete state may be unobservable. In a sound implementation, its observation
 witness is unique up to a path whenever one exists. See [sound spans](thesis.md#soundness-and-fullness-of-the-concrete-leg).
@@ -47,7 +47,8 @@ choices. In `ForgetfulTotalLocallyTotalCategory` changing those choices
 alone always gives the same arrow.
 
 See the [pinned dependency revisions](composition.md#checking-the-proofs)
-and [proofs of composition by path pullback](Towers/Spans.agda).
+and the composition proofs for [completeness](Towers/Completeness.agda)
+and [observability](Towers/Observation.agda).
 
 [Thesis correspondence](thesis.md) tracks the definitions, identity and composition proofs, and corrections by subsection.
 

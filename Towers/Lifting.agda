@@ -8,26 +8,19 @@ open import Cubical.Data.Nat using (ℕ; zero; suc)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
-import Towers.Structural as Structural
-open import Towers.Climbing
+open import Towers.Structural using (SplitTotal; SplitLocallyTotal)
+open import Towers.Completeness
 
 module _ {ℓ} where
 
  module Lifting {A C : Category ℓ ℓ} (I : Implementation A C) where
   open View I
-  open Properties I
-  open Structural using (SplitTotal)
-
-  -- Local totality fixes both representatives.
-  -- Like IsComplete, this supplies witnesses without truncation.
-  SplitLocallyTotal = Structural.SplitLocallyTotal I
-
   -- Identities between equal meanings require transport in Cubical Agda.
   IsConvertible = (x y : O.ob) (p : Φ ⟅ x ⟆ ≡ Φ ⟅ y ⟆) →
     Σ[ f ∈ O.Hom[ x , y ] ] Functor.F-hom Φ {x} {y} f ≡
       subst (λ a → A [ Φ ⟅ x ⟆ , a ]) p (Category.id A)
 
-  locallyTotal→convertible : SplitLocallyTotal → IsConvertible
+  locallyTotal→convertible : SplitLocallyTotal I → IsConvertible
   locallyTotal→convertible locallyTotal x y p =
     locallyTotal x y (subst (λ a → A [ Φ ⟅ x ⟆ , a ]) p (Category.id A))
   -- Local totality additionally supplies
@@ -43,8 +36,8 @@ module _ {ℓ} where
        (substRefl {B = λ d → A [ b , d ]} (Category.id A)) ∙
       Category.⋆IdR A f ∙ sym (substRefl {B = λ d → A [ a , d ]} f))
 
-  complete-convertible→locallyTotal : IsCompleteForAllTransitions →
-    IsConvertible → SplitLocallyTotal
+  complete-convertible→locallyTotal : IsCompleteForAllTransitions I →
+    IsConvertible → SplitLocallyTotal I
   complete-convertible→locallyTotal comp convert x y h
     with comp x h tt*
   ... | z , f , _ , p , q with convert z y p
@@ -53,7 +46,7 @@ module _ {ℓ} where
     whisker (Functor.F-hom Φ {x} {z} f) p ∙ fromPathP q)
 
   totalLocallyTotal→completeForAllTransitions :
-    SplitTotal I × SplitLocallyTotal → IsCompleteForAllTransitions
+    SplitTotal I × SplitLocallyTotal I → IsCompleteForAllTransitions I
   totalLocallyTotal→completeForAllTransitions (total , locallyTotal) x {a} h _
     with total a
   ... | y , p = subst (λ b → (u : A [ Φ ⟅ x ⟆ , b ]) →
@@ -65,10 +58,10 @@ module _ {ℓ} where
   -- The two implications preserve totality. The choices of conversions
   -- and lifts need not be recovered by a round trip.
   decomposition :
-    ((SplitTotal I × SplitLocallyTotal) →
-      SplitTotal I × IsCompleteForAllTransitions × IsConvertible) ×
-    ((SplitTotal I × IsCompleteForAllTransitions × IsConvertible) →
-      SplitTotal I × SplitLocallyTotal)
+    ((SplitTotal I × SplitLocallyTotal I) →
+      SplitTotal I × IsCompleteForAllTransitions I × IsConvertible) ×
+    ((SplitTotal I × IsCompleteForAllTransitions I × IsConvertible) →
+      SplitTotal I × SplitLocallyTotal I)
   decomposition .fst w = w .fst ,
     totalLocallyTotal→completeForAllTransitions w ,
     locallyTotal→convertible (w .snd)
@@ -111,12 +104,3 @@ module _ {ℓ} where
          cong (λ a → Functor.F-hom Φ {x} {z} f ⋆⟨ A ⟩ a) r ∙
          whisker (Functor.F-hom Φ {x} {z} f) p ∙ fromPathP q) })
        (v z y p) }) (c x h)
-
- module LiftingComposition {A M C : Category ℓ ℓ}
-   (U : Implementation A M) (L : Implementation M C) where
-  module H = Lifting U
-  module B = Lifting L
-  module D = Lifting (U I⋆ L)
-  locally-total-compose : H.SplitLocallyTotal → B.SplitLocallyTotal →
-    D.SplitLocallyTotal
-  locally-total-compose = Structural.split-locally-total-compose U L

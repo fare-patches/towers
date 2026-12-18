@@ -1,11 +1,12 @@
 {-
   An implementation of A in C is a span A ← O → C. Neither leg is
-  constrained. Structural.IsSound singles out full subcategory inclusions.
+  constrained. IsSound singles out full subcategory inclusions.
 -}
 module Towers.Implementation where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv using (fiber)
+open import Cubical.Functions.Embedding using (isEmbedding)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
@@ -50,17 +51,10 @@ module _ {ℓ} where
   ObservationWitness : Category.ob C → Type ℓ
   ObservationWitness = fiber concrete
 
-  IsComplete : Test A → Test C → Type ℓ
-  IsComplete isSimpleA isSimpleC = (x : O.ob) {z : Category.ob A}
-    (h : A [ Φ ⟅ x ⟆ , z ]) → isSimpleA h →
-    Σ[ y ∈ O.ob ] Σ[ g ∈ O.Hom[ x , y ] ] isSimpleC (effect g) ×
-      (Σ[ p ∈ Φ ⟅ y ⟆ ≡ z ] PathP (λ i → A [ Φ ⟅ x ⟆ , p i ])
-        (Functor.F-hom Φ g) h)
+ -- Full faithfulness fixes the observable endpoints. Soundness also
+ -- makes the choice of an observable witness over a state unique.
+ IsFullyFaithful : Implementation A C → Type ℓ
+ IsFullyFaithful I = Functor.isFullyFaithful (View.j I)
 
-  IsObservableFrom : Test C → O.ob → Type ℓ
-  IsObservableFrom isSimple x = {z : Category.ob C} (f : C [ concrete x , z ]) →
-    Σ[ y ∈ O.ob ] Σ[ g ∈ O.Hom[ x , y ] ] Σ[ k ∈ C [ z , concrete y ] ]
-      isSimple k × (effect g ≡ (f ⋆⟨ C ⟩ k))
-
-  IsObservable : Test C → Type ℓ
-  IsObservable isSimple = (x : O.ob) → IsObservableFrom isSimple x
+ IsSound : Implementation A C → Type ℓ
+ IsSound I = isEmbedding (View.concrete I) × IsFullyFaithful I

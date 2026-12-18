@@ -2,20 +2,15 @@ module Towers.Climbing where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
-open import Cubical.Data.Unit
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
-open import Towers.Spans
+open import Towers.Completeness
 
 module _ {ℓ} where
 
  module Properties {A C : Category ℓ ℓ} (I : Implementation A C) where
   open View I
-
-  -- The Complete panel quantifies over all transitions.
-  IsCompleteForAllTransitions =
-    IsComplete (λ _ → Unit* {ℓ}) (λ _ → Unit* {ℓ})
 
   ProgressPreserving : Test A → Test C → Type ℓ
   ProgressPreserving P Q = ∀ (x : O.ob) {a} (h : A [ Φ ⟅ x ⟆ , a ]) → P h →
@@ -46,10 +41,6 @@ module _ {ℓ} where
   module Low = Properties L
   module Both = Properties (U I⋆ L)
 
-  complete-all-compose : High.IsCompleteForAllTransitions →
-    Low.IsCompleteForAllTransitions → Both.IsCompleteForAllTransitions
-  complete-all-compose = Composition.complete-compose U L (λ _ s → s)
-
   -- Move a factorization across both middle paths, then apply Cuts.
   cutAlong : Low.Cuts → (x y : B.O.ob) (g : B.O.Hom[ x , y ]) →
     ∀ {m n a} (p : B.Φ ⟅ x ⟆ ≡ m) (q : B.Φ ⟅ y ⟆ ≡ n)
@@ -75,7 +66,7 @@ module _ {ℓ} where
           (Functor.F-hom B.Φ k) u)
 
   module _ (P : Test A) (Q : Test M) (R : Test C) where
-   progress-compose : High.ProgressPreserving P Q → B.IsComplete Q R →
+   progress-compose : High.ProgressPreserving P Q → IsComplete L Q R →
      Both.ProgressPreserving P R
    progress-compose hi lo ((x , y) , p) h ph with hi x h ph
    ... | m , u , qu , pu with liftAlong L {Q} {R} lo y (sym p)

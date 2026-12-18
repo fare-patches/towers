@@ -18,8 +18,8 @@ open import Cubical.WildCat.Bicategory.HomProperty₂
 import Cubical.WildCat.Base as W
 open import Cubical.WildCat.Bicategory.Homotopy
 import Cubical.HITs.SetQuotients as Q
-open import Towers.Structural using (IsSound; sound-id; sound-compose;
-  IsFullyFaithful; fully-faithful-id; fully-faithful-compose)
+open import Towers.Structural using (sound-id; sound-compose;
+  fully-faithful-id; fully-faithful-compose)
 open import Towers.Implementation
 open import Towers.Structural using (SplitTotal; SplitLocallyTotal;
   split-total-id; split-locally-total-id; split-total-compose;

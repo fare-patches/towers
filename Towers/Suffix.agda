@@ -4,7 +4,8 @@ module Towers.Suffix where
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
-open import Towers.Spans
+open import Towers.Completeness
+open import Towers.Observation
 open import Cubical.WildCat.Bicategory.Displayed
 open import Cubical.WildCat.Bicategory.Homotopy
 open import Cubical.Categories.Span.Bicategory using (Spans)
@@ -31,8 +32,8 @@ module _ {ℓ} where
 
  RecoverComplete : Arrow A C → Type ℓ
  RecoverComplete {A} {C} f =
-   View.IsObservable f (simple C) ×
-   View.IsComplete f (simple A) (simple C)
+   IsObservable f (simple C) ×
+   IsComplete f (simple A) (simple C)
 
  recover-id : RecoverComplete {A} {A} (IdImpl (base A))
  recover-id {A} = Identity.observable (base A) (simple A) (ids A) ,
@@ -43,9 +44,9 @@ module _ {ℓ} where
    RecoverComplete {A} {M} f → RecoverComplete {M} {C} g →
    RecoverComplete {A} {C} (f I⋆ g)
  recover-seq {A} {M} {C} {f} {g} (o , u) (r , l) =
-   Composition.observable-compose f g {simple M} {simple M}
+   observable-compose f g {simple M} {simple M}
      {simple C} {simple C} {simple C} (λ _ s → s) (closed C) o r l ,
-   Composition.complete-compose f g {simple A} {simple M} {simple M}
+   complete-compose f g {simple A} {simple M} {simple M}
      {simple C} (λ _ s → s) u l
 
  recovery : Decoration (Spans ℓ ℓ) base (λ A B → RecoverComplete {A} {B})

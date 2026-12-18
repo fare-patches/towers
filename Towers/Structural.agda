@@ -8,7 +8,7 @@ module Towers.Structural where
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Functions.Embedding
-  using (isEmbedding→Inj; isEmbedding; isEmbedding-∘; isEmbedding→hasPropFibers)
+  using (isEmbedding→Inj; isEmbedding-∘; isEmbedding→hasPropFibers)
 open import Cubical.Foundations.Equiv
   using (idEquiv; equivCtr)
 open import Cubical.HITs.PropositionalTruncation as PT
@@ -85,14 +85,6 @@ open Modal S.split public renaming
 module _ {ℓ} where
  private variable
   A M C : Category ℓ ℓ
-
- -- Full faithfulness fixes the observable endpoints. Soundness also
- -- makes the choice of an observable witness over a state unique.
- IsFullyFaithful : Implementation A C → Type ℓ
- IsFullyFaithful I = Functor.isFullyFaithful (S.Span.right I)
-
- IsSound : Implementation A C → Type ℓ
- IsSound I = isEmbedding (Functor.F-ob (S.Span.right I)) × IsFullyFaithful I
 
  fully-faithful-id : IsFullyFaithful (IdImpl A)
  fully-faithful-id x y = idEquiv _ .snd

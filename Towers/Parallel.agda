@@ -12,7 +12,8 @@ open import Cubical.Data.Nat using (ℕ; zero; suc)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
-open import Towers.Spans
+open import Towers.Completeness
+open import Towers.Observation
 import Cubical.Categories.Span as S
 
 open import Cubical.Foundations.HLevels using (isSetΠ)
@@ -51,11 +52,10 @@ module _ {ℓ} where
   independent = S.span (product Part.O)
     (productFunctor Part.O A Part.Φ) (productFunctor Part.O C Part.j)
 
-  module All = View independent
 
   recover : (Q : (i : Index) → Test (C i)) →
-    ((i : Index) → Part.IsObservable i (Q i)) →
-    All.IsObservable (pointwise C Q)
+    ((i : Index) → IsObservable (I i) (Q i)) →
+    IsObservable independent (pointwise C Q)
   recover Q obs x f =
     let r = λ (i : Index) → obs i (x i) (f i) in
     (λ i → r i .fst) , (λ i → r i .snd .fst) ,
@@ -63,8 +63,8 @@ module _ {ℓ} where
     funExt (λ i → r i .snd .snd .snd .snd)
 
   complete : (P : (i : Index) → Test (A i)) (Q : (i : Index) → Test (C i)) →
-    ((i : Index) → Part.IsComplete i (P i) (Q i)) →
-    All.IsComplete (pointwise A P) (pointwise C Q)
+    ((i : Index) → IsComplete (I i) (P i) (Q i)) →
+    IsComplete independent (pointwise A P) (pointwise C Q)
   complete P Q lifts x h sh =
     let r = λ (i : Index) → lifts i (x i) (h i) (sh i) in
     (λ i → r i .fst) , (λ i → r i .snd .fst) ,
@@ -79,7 +79,7 @@ module _ {ℓ} where
    Ready x = (i : Index) → selected i → Part.ObservationWitness i (x i)
 
    synchronize : (Q : (i : Index) → Test (C i)) →
-     ((i : Index) → Part.IsObservable i (Q i)) →
+     ((i : Index) → IsObservable (I i) (Q i)) →
      ((i : Index) {z : Category.ob (C i)} → Q i (Category.id (C i) {z})) →
      ∀ {x y} (f : product C [ x , y ]) → Ready x →
      Σ[ z ∈ Category.ob (product C) ] Σ[ g ∈ product C [ y , z ] ]

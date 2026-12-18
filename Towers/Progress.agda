@@ -14,6 +14,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Climbing
+open import Towers.Observation using (IsObservable)
 open import Towers.Structural using (SplitFull)
 open import Cubical.Data.Sum using (_⊎_; inl; inr)
 
@@ -102,14 +103,14 @@ module _ {ℓ} where
     CC.isStuttering f → ObservationWitness y → ObservationWitness x
 
   terminal-observable : {isSimple : Test C} →
-    IsObservable isSimple → ReflectsObservation → TerminalObservable
+    IsObservable I isSimple → ReflectsObservation → TerminalObservable
   terminal-observable recover back x f stop
     with recover x f
   ... | y , _ , g , _ , _ =
     back g (λ pg → stop (concrete y , g , pg)) (y , refl)
 
   observable-progressPreserving→terminationSound : {isSimple : Test C} →
-    IsObservable isSimple →
+    IsObservable I isSimple →
     ReflectsObservation →
     IsProgressPreserving → IsTerminationSound
   observable-progressPreserving→terminationSound {isSimple} recov back =
@@ -124,7 +125,7 @@ module _ {ℓ} where
       × AA.isProgress (Functor.F-hom Φ {x} {y} u)) ⊎ P.Enabled (Φ ⟅ y ⟆)
 
   observable-progressPreserving→deadEndFree : {isSimple : Test C} →
-    IsObservable isSimple →
+    IsObservable I isSimple →
     ProgressOrEnabled → IsProgressPreserving → IsDeadEndFree
   observable-progressPreserving→deadEndFree recov keep adv x pa f
     with recov x f
@@ -145,7 +146,7 @@ module _ {ℓ} where
     CC.isProgress (effect f) → AA.isProgress (Functor.F-hom Φ {x} {y} f)
 
   terminationSound→deadEndFree : {isSimple : Test C} →
-    IsObservable isSimple → ProgressOrEnabled →
+    IsObservable I isSimple → ProgressOrEnabled →
     (∀ c → isProp (ObservationWitness c)) →
     (∀ c → Q.Enabled c ⊎ Q.Terminal c) →
     ReflectsProgress → IsTerminationSound → IsDeadEndFree

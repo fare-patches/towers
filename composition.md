@@ -2,7 +2,9 @@
 
 An observable implementation can always bring an interrupted computation to one of its own safe points. At that point the machine may still be halfway through an operation of the language above it. To finish the upper operation, the lower implementation must realize the particular continuation chosen by the upper implementation, starting at the concrete state where it just stopped.
 
-This note states the argument for categories of transitions and partial interpretations. It develops the argument in François-René Rideau, [The Semantics of Reflective Systems](https://fare.tunes.org/tmp/phd/thesis.pdf), §§3.2.2 and 3.2.5. The formal statements are `Composition.observable-compose` and `Composition.complete-compose` in [Towers/Spans.agda](Towers/Spans.agda).
+This note states the argument for categories of transitions and partial interpretations. It develops the argument in François-René Rideau, [The Semantics of Reflective Systems](https://fare.tunes.org/tmp/phd/thesis.pdf), §§3.2.2 and 3.2.5. The formal statements are
+[`observable-compose`](Towers/Observation.agda) and
+[`complete-compose`](Towers/Completeness.agda).
 
 ## Model
 
@@ -65,7 +67,7 @@ Only lower lifting is used for composite recovery. Upper lifting enters when pro
 A pullback state includes a path between middle states. `liftAlong` and
 `extendAlong` use path induction to start a lift or extension across that
 path. The two resulting transitions must match along the paths at both
-endpoints. `stitch` combines a change of source and a change of target
+endpoints. [`stitch`](Towers/Paths.agda) combines a change of source and a change of target
 into the required dependent path. This retains the choice of representatives
 even when states have higher paths.
 

@@ -12,7 +12,7 @@ and a concrete effect. Neither effect needs a canonical decomposition.
 
 ### Soundness and fullness of the concrete leg
 
-[Structural](Towers/Structural.agda) starts with an arbitrary span
+[Implementation](Towers/Implementation.agda) defines soundness for a span
 $A \xleftarrow{\phi} O \xrightarrow{j} C$.
 A span is `IsSound` when its concrete leg $j$ presents a full subcategory of
 $C$. This has two independent requirements.
@@ -154,15 +154,15 @@ no condition on the choice of an initial representation by totality.
 ## §3.2.2 — Completeness
 
 [Identity](Towers/Identity.agda) gives the identity proofs. See
-[Lifting](Towers/Lifting.agda), [Climbing](Towers/Climbing.agda) and
-[Spans](Towers/Spans.agda) for the composition proofs.
+[Completeness](Towers/Completeness.agda) and [Structural](Towers/Structural.agda)
+for the composition proofs.
 
 | Property | Identity | Composition | Sufficient conditions |
 | --- | --- | --- | --- |
 | Completeness for all transitions | `totalLocallyTotal→completeForAllTransitions (total , locallyTotal)` | `complete-all-compose` | None |
 | Completeness for simple arrows | `complete` | `complete-compose` | Middle tests compatible, automatic for a shared `SimpleSystem` |
 | Totality | `total` | `Structural.split-total-compose` | None |
-| Local totality | `locallyTotal` | `locally-total-compose` | None |
+| Local totality | `locallyTotal` | `Structural.split-locally-total-compose` | None |
 
 Totality means that the interpretation covers every abstract state.
 Local totality means that it is full at each fixed pair of representatives.

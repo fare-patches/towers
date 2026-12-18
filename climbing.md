@@ -20,9 +20,11 @@ All existentials here give witnesses.
 | Liveness | `IsLive` | `live-compose`, matching progress and lower `Cuts` |
 | Strong liveness | `IsStronglyLive` | `strongly-live-compose`, lower output qualifies as an upper atomic step |
 
-See [Implementation](Towers/Implementation.agda) and [the recovery argument](composition.md)
-for the span definitions and composition proofs, [Climbing](Towers/Climbing.agda) for the finite results,
-and [Runs](Towers/Runs.agda) for infinite runs. The order is always upper layer first.
+Start with [Implementation](Towers/Implementation.agda).
+[Completeness](Towers/Completeness.agda) and [Observation](Towers/Observation.agda)
+formalize [the recovery argument](composition.md). [Climbing](Towers/Climbing.agda)
+covers progress, bounded liveness and cuts. [Runs](Towers/Runs.agda)
+handles infinite runs. The order is always upper layer first.
 For bounded liveness, choose a measure and a threshold for each system.
 For example, use $P(h) = (m \leq \ell_A(h))$ for abstract transitions and
 $Q(f) = (n \leq \ell_C(f))$ for concrete transitions. The measures can

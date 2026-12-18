@@ -1,3 +1,8 @@
+{-
+  Observability extends any concrete prefix from an observable state
+  by a simple suffix. Composition uses completeness of the lower layer
+  to realize the suffix requested by the upper layer.
+-}
 module Towers.Observation where
 
 open import Cubical.Foundations.Prelude
@@ -8,9 +13,73 @@ open import Cubical.Data.Nat using (ℕ; _+_)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
-open import Towers.Spans using (module Composition)
+open import Towers.Completeness
+open import Towers.Paths
 open import Towers.Structural using (SplitFull)
 open import Cubical.Data.Nat.Order using (_≤_; ≤-trans; ≤-+-≤)
+
+open Category
+open Functor
+
+module _ {ℓ} {A C : Category ℓ ℓ} (I : Implementation A C) where
+ open View I
+
+ IsObservableFrom : Test C → O.ob → Type ℓ
+ IsObservableFrom isSimple x = {z : Category.ob C} (f : C [ concrete x , z ]) →
+   Σ[ y ∈ O.ob ] Σ[ g ∈ O.Hom[ x , y ] ] Σ[ k ∈ C [ z , concrete y ] ]
+     isSimple k × (effect g ≡ (f ⋆⟨ C ⟩ k))
+
+ IsObservable : Test C → Type ℓ
+ IsObservable isSimple = (x : O.ob) → IsObservableFrom isSimple x
+
+ extendAlong : {isSimple : Test C} → IsObservable isSimple →
+   (x : O .ob) {m z : C .ob} (p : j ⟅ x ⟆ ≡ m) (h : C [ m , z ]) →
+   Σ[ y ∈ O .ob ] Σ[ g ∈ O [ x , y ] ] Σ[ k ∈ C [ z , j ⟅ y ⟆ ] ]
+     isSimple k × PathP (λ i → C [ p i , j ⟅ y ⟆ ]) (j .F-hom g) (h ⋆⟨ C ⟩ k)
+ extendAlong {isSimple} ext x {z = z} = J (λ m p → (h : C [ m , z ]) →
+   Σ[ y ∈ O .ob ] Σ[ g ∈ O [ x , y ] ] Σ[ k ∈ C [ z , j ⟅ y ⟆ ] ]
+     isSimple k × PathP (λ i → C [ p i , j ⟅ y ⟆ ]) (j .F-hom g) (h ⋆⟨ C ⟩ k))
+   (ext x)
+
+module _ {ℓ} {C : Category ℓ ℓ} where
+ ComposableTests : Test C → Test C → Test C → Type ℓ
+ ComposableTests P Q R = ∀ {x y z} (s : C [ x , y ]) (t : C [ y , z ]) →
+   P s → Q t → R (s ⋆⟨ C ⟩ t)
+
+ IsClosedUnderComposition : Test C → Type ℓ
+ IsClosedUnderComposition S = ComposableTests S S S
+
+module _ {ℓ} {A M C : Category ℓ ℓ}
+    (U : Implementation A M) (L : Implementation M C) where
+ private module H = View U
+ private module B = View L
+
+ -- The concrete suffix first restores lower observability, then
+ -- realizes the middle suffix requested by the upper implementation.
+ observable-compose :
+   {isSimpleMU isSimpleML : Test M} →
+   {lowerSuffix liftedSuffix compositeSuffix : Test C} →
+   MiddleCompatible {M = M} isSimpleMU isSimpleML →
+   ComposableTests {C = C} lowerSuffix liftedSuffix compositeSuffix →
+   IsObservable U isSimpleMU → IsObservable L lowerSuffix →
+   IsComplete L isSimpleML liftedSuffix →
+   IsObservable (U I⋆ L) compositeSuffix
+ observable-compose {isSimpleMU} compat combine hi lo lifting ((x , y) , p) f
+   with lo y f
+ ... | z , g , s , ss , e with extendAlong U {isSimpleMU} hi x p
+   (B.Φ .F-hom {y} {z} g)
+ ... | u , h , t , qt , a with lifting z t (compat t qt)
+ ... | v , k , sk , q , b =
+   ((u , v) , sym q) , ((h , g ⋆⟨ B.O ⟩ k) , match) ,
+   (s ⋆⟨ C ⟩ B.effect k) , combine s _ ss sk ,
+   (B.j .F-seq g k ∙ cong (λ r → r ⋆⟨ C ⟩ B.effect k) e ∙
+    C .⋆Assoc f s (B.effect k))
+   where
+   match : PathP (λ i → M [ p i , q (~ i) ]) (H.effect h)
+     (B.Φ .F-hom {y} {v} (g ⋆⟨ B.O ⟩ k))
+   match = stitch M p (sym q) a
+     ((λ i → B.Φ .F-hom {y} {z} g ⋆⟨ M ⟩ b (~ i)) ▷
+       sym (B.Φ .F-seq {y} {z} {v} g k))
 
 module _ {ℓ} where
 
@@ -30,32 +99,32 @@ module _ {ℓ} where
    EndpointRecovery = (x : O.ob) {z : Category.ob C} →
      C [ concrete x , z ] → Recovery isSimple z
 
-   forget-effect : IsObservable isSimple → EndpointRecovery
+   forget-effect : IsObservable I isSimple → EndpointRecovery
    forget-effect obs x f with obs x f
    ... | y , _ , g , sg , _ = y , g , sg
 
    -- Endpoint recovery suffices when concrete transitions between
    -- representatives can be lifted to the apex.
-   lift-recovery : SplitFull I → EndpointRecovery → IsObservable isSimple
+   lift-recovery : SplitFull I → EndpointRecovery → IsObservable I isSimple
    lift-recovery full obs x f with obs x f
    ... | y , g , sg with full x y (f ⋆⟨ C ⟩ g)
    ... | h , e = y , h , g , sg , e
 
    for-correct : (valid : Category.ob A → Type ℓ) → Type ℓ
    for-correct valid =
-     (x : O.ob) → valid (Φ ⟅ x ⟆) → IsObservableFrom isSimple x
+     (x : O.ob) → valid (Φ ⟅ x ⟆) → IsObservableFrom I isSimple x
 
-   restrict : IsObservable isSimple → (valid : Category.ob A → Type ℓ) →
+   restrict : IsObservable I isSimple → (valid : Category.ob A → Type ℓ) →
      for-correct valid
    restrict obs valid x _ = obs x
 
    Bounded : Test C → Type ℓ
-   Bounded budget = IsObservable (λ f → isSimple f × budget f)
+   Bounded budget = IsObservable I (λ f → isSimple f × budget f)
 
    IsBoundedlyObservable : (∀ {x y} → C [ x , y ] → ℕ) → Type ℓ
    IsBoundedlyObservable cost = Σ[ n ∈ ℕ ] Bounded (within {C} cost n)
 
-   forget-bound : (budget : Test C) → Bounded budget → IsObservable isSimple
+   forget-bound : (budget : Test C) → Bounded budget → IsObservable I isSimple
    forget-bound budget obs x f with obs x f
    ... | y , h , g , (sg , _) , e = y , h , g , sg , e
 
@@ -68,9 +137,9 @@ module _ {ℓ} where
      (r s : Recovery isSimple z) → E (meaning r) (meaning s)
 
    IsStronglyObservable : (Category.ob A → Category.ob A → Type ℓ) → Type ℓ
-   IsStronglyObservable E = IsObservable isSimple × UniqueUpTo E
+   IsStronglyObservable E = IsObservable I isSimple × UniqueUpTo E
 
-   extend : IsObservable isSimple → Reachable → Category.ob A
+   extend : IsObservable I isSimple → Reachable → Category.ob A
    extend obs (_ , x , f) = meaning (forget-effect obs x f)
 
    independent : ∀ {E} (strong : IsStronglyObservable E)
@@ -96,12 +165,12 @@ module _ {ℓ} where
     (subadditive : ∀ {x y z} (s : C [ x , y ]) (t : C [ y , z ]) →
       cost (s ⋆⟨ C ⟩ t) ≤ cost s + cost t) →
     (isSimpleM : Test M) (r l : ℕ) →
-    View.IsObservable U isSimpleM →
-    View.IsObservable L (budget r) →
-    View.IsComplete L isSimpleM (budget l) →
-    View.IsObservable (U I⋆ L) (budget (r + l))
+    IsObservable U isSimpleM →
+    IsObservable L (budget r) →
+    IsComplete L isSimpleM (budget l) →
+    IsObservable (U I⋆ L) (budget (r + l))
   bounded-observable-compose subadditive isSimpleM r l =
-    Composition.observable-compose U L {isSimpleM} {isSimpleM}
+    observable-compose U L {isSimpleM} {isSimpleM}
       {budget r} {budget l} {budget (r + l)} (λ _ p → p)
       (λ s t p q → lift (≤-trans (subadditive s t)
         (≤-+-≤ (lower p) (lower q))))

@@ -9,7 +9,8 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Climbing
-open import Towers.Structural using (IsSound; sound-id; SplitTotal)
+open import Towers.Structural using (sound-id; SplitTotal; SplitLocallyTotal)
+open import Towers.Completeness
 open import Towers.Lifting
 open import Towers.Observation
 open import Towers.Progress
@@ -34,10 +35,10 @@ module _ {ℓ} where
   total : SplitTotal self
   total x = x , refl
 
-  locallyTotal : SplitLocallyTotal
+  locallyTotal : SplitLocallyTotal self
   locallyTotal x y h = h , refl
 
-  complete : (P : Test X) → IsComplete P P
+  complete : (P : Test X) → IsComplete self P P
   complete P x {y} h sh = y , h , sh , refl , refl
 
   cuts : Cuts
@@ -57,7 +58,7 @@ module _ {ℓ} where
   live P = strong→live P P (strong-step P)
 
   module _ (simple : Test X) (ids : ∀ {x} → simple (Category.id X {x})) where
-   observable : IsObservable simple
+   observable : IsObservable self simple
    observable x {z} f = z , f , Category.id X , ids ,
      sym (Category.⋆IdR X f)
 

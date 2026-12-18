@@ -12,9 +12,9 @@ open import Cubical.Data.Sigma using (snd; _,_)
 import Cubical.HITs.PropositionalTruncation as PT
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
-open import Towers.Implementation using (Implementation; module View)
+open import Towers.Implementation using (Implementation; IsSound)
 open import Towers.Structural
-open import Towers.Observation using (module Observation)
+open import Towers.Observation using (module Observation; IsObservable)
 open import Towers.Counterexamples.Effects
 
 include-id : Functor Silent Effects
@@ -40,6 +40,6 @@ notSound h = missing (forget-choice silentOnly
 endpointRecovery : Observation.EndpointRecovery silentOnly (λ _ → Unit)
 endpointRecovery x f = tt , true , tt
 
-noRecovery : View.IsObservable silentOnly (λ _ → Unit) → ⊥
+noRecovery : IsObservable silentOnly (λ _ → Unit) → ⊥
 noRecovery recover with recover tt {tt} false
 ... | _ , _ , _ , _ , eq = true≢false eq
