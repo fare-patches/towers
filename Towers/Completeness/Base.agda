@@ -9,19 +9,47 @@ open import Cubical.Data.Unit using (Unit*)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
+open import Cubical.Modalities.Family
+  using (ModalFamily; identityFamily; propTruncFamily)
+open import Cubical.Modalities.Modality using (Modality)
 open import Towers.Implementation
 open import Towers.Test
 
 module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
   open View I
 
-  Completeness : Test A → Test C → Type ℓ
-  Completeness isSimpleA isSimpleC = (x : O.ob) {z : Category.ob A}
-    (h : A [ Φ ⟅ x ⟆ , z ]) → isSimpleA h →
+  Realization : Test C → (x : O.ob) → {z : Category.ob A} →
+    A [ Φ ⟅ x ⟆ , z ] → Type ℓ
+  Realization isSimpleC x {z} h =
     Σ[ y ∈ O.ob ] Σ[ g ∈ O.Hom[ x , y ] ] isSimpleC (effect g) ×
       (Σ[ p ∈ Φ ⟅ y ⟆ ≡ z ] PathP (λ i → A [ Φ ⟅ x ⟆ , p i ])
         (Functor.F-hom Φ g) h)
 
+-- Apply the modality to each answer, so a mere lift of every request
+-- does not require choosing a single function that supplies all lifts.
+module ModalLifting (D : ModalFamily) {ℓ} {A C : System {ℓ}}
+                    (I : Implementation A C) where
+  open View I
+  open Modality (ModalFamily.modalityAt D {ℓ}) using (◯)
+
+  Completeness : Test A → Test C → Type ℓ
+  Completeness isSimpleA isSimpleC = (x : O.ob) {z : Category.ob A}
+    (h : A [ Φ ⟅ x ⟆ , z ]) → isSimpleA h → ◯ (Realization I isSimpleC x h)
+
   CompletenessForAllTransitions : Type ℓ
   CompletenessForAllTransitions =
     Completeness (λ _ → Unit* {ℓ}) (λ _ → Unit* {ℓ})
+
+  -- Conversion lifts the abstract identity along a path of meanings.
+  Convertibility : Type ℓ
+  Convertibility = (x y : O.ob) (p : Φ ⟅ x ⟆ ≡ Φ ⟅ y ⟆) →
+    ◯ (Σ[ f ∈ O.Hom[ x , y ] ] Functor.F-hom Φ {x} {y} f ≡
+      subst (λ a → A [ Φ ⟅ x ⟆ , a ]) p (Category.id A))
+
+open ModalLifting identityFamily public
+  using (Completeness; CompletenessForAllTransitions; Convertibility)
+open ModalLifting propTruncFamily public using () renaming
+  ( Completeness to isComplete
+  ; CompletenessForAllTransitions to isCompleteForAllTransitions
+  ; Convertibility to isConvertible
+  )

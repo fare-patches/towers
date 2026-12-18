@@ -74,8 +74,11 @@ to be propositions, without assuming that state spaces are sets.
 Structural existence tests use pointwise propositional truncation.
 `SplitTotal`, `SplitLocallyTotal`, `SplitSurjective` and `SplitFull` supply
 actual choices. The corresponding comparison laws preserve the chosen
-data when specified. For dynamic properties the proof fields below are
-constructive operations. No truncation or choice axiom is implicit.
+data when specified. The same distinction applies to
+`Completeness`, `CompletenessForAllTransitions` and `Convertibility`.
+Their counterparts `isComplete`, `isCompleteForAllTransitions` and
+`isConvertible` truncate the answer to each request separately.
+No choice axiom is implicit.
 
 ## Dynamics
 
@@ -114,7 +117,7 @@ complete for all transitions and convertible. This is mutual implication.
 It does not identify different algorithms for choosing lifts. Completeness
 for all transitions need not preserve simplicity. This is why we retire
 “strong completeness”. See `Lifting.decomposition` for chosen witnesses
-and `Lifting.Mere.mereDecomposition` for pointwise mere existence.
+and `Lifting.mereDecomposition` for pointwise mere existence.
 
 ## Distinctions and open names
 

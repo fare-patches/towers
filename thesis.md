@@ -174,9 +174,9 @@ The table uses chosen witnesses, `SplitTotal` and `SplitLocallyTotal`.
 ### Convertibility
 
 `Convertibility` lifts the identity along a specified equality of meanings.
-`Lifting.decomposition` proves the two implications between totality
+[The lifting theorem](Towers/Lifting.agda) `Lifting.decomposition` proves the two implications between totality
 with local totality and totality with completeness for all transitions
-and convertibility. `Lifting.Mere.mereDecomposition` proves the same
+and convertibility. `Lifting.mereDecomposition` proves the same
 statement with existence truncated separately at each request.
 First realize the requested transition, then convert
 its endpoint to the required representative. Neither operation guarantees
