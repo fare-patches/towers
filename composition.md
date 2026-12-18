@@ -89,11 +89,14 @@ lower arrow gives the concrete lift, and the match proves that it
 has the required interpretation. Both proofs use the chosen witnesses.
 
 At fixed apex levels the span maps form a wild category. The
-[horizontal composition functor](https://github.com/fare-patches/cubical-categorical-logic/blob/2dd808a330289d2dbb759cccd86e9416717d927e/Cubical/Categories/Span/Horizontal.agda)
+[horizontal composition functor](https://github.com/fare-patches/cubical-categorical-logic/blob/4f1f24ba0bd57c5aeddeadc954e994e788edaa63/Cubical/Categories/Span/Horizontal.agda)
 preserves identities and satisfies interchange. The
-[coherence proofs](https://github.com/fare-patches/cubical-categorical-logic/blob/2dd808a330289d2dbb759cccd86e9416717d927e/Cubical/Categories/Span/Coherence.agda)
+[coherence proofs](https://github.com/fare-patches/cubical-categorical-logic/blob/4f1f24ba0bd57c5aeddeadc954e994e788edaa63/Cubical/Categories/Span/Coherence.agda)
 establish naturality of the unitors and associator, the triangle, and
 the pentagon without requiring the object types to be sets.
+The [wild bicategory of spans](https://github.com/fare-patches/cubical-categorical-logic/blob/4f1f24ba0bd57c5aeddeadc954e994e788edaa63/Cubical/Categories/Span/Bicategory.agda) packages these laws.
+[Towers.Category](Towers/Category.agda) uses it to construct
+[categories of implementations](thesis.md#ordinary-categories-and-wild-bicategories).
 
 ## Checking the proofs
 
@@ -102,9 +105,9 @@ With Agda 2.8.0, register the two `.agda-lib` files at these revisions.
 | Library | Git revision |
 | --- | --- |
 | agda/cubical | [`92166033326aa59800a580b428125f3c654b5e45`](https://github.com/agda/cubical/tree/92166033326aa59800a580b428125f3c654b5e45) |
-| fare-patches/cubical-categorical-logic | [`2dd808a330289d2dbb759cccd86e9416717d927e`](https://github.com/fare-patches/cubical-categorical-logic/tree/2dd808a330289d2dbb759cccd86e9416717d927e) |
+| fare-patches/cubical-categorical-logic | [`4f1f24ba0bd57c5aeddeadc954e994e788edaa63`](https://github.com/fare-patches/cubical-categorical-logic/tree/4f1f24ba0bd57c5aeddeadc954e994e788edaa63) |
 
-The fork builds [span composition](https://github.com/fare-patches/cubical-categorical-logic/blob/2dd808a330289d2dbb759cccd86e9416717d927e/Cubical/Categories/Span.agda) on a [path pullback](https://github.com/fare-patches/cubical-categorical-logic/blob/2dd808a330289d2dbb759cccd86e9416717d927e/Cubical/Categories/Limits/Pullback/Path.agda).
+The fork builds [span composition](https://github.com/fare-patches/cubical-categorical-logic/blob/4f1f24ba0bd57c5aeddeadc954e994e788edaa63/Cubical/Categories/Span.agda) on a [path pullback](https://github.com/fare-patches/cubical-categorical-logic/blob/4f1f24ba0bd57c5aeddeadc954e994e788edaa63/Cubical/Categories/Limits/Pullback/Path.agda).
 In [Towers.Spans](Towers/Spans.agda), `Bridge.embed` uses the universal property
 to map the specialized composite into that pullback. `Bridge.comparison-law`
 recovers both legs and the chosen path between the middle functors.

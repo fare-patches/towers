@@ -48,7 +48,50 @@ record. Composition uses the original implementation composition.
 `left`, `right` and `assoc` are paths of spans. Univalence removes unit
 witnesses and reassociates nested pairs without assuming proof irrelevance.
 `Implementations` is a wild category, with arrows from abstract to concrete.
-We have not shown that its hom types are sets.
+Its raw hom types need not be sets.
+
+### Ordinary categories and wild bicategories
+
+[Category](Towers/Category.agda) proves the laws at two levels.
+
+* In `ImplementationBicategory`, a 1-cell carries an implementation, a
+  presenting span, and an isomorphism from its canonical span to the
+  presentation. A 2-cell is a map of the presenting spans. Thus the
+  specialized composition `seq` can compute with the observation witnesses
+  while the general path pullback supplies the associator and unitors.
+* In `ImplementationCategory`, the arrows are classes of 1-cells under
+  invertible comparisons. Horizontal composition respects this relation.
+  The unitors and associator give equalities in the quotient, whose hom
+  types are sets. `With.represents` identifies every presentation with its
+  canonical implementation. `With.arrow-id` and `With.arrow-seq` show that
+  the original identity and composition induce the category operations.
+  `With.forgetToSpans` is the functor into the ordinary category of spans.
+
+Why keep the wild version? [ObservationWitnesses](Towers/Counterexamples/ObservationWitnesses.agda)
+gives two obstructions. Two Boolean witnesses per state can be exchanged
+without changing any underlying transition. By univalence this yields
+a nonconstant loop of implementations. One universe higher a comparison
+can choose a type as the output observation witness while preserving
+every state and arrow. The same Boolean swap then gives a nonconstant
+loop of comparisons. An ordinary bicategory requires the comparisons
+between fixed 1-cells to form a set. Keeping these comparisons intact
+therefore calls for wild hom-categories. We require natural isomorphisms
+and the triangle and pentagon paths, with no further higher coherence.
+
+### Adding properties
+
+`Closed` asks for evidence on the identity and a way to combine evidence
+under `seq`. For any such package `P`, `With.bicategory P` and
+`With.category P` inherit all the laws. The operation `_and_` combines
+packages componentwise. For example, `StronglyCompleteCategory` uses
+`total and cofull` with the actual choices of preimages and lifts.
+
+Evidence is available on a presented 1-cell. A comparison need not preserve
+that evidence. Two choices for the same implementation therefore give the
+same ordinary arrow. Requiring comparisons to preserve particular lifts
+would require a different definition of 2-cell and additional proofs.
+Properties with interface or budget hypotheses qualify once those hypotheses
+are guaranteed for every composable pair of the systems under consideration.
 
 ## §3.2.2 — Completeness
 

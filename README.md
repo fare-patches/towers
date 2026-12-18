@@ -6,9 +6,11 @@ the [cubical][2] and [cubical-categorical-logic][3] libraries.
 
 [1]: https://fare.tunes.org/tmp/phd/thesis.pdf
 [2]: https://github.com/agda/cubical
-[3]: https://github.com/fare-patches/cubical-categorical-logic/tree/2dd808a330289d2dbb759cccd86e9416717d927e
+[3]: https://github.com/fare-patches/cubical-categorical-logic/tree/4f1f24ba0bd57c5aeddeadc954e994e788edaa63
 
 This branch uses the [pinned dependency revisions](composition.md#checking-the-proofs). [Towers/Spans.agda](Towers/Spans.agda) compares the specialized implementation composite with the general span of functors.
+
+[Towers/Category.agda](Towers/Category.agda) constructs the wild bicategory of implementations and its ordinary category modulo invertible comparisons. Both admit [composable properties](thesis.md#adding-properties), including totality and cofullness together.
 
 [Thesis correspondence](thesis.md) tracks the definitions, identity and composition proofs, and corrections by subsection.
 
