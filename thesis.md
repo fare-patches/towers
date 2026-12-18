@@ -111,6 +111,10 @@ witnesses in the inverse map.
 The condition concerns chosen effects at fixed endpoints. It imposes
 no condition on the choice of an initial representation by totality.
 
+[Functorial sections](composition.md#functorial-sections) address the
+separate question of choosing representations and effects coherently.
+They do not imply cofullness in general.
+
 ## §3.2.2 — Completeness
 
 [Identity](Towers/Identity.agda) gives the identity proofs. See
