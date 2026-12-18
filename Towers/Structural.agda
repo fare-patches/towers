@@ -143,7 +143,7 @@ module _ {ℓ} where
  forget-choice I choose x y f = ∣ choose x y f ∣₁
 
  observationUnique : (I : Implementation A C) → IsSound I →
-   (c : Category.ob C) → isProp (View.IsObservableState I c)
+   (c : Category.ob C) → isProp (View.ObservationWitness I c)
  observationUnique I h = isEmbedding→hasPropFibers (h .fst)
 
  module Meaning (I : Implementation A C) where

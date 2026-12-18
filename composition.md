@@ -98,7 +98,7 @@ The earlier term “safe” refers to the simplicity test in these arguments.
 
 * The library's [Span.Properties](https://github.com/fare-patches/cubical-categorical-logic/blob/c1a6ebe6e9d4ac852bf09d54419aa4c55d973586/Cubical/Categories/Span/Properties.agda) proves both unit laws and associativity. The laws require no simplicity tests. [Suffix.agda](Towers/Suffix.agda) fixes a test on each `SimpleSystem` when a category needs matching tests.
 * `IsBoundedlyLive` now requires a factorization of the supplied execution. See [the liveness results](climbing.md).
-* `IsObservableState`, both simplicity predicates, and `Progress.isProgress` take values in `Type`. Describing them as subsets would ordinarily require proposition-valued membership. The present types allow richer evidence, and the interpretation can depend on that evidence. The composition proofs preserve it.
+* `ObservationWitness`, both simplicity predicates, and `Progress.isProgress` take values in `Type`. Describing them as subsets would ordinarily require proposition-valued membership. The present types allow richer evidence, and the interpretation can depend on that evidence. The composition proofs preserve it.
 
 
 ## Composition and comparisons

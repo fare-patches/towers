@@ -47,8 +47,8 @@ module _ {ℓ} where
   effect = Functor.F-hom j
 
   -- A witness retains the apex object and its path to the given state.
-  IsObservableState : Category.ob C → Type ℓ
-  IsObservableState = fiber concrete
+  ObservationWitness : Category.ob C → Type ℓ
+  ObservationWitness = fiber concrete
 
   IsComplete : Test A → Test C → Type ℓ
   IsComplete P Q = (x : O.ob) {z : Category.ob A}

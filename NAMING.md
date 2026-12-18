@@ -7,6 +7,12 @@ relational vocabulary to adding “co-” to a property of the interpretation.
 
 ## Conventions
 
+The prefix `Is` names a condition and does not imply proof irrelevance.
+Use a noun for the data we manipulate. For example, an
+`ObservationWitness c` consists of a representative x in O and a path
+j(x) ≡ c. There can be several such witnesses. For a sound implementation,
+`observationUnique` proves that any two witnesses for c are equal.
+
 A computation is a category. Its objects are **states** and its morphisms
 are **transitions**. A **step** is a designated atomic transition when
 such a designation is given. Transitions need not have a decomposition
@@ -72,7 +78,6 @@ can satisfy one recovery budget and fail another.
 | complete | `IsComplete` | From the current representative, lift every simple abstract transition to a simple concrete one. |
 | complete for all transitions | `IsCompleteForAllTransitions` | Lift every abstract transition, with arbitrary concrete cost. |
 | convertible | `IsConvertible` | Move between any specified representations of the same state with identity abstract effect. |
-| observable state | `IsObservableState` | A concrete state c has a representative x in O with j(x) ≡ c. |
 | observable from x | `IsObservableFrom` | The observability condition holds for executions starting at the specified representative x. |
 | observable | `IsObservable` | Every concrete prefix from j(x) admits a simple suffix making the composite the image under j of a transition from x in O. |
 | boundedly observable | `IsBoundedlyObservable` | Recovery has a uniform cost bound. |

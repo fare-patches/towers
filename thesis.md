@@ -25,7 +25,7 @@ $C$. This has two independent requirements.
   equivalence. Every concrete transition between the given endpoints
   has a unique lift.
 
-`View.IsObservableState I c` denotes the fiber
+`View.ObservationWitness I c` denotes the fiber
 of the concrete leg over $c$. `observationUnique` proves that soundness
 makes this fiber a proposition. The Boolean witnesses in
 [ObservationWitnesses](Towers/Counterexamples/ObservationWitnesses.agda)
