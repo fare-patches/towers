@@ -59,11 +59,9 @@ event .Progress.transˡ true g p = p
 event .Progress.transˡ false g p = refl
 event .Progress.transʳ f g p = cong (λ a → a ∙ₑ g) p
 
-spin : Impl.Implementation {ℓP = ℓ-zero} {ℓP' = ℓ-zero} {ℓP'' = ℓ-zero}
+spin : Impl.Implementation {ℓP = ℓ-zero}
   Bottom Effects
 spin .Impl.Implementation.isObservable _ = Unit
-spin .Impl.Implementation.isSimpleA-hom _ = Unit
-spin .Impl.Implementation.isSimpleC-hom _ = Unit
 spin .Impl.Implementation.Φ .Functor.F-ob _ = false
 spin .Impl.Implementation.Φ .Functor.F-hom _ x = x
 spin .Impl.Implementation.Φ .Functor.F-id = refl

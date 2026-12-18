@@ -7,10 +7,11 @@ module Towers.Structural where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
-open import Cubical.Foundations.HLevels using (isPropRetract)
+open import Cubical.Foundations.HLevels using (isOfHLevelRespectEquiv)
 open import Cubical.Functions.Embedding
   using (isEmbedding→Inj; isEmbedding; isEmbedding-∘; isEmbedding→hasPropFibers)
-open import Cubical.Foundations.Equiv using (idEquiv; equivCtr; fiber)
+open import Cubical.Foundations.Equiv
+  using (idEquiv; equivCtr; fiber; _≃_; invEquiv)
 open import Cubical.HITs.PropositionalTruncation as PT
   using (∣_∣₁; squash₁; ∥_∥₁)
 open import Cubical.Categories.Category
@@ -91,6 +92,9 @@ module _ {ℓ} where
  private variable
   A M C : Category ℓ ℓ
 
+ ObservationAt : S.Span A C ℓ ℓ → Category.ob C → Type ℓ
+ ObservationAt I = fiber (Functor.F-ob (S.Span.right I))
+
  -- Full faithfulness fixes the observable endpoints. Soundness also
  -- makes the choice of an observable witness over a state unique.
  IsFullyFaithful : S.Span A C ℓ ℓ → Type ℓ
@@ -145,7 +149,7 @@ module _ {ℓ} where
 
  -- In the original full subcategory, j acts by identity on each hom-set.
  module FromImplementation
-   (I : Impl.Implementation {ℓP = ℓ} {ℓP' = ℓ} {ℓP'' = ℓ} A C) where
+   (I : Impl.Implementation {ℓP = ℓ} A C) where
   open Impl.Implementation I using (isObservable)
 
   fullyFaithful : IsFullyFaithful (asSpan I)
@@ -156,13 +160,13 @@ module _ {ℓ} where
   sound : Unique → IsSound (asSpan I)
   sound unique = (λ _ _ → isEmbeddingFstΣProp unique) , fullyFaithful
 
-  -- The fiber of the projection over c recovers isObservable c.
+  observationFiber : (c : Category.ob C) →
+    isObservable c ≃ ObservationAt (asSpan I) c
+  observationFiber = fiberProjEquiv _ isObservable
+
   unique : IsSound (asSpan I) → Unique
-  unique h c = isPropRetract (λ u → (c , u) , refl) recover
-    (substRefl {B = isObservable}) (isEmbedding→hasPropFibers (h .fst) c)
-    where
-    recover : fiber (Functor.F-ob (S.Span.right (asSpan I))) c → isObservable c
-    recover ((_ , u) , p) = subst isObservable p u
+  unique h c = isOfHLevelRespectEquiv 1 (invEquiv (observationFiber c))
+    (isEmbedding→hasPropFibers (h .fst) c)
 
   lifts : SplitFull (asSpan I)
   lifts = fullyFaithful→splitFull (asSpan I) fullyFaithful

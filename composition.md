@@ -15,7 +15,7 @@ The upper implementation $P \xleftarrow{G} U \rightarrow A$ composes
 with it by pullback $U \times_A O$. A lower transition appears in the
 pullback with an upper transition matching its interpretation.
 
-Each implementation has its own `isSimpleA-hom` and `isSimpleC-hom`. Write $S_C$ for lower concrete simplicity and $S_P$ for upper abstract simplicity. At the shared middle level, distinguish $S_M^U$ (upper concrete) and $S_M^L$ (lower abstract). The sufficient hypotheses for the conjunction are
+Each completeness or observability claim specifies which transitions count as simple. Write $S_C$ for lower concrete simplicity and $S_P$ for upper abstract simplicity. At the shared middle level, distinguish $S_M^U$ (upper concrete) and $S_M^L$ (lower abstract). The sufficient hypotheses for the conjunction are
 
 1. $S_M^U(u) \to S_M^L(u)$ for each middle arrow $u$ (`MiddleCompatible`).
 2. Two composable $S_C$ arrows have $S_C$ composite (`BottomClosed`).
@@ -45,7 +45,9 @@ The endpoint of a lift in `IsComplete.proof` agrees with the prescribed endpoint
 
 For separate parameters it suffices that upper recovery outputs middle suffixes accepted by lower lifting, and that concatenating the two bottom suffixes fits the composite recovery parameter. Likewise upper lifts must land in the domain of lower lifting. This formulation also works for fixed length budgets, which generally fail closure under concatenation.
 
-The current `_I⋆_` always retains the bottom simplicity predicate. The following numerical variant requires a separately parameterized output predicate if the budget increases. For example, take additive path length and monotone bounds. Let lower and upper recovery cost at most $r_L$ and $r_U$ steps in their respective concrete machines. Suppose lifting a simple middle transition of length at most $n$ costs at most $L(n)$ bottom steps, and lifting a simple top transition of length at most $n$ costs at most $U(n)$ middle steps. Provided the domains include the bounds used, composite recovery costs at most $r_L+L(r_U)$ and composite lifting costs at most $L(U(n))$. The interrupted prefix is already executed and contributes nothing to the recovery budget.
+`_I⋆_` composes implementations independently of budgets. The theorem
+`observable-compose` uses a single composition-closed bottom test. A bound
+that grows under composition needs a corresponding bound on the result. For example, take additive path length and monotone bounds. Let lower and upper recovery cost at most $r_L$ and $r_U$ steps in their respective concrete machines. Suppose lifting a simple middle transition of length at most $n$ costs at most $L(n)$ bottom steps, and lifting a simple top transition of length at most $n$ costs at most $U(n)$ middle steps. Provided the domains include the bounds used, composite recovery costs at most $r_L+L(r_U)$ and composite lifting costs at most $L(U(n))$. The interrupted prefix is already executed and contributes nothing to the recovery budget.
 
 ## A finite counterexample
 
@@ -61,7 +63,7 @@ Lower recovery always chooses the identity suffix. In the middle, the only inter
 
 Even surjectivity on middle states would not fix this example. Add an isolated bottom state $c_2$ representing $a_2$. The correct target now has a representative, but no path from $c_1$ reaches it.
 
-[Towers/Counterexample.agda](Towers/Counterexample.agda) checks an even smaller variant on two states. The bottom preorder permits $0\to1$ and the middle preorder also permits $1\to0$. Every bottom state is lower-observable; only $0$ is upper-observable. Both simplicity predicates accept every arrow. After $0\to1$, composite recovery requires a bottom return to $0$. The Agda proof `composite-fails` eliminates both possible endpoints of the alleged recovery.
+[Towers/Counterexample.agda](Towers/Counterexample.agda) checks an even smaller variant on two states. The bottom preorder permits $0\to1$ and the middle preorder also permits $1\to0$. Every bottom state is lower-observable; only $0$ is upper-observable. Both layers admit unrestricted recovery. The same upper implementation fails if recovery must stay at the interrupted state (`upper-fails-stay`). After $0\to1$, composite recovery requires a bottom return to $0$. The Agda proof `composite-fails` eliminates both possible endpoints of the alleged recovery.
 
 ## Terminology
 
@@ -71,7 +73,7 @@ The earlier term “safe” refers to the simplicity test in these arguments.
 
 ## Review of the existing model
 
-* [Laws.agda](Towers/Laws.agda) proves both unit laws and associativity. Simplicity belongs to the endpoint systems. In the older representation a constant-true identity test would overwrite the adjacent implementation’s test.
+* [Laws.agda](Towers/Laws.agda) proves both unit laws and associativity. The laws require no simplicity tests. [Suffix.agda](Towers/Suffix.agda) fixes a test on each `SimpleSystem` when a category needs matching tests.
 * `IsBoundedlyLive` now requires a factorization of the supplied execution. See [the liveness results](climbing.md).
 * `isObservable`, both simplicity predicates, and `Progress.isProgress` take values in `Type`. Describing them as subsets would ordinarily require proposition-valued membership. The present types allow richer evidence, and the interpretation can depend on that evidence. The composition proofs preserve it.
 

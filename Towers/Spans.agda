@@ -15,7 +15,7 @@ open import Cubical.Categories.Limits.Pullback.Path using (module PathPullback)
 open import Towers.Implementation
 
 module _ {ℓ} where
- open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
+ open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
 
  asSpan : ∀ {A C} → Implementation A C → S.Span A C ℓ ℓ
  asSpan {C = C} I = S.span O Φ (FullInclusion C isObservable)

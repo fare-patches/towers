@@ -27,7 +27,6 @@ open import Towers.Category
 open import Towers.Spans
 import Towers.Split as Split
 
-open System
 open Composable
 open M.Marked
 open Functor
@@ -38,11 +37,11 @@ module _ {ℓ} where
   private variable
     X Y Z : System {ℓ}
 
-  record Presentation (X Y : System {ℓ}) (T : M.Marked (cat X) (cat Y))
+  record Presentation (X Y : System {ℓ}) (T : M.Marked X Y)
     : Type (ℓ-suc ℓ) where
     constructor presents
     field
-      lifts : L.Chosen (cat X) (cat Y) (T .base)
+      lifts : L.Chosen X Y (T .base)
       split : Split.Presentation X Y (T .base , lifts)
 
     realized = split .fst
@@ -62,12 +61,12 @@ module _ {ℓ} where
 
   open Presentation
 
-  operations : Decoration M.MarkedSpans cat Presentation
-  operations .Decoration.one X = presents (L.choices .Decoration.one (cat X))
+  operations : Decoration M.MarkedSpans (λ X → X) Presentation
+  operations .Decoration.one X = presents (L.choices .Decoration.one X)
     (Split.closed .Decoration.one X) (total .onId X)
-    (M.uniqueOne (cat X)) (λ _ → tt*)
+    (M.uniqueOne X) (λ _ → tt*)
   operations .Decoration.seq X Y Z {U} {V} p q =
-    presents (L.choices .Decoration.seq (cat X) (cat Y) (cat Z)
+    presents (L.choices .Decoration.seq X Y Z
       {U .base} {V .base} (p .lifts) (q .lifts))
       (Split.closed .Decoration.seq X Y Z
         {U .base , p .lifts} {V .base , q .lifts} (p .split) (q .split))
@@ -76,7 +75,7 @@ module _ {ℓ} where
     where
     f = realized p
     g = realized q
-    module D = Bridge (realize f) (realize g)
+    module D = Bridge f g
     i = forward p .map
     j = forward q .map
     F : D.P.Obj → Type ℓ
@@ -88,15 +87,16 @@ module _ {ℓ} where
 
   private
     Arrow = λ (X Y : System {ℓ}) →
-      Σ (M.Marked (cat X) (cat Y)) (Presentation X Y)
+      Σ (M.Marked X Y) (Presentation X Y)
 
     underlying : Arrow X Y →
-      Σ (S.Span (cat X) (cat Y) ℓ ℓ) (L.Chosen (cat X) (cat Y))
+      Σ (S.Span X Y ℓ ℓ) (L.Chosen X Y)
     underlying (T , p) = T .base , p .lifts
 
     module R = HomProperty₂ (L.preserving {ℓ} {ℓ})
 
-  preserving : HomProperty₂ {r = ℓ} (decorated M.MarkedSpans cat operations)
+  preserving : HomProperty₂ {r = ℓ}
+    (decorated M.MarkedSpans (λ X → X) operations)
   preserving .HomProperty₂.over F G m =
     R.over (underlying F) (underlying G) (m .fst)
   preserving .HomProperty₂.prop F G m =
@@ -112,7 +112,7 @@ module _ {ℓ} where
   preserving .HomProperty₂.assoc F G K =
     R.assoc (underlying F) (underlying G) (underlying K)
 
-  both : Closed M.MarkedSpans cat
+  both : Closed M.MarkedSpans (λ X → X)
   both .Closed.evidence = Presentation
   both .Closed.operations = operations
   both .Closed.preserves = preserving

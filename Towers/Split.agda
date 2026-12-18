@@ -22,7 +22,6 @@ open import Towers.Spans
 open import Towers.Laws
 open import Towers.Category
 
-open System
 open Functor
 open Composable
 
@@ -30,7 +29,7 @@ module _ {ℓ} where
   private
     B = SplitSpans {ℓ} {ℓ}
     open WildBicategory B
-    H = λ (X Y : System {ℓ}) → hom (cat X) (cat Y)
+    H = λ (X Y : System {ℓ}) → hom X Y
     variable
       X Y Z : System {ℓ}
 
@@ -39,7 +38,7 @@ module _ {ℓ} where
 
   module Composition (f : Span X Y) (g : Span Y Z)
     (p : locallyTotal .holds f) (q : locallyTotal .holds g) where
-    open Bridge (realize f) (realize g)
+    open Bridge f g
       hiding (locallyTotal; comparison; module H; module B)
     private
       specialized = chosen (seq f g) (locallyTotal .onSeq f g p q)
@@ -62,17 +61,17 @@ module _ {ℓ} where
   Presentation X Y T = Σ[ f ∈ Span X Y ] Σ[ p ∈ locallyTotal .holds f ]
     WildCatIso (H X Y) (chosen f p) T
 
-  closed : Decoration B cat Presentation
+  closed : Decoration B (λ X → X) Presentation
   closed .Decoration.one X = identity , locallyTotal .onId X ,
-    splitIso (chosen (identity {X = X}) (locallyTotal .onId X)) (unit (cat X))
+    splitIso (chosen (identity {X = X}) (locallyTotal .onId X)) (unit X)
       (identityIso X) (λ _ _ _ _ → refl) (λ _ _ _ _ → refl)
   closed .Decoration.seq X Y Z (f , p , i) (g , q , j) =
     seq f g , locallyTotal .onSeq f g p q ,
     composeIso (Composition.comparison f g p q)
-      (pairIso (comp₁ (cat X) (cat Y) (cat Z)) i j)
+      (pairIso (comp₁ X Y Z) i j)
 
   LocallyTotalBicategory : WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
-  LocallyTotalBicategory = decorated B cat closed
+  LocallyTotalBicategory = decorated B (λ X → X) closed
 
   LocallyTotalCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
   LocallyTotalCategory = homotopyCategory LocallyTotalBicategory

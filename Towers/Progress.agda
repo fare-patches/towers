@@ -12,7 +12,7 @@ open import Towers.Climbing
 open import Cubical.Data.Sum using (_⊎_; inl; inr)
 
 module _ {ℓ} where
- open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
+ open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
 
  module Motion (X : Category ℓ ℓ) (D : Progress X ℓ) where
   open Progress D
@@ -79,12 +79,14 @@ module _ {ℓ} where
   ReflectsObservation = ∀ {x y} (f : C [ x , y ]) →
     CC.isStuttering f → isObservable y → isObservable x
 
-  terminal-observable : IsObservable → ReflectsObservation → TerminalObservable
+  terminal-observable : {safe : Test C} →
+    IsObservable safe → ReflectsObservation → TerminalObservable
   terminal-observable recover back x f stop
     with IsObservable.proof recover f (x .snd)
   ... | y , g , oy , _ = back g (λ pg → stop (y , g , pg)) oy
 
-  observable-progressPreserving→terminationSound : IsObservable →
+  observable-progressPreserving→terminationSound : {safe : Test C} →
+    IsObservable safe →
     ReflectsObservation →
     IsProgressPreserving → IsTerminationSound
   observable-progressPreserving→terminationSound recov back =
@@ -97,7 +99,8 @@ module _ {ℓ} where
     (CC.isProgress u
       × AA.isProgress (Functor.F-hom Φ {x} {y} u)) ⊎ P.Enabled (Φ ⟅ y ⟆)
 
-  observable-progressPreserving→deadEndFree : IsObservable →
+  observable-progressPreserving→deadEndFree : {safe : Test C} →
+    IsObservable safe →
     ProgressOrEnabled → IsProgressPreserving → IsDeadEndFree
   observable-progressPreserving→deadEndFree recov keep adv x pa f
     with IsObservable.proof recov f (x .snd)
@@ -116,7 +119,8 @@ module _ {ℓ} where
   ReflectsProgress = (x y : O.ob) (f : O.Hom[ x , y ]) →
     CC.isProgress f → AA.isProgress (Functor.F-hom Φ {x} {y} f)
 
-  terminationSound→deadEndFree : IsObservable → ProgressOrEnabled →
+  terminationSound→deadEndFree : {safe : Test C} →
+    IsObservable safe → ProgressOrEnabled →
     (∀ c → isProp (isObservable c)) →
     (∀ c → Q.Enabled c ⊎ Q.Terminal c) →
     ReflectsProgress → IsTerminationSound → IsDeadEndFree

@@ -42,12 +42,10 @@ rank x = height (jump x)
 
 M = chain height
 C = chain rank
-open Impl {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero}
+open Impl {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero}
 
 lower : Implementation M C
 lower .Impl.Implementation.isObservable _ = Unit
-lower .Impl.Implementation.isSimpleA-hom _ = Unit
-lower .Impl.Implementation.isSimpleC-hom _ = Unit
 lower .Impl.Implementation.Φ .Functor.F-ob x = jump (x .fst)
 lower .Impl.Implementation.Φ .Functor.F-hom f = f
 lower .Impl.Implementation.Φ .Functor.F-id = refl
@@ -60,8 +58,6 @@ visible c = ⊥
 
 upper : Implementation M M
 upper .Impl.Implementation.isObservable = visible
-upper .Impl.Implementation.isSimpleA-hom _ = Unit
-upper .Impl.Implementation.isSimpleC-hom _ = Unit
 upper .Impl.Implementation.Φ = FullInclusion _ _
 
 P Q : Test M

@@ -12,31 +12,32 @@ open import Cubical.Data.Empty using (⊥)
 open import Cubical.Categories.Category using (Category)
 open import Cubical.Categories.Instances.FullSubcategory using (FullInclusion)
 open import Towers.Laws
+open import Towers.Implementation using (module Impl)
 open import Towers.Spans using (asSpan)
 open import Towers.Structural using
   (IsSound; IsFullyFaithful; IsInjective; module FromImplementation)
 
-module _ (X : System {ℓ-zero}) (x : Category.ob (System.cat X)) where
+module _ (X : System {ℓ-zero}) (x : Category.ob X) where
   private
     observe : Type₀ → Span X X
-    observe D = span (λ _ → D) (FullInclusion (System.cat X) _)
+    observe D = span (λ _ → D) (FullInclusion X _)
 
     swap : observe Bool ≡ observe Bool
     swap = cong observe (ua notEquiv)
 
     act : observe Bool ≡ observe Bool → Bool
-    act p = transport (λ i → Span.dom (p i) x) false
+    act p = transport (λ i → Impl.Implementation.isObservable (p i) x) false
 
   -- The arrow condition alone cannot rule out duplicated states.
-  fullyFaithful : IsFullyFaithful (asSpan (realize (observe Bool)))
-  fullyFaithful = FromImplementation.fullyFaithful (realize (observe Bool))
+  fullyFaithful : IsFullyFaithful (asSpan (observe Bool))
+  fullyFaithful = FromImplementation.fullyFaithful (observe Bool)
 
-  agrees : IsInjective (asSpan (realize (observe Bool)))
+  agrees : IsInjective (asSpan (observe Bool))
   agrees _ _ p = p
 
-  notSound : IsSound (asSpan (realize (observe Bool))) → ⊥
+  notSound : IsSound (asSpan (observe Bool)) → ⊥
   notSound h = true≢false
-    (FromImplementation.unique (realize (observe Bool)) h x true false)
+    (FromImplementation.unique (observe Bool) h x true false)
 
   notSetImplementations : isSet (Span X X) → ⊥
   notSetImplementations set = true≢false
@@ -50,10 +51,10 @@ open import Cubical.Categories.Span.Map using (SpanMap)
 open import Cubical.Data.Sigma
 open import Towers.Category using (canonical)
 
-module _ (X : System {ℓ-suc ℓ-zero}) (x : Category.ob (System.cat X)) where
+module _ (X : System {ℓ-suc ℓ-zero}) (x : Category.ob X) where
   private
     I₀ : Span X X
-    I₀ = span (λ _ → Type₀) (FullInclusion (System.cat X) _)
+    I₀ = span (λ _ → Type₀) (FullInclusion X _)
 
     T = canonical I₀
 

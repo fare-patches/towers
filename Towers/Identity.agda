@@ -20,12 +20,11 @@ open import Towers.Bounds
 open import Towers.Laws
 
 module _ {ℓ} where
- open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
+ open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
 
  open import Cubical.Data.Sum using (inl; inr; _⊎_)
  module Identity (X : System {ℓ}) where
-  open System X
-  self = realize (identity {X = X})
+  self = identity {X = X}
   open Implementation _ _ self
   open Lifting self
   open Properties self
@@ -42,46 +41,46 @@ module _ {ℓ} where
   locallyTotal : SplitLocallyTotal
   locallyTotal x y h = h , refl
 
-  complete : IsComplete
-  IsComplete.proof complete h sh = (_ , tt*) , h , sh , refl , refl
+  complete : (P : Test X) → IsComplete P P
+  IsComplete.proof (complete P) h sh = (_ , tt*) , h , sh , refl , refl
 
   cuts : Cuts
   cuts x y f u v p = (_ , tt*) , u , v , p , refl , refl
 
-  bounded : (P : Test cat) → IsBoundedlyLive P P
-  bounded P x f pf = (_ , tt*) , f , Category.id cat , Category.⋆IdR cat f , pf
+  bounded : (P : Test X) → IsBoundedlyLive P P
+  bounded P x f pf = (_ , tt*) , f , Category.id X , Category.⋆IdR X f , pf
 
-  uniform : (P : ℕ → Test cat) → Uniform P P
+  uniform : (P : ℕ → Test X) → Uniform P P
   uniform P n = n , bounded (P n)
 
-  strong-step : (P : Test cat) → IsStronglyLive P P
-  strong-step P x T i more with more (Category.id cat) i
-  ... | y , g , pg , tg = (y , tt*) , g , subst T (Category.⋆IdL cat g) tg , pg
+  strong-step : (P : Test X) → IsStronglyLive P P
+  strong-step P x T i more with more (Category.id X) i
+  ... | y , g , pg , tg = (y , tt*) , g , subst T (Category.⋆IdL X g) tg , pg
 
-  live : (P : Test cat) → IsLive P P
+  live : (P : Test X) → IsLive P P
   live P = strong→live P P (strong-step P)
 
-  module _ (ids : ∀ {x} → simple (Category.id cat {x})) where
-   observable : IsObservable
-   IsObservable.proof observable f _ = _ , Category.id cat , tt* , ids
+  module _ (simple : Test X) (ids : ∀ {x} → simple (Category.id X {x})) where
+   observable : IsObservable simple
+   IsObservable.proof observable f _ = _ , Category.id X , tt* , ids
 
-   prefix-complete : IsPrefixComplete
-   prefix-complete = complete→prefix ids
+   prefix-complete : IsPrefixComplete simple
+   prefix-complete = complete→prefix simple ids
      (totalLocallyTotal→completeForAllTransitions (total , locallyTotal))
 
-   bounded-observation : (B : Test cat) →
-     (∀ {x} → B (Category.id cat {x})) → Bounded B
-   bounded-observation B b x _ f = (_ , tt*) , Category.id cat , ids , b
+   bounded-observation : (B : Test X) →
+     (∀ {x} → B (Category.id X {x})) → Bounded simple B
+   bounded-observation B b x _ f = (_ , tt*) , Category.id X , ids , b
 
    -- All safe futures must agree modulo the chosen abstract equivalence.
-   unique : (E : Category.ob cat → Category.ob cat → Type ℓ) →
-     (∀ {x y z} (f : cat [ x , y ]) (g : cat [ x , z ]) →
+   unique : (E : Category.ob X → Category.ob X → Type ℓ) →
+     (∀ {x y z} (f : X [ x , y ]) (g : X [ x , z ]) →
        simple f → simple g → E y z) →
-     IsStronglyObservable E
+     IsStronglyObservable simple E
    unique E agree = observable , λ _ _ r s →
      agree (r .snd .fst) (s .snd .fst) (r .snd .snd) (s .snd .snd)
 
-  module _ (D : Progress cat ℓ) where
+  module _ (D : Progress X ℓ) where
    open Dynamics self D D
    progressPreserving : IsProgressPreserving
    progressPreserving x h ph = (_ , tt*) , h , ph , ph
@@ -89,13 +88,13 @@ module _ {ℓ} where
    terminationSound : IsTerminationSound
    terminationSound x f stop = tt* , stop
 
-   deadEndFree : (∀ {x y} (f : cat [ x , y ]) →
+   deadEndFree : (∀ {x y} (f : X [ x , y ]) →
      (AA.isProgress f → ⊥) → P.Enabled x → P.Enabled y) →
-     (∀ {x y} (f : cat [ x , y ]) →
+     (∀ {x y} (f : X [ x , y ]) →
        Cubical.Data.Sum._⊎_ (AA.isProgress f) (AA.isProgress f → ⊥)) →
      IsDeadEndFree
    deadEndFree stable dec x pa f with dec f
    ... | inl pf =
-     (_ , tt*) , Category.id cat , AA.transʳ f _ pf , AA.transʳ f _ pf
+     (_ , tt*) , Category.id X , AA.transʳ f _ pf , AA.transʳ f _ pf
    ... | inr np with stable f np pa
    ... | y , g , pg = (y , tt*) , g , AA.transˡ f g pg , AA.transˡ f g pg

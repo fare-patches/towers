@@ -8,7 +8,7 @@ open import Towers.Implementation
 open import Towers.Climbing
 
 module _ {ℓ} where
- open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
+ open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
 
  -- A productive tree of cumulative arrows. Membership may carry a
  -- position in a particular infinite run, even if an arrow repeats.

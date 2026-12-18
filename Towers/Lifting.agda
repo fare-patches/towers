@@ -13,7 +13,7 @@ import Towers.Structural as Structural
 open import Towers.Climbing
 
 module _ {ℓ} where
- open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
+ open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
 
  module Lifting {A C : Category ℓ ℓ} (I : Implementation A C) where
   open Implementation _ _ I
@@ -117,20 +117,21 @@ module _ {ℓ} where
 
   -- The thesis calls this weak completeness. The request h is a
   -- prefix of Φ(g) by factorization, with a simple suffix k.
-  IsPrefixComplete = (x : O.ob) {a : Category.ob A} (h : A [ Φ ⟅ x ⟆ , a ]) →
+  IsPrefixComplete : Test A → Type ℓ
+  IsPrefixComplete P = (x : O.ob) {a : Category.ob A} (h : A [ Φ ⟅ x ⟆ , a ]) →
     Σ[ y ∈ O.ob ] Σ[ g ∈ O.Hom[ x , y ] ] Σ[ k ∈ A [ a , Φ ⟅ y ⟆ ] ]
-      isSimpleA-hom k × (Functor.F-hom Φ {x} {y} g ≡ (h ⋆⟨ A ⟩ k))
+      P k × (Functor.F-hom Φ {x} {y} g ≡ (h ⋆⟨ A ⟩ k))
 
-  complete→prefix : (∀ {a} → isSimpleA-hom (Category.id A {a})) →
-    IsCompleteForAllTransitions → IsPrefixComplete
-  complete→prefix ids realize x h
+  complete→prefix : (P : Test A) → (∀ {a} → P (Category.id A {a})) →
+    IsCompleteForAllTransitions → IsPrefixComplete P
+  complete→prefix P ids realize x h
     with Impl.Implementation.IsComplete.proof realize {o = x} h tt*
   ... | y , g , _ , p , q = y , g , subst goal (λ i → p i , q i)
     (Category.id A , ids , sym (Category.⋆IdR A _))
     where
     goal : (Σ[ a ∈ Category.ob A ] A [ Φ ⟅ x ⟆ , a ]) → Type ℓ
     goal (a , u) = Σ[ k ∈ A [ a , Φ ⟅ y ⟆ ] ]
-      isSimpleA-hom k × (Functor.F-hom Φ {x} {y} g ≡ (u ⋆⟨ A ⟩ k))
+      P k × (Functor.F-hom Φ {x} {y} g ≡ (u ⋆⟨ A ⟩ k))
 
  module LiftingComposition {A M C : Category ℓ ℓ}
    (U : Implementation A M) (L : Implementation M C) where
@@ -146,18 +147,22 @@ module _ {ℓ} where
 
   -- An overshoot allowed by L must remain visible to U, and its
   -- interpretation must be allowed as extra work at the top.
-  AcceptsOvershoot = (m : Upper.O.ob) {n : Category.ob M}
-    (v : M [ m .fst , n ]) → Lower.isSimpleA-hom v →
-      Σ[ un ∈ Upper.isObservable n ] Upper.isSimpleA-hom
+  AcceptsOvershoot : Test A → Test M → Type ℓ
+  AcceptsOvershoot P Q =
+    (m : Upper.O.ob) {n : Category.ob M}
+    (v : M [ m .fst , n ]) → Q v →
+      Σ[ un ∈ Upper.isObservable n ] P
         (Functor.F-hom Upper.Φ {m} {n , un} v)
 
-  ClosedOvershoot = ∀ {a b c} (u : A [ a , b ]) (v : A [ b , c ]) →
-    Upper.isSimpleA-hom u → Upper.isSimpleA-hom v →
-      Upper.isSimpleA-hom (u ⋆⟨ A ⟩ v)
+  ClosedOvershoot : Test A → Type ℓ
+  ClosedOvershoot P = ∀ {a b c} (u : A [ a , b ]) (v : A [ b , c ]) →
+    P u → P v →
+      P (u ⋆⟨ A ⟩ v)
 
-  prefix-compose : AcceptsOvershoot → ClosedOvershoot →
-    H.IsPrefixComplete → B.IsPrefixComplete → D.IsPrefixComplete
-  prefix-compose accept closed hi lo (x , lx , ux) h with hi (_ , ux) h
+  prefix-compose : (P : Test A) (Q : Test M) →
+    AcceptsOvershoot P Q → ClosedOvershoot P →
+    H.IsPrefixComplete P → B.IsPrefixComplete Q → D.IsPrefixComplete P
+  prefix-compose P Q accept closed hi lo (x , lx , ux) h with hi (_ , ux) h
   ... | m , u , k , sk , pu with lo (x , lx) u
   ... | y , g , v , sv , pg with accept m v sv
   ... | uy , sw = (y .fst , y .snd , uy) , g , (k ⋆⟨ A ⟩ w) , closed k w sk sw ,

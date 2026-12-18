@@ -51,8 +51,9 @@ where a single concrete progress transition must suffice.
 For progress preservation the lower layer may choose a different progress transition.
 In `progress-fails` the upper layer can move to 1, but the lower layer
 can only jump to 2, outside the upper domain. Top ranks are 0, 1, 1 in
-this example. A sufficient repair is `LiftsProgress`, completeness restricted
-to progress arrows with realizations making progress. See `lifts-compose`.
+this example. A sufficient repair is `IsComplete` with progress as both
+tests. The lower layer then realizes the requested transition exactly.
+See `progress-compose` and `complete-compose`.
 
 ## Infinite runs
 

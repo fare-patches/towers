@@ -1,7 +1,7 @@
 {-
-  Systems fix both endpoint policies. A 1-cell is an implementation
-  presented by a span isomorphic to its canonical span. This lets path
-  pullbacks compose the presentations while seq composes implementations.
+  A 1-cell is an implementation presented by a span isomorphic to its
+  canonical span. Path pullbacks compose the presentations while seq
+  composes implementations.
 
   Forgetful allows every span map. Closed specifies how comparisons
   preserve evidence. The ordinary category identifies
@@ -35,7 +35,6 @@ open import Towers.Identity
 open import Towers.Lifting
 open import Towers.Climbing
 
-open System
 open Functor
 
 module _ {ℓ : Level} where
@@ -77,48 +76,48 @@ module _ {ℓ : Level} where
     P .onSeq f g u w , R .onSeq f g v z
 
   total : Composable
-  total .holds f = Properties.SplitTotal (realize f)
+  total .holds f = Properties.SplitTotal f
   total .onId = Identity.total
-  total .onSeq f g = Compose.total-compose (realize f) (realize g)
+  total .onSeq f g = Compose.total-compose f g
 
   locallyTotal : Composable
-  locallyTotal .holds f = Lifting.SplitLocallyTotal (realize f)
+  locallyTotal .holds f = Lifting.SplitLocallyTotal f
   locallyTotal .onId = Identity.locallyTotal
   locallyTotal .onSeq f g =
-    LiftingComposition.locally-total-compose (realize f) (realize g)
+    LiftingComposition.locally-total-compose f g
 
-  canonical : Span A B → S.Span (cat A) (cat B) ℓ ℓ
-  canonical f = asSpan (realize f)
+  canonical : Span A B → S.Span A B ℓ ℓ
+  canonical f = asSpan f
 
   identityIso : (A : System {ℓ}) →
-    SpanIso (canonical (identity {X = A})) (S.idSpan (cat A))
+    SpanIso (canonical (identity {X = A})) (S.idSpan A)
   identityIso A = spanIso (S.Span.right (canonical (identity {X = A}))) insert
     (Functor≡ (λ _ → refl) (λ _ → refl))
     (Functor≡ (λ _ → refl) (λ _ → refl))
     (Functor≡ (λ _ → refl) (λ _ → refl))
     (Functor≡ (λ _ → refl) (λ _ → refl))
     where
-    insert : Functor (cat A) (S.Span.apex (canonical (identity {X = A})))
+    insert : Functor A (S.Span.apex (canonical (identity {X = A})))
     insert .F-ob x = x , tt*
     insert .F-hom f = f
     insert .F-id = refl
     insert .F-seq _ _ = refl
 
   module Forgetful (P : Composable) where
-    Presentation : (A B : System {ℓ}) → S.Span (cat A) (cat B) ℓ ℓ →
+    Presentation : (A B : System {ℓ}) → S.Span A B ℓ ℓ →
       Type (ℓ-suc ℓ)
     Presentation A B T = Σ[ f ∈ Span A B ] P .holds f ×
-      WildCatIso (SpanCat (cat A) (cat B) ℓ ℓ) (canonical f) T
+      WildCatIso (SpanCat A B ℓ ℓ) (canonical f) T
 
-    closed : Decoration (Spans ℓ ℓ) cat Presentation
+    closed : Decoration (Spans ℓ ℓ) (λ X → X) Presentation
     closed .Decoration.one A = identity , P .onId A , spanMapIso (identityIso A)
     closed .Decoration.seq A B C (f , p , i) (g , q , j) =
       seq f g , P .onSeq f g p q ,
-      composeIso (Bridge.comparisonMapIso (realize f) (realize g))
-        (pairIso (WildBicategory.comp₁ (Spans ℓ ℓ) (cat A) (cat B) (cat C)) i j)
+      composeIso (Bridge.comparisonMapIso f g)
+        (pairIso (WildBicategory.comp₁ (Spans ℓ ℓ) A B C) i j)
 
     bicategory : WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
-    bicategory = decorated (Spans ℓ ℓ) cat closed
+    bicategory = decorated (Spans ℓ ℓ) (λ X → X) closed
 
     category : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
     category = homotopyCategory bicategory
@@ -127,7 +126,7 @@ module _ {ℓ : Level} where
     arrow f p = Q.[ canonical f , f , p , idIso ]
 
     -- Every presentation denotes its underlying implementation.
-    represents : {T : S.Span (cat A) (cat B) ℓ ℓ} (w : Presentation A B T) →
+    represents : {T : S.Span A B ℓ ℓ} (w : Presentation A B T) →
       arrow (w .fst) (w .snd .fst) ≡ Q.[ T , w ]
     represents (f , p , e) = Q.eq/ _ _
       (wildiso (WildCatIso.mor e) (WildCatIso.inv e)
@@ -144,10 +143,10 @@ module _ {ℓ : Level} where
     arrow-seq {A} {B} {C} f g p q =
       represents (Decoration.seq closed A B C (f , p , idIso) (g , q , idIso))
 
-    -- Forget the policies, implementation and extra evidence. An
+    -- Forget the implementation and extra evidence. An
     -- invertible comparison still identifies the two presenting spans.
     forgetToSpans : Functor category (SpanCategory ℓ ℓ)
-    forgetToSpans .F-ob = cat
+    forgetToSpans .F-ob = (λ X → X)
     forgetToSpans .F-hom = Q.rec Q.squash/ (λ t → Q.[ t .fst ])
       (λ t u e → Q.eq/ _ _ (wildiso (WildCatIso.mor e) (WildCatIso.inv e)
         (WildCatIso.sec e) (WildCatIso.ret e)))
@@ -171,7 +170,7 @@ module _ {ℓ : Level} where
     category = homotopyCategory bicategory
 
   -- The forgetful policy admits every comparison.
-  allowAll : (P : Composable) → Closed (Spans ℓ ℓ) cat
+  allowAll : (P : Composable) → Closed (Spans ℓ ℓ) (λ X → X)
   allowAll P .Closed.evidence = Forgetful.Presentation P
   allowAll P .Closed.operations = Forgetful.closed P
   allowAll P .Closed.preserves .HomProperty₂.over _ _ _ = Unit*

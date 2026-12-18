@@ -27,7 +27,10 @@ $C$. This has two independent requirements.
   equivalence. Every concrete transition between the given endpoints
   has a unique lift.
 
-In the original record, the second requirement holds by construction.
+`ObservationAt I c` is the fiber of the concrete leg over $c$. In the
+original record, `FromImplementation.observationFiber` identifies this
+fiber with the supplied `isObservable c` up to equivalence. Full faithfulness
+holds by construction.
 The first holds exactly when `isObservable c` is a proposition for every
 $c$ (`FromImplementation.sound` and `FromImplementation.unique`). The Boolean witnesses in
 [ObservationWitnesses](Towers/Counterexamples/ObservationWitnesses.agda)
@@ -66,10 +69,10 @@ that fullness and agreement together are strictly weaker than `IsFullyFaithful`.
 
 ### Category laws for the original representation
 
-[Laws](Towers/Laws.agda) packages a category with its simplicity predicate as
-a system. A span carries its own observation witnesses and interpretation.
-`realize` supplies the endpoint predicates to the original implementation
-record. Composition uses the original implementation composition.
+[Laws](Towers/Laws.agda) takes plain categories as systems.
+Its morphisms are the original implementations, composed by `_I⋆_`.
+Simplicity enters when stating a property. For example, one can vary
+the permitted recovery suffix while keeping the implementation fixed.
 `left`, `right` and `assoc` are paths of spans. Univalence removes unit
 witnesses and reassociates nested pairs without assuming proof irrelevance.
 `Implementations` is a wild category, with arrows from abstract to concrete.
@@ -159,7 +162,7 @@ no condition on the choice of an initial representation by totality.
 | Property | Identity | Composition | Sufficient conditions |
 | --- | --- | --- | --- |
 | Completeness for all transitions | `totalLocallyTotal→completeForAllTransitions (total , locallyTotal)` | `complete-all-compose` | None |
-| Completeness for simple arrows | `complete` | `complete-compose` | Middle tests compatible, automatic for a shared system |
+| Completeness for simple arrows | `complete` | `complete-compose` | Middle tests compatible, automatic for a shared `SimpleSystem` |
 | Totality | `total` | `total-compose` | None |
 | Local totality | `locallyTotal` | `locally-total-compose` | None |
 | Prefix completeness | `prefix-complete` | `prefix-compose` | Identity overshoot allowed for the unit. For composition see below. |

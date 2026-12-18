@@ -14,7 +14,7 @@ open import Towers.Runs
 open import Cubical.Data.Sum using (_⊎_; inl; inr)
 
 module _ {ℓ} where
- open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
+ open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
 
  module Count (C : Category ℓ ℓ) (step : Test C) (x : Category.ob C) where
   -- A chosen factorization, never a canonical history of an arrow.

@@ -16,7 +16,7 @@ open import Towers.Bounds
 open import Towers.Runs
 
 module _ {ℓ} where
- open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
+ open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
 
  open import Cubical.Data.Sum using (inl)
  -- Literal versions of the diagrams with tests supplied separately.
@@ -25,15 +25,16 @@ module _ {ℓ} where
 
   -- The prefix completeness diagram permits any suffix. The prose
   -- also considers the restriction to simple suffixes.
-  PrefixComplete = Lifting.IsPrefixComplete (anySteps I)
+  PrefixComplete = Lifting.IsPrefixComplete I (λ _ → Unit*)
 
-  forget-overshoot : Lifting.IsPrefixComplete I → PrefixComplete
-  forget-overshoot pc x h with pc x h
+  forget-overshoot : (P : Test A) →
+    Lifting.IsPrefixComplete I P → PrefixComplete
+  forget-overshoot P pc x h with pc x h
   ... | y , g , v , _ , p = y , g , v , tt* , p
 
   -- step-completeness asks for an A₁ step but permits any C effect.
   IsStepComplete : Test A → Type ℓ
-  IsStepComplete atomic = Properties.LiftsProgress I atomic (λ _ → Unit*)
+  IsStepComplete atomic = IsComplete atomic (λ _ → Unit* {ℓ})
 
   -- stuttering-preserves-observability and its reverse variant.
   Forward : Test A → Test C → Type ℓ
@@ -58,29 +59,29 @@ module _ {ℓ} where
   measured→counted P Q S n long hit x s = hit x s (long s)
 
  module DiagramIdentity (X : System {ℓ}) where
-  open System X
-  self = realize (identity {X = X})
+  self = identity {X = X}
   open Diagrams self
 
   prefix-complete : PrefixComplete
   prefix-complete x h =
-    (_ , tt*) , h , Category.id cat , tt* , sym (Category.⋆IdR cat h)
+    (_ , tt*) , h , Category.id X , tt* , sym (Category.⋆IdR X h)
 
-  step : (P : Test cat) → IsStepComplete P
-  step P x h _ = (_ , tt*) , h , tt* , refl , refl
+  step : (P : Test X) → IsStepComplete P
+  Impl.Implementation.IsComplete.proof (step P) h _ =
+    (_ , tt*) , h , tt* , refl , refl
 
-  forward : (P : Test cat) → Forward P P
+  forward : (P : Test X) → Forward P P
   forward P x f p = tt* , p
 
-  backward : (P : Test cat) → Backward P P
+  backward : (P : Test X) → Backward P P
   backward P x f p = tt* , p
 
-  measured : (P S : Test cat) → MeasuredStrong P P S
+  measured : (P S : Test X) → MeasuredStrong P P S
   measured P S x {f = f} s pf = (_ , tt*) , f , last s , pf
     where
-    last : ∀ {n y} {u : cat [ x .fst , y ]}
-      (t : Count.Segment cat S (x .fst) n u) →
-      Count.At cat S (x .fst) t u
+    last : ∀ {n y} {u : X [ x .fst , y ]}
+      (t : Count.Segment X S (x .fst) n u) →
+      Count.At X S (x .fst) t u
     last Count.start = refl
     last (Count.next _ _ _) = Cubical.Data.Sum.inl refl
 
@@ -105,10 +106,7 @@ module _ {ℓ} where
   -- Sufficient for the step diagram if the lower layer lifts all effects.
   step-compose : H.IsStepComplete P → Properties.IsCompleteForAllTransitions L →
     D.IsStepComplete P
-  step-compose hi lo =
-    Compose.lifts-compose U L P (λ _ → Unit*) (λ _ → Unit*) hi
-    (λ x h sh → Impl.Implementation.IsComplete.proof lo {o = x} h sh)
-
+  step-compose = Composition.complete-compose U L (λ _ s → s)
 
  module PrefixDiagramComposition {A M C : Category ℓ ℓ}
    (U : Implementation A M) (L : Implementation M C) where
@@ -118,5 +116,5 @@ module _ {ℓ} where
     Diagrams.PrefixComplete U → Diagrams.PrefixComplete L →
     Diagrams.PrefixComplete (U I⋆ L)
   prefix-compose extend =
-    LiftingComposition.prefix-compose (anySteps U) (anySteps L) extend
+    LiftingComposition.prefix-compose U L (λ _ → Unit*) (λ _ → Unit*) extend
       (λ _ _ _ _ → tt*)

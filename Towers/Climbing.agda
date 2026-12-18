@@ -14,37 +14,24 @@ import Towers.Structural as Structural
 open import Towers.Structural using (IsSound; module FromImplementation)
 
 module _ {ℓ} where
- open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
-
- Test : Category ℓ ℓ → Type (ℓ-suc ℓ)
- Test C = ∀ {x y} → C [ x , y ] → Type ℓ
+ open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
 
  -- Instantiate the two tests independently with the bounds in Figure 1.
- atLeast : ∀ {C} → (∀ {x y} → C [ x , y ] → ℕ) → ℕ → Test C
+ atLeast : {C : Category ℓ ℓ} → (∀ {x y} → C [ x , y ] → ℕ) → ℕ → Test C
  atLeast len n f = Lift _ (n ≤ len f)
-
- anySteps : ∀ {A C} → Implementation A C → Implementation A C
- anySteps J = record J
-   { isSimpleA-hom = λ _ → Unit* ; isSimpleC-hom = λ _ → Unit* }
 
  module Properties {A C : Category ℓ ℓ} (I : Implementation A C) where
   open Implementation _ _ I
 
   SplitTotal = Structural.SplitTotal (asSpan I)
 
-  -- The Complete panel quantifies over all abstract arrows, without a budget.
-  IsCompleteForAllTransitions = Impl.Implementation.IsComplete (anySteps I)
+  -- The Complete panel quantifies over all transitions.
+  IsCompleteForAllTransitions =
+    IsComplete (λ _ → Unit* {ℓ}) (λ _ → Unit* {ℓ})
 
   ProgressPreserving : Test A → Test C → Type ℓ
   ProgressPreserving P Q = ∀ (x : O.ob) {a} (h : A [ Φ ⟅ x ⟆ , a ]) → P h →
     Σ[ y ∈ O.ob ] Σ[ f ∈ O.Hom[ x , y ] ] Q f × P (Functor.F-hom Φ {x} {y} f)
-
-  -- This stronger obligation realizes the requested progress transition.
-  LiftsProgress : Test A → Test C → Type ℓ
-  LiftsProgress P Q = ∀ (x : O.ob) {a} (h : A [ Φ ⟅ x ⟆ , a ]) → P h →
-    Σ[ y ∈ O.ob ] Σ[ f ∈ O.Hom[ x , y ] ] Q f ×
-      (Σ[ p ∈ Φ ⟅ y ⟆ ≡ a ]
-        PathP (λ i → A [ Φ ⟅ x ⟆ , p i ]) (Functor.F-hom Φ {x} {y} f) h)
 
   IsBoundedlyLive : Test A → Test C → Type ℓ
   IsBoundedlyLive P Q = ∀ (x : O.ob) {z} (f : C [ x .fst , z ]) → Q f →
@@ -81,9 +68,7 @@ module _ {ℓ} where
 
   complete-all-compose : High.IsCompleteForAllTransitions →
     Low.IsCompleteForAllTransitions → Both.IsCompleteForAllTransitions
-  Impl.Implementation.IsComplete.proof (complete-all-compose hi lo) =
-    Impl.Implementation.IsComplete.proof (Composition.complete-compose
-      (anySteps U) (anySteps L) (λ _ s → s) hi lo)
+  complete-all-compose = Composition.complete-compose U L (λ _ s → s)
 
   module _ (P : Test A) (Q : Test M) (R : Test C) where
    private
@@ -92,10 +77,10 @@ module _ {ℓ} where
     Result x ux (m , u) = Σ[ um ∈ H.isObservable m ]
       P (Functor.F-hom H.Φ {_ , ux} {m , um} u)
 
-   progress-compose : High.ProgressPreserving P Q → Low.LiftsProgress Q R →
+   progress-compose : High.ProgressPreserving P Q → B.IsComplete Q R →
                      Both.ProgressPreserving P R
    progress-compose hi lo (x , lx , ux) h ph with hi (_ , ux) h ph
-   ... | (m , um) , u , qu , pu with lo (x , lx) u qu
+   ... | (m , um) , u , qu , pu with B.IsComplete.proof lo {o = x , lx} u qu
    ... | (y , ly) , k , rk , p , pk =
      (y , ly , z .fst) , k , rk , z .snd
      where
@@ -126,18 +111,3 @@ module _ {ℓ} where
       PathP (λ i → A [ H.Φ ⟅ _ , ux ⟆ , r i ])
         (Functor.F-hom H.Φ {_ , ux} {n , un} b) u
     z = subst Good (λ i → q (~ i) , qk (~ i)) (um , p , ph)
-
-  lifts-compose : (P : Test A) (Q : Test M) (R : Test C) →
-    High.LiftsProgress P Q → Low.LiftsProgress Q R → Both.LiftsProgress P R
-  lifts-compose P Q R hi lo x h ph =
-    Impl.Implementation.IsComplete.proof
-      (Composition.complete-compose U′ L′ (λ _ s → s) hi′ lo′) {o = x} h ph
-    where
-    U′ : Implementation A M
-    U′ = record U { isSimpleA-hom = P ; isSimpleC-hom = Q }
-    L′ : Implementation M C
-    L′ = record L { isSimpleA-hom = Q ; isSimpleC-hom = R }
-    hi′ : Impl.Implementation.IsComplete U′
-    Impl.Implementation.IsComplete.proof hi′ {o = y} = hi y
-    lo′ : Impl.Implementation.IsComplete L′
-    Impl.Implementation.IsComplete.proof lo′ {o = y} = lo y
