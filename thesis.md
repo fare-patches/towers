@@ -266,7 +266,7 @@ lifting and composite recovery. For subadditive costs,
 
 [Category](Towers/Category.agda) uses the
 [composition laws](Towers/Observation/Composition.agda)
-to construct `ForgetfulObservableAndCompleteCategory` for
+to construct `ObservableAndCompleteCategory` for
 systems with a shared middle test and simple transitions closed under
 identity and composition. Before quotienting, `ObservabilityAndCompleteness`
 supplies witnesses for both recovery and exact lifting. Comparisons may forget these choices.

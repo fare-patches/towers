@@ -87,14 +87,15 @@ module _ {ℓ : Level} where
   SoundCategory =
     homotopyCategory SoundBicategory
 
-  ForgetfulObservableAndCompleteBicategory :
+  -- Comparisons may ignore the chosen recoveries and lifts.
+  ObservableAndCompleteBicategory :
     WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
-  ForgetfulObservableAndCompleteBicategory =
+  ObservableAndCompleteBicategory =
     decorated (Spans ℓ ℓ) SimpleSystem.base observableAndCompleteDecoration
 
-  ForgetfulObservableAndCompleteCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
-  ForgetfulObservableAndCompleteCategory =
-    homotopyCategory ForgetfulObservableAndCompleteBicategory
+  ObservableAndCompleteCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
+  ObservableAndCompleteCategory =
+    homotopyCategory ObservableAndCompleteBicategory
 
   ForgetfulTotalLocallyTotalBicategory :
     WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ

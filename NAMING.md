@@ -14,6 +14,8 @@ Assemble named categories in [Category](Towers/Category.agda). Use
 `<Property>Bicategory` and `<Property>Category`. Prefix them with
 `Preserving` or `Forgetful` when comparisons can distinguish choices.
 For soundness the evidence is propositional, so no prefix is needed.
+The shorter `ObservableAndComplete` names denote the only variant
+currently defined for this pair. Its comparisons may ignore both choices.
 
 Use lower camel case for terms and lemmas, including `idImpl` and
 `totalCompose`. Use `is` for propositional properties such as `isTotal`.
