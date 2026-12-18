@@ -8,11 +8,14 @@ open import Cubical.Data.Unit using (Unit; tt; isPropUnit)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
-open import Cubical.Categories.Instances.FullSubcategory using (FullInclusion)
+open import Cubical.Categories.Instances.FullSubcategory
+  using (FullInclusion; FullSubcategory)
 open import Towers.Implementation
+import Cubical.Categories.Span as S
 
 -- The preorder on two objects induced by implication between their labels.
-preorder : (P : Bool → Type₀) → ((b : Bool) → isProp (P b)) → Category ℓ-zero ℓ-zero
+preorder : (P : Bool → Type₀) → ((b : Bool) → isProp (P b)) →
+  Category ℓ-zero ℓ-zero
 preorder P prop .Category.ob = Bool
 preorder P prop .Category.Hom[_,_] x y = P x → P y
 preorder P prop .Category.id x = x
@@ -38,34 +41,41 @@ Visible : Bool → Type₀
 Visible false = Unit
 Visible true = ⊥
 
-open Impl {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero}
 lower : Implementation Middle Bottom
-lower .Impl.Implementation.isObservable _ = Unit
-lower .Impl.Implementation.isSimpleA-hom _ = Unit
-lower .Impl.Implementation.isSimpleC-hom _ = Unit
-lower .Impl.Implementation.Φ .Functor.F-ob = fst
-lower .Impl.Implementation.Φ .Functor.F-hom _ _ = tt
-lower .Impl.Implementation.Φ .Functor.F-id = refl
-lower .Impl.Implementation.Φ .Functor.F-seq _ _ = refl
+lower .S.Span.apex = Bottom
+lower .S.Span.right = 𝟙⟨ _ ⟩
+lower .S.Span.left .Functor.F-ob x = x
+lower .S.Span.left .Functor.F-hom _ _ = tt
+lower .S.Span.left .Functor.F-id = refl
+lower .S.Span.left .Functor.F-seq _ _ = refl
 
 upper : Implementation Middle Middle
-upper .Impl.Implementation.isObservable = Visible
-upper .Impl.Implementation.isSimpleA-hom _ = Unit
-upper .Impl.Implementation.isSimpleC-hom _ = Unit
-upper .Impl.Implementation.Φ = FullInclusion _ _
+upper = S.span (FullSubcategory Middle Visible)
+  (FullInclusion _ _) (FullInclusion _ _)
 
-module L = Implementation _ _ lower
-module U = Implementation _ _ upper
-module T = Implementation _ _ (upper I∘ lower)
+module L = View lower
+module U = View upper
+module T = View (upper I⋆ lower)
 
-lower-observable : L.IsObservable
-L.IsObservable.proof lower-observable {c' = y} _ _ = y , (λ x → x) , tt , tt
+lower-observable : L.IsObservable (λ _ → Unit)
+lower-observable x {y} f = y , f , (λ x → x) , tt , refl
 
-upper-observable : U.IsObservable
-U.IsObservable.proof upper-observable _ _ = false , (λ _ → tt) , tt , tt
+upper-observable : U.IsObservable (λ _ → Unit)
+upper-observable x f = (false , tt) , (λ _ → tt) , (λ _ → tt) , tt , refl
 
-composite-fails : T.IsObservable → ⊥
-composite-fails obs
-  with T.IsObservable.proof obs {c = false} {c' = true} (λ _ → tt) (tt , tt)
-... | false , finish , _ = finish tt
-... | true , _ , (_ , visible) , _ = visible
+-- The same upper layer cannot recover if the suffix must stay put.
+-- In this preorder every endomorphism is the identity.
+upper-fails-stay : U.IsObservable (λ {x} {y} _ → x ≡ y) → ⊥
+upper-fails-stay obs with obs (false , tt) {true} (λ _ → tt)
+... | (z , oz) , _ , _ , p , _ = subst Visible (sym p) oz
+
+start : T.O.ob
+start = ((false , tt) , false) , refl
+
+invisible : T.ObservationWitness true → ⊥
+invisible ((((z , oz) , y) , p) , q) = subst Visible (p ∙ q) oz
+
+composite-fails : T.IsObservable (λ _ → Unit) → ⊥
+composite-fails obs with obs start {true} (λ _ → tt)
+... | ((_ , false) , _) , _ , finish , _ = finish tt
+... | ((x , true) , p) , _ = invisible (((x , true) , p) , refl)
