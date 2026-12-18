@@ -39,10 +39,9 @@ concrete leg. Composing it with the lower concrete leg gives the result.
 its ordinary quotient `SoundSpanCategory`.
 
 For fixed $x,y$ in $O$, `IsFull` says that every concrete effect from
-$j(x)$ to $j(y)$ has a preimage in $O(x,y)$. `Justification.Justifies` is
-equivalent. It explicitly asks for an abstract effect related to the
-given concrete effect by that same span. It says nothing about what
-external observers can distinguish.
+$j(x)$ to $j(y)$ has a preimage in $O(x,y)$. Applying $\phi$ to any lift
+gives an abstract effect. Fullness alone says nothing about what external
+observers can distinguish.
 
 * `IsFull` uses Cubical's propositionally truncated existence.
   `SplitFull` supplies a preimage. Both hold for the identity, compose,

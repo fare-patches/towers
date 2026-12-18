@@ -234,25 +234,6 @@ module _ {ℓ} where
    where
    back = λ i → M [ x .snd (~ i) , y .snd (~ i) ]
 
- -- Fullness admits a direct reading in terms of abstract effects.
- -- The witness includes the correspondence, not just an arbitrary
- -- abstract effect with the right endpoints.
- module Justification (I : Implementation A C) where
-  open S.Span I renaming (apex to O; left to φ; right to j)
-  open Functor
-
-  Justifies = (x y : Category.ob O) (f : C [ j ⟅ x ⟆ , j ⟅ y ⟆ ]) →
-    ∥ Σ[ h ∈ A [ φ ⟅ x ⟆ , φ ⟅ y ⟆ ] ] Σ[ u ∈ O [ x , y ] ]
-      (F-hom j u ≡ f) × (F-hom φ u ≡ h) ∥₁
-
-  full→justifies : IsFull I → Justifies
-  full→justifies full x y f =
-    PT.map (λ { (u , p) → F-hom φ u , u , p , refl }) (full x y f)
-
-  justifies→full : Justifies → IsFull I
-  justifies→full justify x y f =
-    PT.map (λ { (_ , u , p , _) → u , p }) (justify x y f)
-
  -- Agreement of images ignores multiplicity in the apex.
  module _ (I : Implementation A C) where
   open S.Span I renaming (apex to O; left to φ; right to j)
