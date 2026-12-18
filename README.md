@@ -22,7 +22,7 @@ is installed as `agda-2.8`, run `make check AGDA=agda-2.8`.
 [Naming conventions](NAMING.md) distinguish existence from chosen witnesses.
 
 For an arbitrary span $A \xleftarrow{\phi} O \xrightarrow{j} C$,
-[`IsSound`](Towers/Soundness.agda) means that $j$ presents a full subcategory
+[`IsSound`](Towers/Structural.agda) means that $j$ presents a full subcategory
 of $C$. It embeds observable states and is fully faithful on transitions.
 A concrete state may be unobservable. If it is observable, its observation
 witness is unique up to a path. See [sound spans](thesis.md#soundness-and-fullness-of-the-concrete-leg).

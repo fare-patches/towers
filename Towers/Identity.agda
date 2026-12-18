@@ -10,7 +10,7 @@ open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Climbing
 open import Towers.Spans using (asSpan)
-open import Towers.Soundness using (IsSound; module Original)
+open import Towers.Structural using (IsSound; module FromImplementation)
 
 open import Towers.Lifting
 open import Towers.Observation
@@ -34,7 +34,7 @@ module _ {ℓ} where
   open Observation self
 
   sound : IsSound (asSpan self)
-  sound = Original.sound self (λ _ → isPropUnit*)
+  sound = FromImplementation.sound self (λ _ → isPropUnit*)
 
   total : SplitTotal
   total x = (x , tt*) , refl
@@ -86,8 +86,8 @@ module _ {ℓ} where
    progressPreserving : IsProgressPreserving
    progressPreserving x h ph = (_ , tt*) , h , ph , ph
 
-   colive : IsColive
-   colive x f stop = tt* , stop
+   terminationSound : IsTerminationSound
+   terminationSound x f stop = tt* , stop
 
    deadEndFree : (∀ {x y} (f : cat [ x , y ]) →
      (AA.isProgress f → ⊥) → P.Enabled x → P.Enabled y) →

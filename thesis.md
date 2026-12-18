@@ -14,7 +14,7 @@ canonical decomposition.
 
 ### Soundness and fullness of the concrete leg
 
-[Soundness](Towers/Soundness.agda) starts with an arbitrary span
+[Structural](Towers/Structural.agda) starts with an arbitrary span
 $A \xleftarrow{\phi} O \xrightarrow{j} C$.
 A span is `IsSound` when its concrete leg $j$ presents a full subcategory of
 $C$. This has two independent requirements.
@@ -29,7 +29,7 @@ $C$. This has two independent requirements.
 
 In the original record, the second requirement holds by construction.
 The first holds exactly when `isObservable c` is a proposition for every
-$c$ (`Original.sound` and `Original.unique`). The Boolean witnesses in
+$c$ (`FromImplementation.sound` and `FromImplementation.unique`). The Boolean witnesses in
 [ObservationWitnesses](Towers/Counterexamples/ObservationWitnesses.agda)
 give a fully faithful example that fails this test even though all
 witnesses agree on their abstract meaning (`agrees`).
@@ -176,7 +176,7 @@ They do not imply local totality in general.
 Totality means that the interpretation covers every abstract state.
 Local totality means that it is full at each fixed pair of representatives.
 The table uses chosen witnesses, `SplitTotal` and `SplitLocallyTotal`.
-[Soundness](Towers/Soundness.agda) also provides the mere forms
+[Structural](Towers/Structural.agda) also provides the mere forms
 `IsTotal` and `IsLocallyTotal` for arbitrary spans.
 
 ### Convertibility
@@ -260,10 +260,10 @@ number of steps. Use the atomic test for strong step preservation.
 `bounded→strong` and `step→strong` prove the corresponding implications.
 The identity realizes the same thresholds and preserves atomic steps.
 
-## §3.2.4 — Co-liveness and dead-end freedom
+## §3.2.4 — Termination soundness and dead-end freedom
 
-[Progress](Towers/Progress.agda) proves that co-liveness composes with
-matching progress structures. `IsColive` requires every reachable terminal
+[Progress](Towers/Progress.agda) proves that termination soundness composes with
+matching progress structures. `IsTerminationSound` requires every reachable terminal
 concrete state to be observable with terminal meaning. Terminal means
 there is no outgoing progress transition. Identities are always available.
 
@@ -276,14 +276,15 @@ abstract progress enabled (`ProgressOrEnabled`).
 [Terminal](Towers/Terminal.agda) separates the two properties.
 
 * A terminal abstract state makes dead-end freedom vacuous. A concrete
-  transition to an invisible terminal state still violates co-liveness.
-* A repeatable concrete event interpreted as identity makes co-liveness
+  transition to an invisible terminal state still violates termination soundness.
+* A repeatable concrete event interpreted as identity makes termination soundness
   vacuous. The abstraction has a possible move, but the implementation
   never makes it. This violates both dead-end freedom and liveness.
 
-`progressPreserving→colive` needs terminal observability. Recovery and
+`progressPreserving→terminationSound` needs terminal observability. Recovery and
 reflection of observation along stuttering transitions suffice for that
-premise (`observable-progressPreserving→colive`). Conversely, `colive→deadEndFree` assumes recovery, `ProgressOrEnabled`,
+premise (`observable-progressPreserving→terminationSound`). Conversely,
+`terminationSound→deadEndFree` assumes recovery, `ProgressOrEnabled`,
 unique observation witnesses, decidable concrete enabledness and reflection
 of concrete progress at observable endpoints. These hypotheses suffice
 without assuming that state spaces are sets.
@@ -322,7 +323,7 @@ keeps the written variants distinct where the prose changes a label.
 | --- | --- |
 | `soundness`, `completeness` | The original full inclusion satisfies `IsSound` exactly for proposition-valued observation. The reverse direction uses `IsCompleteForAllTransitions`. Neither carries a simplicity budget. |
 | `totality`, `fullness` | `SplitTotal`, `SplitLocallyTotal`. Rename the second in the thesis. Both concrete endpoints are inputs for local totality. |
-| `step-completeness` | `StepComplete` limits the request to A₁ and allows arbitrary C. The lower layer may need to lift a non-atomic effect. |
+| `step-completeness` | `IsStepComplete` limits the request to A₁ and allows arbitrary C. The lower layer may need to lift a non-atomic effect. |
 | `weak-completeness` | `PrefixComplete` uses A. `IsPrefixComplete` allows the prose's optional Aˢ restriction. Label the restricted variant separately. Both have checked counterexamples to unconditional composition. |
 | `non-advancing-preserves-observability` | `Forward` supplies both the endpoint and the Aˢ conclusion. The reversed diagram uses `Backward`. Both compose. `PreservesObservation` alone only supplies the endpoint. State whether simple means stuttering here. |
 | `liveness`, `bounded-liveness` | Interior cuts are permitted. A single progress transition is the special bound discussed above. |

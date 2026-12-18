@@ -32,8 +32,8 @@ module _ {ℓ} where
   ... | y , g , v , _ , p = y , g , v , tt* , p
 
   -- step-completeness asks for an A₁ step but permits any C effect.
-  StepComplete : Test A → Type ℓ
-  StepComplete atomic = Properties.LiftsProgress I atomic (λ _ → Unit*)
+  IsStepComplete : Test A → Type ℓ
+  IsStepComplete atomic = Properties.LiftsProgress I atomic (λ _ → Unit*)
 
   -- stuttering-preserves-observability and its reverse variant.
   Forward : Test A → Test C → Type ℓ
@@ -47,7 +47,8 @@ module _ {ℓ} where
   -- bounded-strong-liveness tests the total effect of an arbitrary
   -- atomic segment, not necessarily the number of atomic steps.
   MeasuredStrong : Test A → Test C → Test C → Type ℓ
-  MeasuredStrong P Q S = (x : O.ob) {n : ℕ} {y : Category.ob C} {f : C [ x .fst , y ]}
+  MeasuredStrong P Q S = (x : O.ob) {n : ℕ} {y : Category.ob C}
+    {f : C [ x .fst , y ]}
     (s : Count.Segment C S (x .fst) n f) → Q f →
     Runs.Hit I P x (Count.At C S (x .fst) s)
 
@@ -65,7 +66,7 @@ module _ {ℓ} where
   prefix-complete x h =
     (_ , tt*) , h , Category.id cat , tt* , sym (Category.⋆IdR cat h)
 
-  step : (P : Test cat) → StepComplete P
+  step : (P : Test cat) → IsStepComplete P
   step P x h _ = (_ , tt*) , h , tt* , refl , refl
 
   forward : (P : Test cat) → Forward P P
@@ -77,12 +78,14 @@ module _ {ℓ} where
   measured : (P S : Test cat) → MeasuredStrong P P S
   measured P S x {f = f} s pf = (_ , tt*) , f , last s , pf
     where
-    last : ∀ {n y} {u : cat [ x .fst , y ]} (t : Count.Segment cat S (x .fst) n u) →
+    last : ∀ {n y} {u : cat [ x .fst , y ]}
+      (t : Count.Segment cat S (x .fst) n u) →
       Count.At cat S (x .fst) t u
     last Count.start = refl
     last (Count.next _ _ _) = Cubical.Data.Sum.inl refl
 
- module DiagramComposition {A M C : Category ℓ ℓ} (U : Implementation A M) (L : Implementation M C)
+ module DiagramComposition {A M C : Category ℓ ℓ}
+   (U : Implementation A M) (L : Implementation M C)
    (P : Test A) (Q : Test M) (R : Test C) where
   module H = Diagrams U
   module B = Diagrams L
@@ -100,9 +103,10 @@ module _ {ℓ} where
   ... | ux , pf = (lx , ux) , pf
 
   -- Sufficient for the step diagram if the lower layer lifts all effects.
-  step-compose : H.StepComplete P → Properties.IsCompleteForAllTransitions L →
-    D.StepComplete P
-  step-compose hi lo = Compose.lifts-compose U L P (λ _ → Unit*) (λ _ → Unit*) hi
+  step-compose : H.IsStepComplete P → Properties.IsCompleteForAllTransitions L →
+    D.IsStepComplete P
+  step-compose hi lo =
+    Compose.lifts-compose U L P (λ _ → Unit*) (λ _ → Unit*) hi
     (λ x h sh → Impl.Implementation.IsComplete.proof lo {o = x} h sh)
 
 

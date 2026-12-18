@@ -9,7 +9,7 @@ All existentials here give witnesses.
 
 | Property | Definition | Composition and sufficient assumptions |
 | --- | --- | --- |
-| Soundness | `IsSound` requires $j$ to embed states and be fully faithful | `Soundness.sound-compose` for spans, `Compose.sound-compose` for the original representation |
+| Soundness | `IsSound` requires $j$ to embed states and be fully faithful | `Structural.sound-compose` for spans, `Compose.sound-compose` for the original representation |
 | Completeness, all arrows | `IsCompleteForAllTransitions` | `complete-all-compose`, no extra assumptions |
 | Completeness, simple transitions | `IsComplete` | `complete-compose`, compatible middle tests |
 | Bounded liveness | `IsBoundedlyLive` | `bounded-compose`, matching middle test and lower `Cuts` |

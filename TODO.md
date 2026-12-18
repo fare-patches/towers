@@ -34,12 +34,12 @@ and an "observe" function from valid state to simple transitions from
 the valid state to a safe state.
 Morphisms are co-implementations where each concrete observed state maps to an abstract valid state.
 
-### 3.2.3 p.51 Advancing
-Equip observed semantics with a subset of strictly _advancing_ transitions
+### 3.2.3 p.51 Advancing (now progress transitions)
+Equip observed semantics with a subset of progress transitions
 that doesn't include null transitions (categorical identities).
 
 ### 3.2.3 p.52 Liveness
-Category of live implementations between observed semantics with advancing subsets.
+Category of live implementations between observed semantics with progress predicates.
 
 ## Originally postponed
 
@@ -47,18 +47,18 @@ Category of live implementations between observed semantics with advancing subse
 Observed semantics where the implementation is a total pro-functor,
 its co-implementation is surjective over abstract states.
 
-### 3.2.2 p.50 Fullness
-Observed semantics where the co-implementation
-is surjective over abstract transitions between reachable abstract states.
+### 3.2.2 p.50 Fullness (now local totality)
+Fix two observable representatives. Every abstract transition between
+their meanings has a lift between those representatives.
 
-### 3.2.2 p.50 Strong Completeness
-### 3.2.2 p.51 Prefix Completeness (formerly Weak Completeness)
+### 3.2.2 p.50 Strong Completeness (now totality and local totality)
+### 3.2.2 p.51 Weak Completeness (now prefix completeness)
 ### 3.2.3 p.52 Bounded Liveness
 ### 3.2.3 p.53 Strong Liveness
 ### 3.2.3 p.53 Bounded Strong Liveness
 ### 3.2.3 p.54 Bounded Strong Step Preservation
-### 3.2.4 p.54 Co-Liveness
-### 3.2.4 p.55 Relevance
-### 3.2.4 p.55 Advance Preservation
+### 3.2.4 p.54 Co-Liveness (now termination soundness)
+### 3.2.4 p.55 Relevance (now dead-end freedom)
+### 3.2.4 p.55 Advance Preservation (now progress preservation)
 ### 3.2.5 p.58 Bounded Observability
 ### 3.2.5 p.58 Strong Observability

@@ -9,7 +9,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Spans
-import Towers.Soundness as Structural
+import Towers.Structural as Structural
 open import Towers.Climbing
 
 module _ {ℓ} where
@@ -29,8 +29,8 @@ module _ {ℓ} where
       subst (λ a → A [ Φ ⟅ x ⟆ , a ]) p (Category.id A)
 
   locallyTotal→convertible : SplitLocallyTotal → IsConvertible
-  locallyTotal→convertible full x y p = full x y (subst (λ a →
-    A [ Φ ⟅ x ⟆ , a ]) p (Category.id A))
+  locallyTotal→convertible locallyTotal x y p =
+    locallyTotal x y (subst (λ a → A [ Φ ⟅ x ⟆ , a ]) p (Category.id A))
   -- Local totality additionally supplies
   -- conversion between representations, with identity abstract effect.
   private
@@ -56,14 +56,14 @@ module _ {ℓ} where
   totalLocallyTotal→completeForAllTransitions :
     SplitTotal × SplitLocallyTotal → IsCompleteForAllTransitions
   Impl.Implementation.IsComplete.proof
-    (totalLocallyTotal→completeForAllTransitions (total , full))
+    (totalLocallyTotal→completeForAllTransitions (total , locallyTotal))
     {o = x} {a' = a} h _
     with total a
   ... | y , p = subst (λ b → (u : A [ Φ ⟅ x ⟆ , b ]) →
       Σ[ z ∈ O.ob ] Σ[ f ∈ O.Hom[ x , z ] ] Unit* {ℓ} ×
         (Σ[ q ∈ Φ ⟅ z ⟆ ≡ b ] PathP (λ i →
           A [ Φ ⟅ x ⟆ , q i ]) (Functor.F-hom Φ {x} {z} f) u))
-      p (λ u → y , full x y u .fst , tt* , refl , full x y u .snd) h
+      p (λ u → let f , e = locallyTotal x y u in y , f , tt* , refl , e) h
 
   -- The two implications preserve totality. The choices of conversions
   -- and lifts need not be recovered by a round trip.
@@ -80,12 +80,9 @@ module _ {ℓ} where
   -- Truncate each request separately. Truncating an entire lifting
   -- operation would still require a simultaneous choice of all lifts.
   module Mere where
-   open import Towers.Soundness using (IsTotal; IsLocallyTotal)
+   open import Towers.Structural using (IsTotal; IsLocallyTotal)
    open import Cubical.HITs.PropositionalTruncation as PT
      using (∥_∥₁; squash₁)
-
-   Total = IsTotal (asSpan I)
-   Local = IsLocallyTotal (asSpan I)
 
    Complete = (x : O.ob) {a : Category.ob A} (h : A [ Φ ⟅ x ⟆ , a ]) →
      ∥ Σ[ y ∈ O.ob ] Σ[ f ∈ O.Hom[ x , y ] ]
@@ -96,8 +93,10 @@ module _ {ℓ} where
        subst (λ a → A [ Φ ⟅ x ⟆ , a ]) p (Category.id A) ∥₁
 
    mere-decomposition :
-     (Total × Local → Total × Complete × Conversion) ×
-     (Total × Complete × Conversion → Total × Local)
+     (IsTotal (asSpan I) × IsLocallyTotal (asSpan I) →
+       IsTotal (asSpan I) × Complete × Conversion) ×
+     (IsTotal (asSpan I) × Complete × Conversion →
+       IsTotal (asSpan I) × IsLocallyTotal (asSpan I))
    mere-decomposition .fst (t , l) = t , complete ,
      λ x y p → l x y (subst (λ a → A [ Φ ⟅ x ⟆ , a ]) p (Category.id A))
      where

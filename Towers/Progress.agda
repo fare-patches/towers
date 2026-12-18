@@ -36,7 +36,9 @@ module _ {ℓ} where
   PreservesObservation = ∀ {x y} (f : C [ x , y ]) →
     CC.isStuttering f → isObservable x → isObservable y
 
-  IsColive = (x : O.ob) {z : Category.ob C} → C [ x .fst , z ] → Q.Terminal z →
+  -- A reachable terminal state must itself be observable.
+  IsTerminationSound = (x : O.ob) {z : Category.ob C} →
+    C [ x .fst , z ] → Q.Terminal z →
     Σ[ oz ∈ isObservable z ] P.Terminal (Φ ⟅ z , oz ⟆)
 
   IsDeadEndFree = (x : O.ob) → P.Enabled (Φ ⟅ x ⟆) →
@@ -57,18 +59,20 @@ module _ {ℓ} where
   TerminalObservable = (x : O.ob) {z : Category.ob C} →
     C [ x .fst , z ] → Q.Terminal z → isObservable z
 
-  progressPreserving→colive : TerminalObservable → IsProgressPreserving →
-    IsColive
-  progressPreserving→colive obs adv x {z} f stop = oz , noStep
+  progressPreserving→terminationSound : TerminalObservable →
+    IsProgressPreserving →
+    IsTerminationSound
+  progressPreserving→terminationSound obs adv x {z} f stop = oz , noStep
     where
     oz = obs x f stop
     noStep : P.Terminal (Φ ⟅ z , oz ⟆)
     noStep (_ , h , ph) with adv (z , oz) h ph
     ... | y , g , cg , _ = stop (y .fst , g , cg)
 
-  deadEndFree→colive : TerminalObservable → IsDeadEndFree → IsColive
-  deadEndFree→colive obs rel =
-    progressPreserving→colive obs (deadEndFree→progressPreserving rel)
+  deadEndFree→terminationSound : TerminalObservable → IsDeadEndFree →
+    IsTerminationSound
+  deadEndFree→terminationSound obs rel =
+    progressPreserving→terminationSound obs (deadEndFree→progressPreserving rel)
 
   -- A recovery suffix out of a terminal state cannot make progress.
   -- Reflection, in the reverse direction to PreservesObservation, suffices.
@@ -80,10 +84,11 @@ module _ {ℓ} where
     with IsObservable.proof recover f (x .snd)
   ... | y , g , oy , _ = back g (λ pg → stop (y , g , pg)) oy
 
-  observable-progressPreserving→colive : IsObservable → ReflectsObservation →
-    IsProgressPreserving → IsColive
-  observable-progressPreserving→colive recov back =
-    progressPreserving→colive (terminal-observable recov back)
+  observable-progressPreserving→terminationSound : IsObservable →
+    ReflectsObservation →
+    IsProgressPreserving → IsTerminationSound
+  observable-progressPreserving→terminationSound recov back =
+    progressPreserving→terminationSound (terminal-observable recov back)
 
   -- The recovered meaning must still admit progress, or the prefix
   -- must already have achieved progress at both levels.
@@ -111,11 +116,11 @@ module _ {ℓ} where
   ReflectsProgress = (x y : O.ob) (f : O.Hom[ x , y ]) →
     CC.isProgress f → AA.isProgress (Functor.F-hom Φ {x} {y} f)
 
-  colive→deadEndFree : IsObservable → ProgressOrEnabled →
+  terminationSound→deadEndFree : IsObservable → ProgressOrEnabled →
     (∀ c → isProp (isObservable c)) →
     (∀ c → Q.Enabled c ⊎ Q.Terminal c) →
-    ReflectsProgress → IsColive → IsDeadEndFree
-  colive→deadEndFree recov keep uniq decide reflect stuck =
+    ReflectsProgress → IsTerminationSound → IsDeadEndFree
+  terminationSound→deadEndFree recov keep uniq decide reflect stuck =
     observable-progressPreserving→deadEndFree recov keep preserve
     where
     preserve : IsProgressPreserving
@@ -137,8 +142,10 @@ module _ {ℓ} where
   module H = Implementation _ _ U
   module B = Implementation _ _ L
 
-  colive-compose : High.IsColive → Low.IsColive → Both.IsColive
-  colive-compose hi lo (x , lx , ux) {z} f stop with lo (x , lx) f stop
+  termination-sound-compose : High.IsTerminationSound →
+    Low.IsTerminationSound → Both.IsTerminationSound
+  termination-sound-compose hi lo (x , lx , ux) {z} f stop
+    with lo (x , lx) f stop
   ... | lz , middle
     with hi (_ , ux) (Functor.F-hom B.Φ {x , lx} {z , lz} f) middle
   ... | uz , top = (lz , uz) , top

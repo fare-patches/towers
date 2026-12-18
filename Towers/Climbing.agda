@@ -10,8 +10,8 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Spans
-import Towers.Soundness as Structural
-open import Towers.Soundness using (IsSound; module Original)
+import Towers.Structural as Structural
+open import Towers.Structural using (IsSound; module FromImplementation)
 
 module _ {ℓ} where
  open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
@@ -72,9 +72,9 @@ module _ {ℓ} where
 
   sound-compose : IsSound (asSpan U) → IsSound (asSpan L) →
     IsSound (asSpan (U I⋆ L))
-  sound-compose hi lo = Original.sound (U I⋆ L) λ c →
-    isPropΣ (Original.unique L lo c)
-      (λ v → Original.unique U hi (B.Φ ⟅ c , v ⟆))
+  sound-compose hi lo = FromImplementation.sound (U I⋆ L) λ c →
+    isPropΣ (FromImplementation.unique L lo c)
+      (λ v → FromImplementation.unique U hi (B.Φ ⟅ c , v ⟆))
 
   total-compose : High.SplitTotal → Low.SplitTotal → Both.SplitTotal
   total-compose = Bridge.total U L

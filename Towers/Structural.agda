@@ -1,4 +1,4 @@
-module Towers.Soundness where
+module Towers.Structural where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -14,8 +14,75 @@ open import Cubical.Categories.Functor.Properties
   using (isFaithfulG∘F; isFullyFaithfulG∘F; isFullyFaithful→Faithful)
 open import Cubical.Categories.Limits.Pullback.Path using (module PathPullback)
 import Cubical.Categories.Span as S
+open import Cubical.Modalities.Modality using (Modality)
 open import Towers.Implementation
 open import Towers.Spans
+
+-- Read the relation from A to C. Each existence condition uses the
+-- same modality for every fiber, independently of the other fibers.
+module Modal (D : S.ModalFamily) {ℓ} where
+ private variable
+  A M C : Category ℓ ℓ
+
+ IsTotal : S.Span A C ℓ ℓ → Type ℓ
+ IsTotal I = S.◯SurjectiveOb D (S.Span.left I)
+
+ total-id : IsTotal (S.idSpan A)
+ total-id x = Modality.η (S.ModalFamily.at D) (x , refl)
+
+ total-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
+   IsTotal U → IsTotal L → IsTotal (S.composeSpan U L)
+ total-compose = S.SpanComposition.covers₁ D
+
+ IsSurjective : S.Span A C ℓ ℓ → Type ℓ
+ IsSurjective I = S.◯SurjectiveOb D (S.Span.right I)
+
+ surjective-id : IsSurjective (S.idSpan A)
+ surjective-id x = Modality.η (S.ModalFamily.at D) (x , refl)
+
+ surjective-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
+   IsSurjective U → IsSurjective L → IsSurjective (S.composeSpan U L)
+ surjective-compose = S.SpanComposition.covers₂ D
+
+ IsLocallyTotal : S.Span A C ℓ ℓ → Type ℓ
+ IsLocallyTotal I = S.◯Full D (S.Span.left I)
+
+ locally-total-id : IsLocallyTotal (S.idSpan A)
+ locally-total-id x y f = Modality.η (S.ModalFamily.at D) (f , refl)
+
+ locally-total-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
+   IsLocallyTotal U → IsLocallyTotal L → IsLocallyTotal (S.composeSpan U L)
+ locally-total-compose = S.SpanComposition.lifts₁ D
+
+ IsFull : S.Span A C ℓ ℓ → Type ℓ
+ IsFull I = S.◯Full D (S.Span.right I)
+
+ full-id : IsFull (S.idSpan A)
+ full-id x y f = Modality.η (S.ModalFamily.at D) (f , refl)
+
+ full-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
+   IsFull U → IsFull L → IsFull (S.composeSpan U L)
+ full-compose = S.SpanComposition.lifts₂ D
+
+open Modal S.mere public
+open Modal S.split public renaming
+  ( IsTotal to SplitTotal
+  ; total-id to split-total-id
+  ; total-compose to split-total-compose
+  ; IsSurjective to SplitSurjective
+  ; surjective-id to split-surjective-id
+  ; surjective-compose to split-surjective-compose
+  ; IsLocallyTotal to SplitLocallyTotal
+  ; locally-total-id to split-locally-total-id
+  ; locally-total-compose to split-locally-total-compose
+  ; IsFull to SplitFull
+  ; full-id to split-full-id
+  ; full-compose to split-full-compose
+  )
+
+module Interpretation {ℓ} {A C : Category ℓ ℓ} (I : S.Span A C ℓ ℓ) where
+ IsEmbeddingOnStates = isEmbedding (Functor.F-ob (S.Span.left I))
+ IsFaithful = Functor.isFaithful (S.Span.left I)
 
 module _ {ℓ} where
  private variable
@@ -62,14 +129,6 @@ module _ {ℓ} where
    fully-faithful-compose U L (hi .snd) (lo .snd)
    where module P = PathPullback (S.Span.right U) (S.Span.left L)
 
- -- Fullness concerns j : O → C. Local totality concerns φ : O → A.
- -- In both cases the two objects of O are fixed before asking for an effect.
- IsFull : S.Span A C ℓ ℓ → Type ℓ
- IsFull I = Functor.isFull (S.Span.right I)
-
- SplitFull : S.Span A C ℓ ℓ → Type ℓ
- SplitFull I = S.SplitFull (S.Span.right I)
-
  fullyFaithful→splitFull : (I : S.Span A C ℓ ℓ) → IsFullyFaithful I →
    SplitFull I
  fullyFaithful→splitFull I h x y = equivCtr (_ , h x y)
@@ -78,25 +137,11 @@ module _ {ℓ} where
    IsFullyFaithful I → IsFaithful I
  fullyFaithful→faithful I h = isFullyFaithful→Faithful {F = S.Span.right I} h
 
- full-id : IsFull (S.idSpan A)
- full-id x y f = ∣ f , refl ∣₁
-
- full-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
-   IsFull U → IsFull L → IsFull (S.composeSpan U L)
- full-compose = S.SpanComposition.lifts₂ S.mere
-
- split-full-id : SplitFull (S.idSpan A)
- split-full-id x y f = f , refl
-
- split-full-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
-   SplitFull U → SplitFull L → SplitFull (S.composeSpan U L)
- split-full-compose = S.SpanComposition.lifts₂ S.split
-
  forget-choice : (I : S.Span A C ℓ ℓ) → SplitFull I → IsFull I
  forget-choice I choose x y f = ∣ choose x y f ∣₁
 
  -- In the original full subcategory, j acts by identity on each hom-set.
- module Original
+ module FromImplementation
    (I : Impl.Implementation {ℓP = ℓ} {ℓP' = ℓ} {ℓP'' = ℓ} A C) where
   open Impl.Implementation I using (isObservable)
 
@@ -233,90 +278,27 @@ module _ {ℓ} where
   justifies→full justify x y f =
     PT.map (λ { (_ , u , p , _) → u , p }) (justify x y f)
 
- IsTotal : S.Span A C ℓ ℓ → Type ℓ
- IsTotal I = S.◯SurjectiveOb S.mere (S.Span.left I)
-
- total-id : IsTotal (S.idSpan A)
- total-id x = ∣ x , refl ∣₁
-
- total-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
-   IsTotal U → IsTotal L → IsTotal (S.composeSpan U L)
- total-compose = S.SpanComposition.covers₁ S.mere
-
- SplitTotal : S.Span A C ℓ ℓ → Type ℓ
- SplitTotal I = S.SplitSurjectiveOb (S.Span.left I)
-
- split-total-id : SplitTotal (S.idSpan A)
- split-total-id x = x , refl
-
- split-total-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
-   SplitTotal U → SplitTotal L → SplitTotal (S.composeSpan U L)
- split-total-compose = S.SpanComposition.covers₁ S.split
-
- IsSurjective : S.Span A C ℓ ℓ → Type ℓ
- IsSurjective I = S.◯SurjectiveOb S.mere (S.Span.right I)
-
- surjective-id : IsSurjective (S.idSpan A)
- surjective-id x = ∣ x , refl ∣₁
-
- surjective-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
-   IsSurjective U → IsSurjective L → IsSurjective (S.composeSpan U L)
- surjective-compose = S.SpanComposition.covers₂ S.mere
-
- SplitSurjective : S.Span A C ℓ ℓ → Type ℓ
- SplitSurjective I = S.SplitSurjectiveOb (S.Span.right I)
-
- split-surjective-id : SplitSurjective (S.idSpan A)
- split-surjective-id x = x , refl
-
- split-surjective-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
-   SplitSurjective U → SplitSurjective L → SplitSurjective (S.composeSpan U L)
- split-surjective-compose = S.SpanComposition.covers₂ S.split
-
- IsLocallyTotal : S.Span A C ℓ ℓ → Type ℓ
- IsLocallyTotal I = S.◯Full S.mere (S.Span.left I)
-
- locally-total-id : IsLocallyTotal (S.idSpan A)
- locally-total-id _ _ x = ∣ x , refl ∣₁
-
- locally-total-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
-   IsLocallyTotal U → IsLocallyTotal L → IsLocallyTotal (S.composeSpan U L)
- locally-total-compose = S.SpanComposition.lifts₁ S.mere
-
- SplitLocallyTotal : S.Span A C ℓ ℓ → Type ℓ
- SplitLocallyTotal I = S.SplitFull (S.Span.left I)
-
- split-locally-total-id : SplitLocallyTotal (S.idSpan A)
- split-locally-total-id _ _ x = x , refl
-
- split-locally-total-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
-   SplitLocallyTotal U → SplitLocallyTotal L →
-     SplitLocallyTotal (S.composeSpan U L)
- split-locally-total-compose = S.SpanComposition.lifts₁ S.split
-
  -- Agreement of images ignores multiplicity in the apex.
  module _ (I : S.Span A C ℓ ℓ) where
   open S.Span I renaming (apex to O; left to φ; right to j)
   IsInjective = (x y : Category.ob O) → j ⟅ x ⟆ ≡ j ⟅ y ⟆ → φ ⟅ x ⟆ ≡ φ ⟅ y ⟆
   IsFunctional = (x y : Category.ob O) → φ ⟅ x ⟆ ≡ φ ⟅ y ⟆ → j ⟅ x ⟆ ≡ j ⟅ y ⟆
   IsLocallyFunctional = Meaning.IsLocallyInjective (S.converseSpan I)
-  EmbedsAbstractStates = isEmbedding (Functor.F-ob φ)
-  FaithfulInterpretation = Functor.isFaithful φ
 
   sound→injective : IsSound I → IsInjective
   sound→injective h x y e = cong (Functor.F-ob φ)
     (isEmbedding→Inj (h .fst) x y e)
 
-  embedding→functional : EmbedsAbstractStates → IsFunctional
+  embedding→functional : Interpretation.IsEmbeddingOnStates I → IsFunctional
   embedding→functional h x y e = cong (Functor.F-ob j)
     (isEmbedding→Inj h x y e)
 
-  faithful→locallyFunctional : FaithfulInterpretation → IsLocallyFunctional
+  faithful→locallyFunctional : Interpretation.IsFaithful I → IsLocallyFunctional
   faithful→locallyFunctional = Meaning.faithful→locallyInjective
     (S.converseSpan I)
 
   locallyFunctional→faithful : IsFaithful I → IsLocallyFunctional →
-    FaithfulInterpretation
+    Interpretation.IsFaithful I
   locallyFunctional→faithful h agree x y f g e = h x y f g (agree f g e)
 
  injective-id : IsInjective (S.idSpan A)

@@ -23,7 +23,8 @@ An implementation is partial if some abstract state has no implementation.
 
 ## Structural properties
 
-Relational names read downwards. Functor names refer to j. “Locally”
+Relational names read downwards. Unqualified functor names refer to j.
+The `Interpretation` namespace refers to φ. “Locally”
 fixes two objects of O before considering transitions. Thus totality
 and local totality concern the left leg. Earlier drafts called local
 totality “fullness”, and the code later called it “cofullness”.
@@ -43,8 +44,8 @@ totality “fullness”, and the code later called it “cofullness”.
 | sound | `IsSound` | j embeds states and is fully faithful |
 
 For an arbitrary span, φ can identify witnesses with the same concrete
-image. The stronger leg conditions are called `EmbedsAbstractStates` and
-`FaithfulInterpretation`. In a sound span the local functionality test
+image. The stronger conditions on φ are `Interpretation.IsEmbeddingOnStates`
+and `Interpretation.IsFaithful`. In a sound span the local functionality test
 is equivalent to faithfulness of φ. Agreement on state images alone
 does not imply that the fibers of j are propositions. Soundness requires
 that stronger property, without assuming state spaces are sets.
@@ -75,10 +76,10 @@ test, `isSimpleA-hom` or `isSimpleC-hom`, expressing the permitted work.
 | live | `IsLive` | A productive tree closed under taking prefixes contains observable abstract progress. |
 | boundedly live | `IsBoundedlyLive` | A sufficiently long transition factors through an observable prefix making abstract progress. |
 | strongly live | `IsStronglyLive` | Require a hit at an actual position of a productive tree, even without prefix closure. |
-| step-complete | `StepComplete` | Each specified abstract step has a concrete realization of arbitrary length. |
+| step-complete | `IsStepComplete` | Each specified abstract step has a concrete realization of arbitrary length. |
 | progress-preserving | `IsProgressPreserving` | Abstract enabledness guarantees an observable transition making progress on both sides. |
 | dead-end-free | `IsDeadEndFree` | When abstract progress is enabled, every concrete prefix extends to observable progress on both sides. |
-| co-live | `IsColive` | Every reachable concrete state with no progress is observable and has a terminal meaning. |
+| termination-sound | `IsTerminationSound` | Every reachable concrete state with no progress is observable and has a terminal meaning. |
 
 Total and locally total together are equivalent as obligations to total,
 complete for all transitions and convertible. This is mutual implication.
@@ -89,11 +90,15 @@ and `Lifting.Mere.mere-decomposition` for pointwise mere existence. Prefix compl
 
 ## Distinctions and open names
 
-* Lock-step would require atomicity on both sides. `StepComplete` does
+* Lock-step would require atomicity on both sides. `IsStepComplete` does
   not impose that condition.
 * Dead-end freedom permits a run that always declines an available escape.
-  It does not imply liveness. Co-liveness is distinct in
-  both directions. See `Towers.Terminal` and `Towers.Progress`.
+  It does not imply liveness.
+* Termination soundness requires observability of the terminal state
+  itself. It allows a concrete system to run forever. Neither termination
+  soundness nor dead-end freedom implies the other in general. See
+  [the counterexamples](Towers/Terminal.agda) and
+  [sufficient hypotheses](Towers/Progress.agda).
 * “Relevant” is reserved for a future measure of contribution to progress.
   Its definition must address identity transitions and the choice of
   observable effects. Earlier “relevance” is now dead-end freedom.
@@ -112,6 +117,7 @@ and `Lifting.Mere.mere-decomposition` for pointwise mere existence. Prefix compl
 | safe transition | simple transition |
 | advance preservation | progress preservation |
 | determined | locally injective |
+| co-liveness | termination soundness |
 | relevance | dead-end freedom |
 | immediate progress | bounded liveness with progress as both tests |
 
@@ -145,7 +151,7 @@ these sets forgets which effects and witnesses realized a successor.
 ## Accepted clashes and distant homonyms
 
 * Type soundness often includes progress. Here progress preservation and
-  co-liveness are separate. “Progress and preservation” in typing and
+  termination soundness are separate. “Progress and preservation” in typing and
   progress conditions on concurrent algorithms also have different meanings.
 * Totality concerns coverage of abstract states. Total correctness includes
   termination. In a partial-map interpretation of a span, check which leg

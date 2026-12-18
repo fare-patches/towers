@@ -34,8 +34,8 @@ preserves {true} _ _ (_ , ())
 deadEndFree : Example.IsDeadEndFree
 deadEndFree _ (_ , _ , ())
 
-fails : Example.IsColive → ⊥
-fails live = live (false , tt , tt) {true} (λ _ → tt)
+fails : Example.IsTerminationSound → ⊥
+fails sound = sound (false , tt , tt) {true} (λ _ → tt)
   (λ { (_ , _ , (n , _)) → n tt }) .fst .snd
 
 -- The diagram's A^s conclusion also holds for stuttering transitions.
@@ -45,8 +45,8 @@ diagram-preserves : Diagrams.Forward (upper I⋆ lower)
   (λ f → Progress.isProgress strict f → ⊥)
 diagram-preserves x f nf = preserves f nf (x .snd) , λ p → p
 
--- Conversely the concrete event is always enabled, so the stuck-state
--- condition holds vacuously. Its abstract effect is always the identity.
+-- The concrete event is always enabled, so termination soundness holds
+-- vacuously. Its abstract effect is always the identity.
 open import Towers.Ambiguity using (Effects; _∙ₑ_)
 open import Cubical.Data.Unit using (Unit)
 open import Cubical.Data.Bool using (true≢false)
@@ -71,8 +71,8 @@ spin .Impl.Implementation.Φ .Functor.F-seq _ _ = refl
 
 module Spin = Dynamics spin strict event
 
-stuck : Spin.IsColive
-stuck x f stop = Cubical.Data.Empty.rec (stop (tt , false , refl))
+terminationSound : Spin.IsTerminationSound
+terminationSound x f stop = Cubical.Data.Empty.rec (stop (tt , false , refl))
 
 noProgress : Spin.IsDeadEndFree → ⊥
 noProgress free = free (tt , tt) (true , (λ ()) , (λ x → x) , tt) true

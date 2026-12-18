@@ -8,7 +8,7 @@ open import Cubical.Data.Unit using (Unit; tt; isSetUnit)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
-open import Towers.Soundness
+open import Towers.Structural
 
 _∙ₑ_ : Bool → Bool → Bool
 true ∙ₑ b = b

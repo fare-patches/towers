@@ -109,10 +109,12 @@ The [wild bicategory of spans](https://github.com/fare-patches/cubical-categoric
 
 ### Chosen and truncated lifts
 
-[Soundness](Towers/Soundness.agda) uses the same composition theorem
-`lifts₂` twice. With `split`, each fiber supplies a chosen preimage.
-With `mere`, the fiber is propositionally truncated. The analogous
-left-leg theorem `lifts₁` supplies the chosen effects for local totality.
+[Structural](Towers/Structural.agda) proves identity and composition
+once per property in `Modal D`. On states it uses `covers₁` for totality
+and `covers₂` for surjectivity. On transitions it uses `lifts₁` for local
+totality and `lifts₂` for fullness. Instantiating `D` with `mere` gives the
+`Is…` predicates with pointwise truncated fibers. Instantiating it with
+`split` gives the `Split…` predicates with chosen preimages.
 
 For three spans, `covers-assoc` and `lifts-assoc` in
 [Span.Split](https://github.com/fare-patches/cubical-categorical-logic/blob/8bb835778f133d4854a1f79f2807b2196e6472fc/Cubical/Categories/Span/Split.agda)
