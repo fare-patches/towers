@@ -15,13 +15,12 @@ open import Towers.Observation
 open import Towers.Progress
 open import Towers.Runs
 open import Towers.Bounds
-open import Towers.Laws
 
 module _ {ℓ} where
 
  open import Cubical.Data.Sum using (inl; inr; _⊎_)
  module Identity (X : System {ℓ}) where
-  self = identity {X = X}
+  self = IdImpl X
   open View self
   open Lifting self
   open Properties self

@@ -7,7 +7,6 @@ module Towers.Implementation where
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv using (fiber)
 open import Cubical.Data.Sigma
-open import Cubical.Data.Empty using (⊥)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
@@ -15,19 +14,6 @@ import Cubical.Categories.Span as S
 private
   variable
     ℓ ℓ' : Level
-
-record Progress (A : Category ℓ ℓ') ℓa :
-  Type (ℓ-max (ℓ-suc ℓa) (ℓ-max ℓ ℓ')) where
- field
-  isProgress : ∀ {a a'} → A [ a , a' ] → Type ℓa
-  idIsNotProgress : ∀ {a} → isProgress (Category.id A {a}) → ⊥
-  transˡ : ∀ {a a' a''} → (f : A [ a , a' ]) (g : A [ a' , a'' ])
-             → isProgress g → isProgress (f ⋆⟨ A ⟩ g)
-  transʳ : ∀ {a a' a''} → (f : A [ a , a' ]) (g : A [ a' , a'' ])
-             → isProgress f → isProgress (f ⋆⟨ A ⟩ g)
-
- isStuttering : ∀ {a b} → A [ a , b ] → Type ℓa
- isStuttering f = isProgress f → ⊥
 
 -- Each property chooses its own tests on transitions.
 TransitionTest : Category ℓ ℓ' → (p : Level) →

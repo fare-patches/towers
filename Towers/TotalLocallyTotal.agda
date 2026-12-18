@@ -19,7 +19,7 @@ open import Cubical.WildCat.Bicategory using (WildBicategory)
 import Cubical.WildCat.Base as W
 open import Cubical.WildCat.Bicategory.Displayed
 open import Cubical.WildCat.Bicategory.HomProperty₂
-open import Towers.Laws
+open import Towers.Implementation
 open import Towers.Category
 
 open Composable
@@ -57,7 +57,7 @@ module _ {ℓ} where
       Σ (M.Marked X Y) (Presentation X Y)
 
     underlying : Arrow X Y →
-      Σ (S.Span X Y ℓ ℓ) (L.Chosen X Y)
+      Σ (Implementation X Y) (L.Chosen X Y)
     underlying (T , p) = T .base , p .lifts
 
     module R = HomProperty₂ (L.preserving {ℓ} {ℓ})
@@ -87,7 +87,8 @@ module _ {ℓ} where
   TotalLocallyTotalBicategory = Closed.bicategory both
   TotalLocallyTotalCategory = Closed.category both
 
-  present : (f : Span X Y) → (total and locallyTotal) .holds f → Arrow X Y
+  present : (f : Implementation X Y) →
+    (total and locallyTotal) .holds f → Arrow X Y
   present f (s , l) = M.graph f s ,
     presents l (E.choice s (λ a → a , refl) (M.uniqueGraph f s))
 

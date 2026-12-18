@@ -17,7 +17,7 @@ make check
 is installed as `agda-2.8`, run `make check AGDA=agda-2.8`.
 
 [cubical]: https://github.com/agda/cubical
-[ccl]: https://github.com/fare-patches/cubical-categorical-logic/tree/b28a4f9f6c94b9f688e698bcb51366f576b7d554
+[ccl]: https://github.com/fare-patches/cubical-categorical-logic/tree/c1a6ebe6e9d4ac852bf09d54419aa4c55d973586
 
 [Naming conventions](NAMING.md) distinguish existence from chosen witnesses.
 
@@ -40,8 +40,8 @@ Each ordinary category identifies presentations up to comparisons
 invertible **with those preservation requirements**. State spaces may
 have higher paths. Transition categories may have equations.
 
-[Towers.Category](Towers/Category.agda) also gives the undecorated
-`ImplementationBicategory` and `ImplementationCategory`. Its `Forgetful`
+Undecorated implementations use the library's `Spans` and `SpanCategory`
+directly. The [Towers.Category](Towers/Category.agda) `Forgetful`
 construction allows every span map, even when the implementation carries
 choices. In `ForgetfulTotalLocallyTotalCategory` changing those choices
 alone always gives the same arrow.

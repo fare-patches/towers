@@ -14,12 +14,12 @@ open import Cubical.Categories.Instances.FullSubcategory
 open import Cubical.Foundations.Equiv using (idEquiv)
 open import Cubical.Data.Sigma
 import Cubical.Categories.Span as S
-open import Towers.Laws using (Span; System)
+open import Towers.Implementation using (Implementation; System)
 open import Towers.Structural using
   (IsSound; IsFullyFaithful; IsInjective; observationUnique)
 
 module _ {ℓ} (X : System {ℓ}) where
- observe : Type ℓ → Span X X
+ observe : Type ℓ → Implementation X X
  observe D = S.span (FullSubcategory X (λ _ → D))
    (FullInclusion X _) (FullInclusion X _)
 
@@ -43,7 +43,7 @@ module _ (X : System {ℓ-zero}) (x : Category.ob X) where
     (λ i → observationUnique (observe X Bool) h x
       ((x , true) , refl) ((x , false) , refl) i .fst .snd)
 
-  notSetImplementations : isSet (Span X X) → ⊥
+  notSetImplementations : isSet (Implementation X X) → ⊥
   notSetImplementations set = true≢false
     (sym (uaβ notEquiv false) ∙ cong act (set _ _ swap refl) ∙
      transportRefl false)

@@ -1,3 +1,7 @@
+{-
+  Parallel composition uses pointwise transitions. Synchronizing a
+  selected family of components leaves every other component idle.
+-}
 module Towers.Parallel where
 
 open import Cubical.Foundations.Prelude

@@ -64,13 +64,13 @@ that fullness and agreement together are strictly weaker than `IsFullyFaithful`.
 
 ### Ordinary categories and wild bicategories
 
-[Laws](Towers/Laws.agda) takes plain categories as systems and uses
+[Implementation](Towers/Implementation.agda) takes plain categories as systems and uses
 the library's path pullback for `_I⋆_`. The left and right unit laws and
 associativity are isomorphisms of spans. No simplicity tests are required.
 
-* In `ImplementationBicategory` a 1-cell is a span. A 2-cell maps the
+* In `Spans` a 1-cell is a span. A 2-cell maps the
   apexes and supplies a commuting path for each leg.
-* In `ImplementationCategory` a morphism is a class of spans up to
+* In `SpanCategory` a morphism is a class of spans up to
   invertible comparison. The unit and associativity isomorphisms give
   equations in this category. [Category](Towers/Category.agda) also
   constructs decorated versions. In `Forgetful`, `arrow-id` and `arrow-seq`
@@ -91,7 +91,7 @@ and the triangle and pentagon paths, with no further higher coherence.
 ### Adding properties
 
 `Composable` supplies evidence on identities and combines evidence under
-`seq`. The operation `_and_` combines two such packages componentwise.
+`_I⋆_`. The operation `_and_` combines two such packages componentwise.
 A `Closed` structure specifies the presenting data and its identity and
 composition operations, together with a `preserves` condition on 2-cells.
 It must hold for identities, both compositions and both directions of
@@ -184,7 +184,10 @@ unreachable from 0.
 admits no proof of progress. Use `IsBoundedlyLive` with progress as both
 tests for the old one-transition condition. [Runs](Towers/Runs.agda)
 defines `IsLive` for eventual progress. See the [composition table](climbing.md)
-for the cut hypothesis, skipped prefixes and strong liveness.
+for the cut hypothesis and strong liveness.
+[Skipped](Towers/Skipped.agda) shows how a lower transition can jump
+over the only upper-observable point of progress. Both bounded liveness
+and progress preservation can then fail to compose.
 
 [Bounds](Towers/Bounds.agda) distinguishes chosen step boundaries from
 arbitrary cuts. `Uniform` supplies a concrete threshold for every abstract

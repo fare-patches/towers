@@ -26,44 +26,44 @@ module Modal (D : S.ModalFamily) {ℓ} where
  private variable
   A M C : Category ℓ ℓ
 
- IsTotal : S.Span A C ℓ ℓ → Type ℓ
+ IsTotal : Implementation A C → Type ℓ
  IsTotal I = S.◯SurjectiveOb D (S.Span.left I)
 
- total-id : IsTotal (S.idSpan A)
+ total-id : IsTotal (IdImpl A)
  total-id x = Modality.η (S.ModalFamily.at D) (x , refl)
 
- total-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
-   IsTotal U → IsTotal L → IsTotal (S.composeSpan U L)
+ total-compose : (U : Implementation A M) (L : Implementation M C) →
+   IsTotal U → IsTotal L → IsTotal (U I⋆ L)
  total-compose = S.SpanComposition.covers₁ D
 
- IsSurjective : S.Span A C ℓ ℓ → Type ℓ
+ IsSurjective : Implementation A C → Type ℓ
  IsSurjective I = S.◯SurjectiveOb D (S.Span.right I)
 
- surjective-id : IsSurjective (S.idSpan A)
+ surjective-id : IsSurjective (IdImpl A)
  surjective-id x = Modality.η (S.ModalFamily.at D) (x , refl)
 
- surjective-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
-   IsSurjective U → IsSurjective L → IsSurjective (S.composeSpan U L)
+ surjective-compose : (U : Implementation A M) (L : Implementation M C) →
+   IsSurjective U → IsSurjective L → IsSurjective (U I⋆ L)
  surjective-compose = S.SpanComposition.covers₂ D
 
- IsLocallyTotal : S.Span A C ℓ ℓ → Type ℓ
+ IsLocallyTotal : Implementation A C → Type ℓ
  IsLocallyTotal I = S.◯Full D (S.Span.left I)
 
- locally-total-id : IsLocallyTotal (S.idSpan A)
+ locally-total-id : IsLocallyTotal (IdImpl A)
  locally-total-id x y f = Modality.η (S.ModalFamily.at D) (f , refl)
 
- locally-total-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
-   IsLocallyTotal U → IsLocallyTotal L → IsLocallyTotal (S.composeSpan U L)
+ locally-total-compose : (U : Implementation A M) (L : Implementation M C) →
+   IsLocallyTotal U → IsLocallyTotal L → IsLocallyTotal (U I⋆ L)
  locally-total-compose = S.SpanComposition.lifts₁ D
 
- IsFull : S.Span A C ℓ ℓ → Type ℓ
+ IsFull : Implementation A C → Type ℓ
  IsFull I = S.◯Full D (S.Span.right I)
 
- full-id : IsFull (S.idSpan A)
+ full-id : IsFull (IdImpl A)
  full-id x y f = Modality.η (S.ModalFamily.at D) (f , refl)
 
- full-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
-   IsFull U → IsFull L → IsFull (S.composeSpan U L)
+ full-compose : (U : Implementation A M) (L : Implementation M C) →
+   IsFull U → IsFull L → IsFull (U I⋆ L)
  full-compose = S.SpanComposition.lifts₂ D
 
 open Modal S.mere public
@@ -82,7 +82,7 @@ open Modal S.split public renaming
   ; full-compose to split-full-compose
   )
 
-module Interpretation {ℓ} {A C : Category ℓ ℓ} (I : S.Span A C ℓ ℓ) where
+module Interpretation {ℓ} {A C : Category ℓ ℓ} (I : Implementation A C) where
  IsEmbeddingOnStates = isEmbedding (Functor.F-ob (S.Span.left I))
  IsFaithful = Functor.isFaithful (S.Span.left I)
 
@@ -90,66 +90,66 @@ module _ {ℓ} where
  private variable
   A M C : Category ℓ ℓ
 
- ObservationAt : S.Span A C ℓ ℓ → Category.ob C → Type ℓ
+ ObservationAt : Implementation A C → Category.ob C → Type ℓ
  ObservationAt = View.isObservable
 
  -- Full faithfulness fixes the observable endpoints. Soundness also
  -- makes the choice of an observable witness over a state unique.
- IsFullyFaithful : S.Span A C ℓ ℓ → Type ℓ
+ IsFullyFaithful : Implementation A C → Type ℓ
  IsFullyFaithful I = Functor.isFullyFaithful (S.Span.right I)
 
- IsSound : S.Span A C ℓ ℓ → Type ℓ
+ IsSound : Implementation A C → Type ℓ
  IsSound I = isEmbedding (Functor.F-ob (S.Span.right I)) × IsFullyFaithful I
 
- fully-faithful-id : IsFullyFaithful (S.idSpan A)
+ fully-faithful-id : IsFullyFaithful (IdImpl A)
  fully-faithful-id x y = idEquiv _ .snd
 
- fully-faithful-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
-   IsFullyFaithful U → IsFullyFaithful L → IsFullyFaithful (S.composeSpan U L)
+ fully-faithful-compose : (U : Implementation A M) (L : Implementation M C) →
+   IsFullyFaithful U → IsFullyFaithful L → IsFullyFaithful (U I⋆ L)
  fully-faithful-compose U L hi lo =
    isFullyFaithfulG∘F {F = P.π₂} {G = S.Span.right L}
      (P.fullyFaithful₂ hi) lo
    where module P = PathPullback (S.Span.right U) (S.Span.left L)
 
- IsFaithful : S.Span A C ℓ ℓ → Type ℓ
+ IsFaithful : Implementation A C → Type ℓ
  IsFaithful I = Functor.isFaithful (S.Span.right I)
 
- faithful-id : IsFaithful (S.idSpan A)
+ faithful-id : IsFaithful (IdImpl A)
  faithful-id _ _ _ _ e = e
 
- faithful-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
-   IsFaithful U → IsFaithful L → IsFaithful (S.composeSpan U L)
+ faithful-compose : (U : Implementation A M) (L : Implementation M C) →
+   IsFaithful U → IsFaithful L → IsFaithful (U I⋆ L)
  faithful-compose U L hi lo =
    isFaithfulG∘F {F = P.π₂} {G = S.Span.right L} (P.faithful₂ hi) lo
    where module P = PathPullback (S.Span.right U) (S.Span.left L)
 
- sound-id : IsSound (S.idSpan A)
+ sound-id : IsSound (IdImpl A)
  sound-id .fst x y = idEquiv _ .snd
  sound-id {A = A} .snd = fully-faithful-id {A = A}
 
- sound-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
-   IsSound U → IsSound L → IsSound (S.composeSpan U L)
+ sound-compose : (U : Implementation A M) (L : Implementation M C) →
+   IsSound U → IsSound L → IsSound (U I⋆ L)
  sound-compose U L hi lo =
    isEmbedding-∘ (lo .fst) (P.embedding₂ (hi .fst)) ,
    fully-faithful-compose U L (hi .snd) (lo .snd)
    where module P = PathPullback (S.Span.right U) (S.Span.left L)
 
- fullyFaithful→splitFull : (I : S.Span A C ℓ ℓ) → IsFullyFaithful I →
+ fullyFaithful→splitFull : (I : Implementation A C) → IsFullyFaithful I →
    SplitFull I
  fullyFaithful→splitFull I h x y = equivCtr (_ , h x y)
 
- fullyFaithful→faithful : (I : S.Span A C ℓ ℓ) →
+ fullyFaithful→faithful : (I : Implementation A C) →
    IsFullyFaithful I → IsFaithful I
  fullyFaithful→faithful I h = isFullyFaithful→Faithful {F = S.Span.right I} h
 
- forget-choice : (I : S.Span A C ℓ ℓ) → SplitFull I → IsFull I
+ forget-choice : (I : Implementation A C) → SplitFull I → IsFull I
  forget-choice I choose x y f = ∣ choose x y f ∣₁
 
- observationUnique : (I : S.Span A C ℓ ℓ) → IsSound I →
+ observationUnique : (I : Implementation A C) → IsSound I →
    (c : Category.ob C) → isProp (ObservationAt I c)
  observationUnique I h = isEmbedding→hasPropFibers (h .fst)
 
- module Meaning (I : S.Span A C ℓ ℓ) where
+ module Meaning (I : Implementation A C) where
   open S.Span I renaming (apex to O; left to φ; right to j)
   open Functor
 
@@ -225,14 +225,14 @@ module _ {ℓ} where
       IsLocallyInjective
   necessary k law {x} {y} u v p = sym (law u) ∙ cong (k {x} {y}) p ∙ law v
 
- locally-injective-id : Meaning.IsLocallyInjective (S.idSpan A)
+ locally-injective-id : Meaning.IsLocallyInjective (IdImpl A)
  locally-injective-id f g e = e
 
  -- First use lower agreement, then transport back across the fixed
  -- middle endpoint paths before using upper agreement.
- locally-injective-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
+ locally-injective-compose : (U : Implementation A M) (L : Implementation M C) →
    Meaning.IsLocallyInjective U → Meaning.IsLocallyInjective L →
-   Meaning.IsLocallyInjective (S.composeSpan U L)
+   Meaning.IsLocallyInjective (U I⋆ L)
  locally-injective-compose {M = M} U L hi lo {x} {y}
    ((u , f) , p) ((v , g) , q) e =
    hi u v (sym (fromPathP {A = back} (λ i → p (~ i))) ∙
@@ -244,7 +244,7 @@ module _ {ℓ} where
  -- Fullness admits a direct reading in terms of abstract effects.
  -- The witness includes the correspondence, not just an arbitrary
  -- abstract effect with the right endpoints.
- module Justification (I : S.Span A C ℓ ℓ) where
+ module Justification (I : Implementation A C) where
   open S.Span I renaming (apex to O; left to φ; right to j)
   open Functor
 
@@ -261,7 +261,7 @@ module _ {ℓ} where
     PT.map (λ { (_ , u , p , _) → u , p }) (justify x y f)
 
  -- Agreement of images ignores multiplicity in the apex.
- module _ (I : S.Span A C ℓ ℓ) where
+ module _ (I : Implementation A C) where
   open S.Span I renaming (apex to O; left to φ; right to j)
   IsInjective = (x y : Category.ob O) → j ⟅ x ⟆ ≡ j ⟅ y ⟆ → φ ⟅ x ⟆ ≡ φ ⟅ y ⟆
   IsFunctional = (x y : Category.ob O) → φ ⟅ x ⟆ ≡ φ ⟅ y ⟆ → j ⟅ x ⟆ ≡ j ⟅ y ⟆
@@ -283,17 +283,17 @@ module _ {ℓ} where
     Interpretation.IsFaithful I
   locallyFunctional→faithful h agree x y f g e = h x y f g (agree f g e)
 
- injective-id : IsInjective (S.idSpan A)
+ injective-id : IsInjective (IdImpl A)
  injective-id _ _ e = e
 
- functional-id : IsFunctional (S.idSpan A)
+ functional-id : IsFunctional (IdImpl A)
  functional-id _ _ e = e
 
- locally-functional-id : IsLocallyFunctional (S.idSpan A)
+ locally-functional-id : IsLocallyFunctional (IdImpl A)
  locally-functional-id _ _ e = e
 
- module _ (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) where
-  private UL = S.composeSpan U L
+ module _ (U : Implementation A M) (L : Implementation M C) where
+  private UL = U I⋆ L
 
   injective-compose : IsInjective U → IsInjective L → IsInjective UL
   injective-compose hi lo ((x , u) , p) ((y , v) , q) e =

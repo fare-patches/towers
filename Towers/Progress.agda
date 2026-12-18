@@ -1,3 +1,8 @@
+{-
+  Progress is a property of a system's transitions. A composite makes
+  progress whenever either factor does. Dynamics relates the progress
+  criteria of two systems connected by an implementation.
+-}
 module Towers.Progress where
 
 open import Cubical.Foundations.Prelude
@@ -11,6 +16,22 @@ open import Towers.Implementation
 open import Towers.Climbing
 open import Towers.Structural using (SplitFull)
 open import Cubical.Data.Sum using (_⊎_; inl; inr)
+
+private variable
+  ℓ ℓ' : Level
+
+record Progress (A : Category ℓ ℓ') ℓa :
+  Type (ℓ-max (ℓ-suc ℓa) (ℓ-max ℓ ℓ')) where
+ field
+  isProgress : ∀ {a a'} → A [ a , a' ] → Type ℓa
+  idIsNotProgress : ∀ {a} → isProgress (Category.id A {a}) → ⊥
+  transˡ : ∀ {a a' a''} → (f : A [ a , a' ]) (g : A [ a' , a'' ])
+             → isProgress g → isProgress (f ⋆⟨ A ⟩ g)
+  transʳ : ∀ {a a' a''} → (f : A [ a , a' ]) (g : A [ a' , a'' ])
+             → isProgress f → isProgress (f ⋆⟨ A ⟩ g)
+
+ isStuttering : ∀ {a b} → A [ a , b ] → Type ℓa
+ isStuttering f = isProgress f → ⊥
 
 module _ {ℓ} where
 

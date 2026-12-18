@@ -20,8 +20,7 @@ open import Cubical.WildCat.Bicategory.Homotopy
 import Cubical.HITs.SetQuotients as Q
 open import Towers.Structural using (IsSound; sound-id; sound-compose;
   IsFullyFaithful; fully-faithful-id; fully-faithful-compose)
-open import Towers.Laws public using (System; Span; identity; seq;
-  ImplementationBicategory; ImplementationCategory)
+open import Towers.Implementation
 open import Towers.Structural using (SplitTotal; SplitLocallyTotal;
   split-total-id; split-locally-total-id; split-total-compose;
   split-locally-total-compose)
@@ -48,10 +47,11 @@ module _ {ℓ : Level} where
   -- Evidence may be data. No proposition or uniqueness hypothesis.
   record Composable : Type (ℓ-suc ℓ) where
     field
-      holds : {A B : System {ℓ}} → Span A B → Type ℓ
-      onId : (A : System {ℓ}) → holds (identity {X = A})
-      onSeq : {A B C : System {ℓ}} (f : Span A B) (g : Span B C) →
-        holds f → holds g → holds (seq f g)
+      holds : {A B : System {ℓ}} → Implementation A B → Type ℓ
+      onId : (A : System {ℓ}) → holds (IdImpl A)
+      onSeq : {A B C : System {ℓ}}
+        (f : Implementation A B) (g : Implementation B C) →
+        holds f → holds g → holds (f I⋆ g)
 
   open Composable
 
@@ -87,16 +87,17 @@ module _ {ℓ : Level} where
     category : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
     category = homotopyCategory bicategory
 
-    arrow : (f : Span A B) → P .holds f → Category.Hom[_,_] category A B
+    arrow : (f : Implementation A B) → P .holds f →
+      Category.Hom[_,_] category A B
     arrow f p = Q.[ f , p ]
 
     arrow-id : (A : System {ℓ}) →
-      arrow identity (P .onId A) ≡ Category.id category {A}
+      arrow (IdImpl A) (P .onId A) ≡ Category.id category {A}
     arrow-id A = refl
 
-    arrow-seq : (f : Span A B) (g : Span B C)
+    arrow-seq : (f : Implementation A B) (g : Implementation B C)
                 (p : P .holds f) (q : P .holds g) →
-      arrow (seq f g) (P .onSeq f g p q) ≡
+      arrow (f I⋆ g) (P .onSeq f g p q) ≡
       Category._⋆_ category (arrow f p) (arrow g q)
     arrow-seq f g p q = refl
 

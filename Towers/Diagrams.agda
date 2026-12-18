@@ -1,3 +1,7 @@
+{-
+  These formulations follow the thesis diagrams where their hypotheses
+  differ from the prose. Transition tests are explicit parameters.
+-}
 module Towers.Diagrams where
 
 open import Cubical.Foundations.Prelude
@@ -10,7 +14,6 @@ open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Climbing
 
-open import Towers.Laws using (identity)
 open import Towers.Spans
 open import Towers.Bounds
 open import Towers.Runs
@@ -47,7 +50,7 @@ module _ {ℓ} where
   measured→counted P Q S n long hit x s = hit x s (long s)
 
  module DiagramIdentity (X : System {ℓ}) where
-  self = identity {X = X}
+  self = IdImpl X
   open Diagrams self
 
   step : (P : Test X) → IsStepComplete P
