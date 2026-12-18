@@ -23,7 +23,7 @@ open import Towers.Category
 
 open System
 open Functor
-open Closed
+open Composable
 
 module _ {ℓ} where
   private

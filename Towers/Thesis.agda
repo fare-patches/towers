@@ -3,6 +3,7 @@ module Towers.Thesis where
 
 import Towers.Category
 import Towers.Split
+import Towers.Strong
 import Towers.Sections
 import Towers.Fullness
 import Towers.Ambiguity
@@ -15,4 +16,3 @@ import Towers.Counterexamples.ObservationWitnesses
 import Towers.Skipped
 import Towers.Overshoot
 import Towers.Terminal
-import Towers.WildCatDraft

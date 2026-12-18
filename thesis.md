@@ -62,10 +62,10 @@ Its raw hom types need not be sets.
 * In `ImplementationCategory`, the arrows are classes of 1-cells under
   invertible comparisons. Horizontal composition respects this relation.
   The unitors and associator give equalities in the quotient, whose hom
-  types are sets. `With.represents` identifies every presentation with its
-  canonical implementation. `With.arrow-id` and `With.arrow-seq` show that
+  types are sets. `Forgetful.represents` identifies every presentation with its
+  canonical implementation. `Forgetful.arrow-id` and `Forgetful.arrow-seq` show that
   the original identity and composition induce the category operations.
-  `With.forgetToSpans` is the functor into the ordinary category of spans.
+  `Forgetful.forgetToSpans` is the functor into the ordinary category of spans.
 
 Why keep the wild version? [ObservationWitnesses](Towers/Counterexamples/ObservationWitnesses.agda)
 gives two obstructions. Two Boolean witnesses per state can be exchanged
@@ -80,15 +80,32 @@ and the triangle and pentagon paths, with no further higher coherence.
 
 ### Adding properties
 
-`Closed` asks for evidence on the identity and a way to combine evidence
-under `seq`. For any such package `P`, `With.bicategory P` and
-`With.category P` inherit all the laws. The operation `_and_` combines
-packages componentwise. For example, `StronglyCompleteCategory` uses
-`total and cofull` with the actual choices of preimages and lifts.
+`Composable` supplies evidence on identities and combines evidence under
+`seq`. The operation `_and_` combines two such packages componentwise.
+A `Closed` structure specifies the presenting data and its identity and
+composition operations, together with a `preserves` condition on 2-cells.
+It must hold for identities, both compositions and both directions of
+the unitors and associator. Proof-relevant actions belong in the base
+bicategory. The additional condition is propositional.
 
-In `With`, evidence is available on a presented 1-cell. A comparison
-need not preserve that evidence. Two choices for the same implementation
-therefore give the same ordinary arrow.
+[Towers.Strong](Towers/Strong.agda) builds `StronglyCompleteBicategory`
+and `StronglyCompleteCategory` for `total and cofull`. The graph of a
+chosen representative marks an object by a state and a path from its
+representative to that object. Composition pairs marks. A comparison
+acts on marks and preserves selected arrows. The theorem
+`representatives` recovers equality in the fiber over each abstract
+state, including the paths witnessing its interpretation.
+
+[Towers.Sections](Towers/Sections.agda) builds `SectionedBicategory` and
+`SectionedCategory` over sectioned spans. The presenting isomorphism
+carries the section forward with its law. Every comparison between
+presentations preserves their sections.
+
+`Forgetful.bicategory P` and `Forgetful.category P` retain the evidence
+on 1-cells and allow every comparison. The equivalent policy `allowAll`
+uses the unit proposition. In `ForgetfulStronglyCompleteCategory`, two
+choices on the same implementation always give the same arrow.
+
 Properties with interface or budget hypotheses qualify once those hypotheses
 are guaranteed for every composable pair of the systems under consideration.
 

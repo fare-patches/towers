@@ -3,8 +3,8 @@
   presented by a span isomorphic to its canonical span. This lets path
   pullbacks compose the presentations while seq composes implementations.
 
-  Comparisons are maps between presenting spans. They need not preserve
-  chosen witnesses of extra properties. The ordinary category identifies
+  Forgetful allows every span map. Closed specifies how comparisons
+  preserve evidence. The ordinary category identifies
   presentations related by invertible comparisons.
 -}
 module Towers.Category where
@@ -22,6 +22,8 @@ open import Cubical.Categories.Span.Bicategory using (Spans; SpanCategory)
 open import Cubical.WildCat.Base using (WildCatIso; wildiso; idIso)
 open import Cubical.WildCat.Bicategory
 open import Cubical.WildCat.Bicategory.Displayed
+open import Cubical.WildCat.Bicategory.HomProperty₂
+import Cubical.WildCat.Base as W
 open import Cubical.WildCat.Bicategory.Homotopy
 import Cubical.HITs.SetQuotients as Q
 open import Towers.Laws
@@ -38,32 +40,32 @@ module _ {ℓ : Level} where
     A B C : System {ℓ}
 
   -- Evidence may be data. No proposition or uniqueness hypothesis.
-  record Closed : Type (ℓ-suc ℓ) where
+  record Composable : Type (ℓ-suc ℓ) where
     field
       holds : {A B : System {ℓ}} → Span A B → Type ℓ
       onId : (A : System {ℓ}) → holds (identity {X = A})
       onSeq : {A B C : System {ℓ}} (f : Span A B) (g : Span B C) →
         holds f → holds g → holds (seq f g)
 
-  open Closed
+  open Composable
 
-  unrestricted : Closed
+  unrestricted : Composable
   unrestricted .holds _ = Unit*
   unrestricted .onId _ = tt*
   unrestricted .onSeq _ _ _ _ = tt*
 
-  _and_ : Closed → Closed → Closed
+  _and_ : Composable → Composable → Composable
   (P and R) .holds f = P .holds f × R .holds f
   (P and R) .onId A = P .onId A , R .onId A
   (P and R) .onSeq f g (u , v) (w , z) =
     P .onSeq f g u w , R .onSeq f g v z
 
-  total : Closed
+  total : Composable
   total .holds f = Lifting.IsTotal (realize f)
   total .onId = Identity.total
   total .onSeq f g = Compose.total-compose (realize f) (realize g)
 
-  cofull : Closed
+  cofull : Composable
   cofull .holds f = Lifting.IsCofull (realize f)
   cofull .onId = Identity.cofull
   cofull .onSeq f g = LiftingComposition.cofull-compose (realize f) (realize g)
@@ -85,7 +87,7 @@ module _ {ℓ : Level} where
     insert .F-id = refl
     insert .F-seq _ _ = refl
 
-  module With (P : Closed) where
+  module Forgetful (P : Composable) where
     Presentation : (A B : System {ℓ}) → S.Span (cat A) (cat B) ℓ ℓ →
       Type (ℓ-suc ℓ)
     Presentation A B T = Σ[ f ∈ Span A B ] P .holds f ×
@@ -135,6 +137,34 @@ module _ {ℓ : Level} where
     forgetToSpans .F-id = refl
     forgetToSpans .F-seq = Q.elimProp2 (λ _ _ → Q.squash/ _ _) (λ _ _ → refl)
 
-  ImplementationBicategory = With.bicategory unrestricted
-  ImplementationCategory = With.category unrestricted
-  StronglyCompleteCategory = With.category (total and cofull)
+  ImplementationBicategory = Forgetful.bicategory unrestricted
+  ImplementationCategory = Forgetful.category unrestricted
+
+  -- The base carries proof-relevant comparisons, such as actions on
+  -- state marks. Additional propositional obligations lift over them.
+  record Closed (B : WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ)
+    (base : System {ℓ} → WildBicategory.Obj B) : Type (ℓ-suc (ℓ-suc ℓ)) where
+    field
+      evidence : (X Y : System {ℓ}) →
+        WildBicategory.hom B (base X) (base Y) .W.WildCat.ob → Type (ℓ-suc ℓ)
+      operations : Decoration B base evidence
+      preserves : HomProperty₂ {r = ℓ} (decorated B base operations)
+
+    bicategory = restrict (decorated B base operations) preserves
+    category = homotopyCategory bicategory
+
+  -- The forgetful policy admits every comparison.
+  allowAll : (P : Composable) → Closed (Spans ℓ ℓ) cat
+  allowAll P .Closed.evidence = Forgetful.Presentation P
+  allowAll P .Closed.operations = Forgetful.closed P
+  allowAll P .Closed.preserves .HomProperty₂.over _ _ _ = Unit*
+  allowAll P .Closed.preserves .HomProperty₂.prop _ _ _ = isPropUnit*
+  allowAll P .Closed.preserves .HomProperty₂.ids _ = tt*
+  allowAll P .Closed.preserves .HomProperty₂.vertical _ _ _ _ _ = tt*
+  allowAll P .Closed.preserves .HomProperty₂.compose₂ _ _ _ _ _ _ = tt*
+  allowAll P .Closed.preserves .HomProperty₂.left _ = tt* , tt*
+  allowAll P .Closed.preserves .HomProperty₂.right _ = tt* , tt*
+  allowAll P .Closed.preserves .HomProperty₂.assoc _ _ _ = tt* , tt*
+
+  ForgetfulStronglyCompleteCategory =
+    Closed.category (allowAll (total and cofull))

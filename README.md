@@ -6,14 +6,32 @@ the [cubical][2] and [cubical-categorical-logic][3] libraries.
 
 [1]: https://fare.tunes.org/tmp/phd/thesis.pdf
 [2]: https://github.com/agda/cubical
-[3]: https://github.com/fare-patches/cubical-categorical-logic/tree/6fb2e21b1c25d3ea21a3d45a05e56f3d456134cd
+[3]: https://github.com/fare-patches/cubical-categorical-logic/tree/80ef35479cc4edd971005a69ae66347f7684dcfe
 
-This branch uses the [pinned dependency revisions](composition.md#checking-the-proofs). [Towers/Spans.agda](Towers/Spans.agda) compares the specialized implementation composite with the general span of functors.
+## Which choices must a comparison preserve?
 
-[Towers/Category.agda](Towers/Category.agda) constructs the wild bicategory of implementations and its ordinary category modulo invertible comparisons. Both admit [composable properties](thesis.md#adding-properties), including totality and cofullness together.
+| Construction | What a comparison preserves |
+| --- | --- |
+| [StronglyCompleteBicategory](Towers/Strong.agda) | The chosen representative of each state and the chosen lift at every pair of observable endpoints |
+| [SectionedBicategory](Towers/Sections.agda) | A functorial section, including the proof of its left-leg law |
+| [CofullBicategory](Towers/Split.agda) | Chosen arrow lifts at all observable endpoints |
 
-[Towers/Split.agda](Towers/Split.agda) gives the variant where comparisons
-[preserve chosen lifts](thesis.md#preserving-chosen-lifts).
+Strong completeness uses ordinary totality and cofullness. The choices of
+lifts need not compose. A section respects transition equations, but only
+supplies lifts between the representatives it chooses.
+
+Each ordinary category identifies presentations up to comparisons
+invertible **with those preservation requirements**. State spaces may
+have higher paths. Transition categories may have equations.
+
+[Towers.Category](Towers/Category.agda) also gives the undecorated
+`ImplementationBicategory` and `ImplementationCategory`. Its `Forgetful`
+construction allows every span map, even when the implementation carries
+choices. In `ForgetfulStronglyCompleteCategory` changing those choices
+alone always gives the same arrow.
+
+See the [pinned dependency revisions](composition.md#checking-the-proofs)
+and [comparison with the general span composite](Towers/Spans.agda).
 
 [Thesis correspondence](thesis.md) tracks the definitions, identity and composition proofs, and corrections by subsection.
 
