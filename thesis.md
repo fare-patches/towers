@@ -123,11 +123,6 @@ a path in each fiber carrying the chosen representative to the target
 choice, and preservation of selected arrows. The path includes the
 proof of meaning. `representatives` extracts it from a comparison.
 
-[Towers.Sections](Towers/Sections.agda) builds `SectionedBicategory` and
-`SectionedCategory` over sectioned spans. The presenting isomorphism
-carries the section forward with its law. Every comparison between
-presentations preserves their sections.
-
 `Forgetful.bicategory P` and `Forgetful.category P` retain the evidence
 on 1-cells and allow every comparison. The equivalent policy `allowAll`
 uses the unit proposition. In `ForgetfulTotalLocallyTotalCategory`, two
@@ -154,10 +149,6 @@ witnesses in the inverse map.
 
 The condition concerns chosen effects at fixed endpoints. It imposes
 no condition on the choice of an initial representation by totality.
-
-[Functorial sections](composition.md#functorial-sections) address the
-separate question of choosing representations and effects coherently.
-They do not imply local totality in general.
 
 ## §3.2.2 — Completeness
 

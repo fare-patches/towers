@@ -17,7 +17,7 @@ make check
 is installed as `agda-2.8`, run `make check AGDA=agda-2.8`.
 
 [cubical]: https://github.com/agda/cubical
-[ccl]: https://github.com/fare-patches/cubical-categorical-logic/tree/46c5fbcdfa897023551ecf8786e5559c195c726b
+[ccl]: https://github.com/fare-patches/cubical-categorical-logic/tree/b28a4f9f6c94b9f688e698bcb51366f576b7d554
 
 [Naming conventions](NAMING.md) distinguish existence from chosen witnesses.
 
@@ -32,13 +32,9 @@ witness is unique up to a path. See [sound spans](thesis.md#soundness-and-fullne
 | Construction | What a comparison preserves |
 | --- | --- |
 | [TotalLocallyTotalBicategory](Towers/TotalLocallyTotal.agda) | The chosen representative of each state and the chosen lift at every pair of observable endpoints |
-| [SectionedBicategory](Towers/Sections.agda) | A functorial section, including the proof of its left-leg law |
-| [LocallyTotalBicategory](Towers/Split.agda) | Chosen arrow lifts at all observable endpoints |
+| [LocallyTotalBicategory](Towers/Split.agda) | Chosen transition lifts at all observable endpoints |
 
-The first construction combines split totality and split local totality. The
-lifts need not compose. A section respects transition equations, but only
-supplies lifts between the representatives it chooses.
-
+Both constructions allow lifts that need not respect composition.
 Each ordinary category identifies presentations up to comparisons
 invertible **with those preservation requirements**. State spaces may
 have higher paths. Transition categories may have equations.
