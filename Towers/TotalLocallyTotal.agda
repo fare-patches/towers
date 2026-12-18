@@ -17,7 +17,7 @@ import Cubical.Categories.Span.Marked.Equivalence as E
 import Cubical.Categories.Span.Split as L
 open import Cubical.WildCat.Bicategory using (WildBicategory)
 import Cubical.WildCat.Base as W
-open import Cubical.WildCat.Bicategory.Displayed
+open import Cubical.WildCat.Bicategory.Decorated
 open import Cubical.WildCat.Bicategory.HomProperty₂
 open import Towers.Implementation
 open import Towers.Category
@@ -33,21 +33,22 @@ module _ {ℓ} where
   record Presentation (X Y : System {ℓ}) (T : M.Marked X Y) : Type ℓ where
     constructor presents
     field
-      lifts : L.Chosen X Y (T .base)
+      lifts : L.ChosenLifts (T .unmarked)
       choice : E.Choice T
 
   open Presentation
   open E.Choice
 
   operations : Decoration M.MarkedSpans (λ X → X) Presentation
-  operations .Decoration.one X = presents (L.choices .Decoration.one X)
-    (E.choice (total .onId X) (λ _ → tt*) (M.uniqueOne X))
-  operations .Decoration.seq X Y Z {U} {V} p q =
-    presents (L.choices .Decoration.seq X Y Z
-      {U .base} {V .base} (p .lifts) (q .lifts))
-      (E.choice (total .onSeq (U .base) (V .base) (s .rep) (t .rep))
-        (λ a → s .pick a , t .pick (S.Span.right (U .base) ⟅ s .rep a .fst ⟆))
-        (M.uniqueSeq U V (s .unique) (t .unique)))
+  operations .Decoration.id₁ᴰ X = presents (L.choices .Decoration.id₁ᴰ X)
+    (E.choice (total .onId X) (λ _ → tt*) (M.uniqueId X))
+  operations .Decoration.comp₁ᴰ X Y Z {U} {V} p q =
+    presents (L.choices .Decoration.comp₁ᴰ X Y Z
+      {U .unmarked} {V .unmarked} (p .lifts) (q .lifts))
+      (E.choice (total .onSeq (U .unmarked) (V .unmarked) (s .rep) (t .rep))
+        (λ a → s .pick a ,
+          t .pick (S.Span.right (U .unmarked) ⟅ s .rep a .fst ⟆))
+        (M.uniqueCompose U V (s .unique) (t .unique)))
     where
     s = p .choice
     t = q .choice
@@ -56,9 +57,8 @@ module _ {ℓ} where
     Arrow = λ (X Y : System {ℓ}) →
       Σ (M.Marked X Y) (Presentation X Y)
 
-    underlying : Arrow X Y →
-      Σ (Implementation X Y) (L.Chosen X Y)
-    underlying (T , p) = T .base , p .lifts
+    underlying : Arrow X Y → L.SplitSpan X Y
+    underlying (T , p) = T .unmarked , p .lifts
 
     module R = HomProperty₂ (L.preserving {ℓ} {ℓ})
 
@@ -66,18 +66,18 @@ module _ {ℓ} where
     (decorated M.MarkedSpans (λ X → X) operations)
   preserving .HomProperty₂.over F G m =
     R.over (underlying F) (underlying G) (m .fst)
-  preserving .HomProperty₂.prop F G m =
-    R.prop (underlying F) (underlying G) (m .fst)
-  preserving .HomProperty₂.ids F = R.ids (underlying F)
-  preserving .HomProperty₂.vertical F G K {u} {v} =
-    R.vertical (underlying F) (underlying G) (underlying K) {u .fst} {v .fst}
-  preserving .HomProperty₂.compose₂ F F' G G' {u} {v} =
-    R.compose₂ (underlying F) (underlying F') (underlying G) (underlying G')
+  preserving .HomProperty₂.isPropOver F G m =
+    R.isPropOver (underlying F) (underlying G) (m .fst)
+  preserving .HomProperty₂.id₂ᴰ F = R.id₂ᴰ (underlying F)
+  preserving .HomProperty₂.verticalᴰ F G K {u} {v} =
+    R.verticalᴰ (underlying F) (underlying G) (underlying K) {u .fst} {v .fst}
+  preserving .HomProperty₂.horizontalᴰ F F' G G' {u} {v} =
+    R.horizontalᴰ (underlying F) (underlying F') (underlying G) (underlying G')
       {u .fst} {v .fst}
-  preserving .HomProperty₂.left F = R.left (underlying F)
-  preserving .HomProperty₂.right F = R.right (underlying F)
-  preserving .HomProperty₂.assoc F G K =
-    R.assoc (underlying F) (underlying G) (underlying K)
+  preserving .HomProperty₂.unitorLᴰ F = R.unitorLᴰ (underlying F)
+  preserving .HomProperty₂.unitorRᴰ F = R.unitorRᴰ (underlying F)
+  preserving .HomProperty₂.associatorᴰ F G K =
+    R.associatorᴰ (underlying F) (underlying G) (underlying K)
 
   both : Closed M.MarkedSpans (λ X → X)
   both .Closed.evidence = Presentation
@@ -89,7 +89,7 @@ module _ {ℓ} where
 
   present : (f : Implementation X Y) →
     (total and locallyTotal) .holds f → Arrow X Y
-  present f (s , l) = M.graph f s ,
+  present f (s , l) = M.graphMarked f s ,
     presents l (E.choice s (λ a → a , refl) (M.uniqueGraph f s))
 
   module _ {X Y : System {ℓ}} (F G : Arrow X Y) where
@@ -100,10 +100,11 @@ module _ {ℓ} where
     -- Changing the description of the state action leaves the span
     -- map and its proof of preservation of selected transitions intact.
     comparisons : Cells ≃
-      (Σ[ p ∈ Σ _ Keeps ] L.Preserves (underlying F) (underlying G) (p .fst))
+      (Σ[ p ∈ Σ _ Keeps ]
+        L.preservesLifts (underlying F) (underlying G) (p .fst))
     comparisons = Σ-cong-equiv-fst
-      {B = λ p → L.Preserves (underlying F) (underlying G) (p .fst)}
-      (E.comparisons (choice (F .snd)) (choice (G .snd)))
+      {B = λ p → L.preservesLifts (underlying F) (underlying G) (p .fst)}
+      (E.markedMapEquiv (choice (F .snd)) (choice (G .snd)))
 
     representatives : (u : Cells) → Keeps (u .fst .fst)
     representatives u = comparisons .fst u .fst .snd

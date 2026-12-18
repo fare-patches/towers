@@ -15,57 +15,61 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Functor.Properties
   using (isFaithfulG∘F; isFullyFaithfulG∘F; isFullyFaithful→Faithful)
-open import Cubical.Categories.Limits.Pullback.Path using (module PathPullback)
+open import Cubical.Categories.Instances.PathPullback
+  using (module PathPullback)
 import Cubical.Categories.Span as S
+open import Cubical.Categories.Functor.Modal using (◯SurjectiveOb; ◯Full)
+open import Cubical.Modalities.Family
+  using (ModalFamily; propTruncFamily; identityFamily)
 open import Cubical.Modalities.Modality using (Modality)
 open import Towers.Implementation
 
-module Modal (D : S.ModalFamily) {ℓ} where
+module Modal (D : ModalFamily) {ℓ} where
  private variable
   A M C : Category ℓ ℓ
 
  IsTotal : Implementation A C → Type ℓ
- IsTotal I = S.◯SurjectiveOb D (View.Φ I)
+ IsTotal I = ◯SurjectiveOb D (View.Φ I)
 
  total-id : IsTotal (IdImpl A)
- total-id x = Modality.η (S.ModalFamily.at D) (x , refl)
+ total-id x = Modality.η (ModalFamily.modalityAt D) (x , refl)
 
  total-compose : (U : Implementation A M) (L : Implementation M C) →
    IsTotal U → IsTotal L → IsTotal (U I⋆ L)
- total-compose = S.SpanComposition.covers₁ D
+ total-compose = S.ComposeLegs.surjective₁ D
 
  IsSurjective : Implementation A C → Type ℓ
- IsSurjective I = S.◯SurjectiveOb D (View.j I)
+ IsSurjective I = ◯SurjectiveOb D (View.j I)
 
  surjective-id : IsSurjective (IdImpl A)
- surjective-id x = Modality.η (S.ModalFamily.at D) (x , refl)
+ surjective-id x = Modality.η (ModalFamily.modalityAt D) (x , refl)
 
  surjective-compose : (U : Implementation A M) (L : Implementation M C) →
    IsSurjective U → IsSurjective L → IsSurjective (U I⋆ L)
- surjective-compose = S.SpanComposition.covers₂ D
+ surjective-compose = S.ComposeLegs.surjective₂ D
 
  IsLocallyTotal : Implementation A C → Type ℓ
- IsLocallyTotal I = S.◯Full D (View.Φ I)
+ IsLocallyTotal I = ◯Full D (View.Φ I)
 
  locally-total-id : IsLocallyTotal (IdImpl A)
- locally-total-id x y f = Modality.η (S.ModalFamily.at D) (f , refl)
+ locally-total-id x y f = Modality.η (ModalFamily.modalityAt D) (f , refl)
 
  locally-total-compose : (U : Implementation A M) (L : Implementation M C) →
    IsLocallyTotal U → IsLocallyTotal L → IsLocallyTotal (U I⋆ L)
- locally-total-compose = S.SpanComposition.lifts₁ D
+ locally-total-compose = S.ComposeLegs.full₁ D
 
  IsFull : Implementation A C → Type ℓ
- IsFull I = S.◯Full D (View.j I)
+ IsFull I = ◯Full D (View.j I)
 
  full-id : IsFull (IdImpl A)
- full-id x y f = Modality.η (S.ModalFamily.at D) (f , refl)
+ full-id x y f = Modality.η (ModalFamily.modalityAt D) (f , refl)
 
  full-compose : (U : Implementation A M) (L : Implementation M C) →
    IsFull U → IsFull L → IsFull (U I⋆ L)
- full-compose = S.SpanComposition.lifts₂ D
+ full-compose = S.ComposeLegs.full₂ D
 
-open Modal S.mere public
-open Modal S.split public renaming
+open Modal propTruncFamily public
+open Modal identityFamily public renaming
   ( IsTotal to SplitTotal
   ; total-id to split-total-id
   ; total-compose to split-total-compose

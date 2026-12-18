@@ -13,7 +13,8 @@ open import Cubical.Functions.Embedding
   using (isEmbedding; isEmbedding→Inj; isEmbedding-∘; isEmbedding→hasPropFibers)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
-open import Cubical.Categories.Limits.Pullback.Path using (module PathPullback)
+open import Cubical.Categories.Instances.PathPullback
+  using (module PathPullback)
 open import Towers.Implementation
 open import Towers.Structural using
   (IsFullyFaithful; fully-faithful-id; fully-faithful-compose; IsInjective)

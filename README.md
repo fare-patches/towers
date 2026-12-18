@@ -1,10 +1,9 @@
 # Towers of Implementations in Cubical Category Theory
 
 Towers formalizes implementations, their composition and the choices
-preserved by comparisons in Agda. It builds on [cubical] and
-[cubical-categorical-logic][ccl].
+preserved by comparisons in Agda. It builds on [Cubical with the span series][cubical].
 
-With Agda 2.8.0 and the [pinned libraries](composition.md#checking-the-proofs),
+With Agda 2.8.0 and the [pinned Cubical revision](composition.md#checking-the-proofs),
 check all modules, including examples and counterexamples, from the repository
 root.
 
@@ -16,8 +15,7 @@ make check
 `Towers/` and typechecks it with warnings treated as errors. If Agda 2.8.0
 is installed as `agda-2.8`, run `make check AGDA=agda-2.8`.
 
-[cubical]: https://github.com/agda/cubical
-[ccl]: https://github.com/fare-patches/cubical-categorical-logic/tree/fe75d13d019e7720701c5e3f72f2df8d0bc2ab06
+[cubical]: https://github.com/fare-patches/cubical/tree/ca7a0fba1a738aaaf389334f20483c5b11394192
 
 [Naming conventions](NAMING.md) distinguish existence from chosen witnesses.
 
@@ -44,7 +42,7 @@ Undecorated implementations use the library's `Spans` and `SpanCategory`
 directly. The [Towers.Category](Towers/Category.agda) `Forgetful`
 construction allows every span map, even when the implementation carries
 choices. In `ForgetfulTotalLocallyTotalCategory` changing those choices
-alone always gives the same arrow.
+alone always gives the same morphism, as `Forgetful.forgetWitnesses` proves.
 
 See the [pinned dependency revisions](composition.md#checking-the-proofs)
 and the composition proofs for [completeness](Towers/Completeness.agda)

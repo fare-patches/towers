@@ -121,16 +121,17 @@ bicategory. The additional condition is propositional.
 and `TotalLocallyTotalCategory` for `total and locallyTotal`. The graph of a
 chosen representative marks an object by a state and a path from its
 representative to that object. Composition pairs marks. A comparison
-acts on marks and preserves selected arrows. The equivalence
+acts on marks and preserves selected transitions. The equivalence
 `Towers.TotalLocallyTotal.comparisons` identifies this data with a span map,
 a path in each fiber carrying the chosen representative to the target
-choice, and preservation of selected arrows. The path includes the
+choice, and preservation of selected transitions. The path includes the
 proof of meaning. `representatives` extracts it from a comparison.
 
 `Forgetful.bicategory P` and `Forgetful.category P` retain the evidence
-on 1-cells and allow every comparison. The equivalent policy `allowAll`
-uses the unit proposition. In `ForgetfulTotalLocallyTotalCategory`, two
-choices on the same implementation always give the same arrow.
+on 1-cells and allow every comparison. The identity span map then gives an
+invertible comparison between any two choices on the same implementation.
+`Forgetful.forgetWitnesses` proves that they give the same morphism in the
+quotient, in particular in `ForgetfulTotalLocallyTotalCategory`.
 
 Properties with interface or budget hypotheses qualify once those hypotheses
 are guaranteed for every composable pair of the systems under consideration.
@@ -263,8 +264,8 @@ lifting and composite recovery. For subadditive costs,
 
 [Suffix](Towers/Suffix.agda) constructs `ObservableImplementations` for
 systems with a shared middle test and simple transitions closed under
-identity and composition. Its morphisms carry both recovery and exact
-lifting witnesses before quotienting. Comparisons may forget these choices.
+identity and composition. Before quotienting, `IsObservableAndComplete`
+supplies witnesses for both recovery and exact lifting. Comparisons may forget these choices.
 
 In an arbitrary span the recovered concrete execution must be the image
 of an apex transition from the given representative. `forget-effect` forgets

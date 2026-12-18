@@ -83,6 +83,7 @@ can satisfy one recovery budget and fail another.
 | convertible | `IsConvertible` | Move between any specified representations of the same state with identity abstract effect. |
 | observable from x | `IsObservableFrom` | The observability condition holds for executions starting at the specified representative x. |
 | observable | `IsObservable` | Every concrete prefix from j(x) admits a simple suffix making the composite the image under j of a transition from x in O. |
+| observable and complete | `IsObservableAndComplete` | Both conditions hold for the simplicity tests fixed on the two systems. |
 | boundedly observable | `IsBoundedlyObservable` | Recovery has a uniform cost bound. |
 | strongly observable | `IsStronglyObservable` | Recovery exists and simple observable futures agree up to the supplied relation. |
 | live | `IsLive` | A productive tree closed under taking prefixes contains observable abstract progress. |

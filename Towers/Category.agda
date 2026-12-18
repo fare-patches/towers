@@ -7,20 +7,18 @@ module Towers.Category where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
-open import Cubical.Data.Unit
 open import Cubical.Categories.Category.Base using (Category)
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Span.Bicategory using (Spans; SpanCategory)
+open import Cubical.Categories.Span.Map using (idSpanMap; ⋆MapIdL)
 open import Cubical.WildCat.Base using (WildCatIso; wildiso)
 open import Cubical.WildCat.Bicategory
-open import Cubical.WildCat.Bicategory.Displayed
+open import Cubical.WildCat.Bicategory.Decorated
 open import Cubical.WildCat.Bicategory.HomProperty₂
 import Cubical.WildCat.Base as W
 open import Cubical.WildCat.Bicategory.Homotopy
 import Cubical.HITs.SetQuotients as Q
 open import Towers.Soundness using (IsSound; sound-id; sound-compose)
-open import Towers.Structural using
-  (IsFullyFaithful; fully-faithful-id; fully-faithful-compose)
 open import Towers.Implementation
 open import Towers.Structural using (SplitTotal; SplitLocallyTotal;
   split-total-id; split-locally-total-id; split-total-compose;
@@ -32,15 +30,10 @@ module _ {ℓ : Level} where
   private variable
     A B C : System {ℓ}
 
-  -- Both conditions are propositions, so a comparison has no
-  -- additional choices to preserve.
-  fullyFaithfulLeg : Decoration (Spans ℓ ℓ) (λ X → X) (λ _ _ → IsFullyFaithful)
-  fullyFaithfulLeg .Decoration.one A = fully-faithful-id {A = A}
-  fullyFaithfulLeg .Decoration.seq _ _ _ {U} {L} = fully-faithful-compose U L
-
+  -- Soundness is a proposition, so comparisons preserve no extra data.
   soundLeg : Decoration (Spans ℓ ℓ) (λ X → X) (λ _ _ → IsSound)
-  soundLeg .Decoration.one A = sound-id {A = A}
-  soundLeg .Decoration.seq _ _ _ {U} {L} = sound-compose U L
+  soundLeg .Decoration.id₁ᴰ A = sound-id {A = A}
+  soundLeg .Decoration.comp₁ᴰ _ _ _ {U} {L} = sound-compose U L
 
   SoundSpans = decorated (Spans ℓ ℓ) (λ X → X) soundLeg
   SoundSpanCategory = homotopyCategory SoundSpans
@@ -55,11 +48,6 @@ module _ {ℓ : Level} where
         holds f → holds g → holds (f I⋆ g)
 
   open Composable
-
-  unrestricted : Composable
-  unrestricted .holds _ = Unit*
-  unrestricted .onId _ = tt*
-  unrestricted .onSeq _ _ _ _ = tt*
 
   _and_ : Composable → Composable → Composable
   (P and R) .holds f = P .holds f × R .holds f
@@ -79,8 +67,8 @@ module _ {ℓ : Level} where
 
   module Forgetful (P : Composable) where
     closed : Decoration (Spans ℓ ℓ) (λ X → X) (λ _ _ → P .holds)
-    closed .Decoration.one = P .onId
-    closed .Decoration.seq _ _ _ {f} {g} = P .onSeq f g
+    closed .Decoration.id₁ᴰ = P .onId
+    closed .Decoration.comp₁ᴰ _ _ _ {f} {g} = P .onSeq f g
 
     bicategory : WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
     bicategory = decorated (Spans ℓ ℓ) (λ X → X) closed
@@ -91,6 +79,15 @@ module _ {ℓ : Level} where
     arrow : (f : Implementation A B) → P .holds f →
       Category.Hom[_,_] category A B
     arrow f p = Q.[ f , p ]
+
+    -- The identity span map works in both directions between any two
+    -- decorations of the same implementation, even when p and q differ.
+    forgetWitnesses : (f : Implementation A B) (p q : P .holds f) →
+      arrow f p ≡ arrow f q
+    forgetWitnesses f p q = Q.eq/ _ _ (wildiso i i law law)
+      where
+      i = idSpanMap f
+      law = ⋆MapIdL i
 
     arrow-id : (A : System {ℓ}) →
       arrow (IdImpl A) (P .onId A) ≡ Category.id category {A}
@@ -113,7 +110,7 @@ module _ {ℓ : Level} where
   -- The base carries proof-relevant comparisons, such as actions on
   -- state marks. Additional propositional obligations lift over them.
   record Closed (B : WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ)
-    (base : System {ℓ} → WildBicategory.Obj B) : Type (ℓ-suc (ℓ-suc ℓ)) where
+    (base : System {ℓ} → WildBicategory.ob B) : Type (ℓ-suc (ℓ-suc ℓ)) where
     field
       evidence : (X Y : System {ℓ}) →
         WildBicategory.hom B (base X) (base Y) .W.WildCat.ob → Type ℓ
@@ -123,18 +120,5 @@ module _ {ℓ : Level} where
     bicategory = restrict (decorated B base operations) preserves
     category = homotopyCategory bicategory
 
-  -- The forgetful policy admits every comparison.
-  allowAll : (P : Composable) → Closed (Spans ℓ ℓ) (λ X → X)
-  allowAll P .Closed.evidence = λ _ _ → P .holds
-  allowAll P .Closed.operations = Forgetful.closed P
-  allowAll P .Closed.preserves .HomProperty₂.over _ _ _ = Unit*
-  allowAll P .Closed.preserves .HomProperty₂.prop _ _ _ = isPropUnit*
-  allowAll P .Closed.preserves .HomProperty₂.ids _ = tt*
-  allowAll P .Closed.preserves .HomProperty₂.vertical _ _ _ _ _ = tt*
-  allowAll P .Closed.preserves .HomProperty₂.compose₂ _ _ _ _ _ _ = tt*
-  allowAll P .Closed.preserves .HomProperty₂.left _ = tt* , tt*
-  allowAll P .Closed.preserves .HomProperty₂.right _ = tt* , tt*
-  allowAll P .Closed.preserves .HomProperty₂.assoc _ _ _ = tt* , tt*
-
   ForgetfulTotalLocallyTotalCategory =
-    Closed.category (allowAll (total and locallyTotal))
+    Forgetful.category (total and locallyTotal)
