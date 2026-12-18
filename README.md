@@ -1,14 +1,59 @@
 # Towers of Implementations in Cubical Category Theory
 
-This library describes Towers of Implementations, as first formalized
-in [Francois-Rene Rideau's PhD thesis][1], on top of
-the [cubical][2] and [cubical-categorical-logic][3] libraries.
+Towers formalizes implementations, their composition and the choices
+preserved by comparisons in Agda. It builds on [cubical] and
+[cubical-categorical-logic][ccl].
 
-[1]: https://fare.tunes.org/tmp/phd/thesis.pdf
-[2]: https://github.com/agda/cubical
-[3]: https://github.com/um-catlab/cubical-categorical-logic
+With Agda 2.8.0 and the [pinned libraries](composition.md#checking-the-proofs),
+check all modules, including examples and counterexamples, from the repository
+root.
 
-[When observability composes](composition.md) documents the Agda records, the two composition lemmas, and a finite counterexample.
+```sh
+make check
+```
+
+`make check` generates `Towers/Everything.agda` from the Agda files under
+`Towers/` and typechecks it with warnings treated as errors. If Agda 2.8.0
+is installed as `agda-2.8`, run `make check AGDA=agda-2.8`.
+
+[cubical]: https://github.com/agda/cubical
+[ccl]: https://github.com/fare-patches/cubical-categorical-logic/tree/fe75d13d019e7720701c5e3f72f2df8d0bc2ab06
+
+[Naming conventions](NAMING.md) distinguish existence from chosen witnesses.
+
+An [implementation](Towers/Implementation.agda) is an arbitrary span $A \xleftarrow{\phi} O \xrightarrow{j} C$.
+The observation witnesses at $c$ form the fiber of $j$ over $c$.
+[`IsSound`](Towers/Structural.agda) means that $j$ presents a full subcategory
+of $C$. It embeds observable states and is fully faithful on transitions.
+A concrete state may be unobservable. In a sound implementation, its observation
+witness is unique up to a path whenever one exists. See [sound spans](thesis.md#soundness-and-fullness-of-the-concrete-leg).
+
+## Which choices must a comparison preserve?
+
+| Construction | What a comparison preserves |
+| --- | --- |
+| [TotalLocallyTotalBicategory](Towers/TotalLocallyTotal.agda) | The chosen representative of each state and the chosen lift at every pair of observable endpoints |
+| [LocallyTotalBicategory](Towers/Split.agda) | Chosen transition lifts at all observable endpoints |
+
+Both constructions allow lifts that need not respect composition.
+Each ordinary category identifies presentations up to comparisons
+invertible **with those preservation requirements**. State spaces may
+have higher paths. Transition categories may have equations.
+
+Undecorated implementations use the library's `Spans` and `SpanCategory`
+directly. The [Towers.Category](Towers/Category.agda) `Forgetful`
+construction allows every span map, even when the implementation carries
+choices. In `ForgetfulTotalLocallyTotalCategory` changing those choices
+alone always gives the same arrow.
+
+See the [pinned dependency revisions](composition.md#checking-the-proofs)
+and [proofs of composition by path pullback](Towers/Spans.agda).
+
+[Thesis correspondence](thesis.md) tracks the definitions, identity and composition proofs, and corrections by subsection.
+
+[Which properties survive composition?](climbing.md) maps the Climbing paper and slides to the Agda proofs and counterexamples.
+
+[When observability composes](composition.md) documents the span definitions, the two composition lemmas, and a finite counterexample.
 
 ## Papers and Talks by Francois-Rene Rideau on the topic
 
