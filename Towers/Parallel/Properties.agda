@@ -53,7 +53,7 @@ module _ {ℓ} where
           Ready selected z × pointwise C Q g × ((i : Index) → (selected i → ⊥) →
             Path (Σ[ w ∈ Category.ob (C i) ] C i [ y i , w ])
               (z i , g i) (y i , Category.id (C i)))
-      synchronize Q obs ids {y = y} f ox =
+      synchronize Q obs idSimple {y = y} f ox =
         (λ i → r i .fst) , (λ i → r i .snd .fst) , (λ i → r i .snd .snd .fst) ,
         (λ i → r i .snd .snd .snd .fst) , λ i → r i .snd .snd .snd .snd
         where
@@ -64,7 +64,7 @@ module _ {ℓ} where
               (z , g) (y i , Category.id (C i)))
         r i with dec i
         ... | inr no = y i , Category.id (C i) ,
-          (λ yes → Cubical.Data.Empty.rec (no yes)) , ids i , λ _ → refl
+          (λ yes → Cubical.Data.Empty.rec (no yes)) , idSimple i , λ _ → refl
         ... | inl yes with ox i yes
         ... | w , p with extendAlong (I i) {Q i}
           (obs i) w p (f i)

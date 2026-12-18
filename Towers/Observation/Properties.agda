@@ -32,9 +32,10 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
     (ext x)
 
 module _ {ℓ} (X : System {ℓ}) (simple : Test X)
-  (ids : ∀ {x} → simple (Category.id X {x})) where
+  (idSimple : ∀ {x} → simple (Category.id X {x})) where
   observableId : Observability (idImpl X) simple
-  observableId x {z} f = z , f , Category.id X , ids , sym (Category.⋆IdR X f)
+  observableId x {z} f =
+    z , f , Category.id X , idSimple , sym (Category.⋆IdR X f)
 
 module _ {ℓ} {A M C : System {ℓ}}
     (U : Implementation A M) (L : Implementation M C) where
@@ -107,27 +108,27 @@ module _ {ℓ} where
         unique x f (forgetEffect obs x f) (forgetEffect obs y g)
 
       agrees : ∀ {E} (strong : StrongObservability E)
-        (ids : ∀ {z} → isSimple (Category.id C {z})) (x : O.ob) →
+        (idSimple : ∀ {z} → isSimple (Category.id C {z})) (x : O.ob) →
         E (extend (strong .fst) (concrete x , x , Category.id C)) (Φ ⟅ x ⟆)
-      agrees (obs , unique) ids x =
+      agrees (obs , unique) idSimple x =
         unique x (Category.id C) (forgetEffect obs x (Category.id C))
-          (x , Category.id C , ids)
+          (x , Category.id C , idSimple)
 
   module _ (X : System {ℓ}) (simple : Test X)
-    (ids : ∀ {x} → simple (Category.id X {x})) where
+    (idSimple : ∀ {x} → simple (Category.id X {x})) where
     open RecoveryConditions (idImpl X)
 
     boundedObservableId : (B : Test X) →
       (∀ {x} → B (Category.id X {x})) → BudgetedObservability simple B
     boundedObservableId B b =
-      observableId X (λ f → simple f × B f) (ids , b)
+      observableId X (λ f → simple f × B f) (idSimple , b)
 
     -- Simple transitions from the same state must end in equivalent states.
     stronglyObservableId : (E : Category.ob X → Category.ob X → Type ℓ) →
       (∀ {x y z} (f : X [ x , y ]) (g : X [ x , z ]) →
         simple f → simple g → E y z) →
       StrongObservability simple E
-    stronglyObservableId E agree = observableId X simple ids , λ _ _ r s →
+    stronglyObservableId E agree = observableId X simple idSimple , λ _ _ r s →
       agree (r .snd .fst) (s .snd .fst) (r .snd .snd) (s .snd .snd)
 
   -- Only the two suffixes contribute to the cost after interruption.

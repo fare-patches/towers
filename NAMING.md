@@ -74,8 +74,9 @@ to be propositions, without assuming that state spaces are sets.
 Structural existence tests use pointwise propositional truncation.
 `SplitTotal`, `SplitLocallyTotal`, `SplitSurjective` and `SplitFull` supply
 actual choices. The corresponding comparison laws preserve the chosen
-data when specified. The same distinction applies to
-`Completeness`, `CompletenessForAllTransitions` and `Convertibility`.
+data when specified. Dynamic properties carry witnesses by
+default, so `Completeness`, `CompletenessForAllTransitions` and
+`Convertibility` omit the `Split` prefix.
 Their counterparts `isComplete`, `isCompleteForAllTransitions` and
 `isConvertible` truncate the answer to each request separately.
 No choice axiom is implicit.

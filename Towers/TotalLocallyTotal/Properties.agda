@@ -1,58 +1,37 @@
+{-
+  Characterize comparisons by their action on the chosen representatives
+  and lifts of morphisms.
+-}
 module Towers.TotalLocallyTotal.Properties where
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Foundations.Equiv using (_≃_)
 open import Cubical.Data.Sigma
-open import Cubical.Data.Unit using (tt*)
-open import Cubical.Categories.Functor.Base
-import Cubical.Categories.Span as S
-import Cubical.Categories.Span.Marked as M
 import Cubical.Categories.Span.Marked.Equivalence as E
 import Cubical.Categories.Span.Split as L
-open import Cubical.WildCat.Bicategory.Decorated
-open import Cubical.WildCat.Bicategory.HomProperty₂
-open import Towers.Implementation
-open import Towers.Structural.Properties using (splitTotalId; splitTotalCompose)
+import Cubical.WildCat.Base as W
+open import Cubical.WildCat.Bicategory using (WildBicategory)
+open import Towers.Implementation using (System)
 open import Towers.TotalLocallyTotal.Base
-
-open M.Marked
-open Functor
+open import Towers.Category using (PreservingTotalLocallyTotalBicategory)
 
 module _ {ℓ} where
-  open Presentation
-  open E.Choice
+  open Presentation using (choice)
 
-  presentationDecoration :
-    Decoration (M.MarkedSpans {ℓ} {ℓ}) (λ X → X) Presentation
-  presentationDecoration .Decoration.id₁ᴰ X =
-    presents (L.choices .Decoration.id₁ᴰ X)
-      (E.choice (splitTotalId {A = X}) (λ _ → tt*) (M.uniqueId X))
-  presentationDecoration .Decoration.comp₁ᴰ X Y Z {U} {V} p q =
-    presents (L.choices .Decoration.comp₁ᴰ X Y Z
-      {U .unmarked} {V .unmarked} (p .lifts) (q .lifts))
-      (E.choice (splitTotalCompose (U .unmarked) (V .unmarked)
-        (s .rep) (t .rep))
-        (λ a → s .pick a ,
-          t .pick (S.Span.right (U .unmarked) ⟅ s .rep a .fst ⟆))
-        (M.uniqueCompose U V (s .unique) (t .unique)))
-    where
-    s = p .choice
-    t = q .choice
+  module _ {X Y : System {ℓ}} (F G : Presented X Y) where
+    private
+      Cells = WildBicategory.hom PreservingTotalLocallyTotalBicategory
+        X Y W.[ F , G ]
+      Keeps = E.PreservesChoice (choice (F .snd)) (choice (G .snd))
 
-  private module R = HomProperty₂ (L.preserving {ℓ} {ℓ})
+    -- Changing the description of the state action leaves the span
+    -- map and its proof of preservation of selected transitions intact.
+    comparisons : Cells ≃
+      (Σ[ p ∈ Σ _ Keeps ]
+        L.preservesLifts (underlying F) (underlying G) (p .fst))
+    comparisons = Σ-cong-equiv-fst
+      {B = λ p → L.preservesLifts (underlying F) (underlying G) (p .fst)}
+      (E.markedMapEquiv (choice (F .snd)) (choice (G .snd)))
 
-  preserving : HomProperty₂ {r = ℓ}
-    (decorated M.MarkedSpans (λ X → X) presentationDecoration)
-  preserving .HomProperty₂.over F G m =
-    R.over (underlying F) (underlying G) (m .fst)
-  preserving .HomProperty₂.isPropOver F G m =
-    R.isPropOver (underlying F) (underlying G) (m .fst)
-  preserving .HomProperty₂.id₂ᴰ F = R.id₂ᴰ (underlying F)
-  preserving .HomProperty₂.verticalᴰ F G K {u} {v} =
-    R.verticalᴰ (underlying F) (underlying G) (underlying K) {u .fst} {v .fst}
-  preserving .HomProperty₂.horizontalᴰ F F' G G' {u} {v} =
-    R.horizontalᴰ (underlying F) (underlying F') (underlying G) (underlying G')
-      {u .fst} {v .fst}
-  preserving .HomProperty₂.unitorLᴰ F = R.unitorLᴰ (underlying F)
-  preserving .HomProperty₂.unitorRᴰ F = R.unitorRᴰ (underlying F)
-  preserving .HomProperty₂.associatorᴰ F G K =
-    R.associatorᴰ (underlying F) (underlying G) (underlying K)
+    representatives : (u : Cells) → Keeps (u .fst .fst)
+    representatives u = comparisons .fst u .fst .snd

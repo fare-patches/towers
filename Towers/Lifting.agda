@@ -15,13 +15,14 @@ open import Cubical.Modalities.Family
 open import Cubical.Modalities.Modality using (Modality)
 open import Towers.Implementation
 open import Towers.Structural.Base using (module Modal)
-open import Towers.Completeness.Base using (Realization; module ModalLifting)
+open import Towers.Completeness.Base
+  using (Realization; module ModalCompleteness)
 
 module Decomposition (D : ModalFamily) {ℓ} {A C : System {ℓ}}
                      (I : Implementation A C) where
   open View I
   open Modal D
-  open ModalLifting D I
+  open ModalCompleteness D I
   open ModalFamily D using (bind; fmap)
   open Modality (ModalFamily.modalityAt D {ℓ}) using (◯)
 

@@ -47,7 +47,6 @@ module _ {ℓ} where
     (isEmbedding→Inj (h .fst) x y e)
 
 module _ {ℓ} where
-  -- Soundness is a proposition, so comparisons preserve no extra data.
   soundDecoration : Decoration (Spans ℓ ℓ) (λ X → X) (λ _ _ → isSound)
   soundDecoration .Decoration.id₁ᴰ A = soundId {A = A}
   soundDecoration .Decoration.comp₁ᴰ _ _ _ {U} {L} = soundCompose U L

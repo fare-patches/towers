@@ -6,21 +6,18 @@
 module Towers.Category where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Foundations.Equiv using (_≃_)
 open import Cubical.Data.Sigma
 import Cubical.HITs.SetQuotients as SQ
 open import Cubical.Categories.Category.Base using (Category)
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Span.Bicategory using (Spans; SpanCategory)
 open import Cubical.Categories.Span.Map using (idSpanMap; ⋆MapIdL)
-import Cubical.Categories.Span.Marked.Equivalence as E
 import Cubical.Categories.Span.Split as L
 import Cubical.Categories.Span.Marked as M
 open import Cubical.WildCat.Base using (WildCatIso; wildiso)
 open import Cubical.WildCat.Bicategory
 open import Cubical.WildCat.Bicategory.Decorated
 open import Cubical.WildCat.Bicategory.HomProperty₂
-import Cubical.WildCat.Base as W
 open import Cubical.WildCat.Bicategory.Homotopy
 open import Towers.Implementation
 open import Towers.Soundness.Properties using (soundDecoration)
@@ -28,7 +25,8 @@ open import Towers.Structural.Properties
   using (splitTotalDecoration; splitLocallyTotalDecoration)
 open import Towers.Test using (SimpleSystem)
 open import Towers.Suffix.Properties using (observableAndCompleteDecoration)
-open import Towers.TotalLocallyTotal
+open import Towers.TotalLocallyTotal.Preservation
+  using (presentationDecoration; preserving)
 
 open Functor
 
@@ -77,6 +75,8 @@ module _ {ℓ : Level} where
     forgetToSpans .F-id = refl
     forgetToSpans .F-seq = SQ.elimProp2 (λ _ _ → SQ.squash/ _ _) (λ _ _ → refl)
 
+  -- Soundness is a proposition. Forgetful and preserving comparisons
+  -- therefore coincide on sound implementations.
   SoundBicategory :
     WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
   SoundBicategory =
@@ -122,23 +122,3 @@ module _ {ℓ : Level} where
   PreservingTotalLocallyTotalCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
   PreservingTotalLocallyTotalCategory =
     homotopyCategory PreservingTotalLocallyTotalBicategory
-
-  open Presentation using (choice)
-
-  module _ {X Y : System {ℓ}} (F G : Presented X Y) where
-    private
-      Cells = WildBicategory.hom PreservingTotalLocallyTotalBicategory
-        X Y W.[ F , G ]
-      Keeps = E.PreservesChoice (choice (F .snd)) (choice (G .snd))
-
-    -- Changing the description of the state action leaves the span
-    -- map and its proof of preservation of selected transitions intact.
-    comparisons : Cells ≃
-      (Σ[ p ∈ Σ _ Keeps ]
-        L.preservesLifts (underlying F) (underlying G) (p .fst))
-    comparisons = Σ-cong-equiv-fst
-      {B = λ p → L.preservesLifts (underlying F) (underlying G) (p .fst)}
-      (E.markedMapEquiv (choice (F .snd)) (choice (G .snd)))
-
-    representatives : (u : Cells) → Keeps (u .fst .fst)
-    representatives u = comparisons .fst u .fst .snd

@@ -27,7 +27,7 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
 
 -- Apply the modality to each answer, so a mere lift of every request
 -- does not require choosing a single function that supplies all lifts.
-module ModalLifting (D : ModalFamily) {ℓ} {A C : System {ℓ}}
+module ModalCompleteness (D : ModalFamily) {ℓ} {A C : System {ℓ}}
                     (I : Implementation A C) where
   open View I
   open Modality (ModalFamily.modalityAt D {ℓ}) using (◯)
@@ -46,9 +46,9 @@ module ModalLifting (D : ModalFamily) {ℓ} {A C : System {ℓ}}
     ◯ (Σ[ f ∈ O.Hom[ x , y ] ] Functor.F-hom Φ {x} {y} f ≡
       subst (λ a → A [ Φ ⟅ x ⟆ , a ]) p (Category.id A))
 
-open ModalLifting identityFamily public
+open ModalCompleteness identityFamily public
   using (Completeness; CompletenessForAllTransitions; Convertibility)
-open ModalLifting propTruncFamily public using () renaming
+open ModalCompleteness propTruncFamily public using () renaming
   ( Completeness to isComplete
   ; CompletenessForAllTransitions to isCompleteForAllTransitions
   ; Convertibility to isConvertible

@@ -123,7 +123,8 @@ well, use `HomProperty₂` to restrict comparisons by a proposition.
 chosen representative marks an object by a state and a path from its
 representative to that object. Composition pairs marks. A comparison
 acts on marks and preserves selected transitions. The equivalence
-`Towers.Category.comparisons` identifies this data with a span map,
+[`Towers.TotalLocallyTotal.comparisons`](Towers/TotalLocallyTotal/Properties.agda)
+identifies this data with a span map,
 a path in each fiber carrying the chosen representative to the target
 choice, and preservation of selected transitions. The path includes the
 proof of meaning. `representatives` extracts it from a comparison.

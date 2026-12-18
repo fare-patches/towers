@@ -41,5 +41,5 @@ module _ {ℓ} where
     field
       base : System {ℓ}
       simple : Test base
-      ids : ∀ {x} → simple (Category.id base {x})
+      idSimple : ∀ {x} → simple (Category.id base {x})
       composeSimple : ClosureUnderComposition {C = base} simple

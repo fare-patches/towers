@@ -14,7 +14,7 @@ module _ {ℓ} where
   observableAndCompleteDecoration :
     Decoration (Spans ℓ ℓ) base ObservabilityAndCompleteness
   observableAndCompleteDecoration .Decoration.id₁ᴰ A =
-    observableId (base A) (simple A) (ids A) ,
+    observableId (base A) (simple A) (idSimple A) ,
     completeId (base A) (simple A)
 
   -- Lower completeness lifts the simple suffix requested by the upper
