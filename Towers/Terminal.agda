@@ -41,7 +41,7 @@ fails sound = invisible (sound start {true} (λ _ → tt)
 
 -- The concrete event is always enabled, so termination soundness holds
 -- vacuously. Its abstract effect is always the identity.
-open import Towers.Ambiguity using (Effects; _∙ₑ_)
+open import Towers.Counterexamples.Effects using (Effects; _∙ₑ_)
 open import Cubical.Data.Unit using (Unit)
 open import Cubical.Data.Bool using (true≢false)
 open import Cubical.Categories.Functor.Base using (Functor; 𝟙⟨_⟩)

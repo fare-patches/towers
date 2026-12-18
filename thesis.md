@@ -27,10 +27,10 @@ $C$. This has two independent requirements.
 
 `View.ObservationWitness I c` denotes the fiber
 of the concrete leg over $c$. `observationUnique` proves that soundness
-makes this fiber a proposition. The Boolean witnesses in
-[ObservationWitnesses](Towers/Counterexamples/ObservationWitnesses.agda)
-give a fully faithful example that fails this test even though all
-witnesses agree on their abstract meaning (`agrees`).
+makes this fiber a proposition. It may be empty. An implementation can
+leave a state unobservable, but it must account for every concrete
+transition between observable states, even one passing through
+unobservable states.
 
 `sound-id` and `sound-compose` prove closure for arbitrary spans. In the
 pullback, the second projection inherits both properties from the upper
@@ -56,11 +56,31 @@ external observers can distinguish.
   each hom-set. `Descent` eliminates truncation into the abstract hom-set
   using agreement, without choosing representatives.
 
-[Ambiguity](Towers/Ambiguity.agda) checks three one-state examples.
-A concrete effect can be missing, two lifts can disagree on its meaning,
-or two distinct lifts can agree. The last case admits an interpretation
-even though the concrete leg is unfaithful. The proof `notFullyFaithful` shows
-that fullness and agreement together are strictly weaker than `IsFullyFaithful`.
+### How soundness can fail
+
+**Omission of effects** violates fullness. In
+[Omission](Towers/Counterexamples/Omission.agda), `silentOnly` observes
+the only concrete state. Its concrete leg is faithful but admits only
+the identity. The concrete machine can also perform an idempotent event.
+That event has no lift (`missing`), and no continuation can undo it
+(`noRecovery`).
+
+**Confusion of effects** violates faithfulness. In
+[Confusion](Towers/Counterexamples/Confusion.agda), the same full
+concrete leg maps two distinct apex transitions to the concrete identity.
+Changing only the abstract leg reveals two different consequences.
+
+* In `ambiguous`, $\phi$ distinguishes the event from the identity.
+  The two lifts give conflicting abstract meanings (`ambiguous-meaning`).
+* In `agreed`, $\phi$ identifies the two lifts. They are redundant.
+  A functorial interpretation exists (`interpretation`), yet the span
+  still fails structural soundness (`agreed-notSound`).
+
+**Confusion of states** violates the embedding requirement. In
+[ObservationWitnesses](Towers/Counterexamples/ObservationWitnesses.agda),
+each concrete state has two witnesses distinguished by a Boolean.
+They agree on the abstract state (`agrees`), and the concrete leg is
+fully faithful. Even so, the two witnesses are distinct (`notSound`).
 
 ### Ordinary categories and wild bicategories
 
@@ -245,7 +265,7 @@ lifting witnesses before quotienting. Comparisons may forget these choices.
 In an arbitrary span the recovered concrete execution must be the image
 of an apex transition from the given representative. `forget-effect` forgets
 that transition to obtain endpoint recovery. `lift-recovery` reconstructs it
-given `SplitFull`. [Ambiguity](Towers/Ambiguity.agda) shows why the
+given `SplitFull`. [Omission](Towers/Counterexamples/Omission.agda) shows why the
 distinction matters even with a single state.
 
 [Observation](Towers/Observation.agda) defines restricted, budgeted and

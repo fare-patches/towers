@@ -1,5 +1,5 @@
 {-
-  Even a single concrete state suffices. Give every state two observation
+  Confusion of states violates embedding. Give every state two observation
   witnesses and interpret both by the same state. Exchanging the witnesses
   gives a loop of implementations distinct from the constant loop.
 -}
