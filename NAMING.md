@@ -150,6 +150,9 @@ these sets forgets which effects and witnesses realized a successor.
 
 ## Accepted clashes and distant homonyms
 
+* `IsSound` requires j to embed states and be fully faithful, while
+  `IsTerminationSound` requires every reachable terminal concrete state
+  to be observable with a terminal abstract meaning.
 * Type soundness often includes progress. Here progress preservation and
   termination soundness are separate. “Progress and preservation” in typing and
   progress conditions on concurrent algorithms also have different meanings.

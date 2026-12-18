@@ -1,3 +1,8 @@
+{-
+  This module defines structural properties of spans A ← O → C read
+  from A to C. Each existence property and its laws are parameterized
+  by a modality applied separately to each fiber.
+-}
 module Towers.Structural where
 
 open import Cubical.Foundations.Prelude
@@ -18,8 +23,6 @@ open import Cubical.Modalities.Modality using (Modality)
 open import Towers.Implementation
 open import Towers.Spans
 
--- Read the relation from A to C. Each existence condition uses the
--- same modality for every fiber, independently of the other fibers.
 module Modal (D : S.ModalFamily) {ℓ} where
  private variable
   A M C : Category ℓ ℓ
