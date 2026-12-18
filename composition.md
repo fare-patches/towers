@@ -179,5 +179,5 @@ recovers both legs and the chosen path between the middle functors.
 Run the complete development from the repository root.
 
 ```sh
-agda -W error Towers/Everything.agda
+make check
 ```

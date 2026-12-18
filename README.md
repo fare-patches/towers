@@ -9,8 +9,12 @@ check all modules, including examples and counterexamples, from the repository
 root.
 
 ```sh
-agda -W error Towers/Everything.agda
+make check
 ```
+
+`make check` generates `Towers/Everything.agda` from the Agda files under
+`Towers/` and typechecks it with warnings treated as errors. If Agda 2.8.0
+is installed as `agda-2.8`, run `make check AGDA=agda-2.8`.
 
 [cubical]: https://github.com/agda/cubical
 [ccl]: https://github.com/fare-patches/cubical-categorical-logic/tree/8bb835778f133d4854a1f79f2807b2196e6472fc
