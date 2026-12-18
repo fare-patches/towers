@@ -185,7 +185,7 @@ admits no proof of progress. Use `IsBoundedlyLive` with progress as both
 tests for the old one-transition condition. [Runs](Towers/Runs.agda)
 defines `IsLive` for eventual progress. See the [composition table](climbing.md)
 for the cut hypothesis and strong liveness.
-[Skipped](Towers/Skipped.agda) shows how a lower transition can jump
+[Skipped](Towers/Counterexamples/Skipped.agda) shows how a lower transition can jump
 over the only upper-observable point of progress. Both bounded liveness
 and progress preservation can then fail to compose.
 

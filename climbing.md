@@ -30,7 +30,7 @@ choosing a lower output threshold that meets the upper input threshold.
 
 ## A missing midpoint
 
-[Skipped](Towers/Skipped.agda) proves that matching lengths alone do not suffice
+[Skipped](Towers/Counterexamples/Skipped.agda) proves that matching lengths alone do not suffice
 in the partial-functor model. The middle chain has ranks 0, 1, 2. The bottom
 chain has ranks 0, 2 and includes into the middle. The upper implementation
 interprets just 0 and 1 by inclusion. Length is the difference of ranks.
@@ -80,5 +80,5 @@ Use the [pinned dependencies](composition.md#checking-the-proofs) with Agda 2.8.
 ```sh
 agda Towers/Counterexample.agda
 agda Towers/Runs.agda
-agda Towers/Skipped.agda
+agda Towers/Counterexamples/Skipped.agda
 ```

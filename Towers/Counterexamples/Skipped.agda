@@ -1,5 +1,8 @@
--- The lower layer jumps over the only progress upper safe point.
-module Towers.Skipped where
+{-
+  A lower transition skips the only upper-observable point of progress.
+  Bounded liveness and progress preservation both fail to compose.
+-}
+module Towers.Counterexamples.Skipped where
 
 open import Cubical.Foundations.Prelude hiding (lower)
 open import Cubical.Foundations.HLevels
