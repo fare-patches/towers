@@ -9,11 +9,12 @@ open import Cubical.Data.Nat using (ℕ)
 open import Cubical.Data.Nat.Order using (_≤_)
 open import Cubical.Categories.Category
 open import Towers.Implementation
-open import Towers.Bounds using (module Bounds; uniformId)
+open import Towers.Test
+open import Towers.Bounds using (module Bounds; uniformLiveId)
 
 module _ {ℓ} {C : System {ℓ}} (len : ∀ {x y} → C [ x , y ] → ℕ) where
   atLeast : ℕ → Test C
   atLeast n f = Lift _ (n ≤ len f)
 
-  sameThreshold : Bounds.Uniform (idImpl C) atLeast atLeast
-  sameThreshold = uniformId C atLeast
+  sameThreshold : Bounds.UniformLiveness (idImpl C) atLeast atLeast
+  sameThreshold = uniformLiveId C atLeast

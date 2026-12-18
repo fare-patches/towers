@@ -14,16 +14,17 @@ open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
 open import Towers.Soundness using (isSound)
 open import Towers.Structural
-open import Towers.Counterexamples.Effects
+open import Towers.Counterexamples.Fixtures.Effects
 
-erase : Functor Effects Silent
-erase .Functor.F-ob x = x
-erase .Functor.F-hom _ = tt
-erase .Functor.F-id = refl
-erase .Functor.F-seq _ _ = refl
+private
+  erase : Functor Effects Silent
+  erase .Functor.F-ob x = x
+  erase .Functor.F-hom _ = tt
+  erase .Functor.F-id = refl
+  erase .Functor.F-seq _ _ = refl
 
--- The concrete leg even has chosen lifts, but φ distinguishes them.
-ambiguous = S.span Effects 𝟙⟨ Effects ⟩ erase
+  -- The concrete leg even has chosen lifts, but φ distinguishes them.
+  ambiguous = S.span Effects 𝟙⟨ Effects ⟩ erase
 
 full : isFull ambiguous
 full = forgetChoice ambiguous (λ _ _ _ → true , refl)
@@ -31,8 +32,9 @@ full = forgetChoice ambiguous (λ _ _ _ → true , refl)
 ambiguousMeaning : isLocallyInjective ambiguous → ⊥
 ambiguousMeaning d = true≢false (d true false refl)
 
--- Same concrete leg, now φ agrees on its fibers without j being faithful.
-agreed = S.span Effects erase erase
+private
+  -- Same concrete leg, now φ agrees on its fibers without j being faithful.
+  agreed = S.span Effects erase erase
 
 nonfaithful : Functor.isFaithful erase → ⊥
 nonfaithful faithful = true≢false (faithful tt tt true false refl)

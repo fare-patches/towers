@@ -24,10 +24,6 @@ module _ {ℓ} where
   System : Type (ℓ-suc ℓ)
   System = Category ℓ ℓ
 
-  -- Each property supplies its own tests on transitions.
-  Test : System → Type (ℓ-suc ℓ)
-  Test C = ∀ {x y} → C [ x , y ] → Type ℓ
-
   Implementation : System → System → Type (ℓ-suc ℓ)
   Implementation A C = S.Span A C ℓ ℓ
 

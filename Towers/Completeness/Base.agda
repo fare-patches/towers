@@ -10,6 +10,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
+open import Towers.Test
 
 module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
   open View I
@@ -24,9 +25,3 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
   CompletenessForAllTransitions : Type ℓ
   CompletenessForAllTransitions =
     Completeness (λ _ → Unit* {ℓ}) (λ _ → Unit* {ℓ})
-
-module _ {ℓ} {M : System {ℓ}} where
-  -- MU and ML are the simplicity tests on M chosen by U and L.
-  MiddleCompatible : Test M → Test M → Type ℓ
-  MiddleCompatible isSimpleMU isSimpleML =
-    ∀ {x y} (u : M [ x , y ]) → isSimpleMU u → isSimpleML u

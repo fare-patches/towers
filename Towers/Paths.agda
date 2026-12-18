@@ -1,4 +1,5 @@
 {-
+  This generic category lemma can move to Cubical when it has a user there.
   Join paths of transitions when the source moves first and the target
   moves second. The result moves both endpoints simultaneously.
 -}

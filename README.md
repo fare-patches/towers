@@ -15,13 +15,13 @@ make check
 `Towers/` and typechecks it with warnings treated as errors. If Agda 2.8.0
 is installed as `agda-2.8`, run `make check AGDA=agda-2.8`.
 
-[cubical]: https://github.com/fare-patches/cubical/tree/e109e94a7876e00af790e77ecf91cb1ea57d4c00
+[cubical]: https://github.com/fare-patches/cubical/tree/18f5fa169c08df4f01f1d18f05f671d8c325d281
 
 [Naming conventions](NAMING.md) distinguish existence from chosen witnesses.
 
 An [implementation](Towers/Implementation.agda) is an arbitrary span $A \xleftarrow{\phi} O \xrightarrow{j} C$.
 The observation witnesses at $c$ form the fiber of $j$ over $c$.
-[`isSound`](Towers/Soundness.agda) means that $j$ presents a full subcategory
+[`isSound`](Towers/Soundness/Base.agda) means that $j$ presents a full subcategory
 of $C$. It embeds observable states and is fully faithful on transitions.
 A concrete state may be unobservable. In a sound implementation, its observation
 witness is unique up to a path whenever one exists. See [sound spans](thesis.md#soundness-and-fullness-of-the-concrete-leg).

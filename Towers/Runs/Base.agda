@@ -10,6 +10,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
+open import Towers.Test
 
 module _ {ℓ} where
 
@@ -20,8 +21,8 @@ module _ {ℓ} where
     Productive : Test C → Nodes → Type ℓ
     Productive S T = ∀ {y} (f : C [ x , y ]) → T f →
       Σ[ z ∈ Category.ob C ] Σ[ g ∈ C [ y , z ] ] S g × T (f ⋆⟨ C ⟩ g)
-    Closed : Nodes → Type ℓ
-    Closed T = ∀ {y z} (f : C [ x , y ]) (g : C [ y , z ]) →
+    PrefixClosed : Nodes → Type ℓ
+    PrefixClosed T = ∀ {y z} (f : C [ x , y ]) (g : C [ y , z ]) →
       T (f ⋆⟨ C ⟩ g) → T f
 
   module Runs {A C : System {ℓ}} (I : Implementation A C) where
@@ -34,17 +35,8 @@ module _ {ℓ} where
     Liveness : Test A → Test C → Type (ℓ-suc ℓ)
     Liveness P S = (x : O.ob) (T : Tree.Nodes C (concrete x)) →
       T (Category.id C) → Tree.Productive C _ S T →
-        Tree.Closed C _ T → Hit P x T
+        Tree.PrefixClosed C _ T → Hit P x T
 
     StrongLiveness : Test A → Test C → Type (ℓ-suc ℓ)
     StrongLiveness P S = (x : O.ob) (T : Tree.Nodes C (concrete x)) →
       T (Category.id C) → Tree.Productive C _ S T → Hit P x T
-
-    strong→live : (P : Test A) (S : Test C) → StrongLiveness P S → Liveness P S
-    strong→live P S b x T i more _ = b x T i more
-
-    step→strong : (atomic P : Test A) (S : Test C) →
-      (∀ {x y} (f : A [ x , y ]) → atomic f → P f) →
-      StrongLiveness atomic S → StrongLiveness P S
-    step→strong atomic P S sub b x T i more with b x T i more
-    ... | y , g , tg , ag = y , g , tg , sub _ ag

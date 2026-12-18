@@ -7,8 +7,11 @@ module Towers.Observation.Base where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
+open import Cubical.Data.Nat using (ℕ)
+open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Category
 open import Towers.Implementation
+open import Towers.Test
 
 module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
   open View I
@@ -22,10 +25,43 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
   Observability : Test C → Type ℓ
   Observability isSimple = (x : O.ob) → ObservabilityFrom isSimple x
 
-module _ {ℓ} {C : System {ℓ}} where
-  ComposableTests : Test C → Test C → Test C → Type ℓ
-  ComposableTests P Q R = ∀ {x y z} (s : C [ x , y ]) (t : C [ y , z ]) →
-    P s → Q t → R (s ⋆⟨ C ⟩ t)
+module _ {ℓ} where
 
-  ClosureUnderComposition : Test C → Type ℓ
-  ClosureUnderComposition S = ComposableTests S S S
+  module RecoveryConditions {A C : System {ℓ}} (I : Implementation A C) where
+    open View I
+    -- A reachable state need not be observable. Recoveries keep the
+    -- transition, so multiple effects with the same target are allowed.
+    Recovery : Test C → Category.ob C → Type ℓ
+    Recovery isSimple z = Σ[ y ∈ O.ob ] Σ[ g ∈ C [ z , concrete y ] ] isSimple g
+
+    Reachable : Type ℓ
+    Reachable = Σ[ z ∈ Category.ob C ] Σ[ x ∈ O.ob ] C [ concrete x , z ]
+
+    module AtTest (isSimple : Test C) where
+      EndpointRecovery : Type ℓ
+      EndpointRecovery = (x : O.ob) {z : Category.ob C} →
+        C [ concrete x , z ] → Recovery isSimple z
+
+      RestrictedObservability : (valid : Category.ob A → Type ℓ) → Type ℓ
+      RestrictedObservability valid =
+        (x : O.ob) → valid (Φ ⟅ x ⟆) → ObservabilityFrom I isSimple x
+
+      BudgetedObservability : Test C → Type ℓ
+      BudgetedObservability budget = Observability I (λ f → isSimple f × budget f)
+
+      BoundedObservability : (∀ {x y} → C [ x , y ] → ℕ) → Type ℓ
+      BoundedObservability cost = Σ[ n ∈ ℕ ]
+        BudgetedObservability (within {C = C} cost n)
+
+      meaning : ∀ {z} → Recovery isSimple z → Category.ob A
+      meaning r = Φ ⟅ r .fst ⟆
+
+      -- E can be equality or equivalence modulo simple reductions.
+      UniqueUpTo : (Category.ob A → Category.ob A → Type ℓ) → Type ℓ
+      UniqueUpTo E = (x : O.ob) {z : Category.ob C} → C [ concrete x , z ] →
+        (r s : Recovery isSimple z) → E (meaning r) (meaning s)
+
+      StrongObservability : (Category.ob A → Category.ob A → Type ℓ) → Type ℓ
+      StrongObservability E = Observability I isSimple × UniqueUpTo E
+
+    open AtTest public

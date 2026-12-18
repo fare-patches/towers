@@ -8,11 +8,24 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
+open import Towers.Test
 open import Towers.Cuts
 open import Towers.Paths
 open import Towers.Runs.Base
 
 module _ {ℓ} where
+
+  module _ {A C : System {ℓ}} (I : Implementation A C) where
+    open Runs I
+
+    strong→live : (P : Test A) (S : Test C) → StrongLiveness P S → Liveness P S
+    strong→live P S b x T i more _ = b x T i more
+
+    step→strong : (atomic P : Test A) (S : Test C) →
+      (∀ {x y} (f : A [ x , y ]) → atomic f → P f) →
+      StrongLiveness atomic S → StrongLiveness P S
+    step→strong atomic P S sub b x T i more with b x T i more
+    ... | y , g , tg , ag = y , g , tg , sub _ ag
 
   module _ (X : System {ℓ}) where
     open Runs (idImpl X)
@@ -22,7 +35,7 @@ module _ {ℓ} where
     ... | y , g , pg , tg = y , g , subst T (Category.⋆IdL X g) tg , pg
 
     liveId : (P : Test X) → Liveness P P
-    liveId P = strong→live P P (stronglyLiveId P)
+    liveId P = strong→live (idImpl X) P P (stronglyLiveId P)
 
   module Tower {A M C : System {ℓ}} (U : Implementation A M)
                (L : Implementation M C)
@@ -50,9 +63,9 @@ module _ {ℓ} where
 
       live : Upper.Liveness P Q → ∀ {m} (p : VU.concrete x ≡ m)
         (T : Tree.Nodes M m) → T (Category.id M) → Tree.Productive M _ Q T →
-        Tree.Closed M _ T → Result p T
+        Tree.PrefixClosed M _ T → Result p T
       live hi = J (λ m p → (T : Tree.Nodes M m) → T (Category.id M) →
-        Tree.Productive M _ Q T → Tree.Closed M _ T → Result p T)
+        Tree.Productive M _ Q T → Tree.PrefixClosed M _ T → Result p T)
         (λ T r n c → exact T (hi x T r n c))
 
       strong : Upper.StrongLiveness P Q → ∀ {m} (p : VU.concrete x ≡ m)
@@ -111,8 +124,9 @@ module _ {ℓ} where
         ((h , g) , stitch M p (sym (cong fst eq)) e (λ i → eq (~ i) .snd)) ,
         tg , ph
 
-      closed : AdmitsCuts L → Tree.Closed C _ T → Tree.Closed M _ S
-      closed cuts cut {y = m} u v (y , f , tf , eq)
+      prefixClosed : AdmitsCuts L →
+        Tree.PrefixClosed C _ T → Tree.PrefixClosed M _ S
+      prefixClosed cuts cut {y = m} u v (y , f , tf , eq)
         with subst Split (sym eq) (v , refl)
         where
         Split : Arr → Type ℓ
@@ -124,7 +138,7 @@ module _ {ℓ} where
     liveCompose : Upper.Liveness P Q → Lower.Liveness Q R → AdmitsCuts L →
       Composite.Liveness P R
     liveCompose hi lo cuts ((u , x) , p) T root next cut =
-      finish u p (At.live u hi p S start (step hit) (closed cuts cut))
+      finish u p (At.live u hi p S start (step hit) (prefixClosed cuts cut))
       where
       open Image x T root next
       hit : ∀ y f → T (VL.effect f) → Lower.Hit Q y (Tail y f)

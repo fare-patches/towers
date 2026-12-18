@@ -15,17 +15,18 @@ import Cubical.Categories.Span as S
 open import Towers.Implementation using (Implementation)
 open import Towers.Soundness using (isSound)
 open import Towers.Structural
-open import Towers.Observation using (module Observation; Observability)
-open import Towers.Counterexamples.Effects
+open import Towers.Observation using (module RecoveryConditions; Observability)
+open import Towers.Counterexamples.Fixtures.Effects
 
-includeId : Functor Silent Effects
-includeId .Functor.F-ob x = x
-includeId .Functor.F-hom _ = true
-includeId .Functor.F-id = refl
-includeId .Functor.F-seq _ _ = refl
+private
+  includeId : Functor Silent Effects
+  includeId .Functor.F-ob x = x
+  includeId .Functor.F-hom _ = true
+  includeId .Functor.F-id = refl
+  includeId .Functor.F-seq _ _ = refl
 
-silentOnly : Implementation Silent Effects
-silentOnly = S.span Silent 𝟙⟨ Silent ⟩ includeId
+  silentOnly : Implementation Silent Effects
+  silentOnly = S.span Silent 𝟙⟨ Silent ⟩ includeId
 
 faithful : isFaithful silentOnly
 faithful _ _ _ _ _ = refl
@@ -38,7 +39,7 @@ notSound h = missing (forgetChoice silentOnly
   (fullyFaithful→splitFull silentOnly (h .snd)))
 
 -- No continuation can undo the missing event.
-endpointRecovery : Observation.EndpointRecovery silentOnly (λ _ → Unit)
+endpointRecovery : RecoveryConditions.EndpointRecovery silentOnly (λ _ → Unit)
 endpointRecovery x f = tt , true , tt
 
 noRecovery : Observability silentOnly (λ _ → Unit) → ⊥

@@ -12,7 +12,7 @@ and a concrete effect. Neither effect needs a canonical decomposition.
 
 ### Soundness and fullness of the concrete leg
 
-[Soundness](Towers/Soundness.agda) defines soundness for a span
+[Soundness](Towers/Soundness/Base.agda) defines soundness for a span
 $A \xleftarrow{\phi} O \xrightarrow{j} C$.
 A span is `isSound` when its concrete leg $j$ presents a full subcategory of
 $C$. This has two independent requirements.
@@ -203,20 +203,20 @@ unreachable from 0.
 admits no proof of progress. Use `BoundedLiveness` with progress as both
 tests for the old one-transition condition. [Runs](Towers/Runs/Base.agda)
 defines `Liveness` for eventual progress. See the [composition table](climbing.md)
-for [the cut hypothesis](Towers/Cuts.agda) and strong liveness.
+for [the cut hypothesis](Towers/Cuts/Base.agda) and strong liveness.
 [Skipped](Towers/Counterexamples/Skipped.agda) shows how a lower transition can jump
 over the only upper-observable point of progress. Both bounded liveness
 and progress preservation can then fail to compose.
 
 [Bounds](Towers/Bounds/Base.agda) distinguishes chosen step boundaries from
-arbitrary cuts. `Uniform` supplies a concrete threshold for every abstract
-threshold. `bounded→live` needs evidence that executions reach the threshold.
+arbitrary cuts. `UniformLiveness` supplies a concrete threshold for every abstract
+threshold. `boundedLive→live` needs evidence that executions reach the threshold.
 Positive real increments alone can have a finite sum. `countDiverges`
-supplies this evidence for counting steps. `BoundedStrong` uses a fixed
+supplies this evidence for counting steps. `BoundedStrongLiveness` uses a fixed
 number of steps. Use the atomic test for strong step preservation.
-`bounded→strong` proves the first implication. [Runs](Towers/Runs/Base.agda)
+`boundedStrongLive→strongLive` proves the first implication. [Runs](Towers/Runs/Properties.agda)
 gives `step→strong` and `strong→live`.
-On the identity, `boundedId` and `uniformId` reuse the requested thresholds.
+On the identity, `boundedLiveId` and `uniformLiveId` reuse the requested thresholds.
 `stronglyLiveId` takes the first productive step and `liveId` follows.
 
 ## §3.2.4 — Termination soundness and dead-end freedom
@@ -273,7 +273,7 @@ that transition to obtain endpoint recovery. `liftRecovery` reconstructs it
 given `SplitFull`. [Omission](Towers/Counterexamples/Omission.agda) shows why the
 distinction matters even with a single state.
 
-[Observation](Towers/Observation/Properties.agda) defines restricted, budgeted and
+[Observation](Towers/Observation/Base.agda) defines restricted, budgeted and
 strong variants. Strong observation gives a meaning on reachable states
 independent of the recovery up to the supplied relation. Agreement with
 the original interpretation uses simple identities. The identity case (`stronglyObservableId`) needs
@@ -282,7 +282,7 @@ covers ordinary recovery and its counterexample.
 
 ## §§2.3 and 3.3 — Parallel systems
 
-[Parallel](Towers/Parallel.agda) constructs independent products and proves
+[Parallel](Towers/Parallel/Properties.agda) constructs independent products and proves
 componentwise completeness and recovery. A barrier on a decidable selection
 recovers those components and proves that all others perform identity effects.
 The proof assumes identities are simple. It does not assume the product can
@@ -298,7 +298,7 @@ This development does not cover later thesis chapters.
 ## Diagram audit
 
 The identifiers below refer to the supplied `diagram-db.lisp`. Black data
-are inputs and blue data are witnesses. [Diagrams](Towers/Diagrams.agda)
+are inputs and blue data are witnesses. [Diagrams](Towers/Diagrams/Base.agda)
 keeps the written variants distinct where the prose changes a label.
 
 | Diagram | Agda reading and editorial action |
@@ -307,9 +307,9 @@ keeps the written variants distinct where the prose changes a label.
 | `totality`, `fullness` | `SplitTotal`, `SplitLocallyTotal`. Rename the second in the thesis. Both concrete endpoints are inputs for local totality. |
 | `step-completeness` | `StepCompleteness` limits the request to A₁ and allows arbitrary C. The lower layer may need to lift a non-atomic effect. |
 | `weak-completeness` | Retired. The counterexample in §3.2.2 invalidates the composition claim. |
-| `non-advancing-preserves-observability` | `PreservesObservation` supplies the endpoint for stuttering transitions. The additional Aˢ conclusion is outside this property. The reversed diagram uses `Backward`. |
+| `non-advancing-preserves-observability` | `PreservesObservation` supplies the endpoint for stuttering transitions. The additional Aˢ conclusion is outside this property. The reversed diagram uses `BackwardLifting`. |
 | `liveness`, `bounded-liveness` | Interior cuts are permitted. A single progress transition is the special bound discussed above. |
-| `strong-liveness`, `bounded-strong-liveness` | Use actual atomic boundaries. `MeasuredStrong` tests the cumulative effect of an arbitrary segment. The step count specialization requires its own bound. |
+| `strong-liveness`, `bounded-strong-liveness` | Use actual atomic boundaries. `MeasuredStrongLiveness` tests the cumulative effect of an arbitrary segment. The step count specialization requires its own bound. |
 | `relevance`, `advance-preservation` | The abstract progress transition in the premise witnesses enabledness. The output transition can differ. Dead-end freedom tests the whole extended concrete arrow. The terminal counterexample satisfies `PreservesObservation`. |
 | `observability`, `observability-3` | Only the suffix is constrained. An observable endpoint suffices given `SplitFull`. Otherwise require an apex transition for the whole composite. The two suffixes must compose into an accepted suffix. Their tests may differ. |
 

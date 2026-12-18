@@ -18,10 +18,11 @@ open import Towers.Implementation using (Implementation; System)
 open import Towers.Structural.Base using (Injectivity; isFullyFaithful)
 open import Towers.Soundness using (isSound; observationUnique)
 
-module _ {ℓ} (X : System {ℓ}) where
-  observe : Type ℓ → Implementation X X
-  observe D = S.span (FullSubcategory X (λ _ → D))
-    (FullInclusion X _) (FullInclusion X _)
+private
+  module _ {ℓ} (X : System {ℓ}) where
+    observe : Type ℓ → Implementation X X
+    observe D = S.span (FullSubcategory X (λ _ → D))
+      (FullInclusion X _) (FullInclusion X _)
 
 module _ (X : System {ℓ-zero}) (x : Category.ob X) where
   private

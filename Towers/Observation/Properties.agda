@@ -10,6 +10,7 @@ open import Cubical.Data.Nat.Order using (_≤_; ≤-trans; ≤-+-≤)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
+open import Towers.Test
 open import Towers.Completeness.Base
 open import Towers.Paths
 open import Towers.Structural.Base using (SplitFull)
@@ -69,23 +70,12 @@ module _ {ℓ} {A M C : System {ℓ}}
 
 module _ {ℓ} where
 
-  within : {C : System {ℓ}} → (∀ {x y} → C [ x , y ] → ℕ) → ℕ → Test C
-  within cost n f = Lift ℓ (cost f ≤ n)
-
-  module Observation {A C : System {ℓ}} (I : Implementation A C) where
+  module RecoveryLaws {A C : System {ℓ}} (I : Implementation A C) where
     open View I
-    -- A reachable state need not be observable. Recoveries keep the
-    -- transition, so multiple effects with the same target are allowed.
-    Recovery : Test C → Category.ob C → Type ℓ
-    Recovery isSimple z = Σ[ y ∈ O.ob ] Σ[ g ∈ C [ z , concrete y ] ] isSimple g
-
-    Reachable : Type ℓ
-    Reachable = Σ[ z ∈ Category.ob C ] Σ[ x ∈ O.ob ] C [ concrete x , z ]
+    open RecoveryConditions I using (Recovery; Reachable)
 
     module _ (isSimple : Test C) where
-      EndpointRecovery : Type ℓ
-      EndpointRecovery = (x : O.ob) {z : Category.ob C} →
-        C [ concrete x , z ] → Recovery isSimple z
+      open RecoveryConditions.AtTest I isSimple
 
       forgetEffect : Observability I isSimple → EndpointRecovery
       forgetEffect obs x f with obs x f
@@ -98,35 +88,14 @@ module _ {ℓ} where
       ... | y , g , sg with full x y (f ⋆⟨ C ⟩ g)
       ... | h , e = y , h , g , sg , e
 
-      RestrictedObservability : (valid : Category.ob A → Type ℓ) → Type ℓ
-      RestrictedObservability valid =
-        (x : O.ob) → valid (Φ ⟅ x ⟆) → ObservabilityFrom I isSimple x
-
       restrict : Observability I isSimple → (valid : Category.ob A → Type ℓ) →
         RestrictedObservability valid
       restrict obs valid x _ = obs x
 
-      Bounded : Test C → Type ℓ
-      Bounded budget = Observability I (λ f → isSimple f × budget f)
-
-      BoundedObservability : (∀ {x y} → C [ x , y ] → ℕ) → Type ℓ
-      BoundedObservability cost = Σ[ n ∈ ℕ ] Bounded (within {C} cost n)
-
       forgetBound : (budget : Test C) →
-        Bounded budget → Observability I isSimple
+        BudgetedObservability budget → Observability I isSimple
       forgetBound budget obs x f with obs x f
       ... | y , h , g , (sg , _) , e = y , h , g , sg , e
-
-      meaning : ∀ {z} → Recovery isSimple z → Category.ob A
-      meaning r = Φ ⟅ r .fst ⟆
-
-      -- E can be equality or equivalence modulo simple reductions.
-      UniqueUpTo : (Category.ob A → Category.ob A → Type ℓ) → Type ℓ
-      UniqueUpTo E = (x : O.ob) {z : Category.ob C} → C [ concrete x , z ] →
-        (r s : Recovery isSimple z) → E (meaning r) (meaning s)
-
-      StrongObservability : (Category.ob A → Category.ob A → Type ℓ) → Type ℓ
-      StrongObservability E = Observability I isSimple × UniqueUpTo E
 
       extend : Observability I isSimple → Reachable → Category.ob A
       extend obs (_ , x , f) = meaning (forgetEffect obs x f)
@@ -146,10 +115,10 @@ module _ {ℓ} where
 
   module _ (X : System {ℓ}) (simple : Test X)
     (ids : ∀ {x} → simple (Category.id X {x})) where
-    open Observation (idImpl X)
+    open RecoveryConditions (idImpl X)
 
     boundedObservableId : (B : Test X) →
-      (∀ {x} → B (Category.id X {x})) → Bounded simple B
+      (∀ {x} → B (Category.id X {x})) → BudgetedObservability simple B
     boundedObservableId B b =
       observableId X (λ f → simple f × B f) (ids , b)
 
@@ -165,7 +134,7 @@ module _ {ℓ} where
   module _ {A M C : System {ℓ}} (U : Implementation A M)
     (L : Implementation M C) (cost : ∀ {x y} → C [ x , y ] → ℕ) where
     private
-      budget = within {C} cost
+      budget = within {C = C} cost
 
     boundedObservableCompose :
       (subadditive : ∀ {x y z} (s : C [ x , y ]) (t : C [ y , z ]) →

@@ -6,6 +6,10 @@ Give properties English names that also work in the thesis. Reserve
 
 ## Conventions
 
+Put property types in `Base`, proofs in `Properties`, and re-export both
+from the parent module. [Test](Towers/Test.agda) collects transition
+tests, their compatibility conditions and `SimpleSystem`.
+
 Use lower camel case for terms and lemmas, including `idImpl` and
 `totalCompose`. Use `is` for propositional properties such as `isTotal`.
 Use upper camel case for types of data, including `SplitTotal` for

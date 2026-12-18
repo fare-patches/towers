@@ -2,7 +2,7 @@
   Two one-state systems. Effects admits an idempotent event besides
   the identity. Silent admits only the identity.
 -}
-module Towers.Counterexamples.Effects where
+module Towers.Counterexamples.Fixtures.Effects where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Bool using (Bool; true; false; isSetBool)

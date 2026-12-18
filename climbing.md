@@ -9,15 +9,15 @@ All existentials here give witnesses.
 
 | Property | Definition | Identity | Composition and sufficient assumptions |
 | --- | --- | --- | --- |
-| [Soundness](Towers/Soundness.agda) | `isSound` | `soundId` | `soundCompose`, no extra assumptions |
+| [Soundness](Towers/Soundness/Base.agda) | `isSound` | `soundId` | `soundCompose`, no extra assumptions |
 | [Totality](Towers/Structural/Properties.agda) | `SplitTotal` | `splitTotalId` | `splitTotalCompose`, no extra assumptions |
 | [Completeness, all transitions](Towers/Completeness/Properties.agda) | `CompletenessForAllTransitions` | `completeAllId` | `completeAllCompose`, no extra assumptions |
 | [Completeness, simple transitions](Towers/Completeness/Properties.agda) | `Completeness` | `completeId` | `completeCompose`, compatible middle tests |
 | [Observability](Towers/Observation/Properties.agda) | `Observability` | `observableId`, simple identities | `observableCompose`, lower simple lifting, compatible middle tests and `ComposableTests` for suffixes |
 | [Progress preservation](Towers/Progress/Properties.agda) | `ProgressPreservationFor` | `progressId` | `progressCompose`, lower layer lifts the requested progress transition |
 | [Termination soundness](Towers/Progress/Properties.agda) | `TerminationSoundness` | `terminationSoundId` | `terminationSoundCompose`, matching progress structures and lower `SplitFull` |
-| [Cuts](Towers/Cuts.agda) | `AdmitsCuts` | `cutsId` | `cutsCompose`, no extra assumptions |
-| [Bounded liveness](Towers/Bounds/Properties.agda) | `BoundedLiveness` | `boundedId` | `boundedCompose`, matching middle test and lower `AdmitsCuts` |
+| [Cuts](Towers/Cuts/Base.agda) | `AdmitsCuts` | `cutsId` | `cutsCompose`, no extra assumptions |
+| [Bounded liveness](Towers/Bounds/Properties.agda) | `BoundedLiveness` | `boundedLiveId` | `boundedLiveCompose`, matching middle test and lower `AdmitsCuts` |
 | [Liveness](Towers/Runs/Properties.agda) | `Liveness` | `liveId` | `liveCompose`, matching progress and lower `AdmitsCuts` |
 | [Strong liveness](Towers/Runs/Properties.agda) | `StrongLiveness` | `stronglyLiveId` | `stronglyLiveCompose`, lower output qualifies as an upper atomic step |
 

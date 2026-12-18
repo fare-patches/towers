@@ -6,11 +6,13 @@
 module Towers.Progress.Base where
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Data.Sum using (_⊎_)
 open import Cubical.Data.Sigma
 open import Cubical.Data.Empty using (⊥)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
+open import Towers.Test
 
 private variable
   ℓ ℓ' : Level
@@ -42,14 +44,64 @@ module _ {ℓ} where
       Σ[ y ∈ O.ob ] Σ[ f ∈ O.Hom[ x , y ] ]
         isProgressC (effect f) × isProgressA (Functor.F-hom Φ f)
 
-  module Motion (X : System {ℓ}) (D : Progress X ℓ) where
+  module SystemDynamics (X : System {ℓ}) (D : Progress X ℓ) where
     open Progress D
     Enabled : Category.ob X → Type ℓ
     Enabled x = Σ[ y ∈ Category.ob X ] Σ[ f ∈ X [ x , y ] ] isProgress f
     Terminal : Category.ob X → Type ℓ
     Terminal x = Enabled x → ⊥
 
-    -- Following a transition from a terminal state still leaves us terminal.
-    terminalAfter : ∀ {x y} → X [ x , y ] → Terminal x → Terminal y
-    terminalAfter f stop (z , g , adv) =
-      stop (z , (f ⋆⟨ X ⟩ g) , transˡ f g adv)
+  module Dynamics {A C : System {ℓ}} (I : Implementation A C)
+    (DA : Progress A ℓ) (DC : Progress C ℓ) where
+    open View I
+    module P = SystemDynamics A DA
+    module Q = SystemDynamics C DC
+    module AA = Progress DA
+    module CC = Progress DC
+
+    PreservesObservation : Type ℓ
+    PreservesObservation = ∀ {x y} (f : C [ x , y ]) →
+      CC.isStuttering f → ObservationWitness x → ObservationWitness y
+
+    -- A reachable terminal state must itself be observable.
+    TerminationSoundness : Type ℓ
+    TerminationSoundness = (x : O.ob) {z : Category.ob C} →
+      C [ concrete x , z ] → Q.Terminal z →
+      Σ[ oz ∈ ObservationWitness z ] P.Terminal (Φ ⟅ oz .fst ⟆)
+
+    DeadEndFreedom : Type ℓ
+    DeadEndFreedom = (x : O.ob) → P.Enabled (Φ ⟅ x ⟆) →
+      {z : Category.ob C} (f : C [ concrete x , z ]) →
+      Σ[ y ∈ O.ob ] Σ[ g ∈ C [ z , concrete y ] ]
+        Σ[ u ∈ O.Hom[ x , y ] ] (effect u ≡ (f ⋆⟨ C ⟩ g)) ×
+          CC.isProgress (effect u) × AA.isProgress (Functor.F-hom Φ u)
+
+    ProgressPreservation : Type ℓ
+    ProgressPreservation =
+      ProgressPreservationFor I AA.isProgress CC.isProgress
+
+    -- Terminality alone supplies no observation witness for the endpoint.
+    TerminalObservable : Type ℓ
+    TerminalObservable = (x : O.ob) {z : Category.ob C} →
+      C [ concrete x , z ] → Q.Terminal z → ObservationWitness z
+
+    -- A recovery suffix out of a terminal state cannot make progress.
+    -- Reflection, in the reverse direction to PreservesObservation, suffices.
+    ReflectsObservation : Type ℓ
+    ReflectsObservation = ∀ {x y} (f : C [ x , y ]) →
+      CC.isStuttering f → ObservationWitness y → ObservationWitness x
+
+    -- The recovered meaning must still admit progress, or the prefix
+    -- must already have achieved progress at both levels.
+    ProgressOrEnabled : Type ℓ
+    ProgressOrEnabled = (x y : O.ob) (u : O.Hom[ x , y ]) →
+      P.Enabled (Φ ⟅ x ⟆) →
+      (CC.isProgress (effect u)
+        × AA.isProgress (Functor.F-hom Φ {x} {y} u)) ⊎ P.Enabled (Φ ⟅ y ⟆)
+
+    -- A concrete loop can make progress forever with constant meaning.
+    -- Reflection rules this out. Deciding enabledness supplies an actual
+    -- transition when the stuck-state alternative is impossible.
+    ReflectsProgress : Type ℓ
+    ReflectsProgress = (x y : O.ob) (f : O.Hom[ x , y ]) →
+      CC.isProgress (effect f) → AA.isProgress (Functor.F-hom Φ {x} {y} f)
