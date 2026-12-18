@@ -19,6 +19,8 @@ import Cubical.Categories.Span as S
 open import Cubical.Modalities.Family
   using (ModalFamily; propTruncFamily; identityFamily)
 open import Cubical.Modalities.Modality using (Modality)
+open import Cubical.Categories.Span.Bicategory using (Spans)
+open import Cubical.WildCat.Bicategory.Decorated using (Decoration)
 open import Towers.Implementation
 open import Towers.Structural.Base
 
@@ -216,3 +218,16 @@ module _ {ℓ} where
       lo f g (sym (fromPathP {A = along} p) ∙
         cong (transport (λ i → along i)) (hi u v e) ∙ fromPathP {A = along} q)
       where along = λ i → M [ x .snd i , y .snd i ]
+
+module _ {ℓ} where
+  splitTotalDecoration :
+    Decoration (Spans ℓ ℓ) (λ X → X) (λ _ _ → SplitTotal)
+  splitTotalDecoration .Decoration.id₁ᴰ A = splitTotalId {A = A}
+  splitTotalDecoration .Decoration.comp₁ᴰ _ _ _ {U} {L} =
+    splitTotalCompose U L
+
+  splitLocallyTotalDecoration :
+    Decoration (Spans ℓ ℓ) (λ X → X) (λ _ _ → SplitLocallyTotal)
+  splitLocallyTotalDecoration .Decoration.id₁ᴰ A = splitLocallyTotalId {A = A}
+  splitLocallyTotalDecoration .Decoration.comp₁ᴰ _ _ _ {U} {L} =
+    splitLocallyTotalCompose U L

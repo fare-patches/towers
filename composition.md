@@ -105,7 +105,7 @@ The earlier term “safe” refers to the simplicity test in these arguments.
 
 ## Review of the existing model
 
-* The library's [Span.Properties](https://github.com/fare-patches/cubical/blob/18f5fa169c08df4f01f1d18f05f671d8c325d281/Cubical/Categories/Span/Properties.agda) proves both unit laws and associativity. The laws require no simplicity tests. [Suffix.agda](Towers/Suffix.agda) fixes a test on each `SimpleSystem` when a category needs matching tests.
+* The library's [Span.Properties](https://github.com/fare-patches/cubical/blob/18f5fa169c08df4f01f1d18f05f671d8c325d281/Cubical/Categories/Span/Properties.agda) proves both unit laws and associativity. The laws require no simplicity tests. [Test.agda](Towers/Test.agda) fixes a test on each `SimpleSystem` when a category needs matching tests.
 * `BoundedLiveness` now requires a factorization of the supplied execution. See [the liveness results](climbing.md).
 * `ObservationWitness`, both simplicity predicates, and `Progress.isProgress` take values in `Type`. Describing them as subsets would ordinarily require proposition-valued membership. The present types allow richer evidence, and the interpretation can depend on that evidence. The composition proofs preserve it.
 
@@ -146,8 +146,8 @@ For three spans, `surjectiveAssoc` and `fullAssoc` in
 [Span.Properties](https://github.com/fare-patches/cubical/blob/18f5fa169c08df4f01f1d18f05f671d8c325d281/Cubical/Categories/Span/Properties.agda)
 both hold by `refl`. Applying the associator to a chosen object or effect
 gives the other bracketing's choice, including the equation in its fiber.
-For effects, [Towers.Split](Towers/Split.agda) also requires preservation
-by all comparisons in the bicategory. [Towers.TotalLocallyTotal](Towers/TotalLocallyTotal.agda)
+For effects, [Towers.Category](Towers/Category.agda) also requires preservation
+by all comparisons in the bicategory. [Towers.TotalLocallyTotal](Towers/TotalLocallyTotal/Properties.agda)
 adds actions on state marks, so comparisons also preserve the chosen
 representatives.
 

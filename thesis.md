@@ -35,8 +35,8 @@ unobservable states.
 `soundId` and `soundCompose` prove closure for arbitrary spans. In the
 pullback, the second projection inherits both properties from the upper
 concrete leg. Composing it with the lower concrete leg gives the result.
-[Category](Towers/Category.agda) packages these laws as `SoundSpans` and
-its ordinary quotient `SoundSpanCategory`.
+[Category](Towers/Category.agda) packages these laws as `SoundBicategory` and
+its ordinary quotient `SoundCategory`.
 
 For fixed $x,y$ in $O$, `isFull` says that every concrete effect from
 $j(x)$ to $j(y)$ has a preimage in $O(x,y)$. Applying $\phi$ to any lift
@@ -109,20 +109,21 @@ and the triangle and pentagon paths, with no further higher coherence.
 
 ### Adding properties
 
-`Composable` supplies evidence on identities and combines evidence under
-`_I⋆_`. The operation `_and_` combines two such packages componentwise.
-A `Closed` structure specifies the presenting data and its identity and
-composition operations, together with a `preserves` condition on 2-cells.
-It must hold for identities, both compositions and both directions of
-the unitors and associator. Proof-relevant actions belong in the base
-bicategory. The additional condition is propositional.
+Cubical's `Decoration` supplies identity and composition operations for
+a family of choices. The product
+`splitTotalDecoration ×ᴰ splitLocallyTotalDecoration` combines them
+componentwise. Applying `decorated` admits all span maps. To preserve
+choices of states, start with marked spans. To preserve chosen lifts as
+well, use `HomProperty₂` to restrict comparisons by a proposition.
 
-[Towers.TotalLocallyTotal](Towers/TotalLocallyTotal.agda) builds `TotalLocallyTotalBicategory`
-and `TotalLocallyTotalCategory` for `total and locallyTotal`. The graph of a
+[Towers.Category](Towers/Category.agda) assembles
+`PreservingTotalLocallyTotalBicategory` and
+`PreservingTotalLocallyTotalCategory` from these
+[presentations](Towers/TotalLocallyTotal/Base.agda). The graph of a
 chosen representative marks an object by a state and a path from its
 representative to that object. Composition pairs marks. A comparison
 acts on marks and preserves selected transitions. The equivalence
-`Towers.TotalLocallyTotal.comparisons` identifies this data with a span map,
+`Towers.Category.comparisons` identifies this data with a span map,
 a path in each fiber carrying the chosen representative to the target
 choice, and preservation of selected transitions. The path includes the
 proof of meaning. `representatives` extracts it from a comparison.
@@ -138,8 +139,8 @@ are guaranteed for every composable pair of the systems under consideration.
 
 ### Preserving chosen lifts
 
-[Towers.Split](Towers/Split.agda) gives the stricter `LocallyTotalBicategory`
-and `LocallyTotalCategory`. Fix the two observable endpoints. A concrete effect
+[Towers.Category](Towers/Category.agda) gives the stricter `PreservingLocallyTotalBicategory`
+and `PreservingLocallyTotalCategory`. Fix the two observable endpoints. A concrete effect
 is selected if lifting its interpretation gives back that very effect.
 A comparison must send every selected effect to a selected effect.
 Consequently an invertible comparison relates the choices in both
@@ -262,7 +263,8 @@ also admits identities. `observableCompose` allows separate tests for lower reco
 lifting and composite recovery. For subadditive costs,
 `boundedObservableCompose` adds the two concrete budgets.
 
-[Suffix](Towers/Suffix.agda) constructs `ObservableImplementations` for
+[Category](Towers/Category.agda) uses the [suffix laws](Towers/Suffix/Properties.agda)
+to construct `ForgetfulObservableAndCompleteCategory` for
 systems with a shared middle test and simple transitions closed under
 identity and composition. Before quotienting, `ObservabilityAndCompleteness`
 supplies witnesses for both recovery and exact lifting. Comparisons may forget these choices.

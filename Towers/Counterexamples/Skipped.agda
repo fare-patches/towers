@@ -1,5 +1,5 @@
 {-
-  A lower transition skips the only point observable in the upper layer of progress.
+  A lower transition skips the only progress the upper layer can observe.
   Bounded liveness and progress preservation both fail to compose.
 -}
 module Towers.Counterexamples.Skipped where

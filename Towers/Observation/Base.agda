@@ -47,7 +47,8 @@ module _ {ℓ} where
         (x : O.ob) → valid (Φ ⟅ x ⟆) → ObservabilityFrom I isSimple x
 
       BudgetedObservability : Test C → Type ℓ
-      BudgetedObservability budget = Observability I (λ f → isSimple f × budget f)
+      BudgetedObservability budget =
+        Observability I (λ f → isSimple f × budget f)
 
       BoundedObservability : (∀ {x y} → C [ x , y ] → ℕ) → Type ℓ
       BoundedObservability cost = Σ[ n ∈ ℕ ]

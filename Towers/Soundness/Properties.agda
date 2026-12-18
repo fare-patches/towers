@@ -15,6 +15,8 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Instances.PathPullback
   using (module PathPullback)
+open import Cubical.Categories.Span.Bicategory using (Spans)
+open import Cubical.WildCat.Bicategory.Decorated using (Decoration)
 open import Towers.Implementation
 open import Towers.Structural using
   (isFullyFaithful; fullyFaithfulId; fullyFaithfulCompose; Injectivity)
@@ -43,3 +45,9 @@ module _ {ℓ} where
   sound→injective : (I : Implementation A C) → isSound I → Injectivity I
   sound→injective I h x y e = cong (Functor.F-ob (View.Φ I))
     (isEmbedding→Inj (h .fst) x y e)
+
+module _ {ℓ} where
+  -- Soundness is a proposition, so comparisons preserve no extra data.
+  soundDecoration : Decoration (Spans ℓ ℓ) (λ X → X) (λ _ _ → isSound)
+  soundDecoration .Decoration.id₁ᴰ A = soundId {A = A}
+  soundDecoration .Decoration.comp₁ᴰ _ _ _ {U} {L} = soundCompose U L

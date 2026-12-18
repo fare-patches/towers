@@ -40,8 +40,8 @@ For example, `Towers.Completeness` re-exports
 
 | Construction | What a comparison preserves |
 | --- | --- |
-| [TotalLocallyTotalBicategory](Towers/TotalLocallyTotal.agda) | The chosen representative of each state and the chosen lift at every pair of observable endpoints |
-| [LocallyTotalBicategory](Towers/Split.agda) | Chosen transition lifts at all observable endpoints |
+| [PreservingTotalLocallyTotalBicategory](Towers/Category.agda) | The chosen representative of each state and the chosen lift at every pair of observable endpoints |
+| [PreservingLocallyTotalBicategory](Towers/Category.agda) | Chosen transition lifts at all observable endpoints |
 
 Both constructions allow lifts that need not respect composition.
 Each ordinary category identifies presentations up to comparisons

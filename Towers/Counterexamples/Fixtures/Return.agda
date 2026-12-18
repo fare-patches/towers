@@ -28,7 +28,8 @@ private
   preorder P prop .Category.⋆IdL _ = refl
   preorder P prop .Category.⋆IdR _ = refl
   preorder P prop .Category.⋆Assoc _ _ _ = refl
-  preorder P prop .Category.isSetHom {y = y} = isProp→isSet (isPropΠ λ _ → prop y)
+  preorder P prop .Category.isSetHom {y = y} =
+    isProp→isSet (isPropΠ λ _ → prop y)
 
 Label : Bool → Type₀
 Label false = ⊥

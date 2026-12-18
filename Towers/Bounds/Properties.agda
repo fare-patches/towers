@@ -26,7 +26,8 @@ module _ {ℓ} where
 
       sample : (T : Tree.Nodes C x) → T (Category.id C) →
         Tree.Productive C x step T →
-        (n : ℕ) → Σ[ y ∈ Category.ob C ] Σ[ f ∈ C [ x , y ] ] Σ[ s ∈ Segment n f ]
+        (n : ℕ) → Σ[ y ∈ Category.ob C ] Σ[ f ∈ C [ x , y ] ]
+          Σ[ s ∈ Segment n f ]
           T f × (∀ {z} {u : C [ x , z ]} → At s u → T u)
       sample T i more zero = _ , _ , start , i , λ p → along T i p
       sample T i more (suc n) with sample T i more n
@@ -49,7 +50,8 @@ module _ {ℓ} where
       y , g , prefixClosed (effect g) r (subst T (sym eq) tf) , pg
 
     countDiverges : (S : Test C) (n : ℕ) → LongEnough S (counted S n)
-    countDiverges S n x T i more with Sampling.sample C S (concrete x) T i more n
+    countDiverges S n x T i more
+      with Sampling.sample C S (concrete x) T i more n
     ... | y , f , s , tf , _ = y , f , tf , s
 
     boundedStrongLive→strongLive : (P : Test A) (S : Test C) (n : ℕ) →
@@ -77,7 +79,8 @@ module _ {ℓ} where
     private module Composite = Bounds (U I⋆ L)
 
     module _ (P : Test A) (Q : Test M) (R : Test C) where
-      boundedLiveCompose : Upper.BoundedLiveness P Q → Lower.BoundedLiveness Q R →
+      boundedLiveCompose :
+        Upper.BoundedLiveness P Q → Lower.BoundedLiveness Q R →
         AdmitsCuts L → Composite.BoundedLiveness P R
       boundedLiveCompose hi lo cuts ((x , y) , p) f rf with lo y f rf
       ... | z , g , r , gr , qg with upper (VL.Φ ⟅ y ⟆) p
