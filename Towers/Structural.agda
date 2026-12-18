@@ -90,9 +90,6 @@ module _ {ℓ} where
  private variable
   A M C : Category ℓ ℓ
 
- ObservationAt : Implementation A C → Category.ob C → Type ℓ
- ObservationAt = View.isObservable
-
  -- Full faithfulness fixes the observable endpoints. Soundness also
  -- makes the choice of an observable witness over a state unique.
  IsFullyFaithful : Implementation A C → Type ℓ
@@ -146,7 +143,7 @@ module _ {ℓ} where
  forget-choice I choose x y f = ∣ choose x y f ∣₁
 
  observationUnique : (I : Implementation A C) → IsSound I →
-   (c : Category.ob C) → isProp (ObservationAt I c)
+   (c : Category.ob C) → isProp (View.IsObservableState I c)
  observationUnique I h = isEmbedding→hasPropFibers (h .fst)
 
  module Meaning (I : Implementation A C) where

@@ -72,7 +72,7 @@ upper-fails-stay obs with obs (false , tt) {true} (λ _ → tt)
 start : T.O.ob
 start = ((false , tt) , false) , refl
 
-invisible : T.isObservable true → ⊥
+invisible : T.IsObservableState true → ⊥
 invisible ((((z , oz) , y) , p) , q) = subst Visible (p ∙ q) oz
 
 composite-fails : T.IsObservable (λ _ → Unit) → ⊥

@@ -55,12 +55,12 @@ module _ {ℓ} where
   module CC = Progress DC
 
   PreservesObservation = ∀ {x y} (f : C [ x , y ]) →
-    CC.isStuttering f → isObservable x → isObservable y
+    CC.isStuttering f → IsObservableState x → IsObservableState y
 
   -- A reachable terminal state must itself be observable.
   IsTerminationSound = (x : O.ob) {z : Category.ob C} →
     C [ concrete x , z ] → Q.Terminal z →
-    Σ[ oz ∈ isObservable z ] P.Terminal (Φ ⟅ oz .fst ⟆)
+    Σ[ oz ∈ IsObservableState z ] P.Terminal (Φ ⟅ oz .fst ⟆)
 
   IsDeadEndFree = (x : O.ob) → P.Enabled (Φ ⟅ x ⟆) →
     {z : Category.ob C} (f : C [ concrete x , z ]) →
@@ -78,7 +78,7 @@ module _ {ℓ} where
 
   -- Terminality alone supplies no observation witness for the endpoint.
   TerminalObservable = (x : O.ob) {z : Category.ob C} →
-    C [ concrete x , z ] → Q.Terminal z → isObservable z
+    C [ concrete x , z ] → Q.Terminal z → IsObservableState z
 
   progressPreserving→terminationSound : TerminalObservable →
     IsProgressPreserving →
@@ -99,7 +99,7 @@ module _ {ℓ} where
   -- A recovery suffix out of a terminal state cannot make progress.
   -- Reflection, in the reverse direction to PreservesObservation, suffices.
   ReflectsObservation = ∀ {x y} (f : C [ x , y ]) →
-    CC.isStuttering f → isObservable y → isObservable x
+    CC.isStuttering f → IsObservableState y → IsObservableState x
 
   terminal-observable : {safe : Test C} →
     IsObservable safe → ReflectsObservation → TerminalObservable
@@ -145,7 +145,7 @@ module _ {ℓ} where
 
   terminationSound→deadEndFree : {safe : Test C} →
     IsObservable safe → ProgressOrEnabled →
-    (∀ c → isProp (isObservable c)) →
+    (∀ c → isProp (IsObservableState c)) →
     (∀ c → Q.Enabled c ⊎ Q.Terminal c) →
     ReflectsProgress → IsTerminationSound → IsDeadEndFree
   terminationSound→deadEndFree {safe} recov keep uniq decide reflect stuck =

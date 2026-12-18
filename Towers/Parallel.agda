@@ -76,7 +76,7 @@ module _ {ℓ} where
   module Barrier (selected : Index → Type ℓ)
     (dec : (i : Index) → selected i ⊎ (selected i → ⊥)) where
    Ready : Category.ob (product C) → Type ℓ
-   Ready x = (i : Index) → selected i → Part.isObservable i (x i)
+   Ready x = (i : Index) → selected i → Part.IsObservableState i (x i)
 
    synchronize : (Q : (i : Index) → Test (C i)) →
      ((i : Index) → Part.IsObservable i (Q i)) →
@@ -91,7 +91,7 @@ module _ {ℓ} where
      (λ i → r i .snd .snd .snd .fst) , λ i → r i .snd .snd .snd .snd
      where
      r : (i : Index) → Σ[ z ∈ Category.ob (C i) ] Σ[ g ∈ C i [ y i , z ] ]
-       (selected i → Part.isObservable i z) × Q i g ×
+       (selected i → Part.IsObservableState i z) × Q i g ×
        ((selected i → ⊥) →
          Path (Σ[ w ∈ Category.ob (C i) ] C i [ y i , w ])
            (z , g) (y i , Category.id (C i)))

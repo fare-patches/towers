@@ -72,6 +72,8 @@ can satisfy one recovery budget and fail another.
 | complete | `IsComplete` | From the current representative, lift every simple abstract transition to a simple concrete one. |
 | complete for all transitions | `IsCompleteForAllTransitions` | Lift every abstract transition, with arbitrary concrete cost. |
 | convertible | `IsConvertible` | Move between any specified representations of the same state with identity abstract effect. |
+| observable state | `IsObservableState` | A concrete state c has a representative x in O with j(x) ≡ c. |
+| observable from x | `IsObservableFrom` | The observability condition holds for executions starting at the specified representative x. |
 | observable | `IsObservable` | Every concrete prefix from j(x) admits a simple suffix making the composite the image under j of a transition from x in O. |
 | boundedly observable | `IsBoundedlyObservable` | Recovery has a uniform cost bound. |
 | strongly observable | `IsStronglyObservable` | Recovery exists and simple observable futures agree up to the supplied relation. |
