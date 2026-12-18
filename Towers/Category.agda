@@ -24,7 +24,8 @@ open import Towers.Soundness.Properties using (soundDecoration)
 open import Towers.Structural.Properties
   using (splitTotalDecoration; splitLocallyTotalDecoration)
 open import Towers.Test using (SimpleSystem)
-open import Towers.Suffix.Properties using (observableAndCompleteDecoration)
+open import Towers.Observation.Composition
+  using (observableAndCompleteDecoration)
 open import Towers.TotalLocallyTotal.Preservation
   using (presentationDecoration; preserving)
 

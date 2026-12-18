@@ -264,7 +264,8 @@ also admits identities. `observableCompose` allows separate tests for lower reco
 lifting and composite recovery. For subadditive costs,
 `boundedObservableCompose` adds the two concrete budgets.
 
-[Category](Towers/Category.agda) uses the [suffix laws](Towers/Suffix/Properties.agda)
+[Category](Towers/Category.agda) uses the
+[composition laws](Towers/Observation/Composition.agda)
 to construct `ForgetfulObservableAndCompleteCategory` for
 systems with a shared middle test and simple transitions closed under
 identity and composition. Before quotienting, `ObservabilityAndCompleteness`
