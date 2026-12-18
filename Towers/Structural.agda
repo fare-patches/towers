@@ -107,4 +107,4 @@ module _ {ℓ} where
 
   splitLocallyTotalDecoration :
     Decoration (Spans ℓ ℓ) (λ X → X) (λ _ _ → SplitLocallyTotal)
-  splitLocallyTotalDecoration = L.choices
+  splitLocallyTotalDecoration = L.liftsDecoration

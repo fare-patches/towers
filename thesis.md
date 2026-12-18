@@ -141,7 +141,7 @@ choices of states, start with marked spans. To preserve chosen lifts as
 well, use `HomProperty₂` to restrict comparisons by a proposition.
 
 [Towers.Category](Towers/Category.agda) specializes Cubical's
-[`SpansWithChoices`](https://github.com/fare-patches/cubical/blob/2f8bca0d2f6f536bb4296a4bd167498cfb676f5b/Cubical/Categories/Span/Choices.agda)
+[`SpansWithChoices`](https://github.com/fare-patches/cubical/blob/10fa8497e693f98941379e351b4d54452a9bb48b/Cubical/Categories/Span/Choices.agda)
 as `PreservingTotalLocallyTotalBicategory`. Its homotopy category is
 `PreservingTotalLocallyTotalCategory`.
 
@@ -150,11 +150,18 @@ Given an implementation $I$ and witnesses `s : SplitTotal I` and
 `Cubical.Categories.Span.Choices`. It marks an apex object by an abstract
 state and a path from its chosen representative to that object.
 Composition pairs marks. A comparison acts on marks and preserves
-selected transitions. The equivalence `comparisons` identifies this
-data with a span map, a path in each fiber carrying the chosen
+selected transitions. The equivalence `cellChoicesEquiv` identifies
+this data with a span map, a path in each fiber carrying the chosen
 representative to the target choice, and preservation of selected
 transitions. The path includes the proof of meaning.
-`representatives` extracts it from a comparison.
+`cellRepresentatives` extracts it from a comparison.
+
+If the abstract leg $\phi$ is also faithful, `inducedFunctor` turns
+these choices into a functor from $A$ to $C$. Between fixed representatives
+each abstract transition has a unique lift, so lifting respects identities
+and composition. This runs in the direction of implementation. The
+partial interpretation from $C$ to $A$ instead concerns the concrete leg
+$j$.
 
 `Forgetful.bicategory P` and `Forgetful.category P` retain the evidence
 on 1-cells and allow every comparison. The identity span map then gives an
