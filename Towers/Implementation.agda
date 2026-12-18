@@ -71,10 +71,10 @@ module _ {ℓ} where
       (Σ[ p ∈ Φ ⟅ y ⟆ ≡ z ] PathP (λ i → A [ Φ ⟅ x ⟆ , p i ])
         (Functor.F-hom Φ g) h)
 
-  RecoverAt : Test C → O.ob → Type ℓ
-  RecoverAt Q x = {z : Category.ob C} (f : C [ concrete x , z ]) →
+  IsObservableFrom : Test C → O.ob → Type ℓ
+  IsObservableFrom Q x = {z : Category.ob C} (f : C [ concrete x , z ]) →
     Σ[ y ∈ O.ob ] Σ[ g ∈ O.Hom[ x , y ] ] Σ[ k ∈ C [ z , concrete y ] ]
       Q k × (effect g ≡ (f ⋆⟨ C ⟩ k))
 
   IsObservable : Test C → Type ℓ
-  IsObservable Q = (x : O.ob) → RecoverAt Q x
+  IsObservable Q = (x : O.ob) → IsObservableFrom Q x
