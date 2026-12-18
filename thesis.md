@@ -235,7 +235,7 @@ progress on both sides. Taking the empty prefix gives progress preservation.
 For the converse, recovery must yield progress on both sides or leave
 abstract progress enabled (`ProgressOrEnabled`).
 
-[Terminal](Towers/Terminal.agda) separates the two properties.
+[Terminal](Towers/Counterexamples/Terminal.agda) separates the two properties.
 
 * A terminal abstract state makes dead-end freedom vacuous. A concrete
   transition to an invisible terminal state still violates termination soundness.

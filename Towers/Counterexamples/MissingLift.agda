@@ -1,4 +1,8 @@
-module Towers.Counterexample where
+{-
+  Both layers are observable. Their composite cannot regain observability
+  because the lower layer cannot lift the return transition.
+-}
+module Towers.Counterexamples.MissingLift where
 
 open import Cubical.Foundations.Prelude hiding (lower)
 open import Cubical.Foundations.HLevels

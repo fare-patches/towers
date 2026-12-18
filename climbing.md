@@ -78,7 +78,7 @@ needs no such closure, but an arbitrary progress block need not be atomic.
 Use the [pinned dependencies](composition.md#checking-the-proofs) with Agda 2.8.0.
 
 ```sh
-agda Towers/Counterexample.agda
+agda Towers/Counterexamples/MissingLift.agda
 agda Towers/Runs.agda
 agda Towers/Counterexamples/Skipped.agda
 ```

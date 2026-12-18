@@ -1,11 +1,11 @@
-module Towers.Terminal where
+module Towers.Counterexamples.Terminal where
 
 open import Cubical.Foundations.Prelude hiding (lower)
 open import Cubical.Data.Empty using (⊥)
 open import Cubical.Data.Unit using (tt)
 open import Cubical.Data.Bool using (false; true)
 open import Cubical.Data.Sigma
-open import Towers.Counterexample
+open import Towers.Counterexamples.MissingLift
 open import Towers.Implementation
 import Cubical.Categories.Span as S
 open import Towers.Progress
