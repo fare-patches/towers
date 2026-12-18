@@ -117,7 +117,7 @@ and `Lifting.Mere.mereDecomposition` for pointwise mere existence.
   itself. It allows a concrete system to run forever. Neither termination
   soundness nor dead-end freedom implies the other in general. See
   [the counterexamples](Towers/Counterexamples/Terminal.agda) and
-  [sufficient hypotheses](Towers/Progress.agda).
+  [sufficient hypotheses](Towers/Progress/Properties.agda).
 * “Relevant” is reserved for a future measure of contribution to progress.
   Its definition must address identity transitions and the choice of
   observable effects. Earlier “relevance” is now dead-end freedom.

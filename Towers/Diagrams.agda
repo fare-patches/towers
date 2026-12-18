@@ -12,8 +12,8 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Completeness
-open import Towers.Bounds
-open import Towers.Runs
+open import Towers.Bounds.Base
+open import Towers.Runs.Base
 
 module _ {ℓ} where
 

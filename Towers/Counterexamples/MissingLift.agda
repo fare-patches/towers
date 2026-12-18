@@ -15,7 +15,7 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Instances.FullSubcategory
   using (FullInclusion; FullSubcategory)
 open import Towers.Implementation
-open import Towers.Observation using (Observability)
+open import Towers.Observation.Base using (Observability)
 import Cubical.Categories.Span as S
 
 -- The preorder on two objects induced by implication between their labels.

@@ -70,7 +70,7 @@ noProgress : Spin.DeadEndFreedom → ⊥
 noProgress free with free tt (true , (λ ()) , (λ x → x) , tt) true
 ... | _ , _ , _ , _ , _ , _ , impossible = impossible
 
-open import Towers.Runs using (module Runs)
+open import Towers.Runs.Base using (module Runs)
 
 -- The tree containing every transition can always take another event.
 notLive : Runs.Liveness spin Spin.AA.isProgress Spin.CC.isProgress → ⊥

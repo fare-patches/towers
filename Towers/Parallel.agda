@@ -13,7 +13,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
 open import Towers.Implementation
-open import Towers.Completeness
+open import Towers.Completeness.Base
 open import Towers.Observation
 
 module _ {ℓ} where

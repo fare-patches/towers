@@ -3,8 +3,8 @@
 An observable implementation can always bring an interrupted computation to one of its own safe points. At that point the machine may still be halfway through an operation of the language above it. To finish the upper operation, the lower implementation must realize the particular continuation chosen by the upper implementation, starting at the concrete state where it just stopped.
 
 This note states the argument for categories of transitions and partial interpretations. It develops the argument in François-René Rideau, [The Semantics of Reflective Systems](https://fare.tunes.org/tmp/phd/thesis.pdf), §§3.2.2 and 3.2.5. The formal statements are
-[`observableCompose`](Towers/Observation.agda) and
-[`completeCompose`](Towers/Completeness.agda).
+[`observableCompose`](Towers/Observation/Properties.agda) and
+[`completeCompose`](Towers/Completeness/Properties.agda).
 
 ## Model
 
@@ -73,7 +73,7 @@ even when states have higher paths.
 
 ## If “simple” means bounded
 
-[Observation](Towers/Observation.agda) proves `boundedObservableCompose`
+[Observation](Towers/Observation/Properties.agda) proves `boundedObservableCompose`
 for any subadditive concrete cost. If lower recovery costs at most $r$
 and lifting an accepted middle suffix costs at most $l$, composite
 recovery costs at most $r+l$. For instance, two budgets of 100 give a
@@ -130,7 +130,7 @@ The [wild bicategory of spans](https://github.com/fare-patches/cubical/blob/e109
 
 ### Chosen and truncated lifts
 
-[Structural](Towers/Structural.agda) proves identity and composition
+[Structural](Towers/Structural/Properties.agda) proves identity and composition
 once per property in `Modal D`. On states it uses `covers₁` for totality
 and `covers₂` for surjectivity. On transitions it uses `lifts₁` for local
 totality and `lifts₂` for fullness. Instantiating `D` with `mere` gives the

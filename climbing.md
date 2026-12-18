@@ -10,16 +10,16 @@ All existentials here give witnesses.
 | Property | Definition | Identity | Composition and sufficient assumptions |
 | --- | --- | --- | --- |
 | [Soundness](Towers/Soundness.agda) | `isSound` | `soundId` | `soundCompose`, no extra assumptions |
-| [Totality](Towers/Structural.agda) | `SplitTotal` | `splitTotalId` | `splitTotalCompose`, no extra assumptions |
-| [Completeness, all transitions](Towers/Completeness.agda) | `CompletenessForAllTransitions` | `completeAllId` | `completeAllCompose`, no extra assumptions |
-| [Completeness, simple transitions](Towers/Completeness.agda) | `Completeness` | `completeId` | `completeCompose`, compatible middle tests |
-| [Observability](Towers/Observation.agda) | `Observability` | `observableId`, simple identities | `observableCompose`, lower simple lifting, compatible middle tests and `ComposableTests` for suffixes |
-| [Progress preservation](Towers/Progress.agda) | `ProgressPreservationFor` | `progressId` | `progressCompose`, lower layer lifts the requested progress transition |
-| [Termination soundness](Towers/Progress.agda) | `TerminationSoundness` | `terminationSoundId` | `terminationSoundCompose`, matching progress structures and lower `SplitFull` |
+| [Totality](Towers/Structural/Properties.agda) | `SplitTotal` | `splitTotalId` | `splitTotalCompose`, no extra assumptions |
+| [Completeness, all transitions](Towers/Completeness/Properties.agda) | `CompletenessForAllTransitions` | `completeAllId` | `completeAllCompose`, no extra assumptions |
+| [Completeness, simple transitions](Towers/Completeness/Properties.agda) | `Completeness` | `completeId` | `completeCompose`, compatible middle tests |
+| [Observability](Towers/Observation/Properties.agda) | `Observability` | `observableId`, simple identities | `observableCompose`, lower simple lifting, compatible middle tests and `ComposableTests` for suffixes |
+| [Progress preservation](Towers/Progress/Properties.agda) | `ProgressPreservationFor` | `progressId` | `progressCompose`, lower layer lifts the requested progress transition |
+| [Termination soundness](Towers/Progress/Properties.agda) | `TerminationSoundness` | `terminationSoundId` | `terminationSoundCompose`, matching progress structures and lower `SplitFull` |
 | [Cuts](Towers/Cuts.agda) | `AdmitsCuts` | `cutsId` | `cutsCompose`, no extra assumptions |
-| [Bounded liveness](Towers/Bounds.agda) | `BoundedLiveness` | `boundedId` | `boundedCompose`, matching middle test and lower `AdmitsCuts` |
-| [Liveness](Towers/Runs.agda) | `Liveness` | `liveId` | `liveCompose`, matching progress and lower `AdmitsCuts` |
-| [Strong liveness](Towers/Runs.agda) | `StrongLiveness` | `stronglyLiveId` | `stronglyLiveCompose`, lower output qualifies as an upper atomic step |
+| [Bounded liveness](Towers/Bounds/Properties.agda) | `BoundedLiveness` | `boundedId` | `boundedCompose`, matching middle test and lower `AdmitsCuts` |
+| [Liveness](Towers/Runs/Properties.agda) | `Liveness` | `liveId` | `liveCompose`, matching progress and lower `AdmitsCuts` |
+| [Strong liveness](Towers/Runs/Properties.agda) | `StrongLiveness` | `stronglyLiveId` | `stronglyLiveCompose`, lower output qualifies as an upper atomic step |
 
 [Implementation](Towers/Implementation.agda) defines the identity and
 composition, upper layer first. The identity proofs use the same test

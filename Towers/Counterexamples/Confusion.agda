@@ -28,7 +28,7 @@ ambiguous = S.span Effects 𝟙⟨ Effects ⟩ erase
 full : isFull ambiguous
 full = forgetChoice ambiguous (λ _ _ _ → true , refl)
 
-ambiguousMeaning : Meaning.isLocallyInjective ambiguous → ⊥
+ambiguousMeaning : isLocallyInjective ambiguous → ⊥
 ambiguousMeaning d = true≢false (d true false refl)
 
 -- Same concrete leg, now φ agrees on its fibers without j being faithful.
@@ -37,7 +37,7 @@ agreed = S.span Effects erase erase
 nonfaithful : Functor.isFaithful erase → ⊥
 nonfaithful faithful = true≢false (faithful tt tt true false refl)
 
-locallyInjective : Meaning.isLocallyInjective agreed
+locallyInjective : isLocallyInjective agreed
 locallyInjective _ _ _ = refl
 
 -- Fullness and agreement still allow distinct lifts.

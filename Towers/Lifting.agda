@@ -10,8 +10,8 @@ open import Cubical.Data.Unit using (tt*; Unit*)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
-open import Towers.Structural using (SplitTotal; SplitLocallyTotal)
-open import Towers.Completeness
+open import Towers.Structural.Base using (SplitTotal; SplitLocallyTotal)
+open import Towers.Completeness.Base
 
 module _ {ℓ} where
 
@@ -73,7 +73,7 @@ module _ {ℓ} where
     -- Truncate each request separately. Truncating an entire lifting
     -- operation would still require a simultaneous choice of all lifts.
     module Mere where
-      open import Towers.Structural using (isTotal; isLocallyTotal)
+      open import Towers.Structural.Base using (isTotal; isLocallyTotal)
       open import Cubical.HITs.PropositionalTruncation as PT
         using (∥_∥₁; squash₁)
 

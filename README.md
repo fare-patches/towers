@@ -26,6 +26,16 @@ of $C$. It embeds observable states and is fully faithful on transitions.
 A concrete state may be unobservable. In a sound implementation, its observation
 witness is unique up to a path whenever one exists. See [sound spans](thesis.md#soundness-and-fullness-of-the-concrete-leg).
 
+## Reading the proofs
+
+Start with [Implementation](Towers/Implementation.agda), then read the
+[structural definitions](Towers/Structural/Base.agda) and their
+[closure laws](Towers/Structural/Properties.agda).
+For topics split into submodules, import the parent module for both.
+For example, `Towers.Completeness` re-exports
+[the lifting conditions](Towers/Completeness/Base.agda) and
+[their proofs](Towers/Completeness/Properties.agda).
+
 ## Which choices must a comparison preserve?
 
 | Construction | What a comparison preserves |
@@ -45,8 +55,8 @@ choices. In `ForgetfulTotalLocallyTotalCategory` changing those choices
 alone always gives the same morphism, as `Forgetful.forgetWitnesses` proves.
 
 See the [pinned dependency revisions](composition.md#checking-the-proofs)
-and the composition proofs for [completeness](Towers/Completeness.agda)
-and [observability](Towers/Observation.agda).
+and the composition proofs for [completeness](Towers/Completeness/Properties.agda)
+and [observability](Towers/Observation/Properties.agda).
 
 [Thesis correspondence](thesis.md) tracks the definitions, identity and composition proofs, and corrections by subsection.
 

@@ -46,7 +46,7 @@ observers can distinguish.
 * `isFull` uses Cubical's propositionally truncated existence.
   `SplitFull` supplies a preimage. Both hold for the identity, compose,
   and follow from full faithfulness of $j$.
-* `Meaning.isLocallyInjective` requires equal abstract images whenever the
+* `isLocallyInjective` requires equal abstract images whenever the
   concrete images agree, for fixed endpoints. It holds for identities,
   composes, and follows from faithfulness of $j$.
 * With fullness, this agreement is necessary and sufficient for a
@@ -154,7 +154,7 @@ no condition on the choice of an initial representation by totality.
 
 ## §3.2.2 — Completeness
 
-[Completeness](Towers/Completeness.agda) and [Structural](Towers/Structural.agda)
+[Completeness](Towers/Completeness/Properties.agda) and [Structural](Towers/Structural/Properties.agda)
 give the identity and composition proofs alongside the properties.
 
 | Property | Identity | Composition | Sufficient conditions |
@@ -167,7 +167,7 @@ give the identity and composition proofs alongside the properties.
 Totality means that the interpretation covers every abstract state.
 Local totality means that it is full at each fixed pair of representatives.
 The table uses chosen witnesses, `SplitTotal` and `SplitLocallyTotal`.
-[Structural](Towers/Structural.agda) also provides the mere forms
+[Structural](Towers/Structural/Base.agda) also provides the mere forms
 `isTotal` and `isLocallyTotal` for arbitrary spans.
 
 ### Convertibility
@@ -201,27 +201,27 @@ unreachable from 0.
 
 `Progress` is independent of the implementation. A stuttering transition
 admits no proof of progress. Use `BoundedLiveness` with progress as both
-tests for the old one-transition condition. [Runs](Towers/Runs.agda)
+tests for the old one-transition condition. [Runs](Towers/Runs/Base.agda)
 defines `Liveness` for eventual progress. See the [composition table](climbing.md)
 for [the cut hypothesis](Towers/Cuts.agda) and strong liveness.
 [Skipped](Towers/Counterexamples/Skipped.agda) shows how a lower transition can jump
 over the only upper-observable point of progress. Both bounded liveness
 and progress preservation can then fail to compose.
 
-[Bounds](Towers/Bounds.agda) distinguishes chosen step boundaries from
+[Bounds](Towers/Bounds/Base.agda) distinguishes chosen step boundaries from
 arbitrary cuts. `Uniform` supplies a concrete threshold for every abstract
 threshold. `bounded→live` needs evidence that executions reach the threshold.
 Positive real increments alone can have a finite sum. `countDiverges`
 supplies this evidence for counting steps. `BoundedStrong` uses a fixed
 number of steps. Use the atomic test for strong step preservation.
-`bounded→strong` proves the first implication. [Runs](Towers/Runs.agda)
+`bounded→strong` proves the first implication. [Runs](Towers/Runs/Base.agda)
 gives `step→strong` and `strong→live`.
 On the identity, `boundedId` and `uniformId` reuse the requested thresholds.
 `stronglyLiveId` takes the first productive step and `liveId` follows.
 
 ## §3.2.4 — Termination soundness and dead-end freedom
 
-[Progress](Towers/Progress.agda) proves that termination soundness composes with
+[Progress](Towers/Progress/Properties.agda) proves that termination soundness composes with
 matching progress structures and `SplitFull` on the lower concrete leg.
 The identity has the same progress test on both sides (`terminationSoundId`).
 For composition, the lower terminal witness gives the endpoint. Lifting the prefix between
@@ -273,7 +273,7 @@ that transition to obtain endpoint recovery. `liftRecovery` reconstructs it
 given `SplitFull`. [Omission](Towers/Counterexamples/Omission.agda) shows why the
 distinction matters even with a single state.
 
-[Observation](Towers/Observation.agda) defines restricted, budgeted and
+[Observation](Towers/Observation/Properties.agda) defines restricted, budgeted and
 strong variants. Strong observation gives a meaning on reachable states
 independent of the recovery up to the supplied relation. Agreement with
 the original interpretation uses simple identities. The identity case (`stronglyObservableId`) needs
