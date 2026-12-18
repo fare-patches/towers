@@ -17,7 +17,7 @@ make check
 is installed as `agda-2.8`, run `make check AGDA=agda-2.8`.
 
 [cubical]: https://github.com/agda/cubical
-[ccl]: https://github.com/fare-patches/cubical-categorical-logic/tree/8bb835778f133d4854a1f79f2807b2196e6472fc
+[ccl]: https://github.com/fare-patches/cubical-categorical-logic/tree/46c5fbcdfa897023551ecf8786e5559c195c726b
 
 [Naming conventions](NAMING.md) distinguish existence from chosen witnesses.
 

@@ -24,6 +24,7 @@ open import Cubical.WildCat.Bicategory
 open import Cubical.WildCat.Bicategory.Displayed
 open import Cubical.WildCat.Bicategory.HomProperty₂
 import Cubical.WildCat.Base as W
+open import Cubical.WildCat.Properties using (composeIso; pairIso)
 open import Cubical.WildCat.Bicategory.Homotopy
 import Cubical.HITs.SetQuotients as Q
 open import Towers.Structural using (IsSound; sound-id; sound-compose;

@@ -19,6 +19,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Span.Map using (SpanCat)
 open import Cubical.WildCat.Bicategory
 open import Cubical.WildCat.Bicategory.Displayed
+open import Cubical.WildCat.Properties using (composeIso; pairIso)
 open import Cubical.WildCat.Bicategory.Homotopy
 import Cubical.Categories.Span.Bicategory as Plain
 import Cubical.Categories.Span.Section.Bicategory as Sec
@@ -35,14 +36,14 @@ module _ {ℓ} where
     X Y Z : System {ℓ}
 
   sectioned : Composable {ℓ}
-  sectioned .holds f = Section (canonical f)
+  sectioned .holds f = SpanSection (canonical f)
   sectioned .onId X =
     push (identitySection (cat X)) (spanMapIso (identityIso X) .inv)
   sectioned .onSeq f g s t = push (composeSection s t)
     (Bridge.comparisonMapIso (realize f) (realize g) .inv)
 
   totalFromSection : (f : Span X Y) → sectioned .holds f → total .holds f
-  totalFromSection f = Section.objects
+  totalFromSection f = SpanSection.objects
 
   -- The forward comparison recovers the section used before
   -- normalization of the middle observation witness.

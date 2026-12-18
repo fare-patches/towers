@@ -16,6 +16,7 @@ open import Cubical.Categories.Span.Split
 open import Cubical.WildCat.Base using (WildCatIso; WildCat)
 open import Cubical.WildCat.Bicategory
 open import Cubical.WildCat.Bicategory.Displayed
+open import Cubical.WildCat.Properties using (composeIso; pairIso)
 open import Cubical.WildCat.Bicategory.Homotopy
 open import Towers.Spans
 open import Towers.Laws
