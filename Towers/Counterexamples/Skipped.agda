@@ -1,5 +1,5 @@
 {-
-  A lower transition skips the only upper-observable point of progress.
+  A lower transition skips the only upperObservable point of progress.
   Bounded liveness and progress preservation both fail to compose.
 -}
 module Towers.Counterexamples.Skipped where
@@ -19,7 +19,7 @@ open import Cubical.Categories.Instances.FullSubcategory
 open import Towers.Implementation
 import Cubical.Categories.Span as S
 open import Towers.Bounds using (module Bounds)
-open import Towers.Progress using (IsProgressPreservingFor)
+open import Towers.Progress using (ProgressPreservationFor)
 
 chain : {X : Type₀} → (X → ℕ) → Category ℓ-zero ℓ-zero
 chain {X} rank .Category.ob = X
@@ -76,10 +76,10 @@ module Upper = Bounds upper
 module Lower = Bounds lower
 module Composite = Bounds (upper I⋆ lower)
 
-lo : Lower.IsBoundedlyLive Q R
+lo : Lower.BoundedLiveness Q R
 lo x {z} f r = z , f , ≤-refl , isProp≤ _ _ , r
 
-hi : Upper.IsBoundedlyLive P Q
+hi : Upper.BoundedLiveness P Q
 hi (a , _) {a} f q = Cubical.Data.Empty.rec (¬-<-zero q)
 hi (a , _) {b} f q = (b , tt) , f , ≤-refl , isProp≤ _ _ , ≤-refl
 hi (a , _) {c} f q = (b , tt) , zero-≤ , ≤-sucℕ , isProp≤ _ _ , ≤-refl
@@ -88,7 +88,7 @@ hi (b , _) {b} f q = Cubical.Data.Empty.rec (¬-<-zero (pred-≤-pred q))
 hi (b , _) {c} f q = Cubical.Data.Empty.rec (<-irrefl q)
 hi (c , ()) f q
 
-fails : Composite.IsBoundedlyLive P R → ⊥
+fails : Composite.BoundedLiveness P R → ⊥
 fails live with live (((a , tt) , false) , refl) {true} zero-≤ ≤-refl
 ... | (((z , oz) , false) , e) , _ , _ , _ , p =
   ¬-<-zero (subst (λ w → 0 < height w) e p)
@@ -106,22 +106,22 @@ abstractProgress {x} {y} _ = topRank x < topRank y
 progress : Test C
 progress {x} {y} _ = rank x < rank y
 
-upper-progresses : IsProgressPreservingFor upper abstractProgress P
-upper-progresses (a , _) _ _ = (b , tt) , zero-≤ , ≤-refl , ≤-refl
-upper-progresses (b , _) {a} _ p = Cubical.Data.Empty.rec (¬-<-zero p)
-upper-progresses (b , _) {b} _ p = Cubical.Data.Empty.rec (<-irrefl p)
-upper-progresses (b , _) {c} _ p = Cubical.Data.Empty.rec (<-irrefl p)
-upper-progresses (c , ()) _ _
+upperProgresses : ProgressPreservationFor upper abstractProgress P
+upperProgresses (a , _) _ _ = (b , tt) , zero-≤ , ≤-refl , ≤-refl
+upperProgresses (b , _) {a} _ p = Cubical.Data.Empty.rec (¬-<-zero p)
+upperProgresses (b , _) {b} _ p = Cubical.Data.Empty.rec (<-irrefl p)
+upperProgresses (b , _) {c} _ p = Cubical.Data.Empty.rec (<-irrefl p)
+upperProgresses (c , ()) _ _
 
-lower-progresses : IsProgressPreservingFor lower P progress
-lower-progresses false _ _ = true , zero-≤ , ≤-sucℕ , ≤-sucℕ
-lower-progresses true {a} _ p = Cubical.Data.Empty.rec (¬-<-zero p)
-lower-progresses true {b} _ p =
+lowerProgresses : ProgressPreservationFor lower P progress
+lowerProgresses false _ _ = true , zero-≤ , ≤-sucℕ , ≤-sucℕ
+lowerProgresses true {a} _ p = Cubical.Data.Empty.rec (¬-<-zero p)
+lowerProgresses true {b} _ p =
   Cubical.Data.Empty.rec (¬-<-zero (pred-≤-pred p))
-lower-progresses true {c} _ p = Cubical.Data.Empty.rec (<-irrefl p)
+lowerProgresses true {c} _ p = Cubical.Data.Empty.rec (<-irrefl p)
 
-progress-fails :
-  IsProgressPreservingFor (upper I⋆ lower) abstractProgress progress → ⊥
-progress-fails ap with ap (((a , tt) , false) , refl) {b} zero-≤ ≤-refl
+progressFails :
+  ProgressPreservationFor (upper I⋆ lower) abstractProgress progress → ⊥
+progressFails ap with ap (((a , tt) , false) , refl) {b} zero-≤ ≤-refl
 ... | ((_ , false) , _) , _ , p , _ = <-irrefl p
 ... | (((z , oz) , true) , e) , _ = subst visible e oz

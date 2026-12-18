@@ -15,13 +15,13 @@ open import Cubical.Foundations.Equiv using (idEquiv)
 open import Cubical.Data.Sigma
 import Cubical.Categories.Span as S
 open import Towers.Implementation using (Implementation; System)
-open import Towers.Structural using (IsInjective; IsFullyFaithful)
-open import Towers.Soundness using (IsSound; observationUnique)
+open import Towers.Structural using (Injectivity; isFullyFaithful)
+open import Towers.Soundness using (isSound; observationUnique)
 
 module _ {ℓ} (X : System {ℓ}) where
- observe : Type ℓ → Implementation X X
- observe D = S.span (FullSubcategory X (λ _ → D))
-   (FullInclusion X _) (FullInclusion X _)
+  observe : Type ℓ → Implementation X X
+  observe D = S.span (FullSubcategory X (λ _ → D))
+    (FullInclusion X _) (FullInclusion X _)
 
 module _ (X : System {ℓ-zero}) (x : Category.ob X) where
   private
@@ -32,13 +32,13 @@ module _ (X : System {ℓ-zero}) (x : Category.ob X) where
     act p = transport (λ i → Category.ob (S.Span.apex (p i))) (x , false) .snd
 
   -- Full faithfulness alone cannot rule out duplicated states.
-  fullyFaithful : IsFullyFaithful (observe X Bool)
+  fullyFaithful : isFullyFaithful (observe X Bool)
   fullyFaithful _ _ = idEquiv _ .snd
 
-  agrees : IsInjective (observe X Bool)
+  agrees : Injectivity (observe X Bool)
   agrees _ _ p = p
 
-  notSound : IsSound (observe X Bool) → ⊥
+  notSound : isSound (observe X Bool) → ⊥
   notSound h = true≢false
     (λ i → observationUnique (observe X Bool) h x
       ((x , true) , refl) ((x , false) , refl) i .fst .snd)

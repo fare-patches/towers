@@ -12,7 +12,7 @@ open import Cubical.Data.Empty using (⊥)
 open import Cubical.Data.Sigma using (snd; _,_)
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
-open import Towers.Soundness using (IsSound)
+open import Towers.Soundness using (isSound)
 open import Towers.Structural
 open import Towers.Counterexamples.Effects
 
@@ -25,11 +25,11 @@ erase .Functor.F-seq _ _ = refl
 -- The concrete leg even has chosen lifts, but φ distinguishes them.
 ambiguous = S.span Effects 𝟙⟨ Effects ⟩ erase
 
-full : IsFull ambiguous
-full = forget-choice ambiguous (λ _ _ _ → true , refl)
+full : isFull ambiguous
+full = forgetChoice ambiguous (λ _ _ _ → true , refl)
 
-ambiguous-meaning : Meaning.IsLocallyInjective ambiguous → ⊥
-ambiguous-meaning d = true≢false (d true false refl)
+ambiguousMeaning : Meaning.isLocallyInjective ambiguous → ⊥
+ambiguousMeaning d = true≢false (d true false refl)
 
 -- Same concrete leg, now φ agrees on its fibers without j being faithful.
 agreed = S.span Effects erase erase
@@ -37,17 +37,17 @@ agreed = S.span Effects erase erase
 nonfaithful : Functor.isFaithful erase → ⊥
 nonfaithful faithful = true≢false (faithful tt tt true false refl)
 
-locallyInjective : Meaning.IsLocallyInjective agreed
+locallyInjective : Meaning.isLocallyInjective agreed
 locallyInjective _ _ _ = refl
 
 -- Fullness and agreement still allow distinct lifts.
-notFullyFaithful : IsFullyFaithful agreed → ⊥
+notFullyFaithful : isFullyFaithful agreed → ⊥
 notFullyFaithful h = nonfaithful (fullyFaithful→faithful agreed h)
 
 interpretation = Meaning.Descent.meaning agreed full locallyInjective
 
-ambiguous-notSound : IsSound ambiguous → ⊥
-ambiguous-notSound h = nonfaithful (fullyFaithful→faithful ambiguous (h .snd))
+ambiguousNotSound : isSound ambiguous → ⊥
+ambiguousNotSound h = nonfaithful (fullyFaithful→faithful ambiguous (h .snd))
 
-agreed-notSound : IsSound agreed → ⊥
-agreed-notSound h = notFullyFaithful (h .snd)
+agreedNotSound : isSound agreed → ⊥
+agreedNotSound h = notFullyFaithful (h .snd)

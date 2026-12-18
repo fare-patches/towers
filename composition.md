@@ -3,8 +3,8 @@
 An observable implementation can always bring an interrupted computation to one of its own safe points. At that point the machine may still be halfway through an operation of the language above it. To finish the upper operation, the lower implementation must realize the particular continuation chosen by the upper implementation, starting at the concrete state where it just stopped.
 
 This note states the argument for categories of transitions and partial interpretations. It develops the argument in François-René Rideau, [The Semantics of Reflective Systems](https://fare.tunes.org/tmp/phd/thesis.pdf), §§3.2.2 and 3.2.5. The formal statements are
-[`observable-compose`](Towers/Observation.agda) and
-[`complete-compose`](Towers/Completeness.agda).
+[`observableCompose`](Towers/Observation.agda) and
+[`completeCompose`](Towers/Completeness.agda).
 
 ## Model
 
@@ -26,7 +26,7 @@ Observability also uses three tests on concrete transitions.
 `ComposableTests R L T` says that whenever $s$ passes the lower recovery
 test $R$ and $t$ passes the lower lifting test $L$, their composite
 $t\circ s$ passes the resulting recovery test $T$. Choosing the same
-test for all three gives the special case `IsClosedUnderComposition`. Neither proof
+test for all three gives the special case `ClosureUnderComposition`. Neither proof
 requires identity closure or proof irrelevance.
 
 * **Observability (safe-point recovery).** Start at $o$ in $O$ and take a
@@ -73,7 +73,7 @@ even when states have higher paths.
 
 ## If “simple” means bounded
 
-[Observation](Towers/Observation.agda) proves `bounded-observable-compose`
+[Observation](Towers/Observation.agda) proves `boundedObservableCompose`
 for any subadditive concrete cost. If lower recovery costs at most $r$
 and lifting an accepted middle suffix costs at most $l$, composite
 recovery costs at most $r+l$. For instance, two budgets of 100 give a
@@ -95,7 +95,7 @@ Lower recovery always chooses the identity suffix. In the middle, the only inter
 
 Even surjectivity on middle states would not fix this example. Add an isolated bottom state $c_2$ representing $a_2$. The correct target now has a representative, but no path from $c_1$ reaches it.
 
-[Towers/Counterexamples/MissingLift.agda](Towers/Counterexamples/MissingLift.agda) checks an even smaller variant on two states. The bottom preorder permits $0\to1$ and the middle preorder also permits $1\to0$. Every bottom state is lower-observable; only $0$ is upper-observable. Both layers admit unrestricted recovery. The same upper implementation fails if recovery must stay at the interrupted state (`upper-fails-stay`). After $0\to1$, composite recovery requires a bottom return to $0$. The Agda proof `composite-fails` eliminates both possible endpoints of the alleged recovery.
+[Towers/Counterexamples/MissingLift.agda](Towers/Counterexamples/MissingLift.agda) checks an even smaller variant on two states. The bottom preorder permits $0\to1$ and the middle preorder also permits $1\to0$. Every bottom state is lower-observable; only $0$ is upper-observable. Both layers admit unrestricted recovery. The same upper implementation fails if recovery must stay at the interrupted state (`upperFailsStay`). After $0\to1$, composite recovery requires a bottom return to $0$. The Agda proof `compositeFails` eliminates both possible endpoints of the alleged recovery.
 
 ## Terminology
 
@@ -106,7 +106,7 @@ The earlier term “safe” refers to the simplicity test in these arguments.
 ## Review of the existing model
 
 * The library's [Span.Properties](https://github.com/fare-patches/cubical/blob/e109e94a7876e00af790e77ecf91cb1ea57d4c00/Cubical/Categories/Span/Properties.agda) proves both unit laws and associativity. The laws require no simplicity tests. [Suffix.agda](Towers/Suffix.agda) fixes a test on each `SimpleSystem` when a category needs matching tests.
-* `IsBoundedlyLive` now requires a factorization of the supplied execution. See [the liveness results](climbing.md).
+* `BoundedLiveness` now requires a factorization of the supplied execution. See [the liveness results](climbing.md).
 * `ObservationWitness`, both simplicity predicates, and `Progress.isProgress` take values in `Type`. Describing them as subsets would ordinarily require proposition-valued membership. The present types allow richer evidence, and the interpretation can depend on that evidence. The composition proofs preserve it.
 
 

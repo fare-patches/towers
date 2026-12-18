@@ -9,17 +9,17 @@ All existentials here give witnesses.
 
 | Property | Definition | Identity | Composition and sufficient assumptions |
 | --- | --- | --- | --- |
-| [Soundness](Towers/Soundness.agda) | `IsSound` | `sound-id` | `sound-compose`, no extra assumptions |
-| [Totality](Towers/Structural.agda) | `SplitTotal` | `split-total-id` | `split-total-compose`, no extra assumptions |
-| [Completeness, all transitions](Towers/Completeness.agda) | `IsCompleteForAllTransitions` | `complete-all-id` | `complete-all-compose`, no extra assumptions |
-| [Completeness, simple transitions](Towers/Completeness.agda) | `IsComplete` | `complete-id` | `complete-compose`, compatible middle tests |
-| [Observability](Towers/Observation.agda) | `IsObservable` | `observable-id`, simple identities | `observable-compose`, lower simple lifting, compatible middle tests and `ComposableTests` for suffixes |
-| [Progress preservation](Towers/Progress.agda) | `IsProgressPreservingFor` | `progress-id` | `progress-compose`, lower layer lifts the requested progress transition |
-| [Termination soundness](Towers/Progress.agda) | `IsTerminationSound` | `termination-sound-id` | `termination-sound-compose`, matching progress structures and lower `SplitFull` |
-| [Cuts](Towers/Cuts.agda) | `AdmitsCuts` | `cuts-id` | `cuts-compose`, no extra assumptions |
-| [Bounded liveness](Towers/Bounds.agda) | `IsBoundedlyLive` | `bounded-id` | `bounded-compose`, matching middle test and lower `AdmitsCuts` |
-| [Liveness](Towers/Runs.agda) | `IsLive` | `live-id` | `live-compose`, matching progress and lower `AdmitsCuts` |
-| [Strong liveness](Towers/Runs.agda) | `IsStronglyLive` | `strongly-live-id` | `strongly-live-compose`, lower output qualifies as an upper atomic step |
+| [Soundness](Towers/Soundness.agda) | `isSound` | `soundId` | `soundCompose`, no extra assumptions |
+| [Totality](Towers/Structural.agda) | `SplitTotal` | `splitTotalId` | `splitTotalCompose`, no extra assumptions |
+| [Completeness, all transitions](Towers/Completeness.agda) | `CompletenessForAllTransitions` | `completeAllId` | `completeAllCompose`, no extra assumptions |
+| [Completeness, simple transitions](Towers/Completeness.agda) | `Completeness` | `completeId` | `completeCompose`, compatible middle tests |
+| [Observability](Towers/Observation.agda) | `Observability` | `observableId`, simple identities | `observableCompose`, lower simple lifting, compatible middle tests and `ComposableTests` for suffixes |
+| [Progress preservation](Towers/Progress.agda) | `ProgressPreservationFor` | `progressId` | `progressCompose`, lower layer lifts the requested progress transition |
+| [Termination soundness](Towers/Progress.agda) | `TerminationSoundness` | `terminationSoundId` | `terminationSoundCompose`, matching progress structures and lower `SplitFull` |
+| [Cuts](Towers/Cuts.agda) | `AdmitsCuts` | `cutsId` | `cutsCompose`, no extra assumptions |
+| [Bounded liveness](Towers/Bounds.agda) | `BoundedLiveness` | `boundedId` | `boundedCompose`, matching middle test and lower `AdmitsCuts` |
+| [Liveness](Towers/Runs.agda) | `Liveness` | `liveId` | `liveCompose`, matching progress and lower `AdmitsCuts` |
+| [Strong liveness](Towers/Runs.agda) | `StrongLiveness` | `stronglyLiveId` | `stronglyLiveCompose`, lower output qualifies as an upper atomic step |
 
 [Implementation](Towers/Implementation.agda) defines the identity and
 composition, upper layer first. The identity proofs use the same test
@@ -49,17 +49,17 @@ interprets just 0 and 1 by inclusion. Length is the difference of ranks.
 `AdmitsCuts` lets the lower implementation realize the upper cut as a prefix of
 the **given** concrete execution. Realizing that prefix on some other branch
 would not help. The proof appends the remaining two concrete suffixes.
-`cuts-compose` lets this hypothesis propagate up a tower.
+`cutsCompose` lets this hypothesis propagate up a tower.
 
-Use `IsBoundedlyLive` with progress on both sides for the special case
+Use `BoundedLiveness` with progress on both sides for the special case
 where a single concrete progress transition must suffice.
 
 For progress preservation the lower layer may choose a different progress transition.
-In `progress-fails` the upper layer can move to 1, but the lower layer
+In `progressFails` the upper layer can move to 1, but the lower layer
 can only jump to 2, outside the upper domain. Top ranks are 0, 1, 1 in
-this example. A sufficient repair is `IsComplete` with progress as both
+this example. A sufficient repair is `Completeness` with progress as both
 tests. The lower layer then realizes the requested transition exactly.
-See `progress-compose` and `complete-compose`.
+See `progressCompose` and `completeCompose`.
 
 ## Infinite runs
 

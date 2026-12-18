@@ -19,44 +19,37 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
 
-private
-  variable
-    ℓ ℓ' : Level
-
--- Each property chooses its own tests on transitions.
-TransitionTest : Category ℓ ℓ' → (p : Level) →
-  Type (ℓ-max (ℓ-max ℓ ℓ') (ℓ-suc p))
-TransitionTest C p = ∀ {x y} → C [ x , y ] → Type p
-
-Test : Category ℓ ℓ → Type (ℓ-suc ℓ)
-Test {ℓ} C = TransitionTest C ℓ
-
 module _ {ℓ} where
- System : Type (ℓ-suc ℓ)
- System = Category ℓ ℓ
+  -- Use one level so that stacking any two layers stays in System.
+  System : Type (ℓ-suc ℓ)
+  System = Category ℓ ℓ
 
- Implementation : System → System → Type (ℓ-suc ℓ)
- Implementation A C = S.Span A C ℓ ℓ
+  -- Each property supplies its own tests on transitions.
+  Test : System → Type (ℓ-suc ℓ)
+  Test C = ∀ {x y} → C [ x , y ] → Type ℓ
 
- private variable
-  A M C : System
+  Implementation : System → System → Type (ℓ-suc ℓ)
+  Implementation A C = S.Span A C ℓ ℓ
 
- IdImpl : (A : System) → Implementation A A
- IdImpl = S.idSpan
+  private variable
+    A M C : System
 
- _I⋆_ : Implementation A M → Implementation M C → Implementation A C
- _I⋆_ = S.composeSpan
+  idImpl : (A : System) → Implementation A A
+  idImpl = S.idSpan
 
- module View {A C : System} (I : Implementation A C) where
-  open S.Span I public renaming (apex to O; left to Φ; right to j)
-  module O = Category O
+  _I⋆_ : Implementation A M → Implementation M C → Implementation A C
+  _I⋆_ = S.composeSpan
 
-  concrete : O.ob → Category.ob C
-  concrete = Functor.F-ob j
+  module View {A C : System} (I : Implementation A C) where
+    open S.Span I public renaming (apex to O; left to Φ; right to j)
+    module O = Category O
 
-  effect : ∀ {x y} → O [ x , y ] → C [ concrete x , concrete y ]
-  effect = Functor.F-hom j
+    concrete : O.ob → Category.ob C
+    concrete = Functor.F-ob j
 
-  -- A witness retains the apex object and its path to the given state.
-  ObservationWitness : Category.ob C → Type ℓ
-  ObservationWitness = fiber concrete
+    effect : ∀ {x y} → O [ x , y ] → C [ concrete x , concrete y ]
+    effect = Functor.F-hom j
+
+    -- A witness retains the apex object and its path to the given state.
+    ObservationWitness : Category.ob C → Type ℓ
+    ObservationWitness = fiber concrete

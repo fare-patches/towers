@@ -17,30 +17,30 @@ open import Cubical.Categories.Instances.PathPullback
   using (module PathPullback)
 open import Towers.Implementation
 open import Towers.Structural using
-  (IsFullyFaithful; fully-faithful-id; fully-faithful-compose; IsInjective)
+  (isFullyFaithful; fullyFaithfulId; fullyFaithfulCompose; Injectivity)
 
 module _ {ℓ} where
- private variable
-  A M C : System {ℓ}
+  private variable
+    A M C : System {ℓ}
 
- IsSound : Implementation A C → Type ℓ
- IsSound I = isEmbedding (View.concrete I) × IsFullyFaithful I
+  isSound : Implementation A C → Type ℓ
+  isSound I = isEmbedding (View.concrete I) × isFullyFaithful I
 
- sound-id : IsSound (IdImpl A)
- sound-id .fst x y = idEquiv _ .snd
- sound-id {A = A} .snd = fully-faithful-id {A = A}
+  soundId : isSound (idImpl A)
+  soundId .fst x y = idEquiv _ .snd
+  soundId {A = A} .snd = fullyFaithfulId {A = A}
 
- sound-compose : (U : Implementation A M) (L : Implementation M C) →
-   IsSound U → IsSound L → IsSound (U I⋆ L)
- sound-compose U L hi lo =
-   isEmbedding-∘ (lo .fst) (P.embedding₂ (hi .fst)) ,
-   fully-faithful-compose U L (hi .snd) (lo .snd)
-   where module P = PathPullback (View.j U) (View.Φ L)
+  soundCompose : (U : Implementation A M) (L : Implementation M C) →
+    isSound U → isSound L → isSound (U I⋆ L)
+  soundCompose U L hi lo =
+    isEmbedding-∘ (lo .fst) (P.embedding₂ (hi .fst)) ,
+    fullyFaithfulCompose U L (hi .snd) (lo .snd)
+    where module P = PathPullback (View.j U) (View.Φ L)
 
- observationUnique : (I : Implementation A C) → IsSound I →
-   (c : Category.ob C) → isProp (View.ObservationWitness I c)
- observationUnique I h = isEmbedding→hasPropFibers (h .fst)
+  observationUnique : (I : Implementation A C) → isSound I →
+    (c : Category.ob C) → isProp (View.ObservationWitness I c)
+  observationUnique I h = isEmbedding→hasPropFibers (h .fst)
 
- sound→injective : (I : Implementation A C) → IsSound I → IsInjective I
- sound→injective I h x y e = cong (Functor.F-ob (View.Φ I))
-   (isEmbedding→Inj (h .fst) x y e)
+  sound→injective : (I : Implementation A C) → isSound I → Injectivity I
+  sound→injective I h x y e = cong (Functor.F-ob (View.Φ I))
+    (isEmbedding→Inj (h .fst) x y e)

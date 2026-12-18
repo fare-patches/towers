@@ -1,16 +1,20 @@
 # Naming of implementation properties
 
-Name each new property here first. Use its English name in the thesis and
-`Is` followed by the name in CamelCase for its Agda predicate. Reserve
-“strong” for a variant that implies the ordinary property. Prefer the
-relational vocabulary to adding “co-” to a property of the interpretation.
+Use Cubical's [naming conventions](https://github.com/agda/cubical/blob/master/NAMING.md).
+Give properties English names that also work in the thesis. Reserve
+“strong” for a variant that implies the ordinary property.
 
 ## Conventions
 
-The prefix `Is` names a condition and does not imply proof irrelevance.
-Use a verb when the predicate reads as a clause, as in `AdmitsCuts`.
-Use a noun for the data we manipulate. For example, an
-`ObservationWitness c` consists of a representative x in O and a path
+Use lower camel case for terms and lemmas, including `idImpl` and
+`totalCompose`. Use `is` for propositional properties such as `isTotal`.
+Use upper camel case for types of data, including `SplitTotal` for
+chosen representatives and `Completeness` for a lifting operation.
+Even `Injectivity` and `Functionality` can carry data because paths
+between states need not be propositions. A parameter such as
+`isSimple` names a test whose result may also carry data.
+
+An `ObservationWitness c` consists of a representative x in O and a path
 j(x) ≡ c. There can be several such witnesses. For a sound implementation,
 `observationUnique` proves that any two witnesses for c are equal.
 
@@ -31,7 +35,7 @@ An implementation is partial if some abstract state has no implementation.
 In composition proofs, `Upper`, `Lower` and `Composite` name the property
 modules for `U`, `L` and `U I⋆ L`. Use `VU`, `VL` and `VC` for their
 respective `View` modules. For example, `VL.Φ` interprets the lower
-layer and `Lower.IsLive` states a property of that layer.
+layer and `Lower.Liveness` states a property of that layer.
 
 ## Structural properties
 
@@ -42,17 +46,17 @@ totality “fullness”, and the code later called it “cofullness”.
 
 | English | Agda | Condition |
 |---|---|---|
-| total | `IsTotal` | φ is surjective on states |
-| surjective | `IsSurjective` | j is surjective on states |
-| functional | `IsFunctional` | equal abstract states give equal concrete states |
-| injective | `IsInjective` | equal concrete states give equal abstract states |
-| locally total | `IsLocallyTotal` | φ is full |
-| full | `IsFull` | j is full |
-| locally functional | `IsLocallyFunctional` | equal abstract transitions give equal concrete transitions |
-| locally injective | `IsLocallyInjective` | equal concrete transitions give equal abstract transitions |
-| faithful | `IsFaithful` | j is faithful |
-| fully faithful | `IsFullyFaithful` | j induces equivalences on hom-sets |
-| sound | `IsSound` | j embeds states and is fully faithful |
+| total | `isTotal` | φ is surjective on states |
+| surjective | `isSurjective` | j is surjective on states |
+| functional | `Functionality` | equal abstract states give equal concrete states |
+| injective | `Injectivity` | equal concrete states give equal abstract states |
+| locally total | `isLocallyTotal` | φ is full |
+| full | `isFull` | j is full |
+| locally functional | `isLocallyFunctional` | equal abstract transitions give equal concrete transitions |
+| locally injective | `isLocallyInjective` | equal concrete transitions give equal abstract transitions |
+| faithful | `isFaithful` | j is faithful |
+| fully faithful | `isFullyFaithful` | j induces equivalences on hom-sets |
+| sound | `isSound` | j embeds states and is fully faithful |
 
 Injectivity allows several witnesses over the same concrete state if
 they agree on its abstract meaning. Soundness requires the fibers of j
@@ -71,41 +75,41 @@ is closed under composition on either side by arbitrary transitions.
 `isStuttering` is its negation. Decidability is a separate hypothesis.
 A change of state need not count as progress. Each property supplies its own
 simplicity tests. For an implementation `I` from `A` to `C`,
-`IsComplete I isSimpleA isSimpleC` uses `isSimpleA : Test A` for requests
-and `isSimpleC : Test C` for realizations. In `IsObservable I isSimple`,
+`Completeness I isSimpleA isSimpleC` uses `isSimpleA : Test A` for requests
+and `isSimpleC : Test C` for realizations. In `Observability I isSimple`,
 only the recovery suffix must satisfy `isSimple`. The same implementation
 can satisfy one recovery budget and fail another.
 
 | English | Agda | Meaning |
 |---|---|---|
-| complete | `IsComplete` | From the current representative, lift every simple abstract transition to a simple concrete one. |
-| complete for all transitions | `IsCompleteForAllTransitions` | Lift every abstract transition, with arbitrary concrete cost. |
-| convertible | `IsConvertible` | Move between any specified representations of the same state with identity abstract effect. |
-| observable from x | `IsObservableFrom` | The observability condition holds for executions starting at the specified representative x. |
-| observable | `IsObservable` | Every concrete prefix from j(x) admits a simple suffix making the composite the image under j of a transition from x in O. |
-| observable and complete | `IsObservableAndComplete` | Both conditions hold for the simplicity tests fixed on the two systems. |
-| boundedly observable | `IsBoundedlyObservable` | Recovery has a uniform cost bound. |
-| strongly observable | `IsStronglyObservable` | Recovery exists and simple observable futures agree up to the supplied relation. |
-| live | `IsLive` | A productive tree closed under taking prefixes contains observable abstract progress. |
+| complete | `Completeness` | From the current representative, lift every simple abstract transition to a simple concrete one. |
+| complete for all transitions | `CompletenessForAllTransitions` | Lift every abstract transition, with arbitrary concrete cost. |
+| convertible | `Convertibility` | Move between any specified representations of the same state with identity abstract effect. |
+| observable from x | `ObservabilityFrom` | The observability condition holds for executions starting at the specified representative x. |
+| observable | `Observability` | Every concrete prefix from j(x) admits a simple suffix making the composite the image under j of a transition from x in O. |
+| observable and complete | `ObservabilityAndCompleteness` | Both conditions hold for the simplicity tests fixed on the two systems. |
+| boundedly observable | `BoundedObservability` | Recovery has a uniform cost bound. |
+| strongly observable | `StrongObservability` | Recovery exists and simple observable futures agree up to the supplied relation. |
+| live | `Liveness` | A productive tree closed under taking prefixes contains observable abstract progress. |
 | admits cuts | `AdmitsCuts` | Every factorization of an observed transition’s meaning has its first factor realized by an observable prefix of that same transition. |
-| boundedly live | `IsBoundedlyLive` | A sufficiently long transition factors through an observable prefix making abstract progress. |
-| strongly live | `IsStronglyLive` | Require a hit at an actual position of a productive tree, even without prefix closure. |
-| step-complete | `IsStepComplete` | Each specified abstract step has a concrete realization of arbitrary length. |
-| progress-preserving for given tests | `IsProgressPreservingFor` | If the abstract test can be met, some observed transition meets both tests. |
-| progress-preserving | `IsProgressPreserving` | Abstract enabledness guarantees an observable transition making progress on both sides. |
-| dead-end-free | `IsDeadEndFree` | When abstract progress is enabled, every concrete prefix extends to observable progress on both sides. |
-| termination-sound | `IsTerminationSound` | Every reachable concrete state with no progress is observable and has a terminal meaning. |
+| boundedly live | `BoundedLiveness` | A sufficiently long transition factors through an observable prefix making abstract progress. |
+| strongly live | `StrongLiveness` | Require a hit at an actual position of a productive tree, even without prefix closure. |
+| step-complete | `StepCompleteness` | Each specified abstract step has a concrete realization of arbitrary length. |
+| progress-preserving for given tests | `ProgressPreservationFor` | If the abstract test can be met, some observed transition meets both tests. |
+| progress-preserving | `ProgressPreservation` | Abstract enabledness guarantees an observable transition making progress on both sides. |
+| dead-end-free | `DeadEndFreedom` | When abstract progress is enabled, every concrete prefix extends to observable progress on both sides. |
+| termination-sound | `TerminationSoundness` | Every reachable concrete state with no progress is observable and has a terminal meaning. |
 
 Total and locally total together are equivalent as obligations to total,
 complete for all transitions and convertible. This is mutual implication.
 It does not identify different algorithms for choosing lifts. Completeness
 for all transitions need not preserve simplicity. This is why we retire
 “strong completeness”. See `Lifting.decomposition` for chosen witnesses
-and `Lifting.Mere.mere-decomposition` for pointwise mere existence.
+and `Lifting.Mere.mereDecomposition` for pointwise mere existence.
 
 ## Distinctions and open names
 
-* Lock-step would require atomicity on both sides. `IsStepComplete` does
+* Lock-step would require atomicity on both sides. `StepCompleteness` does
   not impose that condition.
 * Dead-end freedom permits a run that always declines an available escape.
   It does not imply liveness.
@@ -153,7 +157,7 @@ particular formalism requires specifying its transitions and observations.
 | live | divergence freedom, well-founded stuttering | The choice of progress predicates matters. |
 | admits cuts | `AdmitsCuts` | Every factorization of an observed transition’s meaning has its first factor realized by an observable prefix of that same transition. |
 | boundedly live | bounded response | A bound adds a finite test for violations. |
-| progress-preserving for given tests | `IsProgressPreservingFor` | If the abstract test can be met, some observed transition meets both tests. |
+| progress-preserving for given tests | `ProgressPreservationFor` | If the abstract test can be met, some observed transition meets both tests. |
 | progress-preserving | relative deadlock freedom in Event-B | An available abstract move need not be the one realized. |
 | progress, stuttering | visible and internal actions, TLA stuttering | The designation applies to arbitrary transitions, including composites. |
 | dead-end-free | dead ends in planning, failures refinement | An escape must exist after each prefix. A run may still ignore it. |
@@ -167,8 +171,8 @@ these sets forgets which effects and witnesses realized a successor.
 
 ## Accepted clashes and distant homonyms
 
-* `IsSound` requires j to embed states and be fully faithful, while
-  `IsTerminationSound` requires every reachable terminal concrete state
+* `isSound` requires j to embed states and be fully faithful, while
+  `TerminationSoundness` requires every reachable terminal concrete state
   to be observable with a terminal abstract meaning.
 * Type soundness often includes progress. Here progress preservation and
   termination soundness are separate. “Progress and preservation” in typing and

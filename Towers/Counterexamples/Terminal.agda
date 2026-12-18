@@ -32,10 +32,10 @@ preserves {false} {false} _ _ o = o
 preserves {false} {true} f no _ = Cubical.Data.Empty.rec (no ((λ x → x) , tt))
 preserves {true} _ _ o = Cubical.Data.Empty.rec (invisible o)
 
-deadEndFree : Composite.IsDeadEndFree
+deadEndFree : Composite.DeadEndFreedom
 deadEndFree _ (_ , _ , ())
 
-fails : Composite.IsTerminationSound → ⊥
+fails : Composite.TerminationSoundness → ⊥
 fails sound = invisible (sound start {true} (λ _ → tt)
   (λ { (_ , _ , (n , _)) → n tt }) .fst)
 
@@ -63,16 +63,16 @@ spin .S.Span.left .Functor.F-seq _ _ = refl
 
 module Spin = Dynamics spin strict event
 
-terminationSound : Spin.IsTerminationSound
+terminationSound : Spin.TerminationSoundness
 terminationSound x f stop = Cubical.Data.Empty.rec (stop (tt , false , refl))
 
-noProgress : Spin.IsDeadEndFree → ⊥
+noProgress : Spin.DeadEndFreedom → ⊥
 noProgress free with free tt (true , (λ ()) , (λ x → x) , tt) true
 ... | _ , _ , _ , _ , _ , _ , impossible = impossible
 
 open import Towers.Runs using (module Runs)
 
 -- The tree containing every transition can always take another event.
-notLive : Runs.IsLive spin Spin.AA.isProgress Spin.CC.isProgress → ⊥
+notLive : Runs.Liveness spin Spin.AA.isProgress Spin.CC.isProgress → ⊥
 notLive live = live tt (λ _ → Unit) tt
   (λ _ _ → tt , false , refl , tt) (λ _ _ _ → tt) .snd .snd .snd .snd

@@ -14,13 +14,13 @@ and a concrete effect. Neither effect needs a canonical decomposition.
 
 [Soundness](Towers/Soundness.agda) defines soundness for a span
 $A \xleftarrow{\phi} O \xrightarrow{j} C$.
-A span is `IsSound` when its concrete leg $j$ presents a full subcategory of
+A span is `isSound` when its concrete leg $j$ presents a full subcategory of
 $C$. This has two independent requirements.
 
 * On states, $j$ is an embedding. For each concrete state $c$, the type
   of pairs $(x,p)$ with $p:j(x)=c$ is a proposition. This allows
   unobservable states and higher paths between states.
-* On transitions, $j$ is fully faithful (`IsFullyFaithful`). For every
+* On transitions, $j$ is fully faithful (`isFullyFaithful`). For every
   $x,y$ in $O$, the map from $O(x,y)$ to $C(j(x),j(y))$ is an
   equivalence. Every concrete transition between the given endpoints
   has a unique lift.
@@ -32,21 +32,21 @@ leave a state unobservable, but it must account for every concrete
 transition between observable states, even one passing through
 unobservable states.
 
-`sound-id` and `sound-compose` prove closure for arbitrary spans. In the
+`soundId` and `soundCompose` prove closure for arbitrary spans. In the
 pullback, the second projection inherits both properties from the upper
 concrete leg. Composing it with the lower concrete leg gives the result.
 [Category](Towers/Category.agda) packages these laws as `SoundSpans` and
 its ordinary quotient `SoundSpanCategory`.
 
-For fixed $x,y$ in $O$, `IsFull` says that every concrete effect from
+For fixed $x,y$ in $O$, `isFull` says that every concrete effect from
 $j(x)$ to $j(y)$ has a preimage in $O(x,y)$. Applying $\phi$ to any lift
 gives an abstract effect. Fullness alone says nothing about what external
 observers can distinguish.
 
-* `IsFull` uses Cubical's propositionally truncated existence.
+* `isFull` uses Cubical's propositionally truncated existence.
   `SplitFull` supplies a preimage. Both hold for the identity, compose,
   and follow from full faithfulness of $j$.
-* `Meaning.IsLocallyInjective` requires equal abstract images whenever the
+* `Meaning.isLocallyInjective` requires equal abstract images whenever the
   concrete images agree, for fixed endpoints. It holds for identities,
   composes, and follows from faithfulness of $j$.
 * With fullness, this agreement is necessary and sufficient for a
@@ -70,10 +70,10 @@ concrete leg maps two distinct apex transitions to the concrete identity.
 Changing only the abstract leg reveals two different consequences.
 
 * In `ambiguous`, $\phi$ distinguishes the event from the identity.
-  The two lifts give conflicting abstract meanings (`ambiguous-meaning`).
+  The two lifts give conflicting abstract meanings (`ambiguousMeaning`).
 * In `agreed`, $\phi$ identifies the two lifts. They are redundant.
   A functorial interpretation exists (`interpretation`), yet the span
-  still fails structural soundness (`agreed-notSound`).
+  still fails structural soundness (`agreedNotSound`).
 
 **Confusion of states** violates the embedding requirement. In
 [ObservationWitnesses](Towers/Counterexamples/ObservationWitnesses.agda),
@@ -92,7 +92,7 @@ associativity are isomorphisms of spans. No simplicity tests are required.
 * In `SpanCategory` a morphism is a class of spans up to
   invertible comparison. The unit and associativity isomorphisms give
   equations in this category. [Category](Towers/Category.agda) also
-  constructs decorated versions. In `Forgetful`, `arrow-id` and `arrow-seq`
+  constructs decorated versions. In `Forgetful`, `arrowId` and `arrowSeq`
   follow by reflexivity because the decorated operations use the same
   identity and composition.
 
@@ -159,23 +159,23 @@ give the identity and composition proofs alongside the properties.
 
 | Property | Identity | Composition | Sufficient conditions |
 | --- | --- | --- | --- |
-| Completeness for all transitions | `complete-all-id` | `complete-all-compose` | None |
-| Completeness for simple transitions | `complete-id` | `complete-compose` | Middle tests compatible, automatic for a shared `SimpleSystem` |
-| Totality | `Structural.split-total-id` | `Structural.split-total-compose` | None |
-| Local totality | `Structural.split-locally-total-id` | `Structural.split-locally-total-compose` | None |
+| Completeness for all transitions | `completeAllId` | `completeAllCompose` | None |
+| Completeness for simple transitions | `completeId` | `completeCompose` | Middle tests compatible, automatic for a shared `SimpleSystem` |
+| Totality | `Structural.splitTotalId` | `Structural.splitTotalCompose` | None |
+| Local totality | `Structural.splitLocallyTotalId` | `Structural.splitLocallyTotalCompose` | None |
 
 Totality means that the interpretation covers every abstract state.
 Local totality means that it is full at each fixed pair of representatives.
 The table uses chosen witnesses, `SplitTotal` and `SplitLocallyTotal`.
 [Structural](Towers/Structural.agda) also provides the mere forms
-`IsTotal` and `IsLocallyTotal` for arbitrary spans.
+`isTotal` and `isLocallyTotal` for arbitrary spans.
 
 ### Convertibility
 
-`IsConvertible` lifts the identity along a specified equality of meanings.
+`Convertibility` lifts the identity along a specified equality of meanings.
 `Lifting.decomposition` proves the two implications between totality
 with local totality and totality with completeness for all transitions
-and convertibility. `Lifting.Mere.mere-decomposition` proves the same
+and convertibility. `Lifting.Mere.mereDecomposition` proves the same
 statement with existence truncated separately at each request.
 First realize the requested transition, then convert
 its endpoint to the required representative. Neither operation guarantees
@@ -200,9 +200,9 @@ unreachable from 0.
 ## §3.2.3 — Progress and liveness
 
 `Progress` is independent of the implementation. A stuttering transition
-admits no proof of progress. Use `IsBoundedlyLive` with progress as both
+admits no proof of progress. Use `BoundedLiveness` with progress as both
 tests for the old one-transition condition. [Runs](Towers/Runs.agda)
-defines `IsLive` for eventual progress. See the [composition table](climbing.md)
+defines `Liveness` for eventual progress. See the [composition table](climbing.md)
 for [the cut hypothesis](Towers/Cuts.agda) and strong liveness.
 [Skipped](Towers/Counterexamples/Skipped.agda) shows how a lower transition can jump
 over the only upper-observable point of progress. Both bounded liveness
@@ -211,30 +211,30 @@ and progress preservation can then fail to compose.
 [Bounds](Towers/Bounds.agda) distinguishes chosen step boundaries from
 arbitrary cuts. `Uniform` supplies a concrete threshold for every abstract
 threshold. `bounded→live` needs evidence that executions reach the threshold.
-Positive real increments alone can have a finite sum. `count-diverges`
+Positive real increments alone can have a finite sum. `countDiverges`
 supplies this evidence for counting steps. `BoundedStrong` uses a fixed
 number of steps. Use the atomic test for strong step preservation.
 `bounded→strong` proves the first implication. [Runs](Towers/Runs.agda)
 gives `step→strong` and `strong→live`.
-On the identity, `bounded-id` and `uniform-id` reuse the requested thresholds.
-`strongly-live-id` takes the first productive step and `live-id` follows.
+On the identity, `boundedId` and `uniformId` reuse the requested thresholds.
+`stronglyLiveId` takes the first productive step and `liveId` follows.
 
 ## §3.2.4 — Termination soundness and dead-end freedom
 
 [Progress](Towers/Progress.agda) proves that termination soundness composes with
 matching progress structures and `SplitFull` on the lower concrete leg.
-The identity has the same progress test on both sides (`termination-sound-id`).
+The identity has the same progress test on both sides (`terminationSoundId`).
 For composition, the lower terminal witness gives the endpoint. Lifting the prefix between
 the fixed endpoints gives a middle transition to which the upper theorem
 applies. Soundness of the lower layer supplies these lifts.
-`IsTerminationSound` requires every reachable terminal
+`TerminationSoundness` requires every reachable terminal
 concrete state to be observable with terminal meaning. Terminal means
 there is no outgoing progress transition. Identities are always available.
 
-`IsDeadEndFree` (formerly relevance) requires that when the starting
+`DeadEndFreedom` (formerly relevance) requires that when the starting
 meaning permits progress, every concrete prefix extends to observable
 progress on both sides. Taking the empty prefix gives progress preservation.
-For the identity, `dead-end-free-id` assumes that progress is decidable
+For the identity, `deadEndFreeId` assumes that progress is decidable
 and that stuttering preserves enabledness. For the converse, recovery must yield progress on both sides or leave
 abstract progress enabled (`ProgressOrEnabled`).
 
@@ -248,7 +248,7 @@ abstract progress enabled (`ProgressOrEnabled`).
 
 `progressPreserving→terminationSound` needs terminal observability. Recovery and
 reflection of observation along stuttering transitions suffice for that
-premise (`observable-progressPreserving→terminationSound`). Conversely,
+premise (`observableProgressPreserving→terminationSound`). Conversely,
 `terminationSound→deadEndFree` assumes recovery, `ProgressOrEnabled`,
 unique observation witnesses, decidable concrete enabledness and reflection
 of concrete progress at observable endpoints. These hypotheses suffice
@@ -256,27 +256,27 @@ without assuming that state spaces are sets.
 
 ## §3.2.5 — Observability
 
-When identities are simple, `observable-id` appends the identity at the
-endpoint. The same proof gives `bounded-observable-id` if the budget
-also admits identities. `observable-compose` allows separate tests for lower recovery, lower
+When identities are simple, `observableId` appends the identity at the
+endpoint. The same proof gives `boundedObservableId` if the budget
+also admits identities. `observableCompose` allows separate tests for lower recovery, lower
 lifting and composite recovery. For subadditive costs,
-`bounded-observable-compose` adds the two concrete budgets.
+`boundedObservableCompose` adds the two concrete budgets.
 
 [Suffix](Towers/Suffix.agda) constructs `ObservableImplementations` for
 systems with a shared middle test and simple transitions closed under
-identity and composition. Before quotienting, `IsObservableAndComplete`
+identity and composition. Before quotienting, `ObservabilityAndCompleteness`
 supplies witnesses for both recovery and exact lifting. Comparisons may forget these choices.
 
 In an arbitrary span the recovered concrete execution must be the image
-of an apex transition from the given representative. `forget-effect` forgets
-that transition to obtain endpoint recovery. `lift-recovery` reconstructs it
+of an apex transition from the given representative. `forgetEffect` forgets
+that transition to obtain endpoint recovery. `liftRecovery` reconstructs it
 given `SplitFull`. [Omission](Towers/Counterexamples/Omission.agda) shows why the
 distinction matters even with a single state.
 
 [Observation](Towers/Observation.agda) defines restricted, budgeted and
 strong variants. Strong observation gives a meaning on reachable states
 independent of the recovery up to the supplied relation. Agreement with
-the original interpretation uses simple identities. The identity case (`strongly-observable-id`) needs
+the original interpretation uses simple identities. The identity case (`stronglyObservableId`) needs
 simple futures to agree modulo that relation. [Composition](composition.md)
 covers ordinary recovery and its counterexample.
 
@@ -303,9 +303,9 @@ keeps the written variants distinct where the prose changes a label.
 
 | Diagram | Agda reading and editorial action |
 | --- | --- |
-| `soundness`, `completeness` | The original full inclusion satisfies `IsSound` exactly for proposition-valued observation. The reverse direction uses `IsCompleteForAllTransitions`. Neither carries a simplicity budget. |
+| `soundness`, `completeness` | The original full inclusion satisfies `isSound` exactly for proposition-valued observation. The reverse direction uses `CompletenessForAllTransitions`. Neither carries a simplicity budget. |
 | `totality`, `fullness` | `SplitTotal`, `SplitLocallyTotal`. Rename the second in the thesis. Both concrete endpoints are inputs for local totality. |
-| `step-completeness` | `IsStepComplete` limits the request to A₁ and allows arbitrary C. The lower layer may need to lift a non-atomic effect. |
+| `step-completeness` | `StepCompleteness` limits the request to A₁ and allows arbitrary C. The lower layer may need to lift a non-atomic effect. |
 | `weak-completeness` | Retired. The counterexample in §3.2.2 invalidates the composition claim. |
 | `non-advancing-preserves-observability` | `PreservesObservation` supplies the endpoint for stuttering transitions. The additional Aˢ conclusion is outside this property. The reversed diagram uses `Backward`. |
 | `liveness`, `bounded-liveness` | Interior cuts are permitted. A single progress transition is the special bound discussed above. |

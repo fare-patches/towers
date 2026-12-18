@@ -31,6 +31,7 @@ module _ {ℓ} where
     X Y Z : System {ℓ}
 
   record Presentation (X Y : System {ℓ}) (T : M.Marked X Y) : Type ℓ where
+    no-eta-equality
     constructor presents
     field
       lifts : L.ChosenLifts (T .unmarked)

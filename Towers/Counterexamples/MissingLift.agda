@@ -15,7 +15,7 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Instances.FullSubcategory
   using (FullInclusion; FullSubcategory)
 open import Towers.Implementation
-open import Towers.Observation using (IsObservable)
+open import Towers.Observation using (Observability)
 import Cubical.Categories.Span as S
 
 -- The preorder on two objects induced by implication between their labels.
@@ -34,12 +34,12 @@ Label : Bool → Type₀
 Label false = ⊥
 Label true = Unit
 
-label-prop : (b : Bool) → isProp (Label b)
-label-prop false = isProp⊥
-label-prop true = isPropUnit
+labelProp : (b : Bool) → isProp (Label b)
+labelProp false = isProp⊥
+labelProp true = isPropUnit
 
 -- Bottom permits false → true. Middle also permits the return to false.
-Bottom = preorder Label label-prop
+Bottom = preorder Label labelProp
 Middle = preorder (λ _ → Unit) (λ _ → isPropUnit)
 
 Visible : Bool → Type₀
@@ -60,16 +60,16 @@ upper = S.span (FullSubcategory Middle Visible)
 
 module VC = View (upper I⋆ lower)
 
-lower-observable : IsObservable lower (λ _ → Unit)
-lower-observable x {y} f = y , f , (λ x → x) , tt , refl
+lowerObservable : Observability lower (λ _ → Unit)
+lowerObservable x {y} f = y , f , (λ x → x) , tt , refl
 
-upper-observable : IsObservable upper (λ _ → Unit)
-upper-observable x f = (false , tt) , (λ _ → tt) , (λ _ → tt) , tt , refl
+upperObservable : Observability upper (λ _ → Unit)
+upperObservable x f = (false , tt) , (λ _ → tt) , (λ _ → tt) , tt , refl
 
 -- The same upper layer cannot recover if the suffix must stay put.
 -- In this preorder every endomorphism is the identity.
-upper-fails-stay : IsObservable upper (λ {x} {y} _ → x ≡ y) → ⊥
-upper-fails-stay obs with obs (false , tt) {true} (λ _ → tt)
+upperFailsStay : Observability upper (λ {x} {y} _ → x ≡ y) → ⊥
+upperFailsStay obs with obs (false , tt) {true} (λ _ → tt)
 ... | (z , oz) , _ , _ , p , _ = subst Visible (sym p) oz
 
 start : VC.O.ob
@@ -78,7 +78,7 @@ start = ((false , tt) , false) , refl
 invisible : VC.ObservationWitness true → ⊥
 invisible ((((z , oz) , y) , p) , q) = subst Visible (p ∙ q) oz
 
-composite-fails : IsObservable (upper I⋆ lower) (λ _ → Unit) → ⊥
-composite-fails obs with obs start {true} (λ _ → tt)
+compositeFails : Observability (upper I⋆ lower) (λ _ → Unit) → ⊥
+compositeFails obs with obs start {true} (λ _ → tt)
 ... | ((_ , false) , _) , _ , finish , _ = finish tt
 ... | ((x , true) , p) , _ = invisible (((x , true) , p) , refl)
