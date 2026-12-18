@@ -1,6 +1,6 @@
 # Thesis correspondence
 
-Run `agda Towers/Thesis.agda` with the [pinned dependencies](composition.md#checking-the-proofs).
+Run `agda -W error Towers/Everything.agda` with the [pinned dependencies](composition.md#checking-the-proofs).
 The reference is the chapter *Properties of Implementations* in `10-semantics.tex`.
 The original implementation records supply witnesses. The general span
 development distinguishes chosen lifts from mere existence.

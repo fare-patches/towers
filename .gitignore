@@ -5,7 +5,7 @@
 *.pdf
 *.synctex.gz
 Everything.agda
-!/Everything.agda
+!/Towers/Everything.agda
 /env/
 *.agdai
 *~

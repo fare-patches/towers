@@ -1,12 +1,19 @@
 # Towers of Implementations in Cubical Category Theory
 
-This library describes Towers of Implementations, as first formalized
-in [Francois-Rene Rideau's PhD thesis][1], on top of
-the [cubical][2] and [cubical-categorical-logic][3] libraries.
+Towers formalizes implementations, their composition and the choices
+preserved by comparisons in Agda. It builds on [cubical] and
+[cubical-categorical-logic][ccl].
 
-[1]: https://fare.tunes.org/tmp/phd/thesis.pdf
-[2]: https://github.com/agda/cubical
-[3]: https://github.com/fare-patches/cubical-categorical-logic/tree/8bb835778f133d4854a1f79f2807b2196e6472fc
+With Agda 2.8.0 and the [pinned libraries](composition.md#checking-the-proofs),
+check all modules, including examples and counterexamples, from the repository
+root.
+
+```sh
+agda -W error Towers/Everything.agda
+```
+
+[cubical]: https://github.com/agda/cubical
+[ccl]: https://github.com/fare-patches/cubical-categorical-logic/tree/8bb835778f133d4854a1f79f2807b2196e6472fc
 
 ## Which choices must a comparison preserve?
 
