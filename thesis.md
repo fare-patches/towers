@@ -92,9 +92,11 @@ bicategory. The additional condition is propositional.
 and `StronglyCompleteCategory` for `total and cofull`. The graph of a
 chosen representative marks an object by a state and a path from its
 representative to that object. Composition pairs marks. A comparison
-acts on marks and preserves selected arrows. The theorem
-`representatives` recovers equality in the fiber over each abstract
-state, including the paths witnessing its interpretation.
+acts on marks and preserves selected arrows. The equivalence
+`Towers.Strong.comparisons` identifies this data with a span map,
+a path in each fiber carrying the chosen representative to the target
+choice, and preservation of selected arrows. The path includes the
+proof of meaning. `representatives` extracts it from a comparison.
 
 [Towers.Sections](Towers/Sections.agda) builds `SectionedBicategory` and
 `SectionedCategory` over sectioned spans. The presenting isomorphism

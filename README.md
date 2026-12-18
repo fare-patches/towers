@@ -6,7 +6,7 @@ the [cubical][2] and [cubical-categorical-logic][3] libraries.
 
 [1]: https://fare.tunes.org/tmp/phd/thesis.pdf
 [2]: https://github.com/agda/cubical
-[3]: https://github.com/fare-patches/cubical-categorical-logic/tree/80ef35479cc4edd971005a69ae66347f7684dcfe
+[3]: https://github.com/fare-patches/cubical-categorical-logic/tree/8bb835778f133d4854a1f79f2807b2196e6472fc
 
 ## Which choices must a comparison preserve?
 

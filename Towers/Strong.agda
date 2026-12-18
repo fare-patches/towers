@@ -7,12 +7,14 @@ module Towers.Strong where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism using (Iso)
+open import Cubical.Foundations.Equiv using (_≃_)
 open import Cubical.Data.Sigma
 open import Cubical.Data.Unit
 open import Cubical.Categories.Category using (Category)
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
 import Cubical.Categories.Span.Marked as M
+import Cubical.Categories.Span.Marked.Equivalence as E
 import Cubical.Categories.Span.Split as L
 open import Cubical.Categories.Span.Map using (SpanMap)
 open import Cubical.WildCat.Base using (WildCatIso; idIso)
@@ -42,10 +44,21 @@ module _ {ℓ} where
     field
       lifts : L.Chosen (cat X) (cat Y) (T .base)
       split : Split.Presentation X Y (T .base , lifts)
-      states : total .holds (split .fst)
+
+    realized = split .fst
+    presenting = split .snd .snd
+    forward = presenting .mor .fst
+
+    field
+      states : total .holds realized
       unique : M.Unique T
-      pick : ∀ a → T .Mark
-        (split .snd .snd .mor .fst .map ⟅ states a .fst ⟆)
+      pick : ∀ a → T .Mark (forward .map ⟅ states a .fst ⟆)
+
+    choice : E.Choice T
+    choice = E.choice
+      (λ a → forward .map ⟅ states a .fst ⟆ ,
+        (λ i → forward .leg₁ i ⟅ states a .fst ⟆) ∙ states a .snd)
+      pick unique
 
   open Presentation
 
@@ -61,11 +74,11 @@ module _ {ℓ} where
       (total .onSeq f g (p .states) (q .states))
       (M.uniqueSeq U V (p .unique) (q .unique)) marks
     where
-    f = p .split .fst
-    g = q .split .fst
+    f = realized p
+    g = realized q
     module D = Bridge (realize f) (realize g)
-    i = p .split .snd .snd .mor .fst .map
-    j = q .split .snd .snd .mor .fst .map
+    i = forward p .map
+    j = forward q .map
     F : D.P.Obj → Type ℓ
     F ((x , y) , _) = U .Mark (i ⟅ x ⟆) × V .Mark (j ⟅ y ⟆)
     marks = λ a → subst F
@@ -112,31 +125,18 @@ module _ {ℓ} where
     presents l (f , l , idIso) s (M.uniqueGraph (canonical f) s)
       (λ a → a , refl)
 
-  -- Every comparison carries the chosen object, including its proof
-  -- of meaning, to the target choice in the same fiber.
-  representatives : {X Y : System {ℓ}} (F G : Arrow X Y)
-    (u : WildBicategory.hom StronglyCompleteBicategory X Y W.[ F , G ])
-    (a : Category.ob (cat X)) →
-    let m = u .fst .fst
-        x = F .snd .states a
-        y = G .snd .states a
-        i = F .snd .split .snd .snd .mor .fst
-        j = G .snd .split .snd .snd .mor .fst
-        L = G .fst .base .S.Span.left
-    in _≡_ {A = Σ[ z ∈ Category.ob (G .fst .base .S.Span.apex) ] L ⟅ z ⟆ ≡ a}
-      (m .map ⟅ i .map ⟅ x .fst ⟆ ⟆ ,
-        (λ r → m .leg₁ r ⟅ i .map ⟅ x .fst ⟆ ⟆) ∙
-        (λ r → i .leg₁ r ⟅ x .fst ⟆) ∙ x .snd)
-      (j .map ⟅ y .fst ⟆ , (λ r → j .leg₁ r ⟅ y .fst ⟆) ∙ y .snd)
-  representatives F G u a r = path r .fst , path r .snd .snd
-    where
-    m = u .fst .fst
-    x = F .snd .states a
-    y = G .snd .states a
-    i = F .snd .split .snd .snd .mor .fst
-    j = G .snd .split .snd .snd .mor .fst
-    path = G .snd .unique a
-      (_ , u .fst .snd _ (F .snd .pick a) ,
-        (λ r → m .leg₁ r ⟅ i .map ⟅ x .fst ⟆ ⟆) ∙
-        (λ r → i .leg₁ r ⟅ x .fst ⟆) ∙ x .snd)
-      (_ , G .snd .pick a , (λ r → j .leg₁ r ⟅ y .fst ⟆) ∙ y .snd)
+  module _ {X Y : System {ℓ}} (F G : Arrow X Y) where
+    private
+      Cells = WildBicategory.hom StronglyCompleteBicategory X Y W.[ F , G ]
+      Keeps = E.PreservesChoice (choice (F .snd)) (choice (G .snd))
+
+    -- Changing the description of the state action leaves the span
+    -- map and its proof of preservation of selected arrows intact.
+    comparisons : Cells ≃
+      (Σ[ p ∈ Σ _ Keeps ] L.Preserves (underlying F) (underlying G) (p .fst))
+    comparisons = Σ-cong-equiv-fst
+      {B = λ p → L.Preserves (underlying F) (underlying G) (p .fst)}
+      (E.comparisons (choice (F .snd)) (choice (G .snd)))
+
+    representatives : (u : Cells) → Keeps (u .fst .fst)
+    representatives u = comparisons .fst u .fst .snd
