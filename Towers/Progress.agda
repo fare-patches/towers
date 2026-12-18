@@ -101,19 +101,20 @@ module _ {ℓ} where
   ReflectsObservation = ∀ {x y} (f : C [ x , y ]) →
     CC.isStuttering f → ObservationWitness y → ObservationWitness x
 
-  terminal-observable : {safe : Test C} →
-    IsObservable safe → ReflectsObservation → TerminalObservable
+  terminal-observable : {isSimple : Test C} →
+    IsObservable isSimple → ReflectsObservation → TerminalObservable
   terminal-observable recover back x f stop
     with recover x f
   ... | y , _ , g , _ , _ =
     back g (λ pg → stop (concrete y , g , pg)) (y , refl)
 
-  observable-progressPreserving→terminationSound : {safe : Test C} →
-    IsObservable safe →
+  observable-progressPreserving→terminationSound : {isSimple : Test C} →
+    IsObservable isSimple →
     ReflectsObservation →
     IsProgressPreserving → IsTerminationSound
-  observable-progressPreserving→terminationSound {safe} recov back =
-    progressPreserving→terminationSound (terminal-observable {safe} recov back)
+  observable-progressPreserving→terminationSound {isSimple} recov back =
+    progressPreserving→terminationSound
+      (terminal-observable {isSimple} recov back)
 
   -- The recovered meaning must still admit progress, or the prefix
   -- must already have achieved progress at both levels.
@@ -122,8 +123,8 @@ module _ {ℓ} where
     (CC.isProgress (effect u)
       × AA.isProgress (Functor.F-hom Φ {x} {y} u)) ⊎ P.Enabled (Φ ⟅ y ⟆)
 
-  observable-progressPreserving→deadEndFree : {safe : Test C} →
-    IsObservable safe →
+  observable-progressPreserving→deadEndFree : {isSimple : Test C} →
+    IsObservable isSimple →
     ProgressOrEnabled → IsProgressPreserving → IsDeadEndFree
   observable-progressPreserving→deadEndFree recov keep adv x pa f
     with recov x f
@@ -143,13 +144,13 @@ module _ {ℓ} where
   ReflectsProgress = (x y : O.ob) (f : O.Hom[ x , y ]) →
     CC.isProgress (effect f) → AA.isProgress (Functor.F-hom Φ {x} {y} f)
 
-  terminationSound→deadEndFree : {safe : Test C} →
-    IsObservable safe → ProgressOrEnabled →
+  terminationSound→deadEndFree : {isSimple : Test C} →
+    IsObservable isSimple → ProgressOrEnabled →
     (∀ c → isProp (ObservationWitness c)) →
     (∀ c → Q.Enabled c ⊎ Q.Terminal c) →
     ReflectsProgress → IsTerminationSound → IsDeadEndFree
-  terminationSound→deadEndFree {safe} recov keep uniq decide reflect stuck =
-    observable-progressPreserving→deadEndFree {safe} recov keep preserve
+  terminationSound→deadEndFree {isSimple} recov keep uniq decide reflect stuck =
+    observable-progressPreserving→deadEndFree {isSimple} recov keep preserve
     where
     preserve : IsProgressPreserving
     preserve x {a} h ph with decide (concrete x)

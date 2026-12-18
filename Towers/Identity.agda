@@ -66,7 +66,7 @@ module _ {ℓ} where
    bounded-observation B b x {z} f = z , f , Category.id X , (ids , b) ,
      sym (Category.⋆IdR X f)
 
-   -- All safe futures must agree modulo the chosen abstract equivalence.
+   -- Simple transitions from the same state must end in equivalent states.
    unique : (E : Category.ob X → Category.ob X → Type ℓ) →
      (∀ {x y z} (f : X [ x , y ]) (g : X [ x , z ]) →
        simple f → simple g → E y z) →
