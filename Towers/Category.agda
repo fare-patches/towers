@@ -21,7 +21,7 @@ open import Cubical.WildCat.Bicategory.HomProperty₂
 open import Cubical.WildCat.Bicategory.Homotopy
 open import Towers.Implementation
 open import Towers.Soundness.Properties using (soundDecoration)
-open import Towers.Structural.Properties
+open import Towers.Structural
   using (splitTotalDecoration; splitLocallyTotalDecoration)
 open import Towers.Test using (SimpleSystem)
 open import Towers.Observation.Composition
@@ -97,14 +97,14 @@ module _ {ℓ : Level} where
   ObservableAndCompleteCategory =
     homotopyCategory ObservableAndCompleteBicategory
 
-  ForgetfulTotalLocallyTotalBicategory :
+  TotalLocallyTotalBicategory :
     WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
-  ForgetfulTotalLocallyTotalBicategory =
+  TotalLocallyTotalBicategory =
     Forgetful.bicategory (splitTotalDecoration ×ᴰ splitLocallyTotalDecoration)
 
-  ForgetfulTotalLocallyTotalCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
-  ForgetfulTotalLocallyTotalCategory =
-    homotopyCategory ForgetfulTotalLocallyTotalBicategory
+  TotalLocallyTotalCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
+  TotalLocallyTotalCategory =
+    homotopyCategory TotalLocallyTotalBicategory
 
   PreservingLocallyTotalBicategory :
     WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ

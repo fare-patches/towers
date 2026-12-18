@@ -1,6 +1,8 @@
 {-
-  Equip each system with a test for simple transitions. The same test
-  on the middle system governs both upper recovery and lower lifting.
+  Observability alone need not compose (Counterexamples.MissingLift).
+  With a shared simplicity test on the middle system, completeness of
+  the lower layer lets it lift the simple suffix chosen by the upper
+  layer. The composite is again observable and complete.
 -}
 module Towers.Observation.Composition where
 

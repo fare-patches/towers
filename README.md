@@ -15,7 +15,7 @@ make check
 `Towers/` and typechecks it with warnings treated as errors. If Agda 2.8.0
 is installed as `agda-2.8`, run `make check AGDA=agda-2.8`.
 
-[cubical]: https://github.com/fare-patches/cubical/tree/e0a745fcc80dfdfb7dac0e89567a955ec0d5f8b9
+[cubical]: https://github.com/fare-patches/cubical/tree/07b88bca9a58d131a886c17a502bc116d8f4b16c
 
 [Naming conventions](NAMING.md) distinguish existence from chosen witnesses.
 
@@ -29,8 +29,8 @@ witness is unique up to a path whenever one exists. See [sound spans](thesis.md#
 ## Reading the proofs
 
 Start with [Implementation](Towers/Implementation.agda), then read the
-[structural definitions](Towers/Structural/Base.agda) and their
-[closure laws](Towers/Structural/Properties.agda).
+[structural properties](Towers/Structural.agda). The [naming table](NAMING.md#structural-properties)
+relates them to the definitions in Cubical.
 For topics split into submodules, import the parent module for both.
 For example, `Towers.Completeness` re-exports
 [the lifting conditions](Towers/Completeness/Base.agda) and
@@ -51,7 +51,7 @@ have higher paths. Transition categories may have equations.
 Undecorated implementations use the library's `Spans` and `SpanCategory`
 directly. The [Towers.Category](Towers/Category.agda) `Forgetful`
 construction allows every span map, even when the implementation carries
-choices. In `ForgetfulTotalLocallyTotalCategory` changing those choices
+choices. In `TotalLocallyTotalCategory` changing those choices
 alone always gives the same morphism, as `Forgetful.forgetWitnesses` proves.
 
 See the [pinned dependency revisions](composition.md#checking-the-proofs)

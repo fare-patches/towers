@@ -13,7 +13,7 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Completeness
 open import Towers.Observation.Base using (Observability)
-open import Towers.Structural.Base using (SplitFull)
+open import Towers.Structural using (SplitFull)
 open import Towers.Progress.Base
 
 module _ {ℓ} where

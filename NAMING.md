@@ -11,11 +11,9 @@ from the parent module. [Test](Towers/Test.agda) collects transition
 tests, their compatibility conditions and `SimpleSystem`.
 
 Assemble named categories in [Category](Towers/Category.agda). Use
-`<Property>Bicategory` and `<Property>Category`. Prefix them with
-`Preserving` or `Forgetful` when comparisons can distinguish choices.
-For soundness the evidence is propositional, so no prefix is needed.
-The shorter `ObservableAndComplete` names denote the only variant
-currently defined for this pair. Its comparisons may ignore both choices.
+`<Property>Bicategory` and `<Property>Category`. Unprefixed names let
+comparisons ignore the chosen evidence. The `Preserving` prefix requires
+comparisons to preserve it.
 
 Use lower camel case for terms and lemmas, including `idImpl` and
 `totalCompose`. Use `is` for propositional properties such as `isTotal`.
@@ -55,19 +53,22 @@ Relational names read downwards. Unqualified functor names refer to j.
 and local totality concern the left leg. Earlier drafts called local
 totality “fullness”, and the code later called it “cofullness”.
 
-| English | Agda | Condition |
-|---|---|---|
-| total | `isTotal` | φ is surjective on states |
-| surjective | `isSurjective` | j is surjective on states |
-| functional | `Functionality` | equal abstract states give equal concrete states |
-| injective | `Injectivity` | equal concrete states give equal abstract states |
-| locally total | `isLocallyTotal` | φ is full |
-| full | `isFull` | j is full |
-| locally functional | `isLocallyFunctional` | equal abstract transitions give equal concrete transitions |
-| locally injective | `isLocallyInjective` | equal concrete transitions give equal abstract transitions |
-| faithful | `isFaithful` | j is faithful |
-| fully faithful | `isFullyFaithful` | j induces equivalences on hom-sets |
-| sound | `isSound` | j embeds states and is fully faithful |
+The first eight Cubical names come from `Cubical.Categories.Span.Relation`.
+Faithfulness and full faithfulness are functor properties.
+
+| English | Towers | Cubical | Condition |
+|---|---|---|---|
+| total | `isTotal` | `isLeftTotal` | φ is surjective on states |
+| surjective | `isSurjective` | `isRightTotal` | j is surjective on states |
+| functional | `Functionality` | `RightUnique` | equal abstract states give equal concrete states |
+| injective | `Injectivity` | `LeftUnique` | equal concrete states give equal abstract states |
+| locally total | `isLocallyTotal` | `isLocallyLeftTotal` | φ is full |
+| full | `isFull` | `isLocallyRightTotal` | j is full |
+| locally functional | `isLocallyFunctional` | `isLocallyRightUnique` | equal abstract transitions give equal concrete transitions |
+| locally injective | `isLocallyInjective` | `isLocallyLeftUnique` | equal concrete transitions give equal abstract transitions |
+| faithful | `isFaithful` | `isFaithful j` | j is faithful |
+| fully faithful | `isFullyFaithful` | `isFullyFaithful j` | j induces equivalences on hom-sets |
+| sound | `isSound` | Defined in Towers | j embeds states and is fully faithful |
 
 Injectivity allows several witnesses over the same concrete state if
 they agree on its abstract meaning. Soundness requires the fibers of j

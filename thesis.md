@@ -25,6 +25,11 @@ $C$. This has two independent requirements.
   equivalence. Every concrete transition between the given endpoints
   has a unique lift.
 
+In this sense the span presents a partial functor from $C$ to $A$.
+Its domain is the full subcategory of observable states, and $\phi$
+interprets that domain in $A$. The direction of implementation remains
+from $A$ to $C$.
+
 `View.ObservationWitness I c` denotes the fiber
 of the concrete leg over $c$. `observationUnique` proves that soundness
 makes this fiber a proposition. It may be empty. An implementation can
@@ -52,7 +57,7 @@ observers can distinguish.
 * With fullness, this agreement is necessary and sufficient for a
   functorial interpretation of all concrete effects between those
   witnesses that agrees with $\phi$. The interpretation is unique on
-  each hom-set. `Descent` eliminates truncation into the abstract hom-set
+  each hom-set. [Descent](Towers/Descent.agda) eliminates truncation into the abstract hom-set
   using agreement, without choosing representatives.
 
 ### How soundness can fail
@@ -133,7 +138,7 @@ proof of meaning. `representatives` extracts it from a comparison.
 on 1-cells and allow every comparison. The identity span map then gives an
 invertible comparison between any two choices on the same implementation.
 `Forgetful.forgetWitnesses` proves that they give the same morphism in the
-quotient, in particular in `ForgetfulTotalLocallyTotalCategory`.
+quotient, in particular in `TotalLocallyTotalCategory`.
 
 Properties with interface or budget hypotheses qualify once those hypotheses
 are guaranteed for every composable pair of the systems under consideration.
@@ -156,7 +161,7 @@ no condition on the choice of an initial representation by totality.
 
 ## §3.2.2 — Completeness
 
-[Completeness](Towers/Completeness/Properties.agda) and [Structural](Towers/Structural/Properties.agda)
+[Completeness](Towers/Completeness/Properties.agda) and [Structural](Towers/Structural.agda)
 give the identity and composition proofs alongside the properties.
 
 | Property | Identity | Composition | Sufficient conditions |
@@ -169,7 +174,7 @@ give the identity and composition proofs alongside the properties.
 Totality means that the interpretation covers every abstract state.
 Local totality means that it is full at each fixed pair of representatives.
 The table uses chosen witnesses, `SplitTotal` and `SplitLocallyTotal`.
-[Structural](Towers/Structural/Base.agda) also provides the mere forms
+[Structural](Towers/Structural.agda) also provides the mere forms
 `isTotal` and `isLocallyTotal` for arbitrary spans.
 
 ### Convertibility

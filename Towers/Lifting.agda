@@ -14,7 +14,7 @@ open import Cubical.Modalities.Family
   using (ModalFamily; identityFamily; propTruncFamily)
 open import Cubical.Modalities.Modality using (Modality)
 open import Towers.Implementation
-open import Towers.Structural.Base using (module Modal)
+open import Towers.Structural using (module Modal)
 open import Towers.Completeness.Base
   using (Realization; module ModalCompleteness)
 

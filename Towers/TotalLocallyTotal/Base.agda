@@ -12,7 +12,7 @@ import Cubical.Categories.Span.Marked as M
 import Cubical.Categories.Span.Marked.Equivalence as E
 import Cubical.Categories.Span.Split as L
 open import Towers.Implementation
-open import Towers.Structural.Base using (SplitTotal; SplitLocallyTotal)
+open import Towers.Structural using (SplitTotal; SplitLocallyTotal)
 
 open M.Marked
 

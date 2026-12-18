@@ -10,7 +10,7 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Functions.Embedding using (isEmbedding)
 open import Towers.Implementation
-open import Towers.Structural.Base using (isFullyFaithful)
+open import Towers.Structural using (isFullyFaithful)
 
 module _ {ℓ} where
   private variable

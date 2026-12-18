@@ -10,7 +10,7 @@ All existentials here give witnesses.
 | Property | Definition | Identity | Composition and sufficient assumptions |
 | --- | --- | --- | --- |
 | [Soundness](Towers/Soundness/Properties.agda) | `isSound` | `soundId` | `soundCompose`, no extra assumptions |
-| [Totality](Towers/Structural/Properties.agda) | `SplitTotal` | `splitTotalId` | `splitTotalCompose`, no extra assumptions |
+| [Totality](Towers/Structural.agda) | `SplitTotal` | `splitTotalId` | `splitTotalCompose`, no extra assumptions |
 | [Completeness, all transitions](Towers/Completeness/Properties.agda) | `CompletenessForAllTransitions` | `completeAllId` | `completeAllCompose`, no extra assumptions |
 | [Completeness, simple transitions](Towers/Completeness/Properties.agda) | `Completeness` | `completeId` | `completeCompose`, compatible middle tests |
 | [Observability](Towers/Observation/Properties.agda) | `Observability` | `observableId`, simple identities | `observableCompose`, lower simple lifting, compatible middle tests and `ComposableTests` for suffixes |

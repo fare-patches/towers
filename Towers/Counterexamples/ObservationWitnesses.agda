@@ -15,7 +15,7 @@ open import Cubical.Foundations.Equiv using (idEquiv)
 open import Cubical.Data.Sigma
 import Cubical.Categories.Span as S
 open import Towers.Implementation using (Implementation; System)
-open import Towers.Structural.Base using (Injectivity; isFullyFaithful)
+open import Towers.Structural using (Injectivity; isFullyFaithful)
 open import Towers.Soundness using (isSound; observationUnique)
 
 private

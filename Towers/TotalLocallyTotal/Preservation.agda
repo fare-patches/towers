@@ -15,7 +15,7 @@ import Cubical.Categories.Span.Split as L
 open import Cubical.WildCat.Bicategory.Decorated
 open import Cubical.WildCat.Bicategory.HomProperty₂
 open import Towers.Implementation
-open import Towers.Structural.Properties using (splitTotalId; splitTotalCompose)
+open import Towers.Structural using (splitTotalId; splitTotalCompose)
 open import Towers.TotalLocallyTotal.Base
 
 open M.Marked

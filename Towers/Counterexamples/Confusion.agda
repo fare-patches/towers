@@ -14,6 +14,7 @@ open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
 open import Towers.Soundness using (isSound)
 open import Towers.Structural
+open import Towers.Descent using (module Meaning)
 open import Towers.Counterexamples.Fixtures.Effects
 
 private
