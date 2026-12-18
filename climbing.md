@@ -26,7 +26,7 @@ and [Runs](Towers/Runs.agda) for infinite runs. The order is always upper layer 
 For bounded liveness, choose a measure and a threshold for each system.
 For example, use $P(h) = (m \leq \ell_A(h))$ for abstract transitions and
 $Q(f) = (n \leq \ell_C(f))$ for concrete transitions. The measures can
-take natural or real values.
+take natural or real values. See [the natural-number example](Towers/Examples/Bounds.agda).
 The proofs do not use additivity. A family of bounds composes pointwise by
 choosing a lower output threshold that meets the upper input threshold.
 
