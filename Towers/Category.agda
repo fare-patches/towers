@@ -26,7 +26,8 @@ open import Cubical.WildCat.Bicategory.HomProperty₂
 import Cubical.WildCat.Base as W
 open import Cubical.WildCat.Bicategory.Homotopy
 import Cubical.HITs.SetQuotients as Q
-open import Towers.Fullness using (Sound; sound-id; sound-compose)
+open import Towers.Soundness using (IsSound; sound-id; sound-compose;
+  IsFullyFaithful; fully-faithful-id; fully-faithful-compose)
 open import Towers.Laws
 open import Towers.Spans
 open import Towers.Identity
@@ -40,9 +41,13 @@ module _ {ℓ : Level} where
   private variable
     A B C : System {ℓ}
 
-  -- Full faithfulness is a proposition, so a comparison has no
+  -- Both conditions are propositions, so a comparison has no
   -- additional choices to preserve.
-  soundLeg : Decoration (Spans ℓ ℓ) (λ X → X) (λ _ _ → Sound)
+  fullyFaithfulLeg : Decoration (Spans ℓ ℓ) (λ X → X) (λ _ _ → IsFullyFaithful)
+  fullyFaithfulLeg .Decoration.one A = fully-faithful-id {A = A}
+  fullyFaithfulLeg .Decoration.seq _ _ _ {U} {L} = fully-faithful-compose U L
+
+  soundLeg : Decoration (Spans ℓ ℓ) (λ X → X) (λ _ _ → IsSound)
   soundLeg .Decoration.one A = sound-id {A = A}
   soundLeg .Decoration.seq _ _ _ {U} {L} = sound-compose U L
 
@@ -71,14 +76,15 @@ module _ {ℓ : Level} where
     P .onSeq f g u w , R .onSeq f g v z
 
   total : Composable
-  total .holds f = Lifting.IsTotal (realize f)
+  total .holds f = Properties.SplitTotal (realize f)
   total .onId = Identity.total
   total .onSeq f g = Compose.total-compose (realize f) (realize g)
 
-  cofull : Composable
-  cofull .holds f = Lifting.IsCofull (realize f)
-  cofull .onId = Identity.cofull
-  cofull .onSeq f g = LiftingComposition.cofull-compose (realize f) (realize g)
+  locallyTotal : Composable
+  locallyTotal .holds f = Lifting.SplitLocallyTotal (realize f)
+  locallyTotal .onId = Identity.locallyTotal
+  locallyTotal .onSeq f g =
+    LiftingComposition.locally-total-compose (realize f) (realize g)
 
   canonical : Span A B → S.Span (cat A) (cat B) ℓ ℓ
   canonical f = asSpan (realize f)
@@ -176,5 +182,5 @@ module _ {ℓ : Level} where
   allowAll P .Closed.preserves .HomProperty₂.right _ = tt* , tt*
   allowAll P .Closed.preserves .HomProperty₂.assoc _ _ _ = tt* , tt*
 
-  ForgetfulStronglyCompleteCategory =
-    Closed.category (allowAll (total and cofull))
+  ForgetfulTotalLocallyTotalCategory =
+    Closed.category (allowAll (total and locallyTotal))

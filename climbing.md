@@ -3,21 +3,21 @@
 [Figure 1](https://github.com/fare/climbing/blob/458ceaa875fc8791237f7c9c992d7821c4b24072/climbing.scrbl#L237-L266)
 labels its third panel *Live*. Its [diagram](https://github.com/fare/climbing/blob/458ceaa875fc8791237f7c9c992d7821c4b24072/fig-boundedLiveness.pdf)
 specifies **bounded** liveness. The [slides](https://github.com/fare/climbing/blob/458ceaa875fc8791237f7c9c992d7821c4b24072/fci-obt2018.ss#L482-L565)
-also name totality, advance preservation and two infinite-run properties.
+also name totality, progress preservation and two infinite-run properties.
 For those I follow [the thesis](https://fare.tunes.org/tmp/phd/thesis.pdf), §§3.2.2–3.2.4.
 All existentials here give witnesses.
 
 | Property | Definition | Composition and sufficient assumptions |
 | --- | --- | --- |
-| Soundness | `Sound` requires a fully faithful concrete leg | `Fullness.sound-compose` for spans, `Compose.sound-compose` for the original representation |
-| Completeness, all arrows | `Unrestricted` | `unrestricted-compose`, no extra assumptions |
-| Completeness, safe arrows | `IsComplete` | `complete-compose`, compatible middle tests |
-| Bounded liveness | `BoundedLive` | `bounded-compose`, matching middle test and lower `Cuts` |
-| Observability | `IsObservable` | `observable-compose`, lower safe lifting, compatible middle tests and closure of bottom safety under composition |
-| Totality | `Total` | `total-compose`, no extra assumptions |
-| Advance preservation | `AdvancePreserving` | `advance-compose`, lower layer lifts the requested advance |
-| Liveness | `IsLive` | `live-compose`, matching advancement and lower `Cuts` |
-| Strong liveness | `IsStronglyLive` | `strong-compose`, lower output qualifies as an upper atomic step |
+| Soundness | `IsSound` requires $j$ to embed states and be fully faithful | `Soundness.sound-compose` for spans, `Compose.sound-compose` for the original representation |
+| Completeness, all arrows | `IsCompleteForAllTransitions` | `complete-all-compose`, no extra assumptions |
+| Completeness, simple transitions | `IsComplete` | `complete-compose`, compatible middle tests |
+| Bounded liveness | `IsBoundedlyLive` | `bounded-compose`, matching middle test and lower `Cuts` |
+| Observability | `IsObservable` | `observable-compose`, lower simple lifting, compatible middle tests and closure of bottom simplicity under composition |
+| Totality | `SplitTotal` | `total-compose`, no extra assumptions |
+| Progress preservation | `ProgressPreserving` | `progress-compose`, lower layer lifts the requested progress transition |
+| Liveness | `IsLive` | `live-compose`, matching progress and lower `Cuts` |
+| Strong liveness | `IsStronglyLive` | `strongly-live-compose`, lower output qualifies as an upper atomic step |
 
 See [Implementation](Towers/Implementation.agda) and [the recovery argument](composition.md)
 for the original proofs, [Climbing](Towers/Climbing.agda) for the finite results,
@@ -45,15 +45,14 @@ the **given** concrete execution. Realizing that prefix on some other branch
 would not help. The proof appends the remaining two concrete suffixes.
 `cuts-compose` lets this hypothesis propagate up a tower.
 
-The renamed `ImmediateProgress.proof` requires the prefix followed by its suffix to
-equal the input arrow. This changes the witness tuple for callers. It is a
-one-advancing-arrow property, handled by `Compose.Legacy.live-compose`.
+Use `IsBoundedlyLive` with progress on both sides for the special case
+where a single concrete progress transition must suffice.
 
-For advance preservation the lower layer may choose a different advance.
-In `advance-fails` the upper layer can advance to 1, but the lower layer
+For progress preservation the lower layer may choose a different progress transition.
+In `progress-fails` the upper layer can move to 1, but the lower layer
 can only jump to 2, outside the upper domain. Top ranks are 0, 1, 1 in
-this example. A sufficient repair is `LiftsAdvance`, completeness restricted
-to advancing arrows with advancing realizations. See `lifts-compose`.
+this example. A sufficient repair is `LiftsProgress`, completeness restricted
+to progress arrows with realizations making progress. See `lifts-compose`.
 
 ## Infinite runs
 
@@ -61,16 +60,16 @@ A tree assigns evidence to cumulative arrows from the starting state.
 It contains the identity, and each membership witness gives a next permitted
 step and membership of the extended arrow. An infinite sequence gives such
 a tree by recording positions. Conversely one may iterate the extension
-witness from the root to select a sequence. For weak liveness include all
+witness from the root to select a sequence. For ordinary liveness include all
 factorizations of prefixes. From an interior cut one can append the residual
-and the next advancing step, using closure of advancement under precomposition.
+and the next progress step, using closure of progress under precomposition.
 Strong liveness keeps the actual positions and takes atomic steps as inputs.
 
 The image tree stores a concrete witness for each middle prefix. Lower
 liveness applied to the remaining tree supplies its next step. Upper
 liveness selects a node, whose stored witness yields the composite hit.
-Weak liveness uses `Cuts` to close the image under prefixes. Strong liveness
-needs no such closure, but an arbitrary advancing block need not be atomic.
+Liveness uses `Cuts` to close the image under prefixes. Strong liveness
+needs no such closure, but an arbitrary progress block need not be atomic.
 
 ## Checking
 

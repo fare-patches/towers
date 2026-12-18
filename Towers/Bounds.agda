@@ -14,7 +14,7 @@ open import Towers.Runs
 open import Cubical.Data.Sum using (_⊎_; inl; inr)
 
 module _ {ℓ} where
- open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
+ open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
 
  module Count (C : Category ℓ ℓ) (step : Test C) (x : Category.ob C) where
   -- A chosen factorization, never a canonical history of an arrow.
@@ -47,7 +47,7 @@ module _ {ℓ} where
   -- A bound for each demanded abstract threshold. Threshold tests can
   -- come from lengths or from factorization counts.
   Uniform : (ℕ → Test A) → (ℕ → Test C) → Type ℓ
-  Uniform P Q = (n : ℕ) → Σ[ m ∈ ℕ ] BoundedLive (P n) (Q m)
+  Uniform P Q = (n : ℕ) → Σ[ m ∈ ℕ ] IsBoundedlyLive (P n) (Q m)
 
   LongEnough : Test C → Test C → Type (ℓ-suc ℓ)
   LongEnough S Q = (x : O.ob) (T : Tree.Nodes C (x .fst)) →
@@ -55,7 +55,7 @@ module _ {ℓ} where
     Σ[ z ∈ Category.ob C ] Σ[ f ∈ C [ x .fst , z ] ] T f × Q f
 
   bounded→live : (P : Test A) (S Q : Test C) →
-    BoundedLive P Q → LongEnough S Q → IsLive P S
+    IsBoundedlyLive P Q → LongEnough S Q → IsLive P S
   bounded→live P S Q bounded diverges x T i more closed with diverges x T i more
   ... | z , f , tf , qf with bounded x f qf
   ... | y , g , r , eq , pg = y , g , closed g r (subst T (sym eq) tf) , pg

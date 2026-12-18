@@ -2,11 +2,18 @@
 
 An observable implementation can always bring an interrupted computation to one of its own safe points. At that point the machine may still be halfway through an operation of the language above it. To finish the upper operation, the lower implementation must realize the particular continuation chosen by the upper implementation, starting at the concrete state where it just stopped.
 
-This note states the argument for categories of paths and partial interpretations. It develops the argument in François-René Rideau, [The Semantics of Reflective Systems](https://fare.tunes.org/tmp/phd/thesis.pdf), §§3.2.2 and 3.2.5. The formal statements are `Composition.observable-compose` and `Composition.complete-compose` in [Towers/Implementation.agda](Towers/Implementation.agda).
+This note states the argument for categories of transitions and partial interpretations. It develops the argument in François-René Rideau, [The Semantics of Reflective Systems](https://fare.tunes.org/tmp/phd/thesis.pdf), §§3.2.2 and 3.2.5. The formal statements are `Composition.observable-compose` and `Composition.complete-compose` in [Towers/Implementation.agda](Towers/Implementation.agda).
 
 ## Model
 
-Write an implementation as a span $C \leftarrow O \xrightarrow{F} A$. In `Impl.Implementation`, the left leg includes the **full** subcategory on pairs of a concrete state and evidence for `isObservable`. Thus every concrete arrow between two chosen observable endpoints is available to the functor. The functor $F$ interprets those arrows in the abstract system. Distinct paths with the same endpoints may denote different arrows. The composite with $A\leftarrow U\xrightarrow{G}P$ has observable category $O\times_A U$. Its arrows are precisely those observable lower arrows whose interpretations are observable upper arrows.
+Write the lower implementation as $A \xleftarrow{F} O \xrightarrow{j} C$.
+In `Impl.Implementation`, $O$ pairs a concrete state with evidence for
+`isObservable`. The right leg projects to the state and is fully faithful.
+It embeds states exactly when each observation type is a proposition.
+The left leg $F$ interprets the transitions between those pairs.
+The upper implementation $P \xleftarrow{G} U \rightarrow A$ composes
+with it by pullback $U \times_A O$. A lower transition appears in the
+pullback with an upper transition matching its interpretation.
 
 Each implementation has its own `isSimpleA-hom` and `isSimpleC-hom`. Write $S_C$ for lower concrete simplicity and $S_P$ for upper abstract simplicity. At the shared middle level, distinguish $S_M^U$ (upper concrete) and $S_M^L$ (lower abstract). The sufficient hypotheses for the conjunction are
 
@@ -15,34 +22,34 @@ Each implementation has its own `isSimpleA-hom` and `isSimpleC-hom`. Write $S_C$
 
 Using the same wide subcategory at each interface is one way to satisfy the hypotheses. The proofs below require neither identity closure nor proof irrelevance. The implementation records use witness types and their operations return actual witnesses.
 
-* **Observability (safe-point recovery).** From an observable state $o$, take any concrete prefix $f:o\to x$. There exist a safe suffix $s:x\to y$ and an observable arrow $h:o\to y$ whose underlying concrete arrow is $s\circ f$. This last equation makes the whole recovered execution interpretable, even when the interruption itself has no interpretation. In a full observable subcategory the observable endpoint suffices.
-* **Completeness on safe arrows (safe path lifting).** For each observable $o$ and each $u:F(o)\to a$ satisfying $S_M^L$, there exists an observable arrow $k:o\to y$ whose underlying arrow is in $S_C$ and whose interpretation is exactly $u$. This quantifies over every starting representation. The endpoint and the choice of lift may depend on that representation.
+* **Observability (safe-point recovery).** From an observable state $o$, take any concrete prefix $f:o\to x$. There exist a simple suffix $s:x\to y$ and an observable arrow $h:o\to y$ whose underlying concrete arrow is $s\circ f$. This last equation makes the whole recovered execution interpretable, even when the interruption itself has no interpretation. In a full observable subcategory the observable endpoint suffices.
+* **Completeness on simple transitions.** For each observable $o$ and each $u:F(o)\to a$ satisfying $S_M^L$, there exists an observable arrow $k:o\to y$ whose underlying arrow is in $S_C$ and whose interpretation is exactly $u$. This quantifies over every starting representation. The endpoint and the choice of lift may depend on that representation.
 
 ## Composition theorem
 
-If both layers have safe-point recovery and safe path lifting with compatible middle parameters and composition-closed bottom simplicity, their composite has both properties.
+If both layers have observability and completeness with compatible middle parameters and composition-closed bottom simplicity, their composite has both properties.
 
 **Recovery.** Start at a composite-observable state $o$ and interrupt after an arbitrary concrete prefix $f:o\to x$.
 
 1. Lower recovery yields $s:x\to y$ in $S_C$ and $h=s\circ f$ in $O$. Thus $F(h):F(o)\to F(y)$ is a middle prefix starting at an upper-observable state.
 2. Upper recovery on that prefix yields $u:F(y)\to z$ satisfying $S_M^U$, hence $S_M^L$, such that $u\circ F(h)$ belongs to $U$.
-3. Lower lifting at **$y$** yields $k:y\to w$ observable and concrete-safe with $F(k)=u$. The recovery suffix $k\circ s$ is safe. The entire recovered path $k\circ h$ is lower-observable and its image is $u\circ F(h)$ by functoriality. Thus the entire path is composite-observable.
+3. Lower lifting at **$y$** yields $k:y\to w$ observable and simple in the concrete system with $F(k)=u$. The recovery suffix $k\circ s$ is simple. The entire recovered path $k\circ h$ is lower-observable and its image is $u\circ F(h)$ by functoriality. Thus the entire path is composite-observable.
 
-**Lifting.** Given a safe top arrow starting at $G(F(o))$, lift through $G$ from $F(o)$ to obtain an upper-observable, middle-safe arrow $u$. Lift $u$ through $F$ from $o$. The second lift is concrete-safe, belongs to the pullback together with $u$, and has the prescribed top interpretation. No uniqueness is required.
+**Lifting.** Given a simple top transition starting at $G(F(o))$, lift through $G$ from $F(o)$ to obtain an upper-observable transition simple in the middle system $u$. Lift $u$ through $F$ from $o$. The second lift is simple in the concrete system, belongs to the pullback together with $u$, and has the prescribed top interpretation. No uniqueness is required.
 
 Only lower lifting is used for composite recovery. Upper lifting enters when proving composite lifting, which lets the argument iterate up a finite tower.
 
 The endpoint of a lift in `IsComplete.proof` agrees with the prescribed endpoint by a path $p$, and the interpreted arrow agrees by a dependent path over $p$. For recovery, transport the upper endpoint’s observation witness backwards along $p$. For completeness, transport the upper lift’s endpoint witness and its arrow equation together along the equality of (endpoint, arrow) pairs. This works even if a state has several observation witnesses.
 
-## If “safe” means bounded
+## If “simple” means bounded
 
 For separate parameters it suffices that upper recovery outputs middle suffixes accepted by lower lifting, and that concatenating the two bottom suffixes fits the composite recovery parameter. Likewise upper lifts must land in the domain of lower lifting. This formulation also works for fixed length budgets, which generally fail closure under concatenation.
 
-The current `_I∘_` always retains the bottom simplicity predicate. The following numerical variant requires a separately parameterized output predicate if the budget increases. For example, take additive path length and monotone bounds. Let lower and upper recovery cost at most $r_L$ and $r_U$ steps in their respective concrete machines. Suppose lifting a safe middle path of length at most $n$ costs at most $L(n)$ bottom steps, and lifting a safe top path of length at most $n$ costs at most $U(n)$ middle steps. Provided the domains include the bounds used, composite recovery costs at most $r_L+L(r_U)$ and composite lifting costs at most $L(U(n))$. The interrupted prefix is already executed and contributes nothing to the recovery budget.
+The current `_I⋆_` always retains the bottom simplicity predicate. The following numerical variant requires a separately parameterized output predicate if the budget increases. For example, take additive path length and monotone bounds. Let lower and upper recovery cost at most $r_L$ and $r_U$ steps in their respective concrete machines. Suppose lifting a simple middle transition of length at most $n$ costs at most $L(n)$ bottom steps, and lifting a simple top transition of length at most $n$ costs at most $U(n)$ middle steps. Provided the domains include the bounds used, composite recovery costs at most $r_L+L(r_U)$ and composite lifting costs at most $L(U(n))$. The interrupted prefix is already executed and contributes nothing to the recovery budget.
 
 ## A finite counterexample
 
-Take the following directed graphs, their free path categories, and all paths as safe.
+Take the following directed graphs, their free path categories, and all paths as simple.
 
 | Level | Generating edges | Interpretation |
 |---|---|---|
@@ -56,15 +63,17 @@ Even surjectivity on middle states would not fix this example. Add an isolated b
 
 [Towers/Counterexample.agda](Towers/Counterexample.agda) checks an even smaller variant on two states. The bottom preorder permits $0\to1$ and the middle preorder also permits $1\to0$. Every bottom state is lower-observable; only $0$ is upper-observable. Both simplicity predicates accept every arrow. After $0\to1$, composite recovery requires a bottom return to $0$. The Agda proof `composite-fails` eliminates both possible endpoints of the alleged recovery.
 
-## Naming
+## Terminology
 
-Keep *observability* as the project-level concept. Use *safe-point recovery* and *safe path lifting* as the two obligations in a theorem or API. The first name records what an interruption handler must produce. The second makes the fixed source and prescribed abstract path explicit. For the unrestricted version, *path lifting* suffices. A bare “complete” leaves open whether the claim concerns states, endpoints, paths or whole runs.
+[Observability](NAMING.md) requires recovery by a simple transition.
+Completeness lifts a requested simple transition from a fixed source.
+The earlier term “safe” refers to the simplicity test in these arguments.
 
 ## Review of the existing model
 
 * [Laws.agda](Towers/Laws.agda) proves both unit laws and associativity. Simplicity belongs to the endpoint systems. In the older representation a constant-true identity test would overwrite the adjacent implementation’s test.
-* `ImmediateProgress.proof` now requires a factorization of the supplied execution. See [the liveness results](climbing.md).
-* `isObservable`, both simplicity predicates, and `Advancement.isAdvancing` take values in `Type`. Describing them as subsets would ordinarily require proposition-valued membership. The present types allow richer evidence, and the interpretation can depend on that evidence. The composition proofs preserve it.
+* `IsBoundedlyLive` now requires a factorization of the supplied execution. See [the liveness results](climbing.md).
+* `isObservable`, both simplicity predicates, and `Progress.isProgress` take values in `Type`. Describing them as subsets would ordinarily require proposition-valued membership. The present types allow richer evidence, and the interpretation can depend on that evidence. The composition proofs preserve it.
 
 
 ## Relation to general spans
@@ -84,7 +93,7 @@ maps, including their two commuting paths.
 The proof of `total-compose` uses `covers₁` to choose a preimage in the
 general composite. It sends that preimage back along the inverse span map
 and uses the first leg triangle to identify its abstract meaning.
-For `cofull-compose`, `lifts₁` chooses a pair of matching arrows. The
+For `locally-total-compose`, `lifts₁` chooses a pair of matching arrows. The
 lower arrow gives the concrete lift, and the match proves that it
 has the required interpretation. Both proofs use the chosen witnesses.
 
@@ -100,17 +109,17 @@ The [wild bicategory of spans](https://github.com/fare-patches/cubical-categoric
 
 ### Chosen and truncated lifts
 
-[Fullness](Towers/Fullness.agda) uses the same composition theorem
+[Soundness](Towers/Soundness.agda) uses the same composition theorem
 `lifts₂` twice. With `split`, each fiber supplies a chosen preimage.
 With `mere`, the fiber is propositionally truncated. The analogous
-left-leg theorem `lifts₁` supplies the chosen effects for cofullness.
+left-leg theorem `lifts₁` supplies the chosen effects for local totality.
 
 For three spans, `covers-assoc` and `lifts-assoc` in
 [Span.Split](https://github.com/fare-patches/cubical-categorical-logic/blob/8bb835778f133d4854a1f79f2807b2196e6472fc/Cubical/Categories/Span/Split.agda)
 both hold by `refl`. Applying the associator to a chosen object or effect
 gives the other bracketing's choice, including the equation in its fiber.
 For effects, [Towers.Split](Towers/Split.agda) also requires preservation
-by all comparisons in the bicategory. [Towers.Strong](Towers/Strong.agda)
+by all comparisons in the bicategory. [Towers.TotalLocallyTotal](Towers/TotalLocallyTotal.agda)
 adds actions on state marks, so comparisons also preserve the chosen
 representatives. Neither operation requires a functorial section.
 
@@ -132,7 +141,7 @@ must respect identities, composition and all equations between transitions.
 along the inverse comparison with the path pullback. The forward map
 recovers it, including the path witnessing the section law.
 
-A section implies totality. Cofullness asks for lifts between *arbitrary*
+A section implies totality. Local totality asks for lifts between *arbitrary*
 representatives. A discrete two-object category over the terminal category
 has a section but no arrow between its distinct objects. If the left leg
 is an embedding on objects, `fullFromSection` transports the chosen lifts

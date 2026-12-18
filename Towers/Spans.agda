@@ -15,7 +15,7 @@ open import Cubical.Categories.Limits.Pullback.Path using (module PathPullback)
 open import Towers.Implementation
 
 module _ {ℓ} where
- open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
+ open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
 
  asSpan : ∀ {A C} → Implementation A C → S.Span A C ℓ ℓ
  asSpan {C = C} I = S.span O Φ (FullInclusion C isObservable)
@@ -27,7 +27,7 @@ module _ {ℓ} where
                (U : Implementation A M) (L : Implementation M C) where
   module H = Implementation _ _ U
   module B = Implementation _ _ L
-  module D = Implementation _ _ (U I∘ L)
+  module D = Implementation _ _ (U I⋆ L)
   module P = PathPullback (S.Span.right (asSpan U)) B.Φ
   module Generic = S.SpanComposition S.split (asSpan U) (asSpan L)
 
@@ -83,7 +83,7 @@ module _ {ℓ} where
   abstract-leg = Functor≡ (λ _ → refl) (λ _ → refl)
 
   concrete-leg : S.Span.right (S.composeSpan (asSpan U) (asSpan L)) ∘F embed ≡
-    S.Span.right (asSpan (U I∘ L))
+    S.Span.right (asSpan (U I⋆ L))
   concrete-leg = Functor≡ (λ _ → refl) (λ _ → refl)
 
   -- Normalization changes the upper witness, leaving the lower arrow intact.
@@ -94,7 +94,7 @@ module _ {ℓ} where
   project .Functor.F-seq _ _ = refl
 
   comparisonIso :
-    SpanIso (asSpan (U I∘ L)) (S.composeSpan (asSpan U) (asSpan L))
+    SpanIso (asSpan (U I⋆ L)) (S.composeSpan (asSpan U) (asSpan L))
   comparisonIso .SpanIso.forward = embed
   comparisonIso .SpanIso.backward = project
   comparisonIso .SpanIso.retract = Functor≡ (Iso.ret objects) (λ _ → refl)
@@ -106,7 +106,7 @@ module _ {ℓ} where
 
   comparisonMapIso :
     WildCatIso (SpanCat A C ℓ ℓ)
-      (asSpan (U I∘ L)) (S.composeSpan (asSpan U) (asSpan L))
+      (asSpan (U I⋆ L)) (S.composeSpan (asSpan U) (asSpan L))
   comparisonMapIso = spanMapIso comparisonIso
 
   total : S.SplitSurjectiveOb H.Φ → S.SplitSurjectiveOb B.Φ →
@@ -116,7 +116,8 @@ module _ {ℓ} where
         back = WildCatIso.inv comparisonMapIso
     in (SpanMap.map back ⟅ w ⟆) , (λ i → SpanMap.leg₁ back i ⟅ w ⟆) ∙ p
 
-  cofull : S.SplitFull H.Φ → S.SplitFull B.Φ → S.SplitFull D.Φ
-  cofull hi lo x y h with Generic.lifts₁ hi lo (embed ⟅ x ⟆) (embed ⟅ y ⟆) h
+  locallyTotal : S.SplitFull H.Φ → S.SplitFull B.Φ → S.SplitFull D.Φ
+  locallyTotal hi lo x y h
+    with Generic.lifts₁ hi lo (embed ⟅ x ⟆) (embed ⟅ y ⟆) h
   ... | ((u , f) , match) , p =
     f , cong (Functor.F-hom H.Φ {(upper ⟅ x ⟆)} {(upper ⟅ y ⟆)}) (sym match) ∙ p

@@ -8,7 +8,7 @@ open import Towers.Implementation
 open import Towers.Climbing
 
 module _ {ℓ} where
- open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
+ open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
 
  -- A productive tree of cumulative arrows. Membership may carry a
  -- position in a particular infinite run, even if an arrow repeats.
@@ -27,7 +27,7 @@ module _ {ℓ} where
   Hit P x T =
     Σ[ y ∈ O.ob ] Σ[ f ∈ O.Hom[ x , y ] ] T f × P (Functor.F-hom Φ {x} {y} f)
 
-  -- Weak runs include cuts within a step. Strong runs expose only
+  -- Ordinary liveness includes cuts within a step. Strong liveness uses
   -- actual positions and use the chosen atomic steps for productivity.
   IsLive : Test A → Test C → Type (ℓ-suc ℓ)
   IsLive P S = (x : O.ob) (T : Tree.Nodes C (x .fst)) →
@@ -42,7 +42,7 @@ module _ {ℓ} where
   open Compose U L
   module Upper = Runs U
   module Lower = Runs L
-  module Composite = Runs (U I∘ L)
+  module Composite = Runs (U I⋆ L)
 
   module Image (x : B.O.ob) (T : Tree.Nodes C (x .fst))
                (root : T (Category.id C)) (next : Tree.Productive C _ R T) where
@@ -107,7 +107,8 @@ module _ {ℓ} where
 
   -- Q here is the upper atomic-step test. The lower witness must
   -- supply such a step, not merely a nonempty sequence of them.
-  strong-compose : Upper.IsStronglyLive P Q → Lower.IsStronglyLive Q R → Composite.IsStronglyLive P R
-  strong-compose hi lo (c , lc , uc) T root next =
+  strongly-live-compose : Upper.IsStronglyLive P Q → Lower.IsStronglyLive Q R →
+    Composite.IsStronglyLive P R
+  strongly-live-compose hi lo (c , lc , uc) T root next =
     finish uc (hi (_ , uc) S start (step λ y f tf → lo y (Tail y f) (here y f tf) (more y f)))
     where open Image (c , lc) T root next

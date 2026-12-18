@@ -12,7 +12,7 @@ open import Towers.Climbing
 open import Cubical.Data.Nat.Order using (_≤_)
 
 module _ {ℓ} where
- open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
+ open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
 
  module Observation {A C : Category ℓ ℓ} (I : Implementation A C) where
   open Implementation _ _ I
@@ -44,8 +44,8 @@ module _ {ℓ} where
   Bounded : Test C → Type ℓ
   Bounded budget = On all (λ f → isSimpleC-hom f × budget f)
 
-  IsBoundedObservable : (∀ {x y} → C [ x , y ] → ℕ) → Type ℓ
-  IsBoundedObservable cost = Σ[ n ∈ ℕ ] Bounded (λ f → Lift ℓ (cost f ≤ n))
+  IsBoundedlyObservable : (∀ {x y} → C [ x , y ] → ℕ) → Type ℓ
+  IsBoundedlyObservable cost = Σ[ n ∈ ℕ ] Bounded (λ f → Lift ℓ (cost f ≤ n))
 
   forget-bound : (budget : Test C) → Bounded budget → IsObservable
   IsObservable.proof (forget-bound budget obs) f ox with obs (_ , ox) tt* f

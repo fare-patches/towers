@@ -1,9 +1,9 @@
 {-
-  Strong completeness chooses representatives and lifts between all
+  Choose representatives for all states and lifts between all
   observable endpoints. These choices are independent. A comparison
   acts on state marks and preserves selected arrows.
 -}
-module Towers.Strong where
+module Towers.TotalLocallyTotal where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism using (Iso)
@@ -112,22 +112,22 @@ module _ {ℓ} where
   preserving .HomProperty₂.assoc F G K =
     R.assoc (underlying F) (underlying G) (underlying K)
 
-  strong : Closed M.MarkedSpans cat
-  strong .Closed.evidence = Presentation
-  strong .Closed.operations = operations
-  strong .Closed.preserves = preserving
+  both : Closed M.MarkedSpans cat
+  both .Closed.evidence = Presentation
+  both .Closed.operations = operations
+  both .Closed.preserves = preserving
 
-  StronglyCompleteBicategory = Closed.bicategory strong
-  StronglyCompleteCategory = Closed.category strong
+  TotalLocallyTotalBicategory = Closed.bicategory both
+  TotalLocallyTotalCategory = Closed.category both
 
-  present : (f : Span X Y) → (total and cofull) .holds f → Arrow X Y
+  present : (f : Span X Y) → (total and locallyTotal) .holds f → Arrow X Y
   present f (s , l) = M.graph (canonical f) s ,
     presents l (f , l , idIso) s (M.uniqueGraph (canonical f) s)
       (λ a → a , refl)
 
   module _ {X Y : System {ℓ}} (F G : Arrow X Y) where
     private
-      Cells = WildBicategory.hom StronglyCompleteBicategory X Y W.[ F , G ]
+      Cells = WildBicategory.hom TotalLocallyTotalBicategory X Y W.[ F , G ]
       Keeps = E.PreservesChoice (choice (F .snd)) (choice (G .snd))
 
     -- Changing the description of the state action leaves the span

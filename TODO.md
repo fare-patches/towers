@@ -3,6 +3,7 @@
 Sections and Pages relative to <https://fare.tunes.org/files/tmp/phd/thesis.pdf>
 taken at thesis-draft-119-ga030e4e committed on 2023-07-18T21:44:24+02:00.
 
+For current terminology see [NAMING.md](NAMING.md).
 See [the current thesis audit](thesis.md) for checked results. The list below records the original plan and includes items since completed.
 
 ## Original priorities

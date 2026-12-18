@@ -19,21 +19,23 @@ is installed as `agda-2.8`, run `make check AGDA=agda-2.8`.
 [cubical]: https://github.com/agda/cubical
 [ccl]: https://github.com/fare-patches/cubical-categorical-logic/tree/8bb835778f133d4854a1f79f2807b2196e6472fc
 
+[Naming conventions](NAMING.md) distinguish existence from chosen witnesses.
+
 For an arbitrary span $A \xleftarrow{\phi} O \xrightarrow{j} C$,
-[`Sound`](Towers/Fullness.agda) means that the concrete leg $j$ is
-fully faithful. Each concrete arrow has a unique lift once its observable
-endpoints are fixed. The original implementation record guarantees this
-by construction. See [sound spans](thesis.md#soundness-and-fullness-of-the-concrete-leg).
+[`IsSound`](Towers/Soundness.agda) means that $j$ presents a full subcategory
+of $C$. It embeds observable states and is fully faithful on transitions.
+A concrete state may be unobservable. If it is observable, its observation
+witness is unique up to a path. See [sound spans](thesis.md#soundness-and-fullness-of-the-concrete-leg).
 
 ## Which choices must a comparison preserve?
 
 | Construction | What a comparison preserves |
 | --- | --- |
-| [StronglyCompleteBicategory](Towers/Strong.agda) | The chosen representative of each state and the chosen lift at every pair of observable endpoints |
+| [TotalLocallyTotalBicategory](Towers/TotalLocallyTotal.agda) | The chosen representative of each state and the chosen lift at every pair of observable endpoints |
 | [SectionedBicategory](Towers/Sections.agda) | A functorial section, including the proof of its left-leg law |
-| [CofullBicategory](Towers/Split.agda) | Chosen arrow lifts at all observable endpoints |
+| [LocallyTotalBicategory](Towers/Split.agda) | Chosen arrow lifts at all observable endpoints |
 
-Strong completeness uses ordinary totality and cofullness. The choices of
+The first construction combines split totality and split local totality. The
 lifts need not compose. A section respects transition equations, but only
 supplies lifts between the representatives it chooses.
 
@@ -44,7 +46,7 @@ have higher paths. Transition categories may have equations.
 [Towers.Category](Towers/Category.agda) also gives the undecorated
 `ImplementationBicategory` and `ImplementationCategory`. Its `Forgetful`
 construction allows every span map, even when the implementation carries
-choices. In `ForgetfulStronglyCompleteCategory` changing those choices
+choices. In `ForgetfulTotalLocallyTotalCategory` changing those choices
 alone always gives the same arrow.
 
 See the [pinned dependency revisions](composition.md#checking-the-proofs)

@@ -1,6 +1,6 @@
 {-
   A functorial choice of representations gives totality. Its lifting
-  law concerns just those representations, whereas cofullness ranges
+  law concerns just those representations, whereas local totality ranges
   over all observable endpoints.
 -}
 module Towers.Sections where

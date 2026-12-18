@@ -8,7 +8,7 @@ open import Cubical.Data.Unit using (Unit; tt; isSetUnit)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
-open import Towers.Fullness
+open import Towers.Soundness
 
 _∙ₑ_ : Bool → Bool → Bool
 true ∙ₑ b = b
@@ -48,7 +48,7 @@ ambiguous = S.span Effects 𝟙⟨ Effects ⟩ erase
 full : IsFull ambiguous
 full = forget-choice ambiguous (λ _ _ _ → true , refl)
 
-ambiguous-meaning : Meaning.Determined ambiguous → ⊥
+ambiguous-meaning : Meaning.IsLocallyInjective ambiguous → ⊥
 ambiguous-meaning d = true≢false (d true false refl)
 
 -- Same concrete leg, now φ agrees on its fibers without j being faithful.
@@ -57,14 +57,14 @@ agreed = S.span Effects erase erase
 nonfaithful : Functor.isFaithful erase → ⊥
 nonfaithful faithful = true≢false (faithful tt tt true false refl)
 
-determined : Meaning.Determined agreed
-determined _ _ _ = refl
+locallyInjective : Meaning.IsLocallyInjective agreed
+locallyInjective _ _ _ = refl
 
--- Even a well-defined interpretation and fullness do not imply soundness.
-unsound : Sound agreed → ⊥
-unsound h = nonfaithful (sound→faithful agreed h)
+-- Fullness and agreement still allow distinct lifts.
+notFullyFaithful : IsFullyFaithful agreed → ⊥
+notFullyFaithful h = nonfaithful (fullyFaithful→faithful agreed h)
 
-interpretation = Meaning.Descent.meaning agreed full determined
+interpretation = Meaning.Descent.meaning agreed full locallyInjective
 
 -- Conversely, the identity-only subcategory misses an effect.
 include-id : Functor Silent Effects

@@ -16,14 +16,14 @@ open import Towers.Bounds
 open import Towers.Runs
 
 module _ {ℓ} where
- open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
+ open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
 
  open import Cubical.Data.Sum using (inl)
  -- Literal versions of the diagrams with tests supplied separately.
  module Diagrams {A C : Category ℓ ℓ} (I : Implementation A C) where
   open Implementation _ _ I
 
-  -- The diagram weak-completeness permits any suffix. The prose
+  -- The prefix completeness diagram permits any suffix. The prose
   -- also considers the restriction to simple suffixes.
   PrefixComplete = Lifting.IsPrefixComplete (anySteps I)
 
@@ -33,9 +33,9 @@ module _ {ℓ} where
 
   -- step-completeness asks for an A₁ step but permits any C effect.
   StepComplete : Test A → Type ℓ
-  StepComplete atomic = Properties.LiftsAdvance I atomic (λ _ → Unit*)
+  StepComplete atomic = Properties.LiftsProgress I atomic (λ _ → Unit*)
 
-  -- non-advancing-preserves-observability and its reverse variant.
+  -- stuttering-preserves-observability and its reverse variant.
   Forward : Test A → Test C → Type ℓ
   Forward P Q = (x : O.ob) {z : Category.ob C} (f : C [ x .fst , z ]) → Q f →
     Σ[ oz ∈ isObservable z ] P (Functor.F-hom Φ {x} {z , oz} f)
@@ -86,7 +86,7 @@ module _ {ℓ} where
    (P : Test A) (Q : Test M) (R : Test C) where
   module H = Diagrams U
   module B = Diagrams L
-  module D = Diagrams (U I∘ L)
+  module D = Diagrams (U I⋆ L)
   module Low = Implementation _ _ L
 
   forward-compose : H.Forward P Q → B.Forward Q R → D.Forward P R
@@ -100,7 +100,8 @@ module _ {ℓ} where
   ... | ux , pf = (lx , ux) , pf
 
   -- Sufficient for the step diagram if the lower layer lifts all effects.
-  step-compose : H.StepComplete P → Properties.Unrestricted L → D.StepComplete P
+  step-compose : H.StepComplete P → Properties.IsCompleteForAllTransitions L →
+    D.StepComplete P
   step-compose hi lo = Compose.lifts-compose U L P (λ _ → Unit*) (λ _ → Unit*) hi
     (λ x h sh → Impl.Implementation.IsComplete.proof lo {o = x} h sh)
 
@@ -111,7 +112,7 @@ module _ {ℓ} where
   -- that upper observations extend along possible middle overshoots.
   prefix-compose : Diagrams.Forward U (λ _ → Unit*) (λ _ → Unit*) →
     Diagrams.PrefixComplete U → Diagrams.PrefixComplete L →
-    Diagrams.PrefixComplete (U I∘ L)
+    Diagrams.PrefixComplete (U I⋆ L)
   prefix-compose extend =
     LiftingComposition.prefix-compose (anySteps U) (anySteps L) extend
       (λ _ _ _ _ → tt*)

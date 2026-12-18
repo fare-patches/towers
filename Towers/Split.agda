@@ -1,5 +1,5 @@
 {-
-  Cofull implementations with comparisons preserving the chosen effects.
+  Locally total implementations with comparisons preserving the chosen effects.
   The comparison between specialized composition and the path pullback
   preserves these choices in both directions.
 -}
@@ -33,15 +33,15 @@ module _ {ℓ} where
     variable
       X Y Z : System {ℓ}
 
-  chosen : (f : Span X Y) → cofull .holds f → WildCat.ob (H X Y)
+  chosen : (f : Span X Y) → locallyTotal .holds f → WildCat.ob (H X Y)
   chosen f p = canonical f , p
 
   module Composition (f : Span X Y) (g : Span Y Z)
-                     (p : cofull .holds f) (q : cofull .holds g) where
+    (p : locallyTotal .holds f) (q : locallyTotal .holds g) where
     open Bridge (realize f) (realize g)
-      hiding (cofull; comparison; module H; module B)
+      hiding (locallyTotal; comparison; module H; module B)
     private
-      specialized = chosen (seq f g) (cofull .onSeq f g p q)
+      specialized = chosen (seq f g) (locallyTotal .onSeq f g p q)
       general : WildCat.ob (H X Z)
       general = S.composeSpan (canonical f) (canonical g) , Generic.lifts₁ p q
       open Selection general
@@ -58,20 +58,20 @@ module _ {ℓ} where
           (sym (comparisonIso .SpanIso.section)) s))
 
   Presentation : (X Y : System {ℓ}) → WildCat.ob (H X Y) → Type (ℓ-suc ℓ)
-  Presentation X Y T = Σ[ f ∈ Span X Y ] Σ[ p ∈ cofull .holds f ]
+  Presentation X Y T = Σ[ f ∈ Span X Y ] Σ[ p ∈ locallyTotal .holds f ]
     WildCatIso (H X Y) (chosen f p) T
 
   closed : Decoration B cat Presentation
-  closed .Decoration.one X = identity , cofull .onId X ,
-    splitIso (chosen (identity {X = X}) (cofull .onId X)) (unit (cat X))
+  closed .Decoration.one X = identity , locallyTotal .onId X ,
+    splitIso (chosen (identity {X = X}) (locallyTotal .onId X)) (unit (cat X))
       (identityIso X) (λ _ _ _ _ → refl) (λ _ _ _ _ → refl)
   closed .Decoration.seq X Y Z (f , p , i) (g , q , j) =
-    seq f g , cofull .onSeq f g p q ,
+    seq f g , locallyTotal .onSeq f g p q ,
     composeIso (Composition.comparison f g p q)
       (pairIso (comp₁ (cat X) (cat Y) (cat Z)) i j)
 
-  CofullBicategory : WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
-  CofullBicategory = decorated B cat closed
+  LocallyTotalBicategory : WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
+  LocallyTotalBicategory = decorated B cat closed
 
-  CofullCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
-  CofullCategory = homotopyCategory CofullBicategory
+  LocallyTotalCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
+  LocallyTotalCategory = homotopyCategory LocallyTotalBicategory

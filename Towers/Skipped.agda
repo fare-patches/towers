@@ -1,4 +1,4 @@
--- The lower layer jumps over the only advancing upper safe point.
+-- The lower layer jumps over the only progress upper safe point.
 module Towers.Skipped where
 
 open import Cubical.Foundations.Prelude hiding (lower)
@@ -42,7 +42,7 @@ rank x = height (jump x)
 
 M = chain height
 C = chain rank
-open Impl {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero}
+open Impl {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero}
 
 lower : Implementation M C
 lower .Impl.Implementation.isObservable _ = Unit
@@ -71,10 +71,10 @@ R : Test C
 R {x} {y} _ = 2 + rank x ≤ rank y
 
 open Compose upper lower
-lo : Low.BoundedLive Q R
+lo : Low.IsBoundedlyLive Q R
 lo x {z} f r = (z , tt) , f , ≤-refl , isProp≤ _ _ , r
 
-hi : High.BoundedLive P Q
+hi : High.IsBoundedlyLive P Q
 hi (a , _) {a} f q = Cubical.Data.Empty.rec (¬-<-zero q)
 hi (a , _) {b} f q = (b , tt) , f , ≤-refl , isProp≤ _ _ , ≤-refl
 hi (a , _) {c} f q = (b , tt) , zero-≤ , ≤-sucℕ , isProp≤ _ _ , ≤-refl
@@ -83,37 +83,38 @@ hi (b , _) {b} f q = Cubical.Data.Empty.rec (¬-<-zero (pred-≤-pred q))
 hi (b , _) {c} f q = Cubical.Data.Empty.rec (¬m<m q)
 hi (c , ()) f q
 
-fails : Both.BoundedLive P R → ⊥
+fails : Both.IsBoundedlyLive P R → ⊥
 fails live with live (false , tt , tt) {true} zero-≤ ≤-refl
 ... | (false , _) , _ , _ , _ , p = ¬-<-zero p
 ... | (true , _ , ()) , _
 
--- The same jump also defeats ordinary advance preservation. Give the
--- top chain ranks 0,1,1 so no advance is requested from b.
+-- The same jump also defeats ordinary progress preservation. Give the
+-- top chain ranks 0,1,1 so no progress is requested from b.
 topRank : Point → ℕ
 topRank a = 0
 topRank b = 1
 topRank c = 1
 
-advance : Test M
-advance {x} {y} _ = topRank x < topRank y
+abstractProgress : Test M
+abstractProgress {x} {y} _ = topRank x < topRank y
 progress : Test C
 progress {x} {y} _ = rank x < rank y
 
-upper-advances : High.AdvancePreserving advance P
-upper-advances (a , _) _ _ = (b , tt) , zero-≤ , ≤-refl , ≤-refl
-upper-advances (b , _) {a} _ p = Cubical.Data.Empty.rec (¬-<-zero p)
-upper-advances (b , _) {b} _ p = Cubical.Data.Empty.rec (¬m<m p)
-upper-advances (b , _) {c} _ p = Cubical.Data.Empty.rec (¬m<m p)
-upper-advances (c , ()) _ _
+upper-progresses : High.ProgressPreserving abstractProgress P
+upper-progresses (a , _) _ _ = (b , tt) , zero-≤ , ≤-refl , ≤-refl
+upper-progresses (b , _) {a} _ p = Cubical.Data.Empty.rec (¬-<-zero p)
+upper-progresses (b , _) {b} _ p = Cubical.Data.Empty.rec (¬m<m p)
+upper-progresses (b , _) {c} _ p = Cubical.Data.Empty.rec (¬m<m p)
+upper-progresses (c , ()) _ _
 
-lower-advances : Low.AdvancePreserving P progress
-lower-advances (false , _) _ _ = (true , tt) , zero-≤ , ≤-sucℕ , ≤-sucℕ
-lower-advances (true , _) {a} _ p = Cubical.Data.Empty.rec (¬-<-zero p)
-lower-advances (true , _) {b} _ p = Cubical.Data.Empty.rec (¬-<-zero (pred-≤-pred p))
-lower-advances (true , _) {c} _ p = Cubical.Data.Empty.rec (¬m<m p)
+lower-progresses : Low.ProgressPreserving P progress
+lower-progresses (false , _) _ _ = (true , tt) , zero-≤ , ≤-sucℕ , ≤-sucℕ
+lower-progresses (true , _) {a} _ p = Cubical.Data.Empty.rec (¬-<-zero p)
+lower-progresses (true , _) {b} _ p =
+  Cubical.Data.Empty.rec (¬-<-zero (pred-≤-pred p))
+lower-progresses (true , _) {c} _ p = Cubical.Data.Empty.rec (¬m<m p)
 
-advance-fails : Both.AdvancePreserving advance progress → ⊥
-advance-fails ap with ap (false , tt , tt) {b} zero-≤ ≤-refl
+progress-fails : Both.ProgressPreserving abstractProgress progress → ⊥
+progress-fails ap with ap (false , tt , tt) {b} zero-≤ ≤-refl
 ... | (false , _) , _ , p , _ = ¬m<m p
 ... | (true , _ , ()) , _

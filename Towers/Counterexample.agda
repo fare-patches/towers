@@ -38,7 +38,7 @@ Visible : Bool → Type₀
 Visible false = Unit
 Visible true = ⊥
 
-open Impl {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero}
+open Impl {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero} {ℓ-zero}
 lower : Implementation Middle Bottom
 lower .Impl.Implementation.isObservable _ = Unit
 lower .Impl.Implementation.isSimpleA-hom _ = Unit
@@ -56,7 +56,7 @@ upper .Impl.Implementation.Φ = FullInclusion _ _
 
 module L = Implementation _ _ lower
 module U = Implementation _ _ upper
-module T = Implementation _ _ (upper I∘ lower)
+module T = Implementation _ _ (upper I⋆ lower)
 
 lower-observable : L.IsObservable
 L.IsObservable.proof lower-observable {c' = y} _ _ = y , (λ x → x) , tt , tt

@@ -2,6 +2,7 @@ module Towers.Climbing where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
+open import Cubical.Foundations.HLevels using (isPropΣ)
 open import Cubical.Data.Unit
 open import Cubical.Data.Nat using (ℕ)
 open import Cubical.Data.Nat.Order using (_≤_)
@@ -9,10 +10,11 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Spans
-open import Towers.Fullness using (Sound; module Original)
+import Towers.Soundness as Structural
+open import Towers.Soundness using (IsSound; module Original)
 
 module _ {ℓ} where
- open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
+ open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
 
  Test : Category ℓ ℓ → Type (ℓ-suc ℓ)
  Test C = ∀ {x y} → C [ x , y ] → Type ℓ
@@ -28,24 +30,24 @@ module _ {ℓ} where
  module Properties {A C : Category ℓ ℓ} (I : Implementation A C) where
   open Implementation _ _ I
 
-  Total = (a : Category.ob A) → Σ[ o ∈ O.ob ] Φ ⟅ o ⟆ ≡ a
+  SplitTotal = Structural.SplitTotal (asSpan I)
 
   -- The Complete panel quantifies over all abstract arrows, without a budget.
-  Unrestricted = Impl.Implementation.IsComplete (anySteps I)
+  IsCompleteForAllTransitions = Impl.Implementation.IsComplete (anySteps I)
 
-  AdvancePreserving : Test A → Test C → Type ℓ
-  AdvancePreserving P Q = ∀ (x : O.ob) {a} (h : A [ Φ ⟅ x ⟆ , a ]) → P h →
+  ProgressPreserving : Test A → Test C → Type ℓ
+  ProgressPreserving P Q = ∀ (x : O.ob) {a} (h : A [ Φ ⟅ x ⟆ , a ]) → P h →
     Σ[ y ∈ O.ob ] Σ[ f ∈ O.Hom[ x , y ] ] Q f × P (Functor.F-hom Φ {x} {y} f)
 
-  -- This stronger obligation realizes the requested advance itself.
-  LiftsAdvance : Test A → Test C → Type ℓ
-  LiftsAdvance P Q = ∀ (x : O.ob) {a} (h : A [ Φ ⟅ x ⟆ , a ]) → P h →
+  -- This stronger obligation realizes the requested progress transition.
+  LiftsProgress : Test A → Test C → Type ℓ
+  LiftsProgress P Q = ∀ (x : O.ob) {a} (h : A [ Φ ⟅ x ⟆ , a ]) → P h →
     Σ[ y ∈ O.ob ] Σ[ f ∈ O.Hom[ x , y ] ] Q f ×
       (Σ[ p ∈ Φ ⟅ y ⟆ ≡ a ]
         PathP (λ i → A [ Φ ⟅ x ⟆ , p i ]) (Functor.F-hom Φ {x} {y} f) h)
 
-  BoundedLive : Test A → Test C → Type ℓ
-  BoundedLive P Q = ∀ (x : O.ob) {z} (f : C [ x .fst , z ]) → Q f →
+  IsBoundedlyLive : Test A → Test C → Type ℓ
+  IsBoundedlyLive P Q = ∀ (x : O.ob) {z} (f : C [ x .fst , z ]) → Q f →
     Σ[ y ∈ O.ob ] Σ[ g ∈ O.Hom[ x , y ] ] Σ[ r ∈ C [ y .fst , z ] ]
       ((g ⋆⟨ C ⟩ r) ≡ f) × P (Functor.F-hom Φ {x} {y} g)
 
@@ -63,20 +65,23 @@ module _ {ℓ} where
                 (U : Implementation A M) (L : Implementation M C) where
   module H = Implementation _ _ U
   module B = Implementation _ _ L
-  module D = Implementation _ _ (U I∘ L)
+  module D = Implementation _ _ (U I⋆ L)
   module High = Properties U
   module Low = Properties L
-  module Both = Properties (U I∘ L)
+  module Both = Properties (U I⋆ L)
 
-  sound-compose : Sound (asSpan (U I∘ L))
-  sound-compose = Original.sound (U I∘ L)
+  sound-compose : IsSound (asSpan U) → IsSound (asSpan L) →
+    IsSound (asSpan (U I⋆ L))
+  sound-compose hi lo = Original.sound (U I⋆ L) λ c →
+    isPropΣ (Original.unique L lo c)
+      (λ v → Original.unique U hi (B.Φ ⟅ c , v ⟆))
 
-  total-compose : High.Total → Low.Total → Both.Total
+  total-compose : High.SplitTotal → Low.SplitTotal → Both.SplitTotal
   total-compose = Bridge.total U L
 
-  unrestricted-compose : High.Unrestricted →
-    Low.Unrestricted → Both.Unrestricted
-  Impl.Implementation.IsComplete.proof (unrestricted-compose hi lo) =
+  complete-all-compose : High.IsCompleteForAllTransitions →
+    Low.IsCompleteForAllTransitions → Both.IsCompleteForAllTransitions
+  Impl.Implementation.IsComplete.proof (complete-all-compose hi lo) =
     Impl.Implementation.IsComplete.proof (Composition.complete-compose
       (anySteps U) (anySteps L) (λ _ s → s) hi lo)
 
@@ -87,17 +92,18 @@ module _ {ℓ} where
     Result x ux (m , u) = Σ[ um ∈ H.isObservable m ]
       P (Functor.F-hom H.Φ {_ , ux} {m , um} u)
 
-   advance-compose : High.AdvancePreserving P Q → Low.LiftsAdvance Q R →
-                     Both.AdvancePreserving P R
-   advance-compose hi lo (x , lx , ux) h ph with hi (_ , ux) h ph
+   progress-compose : High.ProgressPreserving P Q → Low.LiftsProgress Q R →
+                     Both.ProgressPreserving P R
+   progress-compose hi lo (x , lx , ux) h ph with hi (_ , ux) h ph
    ... | (m , um) , u , qu , pu with lo (x , lx) u qu
    ... | (y , ly) , k , rk , p , pk =
      (y , ly , z .fst) , k , rk , z .snd
      where
      z = subst (Result (x , lx) ux) (λ i → p (~ i) , pk (~ i)) (um , pu)
 
-   bounded-compose : High.BoundedLive P Q → Low.BoundedLive Q R → Low.Cuts →
-                     Both.BoundedLive P R
+   bounded-compose : High.IsBoundedlyLive P Q → Low.IsBoundedlyLive Q R →
+     Low.Cuts →
+                     Both.IsBoundedlyLive P R
    bounded-compose hi lo cuts (x , lx , ux) f rf with lo (x , lx) f rf
    ... | y , g , r , gr , qg
      with hi (_ , ux) (Functor.F-hom B.Φ {x , lx} {y} g) qg
@@ -107,32 +113,6 @@ module _ {ℓ} where
      (sym (Category.⋆Assoc C k t r) ∙ cong (λ b → b ⋆⟨ C ⟩ r) kt ∙ gr) , z .snd
      where
      z = subst (Result (x , lx) ux) (λ i → p (~ i) , pk (~ i)) (um , pu)
-
-  -- The original record packages advancement with the property.
-  -- Only the implication from lower output to upper input is needed.
-  module Legacy (hi : H.ImmediateProgress) (lo : B.ImmediateProgress) where
-   module H₊ = H.ImmediateProgress hi
-   module B₊ = B.ImmediateProgress lo
-   Compatible = ∀ {x y} (f : M [ x , y ]) →
-     B₊.advA.isAdvancing f → H₊.advC.isAdvancing f
-
-   live-compose : Compatible → Low.Cuts → D.ImmediateProgress
-   D.ImmediateProgress.advancementA (live-compose compat cuts) = H₊.advancementA
-   D.ImmediateProgress.advancementC (live-compose compat cuts) = B₊.advancementC
-   D.ImmediateProgress.proof (live-compose compat cuts) {c = c} f rf obs
-     with bounded-compose H₊.advA.isAdvancing H₊.advC.isAdvancing
-            B₊.advC.isAdvancing
-            upperProof lowerProof cuts (c , obs) f rf
-     where
-     upperProof : High.BoundedLive H₊.advA.isAdvancing H₊.advC.isAdvancing
-     upperProof x u qu with H₊.proof u qu (x .snd)
-     ... | m , um , g , t , eq , pg = (m , um) , g , t , eq , pg
-     lowerProof : Low.BoundedLive H₊.advC.isAdvancing
-            B₊.advC.isAdvancing
-     lowerProof x u ru with B₊.proof u ru (x .snd)
-     ... | y , ly , g , t , eq , qg =
-       (y , ly) , g , t , eq , compat (Functor.F-hom B.Φ {x} {y , ly} g) qg
-   ... | (y , oy) , g , t , eq , pg = y , oy , g , t , eq , pg
 
   cuts-compose : High.Cuts → Low.Cuts → Both.Cuts
   cuts-compose hi lo (x , lx , ux) (y , ly , uy) g {a} u v uv
@@ -148,7 +128,7 @@ module _ {ℓ} where
     z = subst Good (λ i → q (~ i) , qk (~ i)) (um , p , ph)
 
   lifts-compose : (P : Test A) (Q : Test M) (R : Test C) →
-    High.LiftsAdvance P Q → Low.LiftsAdvance Q R → Both.LiftsAdvance P R
+    High.LiftsProgress P Q → Low.LiftsProgress Q R → Both.LiftsProgress P R
   lifts-compose P Q R hi lo x h ph =
     Impl.Implementation.IsComplete.proof
       (Composition.complete-compose U′ L′ (λ _ s → s) hi′ lo′) {o = x} h ph

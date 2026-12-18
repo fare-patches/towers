@@ -17,7 +17,7 @@ open import Cubical.Categories.Instances.FullSubcategory
 open import Cubical.WildCat.Base using (WildCat)
 
 module _ {ℓ} where
- open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
+ open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
 
  -- Endpoint policies cannot be overwritten by inserting an identity.
  record System : Type (ℓ-suc ℓ) where
@@ -48,7 +48,7 @@ module _ {ℓ} where
  identity = span (λ _ → Unit*) (FullInclusion _ _)
 
  seq : Span X Y → Span Y Z → Span X Z
- seq f g = forget (realize f I∘ realize g)
+ seq f g = forget (realize f I⋆ realize g)
 
  -- Change the representation of observation witnesses pointwise.
  reindex : (s : Span X Y) (D : Category.ob (cat Y) → Type ℓ) →

@@ -7,11 +7,14 @@ module Towers.Counterexamples.ObservationWitnesses where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Univalence using (ua; uaβ)
-open import Cubical.Data.Bool using (Bool; true≢false; false; notEquiv)
+open import Cubical.Data.Bool using (Bool; true; true≢false; false; notEquiv)
 open import Cubical.Data.Empty using (⊥)
 open import Cubical.Categories.Category using (Category)
 open import Cubical.Categories.Instances.FullSubcategory using (FullInclusion)
 open import Towers.Laws
+open import Towers.Spans using (asSpan)
+open import Towers.Soundness using
+  (IsSound; IsFullyFaithful; IsInjective; module Original)
 
 module _ (X : System {ℓ-zero}) (x : Category.ob (System.cat X)) where
   private
@@ -23,6 +26,17 @@ module _ (X : System {ℓ-zero}) (x : Category.ob (System.cat X)) where
 
     act : observe Bool ≡ observe Bool → Bool
     act p = transport (λ i → Span.dom (p i) x) false
+
+  -- The arrow condition alone cannot rule out duplicated states.
+  fullyFaithful : IsFullyFaithful (asSpan (realize (observe Bool)))
+  fullyFaithful = Original.fullyFaithful (realize (observe Bool))
+
+  agrees : IsInjective (asSpan (realize (observe Bool)))
+  agrees _ _ p = p
+
+  notSound : IsSound (asSpan (realize (observe Bool))) → ⊥
+  notSound h = true≢false
+    (Original.unique (realize (observe Bool)) h x true false)
 
   notSetImplementations : isSet (Span X X) → ⊥
   notSetImplementations set = true≢false

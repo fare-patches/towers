@@ -16,7 +16,7 @@ open import Towers.Diagrams
 open import Towers.Identity
 
 module _ {ℓ} where
- open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
+ open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
 
  -- At the level of arbitrary spans, exchanging legs is an involution.
  -- It reverses the correspondence, never the direction of an effect.
@@ -88,7 +88,7 @@ module _ {ℓ} where
 
   compose-prefix : Compatible → W.ClosedOvershoot → Comparison.Forward U →
     Comparison.PrefixComplete U → Comparison.PrefixComplete L →
-    Comparison.PrefixComplete (U I∘ L)
+    Comparison.PrefixComplete (U I⋆ L)
   compose-prefix incl closed fw = W.prefix-compose (accepts incl fw) closed
 
  -- Simplicity witnesses need not be unique. For proposition-valued tests

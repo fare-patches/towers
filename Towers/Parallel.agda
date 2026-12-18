@@ -14,7 +14,7 @@ open import Cubical.Foundations.HLevels using (isSetΠ)
 open import Cubical.Data.Sum using (_⊎_; inl; inr)
 
 module _ {ℓ} where
- open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
+ open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
 
  module Parallel {Index : Type ℓ} (A C : Index → Category ℓ ℓ)
    (I : (i : Index) → Implementation (A i) (C i)) where
