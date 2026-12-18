@@ -13,30 +13,27 @@ open import Towers.Implementation
 open Category
 open Functor
 
-module _ {ℓ} {X Y : Category ℓ ℓ} (I : Implementation X Y) where
- open View I renaming (O to E; Φ to F; j to G)
+module _ {ℓ} {A C : Category ℓ ℓ} (I : Implementation A C) where
+ open View I
 
- liftAlong : {P : Test X} {Q : Test Y} → IsComplete P Q →
-   (x : E .ob) {m z : X .ob} (p : F ⟅ x ⟆ ≡ m)
-   (h : X [ m , z ]) → P h →
-   Σ[ y ∈ E .ob ] Σ[ g ∈ E [ x , y ] ] Q (G .F-hom g) ×
-     (Σ[ q ∈ F ⟅ y ⟆ ≡ z ] PathP (λ i → X [ p i , q i ]) (F .F-hom g) h)
+ liftAlong : {P : Test A} {Q : Test C} → IsComplete P Q →
+   (x : O .ob) {m z : A .ob} (p : Φ ⟅ x ⟆ ≡ m)
+   (h : A [ m , z ]) → P h →
+   Σ[ y ∈ O .ob ] Σ[ g ∈ O [ x , y ] ] Q (j .F-hom g) ×
+     (Σ[ q ∈ Φ ⟅ y ⟆ ≡ z ] PathP (λ i → A [ p i , q i ]) (Φ .F-hom g) h)
  liftAlong {P} {Q} lifting x {z = z} = J (λ m p →
-   (h : X [ m , z ]) → P h →
-   Σ[ y ∈ E .ob ] Σ[ g ∈ E [ x , y ] ] Q (G .F-hom g) ×
-     (Σ[ q ∈ F ⟅ y ⟆ ≡ z ] PathP (λ i → X [ p i , q i ]) (F .F-hom g) h))
+   (h : A [ m , z ]) → P h →
+   Σ[ y ∈ O .ob ] Σ[ g ∈ O [ x , y ] ] Q (j .F-hom g) ×
+     (Σ[ q ∈ Φ ⟅ y ⟆ ≡ z ] PathP (λ i → A [ p i , q i ]) (Φ .F-hom g) h))
    (lifting x)
 
-module _ {ℓ} {X Y : Category ℓ ℓ} (I : Implementation Y X) where
- open View I renaming (O to E; j to F)
-
- extendAlong : {P : Test X} → IsObservable P →
-   (x : E .ob) {m z : X .ob} (p : F ⟅ x ⟆ ≡ m) (h : X [ m , z ]) →
-   Σ[ y ∈ E .ob ] Σ[ g ∈ E [ x , y ] ] Σ[ k ∈ X [ z , F ⟅ y ⟆ ] ]
-     P k × PathP (λ i → X [ p i , F ⟅ y ⟆ ]) (F .F-hom g) (h ⋆⟨ X ⟩ k)
- extendAlong {P} ext x {z = z} = J (λ m p → (h : X [ m , z ]) →
-   Σ[ y ∈ E .ob ] Σ[ g ∈ E [ x , y ] ] Σ[ k ∈ X [ z , F ⟅ y ⟆ ] ]
-     P k × PathP (λ i → X [ p i , F ⟅ y ⟆ ]) (F .F-hom g) (h ⋆⟨ X ⟩ k))
+ extendAlong : {P : Test C} → IsObservable P →
+   (x : O .ob) {m z : C .ob} (p : j ⟅ x ⟆ ≡ m) (h : C [ m , z ]) →
+   Σ[ y ∈ O .ob ] Σ[ g ∈ O [ x , y ] ] Σ[ k ∈ C [ z , j ⟅ y ⟆ ] ]
+     P k × PathP (λ i → C [ p i , j ⟅ y ⟆ ]) (j .F-hom g) (h ⋆⟨ C ⟩ k)
+ extendAlong {P} ext x {z = z} = J (λ m p → (h : C [ m , z ]) →
+   Σ[ y ∈ O .ob ] Σ[ g ∈ O [ x , y ] ] Σ[ k ∈ C [ z , j ⟅ y ⟆ ] ]
+     P k × PathP (λ i → C [ p i , j ⟅ y ⟆ ]) (j .F-hom g) (h ⋆⟨ C ⟩ k))
    (ext x)
 
 module Composition {ℓ} {A M C : Category ℓ ℓ}
