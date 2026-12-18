@@ -16,24 +16,25 @@ open Functor
 module _ {ℓ} {A C : Category ℓ ℓ} (I : Implementation A C) where
  open View I
 
- liftAlong : {P : Test A} {Q : Test C} → IsComplete P Q →
+ liftAlong : {isSimpleA : Test A} {isSimpleC : Test C} →
+   IsComplete isSimpleA isSimpleC →
    (x : O .ob) {m z : A .ob} (p : Φ ⟅ x ⟆ ≡ m)
-   (h : A [ m , z ]) → P h →
-   Σ[ y ∈ O .ob ] Σ[ g ∈ O [ x , y ] ] Q (j .F-hom g) ×
+   (h : A [ m , z ]) → isSimpleA h →
+   Σ[ y ∈ O .ob ] Σ[ g ∈ O [ x , y ] ] isSimpleC (j .F-hom g) ×
      (Σ[ q ∈ Φ ⟅ y ⟆ ≡ z ] PathP (λ i → A [ p i , q i ]) (Φ .F-hom g) h)
- liftAlong {P} {Q} lifting x {z = z} = J (λ m p →
-   (h : A [ m , z ]) → P h →
-   Σ[ y ∈ O .ob ] Σ[ g ∈ O [ x , y ] ] Q (j .F-hom g) ×
+ liftAlong {isSimpleA} {isSimpleC} lifting x {z = z} = J (λ m p →
+   (h : A [ m , z ]) → isSimpleA h →
+   Σ[ y ∈ O .ob ] Σ[ g ∈ O [ x , y ] ] isSimpleC (j .F-hom g) ×
      (Σ[ q ∈ Φ ⟅ y ⟆ ≡ z ] PathP (λ i → A [ p i , q i ]) (Φ .F-hom g) h))
    (lifting x)
 
- extendAlong : {P : Test C} → IsObservable P →
+ extendAlong : {isSimple : Test C} → IsObservable isSimple →
    (x : O .ob) {m z : C .ob} (p : j ⟅ x ⟆ ≡ m) (h : C [ m , z ]) →
    Σ[ y ∈ O .ob ] Σ[ g ∈ O [ x , y ] ] Σ[ k ∈ C [ z , j ⟅ y ⟆ ] ]
-     P k × PathP (λ i → C [ p i , j ⟅ y ⟆ ]) (j .F-hom g) (h ⋆⟨ C ⟩ k)
- extendAlong {P} ext x {z = z} = J (λ m p → (h : C [ m , z ]) →
+     isSimple k × PathP (λ i → C [ p i , j ⟅ y ⟆ ]) (j .F-hom g) (h ⋆⟨ C ⟩ k)
+ extendAlong {isSimple} ext x {z = z} = J (λ m p → (h : C [ m , z ]) →
    Σ[ y ∈ O .ob ] Σ[ g ∈ O [ x , y ] ] Σ[ k ∈ C [ z , j ⟅ y ⟆ ] ]
-     P k × PathP (λ i → C [ p i , j ⟅ y ⟆ ]) (j .F-hom g) (h ⋆⟨ C ⟩ k))
+     isSimple k × PathP (λ i → C [ p i , j ⟅ y ⟆ ]) (j .F-hom g) (h ⋆⟨ C ⟩ k))
    (ext x)
 
 module Composition {ℓ} {A M C : Category ℓ ℓ}
@@ -42,22 +43,29 @@ module Composition {ℓ} {A M C : Category ℓ ℓ}
  module B = View L
  module D = View (U I⋆ L)
 
+ -- MU and ML are the simplicity tests on M chosen by U and L.
  MiddleCompatible : Test M → Test M → Type ℓ
- MiddleCompatible Q R = ∀ {x y} (u : M [ x , y ]) → Q u → R u
+ MiddleCompatible isSimpleMU isSimpleML =
+   ∀ {x y} (u : M [ x , y ]) → isSimpleMU u → isSimpleML u
 
- complete-compose : {P : Test A} {Q R : Test M} {S : Test C} →
-   MiddleCompatible Q R → H.IsComplete P Q → B.IsComplete R S →
-   D.IsComplete P S
- complete-compose {R = R} {S = S} compat hi lo ((x , y) , p) h ph
+ complete-compose :
+   {isSimpleA : Test A} {isSimpleMU isSimpleML : Test M} {isSimpleC : Test C} →
+   MiddleCompatible isSimpleMU isSimpleML →
+   H.IsComplete isSimpleA isSimpleMU →
+   B.IsComplete isSimpleML isSimpleC →
+   D.IsComplete isSimpleA isSimpleC
+ complete-compose {_} {_} {isSimpleML} {isSimpleC} compat hi lo
+   ((x , y) , p) h ph
    with hi x h ph
- ... | u , f , qf , eq with liftAlong L {R} {S} lo y (sym p)
-   (H.effect f) (compat _ qf)
+ ... | u , f , qf , eq
+   with liftAlong L {isSimpleML} {isSimpleC} lo y (sym p)
+     (H.effect f) (compat _ qf)
  ... | v , g , sg , q , e = ((u , v) , sym q) , ((f , g) , λ i → e (~ i)) ,
    sg , eq
 
  BottomClosed : Test C → Type ℓ
- BottomClosed S = ∀ {x y z} (s : C [ x , y ]) (t : C [ y , z ]) →
-   S s → S t → S (s ⋆⟨ C ⟩ t)
+ BottomClosed isSimpleC = ∀ {x y z} (s : C [ x , y ]) (t : C [ y , z ]) →
+   isSimpleC s → isSimpleC t → isSimpleC (s ⋆⟨ C ⟩ t)
 
  -- The first path changes the source, the second changes the target.
  stitch : ∀ {a b c d} (p : a ≡ b) (q : c ≡ d)
@@ -69,12 +77,15 @@ module Composition {ℓ} {A M C : Category ℓ ℓ}
    comp (λ k → M [ p (i ∨ ~ k) , q (i ∧ k) ])
      (λ k → λ { (i = i0) → s (~ k) ; (i = i1) → t k }) g
 
- observable-compose : {Q R : Test M} {S : Test C} →
-   MiddleCompatible Q R → BottomClosed S →
-   H.IsObservable Q → B.IsObservable S → B.IsComplete R S → D.IsObservable S
- observable-compose {Q} compat closed hi lo lifting ((x , y) , p) f
+ observable-compose :
+   {isSimpleMU isSimpleML : Test M} {isSimpleC : Test C} →
+   MiddleCompatible isSimpleMU isSimpleML → BottomClosed isSimpleC →
+   H.IsObservable isSimpleMU → B.IsObservable isSimpleC →
+   B.IsComplete isSimpleML isSimpleC →
+   D.IsObservable isSimpleC
+ observable-compose {isSimpleMU} compat closed hi lo lifting ((x , y) , p) f
    with lo y f
- ... | z , g , s , ss , e with extendAlong U {Q} hi x p
+ ... | z , g , s , ss , e with extendAlong U {isSimpleMU} hi x p
    (B.Φ .F-hom {y} {z} g)
  ... | u , h , t , qt , a with lifting z t (compat t qt)
  ... | v , k , sk , q , b =
