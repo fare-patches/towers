@@ -16,6 +16,7 @@ module _ {ℓ} where
  module Lifting {A C : Category ℓ ℓ} (I : Implementation A C) where
   open View I
   open Properties I
+  open Structural using (SplitTotal)
 
   -- Local totality fixes both representatives.
   -- Like IsComplete, this supplies witnesses without truncation.
@@ -52,7 +53,7 @@ module _ {ℓ} where
     whisker (Functor.F-hom Φ {x} {z} f) p ∙ fromPathP q)
 
   totalLocallyTotal→completeForAllTransitions :
-    SplitTotal × SplitLocallyTotal → IsCompleteForAllTransitions
+    SplitTotal I × SplitLocallyTotal → IsCompleteForAllTransitions
   totalLocallyTotal→completeForAllTransitions (total , locallyTotal) x {a} h _
     with total a
   ... | y , p = subst (λ b → (u : A [ Φ ⟅ x ⟆ , b ]) →
@@ -64,10 +65,10 @@ module _ {ℓ} where
   -- The two implications preserve totality. The choices of conversions
   -- and lifts need not be recovered by a round trip.
   decomposition :
-    ((SplitTotal × SplitLocallyTotal) →
-      SplitTotal × IsCompleteForAllTransitions × IsConvertible) ×
-    ((SplitTotal × IsCompleteForAllTransitions × IsConvertible) →
-      SplitTotal × SplitLocallyTotal)
+    ((SplitTotal I × SplitLocallyTotal) →
+      SplitTotal I × IsCompleteForAllTransitions × IsConvertible) ×
+    ((SplitTotal I × IsCompleteForAllTransitions × IsConvertible) →
+      SplitTotal I × SplitLocallyTotal)
   decomposition .fst w = w .fst ,
     totalLocallyTotal→completeForAllTransitions w ,
     locallyTotal→convertible (w .snd)

@@ -15,7 +15,7 @@ All existentials here give witnesses.
 | Completeness, simple transitions | `IsComplete` | `complete-compose`, compatible middle tests |
 | Bounded liveness | `IsBoundedlyLive` | `bounded-compose`, matching middle test and lower `Cuts` |
 | Observability | `IsObservable` | `observable-compose`, lower simple lifting, compatible middle tests and `ComposableTests` for the two suffixes and their composite |
-| Totality | `SplitTotal` | `total-compose`, no extra assumptions |
+| Totality | `SplitTotal` | `Structural.split-total-compose`, no extra assumptions |
 | Progress preservation | `ProgressPreserving` | `progress-compose`, lower layer lifts the requested progress transition |
 | Liveness | `IsLive` | `live-compose`, matching progress and lower `Cuts` |
 | Strong liveness | `IsStronglyLive` | `strongly-live-compose`, lower output qualifies as an upper atomic step |
@@ -23,8 +23,10 @@ All existentials here give witnesses.
 See [Implementation](Towers/Implementation.agda) and [the recovery argument](composition.md)
 for the span definitions and composition proofs, [Climbing](Towers/Climbing.agda) for the finite results,
 and [Runs](Towers/Runs.agda) for infinite runs. The order is always upper layer first.
-The tests are parameters. For the bounded diagram use `atLeast` with each length
-and threshold, or supply the corresponding predicates for real-valued lengths.
+For bounded liveness, choose a measure and a threshold for each system.
+For example, use $P(h) = (m \leq \ell_A(h))$ for abstract transitions and
+$Q(f) = (n \leq \ell_C(f))$ for concrete transitions. The measures can
+take natural or real values.
 The proofs do not use additivity. A family of bounds composes pointwise by
 choosing a lower output threshold that meets the upper input threshold.
 

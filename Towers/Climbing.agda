@@ -3,24 +3,15 @@ module Towers.Climbing where
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Data.Unit
-open import Cubical.Data.Nat using (ℕ)
-open import Cubical.Data.Nat.Order using (_≤_)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
-import Towers.Structural as Structural
 open import Towers.Spans
 
 module _ {ℓ} where
 
- -- Instantiate the two tests independently with the bounds in Figure 1.
- atLeast : {C : Category ℓ ℓ} → (∀ {x y} → C [ x , y ] → ℕ) → ℕ → Test C
- atLeast len n f = Lift _ (n ≤ len f)
-
  module Properties {A C : Category ℓ ℓ} (I : Implementation A C) where
   open View I
-
-  SplitTotal = Structural.SplitTotal I
 
   -- The Complete panel quantifies over all transitions.
   IsCompleteForAllTransitions =
@@ -54,9 +45,6 @@ module _ {ℓ} where
   module High = Properties U
   module Low = Properties L
   module Both = Properties (U I⋆ L)
-
-  total-compose : High.SplitTotal → Low.SplitTotal → Both.SplitTotal
-  total-compose = Structural.split-total-compose U L
 
   complete-all-compose : High.IsCompleteForAllTransitions →
     Low.IsCompleteForAllTransitions → Both.IsCompleteForAllTransitions

@@ -161,7 +161,7 @@ no condition on the choice of an initial representation by totality.
 | --- | --- | --- | --- |
 | Completeness for all transitions | `totalLocallyTotal→completeForAllTransitions (total , locallyTotal)` | `complete-all-compose` | None |
 | Completeness for simple arrows | `complete` | `complete-compose` | Middle tests compatible, automatic for a shared `SimpleSystem` |
-| Totality | `total` | `total-compose` | None |
+| Totality | `total` | `Structural.split-total-compose` | None |
 | Local totality | `locallyTotal` | `locally-total-compose` | None |
 
 Totality means that the interpretation covers every abstract state.

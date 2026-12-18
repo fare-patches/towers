@@ -9,7 +9,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Climbing
-open import Towers.Structural using (IsSound; sound-id)
+open import Towers.Structural using (IsSound; sound-id; SplitTotal)
 open import Towers.Lifting
 open import Towers.Observation
 open import Towers.Progress
@@ -31,7 +31,7 @@ module _ {ℓ} where
   sound : IsSound self
   sound = sound-id {A = X}
 
-  total : SplitTotal
+  total : SplitTotal self
   total x = x , refl
 
   locallyTotal : SplitLocallyTotal
