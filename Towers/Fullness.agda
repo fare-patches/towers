@@ -2,9 +2,14 @@ module Towers.Fullness where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
-open import Cubical.HITs.PropositionalTruncation as PT using (∣_∣₁; squash₁; ∥_∥₁)
+open import Cubical.Foundations.Equiv using (idEquiv; equivCtr)
+open import Cubical.HITs.PropositionalTruncation as PT
+  using (∣_∣₁; squash₁; ∥_∥₁)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
+open import Cubical.Categories.Functor.Properties
+  using (isFullyFaithfulG∘F; isFullyFaithful→Faithful)
+open import Cubical.Categories.Limits.Pullback.Path using (module PathPullback)
 import Cubical.Categories.Span as S
 open import Towers.Implementation
 open import Towers.Spans
@@ -13,6 +18,21 @@ module _ {ℓ} where
  private variable
   A M C : Category ℓ ℓ
 
+ -- Every concrete effect has a unique lift at fixed observable
+ -- endpoints. Different witnesses over one state are still allowed.
+ Sound : S.Span A C ℓ ℓ → Type ℓ
+ Sound I = Functor.isFullyFaithful (S.Span.right I)
+
+ sound-id : Sound (S.idSpan A)
+ sound-id x y = idEquiv _ .snd
+
+ sound-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
+   Sound U → Sound L → Sound (S.composeSpan U L)
+ sound-compose U L hi lo =
+   isFullyFaithfulG∘F {F = P.π₂} {G = S.Span.right L}
+     (P.fullyFaithful₂ hi) lo
+   where module P = PathPullback (S.Span.right U) (S.Span.left L)
+
  -- For A ← O → C, fullness concerns j : O → C. Cofullness concerns φ : O → A.
  -- In both cases the two objects of O are fixed before asking for an effect.
  IsFull : S.Span A C ℓ ℓ → Type ℓ
@@ -20,6 +40,13 @@ module _ {ℓ} where
 
  HasLifts : S.Span A C ℓ ℓ → Type ℓ
  HasLifts I = S.SplitFull (S.Span.right I)
+
+ sound→lifts : (I : S.Span A C ℓ ℓ) → Sound I → HasLifts I
+ sound→lifts I h x y = equivCtr (_ , h x y)
+
+ sound→faithful : (I : S.Span A C ℓ ℓ) →
+   Sound I → Functor.isFaithful (S.Span.right I)
+ sound→faithful I = isFullyFaithful→Faithful {F = S.Span.right I}
 
  full-id : IsFull (S.idSpan A)
  full-id x y f = ∣ f , refl ∣₁
@@ -38,10 +65,14 @@ module _ {ℓ} where
  forget-choice : (I : S.Span A C ℓ ℓ) → HasLifts I → IsFull I
  forget-choice I choose x y f = ∣ choose x y f ∣₁
 
- -- The original implementation record builds in even the chosen lifts.
- module Original (I : Impl.Implementation {ℓa = ℓ} {ℓP = ℓ} {ℓP' = ℓ} {ℓP'' = ℓ} A C) where
+ -- In the original full subcategory, j acts by identity on each hom-set.
+ module Original
+   (I : Impl.Implementation {ℓa = ℓ} {ℓP = ℓ} {ℓP' = ℓ} {ℓP'' = ℓ} A C) where
+  sound : Sound (asSpan I)
+  sound x y = idEquiv _ .snd
+
   lifts : HasLifts (asSpan I)
-  lifts x y f = f , refl
+  lifts = sound→lifts (asSpan I) sound
 
   full : IsFull (asSpan I)
   full = forget-choice (asSpan I) lifts
@@ -84,7 +115,8 @@ module _ {ℓ} where
      (λ w → F-hom φ (w .fst))
      (λ w v → agree (w .fst) (v .fst) (w .snd ∙ sym (v .snd))) (full x y f)
 
-   computes : ∀ {x y} (u : O [ x , y ]) → interpret {x} {y} (F-hom j u) ≡ F-hom φ u
+   computes : ∀ {x y} (u : O [ x , y ]) →
+     interpret {x} {y} (F-hom j u) ≡ F-hom φ u
    computes {x} {y} u = cong
      (PT.rec→Set (Category.isSetHom A) (λ w → F-hom φ (w .fst))
        (λ w v → agree (w .fst) (v .fst) (w .snd ∙ sym (v .snd))))
@@ -97,7 +129,8 @@ module _ {ℓ} where
      computes (Category.id O) ∙ F-id φ
    meaning .F-seq {x} {y} {z} f g = PT.rec2 (Category.isSetHom A _ _)
      (λ { (u , p) (v , q) →
-       cong (interpret {x} {z}) (sym (F-seq j u v ∙ cong₂ (Category._⋆_ C) p q)) ∙
+       cong (interpret {x} {z}) (sym (F-seq j u v ∙
+         cong₂ (Category._⋆_ C) p q)) ∙
        computes (u ⋆⟨ O ⟩ v) ∙ F-seq φ u v ∙
        cong₂ (Category._⋆_ A)
          (sym (computes u) ∙ cong (interpret {x} {y}) p)
@@ -125,7 +158,8 @@ module _ {ℓ} where
  -- First use lower agreement, then transport back across the fixed
  -- middle endpoint paths before using upper agreement.
  determined-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
-   Meaning.Determined U → Meaning.Determined L → Meaning.Determined (S.composeSpan U L)
+   Meaning.Determined U → Meaning.Determined L →
+   Meaning.Determined (S.composeSpan U L)
  determined-compose {M = M} U L hi lo {x} {y} ((u , f) , p) ((v , g) , q) e =
    hi u v (sym (fromPathP {A = back} (λ i → p (~ i))) ∙
      cong (transport (λ i → back i)) (lo f g e) ∙
@@ -136,7 +170,7 @@ module _ {ℓ} where
  -- Fullness admits a direct reading in terms of abstract effects.
  -- The witness includes the correspondence, not just an arbitrary
  -- abstract effect with the right endpoints.
- module Soundness (I : S.Span A C ℓ ℓ) where
+ module Justification (I : S.Span A C ℓ ℓ) where
   open S.Span I renaming (apex to O; left to φ; right to j)
   open Functor
 

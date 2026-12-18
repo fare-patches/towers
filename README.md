@@ -19,6 +19,12 @@ is installed as `agda-2.8`, run `make check AGDA=agda-2.8`.
 [cubical]: https://github.com/agda/cubical
 [ccl]: https://github.com/fare-patches/cubical-categorical-logic/tree/8bb835778f133d4854a1f79f2807b2196e6472fc
 
+For an arbitrary span $A \xleftarrow{\phi} O \xrightarrow{j} C$,
+[`Sound`](Towers/Fullness.agda) means that the concrete leg $j$ is
+fully faithful. Each concrete arrow has a unique lift once its observable
+endpoints are fixed. The original implementation record guarantees this
+by construction. See [sound spans](thesis.md#soundness-and-fullness-of-the-concrete-leg).
+
 ## Which choices must a comparison preserve?
 
 | Construction | What a comparison preserves |

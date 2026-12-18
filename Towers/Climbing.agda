@@ -9,6 +9,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Spans
+open import Towers.Fullness using (Sound; module Original)
 
 module _ {ℓ} where
  open Impl {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ} {ℓ}
@@ -21,7 +22,8 @@ module _ {ℓ} where
  atLeast len n f = Lift _ (n ≤ len f)
 
  anySteps : ∀ {A C} → Implementation A C → Implementation A C
- anySteps J = record J { isSimpleA-hom = λ _ → Unit* ; isSimpleC-hom = λ _ → Unit* }
+ anySteps J = record J
+   { isSimpleA-hom = λ _ → Unit* ; isSimpleC-hom = λ _ → Unit* }
 
  module Properties {A C : Category ℓ ℓ} (I : Implementation A C) where
   open Implementation _ _ I
@@ -39,7 +41,8 @@ module _ {ℓ} where
   LiftsAdvance : Test A → Test C → Type ℓ
   LiftsAdvance P Q = ∀ (x : O.ob) {a} (h : A [ Φ ⟅ x ⟆ , a ]) → P h →
     Σ[ y ∈ O.ob ] Σ[ f ∈ O.Hom[ x , y ] ] Q f ×
-      (Σ[ p ∈ Φ ⟅ y ⟆ ≡ a ] PathP (λ i → A [ Φ ⟅ x ⟆ , p i ]) (Functor.F-hom Φ {x} {y} f) h)
+      (Σ[ p ∈ Φ ⟅ y ⟆ ≡ a ]
+        PathP (λ i → A [ Φ ⟅ x ⟆ , p i ]) (Functor.F-hom Φ {x} {y} f) h)
 
   BoundedLive : Test A → Test C → Type ℓ
   BoundedLive P Q = ∀ (x : O.ob) {z} (f : C [ x .fst , z ]) → Q f →
@@ -49,12 +52,15 @@ module _ {ℓ} where
   -- A cut inside the meaning of a run must be realizable INSIDE that run.
   -- The suffix need not have the prescribed meaning.
   Cuts = ∀ (x y : O.ob) (g : O.Hom[ x , y ]) {a}
-    (u : A [ Φ ⟅ x ⟆ , a ]) (v : A [ a , Φ ⟅ y ⟆ ]) → (u ⋆⟨ A ⟩ v) ≡ Functor.F-hom Φ {x} {y} g →
+    (u : A [ Φ ⟅ x ⟆ , a ]) (v : A [ a , Φ ⟅ y ⟆ ]) →
+    (u ⋆⟨ A ⟩ v) ≡ Functor.F-hom Φ {x} {y} g →
     Σ[ w ∈ O.ob ] Σ[ k ∈ O.Hom[ x , w ] ] Σ[ t ∈ C [ w .fst , y .fst ] ]
       ((k ⋆⟨ C ⟩ t) ≡ g) ×
-      (Σ[ p ∈ Φ ⟅ w ⟆ ≡ a ] PathP (λ i → A [ Φ ⟅ x ⟆ , p i ]) (Functor.F-hom Φ {x} {w} k) u)
+      (Σ[ p ∈ Φ ⟅ w ⟆ ≡ a ]
+        PathP (λ i → A [ Φ ⟅ x ⟆ , p i ]) (Functor.F-hom Φ {x} {w} k) u)
 
- module Compose {A M C : Category ℓ ℓ} (U : Implementation A M) (L : Implementation M C) where
+ module Compose {A M C : Category ℓ ℓ}
+                (U : Implementation A M) (L : Implementation M C) where
   module H = Implementation _ _ U
   module B = Implementation _ _ L
   module D = Implementation _ _ (U I∘ L)
@@ -62,13 +68,14 @@ module _ {ℓ} where
   module Low = Properties L
   module Both = Properties (U I∘ L)
 
-  sound-compose : Functor D.O A
-  sound-compose = D.Φ
+  sound-compose : Sound (asSpan (U I∘ L))
+  sound-compose = Original.sound (U I∘ L)
 
   total-compose : High.Total → Low.Total → Both.Total
   total-compose = Bridge.total U L
 
-  unrestricted-compose : High.Unrestricted → Low.Unrestricted → Both.Unrestricted
+  unrestricted-compose : High.Unrestricted →
+    Low.Unrestricted → Both.Unrestricted
   Impl.Implementation.IsComplete.proof (unrestricted-compose hi lo) =
     Impl.Implementation.IsComplete.proof (Composition.complete-compose
       (anySteps U) (anySteps L) (λ _ s → s) hi lo)
@@ -92,7 +99,8 @@ module _ {ℓ} where
    bounded-compose : High.BoundedLive P Q → Low.BoundedLive Q R → Low.Cuts →
                      Both.BoundedLive P R
    bounded-compose hi lo cuts (x , lx , ux) f rf with lo (x , lx) f rf
-   ... | y , g , r , gr , qg with hi (_ , ux) (Functor.F-hom B.Φ {x , lx} {y} g) qg
+   ... | y , g , r , gr , qg
+     with hi (_ , ux) (Functor.F-hom B.Φ {x , lx} {y} g) qg
    ... | (m , um) , u , v , uv , pu with cuts (x , lx) y g u v uv
    ... | (w , lw) , k , t , kt , p , pk =
      (w , lw , z .fst) , k , (t ⋆⟨ C ⟩ r) ,
@@ -105,19 +113,22 @@ module _ {ℓ} where
   module Legacy (hi : H.ImmediateProgress) (lo : B.ImmediateProgress) where
    module H₊ = H.ImmediateProgress hi
    module B₊ = B.ImmediateProgress lo
-   Compatible = ∀ {x y} (f : M [ x , y ]) → B₊.advA.isAdvancing f → H₊.advC.isAdvancing f
+   Compatible = ∀ {x y} (f : M [ x , y ]) →
+     B₊.advA.isAdvancing f → H₊.advC.isAdvancing f
 
    live-compose : Compatible → Low.Cuts → D.ImmediateProgress
    D.ImmediateProgress.advancementA (live-compose compat cuts) = H₊.advancementA
    D.ImmediateProgress.advancementC (live-compose compat cuts) = B₊.advancementC
    D.ImmediateProgress.proof (live-compose compat cuts) {c = c} f rf obs
-     with bounded-compose H₊.advA.isAdvancing H₊.advC.isAdvancing B₊.advC.isAdvancing
+     with bounded-compose H₊.advA.isAdvancing H₊.advC.isAdvancing
+            B₊.advC.isAdvancing
             upperProof lowerProof cuts (c , obs) f rf
      where
      upperProof : High.BoundedLive H₊.advA.isAdvancing H₊.advC.isAdvancing
      upperProof x u qu with H₊.proof u qu (x .snd)
      ... | m , um , g , t , eq , pg = (m , um) , g , t , eq , pg
-     lowerProof : Low.BoundedLive H₊.advC.isAdvancing B₊.advC.isAdvancing
+     lowerProof : Low.BoundedLive H₊.advC.isAdvancing
+            B₊.advC.isAdvancing
      lowerProof x u ru with B₊.proof u ru (x .snd)
      ... | y , ly , g , t , eq , qg =
        (y , ly) , g , t , eq , compat (Functor.F-hom B.Φ {x} {y , ly} g) qg
@@ -132,7 +143,8 @@ module _ {ℓ} where
     where
     Good : (Σ[ n ∈ Category.ob M ] M [ B.Φ ⟅ x , lx ⟆ , n ]) → Type ℓ
     Good (n , b) = Σ[ un ∈ H.isObservable n ] Σ[ r ∈ H.Φ ⟅ n , un ⟆ ≡ a ]
-      PathP (λ i → A [ H.Φ ⟅ _ , ux ⟆ , r i ]) (Functor.F-hom H.Φ {_ , ux} {n , un} b) u
+      PathP (λ i → A [ H.Φ ⟅ _ , ux ⟆ , r i ])
+        (Functor.F-hom H.Φ {_ , ux} {n , un} b) u
     z = subst Good (λ i → q (~ i) , qk (~ i)) (um , p , ph)
 
   lifts-compose : (P : Test A) (Q : Test M) (R : Test C) →

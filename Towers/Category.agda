@@ -26,6 +26,7 @@ open import Cubical.WildCat.Bicategory.HomProperty₂
 import Cubical.WildCat.Base as W
 open import Cubical.WildCat.Bicategory.Homotopy
 import Cubical.HITs.SetQuotients as Q
+open import Towers.Fullness using (Sound; sound-id; sound-compose)
 open import Towers.Laws
 open import Towers.Spans
 open import Towers.Identity
@@ -38,6 +39,15 @@ open Functor
 module _ {ℓ : Level} where
   private variable
     A B C : System {ℓ}
+
+  -- Full faithfulness is a proposition, so a comparison has no
+  -- additional choices to preserve.
+  soundLeg : Decoration (Spans ℓ ℓ) (λ X → X) (λ _ _ → Sound)
+  soundLeg .Decoration.one A = sound-id {A = A}
+  soundLeg .Decoration.seq _ _ _ {U} {L} = sound-compose U L
+
+  SoundSpans = decorated (Spans ℓ ℓ) (λ X → X) soundLeg
+  SoundSpanCategory = homotopyCategory SoundSpans
 
   -- Evidence may be data. No proposition or uniqueness hypothesis.
   record Composable : Type (ℓ-suc ℓ) where

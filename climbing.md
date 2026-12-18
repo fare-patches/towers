@@ -9,7 +9,7 @@ All existentials here give witnesses.
 
 | Property | Definition | Composition and sufficient assumptions |
 | --- | --- | --- |
-| Soundness | `Implementation.Φ` | `_I∘_` proves the functor laws. `sound-compose` exposes that functor. |
+| Soundness | `Sound` requires a fully faithful concrete leg | `Fullness.sound-compose` for spans, `Compose.sound-compose` for the original representation |
 | Completeness, all arrows | `Unrestricted` | `unrestricted-compose`, no extra assumptions |
 | Completeness, safe arrows | `IsComplete` | `complete-compose`, compatible middle tests |
 | Bounded liveness | `BoundedLive` | `bounded-compose`, matching middle test and lower `Cuts` |

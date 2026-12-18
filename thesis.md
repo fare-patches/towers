@@ -12,12 +12,25 @@ to the full subcategory on observable states. Its interpretation functor
 carries every effect between chosen endpoints. An effect need not have a
 canonical decomposition.
 
-### Fullness of the concrete leg
+### Soundness and fullness of the concrete leg
 
 [Fullness](Towers/Fullness.agda) starts with an arbitrary span
 $A \xleftarrow{\phi} O \xrightarrow{j} C$.
+`Sound` means that $j$ is fully faithful. For fixed $x,y$ in $O$, the
+map from $O(x,y)$ to $C(j(x),j(y))$ is an equivalence. Every concrete
+effect between those endpoints therefore has a unique lift. Different
+observable witnesses can still lie over the same concrete state.
+`Original.sound` holds because the full inclusion acts by identity on
+each hom-set.
+
+`sound-id` and `sound-compose` prove closure for arbitrary spans. In the
+pullback, the second projection inherits full faithfulness from the upper
+concrete leg. Composing it with the lower concrete leg gives the result.
+[Category](Towers/Category.agda) packages these laws as `SoundSpans` and
+its ordinary quotient `SoundSpanCategory`.
+
 For fixed $x,y$ in $O$, `IsFull` says that every concrete effect from
-$j(x)$ to $j(y)$ has a preimage in $O(x,y)$. `Soundness.Justifies` is
+$j(x)$ to $j(y)$ has a preimage in $O(x,y)$. `Justification.Justifies` is
 equivalent. It explicitly asks for an abstract effect related to the
 given concrete effect by that same span. It says nothing about what
 external observers can distinguish.
@@ -37,7 +50,8 @@ external observers can distinguish.
 [Ambiguity](Towers/Ambiguity.agda) checks three one-state examples.
 A concrete effect can be missing, two lifts can disagree on its meaning,
 or two distinct lifts can agree. The last case admits an interpretation
-even though the concrete leg is unfaithful.
+even though the concrete leg is unfaithful. The proof `unsound` shows
+that fullness and agreement together are strictly weaker than `Sound`.
 
 ### Category laws for the original representation
 
@@ -267,7 +281,7 @@ keeps the written variants distinct where the prose changes a label.
 
 | Diagram | Agda reading and editorial action |
 | --- | --- |
-| `soundness`, `completeness` | The two directions use the functor and `Unrestricted`. Neither label carries a simplicity budget. |
+| `soundness`, `completeness` | The original full inclusion satisfies `Sound`. The reverse direction uses `Unrestricted`. Neither carries a simplicity budget. |
 | `totality`, `fullness` | `IsTotal`, `IsCofull`. Rename the second in the thesis. Both concrete endpoints are inputs for cofullness. |
 | `step-completeness` | `StepComplete` limits the request to A₁ and allows arbitrary C. The lower layer may need to lift a non-atomic effect. |
 | `weak-completeness` | `Weak` uses A. `IsWeaklyComplete` allows the prose's optional Aˢ restriction. Label the restricted variant separately. Both have checked counterexamples to unconditional composition. |

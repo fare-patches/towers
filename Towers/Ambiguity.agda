@@ -60,6 +60,10 @@ nonfaithful faithful = true≢false (faithful tt tt true false refl)
 determined : Meaning.Determined agreed
 determined _ _ _ = refl
 
+-- Even a well-defined interpretation and fullness do not imply soundness.
+unsound : Sound agreed → ⊥
+unsound h = nonfaithful (sound→faithful agreed h)
+
 interpretation = Meaning.Descent.meaning agreed full determined
 
 -- Conversely, the identity-only subcategory misses an effect.
