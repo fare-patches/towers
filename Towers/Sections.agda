@@ -6,12 +6,14 @@
 module Towers.Sections where
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Foundations.Equiv using (invEq)
 open import Cubical.Categories.Span.Section
 open import Cubical.Categories.Span.Section.Properties
 open import Cubical.Categories.Span.Section.Bicategory
-  using (Hom; present; compare)
+  using (Hom; present; SectionCat) renaming (seq to pair)
+open import Cubical.Categories.Span.Section.Equivalence
 open import Cubical.Categories.Span.Inverse using (spanMapIso)
-open import Cubical.WildCat.Base using (WildCatIso)
+open import Cubical.WildCat.Base using (WildCat; WildCatIso)
 open import Towers.Laws
 open import Towers.Category
 open import Towers.Spans
@@ -40,7 +42,18 @@ module _ {ℓ} where
     (s : sectioned .holds f) (t : sectioned .holds g) →
     Hom (present (sectioned .onSeq f g s t)) (present (composeSection s t))
   comparison f g s t =
-    compare {X = present (sectioned .onSeq f g s t)}
-      {present (composeSection s t)} (e .mor) (recover (composeSection s t) e)
+    invEq (comparisons (present (sectioned .onSeq f g s t))
+                       (present (composeSection s t)))
+      (e .mor , recover (composeSection s t) e)
     where
     e = Bridge.comparisonMapIso (realize f) (realize g)
+
+  -- Target the actual bicategorical composite, whose marks are pairs.
+  pairedComparison : (f : Span X Y) (g : Span Y Z)
+    (s : sectioned .holds f) (t : sectioned .holds g) →
+    Hom (present (sectioned .onSeq f g s t)) (pair (present s) (present t))
+  pairedComparison {X} {Y} {Z} f g s t =
+    SectionCat (cat X) (cat Z) .WildCat._⋆_
+      {present (sectioned .onSeq f g s t)} {present (composeSection s t)}
+      {pair (present s) (present t)}
+      (comparison f g s t) (canonicalComposite s t .inv)

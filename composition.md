@@ -89,12 +89,12 @@ lower arrow gives the concrete lift, and the match proves that it
 has the required interpretation. Both proofs use the chosen witnesses.
 
 At fixed apex levels the span maps form a wild category. The
-[horizontal composition functor](https://github.com/fare-patches/cubical-categorical-logic/blob/4ef5e8d3a60e1bb43c37a4c5db0af7c54771c06a/Cubical/Categories/Span/Horizontal.agda)
+[horizontal composition functor](https://github.com/fare-patches/cubical-categorical-logic/blob/6fb2e21b1c25d3ea21a3d45a05e56f3d456134cd/Cubical/Categories/Span/Horizontal.agda)
 preserves identities and satisfies interchange. The
-[coherence proofs](https://github.com/fare-patches/cubical-categorical-logic/blob/4ef5e8d3a60e1bb43c37a4c5db0af7c54771c06a/Cubical/Categories/Span/Coherence.agda)
+[coherence proofs](https://github.com/fare-patches/cubical-categorical-logic/blob/6fb2e21b1c25d3ea21a3d45a05e56f3d456134cd/Cubical/Categories/Span/Coherence.agda)
 establish naturality of the unitors and associator, the triangle, and
 the pentagon without requiring the object types to be sets.
-The [wild bicategory of spans](https://github.com/fare-patches/cubical-categorical-logic/blob/4ef5e8d3a60e1bb43c37a4c5db0af7c54771c06a/Cubical/Categories/Span/Bicategory.agda) packages these laws.
+The [wild bicategory of spans](https://github.com/fare-patches/cubical-categorical-logic/blob/6fb2e21b1c25d3ea21a3d45a05e56f3d456134cd/Cubical/Categories/Span/Bicategory.agda) packages these laws.
 [Towers.Category](Towers/Category.agda) uses it to construct
 [categories of implementations](thesis.md#ordinary-categories-and-wild-bicategories).
 
@@ -106,7 +106,7 @@ With `mere`, the fiber is propositionally truncated. The analogous
 left-leg theorem `lifts₁` supplies the chosen effects for cofullness.
 
 For three spans, `covers-assoc` and `lifts-assoc` in
-[Span.Split](https://github.com/fare-patches/cubical-categorical-logic/blob/4ef5e8d3a60e1bb43c37a4c5db0af7c54771c06a/Cubical/Categories/Span/Split.agda)
+[Span.Split](https://github.com/fare-patches/cubical-categorical-logic/blob/6fb2e21b1c25d3ea21a3d45a05e56f3d456134cd/Cubical/Categories/Span/Split.agda)
 both hold by `refl`. Applying the associator to a chosen object or effect
 gives the other bracketing's choice, including the equation in its fiber.
 For effects, [Towers.Split](Towers/Split.agda) also requires preservation
@@ -127,15 +127,27 @@ has a section but no arrow between its distinct objects. If the left leg
 is an embedding on objects, `fullFromSection` transports the chosen lifts
 to any prescribed pair of representatives.
 
-In the [grid example](https://github.com/fare-patches/cubical-categorical-logic/blob/4ef5e8d3a60e1bb43c37a4c5db0af7c54771c06a/Cubical/Categories/Span/Section/Examples.agda),
+In the [grid example](https://github.com/fare-patches/cubical-categorical-logic/blob/6fb2e21b1c25d3ea21a3d45a05e56f3d456134cd/Cubical/Categories/Span/Section/Examples.agda),
 the pullback of two free loops over the terminal category has transitions
 in ℕ × ℕ with componentwise addition. Annotating each step with an empty
 word gives a section. Assigning distinct letters to east and north cannot
 extend to a functor, since the two orders around a square agree in the grid.
 
-The [wild bicategory of sectioned spans](https://github.com/fare-patches/cubical-categorical-logic/blob/4ef5e8d3a60e1bb43c37a4c5db0af7c54771c06a/Cubical/Categories/Span/Section/Bicategory.agda)
-represents a section by marks on states and effects. A comparison maps
-marks and therefore carries information even over a fixed span map.
+The [wild bicategory of sectioned spans](https://github.com/fare-patches/cubical-categorical-logic/blob/6fb2e21b1c25d3ea21a3d45a05e56f3d456134cd/Cubical/Categories/Span/Section/Bicategory.agda)
+presents each section with marks on states and effects. A comparison
+maps marks. The [comparison equivalence](https://github.com/fare-patches/cubical-categorical-logic/blob/6fb2e21b1c25d3ea21a3d45a05e56f3d456134cd/Cubical/Categories/Span/Section/Equivalence.agda)
+proves that, over a fixed span map, this is exactly a path identifying
+the two choices of functor together with a square relating their section
+laws. Both round trips preserve the underlying span map. The proof works
+for arbitrary markings and allows higher paths between states.
+
+The key observation is that the action on marks is determined by its
+values on chosen representatives. Changing the presentation gives an
+isomorphism over the identity span map. In particular, the pair of marks
+used by composition and the canonical marking of the composite give
+isomorphic 1-cells. `Towers.Sections.pairedComparison` uses this
+isomorphism to target the bicategorical composite directly.
+
 When apex objects form sets, `SetSectionedSpans` uses the propositional
 restriction directly.
 
@@ -146,9 +158,9 @@ With Agda 2.8.0, register the two `.agda-lib` files at these revisions.
 | Library | Git revision |
 | --- | --- |
 | agda/cubical | [`92166033326aa59800a580b428125f3c654b5e45`](https://github.com/agda/cubical/tree/92166033326aa59800a580b428125f3c654b5e45) |
-| fare-patches/cubical-categorical-logic | [`4ef5e8d3a60e1bb43c37a4c5db0af7c54771c06a`](https://github.com/fare-patches/cubical-categorical-logic/tree/4ef5e8d3a60e1bb43c37a4c5db0af7c54771c06a) |
+| fare-patches/cubical-categorical-logic | [`6fb2e21b1c25d3ea21a3d45a05e56f3d456134cd`](https://github.com/fare-patches/cubical-categorical-logic/tree/6fb2e21b1c25d3ea21a3d45a05e56f3d456134cd) |
 
-The fork builds [span composition](https://github.com/fare-patches/cubical-categorical-logic/blob/4ef5e8d3a60e1bb43c37a4c5db0af7c54771c06a/Cubical/Categories/Span.agda) on a [path pullback](https://github.com/fare-patches/cubical-categorical-logic/blob/4ef5e8d3a60e1bb43c37a4c5db0af7c54771c06a/Cubical/Categories/Limits/Pullback/Path.agda).
+The fork builds [span composition](https://github.com/fare-patches/cubical-categorical-logic/blob/6fb2e21b1c25d3ea21a3d45a05e56f3d456134cd/Cubical/Categories/Span.agda) on a [path pullback](https://github.com/fare-patches/cubical-categorical-logic/blob/6fb2e21b1c25d3ea21a3d45a05e56f3d456134cd/Cubical/Categories/Limits/Pullback/Path.agda).
 In [Towers.Spans](Towers/Spans.agda), `Bridge.embed` uses the universal property
 to map the specialized composite into that pullback. `Bridge.comparison-law`
 recovers both legs and the chosen path between the middle functors.
