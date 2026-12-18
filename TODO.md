@@ -51,7 +51,7 @@ Observed semantics where the co-implementation
 is surjective over abstract transitions between reachable abstract states.
 
 ### 3.2.2 p.50 Strong Completeness
-### 3.2.2 p.51 Weak Completeness
+### 3.2.2 p.51 Prefix Completeness (formerly Weak Completeness)
 ### 3.2.3 p.52 Bounded Liveness
 ### 3.2.3 p.53 Strong Liveness
 ### 3.2.3 p.53 Bounded Strong Liveness

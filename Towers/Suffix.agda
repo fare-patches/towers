@@ -40,12 +40,12 @@ module _ {ℓ} where
   j = FullInclusion C isObservable
   module Abstract = Legs Φ j isSimpleA-hom isSimpleC-hom
   module Concrete = Legs j Φ isSimpleC-hom isSimpleA-hom
-  Weak = Lifting.IsWeaklyComplete I
+  PrefixComplete = Lifting.IsPrefixComplete I
   Forward = Diagrams.Forward I isSimpleA-hom isSimpleC-hom
 
-  -- Weak completeness already has the exact shape of Extend on Φ.
-  weak-law : Weak ≡ Abstract.Extend
-  weak-law = refl
+  -- Prefix completeness already has the exact shape of Extend on Φ.
+  prefix-law : PrefixComplete ≡ Abstract.Extend
+  prefix-law = refl
 
   observable→extend : IsObservable → Concrete.Extend
   observable→extend obs x f with IsObservable.proof obs f (x .snd)
@@ -86,9 +86,10 @@ module _ {ℓ} where
   accepts : Compatible → Comparison.Forward U → W.AcceptsOvershoot
   accepts incl fw m t st = fw m t (incl t st)
 
-  compose-weak : Compatible → W.ClosedOvershoot → Comparison.Forward U →
-    Comparison.Weak U → Comparison.Weak L → Comparison.Weak (U I∘ L)
-  compose-weak incl closed fw = W.weak-compose (accepts incl fw) closed
+  compose-prefix : Compatible → W.ClosedOvershoot → Comparison.Forward U →
+    Comparison.PrefixComplete U → Comparison.PrefixComplete L →
+    Comparison.PrefixComplete (U I∘ L)
+  compose-prefix incl closed fw = W.prefix-compose (accepts incl fw) closed
 
  -- Simplicity witnesses need not be unique. For proposition-valued tests
  -- these are precisely the closure laws of a wide subcategory.
@@ -110,24 +111,27 @@ module _ {ℓ} where
 
  -- Each pair uses Extend on one leg and Transfer on the other.
  -- The two middle tests coincide because the middle system is shared.
- WeakForward : Arrow A C → Type ℓ
- WeakForward f = Comparison.Weak (realize f) × Comparison.Forward (realize f)
+ PrefixForward : Arrow A C → Type ℓ
+ PrefixForward f =
+   Comparison.PrefixComplete (realize f) × Comparison.Forward (realize f)
 
  RecoverComplete : Arrow A C → Type (ℓ-suc ℓ)
  RecoverComplete f = Impl.Implementation.IsObservable (realize f) ×
                      Impl.Implementation.IsComplete (realize f)
 
- weak-id : WeakForward {A} {A} identity
- weak-id {A} = Identity.weak (base A) (ids A) , DiagramIdentity.forward (base A) (simple A)
+ prefix-id : PrefixForward {A} {A} identity
+ prefix-id {A} = Identity.prefix-complete (base A) (ids A) ,
+   DiagramIdentity.forward (base A) (simple A)
 
  recover-id : RecoverComplete {A} {A} identity
  recover-id {A} = Identity.observable (base A) (ids A) , Identity.complete (base A)
 
  -- Lower overshoot travels UP via upper Forward. Concatenate in A.
- weak-seq : {f : Arrow A M} {g : Arrow M C} →
-   WeakForward {A} {M} f → WeakForward {M} {C} g → WeakForward {A} {C} (seq f g)
- weak-seq {A} {M} {C} {f} {g} (w , u) (v , l) =
-   LiftingComposition.weak-compose (realize f) (realize g) u (closed A) w v ,
+ prefix-seq : {f : Arrow A M} {g : Arrow M C} →
+   PrefixForward {A} {M} f → PrefixForward {M} {C} g →
+   PrefixForward {A} {C} (seq f g)
+ prefix-seq {A} {M} {C} {f} {g} (w , u) (v , l) =
+   LiftingComposition.prefix-compose (realize f) (realize g) u (closed A) w v ,
    DiagramComposition.forward-compose (realize f) (realize g) (simple A) (simple M) (simple C) u l
 
  -- Upper recovery travels DOWN via lower IsComplete. Concatenate in C.
@@ -155,10 +159,10 @@ module _ {ℓ} where
   category .WildCat.⋆IdR (f , _) = Σ≡Prop (λ _ → squash₁) (right f)
   category .WildCat.⋆Assoc (f , _) (g , _) (h , _) = Σ≡Prop (λ _ → squash₁) (assoc f g h)
 
- WeakImplementations = Restrict.category
-   (λ {X} {Y} → WeakForward {X} {Y})
-   (λ {X} → weak-id {X})
-   (λ {X} {Y} {Z} {f} {g} → weak-seq {X} {Y} {Z} {f} {g})
+ PrefixCompleteImplementations = Restrict.category
+   (λ {X} {Y} → PrefixForward {X} {Y})
+   (λ {X} → prefix-id {X})
+   (λ {X} {Y} {Z} {f} {g} → prefix-seq {X} {Y} {Z} {f} {g})
 
  ObservableImplementations = Restrict.category
    (λ {X} {Y} → RecoverComplete {X} {Y})

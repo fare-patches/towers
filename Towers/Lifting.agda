@@ -62,14 +62,16 @@ module _ {ℓ} where
         (Σ[ q ∈ Φ ⟅ z ⟆ ≡ b ] PathP (λ i → A [ Φ ⟅ x ⟆ , q i ]) (Functor.F-hom Φ {x} {z} f) u))
       p (λ u → y , full x y u .fst , tt* , refl , full x y u .snd) h
 
-  -- Weak completeness allows overshoot by an abstract simple arrow.
-  IsWeaklyComplete = (x : O.ob) {a : Category.ob A} (h : A [ Φ ⟅ x ⟆ , a ]) →
+  -- The thesis calls this weak completeness. The request h is a
+  -- prefix of Φ(g) by factorization, with a simple suffix k.
+  IsPrefixComplete = (x : O.ob) {a : Category.ob A} (h : A [ Φ ⟅ x ⟆ , a ]) →
     Σ[ y ∈ O.ob ] Σ[ g ∈ O.Hom[ x , y ] ] Σ[ k ∈ A [ a , Φ ⟅ y ⟆ ] ]
       isSimpleA-hom k × (Functor.F-hom Φ {x} {y} g ≡ (h ⋆⟨ A ⟩ k))
 
-  complete→weak : (∀ {a} → isSimpleA-hom (Category.id A {a})) →
-    Unrestricted → IsWeaklyComplete
-  complete→weak ids realize x h with Impl.Implementation.IsComplete.proof realize {o = x} h tt*
+  complete→prefix : (∀ {a} → isSimpleA-hom (Category.id A {a})) →
+    Unrestricted → IsPrefixComplete
+  complete→prefix ids realize x h
+    with Impl.Implementation.IsComplete.proof realize {o = x} h tt*
   ... | y , g , _ , p , q = y , g , subst goal (λ i → p i , q i)
     (Category.id A , ids , sym (Category.⋆IdR A _))
     where
@@ -101,9 +103,9 @@ module _ {ℓ} where
   ClosedOvershoot = ∀ {a b c} (u : A [ a , b ]) (v : A [ b , c ]) →
     Upper.isSimpleA-hom u → Upper.isSimpleA-hom v → Upper.isSimpleA-hom (u ⋆⟨ A ⟩ v)
 
-  weak-compose : AcceptsOvershoot → ClosedOvershoot →
-    H.IsWeaklyComplete → B.IsWeaklyComplete → D.IsWeaklyComplete
-  weak-compose accept closed hi lo (x , lx , ux) h with hi (_ , ux) h
+  prefix-compose : AcceptsOvershoot → ClosedOvershoot →
+    H.IsPrefixComplete → B.IsPrefixComplete → D.IsPrefixComplete
+  prefix-compose accept closed hi lo (x , lx , ux) h with hi (_ , ux) h
   ... | m , u , k , sk , pu with lo (x , lx) u
   ... | y , g , v , sv , pg with accept m v sv
   ... | uy , sw = (y .fst , y .snd , uy) , g , (k ⋆⟨ A ⟩ w) , closed k w sk sw ,

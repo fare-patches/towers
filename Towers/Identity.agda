@@ -63,8 +63,8 @@ module _ {ℓ} where
    observable : IsObservable
    IsObservable.proof observable f _ = _ , Category.id cat , tt* , ids
 
-   weak : IsWeaklyComplete
-   weak = complete→weak ids (strong→complete strong)
+   prefix-complete : IsPrefixComplete
+   prefix-complete = complete→prefix ids (strong→complete strong)
 
    bounded-observation : (B : Test cat) → (∀ {x} → B (Category.id cat {x})) → Bounded B
    bounded-observation B b x _ f = (_ , tt*) , Category.id cat , ids , b

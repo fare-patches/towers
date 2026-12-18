@@ -23,11 +23,12 @@ module _ {ℓ} where
  module Diagrams {A C : Category ℓ ℓ} (I : Implementation A C) where
   open Implementation _ _ I
 
-  -- weak-completeness labels the overshoot A. The prose permits A^s.
-  Weak = Lifting.IsWeaklyComplete (anySteps I)
+  -- The diagram weak-completeness permits any suffix. The prose
+  -- also considers the restriction to simple suffixes.
+  PrefixComplete = Lifting.IsPrefixComplete (anySteps I)
 
-  forget-overshoot : Lifting.IsWeaklyComplete I → Weak
-  forget-overshoot weak x h with weak x h
+  forget-overshoot : Lifting.IsPrefixComplete I → PrefixComplete
+  forget-overshoot pc x h with pc x h
   ... | y , g , v , _ , p = y , g , v , tt* , p
 
   -- step-completeness asks for an A₁ step but permits any C effect.
@@ -60,8 +61,9 @@ module _ {ℓ} where
   self = realize (identity {X = X})
   open Diagrams self
 
-  weak : Weak
-  weak x h = (_ , tt*) , h , Category.id cat , tt* , sym (Category.⋆IdR cat h)
+  prefix-complete : PrefixComplete
+  prefix-complete x h =
+    (_ , tt*) , h , Category.id cat , tt* , sym (Category.⋆IdR cat h)
 
   step : (P : Test cat) → StepComplete P
   step P x h _ = (_ , tt*) , h , tt* , refl , refl
@@ -103,10 +105,13 @@ module _ {ℓ} where
     (λ x h sh → Impl.Implementation.IsComplete.proof lo {o = x} h sh)
 
 
- module WeakDiagramComposition {A M C : Category ℓ ℓ} (U : Implementation A M) (L : Implementation M C) where
+ module PrefixDiagramComposition {A M C : Category ℓ ℓ}
+   (U : Implementation A M) (L : Implementation M C) where
   -- For unconstrained overshoot the only remaining requirement is
   -- that upper observations extend along possible middle overshoots.
-  weak-compose : Diagrams.Forward U (λ _ → Unit*) (λ _ → Unit*) →
-    Diagrams.Weak U → Diagrams.Weak L → Diagrams.Weak (U I∘ L)
-  weak-compose extend = LiftingComposition.weak-compose (anySteps U) (anySteps L)
-    extend (λ _ _ _ _ → tt*)
+  prefix-compose : Diagrams.Forward U (λ _ → Unit*) (λ _ → Unit*) →
+    Diagrams.PrefixComplete U → Diagrams.PrefixComplete L →
+    Diagrams.PrefixComplete (U I∘ L)
+  prefix-compose extend =
+    LiftingComposition.prefix-compose (anySteps U) (anySteps L) extend
+      (λ _ _ _ _ → tt*)

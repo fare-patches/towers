@@ -161,7 +161,7 @@ They do not imply cofullness in general.
 | Totality | `total` | `total-compose` | None |
 | Cofullness | `cofull` | `cofull-compose` | None |
 | Strong completeness | `strong` | `strong-compose` | None |
-| Weak completeness | `weak` | `weak-compose` | Identity overshoot allowed for the unit. For composition see below. |
+| Prefix completeness | `prefix-complete` | `prefix-compose` | Identity overshoot allowed for the unit. For composition see below. |
 
 Totality is co-surjectivity on objects. Cofullness is fullness of the
 interpretation functor. Fixing representations rules out no abstract effect.
@@ -171,16 +171,23 @@ unrestricted completeness plus conversion between representations of the
 same meaning implies cofullness. Conversion lifts the identity along the
 specified equality of meanings.
 
+**Prefix completeness** (`IsPrefixComplete`, called *weak completeness* in
+the thesis) means that from each observable representative, every requested
+abstract arrow $h$ occurs as the first factor of a realizable effect
+$\phi(g) = h \star k$, where $k$ is simple. The factorization takes place
+in the abstract category. It requires neither a canonical history nor
+an observable intermediate state at the end of $h$.
+
 **Correction to the blanket composition claim.** In [Overshoot](Towers/Overshoot.agda)
 the top has 0 → 1, the middle has 0 → 1 → 2, and the bottom jumps 0 → 2.
 The lower layer realizes a request for 1 by overshooting to 2. The upper
-layer sees only 0 and 1. Both are weakly complete, yet the composite cannot
+layer sees only 0 and 1. Both are prefix complete, yet the composite cannot
 realize the request even with overshoot. All simplicity tests accept all
 arrows. A sufficient repair is that the upper layer accepts each possible
 lower overshoot from an observable state, yielding an observable endpoint
 and a simple abstract effect, and that abstract overshoots compose.
 
-### How weak completeness and observability correspond
+### How prefix completeness and observability correspond
 
 [Suffix](Towers/Suffix.agda) gives two conditions on a span
 $X \xleftarrow{F} E \xrightarrow{G} Y$. Start at an object $x$ of $E$.
@@ -192,11 +199,11 @@ $X \xleftarrow{F} E \xrightarrow{G} Y$. Start at an object $x$ of $E$.
 
 | Requested side | Extend | Transfer |
 | --- | --- | --- |
-| Abstract, $F=\phi$ | Weak completeness | Completeness for simple effects |
+| Abstract, $F=\phi$ | Prefix completeness | Completeness for simple effects |
 | Concrete, $F=j$ | Observability | Observation and simplicity preserved along simple effects |
 
 Exchanging the legs swaps rows. In each composition theorem, pair an
-extension on one side with a transfer from the other side. For weak
+extension on one side with a transfer from the other side. For prefix
 completeness, the upper layer interprets the lower overshoot. For
 observability, the lower layer lifts the upper recovery. The suffixes
 compose in the abstract and concrete categories respectively.
@@ -207,12 +214,12 @@ $\phi$ to serve as the concrete inclusion. In general it need not even
 be faithful. Taking opposite categories would turn suffixes into prefixes.
 
 If middle policies differ, write $S_U$ for upper concrete simplicity and
-$S_L$ for lower abstract simplicity. A sufficient match for weak completeness
+$S_L$ for lower abstract simplicity. A sufficient match for prefix completeness
 is $S_L \subseteq S_U$ (`OvershootCompatibility.Compatible`). Recovery uses
 $S_U \subseteq S_L$ (`Composition.MiddleCompatible`).
 
 With a shared middle policy and simple effects closed under identities and
-composition, `WeakImplementations` and `ObservableImplementations` are wild
+composition, `PrefixCompleteImplementations` and `ObservableImplementations` are wild
 categories. The identity and composition operations first produce witnesses.
 Only membership in each subcategory is propositionally truncated, so the
 laws compare spans independently of the choice of witnesses.
@@ -284,7 +291,7 @@ keeps the written variants distinct where the prose changes a label.
 | `soundness`, `completeness` | The original full inclusion satisfies `Sound`. The reverse direction uses `Unrestricted`. Neither carries a simplicity budget. |
 | `totality`, `fullness` | `IsTotal`, `IsCofull`. Rename the second in the thesis. Both concrete endpoints are inputs for cofullness. |
 | `step-completeness` | `StepComplete` limits the request to A₁ and allows arbitrary C. The lower layer may need to lift a non-atomic effect. |
-| `weak-completeness` | `Weak` uses A. `IsWeaklyComplete` allows the prose's optional Aˢ restriction. Label the restricted variant separately. Both have checked counterexamples to unconditional composition. |
+| `weak-completeness` | `PrefixComplete` uses A. `IsPrefixComplete` allows the prose's optional Aˢ restriction. Label the restricted variant separately. Both have checked counterexamples to unconditional composition. |
 | `non-advancing-preserves-observability` | `Forward` supplies both the endpoint and the Aˢ conclusion. The reversed diagram uses `Backward`. Both compose. `PreservesObservation` alone only supplies the endpoint. State whether simple means non-advancing here. |
 | `liveness`, `bounded-liveness` | Interior cuts are permitted. `ImmediateProgress` concerns a single advancing effect and should not be called liveness. |
 | `strong-liveness`, `bounded-strong-liveness` | Use actual atomic boundaries. `MeasuredStrong` tests the cumulative effect of an arbitrary segment. The step count specialization requires its own bound. |
