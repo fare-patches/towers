@@ -71,7 +71,6 @@ can satisfy one recovery budget and fail another.
 |---|---|---|
 | complete | `IsComplete` | From the current representative, lift every simple abstract transition to a simple concrete one. |
 | complete for all transitions | `IsCompleteForAllTransitions` | Lift every abstract transition, with arbitrary concrete cost. |
-| prefix-complete | `IsPrefixComplete` | Every requested abstract transition h factors a realizable effect as h followed by a simple suffix. |
 | convertible | `IsConvertible` | Move between any specified representations of the same state with identity abstract effect. |
 | observable | `IsObservable` | Every concrete prefix from j(x) admits a simple suffix making the composite the image under j of a transition from x in O. |
 | boundedly observable | `IsBoundedlyObservable` | Recovery has a uniform cost bound. |
@@ -89,7 +88,7 @@ complete for all transitions and convertible. This is mutual implication.
 It does not identify different algorithms for choosing lifts. Completeness
 for all transitions need not preserve simplicity. This is why we retire
 “strong completeness”. See `Lifting.decomposition` for chosen witnesses
-and `Lifting.Mere.mere-decomposition` for pointwise mere existence. Prefix completeness was formerly “weak completeness”.
+and `Lifting.Mere.mere-decomposition` for pointwise mere existence.
 
 ## Distinctions and open names
 
@@ -115,7 +114,7 @@ and `Lifting.Mere.mere-decomposition` for pointwise mere existence. Prefix compl
 |---|---|
 | fullness of the implementation, cofullness | local totality |
 | strong completeness | totality and local totality, with convertibility studied separately |
-| weak completeness | prefix completeness, also described as completeness up to overshoot |
+| weak completeness | retired because overshoot can lose observability under composition |
 | advancing, non-advancing | progress, stuttering |
 | safe transition | simple transition |
 | advance preservation | progress preservation |
@@ -163,8 +162,7 @@ these sets forgets which effects and witnesses realized a successor.
   termination. In a partial-map interpretation of a span, check which leg
   is the inclusion before using the word “total”.
 * Completeness concerns lifting. Completeness of lattices or categories
-  concerns joins or limits. Prefix completeness avoids the logical term
-  “weak completeness” and differs from prefix closure of a trace set.
+  concerns joins or limits.
 * Observability concerns recovery. Other uses include reconstructing a
   state from outputs in control theory, contextual equivalence, reactive
   streams and physical observables. Unknown inputs in control theory also

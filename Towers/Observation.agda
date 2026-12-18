@@ -38,7 +38,7 @@ module _ {ℓ} where
    ... | h , e = y , h , g , sg , e
 
    for-correct : (valid : Category.ob A → Type ℓ) → Type ℓ
-   for-correct valid = (x : O.ob) → valid (Φ ⟅ x ⟆) → Legs.ExtendAt j Φ safe x
+   for-correct valid = (x : O.ob) → valid (Φ ⟅ x ⟆) → RecoverAt safe x
 
    restrict : IsObservable safe → (valid : Category.ob A → Type ℓ) →
      for-correct valid

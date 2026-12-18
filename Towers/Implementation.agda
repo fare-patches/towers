@@ -52,25 +52,6 @@ module _ {ℓ} where
  _I⋆_ : Implementation A M → Implementation M C → Implementation A C
  _I⋆_ = S.composeSpan
 
- -- Exchanging the legs exchanges completeness and forward lifting,
- -- and exchanges prefix completeness and observability.
- module Legs {E X Y : System} (F : Functor E X) (G : Functor E Y) where
-  open Functor
-  open Category
-
-  Transfer : Test X → Test Y → Type ℓ
-  Transfer P Q = (x : E .ob) {z : X .ob} (h : X [ F ⟅ x ⟆ , z ]) → P h →
-    Σ[ y ∈ E .ob ] Σ[ g ∈ E [ x , y ] ] Q (G .F-hom g) ×
-      (Σ[ p ∈ F ⟅ y ⟆ ≡ z ] PathP (λ i → X [ F ⟅ x ⟆ , p i ]) (F .F-hom g) h)
-
-  ExtendAt : Test X → E .ob → Type ℓ
-  ExtendAt P x = {z : X .ob} (h : X [ F ⟅ x ⟆ , z ]) →
-    Σ[ y ∈ E .ob ] Σ[ g ∈ E [ x , y ] ] Σ[ k ∈ X [ z , F ⟅ y ⟆ ] ]
-      P k × (F .F-hom g ≡ (h ⋆⟨ X ⟩ k))
-
-  Extend : Test X → Type ℓ
-  Extend P = (x : E .ob) → ExtendAt P x
-
  module View {A C : System} (I : Implementation A C) where
   open S.Span I public renaming (apex to O; left to Φ; right to j)
   module O = Category O
@@ -82,8 +63,18 @@ module _ {ℓ} where
   -- A witness retains the apex object and its path to the given state.
   isObservable : Category.ob C → Type ℓ
   isObservable = fiber concrete
-  IsComplete = Legs.Transfer Φ j
-  IsObservable = Legs.Extend j Φ
-  IsPrefixComplete = Legs.Extend Φ j
-  Forward : Test A → Test C → Type ℓ
-  Forward P Q = Legs.Transfer j Φ Q P
+
+  IsComplete : Test A → Test C → Type ℓ
+  IsComplete P Q = (x : O.ob) {z : Category.ob A}
+    (h : A [ Φ ⟅ x ⟆ , z ]) → P h →
+    Σ[ y ∈ O.ob ] Σ[ g ∈ O.Hom[ x , y ] ] Q (effect g) ×
+      (Σ[ p ∈ Φ ⟅ y ⟆ ≡ z ] PathP (λ i → A [ Φ ⟅ x ⟆ , p i ])
+        (Functor.F-hom Φ g) h)
+
+  RecoverAt : Test C → O.ob → Type ℓ
+  RecoverAt Q x = {z : Category.ob C} (f : C [ concrete x , z ]) →
+    Σ[ y ∈ O.ob ] Σ[ g ∈ O.Hom[ x , y ] ] Σ[ k ∈ C [ z , concrete y ] ]
+      Q k × (effect g ≡ (f ⋆⟨ C ⟩ k))
+
+  IsObservable : Test C → Type ℓ
+  IsObservable Q = (x : O.ob) → RecoverAt Q x

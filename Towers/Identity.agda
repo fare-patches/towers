@@ -22,7 +22,7 @@ module _ {ℓ} where
  open import Cubical.Data.Sum using (inl; inr; _⊎_)
  module Identity (X : System {ℓ}) where
   self = identity {X = X}
-  open View self hiding (IsPrefixComplete)
+  open View self
   open Lifting self
   open Properties self
   open Runs self
@@ -61,10 +61,6 @@ module _ {ℓ} where
    observable : IsObservable simple
    observable x {z} f = z , f , Category.id X , ids ,
      sym (Category.⋆IdR X f)
-
-   prefix-complete : IsPrefixComplete simple
-   prefix-complete = complete→prefix simple ids
-     (totalLocallyTotal→completeForAllTransitions (total , locallyTotal))
 
    bounded-observation : (B : Test X) →
      (∀ {x} → B (Category.id X {x})) → Bounded simple B

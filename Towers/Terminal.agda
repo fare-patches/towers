@@ -39,16 +39,6 @@ fails : Example.IsTerminationSound → ⊥
 fails sound = invisible (sound start {true} (λ _ → tt)
   (λ { (_ , _ , (n , _)) → n tt }) .fst)
 
--- The diagram's A^s conclusion also holds for stuttering transitions.
-open import Towers.Diagrams
-diagram-preserves : Diagrams.Forward (upper I⋆ lower)
-  (λ {x} {y} f → Progress.isProgress abstractMotion {x} {y} f → ⊥)
-  (λ f → Progress.isProgress strict f → ⊥)
-diagram-preserves x {false} f nf =
-  start , (((λ _ → tt) , f) , refl) , (λ p → p) , refl , refl
-diagram-preserves x {true} f nf =
-  Cubical.Data.Empty.rec (invisible (preserves f nf (x , refl)))
-
 -- The concrete event is always enabled, so termination soundness holds
 -- vacuously. Its abstract effect is always the identity.
 open import Towers.Ambiguity using (Effects; _∙ₑ_)

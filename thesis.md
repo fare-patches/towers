@@ -144,7 +144,6 @@ no condition on the choice of an initial representation by totality.
 | Completeness for simple arrows | `complete` | `complete-compose` | Middle tests compatible, automatic for a shared `SimpleSystem` |
 | Totality | `total` | `total-compose` | None |
 | Local totality | `locallyTotal` | `locally-total-compose` | None |
-| Prefix completeness | `prefix-complete` | `prefix-compose` | Identity overshoot allowed for the unit. For composition see below. |
 
 Totality means that the interpretation covers every abstract state.
 Local totality means that it is full at each fixed pair of representatives.
@@ -163,59 +162,21 @@ First realize the requested transition, then convert
 its endpoint to the required representative. Neither operation guarantees
 simplicity. This is why the old term “strong completeness” was misleading.
 
-**Prefix completeness** (`IsPrefixComplete`, called *weak completeness* in
-the thesis) means that from each observable representative, every requested
-abstract arrow $h$ occurs as the first factor of a realizable effect
-$\phi(g) = h \star k$, where $k$ is simple. The factorization takes place
-in the abstract category. It requires neither a canonical history nor
-an observable intermediate state at the end of $h$.
+### Why we dropped weak completeness
 
-**Correction to the blanket composition claim.** In [Overshoot](Towers/Overshoot.agda)
-the top has 0 → 1, the middle has 0 → 1 → 2, and the bottom jumps 0 → 2.
-The lower layer realizes a request for 1 by overshooting to 2. The upper
-layer sees only 0 and 1. Both are prefix complete, yet the composite cannot
-realize the request even with overshoot. All simplicity tests accept all
-arrows. A sufficient repair is that the upper layer accepts each possible
-lower overshoot from an observable state, yielding an observable endpoint
-and a simple abstract effect, and that abstract overshoots compose.
+The thesis allows a requested effect $h$ to be realized as $h \star k$
+for an arbitrary suffix $k$. This factorization gives no point at which
+the caller can resume after $h$. It also fails to compose, even if every
+upper-observable state has a lower representative.
 
-### How prefix completeness and observability correspond
-
-[Implementation](Towers/Implementation.agda) gives two conditions on a span
-$X \xleftarrow{F} E \xrightarrow{G} Y$. Start at an object $x$ of $E$.
-
-* `Extend` asks that every effect from $F(x)$ can be followed by a simple
-  suffix so the composite is $F(g)$ for some $g$ from $x$.
-* `Transfer` asks that every **simple** effect from $F(x)$ lifts exactly
-  to an effect $g$ from $x$ with $G(g)$ simple.
-
-| Requested side | Extend | Transfer |
-| --- | --- | --- |
-| Abstract, $F=\phi$ | Prefix completeness | Completeness for simple effects |
-| Concrete, $F=j$ | Observability | Observation and simplicity preserved along simple effects |
-
-Exchanging the legs swaps rows. In each composition theorem, pair an
-extension on one side with a transfer from the other side. For prefix
-completeness, the upper layer interprets the lower overshoot. For
-observability, the lower layer lifts the upper recovery. The suffixes
-compose in the abstract and concrete categories respectively.
-
-`LiftingComposition.prefix-compose` applies `observable-compose` to the
-converse spans in reverse order. Swapping the two factors reverses the
-matching path. This works for arbitrary spans. Soundness need not survive
-the swap because the interpretation may identify distinct transitions.
-Taking opposite categories would turn suffixes into prefixes.
-
-If middle policies differ, write $S_U$ for upper concrete simplicity and
-$S_L$ for lower abstract simplicity. A sufficient match for prefix completeness
-is $S_L \subseteq S_U$ (`OvershootCompatibility.Compatible`). Recovery uses
-$S_U \subseteq S_L$ (`Composition.MiddleCompatible`).
-
-With a shared middle policy and simple effects closed under identities and
-composition, [Suffix](Towers/Suffix.agda) builds the ordinary categories
-`PrefixCompleteImplementations` and `ObservableImplementations` from
-decorated wild bicategories. The 1-cells carry witnesses. Comparisons
-may forget those choices.
+Take the middle chain 0 → 1 → 2. The upper layer observes the full
+subcategory on 0 and 1. The lower layer has the same three states as
+the middle, with just 0 → 2 and 1 → 2 besides identities. It interprets
+0 → 2 as the composite through 1. Both layers satisfy the proposed
+condition. In particular, the lower layer can answer a request for
+0 → 1 by overshooting to 2. But from 0 the composite can only stay at
+0, since 2 is invisible above. The representative of 1 exists and is
+unreachable from 0.
 
 ## §3.2.3 — Progress and liveness
 
@@ -269,6 +230,11 @@ without assuming that state spaces are sets.
 
 ## §3.2.5 — Observability
 
+[Suffix](Towers/Suffix.agda) constructs `ObservableImplementations` for
+systems with a shared middle test and simple transitions closed under
+identity and composition. Its morphisms carry both recovery and exact
+lifting witnesses before quotienting. Comparisons may forget these choices.
+
 In an arbitrary span the recovered concrete execution must be the image
 of an apex transition from the given representative. `forget-effect` forgets
 that transition to obtain endpoint recovery. `lift-recovery` reconstructs it
@@ -308,11 +274,11 @@ keeps the written variants distinct where the prose changes a label.
 | `soundness`, `completeness` | The original full inclusion satisfies `IsSound` exactly for proposition-valued observation. The reverse direction uses `IsCompleteForAllTransitions`. Neither carries a simplicity budget. |
 | `totality`, `fullness` | `SplitTotal`, `SplitLocallyTotal`. Rename the second in the thesis. Both concrete endpoints are inputs for local totality. |
 | `step-completeness` | `IsStepComplete` limits the request to A₁ and allows arbitrary C. The lower layer may need to lift a non-atomic effect. |
-| `weak-completeness` | `PrefixComplete` uses A. `IsPrefixComplete` allows the prose's optional Aˢ restriction. Label the restricted variant separately. Both have checked counterexamples to unconditional composition. |
-| `non-advancing-preserves-observability` | `Forward` supplies both the endpoint and the Aˢ conclusion. The reversed diagram uses `Backward`. Both compose. `PreservesObservation` alone only supplies the endpoint. State whether simple means stuttering here. |
+| `weak-completeness` | Retired. The counterexample in §3.2.2 invalidates the composition claim. |
+| `non-advancing-preserves-observability` | `PreservesObservation` supplies the endpoint for stuttering transitions. The additional Aˢ conclusion is outside this property. The reversed diagram uses `Backward`. |
 | `liveness`, `bounded-liveness` | Interior cuts are permitted. A single progress transition is the special bound discussed above. |
 | `strong-liveness`, `bounded-strong-liveness` | Use actual atomic boundaries. `MeasuredStrong` tests the cumulative effect of an arbitrary segment. The step count specialization requires its own bound. |
-| `relevance`, `advance-preservation` | The abstract progress transition in the premise witnesses enabledness. The output transition can differ. Dead-end freedom tests the whole extended concrete arrow. The terminal counterexample satisfies the forward diagram even with the Aˢ conclusion. |
+| `relevance`, `advance-preservation` | The abstract progress transition in the premise witnesses enabledness. The output transition can differ. Dead-end freedom tests the whole extended concrete arrow. The terminal counterexample satisfies `PreservesObservation`. |
 | `observability`, `observability-3` | Only the suffix is constrained. An observable endpoint suffices given `SplitFull`. Otherwise require an apex transition for the whole composite. The two recovery effects require closure for composition. |
 
 The thesis calls the concrete inclusion injective. Agda permits distinct

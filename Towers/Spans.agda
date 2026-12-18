@@ -13,11 +13,10 @@ open import Towers.Implementation
 open Category
 open Functor
 
-module _ {ℓ} {E X Y : Category ℓ ℓ}
-         (F : Functor E X) (G : Functor E Y) where
- open Legs F G
+module _ {ℓ} {X Y : Category ℓ ℓ} (I : Implementation X Y) where
+ open View I renaming (O to E; Φ to F; j to G)
 
- liftAlong : {P : Test X} {Q : Test Y} → Transfer P Q →
+ liftAlong : {P : Test X} {Q : Test Y} → IsComplete P Q →
    (x : E .ob) {m z : X .ob} (p : F ⟅ x ⟆ ≡ m)
    (h : X [ m , z ]) → P h →
    Σ[ y ∈ E .ob ] Σ[ g ∈ E [ x , y ] ] Q (G .F-hom g) ×
@@ -28,7 +27,10 @@ module _ {ℓ} {E X Y : Category ℓ ℓ}
      (Σ[ q ∈ F ⟅ y ⟆ ≡ z ] PathP (λ i → X [ p i , q i ]) (F .F-hom g) h))
    (lifting x)
 
- extendAlong : {P : Test X} → Extend P →
+module _ {ℓ} {X Y : Category ℓ ℓ} (I : Implementation Y X) where
+ open View I renaming (O to E; j to F)
+
+ extendAlong : {P : Test X} → IsObservable P →
    (x : E .ob) {m z : X .ob} (p : F ⟅ x ⟆ ≡ m) (h : X [ m , z ]) →
    Σ[ y ∈ E .ob ] Σ[ g ∈ E [ x , y ] ] Σ[ k ∈ X [ z , F ⟅ y ⟆ ] ]
      P k × PathP (λ i → X [ p i , F ⟅ y ⟆ ]) (F .F-hom g) (h ⋆⟨ X ⟩ k)
@@ -51,7 +53,7 @@ module Composition {ℓ} {A M C : Category ℓ ℓ}
    D.IsComplete P S
  complete-compose {R = R} {S = S} compat hi lo ((x , y) , p) h ph
    with hi x h ph
- ... | u , f , qf , eq with liftAlong B.Φ B.j {R} {S} lo y (sym p)
+ ... | u , f , qf , eq with liftAlong L {R} {S} lo y (sym p)
    (H.effect f) (compat _ qf)
  ... | v , g , sg , q , e = ((u , v) , sym q) , ((f , g) , λ i → e (~ i)) ,
    sg , eq
@@ -75,7 +77,7 @@ module Composition {ℓ} {A M C : Category ℓ ℓ}
    H.IsObservable Q → B.IsObservable S → B.IsComplete R S → D.IsObservable S
  observable-compose {Q} compat closed hi lo lifting ((x , y) , p) f
    with lo y f
- ... | z , g , s , ss , e with extendAlong H.j H.Φ {Q} hi x p
+ ... | z , g , s , ss , e with extendAlong U {Q} hi x p
    (B.Φ .F-hom {y} {z} g)
  ... | u , h , t , qt , a with lifting z t (compat t qt)
  ... | v , k , sk , q , b =

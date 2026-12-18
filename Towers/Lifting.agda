@@ -10,13 +10,11 @@ open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 import Towers.Structural as Structural
 open import Towers.Climbing
-open import Towers.Spans
-import Cubical.Categories.Span as S
 
 module _ {ℓ} where
 
  module Lifting {A C : Category ℓ ℓ} (I : Implementation A C) where
-  open View I hiding (IsPrefixComplete)
+  open View I
   open Properties I
 
   -- Local totality fixes both representatives.
@@ -113,48 +111,11 @@ module _ {ℓ} where
          whisker (Functor.F-hom Φ {x} {z} f) p ∙ fromPathP q) })
        (v z y p) }) (c x h)
 
-  -- The thesis calls this weak completeness. The request h is a
-  -- prefix of Φ(g) by factorization, with a simple suffix k.
-  IsPrefixComplete : Test A → Type ℓ
-  IsPrefixComplete = View.IsPrefixComplete I
-
-  complete→prefix : (P : Test A) → (∀ {a} → P (Category.id A {a})) →
-    IsCompleteForAllTransitions → IsPrefixComplete P
-  complete→prefix P ids realize x h
-    with realize x h tt*
-  ... | y , g , _ , p , q = y , g , subst goal (λ i → p i , q i)
-    (Category.id A , ids , sym (Category.⋆IdR A _))
-    where
-    goal : (Σ[ a ∈ Category.ob A ] A [ Φ ⟅ x ⟆ , a ]) → Type ℓ
-    goal (a , u) = Σ[ k ∈ A [ a , Φ ⟅ y ⟆ ] ]
-      P k × (Functor.F-hom Φ {x} {y} g ≡ (u ⋆⟨ A ⟩ k))
-
  module LiftingComposition {A M C : Category ℓ ℓ}
    (U : Implementation A M) (L : Implementation M C) where
   module H = Lifting U
   module B = Lifting L
   module D = Lifting (U I⋆ L)
-  module Upper = View U
-  module Lower = View L
-
   locally-total-compose : H.SplitLocallyTotal → B.SplitLocallyTotal →
     D.SplitLocallyTotal
   locally-total-compose = Structural.split-locally-total-compose U L
-
-  -- An overshoot allowed by L must remain visible to U, and its
-  -- interpretation must be allowed as extra work at the top.
-  AcceptsOvershoot = Upper.Forward
-
-  -- Apply recovery composition with the legs exchanged. Swapping
-  -- the two factors reverses the path between middle states.
-  module Dual = Composition (S.converseSpan L) (S.converseSpan U)
-  ClosedOvershoot = Dual.BottomClosed
-
-  prefix-compose : (P : Test A) (Q : Test M) →
-    AcceptsOvershoot P Q → ClosedOvershoot P →
-    H.IsPrefixComplete P → B.IsPrefixComplete Q → D.IsPrefixComplete P
-  prefix-compose P Q accept closed hi lo ((x , y) , p) h
-    with Dual.observable-compose {Q} {Q} {P} (λ _ s → s) closed lo hi
-      accept ((y , x) , sym p) h
-  ... | ((v , u) , q) , ((g , f) , e) , rest =
-    ((u , v) , sym q) , ((f , g) , λ i → e (~ i)) , rest

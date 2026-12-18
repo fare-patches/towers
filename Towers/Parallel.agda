@@ -95,7 +95,7 @@ module _ {ℓ} where
      ... | inr no = y i , Category.id (C i) ,
        (λ yes → Cubical.Data.Empty.rec (no yes)) , ids i , λ _ → refl
      ... | inl yes with ox i yes
-     ... | w , p with extendAlong (Part.j i) (Part.Φ i) {Q i}
+     ... | w , p with extendAlong (I i) {Q i}
        (obs i) w p (f i)
      ... | z , _ , g , sg , _ =
        Part.concrete i z , g , (λ _ → z , refl) , sg ,

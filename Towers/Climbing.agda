@@ -90,7 +90,7 @@ module _ {ℓ} where
    progress-compose : High.ProgressPreserving P Q → B.IsComplete Q R →
      Both.ProgressPreserving P R
    progress-compose hi lo ((x , y) , p) h ph with hi x h ph
-   ... | m , u , qu , pu with liftAlong B.Φ B.j {Q} {R} lo y (sym p)
+   ... | m , u , qu , pu with liftAlong L {Q} {R} lo y (sym p)
      (H.effect u) qu
    ... | z , k , rk , q , e =
      ((m , z) , sym q) , ((u , k) , λ i → e (~ i)) , rk , pu

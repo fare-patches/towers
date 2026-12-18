@@ -52,7 +52,7 @@ Fix two observable representatives. Every abstract transition between
 their meanings has a lift between those representatives.
 
 ### 3.2.2 p.50 Strong Completeness (now totality and local totality)
-### 3.2.2 p.51 Weak Completeness (now prefix completeness)
+### 3.2.2 p.51 Weak Completeness (retired, see thesis.md)
 ### 3.2.3 p.52 Bounded Liveness
 ### 3.2.3 p.53 Strong Liveness
 ### 3.2.3 p.53 Bounded Strong Liveness
