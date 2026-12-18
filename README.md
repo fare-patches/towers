@@ -15,7 +15,7 @@ make check
 `Towers/` and typechecks it with warnings treated as errors. If Agda 2.8.0
 is installed as `agda-2.8`, run `make check AGDA=agda-2.8`.
 
-[cubical]: https://github.com/fare-patches/cubical/tree/c0ca678cfab6cb715161c18e4885e987a91bcdc4
+[cubical]: https://github.com/fare-patches/cubical/tree/1de9c9031b75d5da291de4ffee1b693e546b0e69
 
 [Naming conventions](NAMING.md) distinguish existence from chosen witnesses.
 

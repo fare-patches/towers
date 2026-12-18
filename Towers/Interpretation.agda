@@ -5,6 +5,7 @@
 module Towers.Interpretation where
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Foundations.Equiv using (idEquiv)
 open import Cubical.Data.Sigma
 open import Cubical.HITs.PropositionalTruncation as PT
   using (∣_∣₁; squash₁)
@@ -40,6 +41,18 @@ module _ {ℓ} {A C : System {ℓ}} where
     project .F-hom = F-hom j
     project .F-id = F-id j
     project .F-seq = F-seq j
+
+    include : Functor fullImage C
+    include .F-ob = F-ob j
+    include .F-hom f = f
+    include .F-id = refl
+    include .F-seq _ _ = refl
+
+    factorization : include ∘F project ≡ j
+    factorization = Functor≡ (λ _ → refl) (λ _ → refl)
+
+    includeFullyFaithful : Functor.isFullyFaithful include
+    includeFullyFaithful _ _ = idEquiv _ .snd
 
     module Descent (full : isFull I) (agree : isLocallyInjective I) where
       module D = Category fullImage

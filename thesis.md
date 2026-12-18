@@ -62,8 +62,12 @@ between them has a unique lift.
 Interpreting transitions between **fixed witnesses** requires less.
 In [Towers.Interpretation](Towers/Interpretation.agda), `Meaning.fullImage`
 is the full image of $j$. It keeps the objects of $O$ and takes all
-morphisms from $j(x)$ to $j(y)$ in $C$. Thus `project` is the identity
-on objects, and the functor from the full image to $C$ is fully faithful.
+morphisms from $j(x)$ to $j(y)$ in $C$. The functor `project` is the
+identity on objects, and `include` is the identity on each hom-set.
+`Meaning.factorization` proves `include ∘F project ≡ j`, and
+`Meaning.includeFullyFaithful` proves that `include` is fully faithful.
+Both results hold for every span.
+
 If $j$ is full and parallel lifts agree under $\phi$, then
 `Meaning.Descent.meaning` interprets the full image in $A$ without choosing
 lifts. Its `factor` law states `meaning ∘F project ≡ Φ`.
