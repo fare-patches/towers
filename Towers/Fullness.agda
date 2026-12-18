@@ -5,7 +5,6 @@ open import Cubical.Data.Sigma
 open import Cubical.HITs.PropositionalTruncation as PT using (∣_∣₁; squash₁; ∥_∥₁)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
-open import Cubical.Categories.Functor.Properties using (isFullG∘F)
 import Cubical.Categories.Span as S
 open import Towers.Implementation
 open import Towers.Spans
@@ -27,16 +26,14 @@ module _ {ℓ} where
 
  full-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
    IsFull U → IsFull L → IsFull (S.composeSpan U L)
- full-compose U L hi lo =
-   isFullG∘F {F = P.π₂} {G = S.Span.right L} lo (P.full₂ hi)
-   where module P = S.SpanComposition.P U L
+ full-compose = S.SpanComposition.lifts₂ S.mere
 
  lifts-id : HasLifts (S.idSpan A)
  lifts-id x y f = f , refl
 
  lifts-compose : (U : S.Span A M ℓ ℓ) (L : S.Span M C ℓ ℓ) →
    HasLifts U → HasLifts L → HasLifts (S.composeSpan U L)
- lifts-compose = S.SpanComposition.lifts₂
+ lifts-compose = S.SpanComposition.lifts₂ S.split
 
  forget-choice : (I : S.Span A C ℓ ℓ) → HasLifts I → IsFull I
  forget-choice I choose x y f = ∣ choose x y f ∣₁

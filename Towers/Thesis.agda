@@ -2,6 +2,7 @@
 module Towers.Thesis where
 
 import Towers.Category
+import Towers.Split
 import Towers.Fullness
 import Towers.Ambiguity
 import Towers.Identity

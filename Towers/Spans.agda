@@ -29,7 +29,7 @@ module _ {ℓ} where
   module B = Implementation _ _ L
   module D = Implementation _ _ (U I∘ L)
   module P = PathPullback (S.Span.right (asSpan U)) B.Φ
-  module Generic = S.SpanComposition (asSpan U) (asSpan L)
+  module Generic = S.SpanComposition S.split (asSpan U) (asSpan L)
 
   module Cone = P.Universal D.O
 

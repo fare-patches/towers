@@ -86,12 +86,30 @@ under `seq`. For any such package `P`, `With.bicategory P` and
 packages componentwise. For example, `StronglyCompleteCategory` uses
 `total and cofull` with the actual choices of preimages and lifts.
 
-Evidence is available on a presented 1-cell. A comparison need not preserve
-that evidence. Two choices for the same implementation therefore give the
-same ordinary arrow. Requiring comparisons to preserve particular lifts
-would require a different definition of 2-cell and additional proofs.
+In `With`, evidence is available on a presented 1-cell. A comparison
+need not preserve that evidence. Two choices for the same implementation
+therefore give the same ordinary arrow.
 Properties with interface or budget hypotheses qualify once those hypotheses
 are guaranteed for every composable pair of the systems under consideration.
+
+### Preserving chosen lifts
+
+[Towers.Split](Towers/Split.agda) gives the stricter `CofullBicategory`
+and `CofullCategory`. Fix the two observable endpoints. A concrete effect
+is selected if lifting its interpretation gives back that very effect.
+A comparison must send every selected effect to a selected effect.
+Consequently an invertible comparison relates the choices in both
+directions. This is stronger than knowing that some lift exists.
+
+In the path pullback an effect is selected precisely when both component
+effects are selected. The associator rebrackets those effects, retaining
+both matches. `Composition.comparison` proves that the passage between
+Towers' specialized composite and the general pullback preserves selection
+in both directions. This also covers the normalization of observation
+witnesses in the inverse map.
+
+The condition concerns chosen effects at fixed endpoints. It imposes
+no condition on the choice of an initial representation by totality.
 
 ## §3.2.2 — Completeness
 
