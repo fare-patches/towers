@@ -25,11 +25,6 @@ $C$. This has two independent requirements.
   equivalence. Every concrete transition between the given endpoints
   has a unique lift.
 
-In this sense the span presents a partial functor from $C$ to $A$.
-Its domain is the full subcategory of observable states, and $\phi$
-interprets that domain in $A$. The direction of implementation remains
-from $A$ to $C$.
-
 `View.ObservationWitness I c` denotes the fiber
 of the concrete leg over $c$. `observationUnique` proves that soundness
 makes this fiber a proposition. It may be empty. An implementation can
@@ -54,11 +49,29 @@ observers can distinguish.
 * `isLocallyInjective` requires equal abstract images whenever the
   concrete images agree, for fixed endpoints. It holds for identities,
   composes, and follows from faithfulness of $j$.
-* With fullness, this agreement is necessary and sufficient for a
-  functorial interpretation of all concrete effects between those
-  witnesses that agrees with $\phi$. The interpretation is unique on
-  each hom-set. [Descent](Towers/Descent.agda) eliminates truncation into the abstract hom-set
-  using agreement, without choosing representatives.
+
+### Interpretation reads the span in reverse
+
+An implementation goes from $A$ to $C$. The thesis reads it backwards
+to interpret concrete computations in abstract terms. For a sound span,
+this gives the partial functor $\phi \circ j^{-1} : C \rightharpoonup A$.
+Here $j^{-1}$ is defined on the full subcategory of observable states.
+Each such state has a unique observation witness, and each transition
+between them has a unique lift.
+
+Interpreting transitions between **fixed witnesses** requires less.
+In [Towers.Descent](Towers/Descent.agda), `Meaning.domain` keeps the
+objects of $O$ and takes all morphisms from $j(x)$ to $j(y)$ in $C$.
+If $j$ is full and parallel lifts agree under $\phi$, then
+`Meaning.Descent.meaning` interprets this domain in $A$ without choosing
+lifts. Its `factor` law states `meaning ∘F project ≡ Φ`.
+`Meaning.necessary` proves that any such interpretation requires agreement,
+and `Meaning.Descent.unique` proves uniqueness on each hom-set.
+These hypotheses alone do not give a unique witness for each observable state.
+
+Partial functors and the graph spans of ordinary functors are both
+special cases. An arbitrary span relates concrete and abstract computations.
+Observability, completeness and composition still make sense for that relation.
 
 ### How soundness can fail
 
