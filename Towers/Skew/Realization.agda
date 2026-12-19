@@ -3,6 +3,8 @@
   the abstract transition as a concrete transition between them. Moving
   either endpoint along an apex morphism composes its concrete effect
   before or after that transition.
+  Thus a change of representation can be made on either side of
+  translation with the same overall effect.
 -}
 module Towers.Skew.Realization where
 

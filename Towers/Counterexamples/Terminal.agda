@@ -80,3 +80,43 @@ open import Towers.Liveness.Base using (Liveness)
 notLive : Liveness spin strict event → ⊥
 notLive live = live ((tt , tt) , true) (λ _ → Unit) tt
   (λ _ _ → tt , false , tick , tt) .snd .snd .snd .snd
+
+open import Cubical.Categories.Instances.FullSubcategory
+  using (FullSubcategory; FullInclusion)
+open import Cubical.Categories.NaturalTransformation.Base using (idTrans)
+open import Cubical.Foundations.Equiv using (idEquiv)
+open import Towers.Soundness.Base using (isSound)
+open import Towers.Skew.Base using (aligned)
+open import Towers.Skew.Alignment using (identityLag)
+open import Towers.Skew.Transposition using (AdjunctionUpToSimple)
+open import Towers.Skew.AlignedAdjunction using (alignedAdjunction)
+
+-- Only false is represented. All effects between represented states
+-- translate exactly, but the abstract step to true has nowhere to go.
+private
+  stopped = FullSubcategory Bottom Visible
+
+  stuck : Implementation Bottom stopped
+  stuck = S.span stopped (FullInclusion _ _) (𝟙⟨ stopped ⟩)
+
+stuckSound : isSound stuck
+stuckSound .fst _ _ = idEquiv _ .snd
+stuckSound .snd _ _ = idEquiv _ .snd
+
+stuckAdjunction : AdjunctionUpToSimple (aligned stuck)
+  (identityLag Bottom) (λ {x} {y} → identityLag stopped {x} {y})
+  (𝟙⟨ stopped ⟩) (idTrans (𝟙⟨ stopped ⟩))
+stuckAdjunction = alignedAdjunction stuck (stuckSound .snd)
+  (𝟙⟨ stopped ⟩) (idTrans (𝟙⟨ stopped ⟩))
+  (λ _ _ → idEquiv _ .snd) _ _ (λ _ → refl , refl) (λ _ → refl , refl)
+
+stuckFails : (D : Progress stopped ℓ-zero) →
+  Dynamics.TerminationSoundness stuck strict D → ⊥
+stuckFails D sound with sound (false , tt) (Category.id stopped) terminal
+  where
+  terminal : ComputationDynamics.Terminal stopped D (false , tt)
+  terminal ((true , ()) , f , p)
+  terminal ((false , tt) , f , p) = Progress.idIsNotProgress D
+    {false , tt} (subst (Progress.isProgress D {false , tt} {false , tt})
+      (funExt (λ ())) p)
+... | ((false , tt) , _) , stop = stop (true , (λ ()) , (λ x → x) , tt)

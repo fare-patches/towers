@@ -78,7 +78,8 @@ noUnitEndpoint : (c : Category.ob Effects) →
   A [ report ⟅ c ⟆ , (false , tt) ] → ⊥
 noUnitEndpoint c h = h .fst tt
 
--- The other implementation erases the event itself. A normalized
+-- The realization span is unsound. Its concrete leg identifies the event
+-- with the identity, violating faithfulness. A normalized
 -- counit exists, but no silent advance can restore the lost distinction.
 private
   lossy = graphs (Constant Silent Effects tt) (Constant Effects Silent tt)

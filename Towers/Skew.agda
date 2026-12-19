@@ -9,6 +9,7 @@ open import Towers.Skew.Resumption public
 open import Towers.Skew.Realization public
 open import Towers.Skew.Counit public
 open import Towers.Skew.Transposition public
+open import Towers.Skew.AlignedAdjunction public
 open import Towers.Skew.Graphs public
 open import Towers.Skew.Composition public
 open import Towers.Skew.Budget public

@@ -55,3 +55,30 @@ resume = alignedResumption encoding
 noTransitionRealization : TransitionRealization paired → ⊥
 noTransitionRealization E =
   true≢false (TransitionRealization.realizeTransition E true false tt)
+
+open import Cubical.Categories.Category using (Category)
+open import Towers.Observation.Base using (ObservabilityAndRealizability)
+open import Towers.Progress.Base using (Progress; module Dynamics)
+open import Towers.Skew.Alignment using (commaAligned)
+
+-- Both switches can keep the current representation. Neither gives
+-- permission to change it to a specified destination.
+switches : (P : Test Silent) (S : Test C) →
+  P {tt} {tt} tt → (∀ {x} → S {x} {x} refl) →
+  ObservabilityAndRealizability encoding P S
+switches P S p s .fst x {z} f =
+  z , f , refl , s , sym (Category.⋆IdR C f)
+switches P S p s .snd x {tt} tt = x , refl , tt , p , refl
+
+terminationSound : (DA : Progress Silent ℓ-zero) (DC : Progress C ℓ-zero) →
+  Dynamics.TerminationSoundness encoding DA DC
+terminationSound DA DC x {z} f terminal =
+  (z , refl) , λ { (tt , tt , p) → Progress.idIsNotProgress DA {tt} p }
+
+-- Allowing simple prefixes still includes the two zero-lag endpoints.
+noCommaRealization : (P : Test Silent) (S : Test C) →
+  P {tt} {tt} tt → S {true} {true} refl →
+  TransitionRealization (commaAligned encoding P S) → ⊥
+noCommaRealization P S p s E = true≢false
+  (TransitionRealization.realizeTransition E
+    (((true , true) , refl) , s) (((tt , false) , tt) , p) tt)
