@@ -107,6 +107,35 @@ current state.
 | `BoundedStrongLiveness` | Observe abstract progress at a boundary of every segment of the specified number of progressing transitions. |
 | `MeasuredStrongLiveness` | Observe abstract progress at a boundary whenever the measure of the segment's composite effect reaches the threshold. |
 
+## Homonyms
+
+* **Soundness.** In Towers, `isSound` says that the concrete leg presents
+  a full subcategory. `TerminationSoundness` says that reachable concrete
+  terminal states have terminal abstract meanings. In programming language
+  semantics, type soundness typically guarantees that well-typed programs
+  cannot get stuck.
+* **Progress and preservation.** In a type soundness proof, progress says
+  that a closed, well-typed term is a value or can step. Preservation
+  (subject reduction) says that a step preserves its type. In Towers,
+  `ProgressPreservation` asks whether an enabled abstract computation
+  can make observable progress at both levels.
+* **Totality.** A total implementation represents every abstract state.
+  A total implementation may run forever. Total correctness of a program
+  requires termination on every input satisfying its precondition.
+* **Completeness.** A complete implementation can realize each permitted
+  request. A complete category has all small limits.
+* **Observability.** In Towers, a simple suffix must make the whole
+  interrupted execution interpretable. In control theory, observability
+  asks whether the initial state can be inferred from the inputs and
+  outputs over time.
+* **Liveness.** In Towers, continuing concrete progress must eventually
+  yield abstract progress. In compiler analysis, a variable is live if
+  some continuation may read its current value before overwriting it.
+* **Convertibility.** In Towers, one representative can be changed into
+  another while the abstract effect is the identity. In the lambda calculus,
+  two terms are β-convertible if a sequence of β-reductions and their
+  inverses connects them.
+
 ## Writing Agda
 
 ### Cubical conventions
