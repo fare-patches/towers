@@ -5,8 +5,8 @@
 module Towers.Test where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Data.Nat using (ℕ)
-open import Cubical.Data.Nat.Order using (_≤_)
+open import Cubical.Data.Nat using (ℕ; _+_)
+open import Cubical.Data.Nat.Order using (_≤_; ≤-trans; ≤-+-≤)
 open import Cubical.Categories.Category
 open import Towers.Implementation using (Computation)
 
@@ -28,6 +28,14 @@ module _ {ℓ} {C : Computation {ℓ}} where
   ComposableTests : Test C → Test C → Test C → Type ℓ
   ComposableTests P Q R = ∀ {x y z} (s : C [ x , y ]) (t : C [ y , z ]) →
     P s → Q t → R (s ⋆⟨ C ⟩ t)
+
+  withinCompose : (cost : ∀ {x y} → C [ x , y ] → ℕ) →
+    (∀ {x y z} (s : C [ x , y ]) (t : C [ y , z ]) →
+      cost (s ⋆⟨ C ⟩ t) ≤ cost s + cost t) →
+    (m n : ℕ) → ComposableTests (within {C = C} cost m)
+      (within {C = C} cost n) (within {C = C} cost (m + n))
+  withinCompose cost subadditive m n s t p q =
+    lift (≤-trans (subadditive s t) (≤-+-≤ (lower p) (lower q)))
 
   ClosureUnderComposition : Test C → Type ℓ
   ClosureUnderComposition S = ComposableTests S S S

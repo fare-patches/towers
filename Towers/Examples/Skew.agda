@@ -8,9 +8,10 @@ module Towers.Examples.Skew where
 
 open import Cubical.Foundations.Prelude hiding (lower)
 open import Cubical.Data.Sigma
+open import Cubical.Data.Sum using (_⊎_; inl; inr)
 open import Cubical.Data.Bool using (true; false; true≢false)
 open import Cubical.Data.Empty using (⊥)
-open import Cubical.Data.Unit using (tt)
+open import Cubical.Data.Unit using (Unit; tt)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Functors.Constant
@@ -19,9 +20,11 @@ import Cubical.Categories.Span.Base as S
 open import Towers.Counterexamples.Fixtures.Effects using (Silent)
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Implementation
+open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.RoundTrip
 open import Towers.Skew.Composition
+open import Towers.Skew.Budget
 
 open SkewImplementation
 open RoundTrip
@@ -104,3 +107,42 @@ private
 
 adjunction : CommaAdjunction composite
 adjunction = composeAdjunction upper lower hiAdj loAdj
+
+-- Observation can set only the first flag, realization only the second.
+-- No flag changes during the upper execution. The lower layer must
+-- accept the combined effect of setting both flags.
+private
+  up down idle : Test M
+  up {x} {y} _ = x .snd ≡ y .snd
+  down {x} {y} _ = x .fst ≡ y .fst
+  idle {x} {y} _ = x ≡ y
+
+  module B = Budgeted upper lower up down
+
+  twoFlags : Test M
+  twoFlags {x} {y} h =
+    Σ[ m ∈ Category.ob M ] Σ[ s ∈ M [ x , m ] ] Σ[ t ∈ M [ m , y ] ]
+      up s × down t × (s ⋆⟨ M ⟩ t ≡ h)
+
+  silent : Test Silent
+  silent _ = Unit
+
+  first : M [ (false , false) , mid ]
+  first = lo mid .suffix
+
+  second : M [ mid , (true , true) ]
+  second = lo mid .prefix
+
+budgeted : CommaAdjunction B.composite
+budgeted = B.adjunction hiAdj loAdj (λ _ → refl) (λ _ → refl)
+
+simple : SimpleExecution (budgeted .counit) silent silent
+simple = B.simpleExecutionCompose E D {silent} {idle} {up} {twoFlags} {silent}
+  (λ _ _ p q → p ∙ cong snd q)
+  (λ s t p q → _ , s , t , p , q , refl)
+  (λ _ _ _ _ → refl) (λ _ _ _ _ → tt)
+
+neitherAllowanceAlone :
+  (up (first ⋆⟨ M ⟩ second) ⊎ down (first ⋆⟨ M ⟩ second)) → ⊥
+neitherAllowanceAlone (inl p) = true≢false (sym p)
+neitherAllowanceAlone (inr p) = true≢false (sym p)

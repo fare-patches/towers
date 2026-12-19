@@ -6,7 +6,7 @@ module Towers.Observation.Properties where
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Data.Nat using (ℕ; _+_)
-open import Cubical.Data.Nat.Order using (_≤_; ≤-trans; ≤-+-≤)
+open import Cubical.Data.Nat.Order using (_≤_)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
@@ -148,5 +148,4 @@ module _ {ℓ} where
     boundedObservableCompose subadditive isSimpleM r l =
       observableCompose U L {isSimpleM} {isSimpleM}
         {budget r} {budget l} {budget (r + l)} (λ _ p → p)
-        (λ s t p q → lift (≤-trans (subadditive s t)
-          (≤-+-≤ (lower p) (lower q))))
+        (withinCompose {C = C} cost subadditive r l)
