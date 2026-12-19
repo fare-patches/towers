@@ -6,26 +6,39 @@ The span development distinguishes chosen lifts from mere existence.
 
 ## Why categories?
 
-Why should a theory of implementation have to choose a canonical
-representation of a computation? We want to leave two decisions to the
-systems we study. Which histories count as the same effect? When we
-identify two representations, does it matter *how* we identify them?
+We want to unify the zoo of computational formalisms without adding
+another species. Each formalism can keep its own account of states,
+transitions and effects. We use the categorical structure it already
+provides to relate systems, even when the two sides of an implementation
+use different formalisms.
 
 ### One theory for many notions of effect
 
 A reachability preorder records only whether one state can reach another.
-A free category on a transition graph remembers every step. Between these
-extremes, we can identify histories that differ only in the order of
-independent updates, while retaining the order of writes to a shared log.
-Even two computations that return to their starting state can have
-different effects.
+The free category on a labelled transition graph remembers every step.
+Between these extremes, we can identify histories that differ only in the
+order of independent updates, while retaining the order of writes to a
+shared log. Even two computations that return to their starting state
+can have different effects.
 
 In each case, states are objects, effects are morphisms, and sequential
-execution is composition. This common language lets us ask the same
-question across formalisms. Given a starting representation and a
-requested abstract effect, can we realize that effect concretely?
-We define [completeness](Towers/Completeness/Base.agda) once and prove
+execution is composition. We can ask the same question across formalisms.
+Given a starting representation and a requested abstract effect, can we
+realize that effect concretely? We define
+[completeness](Towers/Completeness/Base.agda) once and prove
 [its composition law](Towers/Completeness/Properties.agda) once.
+
+Much of the plumbing comes for free. Once we present implementations as
+spans of functors, the [general theory of spans](#ordinary-categories-and-wild-bicategories)
+supplies identities, composition by pullback, and the laws for regrouping
+layers. We can use those laws in every tower. What remains to prove for
+each implementation property is whether it survives composition and under
+what hypotheses.
+
+None of this requires a canonical representation of a computation.
+Which histories count as the same effect? When we identify two
+representations, does it matter *how* we identify them? The systems we
+study can give different answers to both questions.
 
 ### Independent composition without a canonical history
 
