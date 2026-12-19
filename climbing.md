@@ -13,6 +13,7 @@ All existentials here give witnesses.
 | [Totality](Towers/Structural.agda) | `SplitTotal` | `splitTotalId` | `splitTotalCompose`, no extra assumptions |
 | [Completeness, all transitions](Towers/Completeness/Properties.agda) | `CompletenessForAllTransitions` | `completeAllId` | `completeAllCompose`, no extra assumptions |
 | [Completeness, simple transitions](Towers/Completeness/Properties.agda) | `Completeness` | `completeId` | `completeCompose`, compatible middle tests |
+| [Prefix completeness](Towers/Completeness/Properties.agda) | `PrefixCompleteness` | `prefixCompleteId` | `prefixCompleteCompose`, upper observability and lower completeness for compatible middle tests |
 | [Observability](Towers/Observation/Properties.agda) | `Observability` | `observableId`, simple identities | `observableCompose`, lower simple lifting, compatible middle tests and `ComposableTests` for suffixes |
 | [Progress preservation](Towers/Progress/Properties.agda) | `ProgressPreservationFor` | `progressId` | `progressCompose`, lower layer lifts the requested progress transition |
 | [Termination soundness](Towers/Progress/Properties.agda) | `TerminationSoundness` | `terminationSoundId` | `terminationSoundCompose`, matching progress structures and lower `SplitFull` |

@@ -11,6 +11,7 @@ open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Completeness.Base
+open import Towers.Observation.Base using (Observability)
 
 open Category
 open Functor
@@ -33,6 +34,9 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
 module _ {ℓ} (X : System {ℓ}) where
   completeId : (P : Test X) → Completeness (idImpl X) P P
   completeId P x {y} h sh = y , h , sh , refl , refl
+
+  prefixCompleteId : PrefixCompleteness (idImpl X)
+  prefixCompleteId x {z} h = z , h , Category.id X , sym (X .⋆IdR h)
 
   completeAllId : CompletenessForAllTransitions (idImpl X)
   completeAllId = completeId (λ _ → Unit* {ℓ})
@@ -58,3 +62,39 @@ module _ {ℓ} {A M C : System {ℓ}}
   completeAllCompose : CompletenessForAllTransitions U →
     CompletenessForAllTransitions L → CompletenessForAllTransitions (U I⋆ L)
   completeAllCompose = completeCompose (λ _ s → s)
+
+  private
+    module VU = View U
+    module VL = View L
+
+  -- The lower layer overshoots by d. Observe d from the upper
+  -- endpoint, then lift just the simple recovery suffix s exactly.
+  -- Both layers now agree on the middle effect m ⋆ d ⋆ s.
+  prefixCompleteCompose :
+    {isSimpleMU isSimpleML : Test M} {isSimpleC : Test C} →
+    MiddleCompatible {M = M} isSimpleMU isSimpleML →
+    Observability U isSimpleMU → Completeness L isSimpleML isSimpleC →
+    PrefixCompleteness U → PrefixCompleteness L → PrefixCompleteness (U I⋆ L)
+  prefixCompleteCompose compat observe liftSuffix hi lo ((x , y) , p) h
+    with hi x h
+  ... | u , f , k , upper
+    with lo y (subst (λ a → M [ a , VU.concrete u ]) p (VU.effect f))
+  ... | v , g , d , overshoot with observe u d
+  ... | w , r , s , simple , recovery with liftSuffix v s (compat s simple)
+  ... | t , l , _ , q , suffix =
+    ((w , t) , sym q) , ((f VU.O.⋆ r , g VL.O.⋆ l) , match) ,
+    (k ⋆⟨ A ⟩ VU.φ .F-hom r) ,
+    (VU.φ .F-seq f r ∙ cong (λ a → a ⋆⟨ A ⟩ VU.φ .F-hom r) upper ∙
+     A .⋆Assoc h k (VU.φ .F-hom r))
+    where
+    m = VU.effect f
+    move = subst-filler (λ a → M [ a , VU.concrete u ]) p m
+
+    match : PathP (λ i → M [ p i , q (~ i) ])
+      (VU.effect (f VU.O.⋆ r)) (VL.φ .F-hom (g VL.O.⋆ l))
+    match =
+      (VU.j .F-seq f r ∙ cong (λ a → m ⋆⟨ M ⟩ a) recovery ∙
+       sym (M .⋆Assoc m d s))
+      ◁ (λ i → (move i ⋆⟨ M ⟩ d) ⋆⟨ M ⟩ suffix (~ i)) ▷
+      (cong (λ a → a ⋆⟨ M ⟩ VL.φ .F-hom l) (sym overshoot) ∙
+       sym (VL.φ .F-seq g l))

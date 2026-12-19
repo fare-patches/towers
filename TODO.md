@@ -52,7 +52,10 @@ Fix two observable representatives. Every abstract transition between
 their meanings has a lift between those representatives.
 
 ### 3.2.2 p.50 Strong Completeness (now totality and local totality)
-### 3.2.2 p.51 Weak Completeness (prefix completeness, see Counterexamples.Overshoot)
+### 3.2.2 p.51 Weak Completeness (now prefix completeness)
+See `prefixCompleteCompose` for recovery after overshoot and
+`Counterexamples.Overshoot` for the failure with totality alone.
+
 ### 3.2.3 p.52 Bounded Liveness
 ### 3.2.3 p.53 Strong Liveness
 ### 3.2.3 p.53 Bounded Strong Liveness

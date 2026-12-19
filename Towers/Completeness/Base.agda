@@ -25,6 +25,14 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
       (Σ[ p ∈ φ ⟅ y ⟆ ≡ z ] PathP (λ i → A [ φ ⟅ x ⟆ , p i ])
         (Functor.F-hom φ g) h)
 
+  -- The caller chooses the prefix. The implementation chooses the
+  -- continuation, with no simplicity requirement on either part.
+  PrefixCompleteness : Type ℓ
+  PrefixCompleteness = (x : O.ob) {z : Category.ob A}
+    (h : A [ φ ⟅ x ⟆ , z ]) →
+    Σ[ y ∈ O.ob ] Σ[ f ∈ O.Hom[ x , y ] ] Σ[ k ∈ A [ z , φ ⟅ y ⟆ ] ]
+      Functor.F-hom φ f ≡ (h ⋆⟨ A ⟩ k)
+
 -- Apply the modality to each answer, so a mere lift of every request
 -- does not require choosing a single function that supplies all lifts.
 module ModalCompleteness (D : ModalFamily) {ℓ} {A C : System {ℓ}}

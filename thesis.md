@@ -325,7 +325,8 @@ simplicity. This is why the old term “strong completeness” was misleading.
 ### Prefix completeness (formerly weak completeness)
 
 Progress preservation lets the implementation choose how to make progress.
-Prefix completeness lets the caller specify a direction. Given a request
+[Prefix completeness](Towers/Completeness/Base.agda) lets the caller
+specify a direction. Given a request
 $h$, the implementation must realize $h \star k$ for some continuation $k$
 of its choosing. For example, a request to print “hello” permits printing
 “hello!” if the effects compose by concatenation. Printing “goodbye” alone
@@ -333,18 +334,41 @@ would make progress but would fail that request. Exact completeness requires
 the effect “hello” itself.
 
 Factorization alone cannot guarantee a stopping point immediately after $h$.
-We keep [prefix completeness](Towers/Counterexamples/Overshoot.agda) as
-a counterexample because it can fail to compose even when both layers
-are total.
+The identity implementation chooses the identity continuation.
+For the ordinary pullback, [`prefixCompleteCompose`](Towers/Completeness/Properties.agda)
+proves composition when both layers are prefix complete, the upper
+layer is observable, and the lower layer can lift the upper layer's
+simple recovery suffixes exactly.
+
+1. The upper layer realizes $h \star k$ with middle effect $m$.
+2. The lower layer realizes $m \star d$, overshooting by $d$.
+3. Starting at the upper observation reached by $m$, apply upper
+   observability to $d$. This yields a simple suffix $s$ and an
+   upper transition with middle effect $d \star s$ and abstract effect $u$.
+4. Lower completeness lifts $s$ exactly from the lower endpoint.
+
+Both layers now agree on $m \star d \star s$. The resulting abstract
+effect is $h \star (k \star u)$, so the requested prefix survives.
+Neither overshoot needs to be simple. This proof never combines two
+simple suffixes.
+
+[The three properties together](Towers/Observation/Composition.agda)
+are closed under identity and composition on `SimpleSystem`s. Closure
+of simplicity under composition enters there through the separate
+proof of observability.
+
+#### Why totality alone does not suffice
 
 Take the middle chain 0 → 1 → 2. The upper layer observes the full
 subcategory on 0 and 1. The lower layer has the same three states as
 the middle, with just 0 → 2 and 1 → 2 besides identities. It interprets
-0 → 2 as the composite through 1. Both layers satisfy the proposed
-condition. In particular, the lower layer can answer a request for
+0 → 2 as the composite through 1. Both layers are total and prefix
+complete. In particular, the lower layer can answer a request for
 0 → 1 by overshooting to 2. But from 0 the composite can only stay at
 0, since 2 is invisible above. The representative of 1 exists and is
-unreachable from 0.
+unreachable from 0. [`upperNotObservable`](Towers/Counterexamples/Overshoot.agda)
+pinpoints the failure of step 3. From 2 there is no return to an upper
+observation, even if every transition counts as simple.
 
 #### Carrying the overshoot into the next request
 

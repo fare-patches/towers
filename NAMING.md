@@ -106,6 +106,7 @@ criterion when no identity contains such a step.
 |---|---|---|
 | complete | `Completeness` | From the current representative, lift every simple abstract transition to a simple concrete one. |
 | complete for all transitions | `CompletenessForAllTransitions` | Lift every abstract transition, with arbitrary concrete cost. |
+| prefix complete | `PrefixCompleteness` | Realize any requested abstract transition followed by a continuation chosen by the implementation. |
 | convertible | `Convertibility` | Move between any specified representations of the same state with identity abstract effect. |
 | observable from x | `ObservabilityFrom` | The observability condition holds for executions starting at the specified representative x. |
 | observable | `Observability` | Every concrete prefix from j(x) admits a simple suffix making the composite the image under j of a transition from x in O. |
@@ -152,7 +153,7 @@ and `Lifting.mereDecomposition` for pointwise mere existence.
 |---|---|
 | fullness of the implementation, cofullness | local totality |
 | strong completeness | totality and local totality, with convertibility studied separately |
-| weak completeness | [prefix completeness](Towers/Counterexamples/Overshoot.agda) (counterexample only) |
+| weak completeness | [prefix completeness](Towers/Completeness/Base.agda) |
 | advancing, non-advancing | progress, stuttering |
 | safe transition | simple transition |
 | advance preservation | progress preservation |

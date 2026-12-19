@@ -38,3 +38,18 @@ module _ {ℓ} where
       {simple C} {simple C} {simple C} (λ _ s → s) (composeSimple C) ou ol cl ,
     completeCompose U L {simple A} {simple M} {simple M}
       {simple C} (λ _ s → s) cu cl
+
+  -- Prefix completeness alone need not compose. The other two
+  -- properties supply the recovery and exact lift at each layer.
+  observableAndCompleteWithPrefixes :
+    Decoration (Spans ℓ ℓ) base
+      (λ A C I → ObservabilityAndCompleteness A C I × PrefixCompleteness I)
+  observableAndCompleteWithPrefixes .Decoration.id₁ᴰ A =
+    observableAndCompleteDecoration .Decoration.id₁ᴰ A ,
+    prefixCompleteId (base A)
+  observableAndCompleteWithPrefixes .Decoration.comp₁ᴰ A M C {U} {L}
+    (upper , pu) (lowerLaws , pl) =
+    observableAndCompleteDecoration .Decoration.comp₁ᴰ A M C {U} {L}
+      upper lowerLaws ,
+    prefixCompleteCompose U L {simple M} {simple M} {simple C}
+      (λ _ s → s) (upper .fst) (lowerLaws .snd) pu pl

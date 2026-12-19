@@ -20,6 +20,8 @@ open import Cubical.Categories.Instances.FullSubcategory
 import Cubical.Categories.Span as S
 open import Towers.Implementation
 open import Towers.Test
+open import Towers.Completeness.Base using (PrefixCompleteness)
+open import Towers.Observation.Base using (Observability)
 open import Towers.Examples.PrefixCompleteness
 open import Towers.Structural using (SplitTotal)
 open import Towers.Counterexamples.Fixtures.Chain
@@ -27,14 +29,8 @@ open import Towers.Counterexamples.Fixtures.Chain
 module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
   open View I
 
-  PrefixCompleteness : Type ℓ
-  PrefixCompleteness = (x : O.ob) {z : Category.ob A}
-    (h : A [ φ ⟅ x ⟆ , z ]) →
-    Σ[ y ∈ O.ob ] Σ[ f ∈ O.Hom[ x , y ] ] Σ[ k ∈ A [ z , φ ⟅ y ⟆ ] ]
-      Functor.F-hom φ f ≡ (h ⋆⟨ A ⟩ k)
-
   fromIdentity : (lag : Test A) → (∀ {x} → lag (Category.id A {x})) →
-    StaggeredPrefixCompleteness I lag → PrefixCompleteness
+    StaggeredPrefixCompleteness I lag → PrefixCompleteness I
   fromIdentity lag simpleId liftRequest x h
     with liftRequest x (Category.id A) simpleId h
   ... | y , f , k , _ , square =
@@ -89,6 +85,14 @@ upperPrefix x {y} h = y , h , ≤-refl , isProp≤ _ _
 -- Always finish at c, even for the request a → b.
 lowerPrefix : PrefixCompleteness lower
 lowerPrefix x {y} h = c , (end x , endRank x) , end y , isProp≤ _ _
+
+-- The lower layer can overshoot b to c. No suffix from c reaches
+-- either upper observation, even if every suffix counts as simple.
+upperNotObservable : (simple : Test M) → Observability upper simple → ⊥
+upperNotObservable simple observe with observe (b , tt) {c} ≤-sucℕ
+... | (a , _) , _ , s , _ = ¬-<-zero s
+... | (b , _) , _ , s , _ = <-irrefl s
+... | (c , ()) , _
 
 compositeFails : PrefixCompleteness (upper I⋆ lower) → ⊥
 compositeFails pc with pc (((a , tt) , a) , refl) {b , tt} zero-≤
