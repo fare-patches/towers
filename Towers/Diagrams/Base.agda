@@ -13,8 +13,8 @@ open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Completeness.Base
-open import Towers.Bounds.Base
-open import Towers.Runs.Base
+open import Towers.Liveness.Bounds.Base
+open import Towers.Liveness.Base
 
 module _ {ℓ} where
 
@@ -39,4 +39,4 @@ module _ {ℓ} where
     MeasuredStrongLiveness P Q S = (x : O.ob) {n : ℕ} {y : Category.ob C}
       {f : C [ concrete x , y ]}
       (s : Count.Segment C S (concrete x) n f) → Q f →
-      Runs.Hit I P x (Count.At C S (concrete x) s)
+      Hit I P x (Count.At C S (concrete x) s)

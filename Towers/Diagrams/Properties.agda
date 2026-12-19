@@ -13,8 +13,8 @@ open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Completeness
-open import Towers.Bounds.Base
-open import Towers.Runs.Base
+open import Towers.Liveness.Bounds.Base
+open import Towers.Liveness.Base
 
 open import Towers.Diagrams.Base
 
@@ -25,7 +25,7 @@ module _ {ℓ} where
     open Diagrams I
     measured→counted : (P : Test A) (Q S : Test C) (n : ℕ) →
       (∀ {x y} {f : C [ x , y ]} → Count.Segment C S x n f → Q f) →
-      MeasuredStrongLiveness P Q S → Bounds.BoundedStrongLiveness I P S n
+      MeasuredStrongLiveness P Q S → BoundedStrongLiveness I P S n
     measured→counted P Q S n long hit x s = hit x s (long s)
 
   module DiagramIdentity (X : System {ℓ}) where

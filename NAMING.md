@@ -46,7 +46,7 @@ An implementation is partial if some abstract state has no implementation.
 In composition proofs, `Upper`, `Lower` and `Composite` name the property
 modules for `U`, `L` and `U I⋆ L`. Use `VU`, `VL` and `VC` for their
 respective `View` modules. For example, `VL.φ` interprets the lower
-layer and `Lower.Liveness` states a property of that layer.
+layer and `Liveness L` states a property of that layer.
 
 ## Structural properties
 
@@ -108,10 +108,9 @@ can satisfy one recovery budget and fail another.
 | observable and complete | `ObservabilityAndCompleteness` | Both conditions hold for the simplicity tests fixed on the two systems. |
 | boundedly observable | `BoundedObservability` | Recovery has a uniform cost bound. |
 | strongly observable | `StrongObservability` | Recovery exists and simple observable futures agree up to the supplied relation. |
-| live | `Liveness` | A productive tree closed under taking prefixes contains observable abstract progress. |
-| admits cuts | `AdmitsCuts` | Every factorization of an observed transition’s meaning has its first factor realized by an observable prefix of that same transition. |
-| boundedly live | `BoundedLiveness` | A sufficiently long transition factors through an observable prefix making abstract progress. |
-| strongly live | `StrongLiveness` | Require a hit at an actual position of a productive tree, even without prefix closure. |
+| live | `Liveness` | From any initial lag, some position of every productive family witnesses abstract progress, allowing a residual effect. |
+| boundedly live | `BoundedLiveness` | Sufficient fresh work after an initial lag yields abstract progress and a new residual. |
+| strongly live | `StrongLiveness` | Require a hit at a supplied position, with no lag at either end. |
 | step-complete | `StepCompleteness` | Each specified abstract step has a concrete realization of arbitrary length. |
 | progress-preserving for given tests | `ProgressPreservationFor` | If the abstract test can be met, some observed transition meets both tests. |
 | progress-preserving | `ProgressPreservation` | Abstract enabledness guarantees an observable transition making progress on both sides. |
@@ -173,7 +172,6 @@ particular formalism requires specifying its transitions and observations.
 | observable | AG EF, home space, reachability | Recovery is relative to a specified implementation and budget. |
 | strongly observable | refinement mapping, commit point | Compare the possible meanings after simple recovery. |
 | live | divergence freedom, well-founded stuttering | The choice of progress predicates matters. |
-| admits cuts | `AdmitsCuts` | Every factorization of an observed transition’s meaning has its first factor realized by an observable prefix of that same transition. |
 | boundedly live | bounded response | A bound adds a finite test for violations. |
 | progress-preserving for given tests | `ProgressPreservationFor` | If the abstract test can be met, some observed transition meets both tests. |
 | progress-preserving | relative deadlock freedom in Event-B | An available abstract move need not be the one realized. |

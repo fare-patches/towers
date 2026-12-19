@@ -18,11 +18,28 @@ open import Cubical.Categories.Instances.FullSubcategory
 import Cubical.Categories.Span as S
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Runs.Base
-open import Towers.Liveness.Staggered
+open import Towers.Liveness
 open import Towers.Counterexamples.Fixtures.Chain using (chain)
 
 private
+  -- The historical formulation starts at a simultaneous observation.
+  -- Keep it here solely to exhibit the composition failure.
+  module _ {A C : System {ℓ-zero}} (I : Implementation A C) where
+    open View I
+
+    Aligned : Test A → Test C → Type₁
+    Aligned P S = (x : O.ob) (T : Effects C (concrete x)) →
+      T (Category.id C) → Productive C _ S T →
+      (∀ {y z} (f : C [ concrete x , y ]) (g : C [ y , z ]) →
+        T (f ⋆⟨ C ⟩ g) → T f) → Hit I P x T
+
+    aligned : (P : Test A) (Q : Test C) → Liveness I P Q → Aligned P Q
+    aligned P Q live x T root more cut
+      with live ((x , concrete x) , Category.id C) T root more
+    ... | ((y , z) , e) , ((g , f) , square) , tf , pg =
+      y , g , cut (effect g) e
+        (subst T (sym (Category.⋆IdL C f) ∙ square) tf) , pg
+
   Even : ℕ → Type₀
   Even zero = Unit
   Even (suc zero) = ⊥
@@ -49,7 +66,7 @@ private
   R : Test C
   R {x} {y} _ = suc (suc (x .fst)) ≤ y .fst
 
-  hi : StaggeredBoundedLiveness upper (λ {x} {y} → P {x} {y}) Q
+  hi : BoundedLiveness upper (λ {x} {y} → P {x} {y}) Q
   hi (zero , _) d f q =
     (1 , tt) , zero-≤ , ≤-trans ≤-sucℕ
       (≤-trans (suc-≤-suc (suc-≤-suc d)) q) , isProp≤ _ _ , ≤-refl
@@ -57,7 +74,7 @@ private
     (suc (suc (suc n)) , en) , ≤-suc ≤-sucℕ ,
     ≤-trans (suc-≤-suc (suc-≤-suc d)) q , isProp≤ _ _ , ≤-sucℕ
 
-  lo : StaggeredBoundedLiveness lower Q (λ {x} {y} → R {x} {y})
+  lo : BoundedLiveness lower Q (λ {x} {y} → R {x} {y})
   lo x {z = z} d f r = z , ≤-trans d f , ≤-refl , isProp≤ _ _ ,
     ≤-trans (suc-≤-suc (suc-≤-suc d)) r
 
@@ -66,33 +83,39 @@ private
   disjoint (suc zero) () _
   disjoint (suc (suc n)) = disjoint n
 
-  upperLive : StaggeredLiveness upper (λ {x} {y} → P {x} {y}) Q
-  upperLive = staggeredStep→live upper (λ {x} {y} → P {x} {y}) Q hi
+  upperLive : Liveness upper (λ {x} {y} → P {x} {y}) Q
+  upperLive = stepBound→live upper (λ {x} {y} → P {x} {y}) Q hi
 
-  lowerLive : StaggeredLiveness lower Q (λ {x} {y} → R {x} {y})
-  lowerLive = staggeredStep→live lower Q (λ {x} {y} → R {x} {y}) lo
+  lowerLive : Liveness lower Q (λ {x} {y} → R {x} {y})
+  lowerLive = stepBound→live lower Q (λ {x} {y} → R {x} {y}) lo
 
-staggeredBound : StaggeredBoundedLiveness (staggered upper lower)
+staggeredBound : BoundedLiveness (staggered upper lower)
   (λ {x} {y} → P {x} {y}) (λ {x} {y} → R {x} {y})
-staggeredBound = staggeredBoundedCompose upper lower
+staggeredBound = boundedLiveCompose upper lower
   (λ {x} {y} → P {x} {y}) Q (λ {x} {y} → R {x} {y}) hi lo
 
-staggeredLive : StaggeredLiveness (staggered upper lower)
+staggeredLive : Liveness (staggered upper lower)
   (λ {x} {y} → P {x} {y}) (λ {x} {y} → R {x} {y})
-staggeredLive = staggeredLiveCompose upper lower
+staggeredLive = liveCompose upper lower
   (λ {x} {y} → P {x} {y}) Q (λ {x} {y} → R {x} {y}) upperLive lowerLive
 
 -- Both original layers are live even in the old sense.
-layersLive : Runs.Liveness upper (λ {x} {y} → P {x} {y}) Q ×
-             Runs.Liveness lower Q (λ {x} {y} → R {x} {y})
-layersLive = startAlignedLive upper (λ {x} {y} → P {x} {y}) Q upperLive ,
-             startAlignedLive lower Q (λ {x} {y} → R {x} {y}) lowerLive
+layersLive : Aligned upper (λ {x} {y} → P {x} {y}) Q ×
+             Aligned lower Q (λ {x} {y} → R {x} {y})
+layersLive = aligned upper (λ {x} {y} → P {x} {y}) Q upperLive ,
+             aligned lower Q (λ {x} {y} → R {x} {y}) lowerLive
 
 -- All bottom effects from zero form a prefix-closed productive family.
-exactFails : Runs.Liveness (upper I⋆ lower)
+alignedFails : Aligned (upper I⋆ lower)
   (λ {x} {y} → P {x} {y}) (λ {x} {y} → R {x} {y}) → ⊥
-exactFails live with live (((0 , tt) , (0 , tt)) , refl) (λ _ → Unit) tt
+alignedFails live with live (((0 , tt) , (0 , tt)) , refl) (λ _ → Unit) tt
   (λ { {n , en} _ _ → (suc (suc n) , en) , ≤-suc ≤-sucℕ , ≤-refl , tt })
   (λ _ _ _ → tt)
 ... | (((zero , _) , _) , _) , _ , _ , p = ¬-<-zero p
 ... | (((suc n , v) , (_ , en)) , e) , _ = disjoint n v (subst Even (sym e) en)
+
+-- Changing only the property cannot repair exact span composition.
+exactFails : Liveness (upper I⋆ lower)
+  (λ {x} {y} → P {x} {y}) (λ {x} {y} → R {x} {y}) → ⊥
+exactFails live = alignedFails (aligned (upper I⋆ lower)
+  (λ {x} {y} → P {x} {y}) (λ {x} {y} → R {x} {y}) live)

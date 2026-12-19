@@ -348,41 +348,34 @@ unreachable from 0.
 
 ## §3.2.3 — Progress and liveness
 
-The [choice of categories](#why-categories) matters here.
-`PrefixClosed` requires closure under **every** factorization of a
-cumulative effect. If $f = g \star h$, a prefix-closed family containing $f$ must
-contain $g$. In the grid, both east and north are prefixes of the same
-diagonal effect. This says nothing about which update physically ran first.
-If that distinction matters, the system must record it in its effects.
-Strong liveness asks for a hit at one of the supplied positions without
-assuming the family contains every prefix.
+[Liveness](Towers/Liveness/Base.agda) allows the observation to lag
+behind the current position. The next interval begins with that residual
+effect. [Strong liveness](Towers/Liveness/Properties.agda) requires an
+observation at a supplied position. For a step test stable under prepending,
+`strong→live` proves the implication. Progress satisfies this condition
+by `transˡ`. An arbitrary atomic step test need not.
 
-`Progress` is independent of the implementation. A stuttering transition
-admits no proof of progress. Use `BoundedLiveness` with progress as both
-tests for the old one-transition condition. [Runs](Towers/Runs/Base.agda)
-defines `Liveness` for eventual progress. See the [composition table](climbing.md)
-for [the cut hypothesis](Towers/Cuts/Base.agda) and strong liveness.
-[Skipped](Towers/Counterexamples/Skipped.agda) shows how a lower transition can jump
-over the only upper-observable point of progress. Both bounded liveness
-and progress preservation can then fail to compose.
+The [choice of categories](#why-categories) determines which positions
+can lie inside a step. In the grid, east and north are both prefixes of
+the same diagonal. Either factorization may witness progress. If the
+physical order matters, the system must record it in the effect.
 
-[Staggered observations](climbing.md#staggered-observations) give another
-way to stack liveness guarantees. Carry the residual from the previous
-interval into the next and test the new work separately. The middle
-observation may then lag behind the lower one by a transition. The
-[parity example](Towers/Counterexamples/Parity.agda) shows why this
-distinction matters even on infinite computations.
+[Staggered observations](climbing.md#staggered-observations) let us
+compose liveness using a progress criterion inherited from above.
+Strong liveness composes with exact matches. Requiring exact matches
+for ordinary liveness can lose progress on
+[finite intervals](Towers/Counterexamples/Skipped.agda) and
+[infinite runs](Towers/Counterexamples/Parity.agda).
 
-[Bounds](Towers/Bounds/Base.agda) distinguishes chosen step boundaries from
-arbitrary cuts. `UniformLiveness` supplies a concrete threshold for every abstract
-threshold. `boundedLive→live` needs evidence that executions reach the threshold.
-Positive real increments alone can have a finite sum. `countDiverges`
-supplies this evidence for counting steps. `BoundedStrongLiveness` uses a fixed
-number of steps. Use the atomic test for strong step preservation.
-`boundedStrongLive→strongLive` proves the first implication. [Runs](Towers/Runs/Properties.agda)
-gives `step→strong` and `strong→live`.
-On the identity, `boundedLiveId` and `uniformLiveId` reuse the requested thresholds.
-`stronglyLiveId` takes the first productive step and `liveId` follows.
+[Bounds](Towers/Liveness/Bounds/Base.agda) tests fresh work separately
+from the initial lag. Use `BoundedLiveness` with progress as both tests
+for the one-transition condition. `UniformLiveness` supplies a concrete
+threshold for every abstract threshold. `boundedLive→live` needs evidence
+that executions reach the threshold. Positive real increments alone can
+have a finite sum. `countDiverges` supplies this evidence for counting
+steps. `BoundedStrongLiveness` uses a fixed number of steps.
+[The bound proofs](Towers/Liveness/Bounds/Properties.agda) include
+`boundedStrongLive→strongLive` and composition of uniform thresholds.
 
 ## §3.2.4 — Termination soundness and dead-end freedom
 

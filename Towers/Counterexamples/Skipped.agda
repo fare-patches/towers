@@ -1,6 +1,6 @@
 {-
   A lower transition skips the only progress the upper layer can observe.
-  Bounded liveness and progress preservation both fail to compose.
+  Bounded liveness and progress preservation can fail for the path pullback.
 -}
 module Towers.Counterexamples.Skipped where
 
@@ -19,7 +19,7 @@ open import Cubical.Categories.Instances.FullSubcategory
 open import Towers.Implementation
 open import Towers.Test
 import Cubical.Categories.Span as S
-open import Towers.Bounds using (module Bounds)
+open import Towers.Liveness
 open import Towers.Progress using (ProgressPreservationFor)
 
 private
@@ -50,24 +50,26 @@ private
   R : Test C
   R {x} {y} _ = 2 + rank x ≤ rank y
 
-  module Upper = Bounds upper
-  module Lower = Bounds lower
-  module Composite = Bounds (upper I⋆ lower)
+lo : BoundedLiveness lower Q R
+lo x {z = z} d f r = z , ≤-trans d f , ≤-refl , isProp≤ _ _ ,
+  ≤-trans (suc-≤-suc (suc-≤-suc d)) r
 
-lo : Lower.BoundedLiveness Q R
-lo x {z} f r = z , f , ≤-refl , isProp≤ _ _ , r
+hi : BoundedLiveness upper P Q
+hi (a , _) {z = z} d f q = (b , tt) , zero-≤ ,
+  ≤-trans ≤-sucℕ (≤-trans (suc-≤-suc (suc-≤-suc d)) q) ,
+  isProp≤ _ _ , ≤-refl
+hi (b , _) {z = z} d f q = Cubical.Data.Empty.rec
+  (<-irrefl (≤-trans (≤-trans (suc-≤-suc (suc-≤-suc d)) q) (bound z)))
+  where
+  bound : (w : Point) → height w ≤ 2
+  bound a = zero-≤
+  bound b = ≤-sucℕ
+  bound c = ≤-refl
+hi (c , ()) d f q
 
-hi : Upper.BoundedLiveness P Q
-hi (a , _) {a} f q = Cubical.Data.Empty.rec (¬-<-zero q)
-hi (a , _) {b} f q = (b , tt) , f , ≤-refl , isProp≤ _ _ , ≤-refl
-hi (a , _) {c} f q = (b , tt) , zero-≤ , ≤-sucℕ , isProp≤ _ _ , ≤-refl
-hi (b , _) {a} f q = Cubical.Data.Empty.rec (¬-<-zero q)
-hi (b , _) {b} f q = Cubical.Data.Empty.rec (¬-<-zero (pred-≤-pred q))
-hi (b , _) {c} f q = Cubical.Data.Empty.rec (<-irrefl q)
-hi (c , ()) f q
-
-fails : Composite.BoundedLiveness P R → ⊥
-fails live with live (((a , tt) , false) , refl) {true} zero-≤ ≤-refl
+fails : BoundedLiveness (upper I⋆ lower) P R → ⊥
+fails live with live (((a , tt) , false) , refl) {false} {true}
+  ≤-refl zero-≤ ≤-refl
 ... | (((z , oz) , false) , e) , _ , _ , _ , p =
   ¬-<-zero (subst (λ w → 0 < height w) e p)
 ... | (((z , oz) , true) , e) , _ = subst visible e oz

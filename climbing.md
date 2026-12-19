@@ -14,14 +14,12 @@ All existentials here give witnesses.
 | [Completeness, all transitions](Towers/Completeness/Properties.agda) | `CompletenessForAllTransitions` | `completeAllId` | `completeAllCompose`, no extra assumptions |
 | [Completeness, simple transitions](Towers/Completeness/Properties.agda) | `Completeness` | `completeId` | `completeCompose`, compatible middle tests |
 | [Observability](Towers/Observation/Properties.agda) | `Observability` | `observableId`, simple identities | `observableCompose`, lower simple lifting, compatible middle tests and `ComposableTests` for suffixes |
-| [Staggered bounded liveness](Towers/Liveness/Staggered/Base.agda) | `StaggeredBoundedLiveness` | `staggeredBoundedId`, test stable under prepending | `staggeredBoundedCompose`, staggered observations and a shared middle test |
-| [Staggered liveness](Towers/Liveness/Staggered/Base.agda) | `StaggeredLiveness` | `staggeredLiveId`, test stable under prepending | `staggeredLiveCompose`, staggered observations and a shared middle test |
 | [Progress preservation](Towers/Progress/Properties.agda) | `ProgressPreservationFor` | `progressId` | `progressCompose`, lower layer lifts the requested progress transition |
 | [Termination soundness](Towers/Progress/Properties.agda) | `TerminationSoundness` | `terminationSoundId` | `terminationSoundCompose`, matching progress structures and lower `SplitFull` |
-| [Cuts](Towers/Cuts/Properties.agda) | `AdmitsCuts` | `cutsId` | `cutsCompose`, no extra assumptions |
-| [Bounded liveness](Towers/Bounds/Properties.agda) | `BoundedLiveness` | `boundedLiveId` | `boundedLiveCompose`, matching middle test and lower `AdmitsCuts` |
-| [Liveness](Towers/Runs/Properties.agda) | `Liveness` | `liveId` | `liveCompose`, matching progress and lower `AdmitsCuts` |
-| [Strong liveness](Towers/Runs/Properties.agda) | `StrongLiveness` | `stronglyLiveId` | `stronglyLiveCompose`, lower output qualifies as an upper atomic step |
+| [Bounded liveness](Towers/Liveness/Bounds/Properties.agda) | `BoundedLiveness` | `boundedLiveId`, test stable under prepending | `boundedLiveCompose`, staggered observations and a shared middle test |
+| [Uniform liveness](Towers/Liveness/Bounds/Properties.agda) | `UniformLiveness` | `uniformLiveId`, stable thresholds | `uniformLiveCompose`, staggered observations and matching middle thresholds |
+| [Liveness](Towers/Liveness/Properties.agda) | `Liveness` | `liveId`, test stable under prepending | `liveCompose`, staggered observations and a shared middle test |
+| [Strong liveness](Towers/Liveness/Properties.agda) | `StrongLiveness` | `stronglyLiveId` | `stronglyLiveCompose`, exact matches and a shared middle step test |
 
 [Implementation](Towers/Implementation.agda) defines the identity and
 composition, upper layer first. The identity proofs use the same test
@@ -74,14 +72,11 @@ No extra transition is appended beyond the supplied endpoint. The law
 accounts for effects. It makes no claim about distinct physical events
 when the semantics identifies them.
 
-[The proofs](Towers/Liveness/Staggered/Properties.agda) relate this to
-the published diagram. Setting $d$ to the identity recovers the original
-bounded guarantee (`startAligned`). Conversely, if prepending any lag
-preserves $Q$, apply the original guarantee to $d \star f$ (`allowLag`).
-Thus for ordinary additive length thresholds the two single-layer
-obligations imply one another. The difference is how we stack layers.
+Setting $d$ to the identity recovers Figure 1. Conversely, for ordinary
+additive length thresholds, prepending $d$ preserves $Q$. We can then
+apply the diagram to $d \star f$. The difference is how we stack layers.
 
-The [staggered span](Towers/Liveness/Staggered/Base.agda) uses the comma
+The [staggered span](Towers/Liveness/Staggered.agda) uses the comma
 category of the upper concrete leg and lower abstract leg. Its middle
 witness is a transition $j_U(x) → \phi_L(y)$, which can be noninvertible.
 The lower layer supplies a middle effect meeting $Q$. The upper layer
@@ -92,17 +87,17 @@ one tick of progress. Neither composition proof requires arbitrary cuts.
 For infinite runs we apply the existing strong-liveness proof to positions
 that include a lag. The end of the residual must be a supplied position.
 The observation may be strictly inside the step, or the initial lag may
-already contain the requested progress. With an aligned start
-and a prefix-closed family, this yields ordinary liveness
-(`startAlignedLive`).
+already contain the requested progress.
 
 [Parity](Towers/Counterexamples/Parity.agda) separates the two composites.
 The upper layer observes zero and the odds. The lower layer visits the
 evens. After zero, the pairs (1, 2), (3, 4), … keep making progress one
-tick apart. Both layers are live, but the ordinary path pullback has no
-further observation. The staggered span records progress between those
-pairs. This gives a liveness result for a different span. In particular,
-it does not provide a simultaneous observation for migration.
+tick apart. The old rule starts at a simultaneous observation and asks
+for a hit in a prefix-closed family. Both layers meet it (`layersLive`),
+yet their path pullback fails it (`alignedFails`). Even the new rule
+fails on that pullback (`exactFails`). Only zero is observed in common.
+The staggered span supports both bounded and infinite liveness. A lag
+witness alone cannot give a simultaneous observation for migration.
 
 ## A missing midpoint
 
@@ -114,13 +109,11 @@ interprets just 0 and 1 by inclusion. Length is the difference of ranks.
 * The lower layer delivers length 2 for every execution of length at least 2.
 * The upper layer delivers length 1 for every execution of length at least 2,
   by cutting at 1.
-* The composite observes only 0. Its length-2 execution has no observable
+* The path pullback observes only 0. Its length-2 execution has no observable
   prefix of positive abstract length (`fails`).
 
-`AdmitsCuts` lets the lower implementation realize the upper cut as a prefix of
-the **given** concrete execution. Realizing that prefix on some other branch
-would not help. The proof appends the remaining two concrete suffixes.
-`cutsCompose` lets this hypothesis propagate up a tower.
+The staggered composite can pair the upper observation at 1 with the
+lower one at 2, retaining the middle effect from 1 to 2.
 
 Use `BoundedLiveness` with progress on both sides for the special case
 where a single concrete progress transition must suffice.
@@ -134,20 +127,19 @@ See `progressCompose` and `completeCompose`.
 
 ## Infinite runs
 
-A tree assigns evidence to cumulative transitions from the starting state.
-It contains the identity, and each membership witness gives a next permitted
-step and membership of the extended transition. An infinite sequence gives such
-a tree by recording positions. Conversely one may iterate the extension
-witness from the root to select a sequence. For ordinary liveness include all
-factorizations of prefixes. From an interior cut one can append the residual
-and the next progress step, using closure of progress under precomposition.
-Strong liveness keeps the actual positions and takes atomic steps as inputs.
+[Effects](Towers/Liveness/Base.agda) assigns evidence to cumulative
+effects from a starting state. Membership may distinguish two occurrences
+of the same effect. Productivity supplies a next permitted step from each
+position and evidence for the extended effect.
 
-The image tree stores a concrete witness for each middle prefix. Lower
-liveness applied to the remaining tree supplies its next step. Upper
-liveness selects a node, whose stored witness yields the composite hit.
-Liveness uses `AdmitsCuts` to close the image under prefixes. Strong liveness
-needs no such closure, but an arbitrary progress block need not be atomic.
+Strong liveness requires an observation at a supplied position. In the
+[composition proof](Towers/Liveness/Properties.agda), each middle
+position retains a concrete witness. The lower guarantee supplies a next
+middle step and the upper guarantee selects a position. Its witness
+supplies the concrete hit. For ordinary liveness the same proof applies
+to positions carrying a residual. If prepending an effect preserves the
+step test, `strong→live` derives ordinary liveness by completing the
+residual and taking one fresh step.
 
 ## Checking
 
@@ -155,7 +147,7 @@ Use the [pinned dependencies](composition.md#checking-the-proofs) with Agda 2.8.
 
 ```sh
 agda Towers/Counterexamples/MissingLift.agda
-agda Towers/Runs.agda
+agda Towers/Liveness.agda
 agda Towers/Counterexamples/Skipped.agda
 agda Towers/Counterexamples/Parity.agda
 ```

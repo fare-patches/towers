@@ -72,9 +72,9 @@ noProgress : Spin.DeadEndFreedom → ⊥
 noProgress free with free tt (true , (λ ()) , (λ x → x) , tt) true
 ... | _ , _ , _ , _ , _ , _ , impossible = impossible
 
-open import Towers.Runs.Base using (module Runs)
+open import Towers.Liveness.Base using (Liveness)
 
--- The tree containing every transition can always take another event.
-notLive : Runs.Liveness spin Spin.AA.isProgress Spin.CC.isProgress → ⊥
-notLive live = live tt (λ _ → Unit) tt
-  (λ _ _ → tt , false , refl , tt) (λ _ _ _ → tt) .snd .snd .snd .snd
+-- The family containing every transition can always take another event.
+notLive : Liveness spin Spin.AA.isProgress Spin.CC.isProgress → ⊥
+notLive live = live ((tt , tt) , true) (λ _ → Unit) tt
+  (λ _ _ → tt , false , refl , tt) .snd .snd .snd .snd
