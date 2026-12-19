@@ -104,7 +104,9 @@
   type={Unpublished research report},
   year={1999},
   note={
-    Unpublished precursor to the implementation theory in FarePhD.
+    This first version treated only rewrite systems. It recorded no
+    effects and made no distinction between transitions with the same
+    source and target.
     Concurrent garbage collection raises the question of when an
     intermediate machine state has a program-level interpretation.
     The thesis traces observability to this report, where I called it
@@ -214,10 +216,12 @@
   year={2016},
   url={https://youtu.be/heU8NyX5Hus},
   note={
-    An introduction to the runtime operations behind the formal
-    properties. Read alongside Rideau2017FCI and Rideau2018 to see
-    how the ability to observe a computation makes a change of
-    implementation possible. Later presentations at {Lisp NYC} in
+    When I revived the theory in 2016, I used categories to abstract
+    over the representation of effects. Distinct morphisms can have
+    the same source and target. Conversely, different sequences of
+    steps can compose to the same morphism. A free category of labelled
+    paths is one possible model when the entire history matters.
+    Later presentations at {Lisp NYC} in
     2017 and {LambdaConf} in 2018 are linked from the Towers README.}}
 
 @Unpublished{Rideau2017FCI,
@@ -273,7 +277,8 @@
     Undefended thesis, first drafted in 2018 and still under revision.
     The central question is what a running program may change while
     preserving the meaning on which its users rely. Part I develops
-    properties of implementations. Part II uses their witnesses to
+    the categorical account of implementations I adopted in 2016.
+    Part II uses witnesses of implementation properties to
     negotiate changes at runtime. Observability lets an interrupted
     computation reach a state at which the change can be made.
     Parts III and IV explore applications and a reflective architecture.
