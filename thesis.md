@@ -539,6 +539,41 @@ composition and hypotheses. Formalize the general control constructions,
 communication constraints and the remaining examples from Chapter 2.
 This development does not cover later thesis chapters.
 
+### Future work — Independently chosen safe points
+
+A compiler built as a whole can arrange for adjacent layers to reach
+safe points together. Independently developed layers may each offer
+frequent safe points without ever agreeing on one again. The current
+`Implementation` uses one span for both observation and realization.
+Its ordinary composition by path pullback aligns the two middle states.
+We will retain that model while investigating how to compose layers
+whose safe points need not coincide.
+
+Let $U$ implement $A$ in $M$ and $L$ implement $M$ in $C$. Write $x$
+and $y$ for witnesses in the upper and lower layers respectively. The
+direction of the simple middle transition depends on which way we travel.
+
+| Operation | Middle transition | What it accomplishes |
+| --- | --- | --- |
+| Climb by observation | $φ_L(y) → j_U(x)$ | Advance from the state reported below to one observable above. |
+| Descend by realization | $j_U(x) → φ_L(y)$ | Advance from the state requested above to one realizable below. |
+
+These directions suggest two comma constructions with admissible lags.
+[Staggered liveness](Towers/Liveness/Staggered.agda) already uses the
+second direction. A future *skew implementation* might carry separate
+observation and realization spans, with laws relating their round trips.
+An open question is whether those laws amount to an adjunction. We
+should determine when using the same span twice with exact matches
+recovers the aligned theory and its composition laws.
+
+The round-trip laws must account for effects. Suppose climbing commits
+us to a simple middle transition $s$ and descending advances by a
+further simple transition $r$. The middle computation must account for
+$s \star r$, even when the composite exceeds either simplicity budget.
+Resuming in place requires a continuation from the interrupted concrete
+state. Migration may instead construct a fresh representation on another
+system. Both must respect the effects committed to during observation.
+
 ## Diagram audit
 
 The identifiers below refer to the supplied `diagram-db.lisp`. Black data
@@ -550,7 +585,7 @@ keeps the written variants distinct where the prose changes a label.
 | `soundness`, `completeness` | The original full inclusion satisfies `isSound` exactly for proposition-valued observation. The reverse direction uses `CompletenessForAllTransitions`. Neither carries a simplicity budget. |
 | `totality`, `fullness` | `SplitTotal`, `SplitLocallyTotal`. Rename the second in the thesis. Both concrete endpoints are inputs for local totality. |
 | `step-completeness` | `StepCompleteness` limits the request to A₁ and allows arbitrary C. The lower layer may need to lift a non-atomic effect. |
-| `weak-completeness` | Retired. The counterexample in §3.2.2 invalidates the composition claim. |
+| `weak-completeness` | Rename to `PrefixCompleteness`. Composition uses upper observability and lower completeness for compatible middle tests. Totality alone fails (§3.2.2). |
 | `non-advancing-preserves-observability` | `PreservesObservation` supplies the endpoint for stuttering transitions. The additional Aˢ conclusion is outside this property. The reversed diagram uses `BackwardLifting`. |
 | `liveness`, `bounded-liveness` | Interior cuts are permitted. A single progress transition is the special bound discussed above. |
 | `strong-liveness`, `bounded-strong-liveness` | Use the supplied boundaries between progressing transitions. `MeasuredStrongLiveness` tests the cumulative effect of an arbitrary segment. The step count specialization requires its own bound. |
