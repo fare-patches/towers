@@ -16,7 +16,7 @@ open import Towers.Skew.Base
 open import Towers.Skew.Adjunction
 open import Towers.Skew.Resumption
 open import Towers.Skew.RoundTrip using (Execution)
-open import Towers.Skew.Observation
+open import Towers.Skew.Totality
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Counterexamples.Fixtures.Effects using (Silent)
 

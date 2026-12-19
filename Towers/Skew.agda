@@ -3,7 +3,8 @@ module Towers.Skew where
 open import Towers.Skew.Base public
 open import Towers.Skew.Adjunction public
 open import Towers.Skew.Lag public
-open import Towers.Skew.Observation public
+open import Towers.Skew.Totality public
+open import Towers.Skew.Prefix public
 open import Towers.Skew.Resumption public
 open import Towers.Skew.RoundTrip public
 open import Towers.Skew.Execution public

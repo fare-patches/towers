@@ -15,6 +15,11 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
 open import Towers.Implementation
+open import Cubical.Data.Unit using (Unit; tt; tt*)
+open import Towers.Test using (Test)
+open import Towers.Completeness.Base using (CompletenessForAllTransitions)
+open import Towers.Observation.Base using (Observability)
+open import Towers.Skew.Prefix
 open import Towers.Progress.Base
 open import Towers.Examples.Fixtures.Chain using (Point; a; b; c; rankProgress)
 
@@ -95,3 +100,30 @@ compositeFails preserve
   impossible a h _ = ¬-<-zero h
   impossible b _ h = ¬-<-zero h
   impossible c h _ = ¬-<-zero h
+
+-- The identity can observe either branch. A comma object with lag
+-- a → b has already committed to b and cannot lift a request for c.
+private
+  anyLag : Test M
+  anyLag _ = Unit
+
+  delayed = prefixed (S.converseSpan upper) anyLag
+
+identityObserves : Observability upper anyLag
+identityObserves x {z} f = z , f , Category.id M , tt , sym (Category.⋆IdR M f)
+
+exactStarts : CompleteFromObservations upper anyLag tt
+exactStarts =
+  observable→completeFromObservations upper anyLag tt identityObserves
+
+arbitraryStartsFail : CompletenessForAllTransitions delayed → ⊥
+arbitraryStartsFail complete
+  with complete (((a , b) , (zero-≤ , ≤-refl , ≤-refl)) , tt)
+            {c} (≤-refl , zero-≤ , ≤-refl) tt*
+... | (((w , y) , k) , _) , ((_ , g) , _) , _ , p , _ =
+  noJoin y g (subst (λ z → M [ z , y ]) p k)
+  where
+  noJoin : ∀ y → M [ b , y ] → M [ c , y ] → ⊥
+  noJoin a f _ = ¬-<-zero (f .fst)
+  noJoin b _ h = ¬-<-zero (h .snd .fst)
+  noJoin c f _ = ¬-<-zero (f .fst)

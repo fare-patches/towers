@@ -25,6 +25,7 @@ open import Towers.Skew.Base
 open import Towers.Skew.RoundTrip
 open import Towers.Skew.Composition
 open import Towers.Skew.Budget
+open import Towers.Skew.Totality
 
 open SkewImplementation
 open RoundTrip
@@ -146,3 +147,23 @@ neitherAllowanceAlone :
   (up (first ⋆⟨ M ⟩ second) ⊎ down (first ⋆⟨ M ⟩ second)) → ⊥
 neitherAllowanceAlone (inl p) = true≢false (sym p)
 neitherAllowanceAlone (inr p) = true≢false (sym p)
+
+-- Even an unlimited prefix cannot get from 11 back to 10. The upper
+-- adjunction therefore does not give total observation. Going up we
+-- only encounter 00, which can reach 10 by setting the first flag.
+noUpperCoverage : (S : Test M) → TotalObservation upper S → ⊥
+noUpperCoverage S cover with cover (true , true)
+... | z , f , _ , _ , p =
+  subst (λ m → M [ (true , true) , m ]) (sym p) f .snd tt
+
+observeAll : TotalObservation B.composite silent
+observeAll = totalAfterCompose (observe lower) (observe upper) {silent} {up}
+  (λ _ → tt , tt , tt , tt , refl)
+  (λ _ → mid , first , refl , tt , refl)
+
+-- Going down we only encounter 10. It can reach 11 by setting the
+-- second flag. Requiring this from 00 would exceed the allowance.
+realizeAll : TotalRealization B.composite silent
+realizeAll = totalAfterCompose (realize upper) (realize lower) {silent} {down}
+  (realizationFromTrips upper silent (hiAdj .unit) (λ _ → tt))
+  (λ _ → (true , true) , second , refl , tt , refl)

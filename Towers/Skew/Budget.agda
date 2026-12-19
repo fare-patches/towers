@@ -16,6 +16,7 @@ open import Cubical.Categories.Instances.FullSubcategory
 import Cubical.Categories.Span.Base as S
 open import Towers.Implementation
 open import Towers.Test
+open import Towers.Liveness.Staggered using (staggered)
 open import Towers.Skew.Base
 open import Towers.Skew.RoundTrip
 open import Towers.Skew.Composition
@@ -48,17 +49,21 @@ private
     open View I
     incl = FullInclusion O P
 
+-- A single directed span composition, shared by both directions.
+withLag : ∀ {ℓ} {A M C : Computation {ℓ}} →
+  Implementation A M → Implementation M C → Test M → Implementation A C
+withLag U L S = restrict (staggered U L) (λ z → S (z .snd))
+
 module Budgeted {ℓ} {A M C : Computation {ℓ}}
                 (U : SkewImplementation A M) (L : SkewImplementation M C)
                 (observationLag realizationLag : Test M) where
   private
     module M = Category M
     module RU = View (realize U)
-    raw = composeSkew U L
 
   composite : SkewImplementation A C
-  composite .observe = restrict (observe raw) (λ z → observationLag (z .snd))
-  composite .realize = restrict (realize raw) (λ z → realizationLag (z .snd))
+  composite .observe = withLag (observe L) (observe U) observationLag
+  composite .realize = withLag (realize U) (realize L) realizationLag
 
   module _ (E : Execution U) (D : Execution L) where
     private ED = executionCompose U L E D
