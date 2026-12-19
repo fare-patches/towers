@@ -98,3 +98,62 @@ noSilentRoundTrip :
 noSilentRoundTrip T δ e =
   true≢false (sym (e .abstractSimple tt) ∙
     sym (e .abstractRoundTrip tt tt true) ∙ e .abstractRoundTrip tt tt false)
+
+open import Cubical.Foundations.Equiv using (idEquiv; isEquiv)
+open import Cubical.Foundations.Isomorphism using (iso; isoToIsEquiv)
+open import Cubical.Categories.Span.Base using (span)
+open import Towers.Skew.Base
+open import Towers.Skew.Budget
+open import Towers.Skew.AlignedAdjunction
+open import Towers.Skew.AdjunctionComposition
+
+-- The upper layer represents only set flags. The lower identity
+-- layer may set the flag on return. Neither lag may consume the event.
+private
+  atSet = span Effects (𝟙⟨ Effects ⟩) report
+  top = aligned atSet
+  bottom = aligned (idImpl A)
+  hi = alignedAdjunction atSet
+    (λ _ _ → isoToIsEquiv (iso (Functor.F-hom report) snd
+      (λ _ → refl) (λ _ → refl)))
+    (𝟙⟨ Effects ⟩) (idTrans (𝟙⟨ Effects ⟩)) (λ _ _ → idEquiv _ .snd)
+    idle simple (λ _ → refl) (λ _ → refl)
+  lo = alignedAdjunction (idImpl A) (λ _ _ → idEquiv _ .snd)
+    finish setFlag (λ _ _ → idEquiv _ .snd) simple simple
+    (λ _ → refl) (λ _ → refl)
+
+  module B = Budgeted top bottom simple simple
+  module K = StackAdjunctions top bottom simple simple hi lo
+  open K.AdvanceLag
+
+  move : K.AdvanceLag
+  move .next r = Functor.F-hom finish (r .fst .snd)
+  move .admitted r = r .snd
+  move .square r = NatTrans.N-hom setFlag (r .fst .snd)
+  move .natural g = cong (Functor.F-hom finish) (g .snd)
+
+  -- Once the destination flag is set, only the event distinguishes
+  -- transitions. Removing the two silent lags leaves precisely that event.
+  unique : ∀ o r → isEquiv (K.wrap o r)
+  unique o r = isoToIsEquiv (iso (K.wrap o r) (λ f → (λ _ → tt) , f .snd)
+    (λ f → ΣPathP (refl , clean (f .snd)))
+    (λ k → ΣPathP (refl , clean (k .snd))))
+    where
+    clean : ∀ b → (K.wrap o r ((λ _ → tt) , b)) .snd ≡ b
+    clean b =
+      let _⋆_ = Category._⋆_ Effects
+      in cong₂ (λ s t → ((s ⋆ b) ⋆ t) ⋆ true) (o .snd) (r .snd) ∙
+         Category.⋆IdR Effects (b ⋆ true) ∙ Category.⋆IdR Effects b
+
+stacked : AdjunctionUpToSimple B.composite idle simple
+  (K.shift move) (K.advance move)
+stacked = K.adjunctionCompose move unique
+
+-- Observe by setting the flag. A concrete event still comes back as
+-- an event, even though the incoming flag change cannot be undone.
+observedEvent :
+  interpretTransition stacked
+    ((((false , tt) , tt) , ((λ _ → tt) , true)) , refl)
+    (((tt , (true , tt)) , ((λ _ → tt) , true)) , refl)
+    ((λ _ → tt) , false) ≡ false
+observedEvent = refl

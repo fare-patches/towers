@@ -114,3 +114,31 @@ fixedReturns = alignedReturn fixed any any tt tt
 noReturnAfterEscape : (rel : EffectRelation F.composite) →
   BoundedReturn F.composite rel any any escaped → ⊥
 noReturnAfterEscape rel ((((v , o) , u) , _) , d , _) = u (d tt)
+
+open import Cubical.Categories.NaturalTransformation.Base
+open import Cubical.Foundations.Equiv using (idEquiv)
+open import Towers.Skew.Transposition
+open import Towers.Skew.AlignedAdjunction
+
+-- Each identity layer translates exactly. In the composite we may
+-- observe true from false, yet choose false as the destination.
+-- Interpreting the concrete identity would have to clear the flag
+-- unless the abstract advance itself is allowed to set it.
+flagAdjunction : AdjunctionUpToSimple layer idle idle
+  (𝟙⟨ Bottom ⟩) (idTrans (𝟙⟨ Bottom ⟩))
+flagAdjunction = alignedAdjunction flags (λ _ _ → idEquiv _ .snd)
+  (𝟙⟨ Bottom ⟩) (idTrans (𝟙⟨ Bottom ⟩)) (λ _ _ → idEquiv _ .snd)
+  idle idle (λ _ → refl) (λ _ → refl)
+
+private
+  module R = View (realize B.composite)
+  unset : R.O.ob
+  unset = (((false , false) , (λ x → x)) , tt)
+
+noIdleAdjunction : {S : Test Bottom} {T : Functor R.O R.O}
+  {δ : NatTrans (𝟙⟨ R.O ⟩) T} →
+  AdjunctionUpToSimple B.composite idle S T δ → ⊥
+noIdleAdjunction e =
+  subst Label (sym (abstractSimple e unset))
+    (interpretTransition e changed unset (λ x → x) tt)
+  where open AdjunctionUpToSimple

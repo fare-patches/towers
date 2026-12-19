@@ -185,6 +185,18 @@ goes from the earlier meaning to the later one.
   transition. Its abstract and concrete effects must both be simple.
   Translating either way and back must give exactly the original effect
   followed by the corresponding effect of that move.
+* [`alignedAdjunction`](Towers/Skew/AlignedAdjunction.agda) translates
+  effects between represented endpoints when both legs are fully faithful.
+  [Termination soundness](Towers/Counterexamples/Terminal.agda) is independent
+  of this round-trip law.
+* [`adjunctionCompose`](Towers/Skew/AdjunctionComposition.agda) gives
+  sufficient conditions for composition. `AdvanceLag` carries the realization
+  lag forward along the two advances, respecting changes of representation.
+  `wrap` surrounds a middle effect with the observation and realization lags
+  and appends the lower advance. If this determines a unique factorization
+  of every such transition, interpretation recovers the middle effect.
+  [Even identity layers](Towers/Counterexamples/SkewUnit.agda) can fail
+  to compose when the permitted lags outrun the outer simplicity budget.
 * For [graph spans](Towers/Skew/Graphs.agda), observation O and
   realization R give a unit from the concrete identity to R after O
   and a comparison from O after R to the later abstract state.

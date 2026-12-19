@@ -13,6 +13,7 @@ open import Towers.Skew.AlignedAdjunction public
 open import Towers.Skew.Graphs public
 open import Towers.Skew.Composition public
 open import Towers.Skew.Budget public
+open import Towers.Skew.AdjunctionComposition public
 open import Towers.Skew.Forward public
 open import Towers.Skew.Discrepancy public
 open import Towers.Skew.Residual public
