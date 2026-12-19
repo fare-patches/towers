@@ -27,21 +27,21 @@ open Progress using (transˡ)
 
 module _ {ℓ} where
   private
-    module Sampling (C : System {ℓ}) (step : Progress C ℓ)
-                    (x : Category.ob C) where
+    module _ (C : System {ℓ}) (step : Progress C ℓ)
+             (x : Category.ob C) where
       open Count C step x
       Arr = Σ[ y ∈ Category.ob C ] C [ x , y ]
       along : (T : AcceptableFuture C x) {a b : Arr} →
         T (a .snd) → a ≡ b → T (b .snd)
       along T t p = subst (λ a → T (a .snd)) p t
 
-      sample : (T : AcceptableFuture C x) → T (Category.id C) →
+      productivePrefix : (T : AcceptableFuture C x) → T (Category.id C) →
         Productive C x step T →
         (n : ℕ) → Σ[ y ∈ Category.ob C ] Σ[ f ∈ C [ x , y ] ]
           Σ[ s ∈ Segment n f ]
           T f × (∀ {z} {u : C [ x , z ]} → At s u → T u)
-      sample T i more zero = _ , _ , start , i , λ p → along T i p
-      sample T i more (suc n) with sample T i more n
+      productivePrefix T i more zero = _ , _ , start , i , λ p → along T i p
+      productivePrefix T i more (suc n) with productivePrefix T i more n
       ... | y , f , s , tf , incl with more f tf
       ... | z , g , pg , tg = z , _ , next s g pg , tg ,
         λ { (inl p) → along T tg p ; (inr at) → incl at }
@@ -53,7 +53,7 @@ module _ {ℓ} where
     T (Category.id C) → Productive C x S T →
     Σ[ y ∈ Category.ob C ] Σ[ f ∈ C [ x , y ] ]
       T f × Count.Segment C S x n f
-  countDiverges C S n x T i more with Sampling.sample C S x T i more n
+  countDiverges C S n x T i more with productivePrefix C S x T i more n
   ... | y , f , s , tf , _ = y , f , tf , s
 
   module _ (C : System {ℓ}) (atomic : Test C)
@@ -95,7 +95,7 @@ module _ {ℓ} where
       (P : Progress A ℓ) (S : Progress C ℓ) (n : ℕ) →
       BoundedStrongLiveness I P S n → StrongLiveness I P S
     boundedStrongLive→strongLive P S n b x T i more
-      with Sampling.sample C S (concrete x) T i more (suc n)
+      with productivePrefix C S (concrete x) T i more (suc n)
     ... | y , f , s , tf , incl with b x s
     ... | z , g , at , pg = z , g , incl at , pg
 
