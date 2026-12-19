@@ -68,7 +68,7 @@ bothTotal = (λ x → x , refl) , (λ x → x , refl)
 upperPrefix : PrefixCompleteness upper
 upperPrefix x {y} h = y , h , ≤-refl , isProp≤ _ _
 
--- Always finish at c, even for the request a → b.
+-- Always finish at c, even for the transition a → b.
 lowerPrefix : PrefixCompleteness lower
 lowerPrefix x {y} h = c , (end x , endRank x) , end y , isProp≤ _ _
 -- The lower layer can overshoot b to c. No suffix from c reaches

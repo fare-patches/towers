@@ -47,7 +47,7 @@ witnesses for $c$ equal, even when the state spaces have higher paths.
 ## Existence and choices
 
 * `isTotal`, `isSurjective`, `isLocallyTotal` and `isFull` assert existence
-  separately for each request. `SplitTotal`, `SplitSurjective`,
+  for each state or transition separately. `SplitTotal`, `SplitSurjective`,
   `SplitLocallyTotal` and `SplitFull` supply the corresponding choices.
 * [`Completeness`](Towers/Completeness/Base.agda) and `Convertibility`
   supply witnesses by default. `isComplete` and `isConvertible` apply
@@ -58,18 +58,18 @@ witnesses for $c$ equal, even when the state spaces have higher paths.
 ## Dynamics
 
 A [test](Towers/Test.agda) classifies transitions and may supply evidence.
-In `Completeness I isSimpleA isSimpleC`, the abstract test limits requests
+In `Completeness I isSimpleA isSimpleC`, the abstract test limits transitions
 and the concrete test limits realizations. In `Observability I isSimple`,
 only the recovery suffix must pass the test.
 
-### Requests and observations
+### Realization and observation
 
 | Agda | What the implementation supplies |
 | --- | --- |
-| `Completeness` | A simple concrete realization of each simple abstract request from the given representative. |
-| `CompletenessForAllTransitions` | A realization of every abstract request, with no simplicity restriction. |
+| `Completeness` | A simple concrete realization of each simple abstract transition from the given representative. |
+| `CompletenessForAllTransitions` | A realization of every abstract transition, with no simplicity restriction. |
 | `StepCompleteness` | A concrete transition realizing each designated abstract step. The concrete transition may be composite. |
-| `PrefixCompleteness` | A realization of the requested transition followed by a continuation chosen by the implementation. |
+| `PrefixCompleteness` | A realization of the given abstract transition followed by a continuation chosen by the implementation. |
 | `Realizability` | Prefix completeness with a simple abstract overshoot, equivalently observability of the converse span. |
 | `Convertibility` | A transition with identity abstract effect between specified representatives of the same abstract state. |
 | `ObservabilityFrom` | For each concrete prefix from j(x), a simple suffix and a transition from x in O whose concrete effect equals the prefix followed by the suffix. |
@@ -154,9 +154,9 @@ goes from the earlier meaning to the later one.
   spans and their chosen answers. Identity lags allow insertion of an
   identity layer. [The flag example](Towers/Counterexamples/SkewUnit.agda)
   shows why removing it can fail with endpoint-preserving span maps.
-* A [`Residual`](Towers/Skew/Residual.agda) continues a particular request
+* A [`Residual`](Towers/Skew/Residual.agda) continues a given transition
   after an initial lag. The remaining work after the lag must give the
-  same effect as the request followed by the allowed final lag.
+  same effect as the transition followed by the allowed final lag.
   [The chain example](Towers/Examples/Residual.agda) skips a state
   that has no representative in either direction.
 * [`UnitCell` and `CounitCell`](Towers/Skew/Adjunction.agda) are span maps
@@ -165,12 +165,40 @@ goes from the earlier meaning to the later one.
   These use exact span composition.
 * [`Resumption`](Towers/Skew/Resumption.agda) reaches a realization of
   the exact observed meaning. `resumePrefix` then uses prefix completeness
-  to continue with a request that may overshoot its destination.
+  to realize an abstract transition with possible overshoot.
 * [`TransitionRealization`](Towers/Skew/Realization.agda) supplies
   `realizeTransition`. The caller specifies the starting observation,
   the destination representative and the abstract transition. The result
   is a concrete transition between those endpoints. `SimpleRealization`
-  relates the test on requests to the test on their concrete effects.
+  relates the abstract and concrete simplicity tests.
+
+### Adjunctions and simple transitions
+
+* [`realizationCounitEquiv`](Towers/Skew/Counit.agda) identifies
+  `TransitionRealization` with a natural transformation between the outer
+  legs of observation followed by realization, composed by comma.
+  This normalized lax counit stands on its own.
+* [`AdjunctionUpToSimple`](Towers/Skew/Transposition.agda) is an optional
+  law on transitions between specified representatives. Realization goes
+  down. Interpretation goes up and may finish at a later representative.
+  The forward move is natural in the destination and independent of the
+  transition. Its abstract and concrete effects must both be simple.
+  Translating either way and back must give exactly the original effect
+  followed by the corresponding effect of that move.
+* For [graph spans](Towers/Skew/Graphs.agda), observation O and
+  realization R give a unit from the concrete identity to R after O
+  and a comparison from O after R to the later abstract state.
+  Both triangles give the specified advance. With identity advance
+  and simple identities we recover Cubical's ordinary O ⊣ R in both
+  directions. [The flag example](Towers/Examples/Adjunction.agda)
+  needs a genuine advance and distinguishes two effects at one state.
+  A second example erases that distinction. It admits a normalized
+  counit but cannot satisfy the round-trip laws with a silent lag.
+* [`leftAdjunction` and `rightAdjunction`](Towers/Skew/Unitors.agda)
+  concern a different pair of operations. On the comma apexes,
+  removing an identity layer is left adjoint to inserting it on the
+  left, and right adjoint to inserting it on the right. The lag
+  compares the displaced endpoints and retains its simplicity witness.
 
 ## Homonyms
 
@@ -188,10 +216,10 @@ goes from the earlier meaning to the later one.
   A total implementation may run forever. Total correctness of a program
   requires termination on every input satisfying its precondition.
 * **Completeness.** A complete implementation can realize each permitted
-  request. A complete category has all small limits.
+  abstract transition. A complete category has all small limits.
 * **Realizability.** In Towers, a witness of `Realizability` takes a
-  representative and an abstract request and produces a transition
-  realizing the request up to a simple abstract suffix. Kleene's number
+  representative and an abstract transition and realizes that
+  transition up to a simple abstract suffix. Kleene's number
   realizability explains what counts as computational evidence for an
   arithmetic formula.
 * **Observability.** In Towers, a simple suffix must make the whole

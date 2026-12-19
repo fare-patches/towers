@@ -1,5 +1,5 @@
 {-
-  Completeness lifts a requested abstract transition from a specified
+  Completeness lifts an abstract transition from a specified
   representative. Each layer chooses its own tests for simplicity.
 -}
 module Towers.Completeness.Base where
@@ -33,7 +33,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
     Σ[ y ∈ O.ob ] Σ[ f ∈ O.Hom[ x , y ] ] Σ[ k ∈ A [ z , φ ⟅ y ⟆ ] ]
       Functor.F-hom φ f ≡ (h ⋆⟨ A ⟩ k)
 
--- Apply the modality to each answer, so a mere lift of every request
+-- Apply the modality to each answer, so a mere lift of each transition
 -- does not require choosing a single function that supplies all lifts.
 module ModalCompleteness (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
                     (I : Implementation A C) where

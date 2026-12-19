@@ -1,6 +1,6 @@
 {-
-  On a → b → c both legs omit b. A request to stop at b can be
-  completed at c. The next request b → c has already been fulfilled.
+  On a → b → c both legs omit b. Realizing a → b can take us to c.
+  The subsequent b → c has then already been performed.
 -}
 module Towers.Examples.Residual where
 
@@ -75,7 +75,7 @@ private
   join : ComposableTests {C = M} idle small small
   join {x} {y} {z} f g p sg = subst (λ w → near w z) (sym p) sg
 
-  -- Run both requests in the realization direction. The shared
+  -- Run both transitions in the realization direction. The shared
   -- witness can immediately serve as the next observation.
   start = continueAfterLag (reverseSkew (aligned partial))
     {alignedEffects (S.converseSpan partial)} {idle} {small} {small}

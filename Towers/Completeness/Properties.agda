@@ -1,5 +1,5 @@
 {-
-  Lift requests along paths and compose complete implementations.
+  Lift transitions along paths and compose complete implementations.
 -}
 module Towers.Completeness.Properties where
 

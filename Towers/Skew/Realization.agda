@@ -1,6 +1,6 @@
 {-
   Given an observation and a chosen destination representative, realize
-  the abstract request as a concrete transition between them. Moving
+  the abstract transition as a concrete transition between them. Moving
   either endpoint along an apex morphism composes its concrete effect
   before or after that transition.
 -}

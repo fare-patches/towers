@@ -7,6 +7,9 @@ open import Towers.Skew.Totality public
 open import Towers.Skew.Prefix public
 open import Towers.Skew.Resumption public
 open import Towers.Skew.Realization public
+open import Towers.Skew.Counit public
+open import Towers.Skew.Transposition public
+open import Towers.Skew.Graphs public
 open import Towers.Skew.Composition public
 open import Towers.Skew.Budget public
 open import Towers.Skew.Forward public
@@ -15,3 +18,4 @@ open import Towers.Skew.Residual public
 open import Towers.Skew.Alignment public
 open import Towers.Skew.Switch public
 open import Towers.Skew.Laws public
+open import Towers.Skew.Unitors public

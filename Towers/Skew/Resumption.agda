@@ -43,7 +43,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 
   -- Observation supplies o. Resumption reaches a realization of
   -- exactly its meaning. Only then may prefix completeness overshoot
-  -- the next request. The path p transports a request across equality.
+  -- the next transition. The path p transports it across equality.
   resumePrefix : {S : Test C} → Resumption S →
     PrefixCompleteness (realize I) → (o : O.O.ob) {z : Category.ob A} →
     (h : A [ O.concrete o , z ]) →

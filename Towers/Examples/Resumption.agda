@@ -41,7 +41,7 @@ private
   flag .observe .S.Span.right .Functor.F-id = refl
   flag .observe .S.Span.right .Functor.F-seq _ _ = refl
 
-  -- Every request sets the flag, regardless of the initial state.
+  -- Every realization sets the flag, regardless of the initial state.
   initialize : TransitionRealization flag
   initialize .TransitionRealization.realizeTransition _ _ _ _ = tt
   initialize .TransitionRealization.before _ _ _ = refl
@@ -72,7 +72,7 @@ reportsSetFlag : View.concrete (observe (aligned flags))
   (check (setFlag .fst) .fst) ≡ true
 reportsSetFlag = refl
 
--- Resume at false and request the irreversible step to true.
+-- Resume at false and take the irreversible step to true.
 resumeSetsFlag :
   resumePrefix (aligned flags) {anyStep} (alignedResumption flags anyStep tt)
     (prefixCompleteId Bottom) false {true} (λ _ → tt)

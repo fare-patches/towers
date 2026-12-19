@@ -103,7 +103,7 @@ compositeFails preserve
   impossible c h _ = ¬-<-zero h
 
 -- The identity can observe either branch. A comma object with lag
--- a → b has already committed to b and cannot lift a request for c.
+-- a → b has already committed to b and cannot lift a → c.
 private
   anyLag : Test M
   anyLag _ = Unit

@@ -1,8 +1,8 @@
 {-
-  A request and a lag share their source. A residual continues from
+  A transition and a lag share their source. A residual continues from
   the state actually reached. Its target may be beyond the requested
   destination by a tested transition. Branching can prevent such a
-  square, so the caller supplies it for this particular request.
+  square, so the caller supplies it for this particular transition.
 -}
 module Towers.Skew.Residual where
 
@@ -29,7 +29,7 @@ module _ {ℓ} (C : Computation {ℓ}) where
     ∀ {a b} (f : C [ a , b ]) → Residual Q C.id f
   residualId Q ids f = _ , f , C.id , ids , C.⋆IdL f ∙ sym (C.⋆IdR f)
 
--- For an abstract request use the same square with the spans exchanged.
+-- For an abstract transition use the same square with the spans exchanged.
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   private
     module R = View (realize I)

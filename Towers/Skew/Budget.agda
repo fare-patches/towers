@@ -61,11 +61,11 @@ module Budgeted {ℓ} {A M C : Computation {ℓ}}
     -- The lower layer receives the observation lag, the actual work
     -- and the realization lag, in that order.
     simpleRealizationCompose :
-      {request : Test A} {work subtotal overall : Test M} {result : Test C} →
+      {input : Test A} {work subtotal overall : Test M} {result : Test C} →
       ComposableTests {C = M} observationLag work subtotal →
       ComposableTests {C = M} subtotal realizationLag overall →
-      SimpleRealization E request work → SimpleRealization D overall result →
-      SimpleRealization realization request result
+      SimpleRealization E input work → SimpleRealization D overall result →
+      SimpleRealization realization input result
     simpleRealizationCompose addWork addLag hi lo
       (((v , o) , s) , ps) (((r , w) , t) , pt) h ph =
       let k = E .realizeTransition o r h
@@ -85,11 +85,11 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
   boundedRealizationCompose :
     (E : TransitionRealization U) (D : TransitionRealization L)
-    {request : Test A} {result : Test C} →
-    SimpleRealization E request (budget work) →
+    {input : Test A} {result : Test C} →
+    SimpleRealization E input (budget work) →
     SimpleRealization D (budget ((up + work) + down)) result →
-    SimpleRealization (B.realization E D) request result
-  boundedRealizationCompose E D {request} {result} =
-    B.simpleRealizationCompose E D {request} {budget work} {budget (up + work)}
+    SimpleRealization (B.realization E D) input result
+  boundedRealizationCompose E D {input} {result} =
+    B.simpleRealizationCompose E D {input} {budget work} {budget (up + work)}
       {budget ((up + work) + down)} {result}
       (add up work) (add (up + work) down)
