@@ -10,7 +10,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
-open import Towers.Liveness.Staggered using (staggered)
+open import Towers.Comma using (commaCompose)
 open import Towers.Skew.Base
 open import Towers.Skew.Execution
 
@@ -26,8 +26,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     module OL = View (observe L)
 
   composeSkew : SkewImplementation A C
-  composeSkew .realize = staggered (realize U) (realize L)
-  composeSkew .observe = staggered (observe L) (observe U)
+  composeSkew .realize = commaCompose (realize U) (realize L)
+  composeSkew .observe = commaCompose (observe L) (observe U)
 
   module _ (E : RequestExecution U) (D : RequestExecution L) where
     executionCompose : RequestExecution composeSkew

@@ -10,7 +10,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Progress.Base using (Progress)
-open import Towers.Liveness.Staggered
+open import Towers.Comma
 open import Towers.Paths
 open import Towers.Liveness.Base
 
@@ -121,10 +121,10 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   -- include the lag. Reattach the middle residual at the matched target.
   liveCompose :
     Liveness U P Q → Liveness L Q R →
-    Liveness (staggered U L) P R
+    Liveness (commaCompose U L) P R
   liveCompose hi lo ((((x , y) , d) , c) , r) T root more
-    with stronglyLiveCompose (staggered U (idImpl M))
-      (staggered L (idImpl C)) P Q R hi lo
+    with stronglyLiveCompose (commaCompose U (idImpl M))
+      (commaCompose L (idImpl C)) P Q R hi lo
       ((((x , VL.φ ⟅ y ⟆) , d) , ((y , c) , r)) , refl) T root more
   ... | ((((w , m) , e) , ((z , b) , s)) , path) ,
         ((((h , u) , up) , ((g , f) , low)) , match) , tf , ph =
@@ -161,7 +161,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
        Category.⋆Assoc C g e h ∙ sym (Category.⋆IdR C _))
 
     finish : Hit I P x Prefix →
-      Hit (staggered I (idImpl C)) P ((x , c) , d) T
+      Hit (commaCompose I (idImpl C)) P ((x , c) , d) T
     finish (y , g , (z , f , e , tf , p) , pg) =
       ((y , z) , e) , ((g , f) , p) , tf , pg
 

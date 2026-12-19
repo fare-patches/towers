@@ -18,6 +18,7 @@ open import Cubical.Categories.Instances.FullSubcategory
 import Cubical.Categories.Span as S
 open import Towers.Implementation
 open import Towers.Progress.Base using (Progress)
+open import Towers.Comma
 open import Towers.Liveness
 open import Towers.Examples.Fixtures.Chain using (chain; rankProgress)
 
@@ -90,10 +91,10 @@ private
   lowerLive : Liveness lower Q R
   lowerLive = stepBound→live lower Q R lo
 
-staggeredBound : BoundedLiveness (staggered upper lower) P R
+staggeredBound : BoundedLiveness (commaCompose upper lower) P R
 staggeredBound = boundedLiveCompose upper lower P Q R hi lo
 
-staggeredLive : Liveness (staggered upper lower) P R
+staggeredLive : Liveness (commaCompose upper lower) P R
 staggeredLive = liveCompose upper lower P Q R upperLive lowerLive
 
 -- Both original layers are live even in the old sense.

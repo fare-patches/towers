@@ -125,8 +125,10 @@ goes from the earlier meaning to the later one.
   it passes a test and the result at its destination. `TotalAfter`
   supplies such an answer for every input. Its two specializations
   are `TotalRealization` and `TotalObservation`.
-* [`withLag`](Towers/Skew/Budget.agda) stores a tested middle transition
-  in the comma apex. `Budgeted` uses independent tests going up and down.
+* [`commaCompose` and `commaComposeWithLag`](Towers/Comma.agda) let
+  adjacent layers observe at different safe points. The first admits
+  any forward transition between them. The second tests that transition.
+  [`Budgeted`](Towers/Skew/Budget.agda) uses independent tests going up and down.
   [`afterComposeEquiv`](Towers/Skew/Totality.agda) identifies successive
   answers in the two layers with an answer in the composite.
 * [`ForwardObservation`](Towers/Skew/Forward.agda) accounts for a run

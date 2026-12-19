@@ -19,7 +19,7 @@ open import Towers.Test using (Test)
 open import Towers.Progress.Atomic
   using (ContainsAtLeast; atomicProgress; addStep; append)
 open import Towers.Liveness.Base
-open import Towers.Liveness.Staggered
+open import Towers.Comma
 open import Towers.Liveness.Bounds.Base
 
 open ProgressMeasure using (measure; atLeast)
@@ -148,7 +148,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   boundedLiveCompose :
     (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) →
     BoundedLiveness U P Q → BoundedLiveness L Q R →
-    BoundedLiveness (staggered U L) P R
+    BoundedLiveness (commaCompose U L) P R
   boundedLiveCompose P Q R hi lo ((x , y) , d) r f rf with lo y r f rf
   ... | z , g , s , eq , q with hi x d (Functor.F-hom VL.φ g) q
   ... | w , h , e , square , p =
@@ -157,7 +157,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   uniformLiveCompose :
     (F : ℕ → Progress A ℓ) (G : ℕ → Progress M ℓ) (H : ℕ → Progress C ℓ) →
     UniformLiveness U F G → UniformLiveness L G H →
-    UniformLiveness (staggered U L) F H
+    UniformLiveness (commaCompose U L) F H
   uniformLiveCompose F G H hi lo n with hi n
   ... | m , upper with lo m
   ... | k , lowerLive = k , boundedLiveCompose (F n) (G m) (H k)

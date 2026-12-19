@@ -20,13 +20,13 @@ open import Towers.Structural using (SplitTotal; SplitSurjective)
 open import Towers.Observation.Base using (Observability)
 open import Towers.Completeness.Base using (Realization)
 open import Towers.Skew.Base
-open import Towers.Skew.Budget using (withLag)
+open import Towers.Comma using (commaComposeWithLag)
 open import Towers.Skew.Totality
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
          (S : Test A) where
   prefixed : Implementation A C
-  prefixed = withLag (idImpl A) I S
+  prefixed = commaComposeWithLag (idImpl A) I S
 
   private
     open View I

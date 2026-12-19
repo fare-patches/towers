@@ -1,0 +1,97 @@
+% Sources for Towers, in chronological order. Keys shared with thesis.bib.
+
+@Article{Makkai1996,
+  author={Michael Makkai},
+  title={Avoiding the axiom of choice in general category theory},
+  journal={Journal of Pure and Applied Algebra},
+  volume={108},
+  number={2},
+  pages={109--173},
+  year={1996},
+  doi={10.1016/0022-4049(95)00029-1},
+  note={
+    Anafunctors separate the existence of representatives from a choice
+    of them. Towers makes this distinction for both states and transitions.
+    A choice of lifts alone need not respect composition.}}
+
+@Article{Roberts2012,
+  author={David Michael Roberts},
+  title={Internal categories, anafunctors and localisations},
+  journal={Theory and Applications of Categories},
+  volume={26},
+  number={29},
+  pages={788--829},
+  year={2012},
+  note={
+    Page 789 gives the span description of anafunctors. Read an
+    implementation from abstract to concrete. Totality and local totality
+    supply surjectivity on objects and fullness of the abstract leg.
+    To obtain an anafunctor one also needs faithfulness of that leg.}}
+
+@Article{Szlachanyi2012,
+  author={Kornél Szlachányi},
+  title={Skew-monoidal categories and bialgebroids},
+  journal={Advances in Mathematics},
+  volume={231},
+  number={3--4},
+  pages={1694--1730},
+  year={2012},
+  doi={10.1016/j.aim.2012.06.027},
+  url={https://arxiv.org/abs/1201.4981},
+  note={
+    Definition 2.1 allows directed unit constraints. One inserts a unit
+    and the other removes one. Both maps in Towers.Skew.Laws insert a
+    layer. The analogy stops there. See Baumann2025 for the role of the
+    comparison maps in removing a layer.}}
+
+@InProceedings{Rideau2018Climbing,
+  author={François-René Rideau},
+  title={Climbing Up the Semantic Tower — at Runtime},
+  booktitle={Off the Beaten Track (OBT 2018), co-located with POPL 2018},
+  location={Los Angeles, CA, USA},
+  year={2018},
+  month=jan,
+  url={https://arxiv.org/pdf/2606.04034},
+  note={
+    The runtime protocol motivates composing observation with completeness.
+    If the lower layer stops first, the upper layer may need a further
+    transition to reach its own safe point. The lower layer must then
+    realize that transition. Towers.Observation.Composition makes this
+    dependency explicit.}}
+
+% TODO after merging skew-implementation: email Roland Baumann about
+% the lag tests and the role of lax maps in removing identity layers.
+@PhdThesis{Baumann2025,
+  author={Roland Baumann},
+  title={A Weakly Unital 3-Category of Spans with Comma Object Composition},
+  school={Case Western Reserve University},
+  year={2025},
+  month=may,
+  url={https://rave.ohiolink.edu/etdc/view?acc_num=case1743530918038708},
+  note={
+    Sections 2.3 and 4.2 describe the comma composition used in
+    Towers.Comma. The middle morphism records how far the lower layer
+    has advanced since the upper observation. Towers can restrict this
+    lag by a test. Section 2.5 pairs identity insertion with removal by
+    a lax map of spans. The lag itself compares the displaced endpoints.
+    The flag counterexample in Towers.Counterexamples.SkewUnit rules out
+    such a removal with strict endpoint agreement. For future work on
+    lax comparisons, check whether the new lag, including both endpoint
+    adjustments, still fits the budget. The adjunctions in Section 2.5
+    concern identity layers and leave open the relation between
+    observation and realization.}}
+
+@Misc{Rideau2026,
+  author={François-René Rideau},
+  title={Creators, Turtles and Puppeteers: Three Axes of Runtime Reflection for Simpler, Safer Computing},
+  year={2026},
+  month=dec,
+  eprint={2612.24412},
+  archiveprefix={arXiv},
+  primaryclass={cs.PL},
+  url={https://arxiv.org/abs/2612.24412},
+  note={
+    Migration motivates giving observation and realization distinct
+    spans. A running computation can stop where the old implementation
+    can report its state, then resume where the new one can realize it.
+    Towers.Skew tracks the intervening effects and their budgets.}}

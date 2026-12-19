@@ -41,6 +41,9 @@ For example, `Towers.Completeness` re-exports
 [the lifting conditions](Towers/Completeness/Base.agda) and
 [their proofs](Towers/Completeness/Properties.agda).
 
+The [annotated bibliography](towers.bib) connects the proofs to prior work
+and points out where the hypotheses differ.
+
 ## Papers and talks by François-René Rideau
 
 ### Papers

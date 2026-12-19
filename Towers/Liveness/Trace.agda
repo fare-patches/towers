@@ -13,7 +13,7 @@ open import Towers.Implementation
 open import Towers.Progress.Base using (Progress)
 open import Towers.Trace
 open import Towers.Liveness.Base
-open import Towers.Liveness.Staggered
+open import Towers.Comma
 
 open Progress using (isProgress)
 
@@ -90,8 +90,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
          (P : Progress A ℓ) (Q : Progress C ℓ) where
   TraceLiveness : Type ℓ
-  TraceLiveness = StrongTraceLiveness (staggered I (idImpl C)) P Q
+  TraceLiveness = StrongTraceLiveness (commaCompose I (idImpl C)) P Q
 
   traceLiveness : (Liveness I P Q → TraceLiveness) ×
                   (TraceLiveness → Liveness I P Q)
-  traceLiveness = strongTraceLiveness (staggered I (idImpl C)) P Q
+  traceLiveness = strongTraceLiveness (commaCompose I (idImpl C)) P Q

@@ -12,11 +12,9 @@ open import Cubical.Data.Nat using (ℕ; _+_)
 open import Cubical.Data.Nat.Order using (_≤_)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
-open import Cubical.Categories.Instances.FullSubcategory
-import Cubical.Categories.Span.Base as S
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Liveness.Staggered using (staggered)
+open import Towers.Comma using (commaComposeWithLag)
 open import Towers.Skew.Base
 open import Towers.Skew.Execution
 open import Towers.Skew.Composition
@@ -38,19 +36,6 @@ module _ {ℓ} (C : Computation {ℓ}) (S : Test C) where
   simpleExecutionId : SimpleExecution (executionId C) S S
   simpleExecutionId _ _ _ p = p
 
-private
-  restrict : ∀ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) →
-    (View.O.ob I → Type ℓ) → Implementation A C
-  restrict I P = S.span (FullSubcategory O P) (φ ∘F incl) (j ∘F incl)
-    where
-    open View I
-    incl = FullInclusion O P
-
--- A single directed span composition, shared by both directions.
-withLag : ∀ {ℓ} {A M C : Computation {ℓ}} →
-  Implementation A M → Implementation M C → Test M → Implementation A C
-withLag U L S = restrict (staggered U L) (λ z → S (z .snd))
-
 module Budgeted {ℓ} {A M C : Computation {ℓ}}
                 (U : SkewImplementation A M) (L : SkewImplementation M C)
                 (observationLag realizationLag : Test M) where
@@ -58,8 +43,10 @@ module Budgeted {ℓ} {A M C : Computation {ℓ}}
     module M = Category M
 
   composite : SkewImplementation A C
-  composite .observe = withLag (observe L) (observe U) observationLag
-  composite .realize = withLag (realize U) (realize L) realizationLag
+  composite .observe =
+    commaComposeWithLag (observe L) (observe U) observationLag
+  composite .realize =
+    commaComposeWithLag (realize U) (realize L) realizationLag
 
   module _ (E : RequestExecution U) (D : RequestExecution L) where
     private ED = executionCompose U L E D

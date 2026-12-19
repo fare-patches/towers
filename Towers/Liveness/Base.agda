@@ -12,7 +12,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Progress.Base using (Progress)
-open import Towers.Liveness.Staggered
+open import Towers.Comma
 
 open Progress using (isProgress)
 
@@ -46,4 +46,4 @@ module _ {ℓ} where
   -- Include the lag both at the start and at the hit.
   Liveness : {A C : Computation {ℓ}} → Implementation A C →
     Progress A ℓ → Progress C ℓ → Type (ℓ-suc ℓ)
-  Liveness {C = C} I = StrongLiveness (staggered I (idImpl C))
+  Liveness {C = C} I = StrongLiveness (commaCompose I (idImpl C))
