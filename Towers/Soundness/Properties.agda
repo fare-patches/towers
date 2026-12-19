@@ -36,14 +36,14 @@ module _ {ℓ} where
   soundCompose U L hi lo =
     isEmbedding-∘ (lo .fst) (P.embedding₂ (hi .fst)) ,
     fullyFaithfulCompose U L (hi .snd) (lo .snd)
-    where module P = PathPullback (View.j U) (View.Φ L)
+    where module P = PathPullback (View.j U) (View.φ L)
 
   observationUnique : (I : Implementation A C) → isSound I →
     (c : Category.ob C) → isProp (View.ObservationWitness I c)
   observationUnique I h = isEmbedding→hasPropFibers (h .fst)
 
   sound→injective : (I : Implementation A C) → isSound I → Injectivity I
-  sound→injective I h x y e = cong (Functor.F-ob (View.Φ I))
+  sound→injective I h x y e = cong (Functor.F-ob (View.φ I))
     (isEmbedding→Inj (h .fst) x y e)
 
 module _ {ℓ} where

@@ -19,11 +19,11 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
   open View I
 
   Realization : Test C → (x : O.ob) → {z : Category.ob A} →
-    A [ Φ ⟅ x ⟆ , z ] → Type ℓ
+    A [ φ ⟅ x ⟆ , z ] → Type ℓ
   Realization isSimpleC x {z} h =
     Σ[ y ∈ O.ob ] Σ[ g ∈ O.Hom[ x , y ] ] isSimpleC (effect g) ×
-      (Σ[ p ∈ Φ ⟅ y ⟆ ≡ z ] PathP (λ i → A [ Φ ⟅ x ⟆ , p i ])
-        (Functor.F-hom Φ g) h)
+      (Σ[ p ∈ φ ⟅ y ⟆ ≡ z ] PathP (λ i → A [ φ ⟅ x ⟆ , p i ])
+        (Functor.F-hom φ g) h)
 
 -- Apply the modality to each answer, so a mere lift of every request
 -- does not require choosing a single function that supplies all lifts.
@@ -34,7 +34,7 @@ module ModalCompleteness (D : ModalFamily) {ℓ} {A C : System {ℓ}}
 
   Completeness : Test A → Test C → Type ℓ
   Completeness isSimpleA isSimpleC = (x : O.ob) {z : Category.ob A}
-    (h : A [ Φ ⟅ x ⟆ , z ]) → isSimpleA h → ◯ (Realization I isSimpleC x h)
+    (h : A [ φ ⟅ x ⟆ , z ]) → isSimpleA h → ◯ (Realization I isSimpleC x h)
 
   CompletenessForAllTransitions : Type ℓ
   CompletenessForAllTransitions =
@@ -42,9 +42,9 @@ module ModalCompleteness (D : ModalFamily) {ℓ} {A C : System {ℓ}}
 
   -- Conversion lifts the abstract identity along a path of meanings.
   Convertibility : Type ℓ
-  Convertibility = (x y : O.ob) (p : Φ ⟅ x ⟆ ≡ Φ ⟅ y ⟆) →
-    ◯ (Σ[ f ∈ O.Hom[ x , y ] ] Functor.F-hom Φ {x} {y} f ≡
-      subst (λ a → A [ Φ ⟅ x ⟆ , a ]) p (Category.id A))
+  Convertibility = (x y : O.ob) (p : φ ⟅ x ⟆ ≡ φ ⟅ y ⟆) →
+    ◯ (Σ[ f ∈ O.Hom[ x , y ] ] Functor.F-hom φ {x} {y} f ≡
+      subst (λ a → A [ φ ⟅ x ⟆ , a ]) p (Category.id A))
 
 open ModalCompleteness identityFamily public
   using (Completeness; CompletenessForAllTransitions; Convertibility)

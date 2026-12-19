@@ -44,7 +44,7 @@ module _ {ℓ} where
 
       RestrictedObservability : (valid : Category.ob A → Type ℓ) → Type ℓ
       RestrictedObservability valid =
-        (x : O.ob) → valid (Φ ⟅ x ⟆) → ObservabilityFrom I isSimple x
+        (x : O.ob) → valid (φ ⟅ x ⟆) → ObservabilityFrom I isSimple x
 
       BudgetedObservability : Test C → Type ℓ
       BudgetedObservability budget =
@@ -55,7 +55,7 @@ module _ {ℓ} where
         BudgetedObservability (within {C = C} cost n)
 
       meaning : ∀ {z} → Recovery isSimple z → Category.ob A
-      meaning r = Φ ⟅ r .fst ⟆
+      meaning r = φ ⟅ r .fst ⟆
 
       -- E can be equality or equivalence modulo simple reductions.
       UniqueUpTo : (Category.ob A → Category.ob A → Type ℓ) → Type ℓ

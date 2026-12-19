@@ -20,14 +20,14 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
 
   liftAlong : {isSimpleA : Test A} {isSimpleC : Test C} →
     Completeness I isSimpleA isSimpleC →
-    (x : O .ob) {m z : A .ob} (p : Φ ⟅ x ⟆ ≡ m)
+    (x : O .ob) {m z : A .ob} (p : φ ⟅ x ⟆ ≡ m)
     (h : A [ m , z ]) → isSimpleA h →
     Σ[ y ∈ O .ob ] Σ[ g ∈ O [ x , y ] ] isSimpleC (j .F-hom g) ×
-      (Σ[ q ∈ Φ ⟅ y ⟆ ≡ z ] PathP (λ i → A [ p i , q i ]) (Φ .F-hom g) h)
+      (Σ[ q ∈ φ ⟅ y ⟆ ≡ z ] PathP (λ i → A [ p i , q i ]) (φ .F-hom g) h)
   liftAlong {isSimpleA} {isSimpleC} lifting x {z = z} = J (λ m p →
     (h : A [ m , z ]) → isSimpleA h →
     Σ[ y ∈ O .ob ] Σ[ g ∈ O [ x , y ] ] isSimpleC (j .F-hom g) ×
-      (Σ[ q ∈ Φ ⟅ y ⟆ ≡ z ] PathP (λ i → A [ p i , q i ]) (Φ .F-hom g) h))
+      (Σ[ q ∈ φ ⟅ y ⟆ ≡ z ] PathP (λ i → A [ p i , q i ]) (φ .F-hom g) h))
     (lifting x)
 
 module _ {ℓ} (X : System {ℓ}) where

@@ -153,7 +153,7 @@ Both results hold for every span.
 
 If $j$ is full and parallel lifts agree under $\phi$, then
 `Meaning.Descent.meaning` interprets the full image in $A$ without choosing
-lifts. Its `factor` law states `meaning ∘F project ≡ Φ`.
+lifts. Its `factor` law states `meaning ∘F project ≡ φ`.
 `Meaning.necessary` proves that any such interpretation requires agreement,
 and `Meaning.Descent.unique` proves uniqueness on each hom-set.
 These hypotheses alone do not give a unique witness for each observable state.

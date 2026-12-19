@@ -55,7 +55,7 @@ module _ {ℓ} where
           Σ[ u ∈ VU.O.ob ] Σ[ h ∈ VU.O.Hom[ x , u ] ]
           Σ[ v ∈ M [ m , VU.concrete u ] ]
             PathP (λ i → M [ p i , VU.concrete u ]) (VU.effect h) v ×
-            T v × P (Functor.F-hom VU.Φ h)
+            T v × P (Functor.F-hom VU.φ h)
 
         exact : (T : Tree.Nodes M (VU.concrete x)) →
           Upper.Hit P x T → Result refl T
@@ -78,7 +78,7 @@ module _ {ℓ} where
       module Image (x : VL.O.ob) (T : Tree.Nodes C (VL.concrete x))
                    (root : T (Category.id C))
                    (next : Tree.Productive C _ R T) where
-        F = VL.Φ
+        F = VL.φ
         -- Use equality of endpoint/transition pairs so we can transport the
         -- upper observation evidence without assuming it is unique.
         Arr = Σ[ m ∈ Category.ob M ] M [ F ⟅ x ⟆ , m ]

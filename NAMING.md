@@ -45,7 +45,7 @@ An implementation is partial if some abstract state has no implementation.
 
 In composition proofs, `Upper`, `Lower` and `Composite` name the property
 modules for `U`, `L` and `U I⋆ L`. Use `VU`, `VL` and `VC` for their
-respective `View` modules. For example, `VL.Φ` interprets the lower
+respective `View` modules. For example, `VL.φ` interprets the lower
 layer and `Lower.Liveness` states a property of that layer.
 
 ## Structural properties

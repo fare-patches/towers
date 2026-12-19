@@ -36,7 +36,7 @@ module _ {ℓ} where
     BoundedLiveness : Test A → Test C → Type ℓ
     BoundedLiveness P Q = ∀ (x : O.ob) {z} (f : C [ concrete x , z ]) → Q f →
       Σ[ y ∈ O.ob ] Σ[ g ∈ O.Hom[ x , y ] ] Σ[ r ∈ C [ concrete y , z ] ]
-        ((effect g ⋆⟨ C ⟩ r) ≡ f) × P (Functor.F-hom Φ {x} {y} g)
+        ((effect g ⋆⟨ C ⟩ r) ≡ f) × P (Functor.F-hom φ {x} {y} g)
     -- A bound for each demanded abstract threshold. Threshold tests can
     -- come from lengths or from factorization counts.
     UniformLiveness : (ℕ → Test A) → (ℕ → Test C) → Type ℓ

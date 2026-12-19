@@ -55,7 +55,7 @@ module _ {ℓ} {A M C : System {ℓ}}
   observableCompose {isSimpleMU} compat combine hi lo lifting ((x , y) , p) f
     with lo y f
   ... | z , g , s , ss , e with extendAlong U {isSimpleMU} hi x p
-    (VL.Φ .F-hom {y} {z} g)
+    (VL.φ .F-hom {y} {z} g)
   ... | u , h , t , qt , a with lifting z t (compat t qt)
   ... | v , k , sk , q , b =
     ((u , v) , sym q) , ((h , g ⋆⟨ VL.O ⟩ k) , match) ,
@@ -64,10 +64,10 @@ module _ {ℓ} {A M C : System {ℓ}}
      C .⋆Assoc f s (VL.effect k))
     where
     match : PathP (λ i → M [ p i , q (~ i) ]) (VU.effect h)
-      (VL.Φ .F-hom {y} {v} (g ⋆⟨ VL.O ⟩ k))
+      (VL.φ .F-hom {y} {v} (g ⋆⟨ VL.O ⟩ k))
     match = stitch M p (sym q) a
-      ((λ i → VL.Φ .F-hom {y} {z} g ⋆⟨ M ⟩ b (~ i)) ▷
-        sym (VL.Φ .F-seq {y} {z} {v} g k))
+      ((λ i → VL.φ .F-hom {y} {z} g ⋆⟨ M ⟩ b (~ i)) ▷
+        sym (VL.φ .F-seq {y} {z} {v} g k))
 
 module _ {ℓ} where
 
@@ -109,7 +109,7 @@ module _ {ℓ} where
 
       agrees : ∀ {E} (strong : StrongObservability E)
         (idSimple : ∀ {z} → isSimple (Category.id C {z})) (x : O.ob) →
-        E (extend (strong .fst) (concrete x , x , Category.id C)) (Φ ⟅ x ⟆)
+        E (extend (strong .fst) (concrete x , x , Category.id C)) (φ ⟅ x ⟆)
       agrees (obs , unique) idSimple x =
         unique x (Category.id C) (forgetEffect obs x (Category.id C))
           (x , Category.id C , idSimple)

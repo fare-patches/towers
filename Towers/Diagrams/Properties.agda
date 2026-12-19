@@ -59,13 +59,13 @@ module _ {ℓ} where
     backwardCompose : Upper.BackwardLifting P Q → Lower.BackwardLifting Q R →
       Composite.BackwardLifting P R
     backwardCompose hi lo ((x , y) , p) f rf with lo y f rf
-    ... | v , g , qg , eq with along p (Functor.F-hom VL.Φ g) qg
+    ... | v , g , qg , eq with along p (Functor.F-hom VL.φ g) qg
       where
       Goal : (m : Category.ob M) → VU.concrete x ≡ m → Type ℓ
-      Goal m r = (t : M [ VL.Φ ⟅ v ⟆ , m ]) → Q t →
+      Goal m r = (t : M [ VL.φ ⟅ v ⟆ , m ]) → Q t →
         Σ[ u ∈ VU.O.ob ] Σ[ h ∈ VU.O.Hom[ u , x ] ]
-          P (Functor.F-hom VU.Φ h) ×
-          (Σ[ q ∈ VU.concrete u ≡ VL.Φ ⟅ v ⟆ ]
+          P (Functor.F-hom VU.φ h) ×
+          (Σ[ q ∈ VU.concrete u ≡ VL.φ ⟅ v ⟆ ]
             PathP (λ i → M [ q i , r i ]) (VU.effect h) t)
       along : ∀ {m} (r : VU.concrete x ≡ m) → Goal m r
       along = J Goal (hi x)

@@ -22,27 +22,27 @@ module _ {ℓ} where
 
     -- Move the factorization across both middle paths before cutting.
     cutAlong : AdmitsCuts L → (x y : VL.O.ob) (g : VL.O.Hom[ x , y ]) →
-      ∀ {m n a} (p : VL.Φ ⟅ x ⟆ ≡ m) (q : VL.Φ ⟅ y ⟆ ≡ n)
+      ∀ {m n a} (p : VL.φ ⟅ x ⟆ ≡ m) (q : VL.φ ⟅ y ⟆ ≡ n)
       (u : M [ m , a ]) (v : M [ a , n ]) →
-      PathP (λ i → M [ p i , q i ]) (Functor.F-hom VL.Φ g) (u ⋆⟨ M ⟩ v) →
+      PathP (λ i → M [ p i , q i ]) (Functor.F-hom VL.φ g) (u ⋆⟨ M ⟩ v) →
       Σ[ w ∈ VL.O.ob ] Σ[ k ∈ VL.O.Hom[ x , w ] ]
       Σ[ t ∈ C [ VL.concrete w , VL.concrete y ] ]
         ((VL.effect k ⋆⟨ C ⟩ t) ≡ VL.effect g) ×
-        (Σ[ r ∈ VL.Φ ⟅ w ⟆ ≡ a ] PathP (λ i → M [ p i , r i ])
-          (Functor.F-hom VL.Φ k) u)
+        (Σ[ r ∈ VL.φ ⟅ w ⟆ ≡ a ] PathP (λ i → M [ p i , r i ])
+          (Functor.F-hom VL.φ k) u)
     cutAlong cuts x y g {m} {n} {a} p q =
       J Goal (λ u v e → cuts x y g u v (sym e)) (λ i → p i , q i)
       where
       Goal : (z : Category.ob M × Category.ob M) →
-        (VL.Φ ⟅ x ⟆ , VL.Φ ⟅ y ⟆) ≡ z → Type ℓ
+        (VL.φ ⟅ x ⟆ , VL.φ ⟅ y ⟆) ≡ z → Type ℓ
       Goal (b , c) e = (u : M [ b , a ]) (v : M [ a , c ]) →
         PathP (λ i → M [ e i .fst , e i .snd ])
-          (Functor.F-hom VL.Φ g) (u ⋆⟨ M ⟩ v) →
+          (Functor.F-hom VL.φ g) (u ⋆⟨ M ⟩ v) →
         Σ[ w ∈ VL.O.ob ] Σ[ k ∈ VL.O.Hom[ x , w ] ]
         Σ[ t ∈ C [ VL.concrete w , VL.concrete y ] ]
           ((VL.effect k ⋆⟨ C ⟩ t) ≡ VL.effect g) ×
-          (Σ[ r ∈ VL.Φ ⟅ w ⟆ ≡ a ] PathP (λ i → M [ e i .fst , r i ])
-            (Functor.F-hom VL.Φ k) u)
+          (Σ[ r ∈ VL.φ ⟅ w ⟆ ≡ a ] PathP (λ i → M [ e i .fst , r i ])
+            (Functor.F-hom VL.φ k) u)
 
   module _ {A M C : System {ℓ}} (U : Implementation A M)
     (L : Implementation M C) where

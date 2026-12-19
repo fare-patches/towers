@@ -42,9 +42,9 @@ module _ {ℓ} where
     -- progress in a different direction.
     ProgressPreservationFor : Test A → Test C → Type ℓ
     ProgressPreservationFor isProgressA isProgressC =
-      ∀ (x : O.ob) {a} (h : A [ Φ ⟅ x ⟆ , a ]) → isProgressA h →
+      ∀ (x : O.ob) {a} (h : A [ φ ⟅ x ⟆ , a ]) → isProgressA h →
       Σ[ y ∈ O.ob ] Σ[ f ∈ O.Hom[ x , y ] ]
-        isProgressC (effect f) × isProgressA (Functor.F-hom Φ f)
+        isProgressC (effect f) × isProgressA (Functor.F-hom φ f)
 
   module SystemDynamics (X : System {ℓ}) (D : Progress X ℓ) where
     open Progress D
@@ -69,14 +69,14 @@ module _ {ℓ} where
     TerminationSoundness : Type ℓ
     TerminationSoundness = (x : O.ob) {z : Category.ob C} →
       C [ concrete x , z ] → Q.Terminal z →
-      Σ[ oz ∈ ObservationWitness z ] P.Terminal (Φ ⟅ oz .fst ⟆)
+      Σ[ oz ∈ ObservationWitness z ] P.Terminal (φ ⟅ oz .fst ⟆)
 
     DeadEndFreedom : Type ℓ
-    DeadEndFreedom = (x : O.ob) → P.Enabled (Φ ⟅ x ⟆) →
+    DeadEndFreedom = (x : O.ob) → P.Enabled (φ ⟅ x ⟆) →
       {z : Category.ob C} (f : C [ concrete x , z ]) →
       Σ[ y ∈ O.ob ] Σ[ g ∈ C [ z , concrete y ] ]
         Σ[ u ∈ O.Hom[ x , y ] ] (effect u ≡ (f ⋆⟨ C ⟩ g)) ×
-          CC.isProgress (effect u) × AA.isProgress (Functor.F-hom Φ u)
+          CC.isProgress (effect u) × AA.isProgress (Functor.F-hom φ u)
 
     ProgressPreservation : Type ℓ
     ProgressPreservation =
@@ -97,13 +97,13 @@ module _ {ℓ} where
     -- must already have achieved progress at both levels.
     ProgressOrEnabled : Type ℓ
     ProgressOrEnabled = (x y : O.ob) (u : O.Hom[ x , y ]) →
-      P.Enabled (Φ ⟅ x ⟆) →
+      P.Enabled (φ ⟅ x ⟆) →
       (CC.isProgress (effect u)
-        × AA.isProgress (Functor.F-hom Φ {x} {y} u)) ⊎ P.Enabled (Φ ⟅ y ⟆)
+        × AA.isProgress (Functor.F-hom φ {x} {y} u)) ⊎ P.Enabled (φ ⟅ y ⟆)
 
     -- A concrete loop can make progress forever with constant meaning.
     -- Reflection rules this out. Deciding enabledness supplies an actual
     -- transition when the stuck-state alternative is impossible.
     ReflectsProgress : Type ℓ
     ReflectsProgress = (x y : O.ob) (f : O.Hom[ x , y ]) →
-      CC.isProgress (effect f) → AA.isProgress (Functor.F-hom Φ {x} {y} f)
+      CC.isProgress (effect f) → AA.isProgress (Functor.F-hom φ {x} {y} f)

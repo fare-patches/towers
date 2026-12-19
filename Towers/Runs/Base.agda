@@ -30,7 +30,7 @@ module _ {ℓ} where
     Hit : Test A → (x : O.ob) → Tree.Nodes C (concrete x) → Type ℓ
     Hit P x T =
       Σ[ y ∈ O.ob ] Σ[ f ∈ O.Hom[ x , y ] ]
-        T (effect f) × P (Functor.F-hom Φ {x} {y} f)
+        T (effect f) × P (Functor.F-hom φ {x} {y} f)
 
     Liveness : Test A → Test C → Type (ℓ-suc ℓ)
     Liveness P S = (x : O.ob) (T : Tree.Nodes C (concrete x)) →

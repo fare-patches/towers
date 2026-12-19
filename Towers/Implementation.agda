@@ -1,7 +1,7 @@
 {-
   A system is a category of states and transitions. An implementation
   of A in C is a span A ← O → C. Each object of O relates a concrete
-  state j(x) to an abstract state Φ(x). Each morphism of O relates a
+  state j(x) to an abstract state φ(x). Each morphism of O relates a
   concrete effect to its abstract interpretation.
 
   To stack two implementations, match the upper concrete state with
@@ -37,7 +37,7 @@ module _ {ℓ} where
   _I⋆_ = S.composeSpan
 
   module View {A C : System} (I : Implementation A C) where
-    open S.Span I public renaming (apex to O; left to Φ; right to j)
+    open S.Span I public renaming (apex to O; left to φ; right to j)
     module O = Category O
 
     concrete : O.ob → Category.ob C

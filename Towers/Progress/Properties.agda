@@ -56,7 +56,7 @@ module _ {ℓ} where
     progressPreserving→terminationSound obs adv x {z} f stop = oz , noStep
       where
       oz = obs x f stop
-      noStep : P.Terminal (Φ ⟅ oz .fst ⟆)
+      noStep : P.Terminal (φ ⟅ oz .fst ⟆)
       noStep (_ , h , ph) with adv (oz .fst) h ph
       ... | y , g , cg , _ =
         subst Q.Terminal (sym (oz .snd)) stop (concrete y , effect g , cg)
@@ -95,7 +95,7 @@ module _ {ℓ} where
       (Functor.F-seq j u k ∙ cong (λ b → b ⋆⟨ C ⟩ effect k) e ∙
        Category.⋆Assoc C f g (effect k)) ,
       subst CC.isProgress (sym (Functor.F-seq j u k)) (CC.transˡ _ _ ck) ,
-      subst AA.isProgress (sym (Functor.F-seq Φ u k)) (AA.transˡ _ _ ak)
+      subst AA.isProgress (sym (Functor.F-seq φ u k)) (AA.transˡ _ _ ak)
 
     terminationSound→deadEndFree : {isSimple : Test C} →
       Observability I isSimple → ProgressOrEnabled →
@@ -109,7 +109,7 @@ module _ {ℓ} where
       preserve : ProgressPreservation
       preserve x {a} h ph with decide (concrete x)
       ... | inr stop = Cubical.Data.Empty.rec
-        (subst (λ v → P.Terminal (Φ ⟅ v .fst ⟆))
+        (subst (λ v → P.Terminal (φ ⟅ v .fst ⟆))
           (uniq (concrete x) (blocked .fst) (x , refl))
           (blocked .snd) (a , h , ph))
         where blocked = stuck x (Category.id C) stop
@@ -151,6 +151,6 @@ module _ {ℓ} where
     ... | (w , q) , middle with full y w
       (subst (λ c → C [ VL.concrete y , c ]) (sym q) f)
     ... | g , _ with hi x
-      (subst (λ m → M [ m , VL.Φ ⟅ w ⟆ ]) (sym p) (Functor.F-hom VL.Φ g))
+      (subst (λ m → M [ m , VL.φ ⟅ w ⟆ ]) (sym p) (Functor.F-hom VL.φ g))
       middle
     ... | (v , r) , top = (((v , w) , r) , q) , top

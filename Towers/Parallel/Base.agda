@@ -44,7 +44,7 @@ module _ {ℓ} where
 
     independent : Implementation (product A) (product C)
     independent = S.span (product Part.O)
-      (productFunctor Part.O A Part.Φ) (productFunctor Part.O C Part.j)
+      (productFunctor Part.O A Part.φ) (productFunctor Part.O C Part.j)
 
     Ready : (Index → Type ℓ) → Category.ob (product C) → Type ℓ
     Ready selected x = (i : Index) → selected i →

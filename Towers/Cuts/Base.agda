@@ -16,10 +16,10 @@ module _ {ℓ} where
     open View I
     AdmitsCuts : Type ℓ
     AdmitsCuts = ∀ (x y : O.ob) (g : O.Hom[ x , y ]) {a}
-      (u : A [ Φ ⟅ x ⟆ , a ]) (v : A [ a , Φ ⟅ y ⟆ ]) →
-      (u ⋆⟨ A ⟩ v) ≡ Functor.F-hom Φ {x} {y} g →
+      (u : A [ φ ⟅ x ⟆ , a ]) (v : A [ a , φ ⟅ y ⟆ ]) →
+      (u ⋆⟨ A ⟩ v) ≡ Functor.F-hom φ {x} {y} g →
       Σ[ w ∈ O.ob ] Σ[ k ∈ O.Hom[ x , w ] ]
         Σ[ t ∈ C [ concrete w , concrete y ] ]
         ((effect k ⋆⟨ C ⟩ t) ≡ effect g) ×
-        (Σ[ p ∈ Φ ⟅ w ⟆ ≡ a ]
-          PathP (λ i → A [ Φ ⟅ x ⟆ , p i ]) (Functor.F-hom Φ {x} {w} k) u)
+        (Σ[ p ∈ φ ⟅ w ⟆ ≡ a ]
+          PathP (λ i → A [ φ ⟅ x ⟆ , p i ]) (Functor.F-hom φ {x} {w} k) u)

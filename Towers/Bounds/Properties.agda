@@ -83,20 +83,20 @@ module _ {ℓ} where
         Upper.BoundedLiveness P Q → Lower.BoundedLiveness Q R →
         AdmitsCuts L → Composite.BoundedLiveness P R
       boundedLiveCompose hi lo cuts ((x , y) , p) f rf with lo y f rf
-      ... | z , g , r , gr , qg with upper (VL.Φ ⟅ y ⟆) p
-        (Functor.F-hom VL.Φ g) qg
+      ... | z , g , r , gr , qg with upper (VL.φ ⟅ y ⟆) p
+        (Functor.F-hom VL.φ g) qg
         where
         upper : (b : Category.ob M) (e : VU.concrete x ≡ b) →
-          (h : M [ b , VL.Φ ⟅ z ⟆ ]) → Q h →
+          (h : M [ b , VL.φ ⟅ z ⟆ ]) → Q h →
           Σ[ m ∈ VU.O.ob ] Σ[ u ∈ VU.O.Hom[ x , m ] ]
-          Σ[ v ∈ M [ VU.concrete m , VL.Φ ⟅ z ⟆ ] ]
-          PathP (λ i → M [ e i , VL.Φ ⟅ z ⟆ ]) (VU.effect u ⋆⟨ M ⟩ v) h ×
-            P (Functor.F-hom VU.Φ u)
-        upper b = J (λ c e → (h : M [ c , VL.Φ ⟅ z ⟆ ]) → Q h →
+          Σ[ v ∈ M [ VU.concrete m , VL.φ ⟅ z ⟆ ] ]
+          PathP (λ i → M [ e i , VL.φ ⟅ z ⟆ ]) (VU.effect u ⋆⟨ M ⟩ v) h ×
+            P (Functor.F-hom VU.φ u)
+        upper b = J (λ c e → (h : M [ c , VL.φ ⟅ z ⟆ ]) → Q h →
           Σ[ m ∈ VU.O.ob ] Σ[ u ∈ VU.O.Hom[ x , m ] ]
-          Σ[ v ∈ M [ VU.concrete m , VL.Φ ⟅ z ⟆ ] ]
-          PathP (λ i → M [ e i , VL.Φ ⟅ z ⟆ ]) (VU.effect u ⋆⟨ M ⟩ v) h ×
-            P (Functor.F-hom VU.Φ u)) (hi x)
+          Σ[ v ∈ M [ VU.concrete m , VL.φ ⟅ z ⟆ ] ]
+          PathP (λ i → M [ e i , VL.φ ⟅ z ⟆ ]) (VU.effect u ⋆⟨ M ⟩ v) h ×
+            P (Functor.F-hom VU.φ u)) (hi x)
       ... | m , u , v , uv , pu with cutAlong L cuts y z g (sym p) refl
         (VU.effect u) v (λ i → uv (~ i))
       ... | w , k , t , kt , q , e =

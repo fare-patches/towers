@@ -27,9 +27,9 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
 
   PrefixCompleteness : Type ℓ
   PrefixCompleteness = (x : O.ob) {z : Category.ob A}
-    (h : A [ Φ ⟅ x ⟆ , z ]) →
-    Σ[ y ∈ O.ob ] Σ[ f ∈ O.Hom[ x , y ] ] Σ[ k ∈ A [ z , Φ ⟅ y ⟆ ] ]
-      Functor.F-hom Φ f ≡ (h ⋆⟨ A ⟩ k)
+    (h : A [ φ ⟅ x ⟆ , z ]) →
+    Σ[ y ∈ O.ob ] Σ[ f ∈ O.Hom[ x , y ] ] Σ[ k ∈ A [ z , φ ⟅ y ⟆ ] ]
+      Functor.F-hom φ f ≡ (h ⋆⟨ A ⟩ k)
 
 private
   top = FullSubcategory M visible

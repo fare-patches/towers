@@ -29,7 +29,7 @@ module _ {ℓ} where
     BackwardLifting : Test A → Test C → Type ℓ
     BackwardLifting P Q = (z : O.ob) {x : Category.ob C}
       (f : C [ x , concrete z ]) → Q f →
-      Σ[ y ∈ O.ob ] Σ[ g ∈ O.Hom[ y , z ] ] P (Functor.F-hom Φ g) ×
+      Σ[ y ∈ O.ob ] Σ[ g ∈ O.Hom[ y , z ] ] P (Functor.F-hom φ g) ×
         (Σ[ p ∈ concrete y ≡ x ]
           PathP (λ i → C [ p i , concrete z ]) (effect g) f)
 
