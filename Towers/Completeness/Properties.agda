@@ -38,9 +38,6 @@ module _ {ℓ} (X : System {ℓ}) where
   stepCompleteId : (atomic : Test X) → StepCompleteness (idImpl X) atomic
   stepCompleteId atomic x {y} h _ = y , h , tt* , refl , refl
 
-  backwardLiftId : (P : Test X) → BackwardLifting (idImpl X) P P
-  backwardLiftId P x f p = _ , f , p , refl , refl
-
   prefixCompleteId : PrefixCompleteness (idImpl X)
   prefixCompleteId x {z} h = z , h , Category.id X , sym (X .⋆IdR h)
 
@@ -78,21 +75,6 @@ module _ {ℓ} {A M C : System {ℓ}}
   private
     module VU = View U
     module VL = View L
-
-  backwardLiftCompose : (P : Test A) (Q : Test M) (R : Test C) →
-    BackwardLifting U P Q → BackwardLifting L Q R → BackwardLifting (U I⋆ L) P R
-  backwardLiftCompose P Q R hi lo ((x , y) , p) f rf with lo y f rf
-  ... | v , g , qg , eq with along p (Functor.F-hom VL.φ g) qg
-    where
-    Goal : (m : Category.ob M) → VU.concrete x ≡ m → Type ℓ
-    Goal m r = (t : M [ VL.φ ⟅ v ⟆ , m ]) → Q t →
-      Σ[ u ∈ VU.O.ob ] Σ[ h ∈ VU.O.Hom[ u , x ] ]
-        P (Functor.F-hom VU.φ h) ×
-        (Σ[ q ∈ VU.concrete u ≡ VL.φ ⟅ v ⟆ ]
-          PathP (λ i → M [ q i , r i ]) (VU.effect h) t)
-    along : ∀ {m} (r : VU.concrete x ≡ m) → Goal m r
-    along = J Goal (hi x)
-  ... | u , h , ph , q , e = ((u , v) , q) , ((h , g) , e) , ph , eq
 
   -- The lower layer overshoots by d. Observe d from the upper
   -- endpoint, then lift just the simple recovery suffix s exactly.

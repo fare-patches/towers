@@ -25,15 +25,6 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
       (Σ[ p ∈ φ ⟅ y ⟆ ≡ z ] PathP (λ i → A [ φ ⟅ x ⟆ , p i ])
         (Functor.F-hom φ g) h)
 
-  -- Fix the final representative and lift a concrete transition
-  -- ending there. Its source must also admit a representative.
-  BackwardLifting : Test A → Test C → Type ℓ
-  BackwardLifting P Q = (z : O.ob) {x : Category.ob C}
-    (f : C [ x , concrete z ]) → Q f →
-    Σ[ y ∈ O.ob ] Σ[ g ∈ O.Hom[ y , z ] ] P (Functor.F-hom φ g) ×
-      (Σ[ p ∈ concrete y ≡ x ]
-        PathP (λ i → C [ p i , concrete z ]) (effect g) f)
-
   -- The caller chooses the prefix. The implementation chooses the
   -- continuation, with no simplicity requirement on either part.
   PrefixCompleteness : Type ℓ
