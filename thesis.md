@@ -355,6 +355,16 @@ observation at a supplied position. For a step test stable under prepending,
 `strong→live` proves the implication. Progress satisfies this condition
 by `transˡ`. An arbitrary atomic step test need not.
 
+The [infinite-trace diagram](climbing.md#infinite-runs) still applies.
+Each step carries its own morphism. For ordinary liveness, the initial
+lag followed by a finite trace prefix must equal the observed effect
+followed by the new lag. Strong liveness requires the observed effect
+to equal the prefix itself. [`traceLiveness` and
+`strongTraceLiveness`](Towers/Liveness/Trace.agda) prove that quantifying
+over all such traces gives the same obligations as quantifying over all
+rooted productive families. The proofs use neither free histories nor
+sethood of states.
+
 The [choice of categories](#why-categories) determines which positions
 can lie inside a step. In the grid, east and north are both prefixes of
 the same diagonal. Either factorization may witness progress. If the

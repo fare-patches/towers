@@ -127,10 +127,48 @@ See `progressCompose` and `completeCompose`.
 
 ## Infinite runs
 
-[AcceptableFuture](Towers/Liveness/Base.agda) assigns evidence to cumulative
-effects from a starting state. Membership may distinguish two occurrences
-of the same effect. Productivity supplies a next permitted step from each
-position and evidence for the extended effect.
+An [infinite trace](Towers/Trace.agda) records the transition at
+each step. Each $g_n$ must meet the concrete progress test. The
+cumulative effect $f_n$ goes from the initial state to the state at
+index $n$, with $f_0 = 1$ and $f_{n+1} = f_n \star g_n$.
+
+```mermaid
+flowchart LR
+  X["x₀"] -->|"g₀"| A["x₁"]
+  A -->|"g₁"| B["x₂"]
+  B -->|"g₂"| D["x₃"]
+  D -->|"g₃"| E["…"]
+  X -->|"f₂"| B
+  X -->|"f₃"| D
+```
+
+The [productive family](Towers/Liveness/Base.agda) expresses the
+same extension one step at a time. Start with evidence that the
+identity is acceptable. Given any acceptable $f$, productivity
+supplies the dotted part of this commuting triangle.
+
+```mermaid
+flowchart LR
+  X["x"] -->|"acceptable f"| Y["y"]
+  Y -.->|"progress g"| Z["z"]
+  X -.->|"acceptable f ⋆ g"| Z
+```
+
+[The two liveness proofs](Towers/Liveness/Trace.agda) use the diagrams
+in opposite directions.
+
+- Given a trace, `Occurs` makes an effect acceptable by exhibiting
+  an index where the endpoint and cumulative effect agree with it.
+  The index distinguishes repeated visits. Its successor supplies
+  the next step.
+- Given a rooted productive family, `Unfold.trace` iterates the
+  supplied extension function. No choice axiom is needed.
+  `Unfold.included` proves that each prefix is acceptable, so a hit
+  on this trace gives a hit in the family.
+
+The quantifiers matter. A family can contain other branches, so a
+hit somewhere in it need not occur on a particular trace. A guarantee
+for **every** family applies to the family of that very trace.
 
 Strong liveness requires an observation at a supplied position. In the
 [composition proof](Towers/Liveness/Properties.agda), each middle
