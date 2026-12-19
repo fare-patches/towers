@@ -2,6 +2,12 @@
   Reassociating a tower preserves each middle transition and its
   test evidence. Inserting the identity uses an identity lag.
   Removing it would have to eliminate arbitrary admitted lags.
+
+  Reassociation is invertible, while the unit maps go only one way
+  in general. Compare Szlachányi, Skew-monoidal categories and
+  bialgebroids (2012), Definition 2.1, https://arxiv.org/abs/1201.4981.
+  There one map inserts a unit and the other removes one. Here both
+  maps insert an identity layer.
 -}
 module Towers.Skew.Laws where
 

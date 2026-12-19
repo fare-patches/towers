@@ -21,7 +21,9 @@ open import Towers.Skew.Discrepancy using (reverseSkew; BoundedReturn)
 
 open SkewImplementation
 
--- Keep the path identifying the endpoint, including at higher types.
+-- The endpoint path is part of the witness. When objects do not form
+-- a set, distinct paths can identify f with the identity, so this test
+-- need not be a proposition.
 identityLag : ∀ {ℓ} (C : Computation {ℓ}) → Test C
 identityLag C {x} {y} f =
   Σ[ p ∈ y ≡ x ] PathP (λ i → C [ x , p i ]) f (Category.id C)

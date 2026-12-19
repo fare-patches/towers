@@ -185,6 +185,12 @@ goes from the earlier meaning to the later one.
   requires termination on every input satisfying its precondition.
 * **Completeness.** A complete implementation can realize each permitted
   request. A complete category has all small limits.
+* **Realizability.** In Towers, a witness of `Realizability` takes a
+  representative and an abstract request and produces a transition
+  realizing the request up to a simple abstract suffix. Kleene's number
+  realizability explains what counts as computational evidence for an
+  arithmetic formula. Both require a uniform way to produce witnesses
+  for a universal request followed by an existential claim.
 * **Observability.** In Towers, a simple suffix must make the whole
   interrupted execution interpretable. In control theory, observability
   asks whether the initial state can be inferred from the inputs and
