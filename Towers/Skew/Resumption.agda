@@ -2,8 +2,8 @@
   Resuming a particular observation calls for one compatible realization.
   The concrete execution moves forward from the observed state to the
   selected representative. The ordinary span counit in Skew.Adjunction
-  asks for a return from every matching representative. RequestExecution in
-  Skew.RoundTrip goes forward and allows a specified destination.
+  identifies all matching representatives. RequestExecution in
+  Skew.Execution goes forward and allows a specified destination.
 -}
 module Towers.Skew.Resumption where
 
@@ -15,7 +15,7 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Completeness
 open import Towers.Skew.Base
-open import Towers.Skew.RoundTrip using (RequestExecution)
+open import Towers.Skew.Execution using (RequestExecution)
 open import Towers.Structural using (SplitTotal)
 
 open SkewImplementation
@@ -30,7 +30,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     Σ[ r ∈ R.O.ob ] (R.φ ⟅ r ⟆ ≡ O.concrete o) ×
       (Σ[ f ∈ C [ O.φ ⟅ o ⟆ , R.concrete r ] ] small f)
 
-  -- A prefix in a round trip can change the abstract state. To resume
+  -- A realization prefix can change the abstract state. To resume
   -- at the exact meaning we ask for a representative of that state.
   resumeByExecution : (E : RequestExecution I) (S : Test C) →
     SplitTotal (realize I) →

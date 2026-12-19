@@ -1,7 +1,7 @@
 {-
   A concrete flag can only be set. Observation accepts both states.
   Realization always produces the initialized state. Setting the flag
-  permits resumption, while a counit would have to clear it.
+  permits resumption.
 -}
 module Towers.Examples.Resumption where
 
@@ -9,7 +9,6 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Data.Bool using (false; true)
 open import Cubical.Data.Unit using (Unit; tt)
-open import Cubical.Data.Empty using (⊥)
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span.Base as S
 open import Towers.Skew.Base
@@ -18,9 +17,8 @@ open import Towers.Implementation
 open import Towers.Completeness.Properties using (prefixCompleteId)
 open import Towers.Observation.Properties using (observableId)
 open import Towers.Test using (Test)
-open import Towers.Skew.Adjunction
 open import Towers.Skew.Resumption
-open import Towers.Skew.RoundTrip using (RequestExecution)
+open import Towers.Skew.Execution using (RequestExecution)
 open import Towers.Skew.Totality
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Counterexamples.Fixtures.Effects using (Silent)
@@ -54,9 +52,6 @@ observeNow c = c , (λ x → x) , tt , c , refl
 resume : Resumption flag (λ _ → Unit)
 resume = resumeByExecution flag initialize (λ _ → Unit)
   (λ _ → tt , refl) (λ _ _ _ → tt)
-
-noReturn : CounitLag flag (λ _ → Unit) → ⊥
-noReturn back = back false tt refl .fst tt
 
 -- An irreversible abstract prefix. The realization sets the flag
 -- before reporting it. There is no suffix back to false.

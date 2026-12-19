@@ -18,14 +18,11 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Liveness.Staggered using (staggered)
 open import Towers.Skew.Base
-open import Towers.Skew.RoundTrip
+open import Towers.Skew.Execution
 open import Towers.Skew.Composition
 
 open SkewImplementation
 open RequestExecution
-open RoundTrip
-open Triangles
-open RoundTripStructure
 
 module _ {ℓ} {A C : Computation {ℓ}} {I : SkewImplementation A C} where
   private
@@ -59,7 +56,6 @@ module Budgeted {ℓ} {A M C : Computation {ℓ}}
                 (observationLag realizationLag : Test M) where
   private
     module M = Category M
-    module RU = View (realize U)
 
   composite : SkewImplementation A C
   composite .observe = withLag (observe L) (observe U) observationLag
@@ -88,30 +84,6 @@ module Budgeted {ℓ} {A M C : Computation {ℓ}}
       let k = E .run o r h
       in lo v w ((s M.⋆ k) M.⋆ t)
            (addLag (s M.⋆ k) t (addWork s k ps (hi o r h ph)) pt)
-
-  module _ (hi : RoundTripStructure U) (lo : RoundTripStructure L) where
-    private
-      unrestricted = composeRoundTrips U L hi lo
-      top = hi .unit
-      bottom : ∀ a → RoundTrip L (RU.concrete (top a .start))
-      bottom a = lo .unit (RU.concrete (top a .start))
-
-    -- The lower prefix is the whole realization lag. The observation
-    -- allowance must also pay for the upper delay.
-    roundTrips :
-      (∀ a → realizationLag (bottom a .prefix)) →
-      (∀ a → observationLag (bottom a .suffix M.⋆ top a .delay)) →
-      RoundTripStructure composite
-    roundTrips down up .unit a .start = unrestricted .unit a .start , down a
-    roundTrips down up .unit a .finish = unrestricted .unit a .finish , up a
-    roundTrips down up .unit a .prefix = top a .prefix
-    roundTrips down up .unit a .suffix = top a .suffix
-    roundTrips down up .unit a .delay = bottom a .delay
-    roundTrips down up .counit = execute (hi .counit) (lo .counit)
-    roundTrips down up .triangles a .realization r =
-      unrestricted .triangles a .realization (r .fst)
-    roundTrips down up .triangles a .observation o =
-      unrestricted .triangles a .observation (o .fst)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)

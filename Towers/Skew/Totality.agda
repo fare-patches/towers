@@ -21,7 +21,6 @@ open import Towers.Completeness
 open import Towers.Skew.Base
 open import Towers.Skew.Lag using (After; now; bind)
 open import Towers.Skew.Budget using (withLag; module Budgeted)
-open import Towers.Skew.RoundTrip
 
 open SkewImplementation
 
@@ -58,14 +57,6 @@ module _ {ℓ} {A C : Computation {ℓ}} where
 
   TotalRealization : SkewImplementation A C → Test A → Type ℓ
   TotalRealization I = TotalAfter (realize I)
-
-  -- The unit starts at an arbitrary abstract state. Its prefix must
-  -- pass the requested test. Neither triangle is needed.
-  realizationFromTrips : (I : SkewImplementation A C) (S : Test A) →
-    (t : ∀ a → RoundTrip I a) → (∀ a → S (RoundTrip.prefix (t a))) →
-    TotalRealization I S
-  realizationFromTrips I S t ok a =
-    _ , RoundTrip.prefix (t a) , ok a , RoundTrip.start (t a) , refl
 
 module _ {ℓ} (C : Computation {ℓ}) where
   totalAfterId : (S : Test C) → (∀ {x} → S (Category.id C {x})) →

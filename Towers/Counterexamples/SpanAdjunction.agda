@@ -1,7 +1,7 @@
 {-
   One abstract state has two isolated concrete representations.
   Observing and resuming the same representation is always possible.
-  A counit must also get back from the other representation.
+  A span counit would identify the two representations.
 -}
 module Towers.Counterexamples.SpanAdjunction where
 
@@ -19,7 +19,7 @@ open import Towers.Implementation
 open import Towers.Skew.Base
 open import Towers.Skew.Adjunction
 open import Towers.Skew.Resumption
-open import Towers.Skew.RoundTrip using (RequestExecution)
+open import Towers.Skew.Execution using (RequestExecution)
 open import Towers.Soundness.Base
 open import Towers.Test
 open import Towers.Counterexamples.Fixtures.Effects using (Silent)
@@ -49,9 +49,6 @@ unitLag S small = alignedUnitLag encoding S small (λ _ → true , refl)
 
 noCounit : CounitCell paired → ⊥
 noCounit ε = true≢false (returns paired ε false true refl)
-
-noCounitLag : (S : Test C) → CounitLag paired S → ⊥
-noCounitLag S back = true≢false (back false true refl .fst)
 
 resume : (S : Test C) → (∀ {x} → S {x} {x} refl) → Resumption paired S
 resume = alignedResumption encoding

@@ -20,8 +20,6 @@ open import Towers.Test using (Test)
 open import Towers.Completeness.Base using (CompletenessForAllTransitions)
 open import Towers.Observation.Base using (Observability)
 open import Towers.Skew.Prefix
-open import Towers.Skew.RoundTrip using (identityRoundTrips)
-open import Towers.Skew.Coupled
 open import Towers.Progress.Base
 open import Towers.Examples.Fixtures.Chain using (Point; a; b; c; rankProgress)
 
@@ -129,13 +127,3 @@ arbitraryStartsFail complete
   noJoin a f _ = ¬-<-zero (f .fst)
   noJoin b _ h = ¬-<-zero (h .snd .fst)
   noJoin c f _ = ¬-<-zero (f .fst)
-
--- The unit leaves the branch open. Every concrete request is already
--- a translation, with the identity as its extension.
-chosenStarts : Coupled.ObserveFromRealizations (identityRoundTrips M)
-  anyLag (λ _ → tt)
-chosenStarts = Coupled.observeByExtension (identityRoundTrips M)
-  anyLag (λ _ → tt) anyLag
-  (λ x {y} f → y , f , Category.id M , tt ,
-    isProp× isProp≤ (isProp× isProp≤ isProp≤) _ _)
-  (λ _ _ _ → tt)

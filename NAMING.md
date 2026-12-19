@@ -131,17 +131,9 @@ goes from the earlier meaning to the later one.
 * [`Resumption`](Towers/Skew/Resumption.agda) reaches a realization of
   the exact observed meaning. `resumePrefix` then uses prefix completeness
   to continue with a request that may overshoot its destination.
-
-### Checkpoint factorization
-
-[`RoundTripStructure`](Towers/Skew/RoundTrip.agda) studies a separate
-factorization through a checkpoint. `RoundTrip.suffix` goes from the
-reported checkpoint to the requested state. `RequestExecution` runs a
-request from an observation to a specified realization. `SimpleExecution`
-bounds its cost using tests. `Triangles` supplies the apex morphisms
-witnessing both factorizations. This structure alone does not guarantee
-forward observation or an adjunction of spans. The
-[two-flag example](Towers/Examples/Skew.agda) separates the directions.
+* [`RequestExecution`](Towers/Skew/Execution.agda) runs a request from
+  an observation to a specified realization. `SimpleExecution` relates
+  the test on requests to the test on their concrete effects.
 
 ## Homonyms
 
