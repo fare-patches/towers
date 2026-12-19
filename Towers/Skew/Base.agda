@@ -1,7 +1,28 @@
 {-
-  The two directions can have different witnesses and different
-  transition categories. Neither direction has to be total.
--}
+  In an implementation achieved by composing multiple layers,
+  especially written by different teams, we cannot expect
+  the existence of through-observable states that map from
+  the lowest to the highest computations. Instead, when trying to
+  observe the lower computation or realize an upper computation,
+  there may each time be a lag—and always forward, because
+  in general you cannot undo transitions, only move forward.
+  Thus observing may go forward a bit, and so may realizing,
+  and in general the two will not quite be inverses.
+  
+  A skew implementation therefore has two independent spans,
+  each with its own apex, one for observation, the other for realization,
+  each with its own witnesses and transition categories, that need not match.
+  Neither direction has to be total.
+  For both observation and realization, soundness is the lower leg of the span
+  (left for observe, right for realize) being a full embedding.
+  Compatibility between the two spans is expressed by separate properties.
+
+  The simple special case of an aligned implementation
+  uses the same relation in both directions.
+  Exact composition requires matching middle states, and thus in general
+  yields too few combined observations and realizations—if any.
+  Comma composition relaxes this requirement in Skew.Composition.
+}
 module Towers.Skew.Base where
 
 open import Cubical.Foundations.Prelude
