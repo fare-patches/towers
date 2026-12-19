@@ -49,3 +49,11 @@ module _ {ℓ} where
     Ready : (Index → Type ℓ) → Category.ob (product C) → Type ℓ
     Ready selected x = (i : Index) → selected i →
       Part.ObservationWitness i (x i)
+
+    -- Compare the full concrete effect along both observation paths.
+    Observed : (i : Index) {x z : Category.ob (C i)} →
+      Part.ObservationWitness i x → Part.ObservationWitness i z →
+      C i [ x , z ] → Type ℓ
+    Observed i (u , p) (v , q) f =
+      Σ[ h ∈ Part.O i [ u , v ] ]
+        PathP (λ t → C i [ p t , q t ]) (Part.effect i h) f

@@ -41,33 +41,45 @@ module _ {ℓ} where
       (λ i → r i .snd .snd .fst) ,
       (λ t i → r i .snd .snd .snd .fst t) , (λ t i → r i .snd .snd .snd .snd t)
 
-    -- A kernel may request a decidable subset of components. The others
-    -- remain at the very same state and perform the identity effect.
+    -- An external barrier, like a runtime asking selected threads to
+    -- stop at safe points for garbage collection. Only the recovery
+    -- suffix leaves unselected threads idle. They may have run during f.
     module Barrier (selected : Index → Type ℓ)
       (dec : (i : Index) → selected i ⊎ (selected i → ⊥)) where
+
+      -- Selection may carry data. Retain the evidence used to choose
+      -- the starting observation, which need not be unique.
+      ComponentRecovery : (i : Index) {x y z : Category.ob (C i)} →
+        (selected i → Part.ObservationWitness i x) →
+        (selected i → Part.ObservationWitness i z) →
+        C i [ x , y ] → C i [ y , z ] → Type ℓ
+      ComponentRecovery i {y = y} {z} before after f g =
+        ((s : selected i) → Σ[ t ∈ selected i ]
+          Observed i (before t) (after s) (f ⋆⟨ C i ⟩ g)) ×
+        ((selected i → ⊥) →
+          Path (Σ[ w ∈ Category.ob (C i) ] C i [ y , w ])
+            (z , g) (y , Category.id (C i)))
+
       synchronize : (Q : (i : Index) → Test (C i)) →
         ((i : Index) → Observability (I i) (Q i)) →
         ((i : Index) {z : Category.ob (C i)} → Q i (Category.id (C i) {z})) →
-        ∀ {x y} (f : product C [ x , y ]) → Ready selected x →
+        ∀ {x y} (f : product C [ x , y ]) (ox : Ready selected x) →
         Σ[ z ∈ Category.ob (product C) ] Σ[ g ∈ product C [ y , z ] ]
-          Ready selected z × pointwise C Q g × ((i : Index) → (selected i → ⊥) →
-            Path (Σ[ w ∈ Category.ob (C i) ] C i [ y i , w ])
-              (z i , g i) (y i , Category.id (C i)))
+        Σ[ oz ∈ Ready selected z ] pointwise C Q g ×
+          ((i : Index) → ComponentRecovery i (ox i) (oz i) (f i) (g i))
       synchronize Q obs idSimple {y = y} f ox =
         (λ i → r i .fst) , (λ i → r i .snd .fst) , (λ i → r i .snd .snd .fst) ,
         (λ i → r i .snd .snd .snd .fst) , λ i → r i .snd .snd .snd .snd
         where
         r : (i : Index) → Σ[ z ∈ Category.ob (C i) ] Σ[ g ∈ C i [ y i , z ] ]
-          (selected i → Part.ObservationWitness i z) × Q i g ×
-          ((selected i → ⊥) →
-            Path (Σ[ w ∈ Category.ob (C i) ] C i [ y i , w ])
-              (z , g) (y i , Category.id (C i)))
+          Σ[ oz ∈ (selected i → Part.ObservationWitness i z) ]
+            Q i g × ComponentRecovery i (ox i) oz (f i) g
         r i with dec i
         ... | inr no = y i , Category.id (C i) ,
-          (λ yes → Cubical.Data.Empty.rec (no yes)) , idSimple i , λ _ → refl
-        ... | inl yes with ox i yes
-        ... | w , p with extendAlong (I i) {Q i}
-          (obs i) w p (f i)
-        ... | z , _ , g , sg , _ =
+          (λ yes → Cubical.Data.Empty.rec (no yes)) , idSimple i ,
+          (λ yes → Cubical.Data.Empty.rec (no yes)) , λ _ → refl
+        ... | inl yes with extendAlong (I i) {Q i} (obs i)
+          (ox i yes .fst) (ox i yes .snd) (f i)
+        ... | z , h , g , sg , eq =
           Part.concrete i z , g , (λ _ → z , refl) , sg ,
-          λ no → Cubical.Data.Empty.rec (no yes)
+          (λ _ → yes , h , eq) , λ no → Cubical.Data.Empty.rec (no yes)

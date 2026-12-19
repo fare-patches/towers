@@ -527,8 +527,12 @@ covers ordinary recovery and its counterexample.
 ## §§2.3 and 3.3 — Parallel systems
 
 [Parallel](Towers/Parallel/Properties.agda) constructs independent products and proves
-componentwise completeness and recovery. A barrier on a decidable selection
-recovers those components and proves that all others perform identity effects.
+componentwise completeness and recovery. An external barrier resembles a runtime
+asking selected threads to stop for garbage collection. For each selected
+component, `Barrier.synchronize` returns the observation transition and
+a proof that it accounts for the interrupted computation followed by
+the simple recovery suffix. Unselected components perform the identity
+during recovery, regardless of what they did before the barrier.
 The proof assumes identities are simple. It does not assume the product can
 execute on an arbitrary shared machine.
 
