@@ -461,6 +461,15 @@ For the identity, `deadEndFreeId` assumes that progress is decidable
 and that stuttering preserves enabledness. For the converse, recovery must yield progress on both sides or leave
 abstract progress enabled (`ProgressOrEnabled`).
 
+Progress preservation can fail to compose for two independent reasons.
+In [Skipped](Towers/Counterexamples/Skipped.agda) the lower layer skips
+the upper observation. In [BranchChoice](Towers/Counterexamples/BranchChoice.agda)
+all three systems have the same states and every state is observable.
+Both $a → b$ and $a → c$ make middle progress. Only $a → b$ makes
+abstract progress. The lower layer can answer either request with
+$a → c$, its only move from $a$. Thus even perfect agreement on states
+leaves the composite unable to make abstract progress.
+
 [Terminal](Towers/Counterexamples/Terminal.agda) separates the two properties.
 
 * A terminal abstract state makes dead-end freedom vacuous. A concrete
