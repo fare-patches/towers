@@ -90,7 +90,8 @@ module _ {ℓ} {A C : Computation {ℓ}} {I : SkewImplementation A C}
   unitSquare : ∀ {a b} (h : A [ a , b ]) →
     Σ[ w ∈ T.O [ roundTripPoint a , roundTripPoint b ] ]
       (t a .prefix A.⋆ Functor.F-hom T.φ w ≡ h A.⋆ t b .prefix) ×
-      (T.effect w A.⋆ t b .suffix ≡ t a .suffix A.⋆ h)
+      (T.effect w A.⋆ t b .suffix ≡ t a .suffix A.⋆ h) ×
+      (R.effect (w .fst .fst) ≡ translate h)
   unitSquare {a} {b} h =
     let g , p , u =
           adj .triangles a .realization (t b .start) (h A.⋆ t b .prefix)
@@ -104,4 +105,4 @@ module _ {ℓ} {A C : Computation {ℓ}} {I : SkewImplementation A C}
           cong (C._⋆ e)
             (cong (λ z → d C.⋆ k z) (A.⋆Assoc (t a .suffix) h (t b .prefix)) ∙
              sym u)
-    in ((g , f) , square) , p , q
+    in ((g , f) , square) , p , q , u

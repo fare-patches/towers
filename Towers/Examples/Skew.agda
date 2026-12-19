@@ -26,6 +26,7 @@ open import Towers.Skew.RoundTrip
 open import Towers.Skew.Composition
 open import Towers.Skew.Budget
 open import Towers.Skew.Totality
+open import Towers.Skew.Coupled
 
 open SkewImplementation
 open RoundTrip
@@ -167,3 +168,11 @@ realizeAll : TotalRealization B.composite silent
 realizeAll = totalAfterCompose (realize upper) (realize lower) {silent} {down}
   (realizationFromTrips upper silent (hiAdj .unit) (λ _ → tt))
   (λ _ → (true , true) , second , refl , tt , refl)
+
+-- Even from the chosen realization at 10, one concrete step can
+-- escape the image of translation. No permitted delay can undo it.
+escape : (S : Test M) (ok : ∀ a → S (hi .delay)) →
+  Coupled.ObserveFromRealizations hiAdj S ok → ⊥
+escape S ok cover with cover tt {(true , true)} second
+... | (((z , _) , k) , _) , _ , _ , p , _ =
+  subst (λ x → M [ x , mid ]) p k .snd tt
