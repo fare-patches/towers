@@ -1,0 +1,130 @@
+{-
+  A switch covers the input transitions admitted by its caller.
+  It bounds both the recovery and the effect reported to the next
+  layer. Only the chosen answers have to meet the output bound.
+  Exchange the spans to run the same construction downwards.
+-}
+module Towers.Skew.Switch where
+
+open import Cubical.Foundations.Prelude
+open import Cubical.Data.Sigma
+open import Cubical.Categories.Category
+open import Cubical.Categories.Functor.Base
+open import Towers.Implementation
+open import Towers.Test
+open import Towers.Skew.Base
+open import Towers.Skew.Budget using (module Budgeted)
+open import Towers.Skew.Forward
+open import Towers.Skew.Discrepancy
+
+open SkewImplementation
+
+module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+  private
+    module R = View (realize I)
+    module O = View (observe I)
+
+  SwitchAnswer : EffectRelation I → Test A → Test C →
+    (r : R.O.ob) {z : Category.ob C} → C [ R.concrete r , z ] → Type ℓ
+  SwitchAnswer rel output recovery r {z} f =
+    Σ[ o ∈ O.O.ob ] Σ[ k ∈ C [ z , O.φ ⟅ o ⟆ ] ] recovery k ×
+    (Σ[ h ∈ A [ R.φ ⟅ r ⟆ , O.concrete o ] ]
+      output h × rel r o h (f ⋆⟨ C ⟩ k))
+
+  BoundedSwitch : EffectRelation I → Test C → Test A → Test C → Type ℓ
+  BoundedSwitch rel input output recovery =
+    (r : R.O.ob) {z : Category.ob C} (f : C [ R.concrete r , z ]) →
+    input f → SwitchAnswer rel output recovery r f
+
+  switchReturn : {rel : EffectRelation I} {P S : Test C} {Q : Test A} →
+    (∀ {x} → P (Category.id C {x})) → BoundedSwitch rel P Q S →
+    ∀ r → BoundedReturn I rel Q S r
+  switchReturn {rel} ids run r with run r (Category.id C) ids
+  ... | o , k , sk , h , sh , e =
+    o , k , sk , h , sh , subst (rel r o h) (Category.⋆IdL C k) e
+
+  switchFromBounds : {rel : EffectRelation I} {P S T : Test C} {Q : Test A} →
+    ComposableTests {C = C} P S T → ForwardObservation I rel S →
+    BoundsEffects I rel T Q → BoundedSwitch rel P Q S
+  switchFromBounds add report bound r f sf with report r f
+  ... | o , k , sk , h , e =
+    o , k , sk , h , bound r o h _ e (add f k sf sk) , e
+
+module _ {ℓ} (C : Computation {ℓ}) where
+  switchId : (P S : Test C) → (∀ {x} → S (Category.id C {x})) →
+    BoundedSwitch (aligned (idImpl C)) (alignedEffects (idImpl C)) P P S
+  switchId P S ids x {y} f sf =
+    y , Category.id C , ids , f , sf , f , refl , sym (Category.⋆IdR C f)
+
+module _ {ℓ} {A M C : Computation {ℓ}}
+         (U : SkewImplementation A M) (L : SkewImplementation M C)
+         (up down : Test M) (hi : EffectRelation U) (lo : EffectRelation L)
+         where
+  private module B = Budgeted U L up down
+
+  -- Only the incoming lag is prepended to the middle work. The upper
+  -- switch supplies the outgoing lag and accounts for it in its effect.
+  switchCompose : {input recovery : Test C} {work middle : Test M}
+    {output : Test A} →
+    ComposableTests {C = M} down work middle →
+    BoundedSwitch U hi middle output up →
+    BoundedSwitch L lo input work recovery →
+    BoundedSwitch B.composite (compositeEffects U L up down hi lo)
+      input output recovery
+  switchCompose add upper below (((r , s) , d) , sd) f sf =
+    let v , k , sk , m , sm , q = below s f sf
+        o , u , su , h , sh , p = upper r (d ⋆⟨ M ⟩ m) (add d m sd sm)
+    in (((v , o) , u) , su) , k , sk , h , sh , m , q , p
+
+-- At each end a switch may take an input and append a recovery.
+-- In the other direction this end receives the reported effect.
+record SwitchBudget {ℓ} (X : Computation {ℓ}) : Type (ℓ-suc ℓ) where
+  no-eta-equality
+  constructor budget
+  field
+    input output recovery : Test X
+
+open SwitchBudget
+
+module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C)
+         (up : EffectRelation I) (down : EffectRelation (reverseSkew I))
+         (a : SwitchBudget A) (c : SwitchBudget C) where
+  TwoWay : Type ℓ
+  TwoWay = BoundedSwitch I up (c .input) (a .output) (c .recovery) ×
+    BoundedSwitch (reverseSkew I) down (a .input) (c .output) (a .recovery)
+
+  bothReturns : (∀ {x} → a .input (Category.id A {x})) →
+    (∀ {x} → c .input (Category.id C {x})) → TwoWay →
+    (∀ r → BoundedReturn I up (a .output) (c .recovery) r) ×
+    (∀ o → BoundedReturn (reverseSkew I) down (c .output) (a .recovery) o)
+  bothReturns idsA idsC (hi , lo) =
+    switchReturn I {up} {c .input} {c .recovery} {a .output} idsC hi ,
+    switchReturn (reverseSkew I) {down} {a .input} {a .recovery}
+      {c .output} idsA lo
+
+-- Each layer sets its own middle budget. Neither test has to be
+-- closed under composition. The two directions spend different lags.
+module _ {ℓ} {A M C : Computation {ℓ}}
+         (U : SkewImplementation A M) (L : SkewImplementation M C)
+         (u : EffectRelation U) (uʳ : EffectRelation (reverseSkew U))
+         (l : EffectRelation L) (lʳ : EffectRelation (reverseSkew L))
+         (a : SwitchBudget A) (m n : SwitchBudget M) (c : SwitchBudget C)
+         where
+  private
+    up = m .recovery
+    down = n .recovery
+    module B = Budgeted U L up down
+
+  twoWayCompose :
+    ComposableTests {C = M} down (n .output) (m .input) →
+    ComposableTests {C = M} up (m .output) (n .input) →
+    TwoWay U u uʳ a m → TwoWay L l lʳ n c →
+    TwoWay B.composite (compositeEffects U L up down u l)
+      (compositeEffects (reverseSkew L) (reverseSkew U) down up lʳ uʳ) a c
+  twoWayCompose addUp addDown (hi , hiʳ) (lo , loʳ) =
+    switchCompose U L up down u l
+      {c .input} {c .recovery} {n .output} {m .input} {a .output}
+      addUp hi lo ,
+    switchCompose (reverseSkew L) (reverseSkew U) down up lʳ uʳ
+      {a .input} {a .recovery} {m .output} {n .input} {c .output}
+      addDown loʳ hiʳ

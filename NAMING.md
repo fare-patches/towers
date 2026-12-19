@@ -143,6 +143,15 @@ goes from the earlier meaning to the later one.
   combines the latter bound with the initial prefix. `reverseSkew`
   exchanges the spans to study the other direction. `alignedReturn`
   reuses the original witness, so both effects are identities.
+* A [`BoundedSwitch`](Towers/Skew/Switch.agda) handles an admitted input,
+  with separate bounds on the recovery and the reported effect. `TwoWay`
+  supplies one switch in each direction. For `twoWayCompose`, each
+  receiving layer must accept the interface lag followed by the effect
+  reported by its neighbor. Admitting identities gives `bothReturns`.
+* [`lagAssoc` and `switchAssoc`](Towers/Skew/Laws.agda) reassociate the
+  spans and their chosen answers. Identity lags allow insertion of an
+  identity layer. [The flag example](Towers/Counterexamples/SkewUnit.agda)
+  shows why removing it can fail with endpoint-preserving span maps.
 * A [`Residual`](Towers/Skew/Residual.agda) continues a particular request
   after an initial lag. The remaining work after the lag must give the
   same effect as the request followed by the allowed final lag.

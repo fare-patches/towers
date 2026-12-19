@@ -13,3 +13,5 @@ open import Towers.Skew.Forward public
 open import Towers.Skew.Discrepancy public
 open import Towers.Skew.Residual public
 open import Towers.Skew.Alignment public
+open import Towers.Skew.Switch public
+open import Towers.Skew.Laws public

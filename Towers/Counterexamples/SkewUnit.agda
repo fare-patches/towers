@@ -1,0 +1,115 @@
+{-
+  The flag can be set once. Allow that transition at the interface,
+  but ask the outside world to see no change on a round trip.
+-}
+module Towers.Counterexamples.SkewUnit where
+
+open import Cubical.Foundations.Prelude
+open import Cubical.Data.Sigma
+open import Cubical.Data.Unit using (Unit; tt)
+open import Cubical.Data.Bool using (false; true)
+open import Cubical.Data.Empty using (⊥)
+open import Cubical.Categories.Category
+open import Cubical.Categories.Functor.Base
+open import Cubical.Categories.Functors.Constant using (Constant)
+import Cubical.Categories.Span.Base as S
+open import Cubical.Categories.Span.Map using (SpanMap)
+open import Towers.Counterexamples.Fixtures.Return using (Bottom; Label)
+open import Towers.Implementation
+open import Towers.Test
+open import Towers.Skew.Base
+open import Towers.Skew.Budget
+open import Towers.Skew.Discrepancy
+open import Towers.Skew.Forward
+open import Towers.Skew.Switch
+open import Towers.Skew.Laws
+
+open SpanMap
+open SkewImplementation
+
+private
+  any idle : Test Bottom
+  any _ = Unit
+  idle {x} {y} _ = x ≡ y
+
+  flags = idImpl Bottom
+  layer = aligned flags
+  effects = alignedEffects flags
+  module B = Budgeted layer layer any any
+
+  changed : View.O.ob (realize B.composite)
+  changed = (((false , true) , (λ ())) , tt)
+
+-- Each layer alone meets the idle budget. The composite must allow
+-- the flag change already present in the realization witness.
+idleLayer : ∀ r → BoundedReturn layer effects idle idle r
+idleLayer = alignedReturn flags idle idle refl refl
+
+idleFails : BoundedReturn B.composite
+  (compositeEffects layer layer any any effects effects) idle idle changed → ⊥
+idleFails ((((v , o) , u) , _) , d , _ , _ , p , _) =
+  subst Label (sym p) (u (d tt))
+
+-- Allow the incoming lag in the output budget and the same two
+-- layers work for every realization witness.
+private
+  outer middle : SwitchBudget Bottom
+  outer = budget idle any idle
+  middle = budget any idle any
+
+  both : TwoWay B.composite
+    (compositeEffects layer layer any any effects effects)
+    (compositeEffects layer layer any any effects effects) outer outer
+  both = twoWayCompose layer layer effects effects effects effects
+    outer middle middle outer (λ _ _ _ _ → tt) (λ _ _ _ _ → tt)
+    (switchId Bottom any any tt , switchId Bottom idle idle refl)
+    (switchId Bottom idle idle refl , switchId Bottom any any tt)
+
+allowChange :
+  (∀ r → BoundedReturn B.composite
+    (compositeEffects layer layer any any effects effects) any idle r) ×
+  (∀ o → BoundedReturn (reverseSkew B.composite)
+    (compositeEffects layer layer any any effects effects) any idle o)
+allowChange =
+  bothReturns B.composite
+    (compositeEffects layer layer any any effects effects)
+    (compositeEffects layer layer any any effects effects)
+    outer outer refl refl both
+
+-- A right unit J would have to reproduce the identity span. In
+-- particular, some witness would end at true. Its incoming lag can
+-- always be replaced by a transition from false, keeping that target.
+noRightUnit : (J : Implementation Bottom Bottom) →
+  SpanMap flags (withLag flags J any) →
+  SpanMap (withLag flags J any) flags → ⊥
+noRightUnit J put drop =
+  let w = put .map ⟅ true ⟆
+      y = w .fst .fst .snd
+      z : View.O.ob (withLag flags J any)
+      z = (((false , y) , (λ ())) , tt)
+      e = (λ i → put .leg₂ (~ i) ⟅ true ⟆) ∙
+          (λ i → drop .leg₂ (~ i) ⟅ z ⟆) ∙
+          (λ i → drop .leg₁ i ⟅ z ⟆)
+  in subst Label e tt
+
+noRemoval : SpanMap (withLag flags flags any) flags → ⊥
+noRemoval = noRightUnit flags (insertRight flags any tt)
+
+-- With just one upper safe point, even an unlimited output budget
+-- cannot fix the problem. The middle lag leaves that point forever.
+private
+  fixed : Implementation Bottom Bottom
+  fixed = S.span Bottom (𝟙⟨ Bottom ⟩) (Constant Bottom Bottom false)
+
+  module F = Budgeted (aligned fixed) layer any any
+
+  escaped : View.O.ob (realize F.composite)
+  escaped = (((false , true) , (λ ())) , tt)
+
+fixedReturns : ∀ r →
+  BoundedReturn (aligned fixed) (alignedEffects fixed) any any r
+fixedReturns = alignedReturn fixed any any tt tt
+
+noReturnAfterEscape : (rel : EffectRelation F.composite) →
+  BoundedReturn F.composite rel any any escaped → ⊥
+noReturnAfterEscape rel ((((v , o) , u) , _) , d , _) = u (d tt)
