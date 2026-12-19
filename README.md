@@ -3,9 +3,11 @@
 Towers formalizes implementations, their composition and the choices
 preserved by comparisons in Agda. It builds on [Cubical with the span series][cubical].
 
-With Agda 2.8.0 and the [pinned Cubical revision](composition.md#checking-the-proofs),
-check all modules, including examples and counterexamples, from the repository
-root.
+## Checking the proofs
+
+Use Agda 2.8.0. Register `cubical.agda-lib` from the
+[pinned Cubical revision][cubical] in your Agda libraries file.
+Cubical is the only dependency. From the repository root, run
 
 ```sh
 make check
@@ -17,6 +19,8 @@ is installed as `agda-2.8`, run `make check AGDA=agda-2.8`.
 
 [cubical]: https://github.com/fare-patches/cubical/tree/cd2edd6d92eab909f2dec4d5804044cc41b405cd
 
+## Implementations
+
 [Naming conventions](NAMING.md) distinguish existence from chosen witnesses.
 
 An [implementation](Towers/Implementation.agda) is an arbitrary span $A \xleftarrow{\phi} O \xrightarrow{j} C$.
@@ -24,7 +28,7 @@ The observation witnesses at $c$ form the fiber of $j$ over $c$.
 [`isSound`](Towers/Soundness/Base.agda) means that $j$ presents a full subcategory
 of $C$. It embeds observable states and is fully faithful on transitions.
 A concrete state may be unobservable. In a sound implementation, its observation
-witness is unique up to a path whenever one exists. See [sound spans](thesis.md#soundness-and-fullness-of-the-concrete-leg).
+witness is unique up to a path whenever one exists. See the [soundness proofs](Towers/Soundness/Properties.agda).
 
 ## Reading the proofs
 
@@ -35,6 +39,36 @@ For topics split into submodules, import the parent module for both.
 For example, `Towers.Completeness` re-exports
 [the lifting conditions](Towers/Completeness/Base.agda) and
 [their proofs](Towers/Completeness/Properties.agda).
+
+## Composition laws
+
+`U I⋆ L` stacks the upper implementation on the lower one by path pullback.
+[`staggered U L`](Towers/Liveness/Staggered.agda) also records a middle
+transition from the upper observation to the lower one. The links below
+lead to the proofs. The identity column concerns `idImpl` in both cases.
+
+| Property | Identity | Composition | Sufficient hypotheses |
+| --- | --- | --- | --- |
+| [Soundness](Towers/Soundness/Properties.agda) | `soundId` | `soundCompose` | Both layers sound |
+| [Chosen totality](Towers/Structural.agda) | `splitTotalId` | `splitTotalCompose` | Both layers total with chosen witnesses |
+| [Completeness](Towers/Completeness/Properties.agda) | `completeId` | `completeCompose` | Compatible middle simplicity tests |
+| [Completeness for all transitions](Towers/Completeness/Properties.agda) | `completeAllId` | `completeAllCompose` | Both layers complete for all transitions |
+| [Prefix completeness](Towers/Completeness/Properties.agda) | `prefixCompleteId` | `prefixCompleteCompose` | Upper observability, lower completeness and compatible middle tests |
+| [Observability](Towers/Observation/Properties.agda) | `observableId` | `observableCompose` | Simple identities for the identity law. Lower lifting, compatible middle tests and composable suffix tests for composition |
+| [Progress preservation](Towers/Progress/Properties.agda) | `progressId` | `progressCompose` | Lower layer lifts the requested progress transition |
+| [Termination soundness](Towers/Progress/Properties.agda) | `terminationSoundId` | `terminationSoundCompose` | Shared middle progress criterion and lower `SplitFull` |
+| [Strong liveness](Towers/Liveness/Properties.agda) | `stronglyLiveId` | `stronglyLiveCompose` | Exact matches and a shared middle progress criterion |
+| [Liveness](Towers/Liveness/Properties.agda) | `liveId` | `liveCompose` | Staggered observations and a shared middle progress criterion |
+| [Bounded liveness](Towers/Liveness/Bounds/Properties.agda) | `boundedLiveId` | `boundedLiveCompose` | Staggered observations and a shared middle threshold |
+| [Uniform liveness](Towers/Liveness/Bounds/Properties.agda) | `uniformLiveId` | `uniformLiveCompose` | Staggered observations and matching middle thresholds |
+
+A second [progress preservation theorem](Towers/Progress/Properties.agda),
+`progressPreservingCompose`, lets the lower layer choose another progressing
+transition between upper-observable states. The upper layer must lift that
+transition between the given representatives and reflect its progress.
+[Skipped](Towers/Counterexamples/Skipped.agda) and
+[BranchChoice](Towers/Counterexamples/BranchChoice.agda) isolate the
+endpoint and transition requirements.
 
 ## Which choices must a comparison preserve?
 
@@ -59,15 +93,8 @@ construction allows every span map, even when the implementation carries
 choices. In `TotalLocallyTotalCategory` changing those choices
 alone always gives the same morphism, as `Forgetful.forgetWitnesses` proves.
 
-See the [pinned dependency revisions](composition.md#checking-the-proofs)
-and the composition proofs for [completeness](Towers/Completeness/Properties.agda)
-and [observability](Towers/Observation/Properties.agda).
-
-[Thesis correspondence](thesis.md) tracks the definitions, identity and composition proofs, and corrections by subsection.
-
-[Which properties survive composition?](climbing.md) maps the Climbing paper and slides to the Agda proofs and counterexamples.
-
-[When observability composes](composition.md) documents the span definitions, the two composition lemmas, and a finite counterexample.
+The [thesis notes](https://github.com/fare-patches/reconciling/blob/standalone-build/TOWERS.md)
+map the chapter and the Climbing diagrams to the Agda development.
 
 ## Papers and Talks by Francois-Rene Rideau on the topic
 

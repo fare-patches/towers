@@ -147,49 +147,6 @@ and `Lifting.mereDecomposition` for pointwise mere existence.
   strengthening of observability. It needs an extension and coherence
   theorem before it can be identified with agreement of simple futures.
 
-## Earlier terminology
-
-| Earlier drafts or code | Current term |
-|---|---|
-| fullness of the implementation, cofullness | local totality |
-| strong completeness | totality and local totality, with convertibility studied separately |
-| weak completeness | [prefix completeness](Towers/Completeness/Base.agda) |
-| advancing, non-advancing | progress, stuttering |
-| safe transition | simple transition |
-| advance preservation | progress preservation |
-| determined | locally injective |
-| co-liveness | termination soundness |
-| relevance | dead-end freedom |
-| immediate progress | bounded liveness for the given progress criteria |
-
-## Established names considered
-
-These are comparisons for readers of the thesis. An equivalence with a
-particular formalism requires specifying its transitions and observations.
-
-| Term | Related terminology | Distinction here |
-|---|---|---|
-| implementation | refinement, data refinement | Implementations are first-class objects. |
-| interpretation | abstraction function, retrieve function, refinement mapping, α | The functor carries effects and its domain can be restricted. |
-| sound | partial correctness, safety | Soundness constrains concrete transitions between observable endpoints and their witnesses. |
-| complete | simulation, open map, back condition | A request starts at a fixed representative and carries a simplicity constraint. |
-| sound and complete | functional bisimulation, bounded morphism | Comparing the simple transitions in both directions also needs the interpretation to preserve simplicity. |
-| observable | AG EF, home space, reachability | Recovery is relative to a specified implementation and budget. |
-| strongly observable | refinement mapping, commit point | Compare the possible meanings after simple recovery. |
-| live | divergence freedom, well-founded stuttering | The choice of progress predicates matters. |
-| boundedly live | bounded response | A bound adds a finite test for violations. |
-| progress-preserving for given tests | `ProgressPreservationFor` | If the abstract test can be met, some observed transition meets both tests. |
-| progress-preserving | relative deadlock freedom in Event-B | An available abstract move need not be the one realized. |
-| progress, stuttering | visible and internal actions, TLA stuttering | The designation applies to arbitrary transitions, including composites. |
-| dead-end-free | dead ends in planning, failures refinement | An escape must exist after each prefix. A run may still ignore it. |
-| lock-step | lock-step simulation in CompCert | Reserve this for a step-to-step condition. |
-
-One way to compare with abstract interpretation is to restrict to sets of
-successors. Mapping concrete successors to abstract successors gives one
-inclusion when the interpretation preserves the chosen transition test.
-Lifting each requested successor gives the other inclusion. Equality of
-these sets forgets which effects and witnesses realized a successor.
-
 ## Accepted clashes and distant homonyms
 
 * `isSound` requires j to embed states and be fully faithful, while
