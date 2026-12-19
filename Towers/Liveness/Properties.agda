@@ -51,9 +51,10 @@ module _ {ℓ} where
           Productive M _ Q T → Result p T)
           (λ T r n → exact T (hi x T r n))
 
-      module Image (x : VL.O.ob) (T : AcceptableFuture C (VL.concrete x))
-                   (root : T (Category.id C))
-                   (next : Productive C _ R T) where
+      module ObservedFutures (x : VL.O.ob)
+        (T : AcceptableFuture C (VL.concrete x))
+        (root : T (Category.id C))
+        (next : Productive C _ R T) where
         F = VL.φ
         -- Use equality of endpoint/transition pairs so we can transport the
         -- upper observation evidence without assuming it is unique.
@@ -107,7 +108,7 @@ module _ {ℓ} where
     stronglyLiveCompose hi lo ((u , x) , p) T root next =
       finish u p (At.strong u hi p S start
         (step λ y f tf → lo y (Tail y f) (here y f tf) (more y f)))
-      where open Image x T root next
+      where open ObservedFutures x T root next
 
 module _ {ℓ} {A M C : System {ℓ}}
          (U : Implementation A M) (L : Implementation M C)
