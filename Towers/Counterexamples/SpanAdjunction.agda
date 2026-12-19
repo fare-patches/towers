@@ -19,6 +19,7 @@ open import Towers.Implementation
 open import Towers.Skew.Base
 open import Towers.Skew.Adjunction
 open import Towers.Skew.Resumption
+open import Towers.Skew.RoundTrip using (Execution)
 open import Towers.Soundness.Base
 open import Towers.Test
 open import Towers.Counterexamples.Fixtures.Effects using (Silent)
@@ -54,3 +55,8 @@ noCounitLag S back = true≢false (back false true refl .fst)
 
 resume : (S : Test C) → (∀ {x} → S {x} {x} refl) → Resumption paired S
 resume = alignedResumption encoding
+
+-- Even in the forward direction, specifying the destination forces
+-- a conversion between the two isolated representations.
+noExecution : Execution paired → ⊥
+noExecution E = true≢false (Execution.run E true false tt)
