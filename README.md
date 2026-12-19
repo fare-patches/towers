@@ -62,10 +62,8 @@ presented at the
 workshop at [POPL 2018](https://popl18.sigplan.org/home).
 
 [Reflection with First-Class Implementations](https://github.com/fare/fci2017),
-a paper ([PDF](http://fare.tunes.org/files/fci2017/fci.pdf),
-[HTML](http://fare.tunes.org/files/fci2017/fci.html))
-I submitted at [SNAPL 2017](http://snapl.org/2017/cfp.html),
-but was rejected for being too abstract without implementation or examples.
+unpublished manuscript, 2017 ([PDF](http://fare.tunes.org/files/fci2017/fci.pdf),
+[HTML](http://fare.tunes.org/files/fci2017/fci.html)).
 
 ### Talks
 
