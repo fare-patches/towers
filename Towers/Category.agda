@@ -1,7 +1,7 @@
 {-
-  Assemble the implementation bicategories and their homotopy categories.
-  Forgetful comparisons allow every span map. Preserving comparisons
-  carry the specified choices along the map.
+  Decorate implementations with evidence closed under identity and
+  composition. Every span map is a comparison, so the homotopy category
+  identifies all choices of evidence on the same implementation.
 -}
 module Towers.Category where
 
@@ -12,19 +12,11 @@ open import Cubical.Categories.Category.Base using (Category)
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Span.Bicategory using (Spans; SpanCategory)
 open import Cubical.Categories.Span.Map using (idSpanMap; ⋆MapIdL)
-import Cubical.Categories.Span.Split as L
-open import Cubical.Categories.Span.Choices using (SpansWithChoices)
 open import Cubical.WildCat.Base using (WildCatIso; wildiso)
 open import Cubical.WildCat.Bicategory
 open import Cubical.WildCat.Bicategory.Decorated
 open import Cubical.WildCat.Bicategory.Homotopy
 open import Towers.Implementation
-open import Towers.Soundness.Properties using (soundDecoration)
-open import Towers.Structural
-  using (splitTotalDecoration; splitLocallyTotalDecoration)
-open import Towers.Test using (SimpleSystem)
-open import Towers.Observation.Composition
-  using (observableAndCompleteDecoration)
 
 open Functor
 
@@ -72,51 +64,3 @@ module _ {ℓ : Level} where
         (WildCatIso.sec e) (WildCatIso.ret e)))
     forgetToSpans .F-id = refl
     forgetToSpans .F-seq = SQ.elimProp2 (λ _ _ → SQ.squash/ _ _) (λ _ _ → refl)
-
-  -- Soundness is a proposition. Forgetful and preserving comparisons
-  -- therefore coincide on sound implementations.
-  SoundBicategory :
-    WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
-  SoundBicategory =
-    Forgetful.bicategory soundDecoration
-
-  SoundCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
-  SoundCategory =
-    homotopyCategory SoundBicategory
-
-  -- Comparisons may ignore the chosen recoveries and lifts.
-  ObservableAndCompleteBicategory :
-    WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
-  ObservableAndCompleteBicategory =
-    decorated (Spans ℓ ℓ) SimpleSystem.base observableAndCompleteDecoration
-
-  ObservableAndCompleteCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
-  ObservableAndCompleteCategory =
-    homotopyCategory ObservableAndCompleteBicategory
-
-  TotalLocallyTotalBicategory :
-    WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
-  TotalLocallyTotalBicategory =
-    Forgetful.bicategory (splitTotalDecoration ×ᴰ splitLocallyTotalDecoration)
-
-  TotalLocallyTotalCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
-  TotalLocallyTotalCategory =
-    homotopyCategory TotalLocallyTotalBicategory
-
-  PreservingLocallyTotalBicategory :
-    WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
-  PreservingLocallyTotalBicategory =
-    L.SplitSpans {ℓ} {ℓ}
-
-  PreservingLocallyTotalCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
-  PreservingLocallyTotalCategory =
-    homotopyCategory PreservingLocallyTotalBicategory
-
-  PreservingTotalLocallyTotalBicategory :
-    WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
-  PreservingTotalLocallyTotalBicategory =
-    SpansWithChoices {ℓ} {ℓ}
-
-  PreservingTotalLocallyTotalCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
-  PreservingTotalLocallyTotalCategory =
-    homotopyCategory PreservingTotalLocallyTotalBicategory

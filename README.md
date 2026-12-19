@@ -38,10 +38,15 @@ For example, `Towers.Completeness` re-exports
 
 ## Which choices must a comparison preserve?
 
+The five examples in [Towers.Examples.Categories](Towers/Examples/Categories.agda)
+illustrate how to combine properties. Use `_×ᴰ_` to pair decorations,
+including application-specific data such as debugging information, once
+you specify how to supply it for identities and combine it under composition.
+
 | Construction | What a comparison preserves |
 | --- | --- |
-| [PreservingTotalLocallyTotalBicategory](Towers/Category.agda) | The chosen representative of each state and the chosen lift at every pair of observable endpoints |
-| [PreservingLocallyTotalBicategory](Towers/Category.agda) | Chosen transition lifts at all observable endpoints |
+| [PreservingTotalLocallyTotalBicategory](Towers/Examples/Categories.agda) | The chosen representative of each state and the chosen lift at every pair of observable endpoints |
+| [PreservingLocallyTotalBicategory](Towers/Examples/Categories.agda) | Chosen transition lifts at all observable endpoints |
 
 Both constructions allow lifts that need not respect composition.
 Each ordinary category identifies implementations up to comparisons

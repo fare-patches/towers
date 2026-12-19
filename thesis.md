@@ -35,7 +35,7 @@ unobservable states.
 `soundId` and `soundCompose` prove closure for arbitrary spans. In the
 pullback, the second projection inherits both properties from the upper
 concrete leg. Composing it with the lower concrete leg gives the result.
-[Category](Towers/Category.agda) packages these laws as `SoundBicategory` and
+[Towers.Examples.Categories](Towers/Examples/Categories.agda) packages these laws as `SoundBicategory` and
 its ordinary quotient `SoundCategory`.
 
 For fixed $x,y$ in $O$, `isFull` says that every concrete effect from
@@ -164,7 +164,7 @@ componentwise. Applying `decorated` admits all span maps. To preserve
 choices of states, start with marked spans. To preserve chosen lifts as
 well, use `HomProperty₂` to restrict comparisons by a proposition.
 
-[Towers.Category](Towers/Category.agda) specializes Cubical's
+[Towers.Examples.Categories](Towers/Examples/Categories.agda) specializes Cubical's
 [`SpansWithChoices`](https://github.com/fare-patches/cubical/blob/cd2edd6d92eab909f2dec4d5804044cc41b405cd/Cubical/Categories/Span/Choices.agda)
 as `PreservingTotalLocallyTotalBicategory`. Its homotopy category is
 `PreservingTotalLocallyTotalCategory`.
@@ -196,7 +196,7 @@ are guaranteed for every composable pair of the systems under consideration.
 
 ### Preserving chosen lifts
 
-[Towers.Category](Towers/Category.agda) gives the stricter `PreservingLocallyTotalBicategory`
+[Towers.Examples.Categories](Towers/Examples/Categories.agda) gives the stricter `PreservingLocallyTotalBicategory`
 and `PreservingLocallyTotalCategory`. Fix the two observable endpoints. A concrete effect
 is selected if lifting its interpretation gives back that very effect.
 A comparison must send every selected effect to a selected effect.
@@ -320,7 +320,7 @@ also admits identities. `observableCompose` allows separate tests for lower reco
 lifting and composite recovery. For subadditive costs,
 `boundedObservableCompose` adds the two concrete budgets.
 
-[Category](Towers/Category.agda) uses the
+[Towers.Examples.Categories](Towers/Examples/Categories.agda) uses the
 [composition laws](Towers/Observation/Composition.agda)
 to construct `ObservableAndCompleteCategory` for
 systems with a shared middle test and simple transitions closed under

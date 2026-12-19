@@ -124,7 +124,8 @@ preserves identities and satisfies interchange. The
 establish naturality of the unitors and associator, the triangle, and
 the pentagon without requiring the object types to be sets.
 The [wild bicategory of spans](https://github.com/fare-patches/cubical/blob/cd2edd6d92eab909f2dec4d5804044cc41b405cd/Cubical/Categories/Span/Bicategory.agda) packages these laws.
-[Towers.Category](Towers/Category.agda) uses it to construct
+[Towers.Category](Towers/Category.agda) defines the general forgetful construction.
+[Towers.Examples.Categories](Towers/Examples/Categories.agda) illustrates several
 [categories of implementations](thesis.md#ordinary-categories-and-wild-bicategories).
 
 ### Chosen and truncated lifts

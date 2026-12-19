@@ -10,7 +10,9 @@ Put property types in `Base`, proofs in `Properties`, and re-export both
 from the parent module. [Test](Towers/Test.agda) collects transition
 tests, their compatibility conditions and `SimpleSystem`.
 
-Assemble named categories in [Category](Towers/Category.agda). Use
+Keep reusable constructions in [Towers.Category](Towers/Category.agda).
+Put named combinations in [Towers.Examples.Categories](Towers/Examples/Categories.agda).
+Use
 `<Property>Bicategory` and `<Property>Category`. Unprefixed names let
 comparisons ignore the chosen evidence. The `Preserving` prefix requires
 comparisons to preserve it.
