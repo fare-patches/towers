@@ -38,7 +38,7 @@ For bounded liveness, one option is a positive threshold on a measure
 that vanishes on identities and never decreases under extension.
 For example, use $P(h) = (m \leq \ell_A(h))$ for abstract transitions and
 $Q(f) = (n \leq \ell_C(f))$ for concrete transitions. [ProgressMeasure](Towers/Progress/Measure.agda)
-uses natural numbers. Its [threshold family](Towers/Examples/Bounds.agda)
+uses natural numbers. Its `atLeast` family
 indexes each positive threshold by its predecessor.
 The proofs do not use additivity. A family of bounds composes pointwise by
 choosing a lower output threshold that meets the upper input threshold.
