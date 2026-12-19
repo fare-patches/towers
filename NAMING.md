@@ -1,173 +1,129 @@
-# Naming of implementation properties
+# Naming in Towers
 
-Use Cubical's [naming conventions](https://github.com/agda/cubical/blob/master/NAMING.md).
-Give properties English names that also work in the thesis. Reserve
-“strong” for a variant that implies the ordinary property.
+A **system** is a category. Its objects are **states** and its morphisms are
+**transitions**. A test may designate some transitions as atomic **steps**.
+A transition can have several factorizations into steps, or none.
 
-## Conventions
-
-Put property types in `Base`, proofs in `Properties`, and re-export both
-from the parent module. [Test](Towers/Test.agda) collects transition
-tests, their compatibility conditions and `SimpleSystem`.
-
-Keep reusable constructions in [Towers.Category](Towers/Category.agda).
-Put named combinations in [Towers.Examples.Categories](Towers/Examples/Categories.agda).
-Use
-`<Property>Bicategory` and `<Property>Category`. Unprefixed names let
-comparisons ignore the chosen evidence. The `Preserving` prefix requires
-comparisons to preserve it.
-
-Use lower camel case for terms and lemmas, including `idImpl` and
-`totalCompose`. Use `is` for propositional properties such as `isTotal`.
-Use upper camel case for types of data, including `SplitTotal` for
-chosen representatives and `Completeness` for a lifting operation.
-Even `Injectivity` and `Functionality` can carry data because paths
-between states need not be propositions. A parameter such as
-`isSimple` names a test whose result may also carry data.
-
-An `ObservationWitness c` consists of a representative x in O and a path
-j(x) ≡ c. There can be several such witnesses. For a sound implementation,
-`observationUnique` proves that any two witnesses for c are equal.
-
-A computation is a category. Its objects are **states** and its morphisms
-are **transitions**. A **step** is a designated atomic transition when
-such a designation is given. Transitions need not have a decomposition
-into steps, and different decompositions can agree.
-
-An implementation goes down from abstract A to concrete C. Its span is
-$A \xleftarrow{\phi} O \xrightarrow{j} C$. Both legs are functors.
-The interpretation φ goes up. The concrete leg j presents the observable
-part of C in a sound implementation. Arbitrary spans can be unsound.
-Composition is written `U I⋆ L`, upper layer first. In the resulting category,
-computations are objects and implementations up to invertible comparison
-are morphisms. The comparison determines which choices are significant.
-An implementation is partial if some abstract state has no implementation.
-
-In composition proofs, `Upper`, `Lower` and `Composite` name the property
-modules for `U`, `L` and `U I⋆ L`. Use `VU`, `VL` and `VC` for their
-respective `View` modules. For example, `VL.φ` interprets the lower
-layer and `Liveness L` states a property of that layer.
+An [implementation](Towers/Implementation.agda) of A in C is a span
+$A \xleftarrow{\phi} O \xrightarrow{j} C$. Read the implementation from
+abstract to concrete. Each representative $x$ in $O$ has an abstract
+meaning $\phi(x)$ and a concrete state $j(x)$.
 
 ## Structural properties
 
-Relational names read downwards. Unqualified functor names refer to j.
-“Locally” fixes two objects of O before considering transitions. Thus totality
-and local totality concern the left leg. Earlier drafts called local
-totality “fullness”, and the code later called it “cofullness”.
+The [structural properties](Towers/Structural.agda) read the span as a relation from A to C.
+**Total** asks whether every abstract state has a concrete representative.
+**Surjective** asks whether every concrete state has an abstract meaning.
 
-The first eight Cubical names come from `Cubical.Categories.Span.Relation`.
-Faithfulness and full faithfulness are functor properties.
+**Locally** fixes two representatives $x,y$ in $O$ and asks the same
+question about transitions between their images. For example, local
+totality lets the caller specify both representatives before requesting
+a lift. Completeness lets the implementation choose the final representative.
 
-| English | Towers | Cubical | Condition |
-|---|---|---|---|
-| total | `isTotal` | `isLeftTotal` | φ is surjective on states |
-| surjective | `isSurjective` | `isRightTotal` | j is surjective on states |
-| functional | `Functionality` | `RightUnique` | equal abstract states give equal concrete states |
-| injective | `Injectivity` | `LeftUnique` | equal concrete states give equal abstract states |
-| locally total | `isLocallyTotal` | `isLocallyLeftTotal` | φ is full |
-| full | `isFull` | `isLocallyRightTotal` | j is full |
-| locally functional | `isLocallyFunctional` | `isLocallyRightUnique` | equal abstract transitions give equal concrete transitions |
-| locally injective | `isLocallyInjective` | `isLocallyLeftUnique` | equal concrete transitions give equal abstract transitions |
-| faithful | `isFaithful` | `isFaithful j` | j is faithful |
-| fully faithful (anafunctorial soundness) | `isFullyFaithful` | `isFullyFaithful j` | j induces equivalences on hom-sets |
-| sound | `isSound` | Defined in Towers | j embeds states and is fully faithful |
+The Cubical column gives the corresponding names in
+`Cubical.Categories.Span.Relation` or the functor API. In the table,
+$f,g$ are transitions from $x$ to $y$ in $O$.
 
-Injectivity allows several witnesses over the same concrete state if
-they agree on its abstract meaning. Soundness requires the fibers of j
-to be propositions, without assuming that state spaces are sets.
+| Towers | Cubical | Condition |
+| --- | --- | --- |
+| `isTotal` | `isLeftTotal` | Every abstract state lies in the image of φ. |
+| `isSurjective` | `isRightTotal` | Every concrete state lies in the image of j. |
+| `Functionality` | `RightUnique` | φ(x) ≡ φ(y) implies j(x) ≡ j(y). |
+| `Injectivity` | `LeftUnique` | j(x) ≡ j(y) implies φ(x) ≡ φ(y). |
+| `isLocallyTotal` | `isLocallyLeftTotal` | Every transition from φ(x) to φ(y) lifts along φ. |
+| `isFull` | `isLocallyRightTotal` | Every transition from j(x) to j(y) lifts along j. |
+| `isLocallyFunctional` | `isLocallyRightUnique` | φ(f) ≡ φ(g) implies j(f) ≡ j(g). |
+| `isLocallyInjective` | `isLocallyLeftUnique` | j(f) ≡ j(g) implies φ(f) ≡ φ(g). |
+| `isFaithful` | `isFaithful j` | j(f) ≡ j(g) implies f ≡ g. |
+| `isFullyFaithful` | `isFullyFaithful j` | j induces an equivalence on each hom-set. |
 
-Structural existence tests use pointwise propositional truncation.
-`SplitTotal`, `SplitLocallyTotal`, `SplitSurjective` and `SplitFull` supply
-actual choices. The corresponding comparison laws preserve the chosen
-data when specified. Dynamic properties carry witnesses by
-default, so `Completeness`, `CompletenessForAllTransitions` and
-`Convertibility` omit the `Split` prefix.
-Their counterparts `isComplete`, `isCompleteForAllTransitions` and
-`isConvertible` truncate the answer to each request separately.
-No choice axiom is implicit.
+An `ObservationWitness c` consists of a representative $x$ and a path
+$j(x) ≡ c$. `Injectivity` allows several witnesses for $c$ provided their
+abstract meanings agree. [`isSound`](Towers/Soundness/Base.agda) requires
+j to embed states and be fully faithful. The embedding makes any two
+witnesses for $c$ equal, even when the state spaces have higher paths.
+
+## Existence and choices
+
+* `isTotal`, `isSurjective`, `isLocallyTotal` and `isFull` assert existence
+  separately for each request. `SplitTotal`, `SplitSurjective`,
+  `SplitLocallyTotal` and `SplitFull` supply the corresponding choices.
+* [`Completeness`](Towers/Completeness/Base.agda) and `Convertibility`
+  supply witnesses by default. `isComplete` and `isConvertible` apply
+  propositional truncation to each answer separately.
+* `Injectivity` and `Functionality` return paths between states.
+  Different paths can carry different information.
 
 ## Dynamics
 
-A `Progress` structure specifies `isProgress`, excludes identities and
-is closed under composition on either side by arbitrary transitions.
-`isStuttering` is its negation. Decidability is a separate hypothesis.
-A change of state need not count as progress. Each property supplies its own
-simplicity tests. For an implementation `I` from `A` to `C`,
-`Completeness I isSimpleA isSimpleC` uses `isSimpleA : Test A` for requests
-and `isSimpleC : Test C` for realizations. In `Observability I isSimple`,
-only the recovery suffix must satisfy `isSimple`. The same implementation
-can satisfy one recovery budget and fail another.
+A [test](Towers/Test.agda) classifies transitions and may supply evidence.
+In `Completeness I isSimpleA isSimpleC`, the abstract test limits requests
+and the concrete test limits realizations. In `Observability I isSimple`,
+only the recovery suffix must pass the test.
 
-Liveness takes `Progress` on both systems. A raw `Test` can designate
-atomic steps. Containing a positive number of them gives a progress
-criterion when no identity contains such a step.
+### Requests and observations
 
-| English | Agda | Meaning |
-|---|---|---|
-| complete | `Completeness` | From the current representative, lift every simple abstract transition to a simple concrete one. |
-| complete for all transitions | `CompletenessForAllTransitions` | Lift every abstract transition, with arbitrary concrete cost. |
-| prefix complete | `PrefixCompleteness` | Realize any requested abstract transition followed by a continuation chosen by the implementation. |
-| convertible | `Convertibility` | Move between any specified representations of the same state with identity abstract effect. |
-| observable from x | `ObservabilityFrom` | The observability condition holds for executions starting at the specified representative x. |
-| observable | `Observability` | Every concrete prefix from j(x) admits a simple suffix making the composite the image under j of a transition from x in O. |
-| observable and complete | `ObservabilityAndCompleteness` | Both conditions hold for the simplicity tests fixed on the two systems. |
-| boundedly observable | `BoundedObservability` | Recovery has a uniform cost bound. |
-| strongly observable | `StrongObservability` | Recovery exists and simple observable futures agree up to the supplied relation. |
-| live | `Liveness` | For any initial lag and rooted productive family, match the lag followed by an acceptable effect with an observation of abstract progress followed by a residual. |
-| boundedly live | `BoundedLiveness` | Sufficient fresh work after an initial lag yields abstract progress and a new residual. |
-| strongly live | `StrongLiveness` | Require the observed concrete effect itself to be acceptable, with no lag at either end. |
-| step-complete | `StepCompleteness` | Each specified abstract step has a concrete realization of arbitrary length. |
-| progress-preserving for given tests | `ProgressPreservationFor` | If the abstract test can be met, some observed transition meets both tests. |
-| progress-preserving | `ProgressPreservation` | Abstract enabledness guarantees an observable transition making progress on both sides. |
-| dead-end-free | `DeadEndFreedom` | When abstract progress is enabled, every concrete prefix extends to observable progress on both sides. |
-| termination-sound | `TerminationSoundness` | Every reachable concrete state with no progress is observable and has a terminal meaning. |
+| Agda | What the implementation supplies |
+| --- | --- |
+| `Completeness` | A simple concrete realization of each simple abstract request from the given representative. |
+| `CompletenessForAllTransitions` | A realization of every abstract request, with no simplicity restriction. |
+| `StepCompleteness` | A concrete transition realizing each designated abstract step. The concrete transition may be composite. |
+| `PrefixCompleteness` | A realization of the requested transition followed by a continuation chosen by the implementation. |
+| `Convertibility` | A transition with identity abstract effect between specified representatives of the same abstract state. |
+| `ObservabilityFrom` | For each concrete prefix from j(x), a simple suffix and a transition from x in O whose concrete effect equals the prefix followed by the suffix. |
+| `Observability` | `ObservabilityFrom` for every starting representative x. |
+| `BoundedObservability` | Observability with a uniform bound on the cost of the recovery suffix. |
+| `StrongObservability` | Observability plus agreement of the meanings of all simple recoveries up to a supplied relation. |
 
-Total and locally total together are equivalent as obligations to total,
-complete for all transitions and convertible. This is mutual implication.
-It does not identify different algorithms for choosing lifts. Completeness
-for all transitions need not preserve simplicity. This is why we retire
-“strong completeness”. See `Lifting.decomposition` for chosen witnesses
-and `Lifting.mereDecomposition` for pointwise mere existence.
+### Progress and termination
 
-## Distinctions and open names
+A [`Progress`](Towers/Progress/Base.agda) criterion excludes identities.
+Prepending or appending any transition to a progressing transition
+preserves progress. `isStuttering` means that progress is impossible for
+that transition. A state is **enabled** if some outgoing transition makes
+progress, and **terminal** if none does.
 
-* Lock-step would require atomicity on both sides. `StepCompleteness` does
-  not impose that condition.
-* Dead-end freedom permits a run that always declines an available escape.
-  It does not imply liveness.
-* Termination soundness requires observability of the terminal state
-  itself. It allows a concrete system to run forever. Neither termination
-  soundness nor dead-end freedom implies the other in general. See
-  [the counterexamples](Towers/Counterexamples/Terminal.agda) and
-  [sufficient hypotheses](Towers/Progress/Properties.agda).
-* “Relevant” is reserved for a future measure of contribution to progress.
-  Its definition must address identity transitions and the choice of
-  observable effects. Earlier “relevance” is now dead-end freedom.
-* A refinement mapping on all reachable states is a separate proposed
-  strengthening of observability. It needs an extension and coherence
-  theorem before it can be identified with agreement of simple futures.
+| Agda | Guarantee |
+| --- | --- |
+| `ProgressPreservation` | If the abstract state is enabled, some observed transition makes progress on both sides. The implementation chooses which one. |
+| `ReflectsProgress` | Every transition in O whose concrete effect makes progress also makes abstract progress. |
+| `DeadEndFreedom` | If the starting abstract state is enabled, every concrete prefix extends to an observed transition making progress on both sides. |
+| `TerminationSoundness` | Every concrete terminal state reachable from an observation has an observation witness with terminal abstract meaning. |
 
-## Accepted clashes and distant homonyms
+### Liveness
 
-* `isSound` requires j to embed states and be fully faithful, while
-  `TerminationSoundness` requires every reachable terminal concrete state
-  to be observable with a terminal abstract meaning.
-* Type soundness often includes progress. Here progress preservation and
-  termination soundness are separate. “Progress and preservation” in typing and
-  progress conditions on concurrent algorithms also have different meanings.
-* Totality concerns coverage of abstract states. Total correctness includes
-  termination. In a partial-map interpretation of a span, check which leg
-  is the inclusion before using the word “total”.
-* Completeness concerns lifting. Completeness of lattices or categories
-  concerns joins or limits.
-* Observability concerns recovery. Other uses include reconstructing a
-  state from outputs in control theory, contextual equivalence, reactive
-  streams and physical observables. Unknown inputs in control theory also
-  give a different meaning to “strong observability”.
-* Liveness here concerns runs. Compiler liveness concerns future reads.
-* Convertibility concerns migration between representatives. Lambda
-  calculus uses the word for equality generated by reduction.
-* Functional and injective are independent for relations. Injectivity
-  means functionality of the converse.
-* Relevance here concerns contribution to work. Relevance logic concerns
-  use of premises.
+A [productive family](Towers/Liveness/Base.agda) supplies a progressing
+extension of every acceptable effect. A rooted family accepts the identity.
+A **lag** is the concrete transition from the last observation to the
+current state.
+
+| Agda | Guarantee |
+| --- | --- |
+| `Liveness` | For every initial lag and rooted productive family, the lag followed by some acceptable effect factors into an observation of abstract progress followed by a new lag. |
+| `StrongLiveness` | The observed effect itself belongs to the rooted productive family and makes abstract progress. |
+| `BoundedLiveness` | Every fresh transition meeting the concrete threshold after the initial lag yields abstract progress and a new lag. |
+| `UniformLiveness` | For each abstract threshold, supply a sufficient concrete threshold. |
+| `BoundedStrongLiveness` | Observe abstract progress at a boundary of every segment of the specified number of progressing transitions. |
+| `MeasuredStrongLiveness` | Observe abstract progress at a boundary whenever the measure of the segment's composite effect reaches the threshold. |
+
+## Writing Agda
+
+### Cubical conventions
+
+Follow Cubical's [naming guide](https://github.com/agda/cubical/blob/cd2edd6d92eab909f2dec4d5804044cc41b405cd/NAMING.md)
+and [module guidelines](https://github.com/agda/cubical/blob/cd2edd6d92eab909f2dec4d5804044cc41b405cd/CONTRIBUTING.md).
+Use camel case, starting types with an uppercase letter, terms and lemmas
+with a lowercase letter, and propositional properties with `is`.
+In split modules, keep theorems requiring extra imports in `Properties`.
+Reserve public imports for re-export modules.
+
+### Towers conventions
+
+* In `U I⋆ L`, write the upper layer first. Use `Upper`, `Lower` and
+  `Composite` for the property modules and `VU`, `VL` and `VC` for their
+  respective views. For example, `VL.φ` interprets lower transitions.
+* Use `<Property>Bicategory` and `<Property>Category` for
+  [combinations of properties](Towers/Examples/Categories.agda).
+  Comparisons may ignore chosen witnesses unless the name starts with
+  `Preserving`.
+* Reserve `Strong` for a variant that implies the ordinary property.
