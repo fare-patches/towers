@@ -14,58 +14,32 @@
   Taking L to be the identity gives the single-layer liveness rule.
   Only the fresh work v must meet the input test. The next interval
   starts with e. No inverse or cancellation is assumed.
-
-  Cubical supplies the displayed-category machinery used below.
-  The general Comma construction lives in cubical-categorical-logic
-  (Cubical.Categories.Displayed.Instances.Comma), which also supplies
-  the two projections. We keep this instance local so Towers can
-  depend on Cubical alone.
 -}
 module Towers.Liveness.Staggered where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Data.Sigma
-open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
-open import Cubical.Categories.Instances.BinProduct
-open import Cubical.Categories.Instances.TotalCategory.Base
-open import Cubical.Categories.Displayed.Instances.StructureOver.Base
-open import Cubical.Categories.Displayed.Instances.Reindex.Base
+open import Cubical.Categories.Instances.Comma
 import Cubical.Categories.Span.Base as S
 open import Towers.Implementation
 
-private
-  module _ {ℓ} (M : Computation {ℓ}) where
-    open StructureOver
-    module M = Category M
-
-    -- The comma construction. A morphism is a commuting square.
-    squares : StructureOver (M ×C M) ℓ ℓ
-    squares .ob[_] (m , n) = M [ m , n ]
-    squares .Hom[_][_,_] (u , v) d e = d M.⋆ v ≡ u M.⋆ e
-    squares .idᴰ = M.⋆IdR _ ∙ sym (M.⋆IdL _)
-    squares ._⋆ᴰ_ {f = u , v} {u' , v'} {d} {e} {r} p q =
-      sym (M.⋆Assoc d v v') ∙ cong (M._⋆ v') p ∙
-      M.⋆Assoc u e v' ∙ cong (u M.⋆_) q ∙ sym (M.⋆Assoc u u' r)
-    squares .isPropHomᴰ = M.isSetHom _ _
-
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : Implementation A M) (L : Implementation M C) where
-  private
-    module VU = View U
-    module VL = View L
-    middle = reindex (StructureOver→Catᴰ (squares M)) (VU.j ×F VL.φ)
+  private module P = Comma (View.j U) (View.φ L)
 
-  -- The middle match is an effect jᵁ x → φᴸ y, whereas I⋆ uses a path.
+  -- Giving the legs componentwise keeps their functor laws equal by
+  -- definition to those of the outer legs, even when stacking layers.
   staggered : Implementation A C
-  staggered .S.Span.apex = ∫C middle
-  staggered .S.Span.left .Functor.F-ob s = VU.φ ⟅ s .fst .fst ⟆
-  staggered .S.Span.left .Functor.F-hom f = Functor.F-hom VU.φ (f .fst .fst)
-  staggered .S.Span.left .Functor.F-id = Functor.F-id VU.φ
+  staggered .S.Span.apex = P.apex
+  staggered .S.Span.left .Functor.F-ob s = View.φ U ⟅ P.π₁ ⟅ s ⟆ ⟆
+  staggered .S.Span.left .Functor.F-hom f =
+    Functor.F-hom (View.φ U) (Functor.F-hom P.π₁ f)
+  staggered .S.Span.left .Functor.F-id = Functor.F-id (View.φ U)
   staggered .S.Span.left .Functor.F-seq f g =
-    Functor.F-seq VU.φ (f .fst .fst) (g .fst .fst)
-  staggered .S.Span.right .Functor.F-ob s = VL.concrete (s .fst .snd)
-  staggered .S.Span.right .Functor.F-hom f = VL.effect (f .fst .snd)
-  staggered .S.Span.right .Functor.F-id = Functor.F-id VL.j
+    Functor.F-seq (View.φ U) (Functor.F-hom P.π₁ f) (Functor.F-hom P.π₁ g)
+  staggered .S.Span.right .Functor.F-ob s = View.concrete L (P.π₂ ⟅ s ⟆)
+  staggered .S.Span.right .Functor.F-hom f =
+    View.effect L (Functor.F-hom P.π₂ f)
+  staggered .S.Span.right .Functor.F-id = Functor.F-id (View.j L)
   staggered .S.Span.right .Functor.F-seq f g =
-    Functor.F-seq VL.j (f .fst .snd) (g .fst .snd)
+    Functor.F-seq (View.j L) (Functor.F-hom P.π₂ f) (Functor.F-hom P.π₂ g)

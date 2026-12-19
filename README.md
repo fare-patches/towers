@@ -1,7 +1,7 @@
 # Towers of Implementations in Cubical Category Theory
 
 Towers formalizes implementations, their composition and the choices
-preserved by comparisons in Agda. It builds on [Cubical with the span series][cubical].
+preserved by comparisons in Agda. It builds on [Cubical with spans and comma categories][cubical].
 
 ## Checking the proofs
 
@@ -17,7 +17,7 @@ make check
 `Towers/` and typechecks it with warnings treated as errors. If Agda 2.8.0
 is installed as `agda-2.8`, run `make check AGDA=agda-2.8`.
 
-[cubical]: https://github.com/fare-patches/cubical/tree/cd2edd6d92eab909f2dec4d5804044cc41b405cd
+[cubical]: https://github.com/fare-patches/cubical/tree/8599f66b5521856cc737e92a18cafc6511fc46b4
 
 ## Implementations
 
