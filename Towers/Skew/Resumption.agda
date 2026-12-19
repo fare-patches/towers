@@ -1,8 +1,9 @@
 {-
   Resuming a particular observation calls for one compatible realization.
   The concrete execution moves forward from the observed state to the
-  selected representative. A counit would go in the opposite direction
-  and would have to work for every matching representative.
+  selected representative. The ordinary span counit in Skew.Adjunction
+  asks for a return from every matching representative. Execution in
+  Skew.RoundTrip goes forward and allows a specified destination.
 -}
 module Towers.Skew.Resumption where
 
@@ -14,6 +15,8 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Completeness
 open import Towers.Skew.Base
+open import Towers.Skew.RoundTrip using (Execution)
+open import Towers.Structural using (SplitTotal)
 
 open SkewImplementation
 
@@ -26,6 +29,17 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   Resumption small = (o : O.O.ob) →
     Σ[ r ∈ R.O.ob ] (R.φ ⟅ r ⟆ ≡ O.concrete o) ×
       (Σ[ f ∈ C [ O.φ ⟅ o ⟆ , R.concrete r ] ] small f)
+
+  -- A prefix in a round trip can change the abstract state. To resume
+  -- at the exact meaning we ask for a representative of that state.
+  resumeByExecution : (E : Execution I) (S : Test C) →
+    SplitTotal (realize I) →
+    (∀ o r (p : R.φ ⟅ r ⟆ ≡ O.concrete o) →
+      S (Execution.run E o r
+        (subst (λ a → A [ O.concrete o , a ]) (sym p) (Category.id A)))) →
+    Resumption S
+  resumeByExecution E S total small o with total (O.concrete o)
+  ... | r , p = r , p , _ , small o r p
 
 module _ {ℓ} {A C : Computation {ℓ}} where
   alignedResumption : (I : Implementation A C) (S : Test C) →

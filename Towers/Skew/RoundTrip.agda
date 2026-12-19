@@ -89,3 +89,24 @@ module _ {ℓ} (C : Computation {ℓ}) where
     h , C.⋆IdL h , sym (C.⋆IdL _ ∙ C.⋆IdL h)
   trianglesId a .observation o h =
     h , C.⋆IdR h , sym (C.⋆IdR _ ∙ C.⋆IdR h)
+
+-- A witness-level analogue of an adjunction for two spans. The unit
+-- chooses a representative round trip at every abstract state. The
+-- counit executes requests between specified endpoints. The two
+-- triangles move requests across the chosen trips in the apexes.
+-- This does not assert an adjunction for path pullback composition.
+record CommaAdjunction {ℓ} {A C : Computation {ℓ}}
+       (I : SkewImplementation A C) : Type ℓ where
+  no-eta-equality
+  field
+    unit : (a : Category.ob A) → RoundTrip I a
+    counit : Execution I
+    triangles : ∀ a → Triangles I counit (unit a)
+
+open CommaAdjunction
+
+identityAdjunction : ∀ {ℓ} (C : Computation {ℓ}) →
+  CommaAdjunction (aligned (idImpl C))
+identityAdjunction C .unit = roundTripId C
+identityAdjunction C .counit = executionId C
+identityAdjunction C .triangles = trianglesId C

@@ -90,11 +90,17 @@ private
   loLaws a .observation _ h =
     tt , ΣPathP (emptyPath , emptyPath) , refl
 
-trip : RoundTrip composite tt
-trip = roundTripCompose upper lower hi (lo mid)
+  open CommaAdjunction
 
-execute : Execution composite
-execute = executionCompose upper lower E D
+  hiAdj : CommaAdjunction upper
+  hiAdj .unit _ = hi
+  hiAdj .counit = E
+  hiAdj .triangles _ = hiLaws
 
-laws : Triangles composite execute trip
-laws = trianglesCompose upper lower E D {tt} {hi} {lo mid} hiLaws (loLaws mid)
+  loAdj : CommaAdjunction lower
+  loAdj .unit = lo
+  loAdj .counit = D
+  loAdj .triangles = loLaws
+
+adjunction : CommaAdjunction composite
+adjunction = composeAdjunction upper lower hiAdj loAdj

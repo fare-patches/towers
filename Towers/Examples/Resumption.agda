@@ -15,6 +15,7 @@ import Cubical.Categories.Span.Base as S
 open import Towers.Skew.Base
 open import Towers.Skew.Adjunction
 open import Towers.Skew.Resumption
+open import Towers.Skew.RoundTrip using (Execution)
 open import Towers.Skew.Observation
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Counterexamples.Fixtures.Effects using (Silent)
@@ -36,11 +37,18 @@ private
   flag .observe .S.Span.right .Functor.F-id = refl
   flag .observe .S.Span.right .Functor.F-seq _ _ = refl
 
+  -- Every request sets the flag, regardless of the initial state.
+  initialize : Execution flag
+  initialize .Execution.run _ _ _ _ = tt
+  initialize .Execution.before _ _ _ = refl
+  initialize .Execution.after _ _ _ = refl
+
 observeNow : TotalObservation flag (λ _ → Unit)
 observeNow c = c , (λ x → x) , tt , c , refl
 
 resume : Resumption flag (λ _ → Unit)
-resume c = tt , refl , (λ _ → tt) , tt
+resume = resumeByExecution flag initialize (λ _ → Unit)
+  (λ _ → tt , refl) (λ _ _ _ → tt)
 
 noReturn : CounitLag flag (λ _ → Unit) → ⊥
 noReturn back = back false tt refl .fst tt

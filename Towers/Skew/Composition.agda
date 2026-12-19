@@ -95,3 +95,17 @@ module _ {ℓ} {A M C : Computation {ℓ}}
             cong (M._⋆ t .delay) (sym middlePath) ∙
             M.⋆Assoc (OL.effect f) (b .suffix) (t .delay)
       in ((f , u) , square) , abstractPath , concretePath
+
+  open CommaAdjunction
+
+  composeAdjunction : CommaAdjunction U → CommaAdjunction L →
+    CommaAdjunction composeSkew
+  composeAdjunction hi lo .unit a =
+    let t = hi .unit a
+    in roundTripCompose t (lo .unit (RU.concrete (t .start)))
+  composeAdjunction hi lo .counit = executionCompose (hi .counit) (lo .counit)
+  composeAdjunction hi lo .triangles a =
+    let t = hi .unit a
+        m = RU.concrete (t .start)
+    in trianglesCompose (hi .counit) (lo .counit) {a} {t} {lo .unit m}
+         (hi .triangles a) (lo .triangles m)

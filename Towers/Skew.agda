@@ -6,4 +6,5 @@ open import Towers.Skew.Lag public
 open import Towers.Skew.Observation public
 open import Towers.Skew.Resumption public
 open import Towers.Skew.RoundTrip public
+open import Towers.Skew.Execution public
 open import Towers.Skew.Composition public
