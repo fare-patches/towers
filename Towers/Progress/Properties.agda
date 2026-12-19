@@ -1,5 +1,12 @@
 {-
   Progress preservation, terminal states and dead ends.
+
+  In progressCompose the lower layer realizes the upper layer's chosen
+  transition. In progressPreservingCompose it may choose a different
+  transition between upper-observable states. The upper layer lifts
+  that choice and reflects its progress. Counterexamples.Skipped shows
+  why the endpoint matters, and Counterexamples.BranchChoice shows
+  why the choice matters even when every state is observable.
 -}
 module Towers.Progress.Properties where
 

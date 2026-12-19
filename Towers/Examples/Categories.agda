@@ -10,8 +10,15 @@
   that mapping after migration. Even with the same properties and
   data, they need different notions of comparison.
 
-  The two examples combining totality and local totality illustrate
-  this distinction for chosen representatives and transition lifts.
+  Pairing decorations with _×ᴰ_ combines their identity and composition
+  laws. In TotalLocallyTotalCategory, changing the chosen representatives
+  or lifts leaves the morphism unchanged by Forgetful.forgetWitnesses.
+
+  In PreservingLocallyTotalCategory, comparisons preserve the chosen
+  lifts between fixed endpoints. PreservingTotalLocallyTotalCategory
+  also requires them to preserve the chosen state representatives.
+  In both cases the quotient uses comparisons invertible under those
+  requirements. The lifts themselves need not respect composition.
 -}
 module Towers.Examples.Categories where
 

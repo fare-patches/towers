@@ -40,65 +40,13 @@ For example, `Towers.Completeness` re-exports
 [the lifting conditions](Towers/Completeness/Base.agda) and
 [their proofs](Towers/Completeness/Properties.agda).
 
-## Composition laws
-
-`U I⋆ L` stacks the upper implementation on the lower one by path pullback.
-[`staggered U L`](Towers/Liveness/Staggered.agda) also records a middle
-transition from the upper observation to the lower one. The links below
-lead to the proofs. The identity column concerns `idImpl` in both cases.
-
-| Property | Identity | Composition | Sufficient hypotheses |
-| --- | --- | --- | --- |
-| [Soundness](Towers/Soundness/Properties.agda) | `soundId` | `soundCompose` | Both layers sound |
-| [Chosen totality](Towers/Structural.agda) | `splitTotalId` | `splitTotalCompose` | Both layers total with chosen witnesses |
-| [Completeness](Towers/Completeness/Properties.agda) | `completeId` | `completeCompose` | Compatible middle simplicity tests |
-| [Completeness for all transitions](Towers/Completeness/Properties.agda) | `completeAllId` | `completeAllCompose` | Both layers complete for all transitions |
-| [Prefix completeness](Towers/Completeness/Properties.agda) | `prefixCompleteId` | `prefixCompleteCompose` | Upper observability, lower completeness and compatible middle tests |
-| [Observability](Towers/Observation/Properties.agda) | `observableId` | `observableCompose` | Simple identities for the identity law. Lower lifting, compatible middle tests and composable suffix tests for composition |
-| [Progress preservation](Towers/Progress/Properties.agda) | `progressId` | `progressCompose` | Lower layer lifts the requested progress transition |
-| [Termination soundness](Towers/Progress/Properties.agda) | `terminationSoundId` | `terminationSoundCompose` | Shared middle progress criterion and lower `SplitFull` |
-| [Strong liveness](Towers/Liveness/Properties.agda) | `stronglyLiveId` | `stronglyLiveCompose` | Exact matches and a shared middle progress criterion |
-| [Liveness](Towers/Liveness/Properties.agda) | `liveId` | `liveCompose` | Staggered observations and a shared middle progress criterion |
-| [Bounded liveness](Towers/Liveness/Bounds/Properties.agda) | `boundedLiveId` | `boundedLiveCompose` | Staggered observations and a shared middle threshold |
-| [Uniform liveness](Towers/Liveness/Bounds/Properties.agda) | `uniformLiveId` | `uniformLiveCompose` | Staggered observations and matching middle thresholds |
-
-A second [progress preservation theorem](Towers/Progress/Properties.agda),
-`progressPreservingCompose`, lets the lower layer choose another progressing
-transition between upper-observable states. The upper layer must lift that
-transition between the given representatives and reflect its progress.
-[Skipped](Towers/Counterexamples/Skipped.agda) and
-[BranchChoice](Towers/Counterexamples/BranchChoice.agda) isolate the
-endpoint and transition requirements.
-
-## Which choices must a comparison preserve?
-
-The five examples in [Towers.Examples.Categories](Towers/Examples/Categories.agda)
-illustrate how to combine properties. Use `_×ᴰ_` to pair decorations,
-including application-specific data such as debugging information, once
-you specify how to supply it for identities and combine it under composition.
-
-| Construction | What a comparison preserves |
-| --- | --- |
-| [PreservingTotalLocallyTotalBicategory](Towers/Examples/Categories.agda) | The chosen representative of each state and the chosen lift at every pair of observable endpoints |
-| [PreservingLocallyTotalBicategory](Towers/Examples/Categories.agda) | Chosen transition lifts at all observable endpoints |
-
-Both constructions allow lifts that need not respect composition.
-Each ordinary category identifies implementations up to comparisons
-invertible **with those preservation requirements**. State spaces may
-have higher paths. Transition categories may have equations.
-
-Undecorated implementations use the library's `Spans` and `SpanCategory`
-directly. The [Towers.Category](Towers/Category.agda) `Forgetful`
-construction allows every span map, even when the implementation carries
-choices. In `TotalLocallyTotalCategory` changing those choices
-alone always gives the same morphism, as `Forgetful.forgetWitnesses` proves.
-
-The [thesis notes](https://github.com/fare-patches/reconciling/blob/standalone-build/TOWERS.md)
-map the chapter and the Climbing diagrams to the Agda development.
-
-## Papers and Talks by Francois-Rene Rideau on the topic
+## Papers and talks by François-René Rideau
 
 ### Papers
+
+[Creators, Turtles and Puppeteers: Three Axes of Runtime Reflection for Simpler, Safer Computing](https://arxiv.org/abs/2612.24412),
+December 2026. The paper explains how observability and composition support
+migration between implementations.
 
 [Reconciling Semantics and Reflection — Formalisms, Protocols, Applications and Architecture](http://fare.tunes.org/tmp/phd/thesis.pdf),
 unfinished PhD thesis (started 1998, largely rewritten circa 2016).
