@@ -189,8 +189,7 @@ goes from the earlier meaning to the later one.
   representative and an abstract request and produces a transition
   realizing the request up to a simple abstract suffix. Kleene's number
   realizability explains what counts as computational evidence for an
-  arithmetic formula. Both require a uniform way to produce witnesses
-  for a universal request followed by an existential claim.
+  arithmetic formula.
 * **Observability.** In Towers, a simple suffix must make the whole
   interrupted execution interpretable. In control theory, observability
   asks whether the initial state can be inferred from the inputs and
