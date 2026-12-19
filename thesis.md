@@ -574,6 +574,16 @@ Resuming in place requires a continuation from the interrupted concrete
 state. Migration may instead construct a fresh representation on another
 system. Both must respect the effects committed to during observation.
 
+Often the point of choosing a simplicity criterion is to keep the skew
+small enough that, after a round trip, the caller can pick up where it
+left off without tracking the skew. Sometimes the round trip restores
+the original state with identity effect. In other cases it suffices that
+the caller can resume the same computation with the same observable
+effects. For example, a runtime may finish internal bookkeeping while
+the program remains at the same instruction. This guarantee depends on
+what the caller can observe and do next. A bound of one instruction
+alone still permits an irreversible output or a choice of branch.
+
 ## Diagram audit
 
 The identifiers below refer to the supplied `diagram-db.lisp`. Black data
