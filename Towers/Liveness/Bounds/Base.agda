@@ -9,13 +9,16 @@ module Towers.Liveness.Bounds.Base where
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Data.Nat using (ℕ; zero; suc)
+open import Cubical.Data.Nat.Order using (_≤_)
 open import Cubical.Data.Sum using (_⊎_; inl; inr)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Progress.Base using (Progress)
+open import Towers.Progress.Measure
 open import Towers.Liveness.Base
 
+open ProgressMeasure using (measure; atLeast)
 open Progress using (isProgress)
 
 module _ {ℓ} where
@@ -62,8 +65,9 @@ module _ {ℓ} where
 
     -- Measure the total effect of a segment of progressing steps.
     MeasuredStrongLiveness :
-      Progress A ℓ → Progress C ℓ → Progress C ℓ → Type ℓ
-    MeasuredStrongLiveness P Q S = (x : O.ob) {n : ℕ} {y : Category.ob C}
+      Progress A ℓ → ProgressMeasure C → ℕ → Progress C ℓ → Type ℓ
+    MeasuredStrongLiveness P μ t S =
+      (x : O.ob) {n : ℕ} {y : Category.ob C}
       {f : C [ concrete x , y ]}
-      (s : Count.Segment C S (concrete x) n f) → isProgress Q f →
+      (s : Count.Segment C S (concrete x) n f) → suc t ≤ measure μ f →
       Hit I P x (Count.At C S (concrete x) s)

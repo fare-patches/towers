@@ -435,6 +435,11 @@ that executions reach the threshold. Positive real increments alone can
 have a finite sum. `countDiverges` extracts a segment of any finite
 length. `BoundedStrongLiveness` at index $n$ requires a hit at a boundary
 of every segment of $n+1$ progressing transitions.
+`MeasuredStrongLiveness` applies to segments of any length whose
+[measure](Towers/Progress/Measure.agda) reaches $t+1$ units. The measure
+depends only on the composite transition. Since progressing transitions
+compose, the same nonempty segment can also be supplied as one step.
+In that case only the two endpoints are available for the hit.
 [The bound proofs](Towers/Liveness/Bounds/Properties.agda) include
 `boundedStrongLive→strongLive` and composition of uniform thresholds.
 
@@ -603,7 +608,7 @@ the definition in its subject module, including which endpoint is fixed.
 | `weak-completeness` | Rename to `PrefixCompleteness`. Composition uses upper observability and lower completeness for compatible middle tests. Totality alone fails (§3.2.2). |
 | `non-advancing-preserves-observability` | `PreservesObservation` supplies the endpoint for stuttering transitions. The additional Aˢ conclusion is outside this property. The reversed diagram describes [`BackwardLifting`](Towers/Completeness/Base.agda), which fixes the final observation and requires an observable source. Give it a separate statement if intended. |
 | `liveness`, `bounded-liveness` | Interior cuts are permitted. A single progress transition is the special bound discussed above. |
-| `strong-liveness`, `bounded-strong-liveness` | Use the supplied boundaries between progressing transitions. [`MeasuredStrongLiveness`](Towers/Liveness/Bounds/Base.agda) tests the cumulative effect of an arbitrary segment. [`measured→counted`](Towers/Liveness/Bounds/Properties.agda) requires every segment of the specified length to meet that test. |
+| `strong-liveness`, `bounded-strong-liveness` | Use the supplied boundaries between progressing transitions. [`MeasuredStrongLiveness`](Towers/Liveness/Bounds/Base.agda) requires the measure of the composite effect to reach a positive threshold (index t means t + 1 units). [`measured→counted`](Towers/Liveness/Bounds/Properties.agda) requires every segment of the specified length to meet that test. |
 | `relevance`, `advance-preservation` | The abstract progress transition in the premise witnesses enabledness. The output transition can differ. Dead-end freedom tests the whole extended concrete arrow. The terminal counterexample satisfies `PreservesObservation`. |
 | `observability`, `observability-3` | Only the suffix is constrained. An observable endpoint suffices given `SplitFull`. Otherwise require an apex transition for the whole composite. The two suffixes must compose into an accepted suffix. Their tests may differ. |
 

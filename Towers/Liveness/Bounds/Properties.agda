@@ -7,12 +7,14 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Data.Nat using (ℕ; zero; suc)
 open import Cubical.Data.Empty using (⊥)
+open import Cubical.Data.Nat.Order using (_≤_)
 open import Cubical.Data.Sum using (inl; inr)
 open import Cubical.Data.Unit using (tt*)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Progress.Base using (Progress)
+open import Towers.Progress.Measure
 open import Towers.Test using (Test)
 open import Towers.Progress.Atomic
   using (ContainsAtLeast; atomicProgress; addStep; append)
@@ -20,6 +22,7 @@ open import Towers.Liveness.Base
 open import Towers.Liveness.Staggered
 open import Towers.Liveness.Bounds.Base
 
+open ProgressMeasure using (measure; atLeast)
 open Progress using (transˡ)
 
 module _ {ℓ} where
@@ -80,11 +83,13 @@ module _ {ℓ} where
   module _ {A C : System {ℓ}} (I : Implementation A C) where
     open View I
 
-    measured→counted : (P : Progress A ℓ) (Q S : Progress C ℓ) (n : ℕ) →
+    measured→counted :
+      (P : Progress A ℓ) (μ : ProgressMeasure C) (t : ℕ)
+      (S : Progress C ℓ) (n : ℕ) →
       (∀ {x y} {f : C [ x , y ]} → Count.Segment C S x (suc n) f →
-        Progress.isProgress Q f) →
-      MeasuredStrongLiveness I P Q S → BoundedStrongLiveness I P S n
-    measured→counted P Q S n long hit x s = hit x s (long s)
+        suc t ≤ measure μ f) →
+      MeasuredStrongLiveness I P μ t S → BoundedStrongLiveness I P S n
+    measured→counted P μ t S n long hit x s = hit x s (long s)
 
     boundedStrongLive→strongLive :
       (P : Progress A ℓ) (S : Progress C ℓ) (n : ℕ) →
@@ -115,9 +120,10 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
     ... | z , f , q , t = z , f , subst T (Category.⋆IdL C f) t , q
 
 module _ {ℓ} (C : System {ℓ}) where
-  measuredStrongLiveId : (P S : Progress C ℓ) →
-    MeasuredStrongLiveness (idImpl C) P P S
-  measuredStrongLiveId P S x {f = f} s pf = _ , f , last s , pf
+  measuredStrongLiveId :
+    (μ : ProgressMeasure C) (t : ℕ) (S : Progress C ℓ) →
+    MeasuredStrongLiveness (idImpl C) (atLeast μ t) μ t S
+  measuredStrongLiveId μ t S x {f = f} s pf = _ , f , last s , lift pf
     where
     last : ∀ {n y} {u : C [ x , y ]}
       (t : Count.Segment C S x n u) →
