@@ -6,44 +6,73 @@ The span development distinguishes chosen lifts from mere existence.
 
 ## Why categories?
 
-We chose categories to abstract over how a computation records its history.
-In a free category on a transition graph, a morphism records the entire
-sequence of elementary transitions. That is a useful choice for an audit
-trail. If two independent updates commute, we may instead identify their
-two orders. If the order of writes to a log matters, we can retain it in
-the effect, even when both orders leave the machine in the same state.
-Each system decides which distinctions its effects record.
+Why should a theory of implementation have to choose a canonical
+representation of a computation? We want to leave two decisions to the
+systems we study. Which histories count as the same effect? When we
+identify two representations, does it matter *how* we identify them?
 
-Categories also let us develop one theory of implementation across
-formalisms that would otherwise need separate definitions and proofs.
+### One theory for many notions of effect
+
 A reachability preorder records only whether one state can reach another.
-A labelled path can record every step. A pair of counters can record how
-many times each of two operations occurred. In each case we can ask the
-same question about an implementation. Given a starting representation
-and a requested abstract effect, can we realize that effect concretely?
-The definition of completeness and its composition proof use the same
-operations in all three cases.
+A free category on a transition graph remembers every step. Between these
+extremes, we can identify histories that differ only in the order of
+independent updates, while retaining the order of writes to a shared log.
+Even two computations that return to their starting state can have
+different effects.
 
-Independent parallel composition comes for free from the categorical
-product. Each component keeps its own effects and their order. An idle
-component contributes its identity. By the identity laws alone,
+In each case, states are objects, effects are morphisms, and sequential
+execution is composition. This common language lets us ask the same
+question across formalisms. Given a starting representation and a
+requested abstract effect, can we realize that effect concretely?
+We define [completeness](Towers/Completeness/Base.agda) once and prove
+[its composition law](Towers/Completeness/Properties.agda) once.
+
+### Independent composition without a canonical history
+
+In a categorical product, each component keeps its own effects and their
+order. An idle component contributes its identity. The identity laws give
 
 $$(f,1) \star (1,g) = (f,g) = (1,g) \star (f,1).$$
 
-We need no global interleaving to describe what the two components did.
-The same construction works for an indexed family of components.
+No global schedule is needed to describe the combined effect.
 [Completeness and recovery](Towers/Parallel/Properties.agda) follow
-componentwise for pointwise tests. If two components write to a shared
-log whose order matters, that interaction must enter the model.
+componentwise for indexed families with pointwise tests. If the order of
+writes to a shared log matters, we must model that interaction explicitly.
 
-Even if we started with free histories everywhere, composition would take
-us beyond them. A path pullback over the terminal category gives the
-same independent product. Take two free categories on one loop each.
+Even starting with free histories, we encounter quotients as soon as we
+compose independent systems. Take two free categories on one loop each.
+Their path pullback over the terminal category gives their product.
 The [resulting grid](https://github.com/fare-patches/cubical/blob/cd2edd6d92eab909f2dec4d5804044cc41b405cd/Cubical/Categories/Span/Split/Examples.agda)
-has effects in $\mathbb{N} \times \mathbb{N}$. East followed by north
-equals north followed by east. Any attempt to choose a representative
-word for every effect while preserving composition would have to choose
-both orders for the same diagonal.
+has effects in $\mathbb{N} \times \mathbb{N}$. We can read an effect
+as a word of east and north steps modulo commutation. We can even pick
+a canonical word by putting all east steps first. But that choice cannot
+respect composition. The same diagonal would have to be represented by
+both east-then-north and north-then-east. Working directly with the
+quotient lets us compose effects without ever choosing a word.
+
+### When the identification itself matters
+
+A similar question arises when we stack implementations. The upper layer
+supplies a concrete state and the lower layer supplies an abstract state
+of the same intermediate system. The [path pullback](Towers/Implementation.agda)
+keeps both states and a path identifying them. We can transport data
+along that path without first converting both states to a common normal
+form. In homotopy type theory, two paths with the same endpoints can
+act differently on the data we transport.
+
+For example, [ObservationWitnesses](Towers/Counterexamples/ObservationWitnesses.agda)
+gives each state two observation witnesses. By univalence, swapping them
+defines a path from the implementation to itself. Transporting the witness
+`false` along that loop returns `true`. Transporting it along the constant
+loop returns `false`. Knowing the endpoints alone loses that distinction.
+
+Cubical Agda also lets us say when we are done with those distinctions.
+In the [wild bicategory](#ordinary-categories-and-wild-bicategories) we
+can examine the particular comparison relating two implementations.
+To obtain the ordinary category, we take a set quotient by invertible
+comparisons. We can then compose equivalence classes without choosing
+representatives, and all proofs of equality between two such classes
+agree.
 
 ## §§3.1 and 3.3.1 — Partiality, soundness and category laws
 
