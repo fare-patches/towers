@@ -116,6 +116,18 @@ C to A. In the forward direction, realizing a state and then observing
 it may advance its meaning. Every abstract transition in that sequence
 goes from the earlier meaning to the later one.
 
+* [`isSkewSound`](Towers/Skew/Soundness.agda) requires both legs into C
+  to be full embeddings, the right leg of realization and the left leg
+  of observation. Exact composition preserves this. The two spans can
+  still [disagree on a shared state](Towers/Examples/Skew.agda).
+* [`isEffectMeaningUnique`](Towers/Skew/EffectMeaning.agda) says that
+  every concrete run from a fixed realization to a fixed observation
+  has exactly one abstract interpretation, including its evidence.
+  This survives comma composition. The
+  [flag example](Towers/Counterexamples/SkewUnit.agda) shows why the
+  witnesses, including their lags, matter. With skew soundness as well,
+  `recoverAtCheckpoint` only needs a concrete recovery transition and
+  mere observability of its endpoint to report the whole effect.
 * [`commaAligned`](Towers/Skew/Alignment.agda) stores simple abstract
   and concrete lags in the realization and observation apexes respectively.
   `ObservabilityAndRealizability` gives `ExactSwitches` in both directions.
@@ -185,6 +197,10 @@ goes from the earlier meaning to the later one.
   transition. Its abstract and concrete effects must both be simple.
   Translating either way and back must give exactly the original effect
   followed by the corresponding effect of that move.
+* [`interpretAfterObservation`](Towers/Skew/Interpretation.agda) builds
+  the upward translation from observation full faithfulness and a
+  compatible choice of checkpoints. Continue concretely to the checkpoint,
+  interpret the whole run, then advance abstractly to the required meaning.
 * [`alignedAdjunction`](Towers/Skew/AlignedAdjunction.agda) translates
   effects between represented endpoints when both legs are fully faithful.
   [Termination soundness](Towers/Counterexamples/Terminal.agda) is independent

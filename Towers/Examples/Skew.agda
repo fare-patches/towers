@@ -7,7 +7,9 @@
 module Towers.Examples.Skew where
 
 open import Cubical.Foundations.Prelude hiding (lower)
+open import Cubical.Foundations.Equiv using (idEquiv)
 open import Cubical.Data.Sigma
+open import Cubical.HITs.PropositionalTruncation using (∣_∣₁)
 open import Cubical.Data.Sum using (_⊎_; inl; inr)
 open import Cubical.Data.Bool using (true; false; true≢false)
 open import Cubical.Data.Empty using (⊥)
@@ -26,6 +28,8 @@ open import Towers.Skew.Realization
 open import Towers.Skew.Budget
 open import Towers.Skew.Totality
 open import Towers.Skew.Forward
+open import Towers.Skew.Soundness
+open import Towers.Skew.EffectMeaning
 open import Towers.Observation.Properties using (observableId)
 
 open SkewImplementation
@@ -121,6 +125,12 @@ realizeAll = totalAfterCompose (realize upper) (realize lower) {silent} {down}
   (λ _ → tt , tt , tt , tt , refl)
   (λ _ → (true , true) , second , refl , tt , refl)
 
+-- Each side sees the entire concrete computation faithfully.
+-- They nevertheless disagree on the meaning of its sole state.
+lowerSound : isSkewSound lower
+lowerSound = ((λ _ _ → idEquiv _ .snd) , (λ _ _ → idEquiv _ .snd)) ,
+  (λ _ _ → idEquiv _ .snd) , (λ _ _ → idEquiv _ .snd)
+
 -- Even with no work requested, reporting 00 after realizing 11
 -- would have to clear both flags.
 noForwardObservation : (rel : EffectRelation lower) (S : Test Silent) →
@@ -137,11 +147,11 @@ private
   module F = Budgeted layer layer down up
 
   setSecond : ForwardObservation layer (alignedEffects flags) down
-  setSecond r {z} f =
-    let k : M [ z , (z .fst , true) ]
-        k = (λ x → x) , (λ _ → tt)
-        g = f ⋆⟨ M ⟩ k
-    in _ , k , refl , g , g , refl , refl
+  setSecond = recoverAtCheckpoint layer {alignedEffects flags} {down}
+    (skewSoundId M .snd .fst)
+    (alignedMeaning flags (skewSoundId M .fst .snd))
+    (λ r {z} f → (z .fst , true) , ((λ x → x) , (λ _ → tt)) , refl ,
+      ∣ (z .fst , true) , refl ∣₁)
 
   bothFlags : ForwardObservation F.composite
     (compositeEffects layer layer down up

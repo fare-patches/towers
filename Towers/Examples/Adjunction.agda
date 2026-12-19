@@ -157,3 +157,41 @@ observedEvent :
     (((tt , (true , tt)) , ((λ _ → tt) , true)) , refl)
     ((λ _ → tt) , false) ≡ false
 observedEvent = refl
+
+open import Towers.Skew.Soundness
+open import Towers.Skew.Interpretation
+open import Towers.Soundness using (soundId)
+
+-- Realization keeps the flag, observation reports it set. Each
+-- interpretation is sound on its own. The delay actually sets the
+-- concrete flag, reconciling their meanings without erasing the event.
+private
+  checkpointLayer = graphs finish (𝟙⟨ A ⟩)
+
+checkpointSound : isSkewSound checkpointLayer
+checkpointSound = soundId {A = A} , (λ _ _ → idEquiv _ .snd) ,
+  (λ _ _ → idEquiv _ .snd)
+
+checkpointAdjunction : AdjunctionUpToSimple checkpointLayer simple simple
+  finish setFlag
+checkpointAdjunction .down .realizeTransition o r h =
+  setFlag ⟦ o ⟧ ⋆⟨ A ⟩ h
+checkpointAdjunction .down .before {o} {o′} f r h =
+  sym (Category.⋆Assoc A (setFlag ⟦ o ⟧) (Functor.F-hom finish f) h) ∙
+  cong (λ k → k ⋆⟨ A ⟩ h) (sym (NatTrans.N-hom setFlag f)) ∙
+  Category.⋆Assoc A f (setFlag ⟦ o′ ⟧) h
+checkpointAdjunction .down .after o g h =
+  sym (Category.⋆Assoc A (setFlag ⟦ o ⟧) h g)
+checkpointAdjunction .up =
+  interpretAfterObservation checkpointLayer (checkpointSound .snd .snd)
+    finish finish
+    (record { N-ob = NatTrans.N-ob setFlag
+            ; N-hom = NatTrans.N-hom setFlag })
+    (record { N-ob = NatTrans.N-ob (idTrans finish)
+            ; N-hom = NatTrans.N-hom (idTrans finish) })
+checkpointAdjunction .abstractSimple _ = refl
+checkpointAdjunction .concreteSimple _ = refl
+checkpointAdjunction .abstractRoundTrip _ _ h =
+  ΣPathP (refl , Category.⋆IdR Effects _)
+checkpointAdjunction .concreteRoundTrip _ _ f =
+  ΣPathP (refl , Category.⋆IdR Effects _)

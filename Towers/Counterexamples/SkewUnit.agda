@@ -7,7 +7,7 @@ module Towers.Counterexamples.SkewUnit where
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Data.Unit using (Unit; tt)
-open import Cubical.Data.Bool using (false; true)
+open import Cubical.Data.Bool using (false; true; true≢false)
 open import Cubical.Data.Empty using (⊥)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
@@ -142,3 +142,34 @@ noIdleAdjunction e =
   subst Label (sym (abstractSimple e unset))
     (interpretTransition e changed unset (λ x → x) tt)
   where open AdjunctionUpToSimple
+
+open import Towers.Skew.Soundness
+open import Towers.Soundness using (isSound; sound→injective)
+
+-- Two sound layers. The same concrete true can realize false or true,
+-- depending on the lag. Dually, false can report either flag.
+flagsSound : isSkewSound layer
+flagsSound = skewSoundId Bottom
+
+private
+  setFlag : R.O.ob
+  setFlag = (((true , true) , (λ x → x)) , tt)
+
+realizationAmbiguous : isSound (realize B.composite) → ⊥
+realizationAmbiguous sound = true≢false
+  (sound→injective (realize B.composite) sound setFlag changed refl)
+
+observationAmbiguous : isSound (S.converseSpan (observe B.composite)) → ⊥
+observationAmbiguous sound = true≢false
+  (sound→injective (S.converseSpan (observe B.composite))
+    sound changed unset refl)
+
+open import Towers.Skew.EffectMeaning
+
+-- Fix the witnesses, including their lags. Every concrete run now
+-- has exactly one abstract meaning despite both ambiguities above.
+flagMeaning : isEffectMeaningUnique B.composite
+  (compositeEffects layer layer any any effects effects)
+flagMeaning = uniqueMeaningCompose layer layer any any effects effects
+  (alignedMeaning flags (flagsSound .fst .snd))
+  (alignedMeaning flags (flagsSound .fst .snd))

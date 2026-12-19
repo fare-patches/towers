@@ -8,7 +8,7 @@
   in general you cannot undo transitions, only move forward.
   Thus observing may go forward a bit, and so may realizing,
   and in general the two will not quite be inverses.
-  
+
   A skew implementation therefore has two independent spans,
   each with its own apex, one for observation, the other for realization,
   each with its own witnesses and transition categories, that need not match.
@@ -22,7 +22,7 @@
   Exact composition requires matching middle states, and thus in general
   yields too few combined observations and realizations—if any.
   Comma composition relaxes this requirement in Skew.Composition.
-}
+-}
 module Towers.Skew.Base where
 
 open import Cubical.Foundations.Prelude
