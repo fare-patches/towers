@@ -42,18 +42,26 @@ fails sound = invisible (sound start {true} (λ _ → tt)
 
 -- The concrete event is always enabled, so termination soundness holds
 -- vacuously. Its abstract effect is always the identity.
-open import Towers.Counterexamples.Fixtures.Effects using (Effects; _∙ₑ_)
+open import Towers.Counterexamples.Fixtures.Effects using (Effects)
 open import Cubical.Data.Unit using (Unit)
 open import Cubical.Data.Bool using (true≢false)
 open import Cubical.Categories.Functor.Base using (Functor; 𝟙⟨_⟩)
+open import Cubical.Categories.Category using (Category)
 
 private
+  -- No factorization of the identity contains the idempotent event.
   event : Progress Effects ℓ-zero
-  event .Progress.isProgress f = f ≡ false
-  event .Progress.idIsNotProgress = true≢false
-  event .Progress.transˡ true g p = p
-  event .Progress.transˡ false g p = refl
-  event .Progress.transʳ f g p = cong (λ a → a ∙ₑ g) p
+  event = atomicProgress Effects (λ f → f ≡ false) exclude 0
+    where
+    exclude : ∀ {x} →
+      ContainsAtLeast Effects (λ f → f ≡ false) 1
+        (Category.id Effects {x}) → ⊥
+    exclude (_ , _ , false , _ , _ , _ , _ , p) = true≢false (sym p)
+    exclude (_ , _ , true , false , _ , _ , _ , p) = true≢false (sym p)
+    exclude (_ , _ , true , true , _ , _ , p , _) = true≢false p
+
+  tick : Progress.isProgress event {tt} {tt} false
+  tick = containsStep Effects (λ f → f ≡ false) {tt} {tt} false refl
 
   spin : Implementation Bottom Effects
   spin .S.Span.apex = Effects
@@ -66,7 +74,7 @@ private
   module Spin = Dynamics spin strict event
 
 terminationSound : Spin.TerminationSoundness
-terminationSound x f stop = Cubical.Data.Empty.rec (stop (tt , false , refl))
+terminationSound x f stop = Cubical.Data.Empty.rec (stop (tt , false , tick))
 
 noProgress : Spin.DeadEndFreedom → ⊥
 noProgress free with free tt (true , (λ ()) , (λ x → x) , tt) true
@@ -77,4 +85,4 @@ open import Towers.Liveness.Base using (Liveness)
 -- The family containing every transition can always take another event.
 notLive : Liveness spin Spin.AA.isProgress Spin.CC.isProgress → ⊥
 notLive live = live ((tt , tt) , true) (λ _ → Unit) tt
-  (λ _ _ → tt , false , refl , tt) .snd .snd .snd .snd
+  (λ _ _ → tt , false , tick , tt) .snd .snd .snd .snd

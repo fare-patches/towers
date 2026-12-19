@@ -7,10 +7,12 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Data.Nat using (ℕ; zero; suc)
 open import Cubical.Data.Sum using (inl; inr)
+open import Cubical.Data.Unit using (tt*)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
+open import Towers.Progress.Atomic using (ContainsAtLeast; addStep)
 open import Towers.Liveness.Base
 open import Towers.Liveness.Staggered
 open import Towers.Liveness.Bounds.Base
@@ -39,6 +41,18 @@ module _ {ℓ} where
     LongEnough C S (counted C S n)
   countDiverges C S n x T i more with Sampling.sample C S x T i more n
   ... | y , f , s , tf , _ = y , f , tf , s
+
+  module _ (C : System {ℓ}) (atomic : Test C) where
+    -- Forget the chosen boundaries, retaining the occurrence count.
+    segment→contains : ∀ {n x y} {f : C [ x , y ]} →
+      Count.Segment C atomic x n f → ContainsAtLeast C atomic n f
+    segment→contains Count.start = tt*
+    segment→contains (Count.next {n} {f = f} s g step) =
+      addStep C atomic {n} {f = f} g (segment→contains s) step
+
+    atomicDiverges : (n : ℕ) → LongEnough C atomic (ContainsAtLeast C atomic n)
+    atomicDiverges n x T root more with countDiverges C atomic n x T root more
+    ... | y , f , tf , s = y , f , tf , segment→contains s
 
   module _ {A C : System {ℓ}} (I : Implementation A C) where
     open View I

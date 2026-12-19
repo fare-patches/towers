@@ -377,6 +377,28 @@ steps. `BoundedStrongLiveness` uses a fixed number of steps.
 [The bound proofs](Towers/Liveness/Bounds/Properties.agda) include
 `boundedStrongLive→strongLive` and composition of uniform thresholds.
 
+### Atomic steps and progress
+
+A transition can contain an atomic step without being atomic itself.
+[`ContainsAtLeast C atomic n`](Towers/Progress/Atomic.agda) supplies a
+factorization with $n$ designated occurrences. Other effects may precede,
+separate or follow them. Prepending or appending any effect preserves
+the witness. The zero threshold includes every identity. Every positive
+threshold gives a progress criterion provided no factorization of an
+identity contains a designated step. In Agda, `atomicProgress` takes the
+predecessor of the threshold, so passing zero gives the one-step criterion.
+
+This count depends on the factorization. In the
+[idempotent event example](Towers/Counterexamples/Terminal.agda), repeating
+the event gives the same effect. That effect admits a factorization with
+arbitrarily many occurrences. Recovering a physical event count would
+require a semantics that remembers it.
+
+[`segment→contains`](Towers/Liveness/Bounds/Properties.agda) converts a
+segment of $n$ consecutive atomic steps into a containment witness.
+`atomicDiverges` then shows that a family productive in atomic steps
+reaches every finite containment threshold.
+
 ## §3.2.4 — Termination soundness and dead-end freedom
 
 [Progress](Towers/Progress/Properties.agda) proves that termination soundness composes with
