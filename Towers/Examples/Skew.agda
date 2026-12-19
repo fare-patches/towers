@@ -22,14 +22,14 @@ open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
-open import Towers.Skew.Execution
+open import Towers.Skew.Realization
 open import Towers.Skew.Budget
 open import Towers.Skew.Totality
 open import Towers.Skew.Forward
 open import Towers.Observation.Properties using (observableId)
 
 open SkewImplementation
-open RequestExecution
+open TransitionRealization
 
 private
   M = Bottom ×C Bottom
@@ -56,18 +56,18 @@ noExactRealization z =
   true≢false (sym (cong (λ (x : Category.ob M) → x .snd) (z .snd)))
 
 private
-  E : RequestExecution upper
-  E .run _ _ _ = Category.id M {mid}
+  E : TransitionRealization upper
+  E .realizeTransition _ _ _ = Category.id M {mid}
   E .before _ _ _ = refl
   E .after _ _ _ = refl
 
-  D : RequestExecution lower
-  D .run _ _ _ = tt
+  D : TransitionRealization lower
+  D .realizeTransition _ _ _ = tt
   D .before _ _ _ = refl
   D .after _ _ _ = refl
 
 -- Observation can set only the first flag, realization only the second.
--- No flag changes during the upper execution. The lower layer must
+-- The upper layer changes neither flag. The lower layer must
 -- accept the combined effect of setting both flags.
 private
   up down idle : Test M
@@ -91,8 +91,8 @@ private
   second : M [ mid , (true , true) ]
   second = (λ x → x) , (λ _ → tt)
 
-simple : SimpleExecution (B.execute E D) silent silent
-simple = B.simpleExecutionCompose E D {silent} {idle} {up} {twoFlags} {silent}
+simple : SimpleRealization (B.realization E D) silent silent
+simple = B.simpleRealizationCompose E D {silent} {idle} {up} {twoFlags} {silent}
   (λ _ _ p q → p ∙ cong snd q)
   (λ s t p q → _ , s , t , p , q , refl)
   (λ _ _ _ _ → refl) (λ _ _ _ _ → tt)

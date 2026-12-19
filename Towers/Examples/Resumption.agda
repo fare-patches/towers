@@ -19,7 +19,7 @@ open import Towers.Completeness.Properties using (prefixCompleteId)
 open import Towers.Observation.Properties using (observableId)
 open import Towers.Test using (Test)
 open import Towers.Skew.Resumption
-open import Towers.Skew.Execution using (RequestExecution)
+open import Towers.Skew.Realization using (TransitionRealization)
 open import Towers.Skew.Totality
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Counterexamples.Fixtures.Effects using (Silent)
@@ -42,16 +42,16 @@ private
   flag .observe .S.Span.right .Functor.F-seq _ _ = refl
 
   -- Every request sets the flag, regardless of the initial state.
-  initialize : RequestExecution flag
-  initialize .RequestExecution.run _ _ _ _ = tt
-  initialize .RequestExecution.before _ _ _ = refl
-  initialize .RequestExecution.after _ _ _ = refl
+  initialize : TransitionRealization flag
+  initialize .TransitionRealization.realizeTransition _ _ _ _ = tt
+  initialize .TransitionRealization.before _ _ _ = refl
+  initialize .TransitionRealization.after _ _ _ = refl
 
 observeNow : TotalObservation flag (λ _ → Unit)
 observeNow c = c , (λ x → x) , tt , c , refl
 
 resume : Resumption flag (λ _ → Unit)
-resume = resumeByExecution flag initialize (λ _ → Unit)
+resume = resumeByRealization flag initialize (λ _ → Unit)
   (λ _ → tt , refl) (λ _ _ _ → tt)
 
 -- An irreversible abstract prefix. The realization sets the flag

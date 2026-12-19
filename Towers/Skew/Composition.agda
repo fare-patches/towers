@@ -1,7 +1,7 @@
 {-
   Match independently chosen safe points by forward middle transitions.
-  Observation goes up, realization goes down. The lower execution receives
-  the upper execution with both middle transitions attached.
+  Observation goes up, realization goes down. The lower layer realizes
+  the transition supplied by the upper layer with a lag at each end.
 -}
 module Towers.Skew.Composition where
 
@@ -12,10 +12,10 @@ open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Comma using (commaCompose)
 open import Towers.Skew.Base
-open import Towers.Skew.Execution
+open import Towers.Skew.Realization
 
 open SkewImplementation
-open RequestExecution
+open TransitionRealization
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C) where
@@ -29,27 +29,27 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   composeSkew .realize = commaCompose (realize U) (realize L)
   composeSkew .observe = commaCompose (observe L) (observe U)
 
-  module _ (E : RequestExecution U) (D : RequestExecution L) where
-    executionCompose : RequestExecution composeSkew
-    executionCompose .run ((v , o) , s) ((r , w) , t) h =
-      D .run v w ((s M.⋆ E .run o r h) M.⋆ t)
-    executionCompose .before {((v , o) , s)} {((v' , o') , s')}
+  module _ (E : TransitionRealization U) (D : TransitionRealization L) where
+    realizationCompose : TransitionRealization composeSkew
+    realizationCompose .realizeTransition ((v , o) , s) ((r , w) , t) h =
+      D .realizeTransition v w ((s M.⋆ E .realizeTransition o r h) M.⋆ t)
+    realizationCompose .before {((v , o) , s)} {((v' , o') , s')}
       ((g , f) , square) ((r , w) , t) h =
-      let k = E .run o' r h
+      let k = E .realizeTransition o' r h
           u = Functor.F-hom OU.φ f
           p = OL.effect g
-      in cong (D .run v w) (
+      in cong (D .realizeTransition v w) (
            cong (λ z → (s M.⋆ z) M.⋆ t) (E .before f r h) ∙
            cong (M._⋆ t) (sym (M.⋆Assoc s u k) ∙
              cong (M._⋆ k) square ∙ M.⋆Assoc p s' k) ∙
            M.⋆Assoc p (s' M.⋆ k) t) ∙
          D .before g w ((s' M.⋆ k) M.⋆ t)
-    executionCompose .after ((v , o) , s) {((r , w) , t)} {((r' , w') , t')}
+    realizationCompose .after ((v , o) , s) {((r , w) , t)} {((r' , w') , t')}
       ((f , g) , square) h =
-      let k = E .run o r h
+      let k = E .realizeTransition o r h
           u = View.effect (realize U) f
           p = Functor.F-hom RL.φ g
-      in cong (D .run v w') (
+      in cong (D .realizeTransition v w') (
            cong (λ z → (s M.⋆ z) M.⋆ t') (E .after o f h) ∙
            cong (M._⋆ t') (sym (M.⋆Assoc s k u)) ∙
            M.⋆Assoc (s M.⋆ k) u t' ∙

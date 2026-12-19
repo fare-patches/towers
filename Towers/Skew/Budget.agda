@@ -16,25 +16,25 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Comma using (commaComposeWithLag)
 open import Towers.Skew.Base
-open import Towers.Skew.Execution
+open import Towers.Skew.Realization
 open import Towers.Skew.Composition
 
 open SkewImplementation
-open RequestExecution
+open TransitionRealization
 
 module _ {ℓ} {A C : Computation {ℓ}} {I : SkewImplementation A C} where
   private
     module O = View (observe I)
     module R = View (realize I)
 
-  SimpleExecution : RequestExecution I → Test A → Test C → Type ℓ
-  SimpleExecution E abstractTest concreteTest =
+  SimpleRealization : TransitionRealization I → Test A → Test C → Type ℓ
+  SimpleRealization E abstractTest concreteTest =
     ∀ o r (h : A [ O.concrete o , R.φ ⟅ r ⟆ ]) →
-      abstractTest h → concreteTest (E .run o r h)
+      abstractTest h → concreteTest (E .realizeTransition o r h)
 
 module _ {ℓ} (C : Computation {ℓ}) (S : Test C) where
-  simpleExecutionId : SimpleExecution (executionId C) S S
-  simpleExecutionId _ _ _ p = p
+  simpleRealizationId : SimpleRealization (realizationId C) S S
+  simpleRealizationId _ _ _ p = p
 
 module Budgeted {ℓ} {A M C : Computation {ℓ}}
                 (U : SkewImplementation A M) (L : SkewImplementation M C)
@@ -48,27 +48,27 @@ module Budgeted {ℓ} {A M C : Computation {ℓ}}
   composite .realize =
     commaComposeWithLag (realize U) (realize L) realizationLag
 
-  module _ (E : RequestExecution U) (D : RequestExecution L) where
-    private ED = executionCompose U L E D
+  module _ (E : TransitionRealization U) (D : TransitionRealization L) where
+    private ED = realizationCompose U L E D
 
-    execute : RequestExecution composite
-    execute .run o r = ED .run (o .fst) (r .fst)
-    execute .before {o} {o'} f r =
+    realization : TransitionRealization composite
+    realization .realizeTransition o r = ED .realizeTransition (o .fst) (r .fst)
+    realization .before {o} {o'} f r =
       ED .before {o .fst} {o' .fst} f (r .fst)
-    execute .after o {r} {r'} g =
+    realization .after o {r} {r'} g =
       ED .after (o .fst) {r .fst} {r' .fst} g
 
     -- The lower layer receives the observation lag, the actual work
     -- and the realization lag, in that order.
-    simpleExecutionCompose :
+    simpleRealizationCompose :
       {request : Test A} {work subtotal overall : Test M} {result : Test C} →
       ComposableTests {C = M} observationLag work subtotal →
       ComposableTests {C = M} subtotal realizationLag overall →
-      SimpleExecution E request work → SimpleExecution D overall result →
-      SimpleExecution execute request result
-    simpleExecutionCompose addWork addLag hi lo
+      SimpleRealization E request work → SimpleRealization D overall result →
+      SimpleRealization realization request result
+    simpleRealizationCompose addWork addLag hi lo
       (((v , o) , s) , ps) (((r , w) , t) , pt) h ph =
-      let k = E .run o r h
+      let k = E .realizeTransition o r h
       in lo v w ((s M.⋆ k) M.⋆ t)
            (addLag (s M.⋆ k) t (addWork s k ps (hi o r h ph)) pt)
 
@@ -83,13 +83,13 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     add = withinCompose {C = M} cost subadditive
     module B = Budgeted U L (budget up) (budget down)
 
-  boundedExecutionCompose :
-    (E : RequestExecution U) (D : RequestExecution L)
+  boundedRealizationCompose :
+    (E : TransitionRealization U) (D : TransitionRealization L)
     {request : Test A} {result : Test C} →
-    SimpleExecution E request (budget work) →
-    SimpleExecution D (budget ((up + work) + down)) result →
-    SimpleExecution (B.execute E D) request result
-  boundedExecutionCompose E D {request} {result} =
-    B.simpleExecutionCompose E D {request} {budget work} {budget (up + work)}
+    SimpleRealization E request (budget work) →
+    SimpleRealization D (budget ((up + work) + down)) result →
+    SimpleRealization (B.realization E D) request result
+  boundedRealizationCompose E D {request} {result} =
+    B.simpleRealizationCompose E D {request} {budget work} {budget (up + work)}
       {budget ((up + work) + down)} {result}
       (add up work) (add (up + work) down)

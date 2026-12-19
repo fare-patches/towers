@@ -166,9 +166,11 @@ goes from the earlier meaning to the later one.
 * [`Resumption`](Towers/Skew/Resumption.agda) reaches a realization of
   the exact observed meaning. `resumePrefix` then uses prefix completeness
   to continue with a request that may overshoot its destination.
-* [`RequestExecution`](Towers/Skew/Execution.agda) runs a request from
-  an observation to a specified realization. `SimpleExecution` relates
-  the test on requests to the test on their concrete effects.
+* [`TransitionRealization`](Towers/Skew/Realization.agda) supplies
+  `realizeTransition`. The caller specifies the starting observation,
+  the destination representative and the abstract transition. The result
+  is a concrete transition between those endpoints. `SimpleRealization`
+  relates the test on requests to the test on their concrete effects.
 
 ## Homonyms
 

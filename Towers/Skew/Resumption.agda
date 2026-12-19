@@ -1,9 +1,9 @@
 {-
   Resuming a particular observation calls for one compatible realization.
-  The concrete execution moves forward from the observed state to the
+  The concrete transition moves forward from the observed state to the
   selected representative. The ordinary span counit in Skew.Adjunction
-  identifies all matching representatives. RequestExecution in
-  Skew.Execution goes forward and allows a specified destination.
+  identifies all matching representatives.
+  TransitionRealization allows the caller to specify the destination.
 -}
 module Towers.Skew.Resumption where
 
@@ -15,7 +15,7 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Completeness
 open import Towers.Skew.Base
-open import Towers.Skew.Execution using (RequestExecution)
+open import Towers.Skew.Realization using (TransitionRealization)
 open import Towers.Structural using (SplitTotal)
 
 open SkewImplementation
@@ -32,13 +32,13 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 
   -- A realization prefix can change the abstract state. To resume
   -- at the exact meaning we ask for a representative of that state.
-  resumeByExecution : (E : RequestExecution I) (S : Test C) →
+  resumeByRealization : (E : TransitionRealization I) (S : Test C) →
     SplitTotal (realize I) →
     (∀ o r (p : R.φ ⟅ r ⟆ ≡ O.concrete o) →
-      S (RequestExecution.run E o r
+      S (TransitionRealization.realizeTransition E o r
         (subst (λ a → A [ O.concrete o , a ]) (sym p) (Category.id A)))) →
     Resumption S
-  resumeByExecution E S total small o with total (O.concrete o)
+  resumeByRealization E S total small o with total (O.concrete o)
   ... | r , p = r , p , _ , small o r p
 
   -- Observation supplies o. Resumption reaches a realization of
