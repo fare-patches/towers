@@ -52,3 +52,10 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   composeExact : SkewImplementation A C
   composeExact .realize = realize U I⋆ realize L
   composeExact .observe = observe L I⋆ observe U
+
+-- Exchange the roles of the computations and their spans.
+-- Transitions within each computation still run forward.
+reverseSkew : ∀ {ℓ} {A C : Computation {ℓ}} →
+  SkewImplementation A C → SkewImplementation C A
+reverseSkew I .realize = observe I
+reverseSkew I .observe = realize I

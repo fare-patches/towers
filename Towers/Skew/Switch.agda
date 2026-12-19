@@ -24,26 +24,28 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     module R = View (realize I)
     module O = View (observe I)
 
-  SwitchAnswer : EffectRelation I → Test A → Test C →
+  SwitchAnswer : TransitionCorrespondence I → Test A → Test C →
     (r : R.O.ob) {z : Category.ob C} → C [ R.concrete r , z ] → Type ℓ
   SwitchAnswer rel output recovery r {z} f =
     Σ[ o ∈ O.O.ob ] Σ[ k ∈ C [ z , O.φ ⟅ o ⟆ ] ] recovery k ×
     (Σ[ h ∈ A [ R.φ ⟅ r ⟆ , O.concrete o ] ]
       output h × rel r o h (f ⋆⟨ C ⟩ k))
 
-  BoundedSwitch : EffectRelation I → Test C → Test A → Test C → Type ℓ
+  BoundedSwitch : TransitionCorrespondence I → Test C → Test A → Test C → Type ℓ
   BoundedSwitch rel input output recovery =
     (r : R.O.ob) {z : Category.ob C} (f : C [ R.concrete r , z ]) →
     input f → SwitchAnswer rel output recovery r f
 
-  switchReturn : {rel : EffectRelation I} {P S : Test C} {Q : Test A} →
+  switchReturn :
+    {rel : TransitionCorrespondence I} {P S : Test C} {Q : Test A} →
     (∀ {x} → P (Category.id C {x})) → BoundedSwitch rel P Q S →
     ∀ r → BoundedReturn I rel Q S r
   switchReturn {rel} ids run r with run r (Category.id C) ids
   ... | o , k , sk , h , sh , e =
     o , k , sk , h , sh , subst (rel r o h) (Category.⋆IdL C k) e
 
-  switchFromBounds : {rel : EffectRelation I} {P S T : Test C} {Q : Test A} →
+  switchFromBounds :
+    {rel : TransitionCorrespondence I} {P S T : Test C} {Q : Test A} →
     ComposableTests {C = C} P S T → ForwardObservation I rel S →
     BoundsEffects I rel T Q → BoundedSwitch rel P Q S
   switchFromBounds add report bound r f sf with report r f
@@ -58,7 +60,9 @@ module _ {ℓ} (C : Computation {ℓ}) where
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)
-         (up down : Test M) (hi : EffectRelation U) (lo : EffectRelation L)
+         (up down : Test M)
+         (hi : TransitionCorrespondence U)
+         (lo : TransitionCorrespondence L)
          where
   private module B = Budgeted U L up down
 
@@ -87,7 +91,8 @@ record SwitchBudget {ℓ} (X : Computation {ℓ}) : Type (ℓ-suc ℓ) where
 open SwitchBudget
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C)
-         (up : EffectRelation I) (down : EffectRelation (reverseSkew I))
+         (up : TransitionCorrespondence I)
+         (down : TransitionCorrespondence (reverseSkew I))
          (a : SwitchBudget A) (c : SwitchBudget C) where
   TwoWay : Type ℓ
   TwoWay = BoundedSwitch I up (c .input) (a .output) (c .recovery) ×
@@ -106,8 +111,10 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C)
 -- closed under composition. The two directions spend different lags.
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)
-         (u : EffectRelation U) (uʳ : EffectRelation (reverseSkew U))
-         (l : EffectRelation L) (lʳ : EffectRelation (reverseSkew L))
+         (u : TransitionCorrespondence U)
+         (uʳ : TransitionCorrespondence (reverseSkew U))
+         (l : TransitionCorrespondence L)
+         (lʳ : TransitionCorrespondence (reverseSkew L))
          (a : SwitchBudget A) (m n : SwitchBudget M) (c : SwitchBudget C)
          where
   private

@@ -48,6 +48,17 @@ module Budgeted {ℓ} {A M C : Computation {ℓ}}
   composite .realize =
     commaComposeWithLag (realize U) (realize L) realizationLag
 
+  module _ (hi : TransitionObservation U) (lo : TransitionObservation L) where
+    private both = observationCompose U L hi lo
+
+    observation : TransitionObservation composite
+    observation .realizeTransition r o =
+      both .realizeTransition (r .fst) (o .fst)
+    observation .before {r} {r'} g o =
+      both .before {r .fst} {r' .fst} g (o .fst)
+    observation .after r {o} {o'} g =
+      both .after (r .fst) {o .fst} {o' .fst} g
+
   module _ (E : TransitionRealization U) (D : TransitionRealization L) where
     private ED = realizationCompose U L E D
 

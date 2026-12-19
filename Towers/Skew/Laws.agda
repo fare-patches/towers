@@ -105,7 +105,9 @@ open SpanIso using (forward; backward)
 module SwitchLaws {ℓ} {A M N C : Computation {ℓ}}
     (U : SkewImplementation A M) (V : SkewImplementation M N)
     (L : SkewImplementation N C) (upM downM : Test M) (upN downN : Test N)
-    (u : EffectRelation U) (v : EffectRelation V) (l : EffectRelation L)
+    (u : TransitionCorrespondence U)
+    (v : TransitionCorrespondence V)
+    (l : TransitionCorrespondence L)
     where
   private
     module UV = Budgeted U V upM downM

@@ -17,7 +17,7 @@ open import Towers.Observation.Base
 open import Towers.Skew.Base
 open import Towers.Skew.Prefix using (prefixed)
 open import Towers.Skew.Forward
-open import Towers.Skew.Discrepancy using (reverseSkew; BoundedReturn)
+open import Towers.Skew.Discrepancy using (BoundedReturn)
 
 open SkewImplementation
 
@@ -38,7 +38,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
 
   -- Count the incoming abstract prefix and the outgoing concrete
   -- recovery exactly once, on opposite sides of the same morphism.
-  commaEffects : EffectRelation commaAligned
+  commaEffects : TransitionCorrespondence commaAligned
   commaEffects (((a , x) , p) , _) (((c , y) , k) , _) h f =
     Σ[ g ∈ V.O [ x , y ] ]
       (p ⋆⟨ A ⟩ Functor.F-hom V.φ g ≡ h) ×

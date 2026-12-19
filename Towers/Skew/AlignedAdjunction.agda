@@ -11,6 +11,7 @@ open import Cubical.Foundations.Equiv
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.NaturalTransformation.Base
+open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
@@ -86,3 +87,14 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
       alignedAdjunction .concreteRoundTrip x y f =
         cong effect (retEq (L.hom x (T ⟅ y ⟆)) _) ∙ F-seq j _ _ ∙
         cong (λ k → k ⋆⟨ C ⟩ effect (δ ⟦ y ⟧)) (secEq (J.hom x y) f)
+
+-- In the aligned case both endpoints already lie in the same apex.
+-- Full faithfulness of the concrete leg recovers the whole run.
+module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
+         (ff : isFullyFaithful (View.j I)) where
+  private read = alignedRealization (converseSpan I) ff
+
+  alignedObservation : TransitionObservation (aligned I)
+  alignedObservation .realizeTransition = read .realizeTransition
+  alignedObservation .before = read .before
+  alignedObservation .after = read .after

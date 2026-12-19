@@ -35,6 +35,21 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
         realizeTransition o r' (h A.⋆ Functor.F-hom R.φ g) ≡
           realizeTransition o r h C.⋆ R.effect g
 
+module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+  private
+    module R = View (realize I)
+    module O = View (observe I)
+
+  -- From a realization to an observation, translate the whole
+  -- concrete run into an abstract effect. Exchanging the spans
+  -- gives exactly the two naturality laws at these endpoints.
+  TransitionObservation : Type ℓ
+  TransitionObservation = TransitionRealization (reverseSkew I)
+
+  observeTransition : TransitionObservation → (r : R.O.ob) (o : O.O.ob) →
+    C [ R.concrete r , O.φ ⟅ o ⟆ ] → A [ R.φ ⟅ r ⟆ , O.concrete o ]
+  observeTransition = TransitionRealization.realizeTransition
+
 module _ {ℓ} (C : Computation {ℓ}) where
   private identity = aligned (idImpl C)
   open TransitionRealization
@@ -43,3 +58,8 @@ module _ {ℓ} (C : Computation {ℓ}) where
   realizationId .realizeTransition _ _ h = h
   realizationId .before _ _ _ = refl
   realizationId .after _ _ _ = refl
+
+  observationId : TransitionObservation identity
+  observationId .realizeTransition _ _ f = f
+  observationId .before _ _ _ = refl
+  observationId .after _ _ _ = refl

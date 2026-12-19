@@ -111,7 +111,7 @@ fixedReturns : ∀ r →
   BoundedReturn (aligned fixed) (alignedEffects fixed) any any r
 fixedReturns = alignedReturn fixed any any tt tt
 
-noReturnAfterEscape : (rel : EffectRelation F.composite) →
+noReturnAfterEscape : (rel : TransitionCorrespondence F.composite) →
   BoundedReturn F.composite rel any any escaped → ⊥
 noReturnAfterEscape rel ((((v , o) , u) , _) , d , _) = u (d tt)
 

@@ -36,7 +36,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     module O = View (observe I)
     module C = Category C
 
-  continueAfterLag : {rel : EffectRelation I} {Q S T : Test C} →
+  continueAfterLag : {rel : TransitionCorrespondence I} {Q S T : Test C} →
     ComposableTests {C = C} Q S T → ForwardObservation I rel S →
     (r : R.O.ob) {a b : C.ob} (p : C [ a , R.concrete r ]) (f : C [ a , b ]) →
     Residual C Q p f →

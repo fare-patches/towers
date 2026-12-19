@@ -30,6 +30,7 @@ open import Towers.Skew.Totality
 open import Towers.Skew.Forward
 open import Towers.Skew.Soundness
 open import Towers.Skew.EffectMeaning
+open import Towers.Skew.AlignedAdjunction using (alignedObservation)
 open import Towers.Observation.Properties using (observableId)
 
 open SkewImplementation
@@ -133,7 +134,11 @@ lowerSound = ((λ _ _ → idEquiv _ .snd) , (λ _ _ → idEquiv _ .snd)) ,
 
 -- Even with no work requested, reporting 00 after realizing 11
 -- would have to clear both flags.
-noForwardObservation : (rel : EffectRelation lower) (S : Test Silent) →
+noTransitionObservation : TransitionObservation lower → ⊥
+noTransitionObservation read = observeTransition lower read tt tt tt .fst tt
+
+noForwardObservation :
+  (rel : TransitionCorrespondence lower) (S : Test Silent) →
   ForwardObservation lower rel S → ⊥
 noForwardObservation rel S report with report tt {tt} tt
 ... | _ , _ , _ , h , _ = h .fst tt
@@ -146,18 +151,21 @@ private
   layer = aligned flags
   module F = Budgeted layer layer down up
 
-  setSecond : ForwardObservation layer (alignedEffects flags) down
-  setSecond = recoverAtCheckpoint layer {alignedEffects flags} {down}
+  read = alignedObservation flags (skewSoundId M .fst .snd)
+  reports = observedEffects layer read
+
+  setSecond : ForwardObservation layer reports down
+  setSecond = recoverAtCheckpoint layer {reports} {down}
     (skewSoundId M .snd .fst)
-    (alignedMeaning flags (skewSoundId M .fst .snd))
+    (observedMeaning layer read)
     (λ r {z} f → (z .fst , true) , ((λ x → x) , (λ _ → tt)) , refl ,
       ∣ (z .fst , true) , refl ∣₁)
 
   bothFlags : ForwardObservation F.composite
     (compositeEffects layer layer down up
-      (alignedEffects flags) (alignedEffects flags)) idle
+      reports (alignedEffects flags)) idle
   bothFlags = forwardCompose layer layer down up
-    (alignedEffects flags) (alignedEffects flags) {idle}
+    reports (alignedEffects flags) {idle}
     setSecond (alignedForward flags {idle} (observableId M idle refl))
 
   initial : View.O.ob (realize F.composite)
@@ -167,3 +175,12 @@ bothFlagsReported :
   bothFlags initial {mid} (Category.id M) .snd .snd .snd .fst ≡
   (first ⋆⟨ M ⟩ second)
 bothFlagsReported = refl
+
+-- Supply both checkpoints directly. No concrete work occurs between
+-- them, but the composed observation must still report both lags.
+bothLagsObserved :
+  observeTransition F.composite
+    (F.observation (observationId M) (observationId M))
+    initial (((mid , (true , true)) , second) , refl) (Category.id M) ≡
+    (first ⋆⟨ M ⟩ second)
+bothLagsObserved = refl

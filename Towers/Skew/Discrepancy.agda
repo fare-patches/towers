@@ -18,27 +18,21 @@ open import Towers.Skew.Forward
 
 open SkewImplementation
 
--- Exchanging the spans exchanges the two kinds of round trip.
-reverseSkew : ∀ {ℓ} {A C : Computation {ℓ}} →
-  SkewImplementation A C → SkewImplementation C A
-reverseSkew I .realize = observe I
-reverseSkew I .observe = realize I
-
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   private
     module R = View (realize I)
     module O = View (observe I)
 
-  BoundedReturn : EffectRelation I → Test A → Test C → R.O.ob → Type ℓ
+  BoundedReturn : TransitionCorrespondence I → Test A → Test C → R.O.ob → Type ℓ
   BoundedReturn rel Q S r =
     Σ[ o ∈ O.O.ob ] Σ[ d ∈ C [ R.concrete r , O.φ ⟅ o ⟆ ] ] S d ×
     (Σ[ h ∈ A [ R.φ ⟅ r ⟆ , O.concrete o ] ] Q h × rel r o h d)
 
   -- A bound on the recovery alone says nothing about its meaning.
-  BoundsEffects : EffectRelation I → Test C → Test A → Type ℓ
+  BoundsEffects : TransitionCorrespondence I → Test C → Test A → Type ℓ
   BoundsEffects rel S Q = ∀ r o h d → rel r o h d → S d → Q h
 
-  boundedReturn : {rel : EffectRelation I} {Q : Test A} {S : Test C} →
+  boundedReturn : {rel : TransitionCorrespondence I} {Q : Test A} {S : Test C} →
     ForwardObservation I rel S → BoundsEffects rel S Q →
     ∀ r → BoundedReturn rel Q S r
   boundedReturn {rel} report bound r with report r (Category.id C)
@@ -46,7 +40,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     let e = subst (rel r o h) (Category.⋆IdL C d) q
     in o , d , sd , h , bound r o h d e sd , e
 
-  forwardTrip : {rel : EffectRelation I} {P Q T : Test A} {S : Test C} →
+  forwardTrip :
+    {rel : TransitionCorrespondence I} {P Q T : Test A} {S : Test C} →
     ComposableTests {C = A} P Q T →
     {a : Category.ob A} (start : DirectPrefix (realize I) P a) →
     (∀ r → BoundedReturn rel Q S r) →
@@ -68,7 +63,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
 -- The middle effect includes both interface lags, even at zero work.
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)
-         (up down : Test M) (hi : EffectRelation U) (lo : EffectRelation L)
+         (up down : Test M)
+         (hi : TransitionCorrespondence U)
+         (lo : TransitionCorrespondence L)
          where
   private module B = Budgeted U L up down
 

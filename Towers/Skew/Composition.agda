@@ -56,3 +56,15 @@ module _ {ℓ} {A M C : Computation {ℓ}}
            cong ((s M.⋆ k) M.⋆_) (sym square) ∙
            sym (M.⋆Assoc (s M.⋆ k) t p)) ∙
          D .after v g ((s M.⋆ k) M.⋆ t)
+
+module _ {ℓ} {A M C : Computation {ℓ}}
+         (U : SkewImplementation A M) (L : SkewImplementation M C) where
+  -- Observe below first. The realization lag precedes the reported
+  -- middle effect and the observation lag follows it.
+  module _ (hi : TransitionObservation U) (lo : TransitionObservation L) where
+    private both = realizationCompose (reverseSkew L) (reverseSkew U) lo hi
+
+    observationCompose : TransitionObservation (composeSkew U L)
+    observationCompose .realizeTransition = both .realizeTransition
+    observationCompose .before = both .before
+    observationCompose .after = both .after

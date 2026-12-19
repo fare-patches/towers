@@ -145,10 +145,10 @@ goes from the earlier meaning to the later one.
   answers in the two layers with an answer in the composite.
 * [`ForwardObservation`](Towers/Skew/Forward.agda) accounts for a run
   from a realization through a small suffix to an observation.
-  `EffectRelation` specifies how the abstract and concrete effects
-  correspond. A trivial relation still requires reachability and a
-  small recovery. For aligned spans, `alignedEffects` requires one
-  apex morphism to witness both effects.
+  `TransitionCorrespondence` relates abstract and concrete effects.
+  It may admit several explanations or none. At the chosen checkpoint
+  `ForwardObservation` must supply one. For aligned spans, `alignedEffects`
+  requires one apex morphism to witness both effects.
 * [`DirectPrefix`](Towers/Skew/Totality.agda) pairs a representative
   with a tested transition to its meaning. `afterPrefixIso` identifies
   this with `AfterPrefix`, retaining all witnesses and paths.
@@ -183,6 +183,13 @@ goes from the earlier meaning to the later one.
   the destination representative and the abstract transition. The result
   is a concrete transition between those endpoints. `SimpleRealization`
   relates the abstract and concrete simplicity tests.
+* [`TransitionObservation`](Towers/Skew/Realization.agda) supplies
+  `observeTransition`. Given a starting realization, a final observation
+  and a concrete transition, it computes the abstract effect naturally
+  in both endpoints. This is `TransitionRealization` on `reverseSkew I`.
+  For aligned implementations, full faithfulness of the concrete leg
+  suffices. [`observedEffectsCompose`](Towers/Skew/EffectMeaning.agda)
+  proves that taking the graph of this operation respects composition.
 
 ### Adjunctions and simple transitions
 
