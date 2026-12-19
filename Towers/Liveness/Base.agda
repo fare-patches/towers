@@ -16,23 +16,28 @@ open import Towers.Liveness.Staggered
 module _ {ℓ} where
   module _ (C : System {ℓ}) (x : Category.ob C) where
     -- Membership may record which occurrence of an effect was reached.
-    Effects : Type (ℓ-suc ℓ)
-    Effects = ∀ {y} → C [ x , y ] → Type ℓ
+    AcceptableFuture : Type (ℓ-suc ℓ)
+    AcceptableFuture = ∀ {y} → C [ x , y ] → Type ℓ
 
-    Productive : Test C → Effects → Type ℓ
-    Productive S T = ∀ {y} (f : C [ x , y ]) → T f →
-      Σ[ z ∈ Category.ob C ] Σ[ g ∈ C [ y , z ] ] S g × T (f ⋆⟨ C ⟩ g)
+    Productive : Test C → AcceptableFuture → Type ℓ
+    Productive progress acceptableFuture =
+      ∀ {y} (f : C [ x , y ]) → acceptableFuture f →
+      Σ[ z ∈ Category.ob C ] Σ[ g ∈ C [ y , z ] ]
+        progress g × acceptableFuture (f ⋆⟨ C ⟩ g)
 
   module _ {A C : System {ℓ}} (I : Implementation A C) where
     open View I
-    Hit : Test A → (x : O.ob) → Effects C (concrete x) → Type ℓ
-    Hit P x T =
+    Hit : Test A → (x : O.ob) → AcceptableFuture C (concrete x) → Type ℓ
+    Hit progress x acceptableFuture =
       Σ[ y ∈ O.ob ] Σ[ f ∈ O.Hom[ x , y ] ]
-        T (effect f) × P (Functor.F-hom φ {x} {y} f)
+        acceptableFuture (effect f) × progress (Functor.F-hom φ {x} {y} f)
 
     StrongLiveness : Test A → Test C → Type (ℓ-suc ℓ)
-    StrongLiveness P S = (x : O.ob) (T : Effects C (concrete x)) →
-      T (Category.id C) → Productive C _ S T → Hit P x T
+    StrongLiveness abstractProgress concreteProgress =
+      (x : O.ob) (acceptableFuture : AcceptableFuture C (concrete x)) →
+      acceptableFuture (Category.id C) →
+      Productive C _ concreteProgress acceptableFuture →
+      Hit abstractProgress x acceptableFuture
 
   -- Include the lag both at the start and at the hit.
   Liveness : {A C : System {ℓ}} → Implementation A C →

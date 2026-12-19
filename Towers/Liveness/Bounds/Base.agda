@@ -25,13 +25,13 @@ module _ {ℓ} where
         (g : C [ y , z ]) → step g → Segment (suc n) (f ⋆⟨ C ⟩ g)
 
     private Arr = Σ[ y ∈ Category.ob C ] C [ x , y ]
-    At : ∀ {n y} {f : C [ x , y ]} → Segment n f → Effects C x
+    At : ∀ {n y} {f : C [ x , y ]} → Segment n f → AcceptableFuture C x
     At start {z} u = Path Arr (x , Category.id C) (z , u)
     At (next {f = f} s g _) {z} u = Path Arr (_ , f ⋆⟨ C ⟩ g) (z , u) ⊎ At s u
 
   module _ (C : System {ℓ}) where
     LongEnough : Test C → Test C → Type (ℓ-suc ℓ)
-    LongEnough S Q = (x : Category.ob C) (T : Effects C x) →
+    LongEnough S Q = (x : Category.ob C) (T : AcceptableFuture C x) →
       T (Category.id C) → Productive C x S T →
       Σ[ z ∈ Category.ob C ] Σ[ f ∈ C [ x , z ] ] T f × Q f
 

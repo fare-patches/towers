@@ -127,7 +127,7 @@ See `progressCompose` and `completeCompose`.
 
 ## Infinite runs
 
-[Effects](Towers/Liveness/Base.agda) assigns evidence to cumulative
+[AcceptableFuture](Towers/Liveness/Base.agda) assigns evidence to cumulative
 effects from a starting state. Membership may distinguish two occurrences
 of the same effect. Productivity supplies a next permitted step from each
 position and evidence for the extended effect.

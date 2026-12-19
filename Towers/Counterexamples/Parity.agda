@@ -28,7 +28,7 @@ private
     open View I
 
     Aligned : Test A → Test C → Type₁
-    Aligned P S = (x : O.ob) (T : Effects C (concrete x)) →
+    Aligned P S = (x : O.ob) (T : AcceptableFuture C (concrete x)) →
       T (Category.id C) → Productive C _ S T →
       (∀ {y z} (f : C [ concrete x , y ]) (g : C [ y , z ]) →
         T (f ⋆⟨ C ⟩ g) → T f) → Hit I P x T

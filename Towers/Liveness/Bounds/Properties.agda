@@ -23,10 +23,11 @@ module _ {ℓ} where
                     (x : Category.ob C) where
       open Count C step x
       Arr = Σ[ y ∈ Category.ob C ] C [ x , y ]
-      along : (T : Effects C x) {a b : Arr} → T (a .snd) → a ≡ b → T (b .snd)
+      along : (T : AcceptableFuture C x) {a b : Arr} →
+        T (a .snd) → a ≡ b → T (b .snd)
       along T t p = subst (λ a → T (a .snd)) p t
 
-      sample : (T : Effects C x) → T (Category.id C) →
+      sample : (T : AcceptableFuture C x) → T (Category.id C) →
         Productive C x step T →
         (n : ℕ) → Σ[ y ∈ Category.ob C ] Σ[ f ∈ C [ x , y ] ]
           Σ[ s ∈ Segment n f ]

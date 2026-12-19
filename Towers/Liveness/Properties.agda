@@ -38,25 +38,25 @@ module _ {ℓ} where
       -- A run rooted at the lower interpretation may start at a state
       -- only path-equal to the upper concrete source.
       module At (x : VU.O.ob) where
-        Result : ∀ {m} → VU.concrete x ≡ m → Effects M m → Type ℓ
+        Result : ∀ {m} → VU.concrete x ≡ m → AcceptableFuture M m → Type ℓ
         Result {m} p T =
           Σ[ u ∈ VU.O.ob ] Σ[ h ∈ VU.O.Hom[ x , u ] ]
           Σ[ v ∈ M [ m , VU.concrete u ] ]
             PathP (λ i → M [ p i , VU.concrete u ]) (VU.effect h) v ×
             T v × P (Functor.F-hom VU.φ h)
 
-        exact : (T : Effects M (VU.concrete x)) →
+        exact : (T : AcceptableFuture M (VU.concrete x)) →
           Hit U P x T → Result refl T
         exact T (u , h , t , ph) = u , h , VU.effect h , refl , t , ph
 
         strong : StrongLiveness U P Q → ∀ {m} (p : VU.concrete x ≡ m)
-          (T : Effects M m) → T (Category.id M) → Productive M _ Q T →
+          (T : AcceptableFuture M m) → T (Category.id M) → Productive M _ Q T →
           Result p T
-        strong hi = J (λ m p → (T : Effects M m) → T (Category.id M) →
+        strong hi = J (λ m p → (T : AcceptableFuture M m) → T (Category.id M) →
           Productive M _ Q T → Result p T)
           (λ T r n → exact T (hi x T r n))
 
-      module Image (x : VL.O.ob) (T : Effects C (VL.concrete x))
+      module Image (x : VL.O.ob) (T : AcceptableFuture C (VL.concrete x))
                    (root : T (Category.id C))
                    (next : Productive C _ R T) where
         F = VL.φ
@@ -66,7 +66,7 @@ module _ {ℓ} where
         image : (y : VL.O.ob) → VL.O.Hom[ x , y ] → Arr
         image y f = F ⟅ y ⟆ , Functor.F-hom F {x} {y} f
 
-        S : Effects M (F ⟅ x ⟆)
+        S : AcceptableFuture M (F ⟅ x ⟆)
         S {m} u = Σ[ y ∈ VL.O.ob ] Σ[ f ∈ VL.O.Hom[ x , y ] ]
           T (VL.effect f) × (image y f ≡ (m , u))
 
@@ -75,7 +75,8 @@ module _ {ℓ} where
           subst T (sym (Functor.F-id VL.j {x})) root ,
            (λ i → _ , Functor.F-id F {x} i)
 
-        Tail : (y : VL.O.ob) → VL.O.Hom[ x , y ] → Effects C (VL.concrete y)
+        Tail : (y : VL.O.ob) → VL.O.Hom[ x , y ] →
+          AcceptableFuture C (VL.concrete y)
         Tail y f g = T (VL.effect f ⋆⟨ C ⟩ g)
 
         here : ∀ y f → T (VL.effect f) → Tail y f (Category.id C)
@@ -147,7 +148,7 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
   strong→live P Q extend strong ((x , c) , d) T root more =
     finish (strong x Prefix start next)
     where
-    Prefix : Effects C (concrete x)
+    Prefix : AcceptableFuture C (concrete x)
     Prefix {y} g =
       Σ[ z ∈ Category.ob C ] Σ[ f ∈ C [ c , z ] ] Σ[ e ∈ C [ y , z ] ]
         T f × ((d ⋆⟨ C ⟩ f) ≡ (g ⋆⟨ C ⟩ e))
