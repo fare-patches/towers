@@ -348,12 +348,13 @@ unreachable from 0.
 
 ## §3.2.3 — Progress and liveness
 
-[Liveness](Towers/Liveness/Base.agda) allows the observation to lag
-behind the current position. The next interval begins with that residual
-effect. [Strong liveness](Towers/Liveness/Properties.agda) requires an
-observation at a supplied position. For a step test stable under prepending,
-`strong→live` proves the implication. Progress satisfies this condition
-by `transˡ`. An arbitrary atomic step test need not.
+[Liveness](Towers/Liveness/Base.agda) allows an observation to leave a
+residual effect. The next interval begins with that residual.
+[Strong liveness](Towers/Liveness/Properties.agda) requires the observed
+concrete effect itself to be acceptable. For a step test stable under
+prepending, `strong→live` proves that strong liveness implies liveness.
+Progress satisfies this condition by `transˡ`. An arbitrary atomic step
+test need not.
 
 The [infinite-trace diagram](climbing.md#infinite-runs) still applies.
 Each step carries its own morphism. For ordinary liveness, the initial
@@ -365,8 +366,8 @@ over all such traces gives the same obligations as quantifying over all
 rooted productive families. The proofs use neither free histories nor
 sethood of states.
 
-The [choice of categories](#why-categories) determines which positions
-can lie inside a step. In the grid, east and north are both prefixes of
+The [choice of categories](#why-categories) determines how a step
+can factor. In the grid, east and north are both prefixes of
 the same diagonal. Either factorization may witness progress. If the
 physical order matters, the system must record it in the effect.
 

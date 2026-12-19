@@ -1,6 +1,6 @@
 {-
-  Compose strong liveness at exact positions, then apply the result
-  to positions carrying residual effects.
+  Compose strong liveness by matching effects exactly. Apply the
+  same proof to staggered observations to carry the residual effects.
 -}
 module Towers.Liveness.Properties where
 
@@ -141,8 +141,8 @@ module _ {ℓ} {A M C : System {ℓ}}
 module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
   open View I
 
-  -- A prefix can reach the next supplied position by finishing its
-  -- residual and taking one fresh step. This is where stability matters.
+  -- Extend a prefix by its residual and one fresh step. Stability
+  -- ensures that the combined extension still passes the step test.
   strong→live : (P : Test A) (Q : Test C) → StableUnderPrepending C Q →
     StrongLiveness I P Q → Liveness I P Q
   strong→live P Q extend strong ((x , c) , d) T root more =

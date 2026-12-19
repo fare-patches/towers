@@ -84,10 +84,10 @@ consumes exactly that effect and passes on its residual. A higher layer
 can dictate $Q$, for example by needing two ticks before it can promise
 one tick of progress. Neither composition proof requires arbitrary cuts.
 
-For infinite runs we apply the existing strong-liveness proof to positions
-that include a lag. The end of the residual must be a supplied position.
-The observation may be strictly inside the step, or the initial lag may
-already contain the requested progress.
+For infinite runs we apply strong liveness to staggered observations.
+The initial lag followed by an acceptable effect must equal the observed
+effect followed by the residual. The observation may fall inside a
+step, or the initial lag may already contain the requested progress.
 
 [Parity](Towers/Counterexamples/Parity.agda) separates the two composites.
 The upper layer observes zero and the odds. The lower layer visits the
@@ -170,14 +170,15 @@ The quantifiers matter. A family can contain other branches, so a
 hit somewhere in it need not occur on a particular trace. A guarantee
 for **every** family applies to the family of that very trace.
 
-Strong liveness requires an observation at a supplied position. In the
-[composition proof](Towers/Liveness/Properties.agda), each middle
-position retains a concrete witness. The lower guarantee supplies a next
-middle step and the upper guarantee selects a position. Its witness
-supplies the concrete hit. For ordinary liveness the same proof applies
-to positions carrying a residual. If prepending an effect preserves the
-step test, `strong→live` derives ordinary liveness by completing the
-residual and taking one fresh step.
+In the [composition proof](Towers/Liveness/Properties.agda), each
+acceptable middle effect comes with a concrete witness. The lower
+layer proves this middle family productive. The upper layer selects
+an acceptable middle effect witnessing abstract progress. Its concrete
+witness then gives the composite hit.
+
+For ordinary liveness the same proof applies to staggered observations.
+If prepending an effect preserves the step test, `strong→live` derives
+ordinary liveness by completing the residual and taking one fresh step.
 
 ## Checking
 

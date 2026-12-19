@@ -1,7 +1,8 @@
 {-
-  Positions are indexed by cumulative effects. A witness may distinguish
-  repeated visits. Strong liveness observes progress at a supplied
-  position. Liveness allows an observation to lag behind that position.
+  An acceptable future is a family indexed by cumulative effects.
+  Witnesses can distinguish repeated occurrences of the same effect.
+  Strong liveness requires the observed concrete effect itself to be
+  acceptable. Ordinary liveness allows an initial lag and a residual.
 -}
 module Towers.Liveness.Base where
 

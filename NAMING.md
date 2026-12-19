@@ -108,9 +108,9 @@ can satisfy one recovery budget and fail another.
 | observable and complete | `ObservabilityAndCompleteness` | Both conditions hold for the simplicity tests fixed on the two systems. |
 | boundedly observable | `BoundedObservability` | Recovery has a uniform cost bound. |
 | strongly observable | `StrongObservability` | Recovery exists and simple observable futures agree up to the supplied relation. |
-| live | `Liveness` | From any initial lag, some position of every productive family witnesses abstract progress, allowing a residual effect. |
+| live | `Liveness` | For any initial lag and rooted productive family, match the lag followed by an acceptable effect with an observation of abstract progress followed by a residual. |
 | boundedly live | `BoundedLiveness` | Sufficient fresh work after an initial lag yields abstract progress and a new residual. |
-| strongly live | `StrongLiveness` | Require a hit at a supplied position, with no lag at either end. |
+| strongly live | `StrongLiveness` | Require the observed concrete effect itself to be acceptable, with no lag at either end. |
 | step-complete | `StepCompleteness` | Each specified abstract step has a concrete realization of arbitrary length. |
 | progress-preserving for given tests | `ProgressPreservationFor` | If the abstract test can be met, some observed transition meets both tests. |
 | progress-preserving | `ProgressPreservation` | Abstract enabledness guarantees an observable transition making progress on both sides. |
