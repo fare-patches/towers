@@ -9,28 +9,23 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
-open import Towers.Test
+open import Towers.Progress.Base using (Progress)
 open import Towers.Liveness.Staggered
 open import Towers.Paths
 open import Towers.Liveness.Base
 
+open Progress using (isProgress; transˡ)
+
 module _ {ℓ} where
 
-  module _ {A C : System {ℓ}} (I : Implementation A C) where
-    step→strong : (atomic P : Test A) (S : Test C) →
-      (∀ {x y} (f : A [ x , y ]) → atomic f → P f) →
-      StrongLiveness I atomic S → StrongLiveness I P S
-    step→strong atomic P S sub b x T i more with b x T i more
-    ... | y , g , tg , ag = y , g , tg , sub _ ag
-
   module _ (X : System {ℓ}) where
-    stronglyLiveId : (P : Test X) → StrongLiveness (idImpl X) P P
+    stronglyLiveId : (P : Progress X ℓ) → StrongLiveness (idImpl X) P P
     stronglyLiveId P x T i more with more (Category.id X) i
     ... | y , g , pg , tg = y , g , subst T (Category.⋆IdL X g) tg , pg
 
   module _ {A M C : System {ℓ}} (U : Implementation A M)
            (L : Implementation M C)
-           (P : Test A) (Q : Test M) (R : Test C) where
+           (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) where
     private
       module VU = View U
       module VL = View L
@@ -43,7 +38,7 @@ module _ {ℓ} where
           Σ[ u ∈ VU.O.ob ] Σ[ h ∈ VU.O.Hom[ x , u ] ]
           Σ[ v ∈ M [ m , VU.concrete u ] ]
             PathP (λ i → M [ p i , VU.concrete u ]) (VU.effect h) v ×
-            T v × P (Functor.F-hom VU.φ h)
+            T v × isProgress P (Functor.F-hom VU.φ h)
 
         exact : (T : AcceptableFuture M (VU.concrete x)) →
           Hit U P x T → Result refl T
@@ -97,7 +92,7 @@ module _ {ℓ} where
           where
           Extend : Arr → Type ℓ
           Extend (m , v) = Σ[ n ∈ Category.ob M ] Σ[ w ∈ M [ m , n ] ]
-            Q w × S (v ⋆⟨ M ⟩ w)
+            isProgress Q w × S (v ⋆⟨ M ⟩ w)
 
         finish : ∀ u (p : VU.concrete u ≡ F ⟅ x ⟆) → At.Result u p S →
           Hit (U I⋆ L) P ((u , x) , p) T
@@ -116,7 +111,7 @@ module _ {ℓ} where
 
 module _ {ℓ} {A M C : System {ℓ}}
          (U : Implementation A M) (L : Implementation M C)
-         (P : Test A) (Q : Test M) (R : Test C) where
+         (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) where
   private
     module VU = View U
     module VL = View L
@@ -141,11 +136,10 @@ module _ {ℓ} {A M C : System {ℓ}}
 module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
   open View I
 
-  -- Extend a prefix by its residual and one fresh step. Stability
-  -- ensures that the combined extension still passes the step test.
-  strong→live : (P : Test A) (Q : Test C) → StableUnderPrepending C Q →
+  -- Completing the residual preserves progress of the fresh step.
+  strong→live : (P : Progress A ℓ) (Q : Progress C ℓ) →
     StrongLiveness I P Q → Liveness I P Q
-  strong→live P Q extend strong ((x , c) , d) T root more =
+  strong→live P Q strong ((x , c) , d) T root more =
     finish (strong x Prefix start next)
     where
     Prefix : AcceptableFuture C (concrete x)
@@ -160,7 +154,7 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
     next : Productive C (concrete x) Q Prefix
     next g (z , f , e , tf , p) with more f tf
     ... | w , h , q , th =
-      w , (e ⋆⟨ C ⟩ h) , extend e h q ,
+      w , (e ⋆⟨ C ⟩ h) , transˡ Q e h q ,
       w , (f ⋆⟨ C ⟩ h) , Category.id C , th ,
       (sym (Category.⋆Assoc C d f h) ∙ cong (λ u → u ⋆⟨ C ⟩ h) p ∙
        Category.⋆Assoc C g e h ∙ sym (Category.⋆IdR C _))
@@ -170,6 +164,6 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
     finish (y , g , (z , f , e , tf , p) , pg) =
       ((y , z) , e) , ((g , f) , p) , tf , pg
 
-module _ {ℓ} (C : System {ℓ}) (Q : Test C) where
-  liveId : StableUnderPrepending C Q → Liveness (idImpl C) Q Q
-  liveId extend = strong→live (idImpl C) Q Q extend (stronglyLiveId C Q)
+module _ {ℓ} (C : System {ℓ}) (Q : Progress C ℓ) where
+  liveId : Liveness (idImpl C) Q Q
+  liveId = strong→live (idImpl C) Q Q (stronglyLiveId C Q)

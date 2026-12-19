@@ -98,6 +98,10 @@ and `isSimpleC : Test C` for realizations. In `Observability I isSimple`,
 only the recovery suffix must satisfy `isSimple`. The same implementation
 can satisfy one recovery budget and fail another.
 
+Liveness takes `Progress` on both systems. A raw `Test` can designate
+atomic steps. Containing a positive number of them gives a progress
+criterion when no identity contains such a step.
+
 | English | Agda | Meaning |
 |---|---|---|
 | complete | `Completeness` | From the current representative, lift every simple abstract transition to a simple concrete one. |
@@ -155,7 +159,7 @@ and `Lifting.mereDecomposition` for pointwise mere existence.
 | determined | locally injective |
 | co-liveness | termination soundness |
 | relevance | dead-end freedom |
-| immediate progress | bounded liveness with progress as both tests |
+| immediate progress | bounded liveness for the given progress criteria |
 
 ## Established names considered
 

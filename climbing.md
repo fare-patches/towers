@@ -16,10 +16,10 @@ All existentials here give witnesses.
 | [Observability](Towers/Observation/Properties.agda) | `Observability` | `observableId`, simple identities | `observableCompose`, lower simple lifting, compatible middle tests and `ComposableTests` for suffixes |
 | [Progress preservation](Towers/Progress/Properties.agda) | `ProgressPreservationFor` | `progressId` | `progressCompose`, lower layer lifts the requested progress transition |
 | [Termination soundness](Towers/Progress/Properties.agda) | `TerminationSoundness` | `terminationSoundId` | `terminationSoundCompose`, matching progress structures and lower `SplitFull` |
-| [Bounded liveness](Towers/Liveness/Bounds/Properties.agda) | `BoundedLiveness` | `boundedLiveId`, test stable under prepending | `boundedLiveCompose`, staggered observations and a shared middle test |
-| [Uniform liveness](Towers/Liveness/Bounds/Properties.agda) | `UniformLiveness` | `uniformLiveId`, stable thresholds | `uniformLiveCompose`, staggered observations and matching middle thresholds |
-| [Liveness](Towers/Liveness/Properties.agda) | `Liveness` | `liveId`, test stable under prepending | `liveCompose`, staggered observations and a shared middle test |
-| [Strong liveness](Towers/Liveness/Properties.agda) | `StrongLiveness` | `stronglyLiveId` | `stronglyLiveCompose`, exact matches and a shared middle step test |
+| [Bounded liveness](Towers/Liveness/Bounds/Properties.agda) | `BoundedLiveness` | `boundedLiveId` | `boundedLiveCompose`, staggered observations and a shared middle progress criterion |
+| [Uniform liveness](Towers/Liveness/Bounds/Properties.agda) | `UniformLiveness` | `uniformLiveId` | `uniformLiveCompose`, staggered observations and matching middle thresholds |
+| [Liveness](Towers/Liveness/Properties.agda) | `Liveness` | `liveId` | `liveCompose`, staggered observations and a shared middle progress criterion |
+| [Strong liveness](Towers/Liveness/Properties.agda) | `StrongLiveness` | `stronglyLiveId` | `stronglyLiveCompose`, exact matches and a shared middle progress criterion |
 
 [Implementation](Towers/Implementation.agda) defines the identity and
 composition, upper layer first. The identity proofs use the same test
@@ -28,7 +28,13 @@ on both sides. The staggered identity lemmas concern the liveness of
 See [the recovery argument](composition.md) for how
 completeness supports the composition of observability.
 
-For bounded liveness, choose a measure and a threshold for each system.
+All liveness variants take progress criteria. Identities never count
+as progress, and extending a progressing transition on either side
+preserves progress. The identity implementation satisfies liveness
+for every such criterion.
+
+For bounded liveness, one option is a positive threshold on a measure
+that vanishes on identities and never decreases under extension.
 For example, use $P(h) = (m \leq \ell_A(h))$ for abstract transitions and
 $Q(f) = (n \leq \ell_C(f))$ for concrete transitions. The measures can
 take natural or real values. See [the natural-number example](Towers/Examples/Bounds.agda).
@@ -62,7 +68,7 @@ flowchart LR
 The dotted links relate the two views of the same observation. The two
 solid routes from $j(x)$ to $z$ must give the same concrete effect.
 
-The test $Q$ applies to $f$ alone. Repeating the construction starts at
+The criterion $Q$ applies to $f$ alone. Repeating the construction starts at
 $y$ with lag $e$. For successive intervals the two squares give
 
 $$d_0 \star f_1 \star f_2 = j(g_1) \star j(g_2) \star d_2.$$
@@ -72,8 +78,8 @@ No extra transition is appended beyond the supplied endpoint. The law
 accounts for effects. It makes no claim about distinct physical events
 when the semantics identifies them.
 
-Setting $d$ to the identity recovers Figure 1. Conversely, for ordinary
-additive length thresholds, prepending $d$ preserves $Q$. We can then
+Setting $d$ to the identity recovers Figure 1. Conversely,
+prepending $d$ preserves $Q$ by the progress law `transˡ`. We can then
 apply the diagram to $d \star f$. The difference is how we stack layers.
 
 The [staggered span](Towers/Liveness/Staggered.agda) uses the comma
@@ -128,7 +134,7 @@ See `progressCompose` and `completeCompose`.
 ## Infinite runs
 
 An [infinite trace](Towers/Trace.agda) records the transition at
-each step. Each $g_n$ must meet the concrete progress test. The
+each step. Each $g_n$ must meet the concrete progress criterion. The
 cumulative effect $f_n$ goes from the initial state to the state at
 index $n$, with $f_0 = 1$ and $f_{n+1} = f_n \star g_n$.
 
@@ -177,8 +183,9 @@ an acceptable middle effect witnessing abstract progress. Its concrete
 witness then gives the composite hit.
 
 For ordinary liveness the same proof applies to staggered observations.
-If prepending an effect preserves the step test, `strong→live` derives
-ordinary liveness by completing the residual and taking one fresh step.
+`strong→live` derives ordinary liveness by completing the residual
+and taking one fresh step. The combined effect makes progress by
+`transˡ`.
 
 ## Checking
 

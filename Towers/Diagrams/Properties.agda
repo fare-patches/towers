@@ -7,11 +7,12 @@ module Towers.Diagrams.Properties where
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Data.Unit using (tt*; Unit*)
-open import Cubical.Data.Nat using (ℕ)
+open import Cubical.Data.Nat using (ℕ; suc)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
+open import Towers.Progress.Base using (Progress)
 open import Towers.Completeness
 open import Towers.Liveness.Bounds.Base
 open import Towers.Liveness.Base
@@ -23,8 +24,9 @@ module _ {ℓ} where
   open import Cubical.Data.Sum using (inl)
   module _ {A C : System {ℓ}} (I : Implementation A C) where
     open Diagrams I
-    measured→counted : (P : Test A) (Q S : Test C) (n : ℕ) →
-      (∀ {x y} {f : C [ x , y ]} → Count.Segment C S x n f → Q f) →
+    measured→counted : (P : Progress A ℓ) (Q S : Progress C ℓ) (n : ℕ) →
+      (∀ {x y} {f : C [ x , y ]} → Count.Segment C S x (suc n) f →
+        Progress.isProgress Q f) →
       MeasuredStrongLiveness P Q S → BoundedStrongLiveness I P S n
     measured→counted P Q S n long hit x s = hit x s (long s)
 
@@ -38,7 +40,7 @@ module _ {ℓ} where
     backward : (P : Test X) → BackwardLifting P P
     backward P x f p = _ , f , p , refl , refl
 
-    measured : (P S : Test X) → MeasuredStrongLiveness P P S
+    measured : (P S : Progress X ℓ) → MeasuredStrongLiveness P P S
     measured P S x {f = f} s pf = _ , f , last s , pf
       where
       last : ∀ {n y} {u : X [ x , y ]}

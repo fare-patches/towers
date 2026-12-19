@@ -6,20 +6,25 @@ module Towers.Liveness.Bounds.Properties where
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Data.Nat using (ℕ; zero; suc)
+open import Cubical.Data.Empty using (⊥)
 open import Cubical.Data.Sum using (inl; inr)
 open import Cubical.Data.Unit using (tt*)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
-open import Towers.Test
-open import Towers.Progress.Atomic using (ContainsAtLeast; addStep)
+open import Towers.Progress.Base using (Progress)
+open import Towers.Test using (Test)
+open import Towers.Progress.Atomic
+  using (ContainsAtLeast; atomicProgress; addStep; append)
 open import Towers.Liveness.Base
 open import Towers.Liveness.Staggered
 open import Towers.Liveness.Bounds.Base
 
+open Progress using (transˡ)
+
 module _ {ℓ} where
   private
-    module Sampling (C : System {ℓ}) (step : Test C)
+    module Sampling (C : System {ℓ}) (step : Progress C ℓ)
                     (x : Category.ob C) where
       open Count C step x
       Arr = Σ[ y ∈ Category.ob C ] C [ x , y ]
@@ -38,37 +43,55 @@ module _ {ℓ} where
       ... | z , g , pg , tg = z , _ , next s g pg , tg ,
         λ { (inl p) → along T tg p ; (inr at) → incl at }
 
-  countDiverges : (C : System {ℓ}) (S : Test C) (n : ℕ) →
-    LongEnough C S (counted C S n)
+  -- A segment retains its exact boundaries, even if its effect has
+  -- another factorization with a different number of steps.
+  countDiverges : (C : System {ℓ}) (S : Progress C ℓ) (n : ℕ) →
+    (x : Category.ob C) (T : AcceptableFuture C x) →
+    T (Category.id C) → Productive C x S T →
+    Σ[ y ∈ Category.ob C ] Σ[ f ∈ C [ x , y ] ]
+      T f × Count.Segment C S x n f
   countDiverges C S n x T i more with Sampling.sample C S x T i more n
   ... | y , f , s , tf , _ = y , f , tf , s
 
-  module _ (C : System {ℓ}) (atomic : Test C) where
-    -- Forget the chosen boundaries, retaining the occurrence count.
+  module _ (C : System {ℓ}) (atomic : Test C)
+           (exclude : ∀ {x} → ContainsAtLeast C atomic 1
+             (Category.id C {x}) → ⊥) where
+    -- Each step contains a designated occurrence. Keep one per step.
     segment→contains : ∀ {n x y} {f : C [ x , y ]} →
-      Count.Segment C atomic x n f → ContainsAtLeast C atomic n f
+      Count.Segment C (atomicProgress C atomic exclude 0) x n f →
+      ContainsAtLeast C atomic n f
     segment→contains Count.start = tt*
     segment→contains (Count.next {n} {f = f} s g step) =
-      addStep C atomic {n} {f = f} g (segment→contains s) step
+      let a , b , p , h , q , _ , t , e = step
+          prev = append C atomic n f p (segment→contains s)
+          more = addStep C atomic {n} {f = f ⋆⟨ C ⟩ p} h prev t
+          eq = cong (λ u → u ⋆⟨ C ⟩ q) (Category.⋆Assoc C f p h) ∙
+               Category.⋆Assoc C f (p ⋆⟨ C ⟩ h) q ∙ cong (λ u → f ⋆⟨ C ⟩ u) e
+      in subst (ContainsAtLeast C atomic (suc n)) eq
+           (append C atomic (suc n) ((f ⋆⟨ C ⟩ p) ⋆⟨ C ⟩ h) q more)
 
-    atomicDiverges : (n : ℕ) → LongEnough C atomic (ContainsAtLeast C atomic n)
-    atomicDiverges n x T root more with countDiverges C atomic n x T root more
+    atomicDiverges : (n : ℕ) → LongEnough C
+      (atomicProgress C atomic exclude 0) (atomicProgress C atomic exclude n)
+    atomicDiverges n x T root more
+      with countDiverges C (atomicProgress C atomic exclude 0)
+        (suc n) x T root more
     ... | y , f , tf , s = y , f , tf , segment→contains s
 
   module _ {A C : System {ℓ}} (I : Implementation A C) where
     open View I
 
-    boundedStrongLive→strongLive : (P : Test A) (S : Test C) (n : ℕ) →
+    boundedStrongLive→strongLive :
+      (P : Progress A ℓ) (S : Progress C ℓ) (n : ℕ) →
       BoundedStrongLiveness I P S n → StrongLiveness I P S
     boundedStrongLive→strongLive P S n b x T i more
-      with Sampling.sample C S (concrete x) T i more n
+      with Sampling.sample C S (concrete x) T i more (suc n)
     ... | y , f , s , tf , incl with b x s
     ... | z , g , at , pg = z , g , incl at , pg
 
 module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
 
   -- Enough new input eventually accumulates from any current state.
-  boundedLive→live : (P : Test A) (Q S : Test C) →
+  boundedLive→live : (P : Progress A ℓ) (Q S : Progress C ℓ) →
     BoundedLiveness I P Q →
     LongEnough C S Q → Liveness I P S
   boundedLive→live P Q S live enough ((x , c) , d) T root more
@@ -76,7 +99,7 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
   ... | z , f , tf , q with live x d f q
   ... | y , g , e , eq , pg = ((y , z) , e) , ((g , f) , eq) , tf , pg
 
-  stepBound→live : (P : Test A) (Q : Test C) →
+  stepBound→live : (P : Progress A ℓ) (Q : Progress C ℓ) →
     BoundedLiveness I P Q → Liveness I P Q
   stepBound→live P Q live =
     boundedLive→live P Q Q live enough
@@ -86,21 +109,22 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
     ... | z , f , q , t = z , f , subst T (Category.⋆IdL C f) t , q
 
 module _ {ℓ} (C : System {ℓ}) where
-  boundedLiveId : (Q : Test C) → StableUnderPrepending C Q →
+  boundedLiveId : (Q : Progress C ℓ) →
     BoundedLiveness (idImpl C) Q Q
-  boundedLiveId Q extend x d f q = _ , (d ⋆⟨ C ⟩ f) , Category.id C ,
-    sym (Category.⋆IdR C _) , extend d f q
+  boundedLiveId Q x d f q = _ , (d ⋆⟨ C ⟩ f) , Category.id C ,
+    sym (Category.⋆IdR C _) , transˡ Q d f q
 
-  uniformLiveId : (Q : ℕ → Test C) →
-    (∀ n → StableUnderPrepending C (Q n)) → UniformLiveness (idImpl C) Q Q
-  uniformLiveId Q extend n = n , boundedLiveId (Q n) (extend n)
+  uniformLiveId : (Q : ℕ → Progress C ℓ) →
+    UniformLiveness (idImpl C) Q Q
+  uniformLiveId Q n = n , boundedLiveId (Q n)
 
 module _ {ℓ} {A M C : System {ℓ}}
          (U : Implementation A M) (L : Implementation M C) where
   private
     module VL = View L
 
-  boundedLiveCompose : (P : Test A) (Q : Test M) (R : Test C) →
+  boundedLiveCompose :
+    (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) →
     BoundedLiveness U P Q → BoundedLiveness L Q R →
     BoundedLiveness (staggered U L) P R
   boundedLiveCompose P Q R hi lo ((x , y) , d) r f rf with lo y r f rf
@@ -108,7 +132,8 @@ module _ {ℓ} {A M C : System {ℓ}}
   ... | w , h , e , square , p =
     ((w , z) , e) , ((h , g) , square) , s , eq , p
 
-  uniformLiveCompose : (F : ℕ → Test A) (G : ℕ → Test M) (H : ℕ → Test C) →
+  uniformLiveCompose :
+    (F : ℕ → Progress A ℓ) (G : ℕ → Progress M ℓ) (H : ℕ → Progress C ℓ) →
     UniformLiveness U F G → UniformLiveness L G H →
     UniformLiveness (staggered U L) F H
   uniformLiveCompose F G H hi lo n with hi n

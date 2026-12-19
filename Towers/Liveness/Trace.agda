@@ -10,12 +10,15 @@ open import Cubical.Data.Nat using (ℕ; zero; suc)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Towers.Implementation
-open import Towers.Test
+open import Towers.Progress.Base using (Progress)
 open import Towers.Trace
 open import Towers.Liveness.Base
 open import Towers.Liveness.Staggered
 
-module _ {ℓ} {C : System {ℓ}} {x : Category.ob C} {progress : Test C} where
+open Progress using (isProgress)
+
+module _ {ℓ} {C : System {ℓ}} {x : Category.ob C}
+         {progress : Progress C ℓ} where
   private
     Arr = Σ[ y ∈ Category.ob C ] C [ x , y ]
 
@@ -35,7 +38,7 @@ module _ {ℓ} {C : System {ℓ}} {x : Category.ob C} {progress : Test C} where
       where
       Extend : Arr → Type ℓ
       Extend (y , u) = Σ[ z ∈ Category.ob C ] Σ[ g ∈ C [ y , z ] ]
-        progress g × Occurs (u ⋆⟨ C ⟩ g)
+        isProgress progress g × Occurs (u ⋆⟨ C ⟩ g)
 
   module Unfold (future : AcceptableFuture C x) (root : future (Category.id C))
                 (next : Productive C x progress future) where
@@ -65,7 +68,8 @@ module _ {ℓ} {C : System {ℓ}} {x : Category.ob C} {progress : Test C} where
       (visit n .snd .snd)
 
 module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C)
-         (abstractProgress : Test A) (concreteProgress : Test C) where
+         (abstractProgress : Progress A ℓ)
+         (concreteProgress : Progress C ℓ) where
   open View I
 
   StrongTraceLiveness : Type ℓ
@@ -84,7 +88,7 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C)
     in y , f , U.included occurrence , p
 
 module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C)
-         (P : Test A) (Q : Test C) where
+         (P : Progress A ℓ) (Q : Progress C ℓ) where
   TraceLiveness : Type ℓ
   TraceLiveness = StrongTraceLiveness (staggered I (idImpl C)) P Q
 

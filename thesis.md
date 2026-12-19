@@ -351,10 +351,9 @@ unreachable from 0.
 [Liveness](Towers/Liveness/Base.agda) allows an observation to leave a
 residual effect. The next interval begins with that residual.
 [Strong liveness](Towers/Liveness/Properties.agda) requires the observed
-concrete effect itself to be acceptable. For a step test stable under
-prepending, `strong→live` proves that strong liveness implies liveness.
-Progress satisfies this condition by `transˡ`. An arbitrary atomic step
-test need not.
+concrete effect itself to be acceptable. `strong→live` proves that strong
+liveness implies liveness. The fresh transition makes progress, so
+prepending the residual preserves progress by `transˡ`.
 
 The [infinite-trace diagram](climbing.md#infinite-runs) still applies.
 Each step carries its own morphism. For ordinary liveness, the initial
@@ -379,12 +378,13 @@ for ordinary liveness can lose progress on
 [infinite runs](Towers/Counterexamples/Parity.agda).
 
 [Bounds](Towers/Liveness/Bounds/Base.agda) tests fresh work separately
-from the initial lag. Use `BoundedLiveness` with progress as both tests
-for the one-transition condition. `UniformLiveness` supplies a concrete
+from the initial lag. Use `BoundedLiveness` for the one-transition
+condition. `UniformLiveness` supplies a concrete
 threshold for every abstract threshold. `boundedLive→live` needs evidence
 that executions reach the threshold. Positive real increments alone can
-have a finite sum. `countDiverges` supplies this evidence for counting
-steps. `BoundedStrongLiveness` uses a fixed number of steps.
+have a finite sum. `countDiverges` extracts a segment of any finite
+length. `BoundedStrongLiveness` at index $n$ requires a hit at a boundary
+of every segment of $n+1$ progressing transitions.
 [The bound proofs](Towers/Liveness/Bounds/Properties.agda) include
 `boundedStrongLive→strongLive` and composition of uniform thresholds.
 
@@ -406,9 +406,11 @@ arbitrarily many occurrences. Recovering a physical event count would
 require a semantics that remembers it.
 
 [`segment→contains`](Towers/Liveness/Bounds/Properties.agda) converts a
-segment of $n$ consecutive atomic steps into a containment witness.
-`atomicDiverges` then shows that a family productive in atomic steps
-reaches every finite containment threshold.
+segment of $n$ progressing transitions into a containment witness
+by taking one designated occurrence from each transition. The
+transitions themselves can contain other effects. `atomicDiverges`
+therefore shows that productivity for the one-occurrence criterion
+suffices to reach every positive containment threshold.
 
 ## §3.2.4 — Termination soundness and dead-end freedom
 
@@ -502,7 +504,7 @@ keeps the written variants distinct where the prose changes a label.
 | `weak-completeness` | Retired. The counterexample in §3.2.2 invalidates the composition claim. |
 | `non-advancing-preserves-observability` | `PreservesObservation` supplies the endpoint for stuttering transitions. The additional Aˢ conclusion is outside this property. The reversed diagram uses `BackwardLifting`. |
 | `liveness`, `bounded-liveness` | Interior cuts are permitted. A single progress transition is the special bound discussed above. |
-| `strong-liveness`, `bounded-strong-liveness` | Use actual atomic boundaries. `MeasuredStrongLiveness` tests the cumulative effect of an arbitrary segment. The step count specialization requires its own bound. |
+| `strong-liveness`, `bounded-strong-liveness` | Use the supplied boundaries between progressing transitions. `MeasuredStrongLiveness` tests the cumulative effect of an arbitrary segment. The step count specialization requires its own bound. |
 | `relevance`, `advance-preservation` | The abstract progress transition in the premise witnesses enabledness. The output transition can differ. Dead-end freedom tests the whole extended concrete arrow. The terminal counterexample satisfies `PreservesObservation`. |
 | `observability`, `observability-3` | Only the suffix is constrained. An observable endpoint suffices given `SplitFull`. Otherwise require an apex transition for the whole composite. The two suffixes must compose into an accepted suffix. Their tests may differ. |
 

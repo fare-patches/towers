@@ -8,7 +8,7 @@ open import Cubical.Foundations.Prelude hiding (lower)
 open import Towers.Counterexamples.Fixtures.Chain
 open import Cubical.Data.Sigma
 open import Cubical.Data.Bool using (Bool; false; true)
-open import Cubical.Data.Nat using (ℕ; _+_)
+open import Cubical.Data.Nat using (ℕ)
 open import Cubical.Data.Nat.Order
 open import Cubical.Data.Empty using (⊥)
 open import Cubical.Data.Unit using (Unit; tt)
@@ -20,7 +20,7 @@ open import Towers.Implementation
 open import Towers.Test
 import Cubical.Categories.Span as S
 open import Towers.Liveness
-open import Towers.Progress using (ProgressPreservationFor)
+open import Towers.Progress using (Progress; ProgressPreservationFor)
 
 private
   jump : Bool → Point
@@ -44,11 +44,11 @@ private
   upper = S.span (FullSubcategory M visible)
     (FullInclusion _ _) (FullInclusion _ _)
 
-  P Q : Test M
-  P {x} {y} _ = height x < height y
-  Q {x} {y} _ = 2 + height x ≤ height y
-  R : Test C
-  R {x} {y} _ = 2 + rank x ≤ rank y
+  P Q : Progress M ℓ-zero
+  P = rankProgress M height (λ f → f) 0
+  Q = rankProgress M height (λ f → f) 1
+  R : Progress C ℓ-zero
+  R = rankProgress C rank (λ f → f) 1
 
 lo : BoundedLiveness lower Q R
 lo x {z = z} d f r = z , ≤-trans d f , ≤-refl , isProp≤ _ _ ,
@@ -87,14 +87,15 @@ private
   progress : Test C
   progress {x} {y} _ = rank x < rank y
 
-upperProgresses : ProgressPreservationFor upper abstractProgress P
+upperProgresses :
+  ProgressPreservationFor upper abstractProgress (Progress.isProgress P)
 upperProgresses (a , _) _ _ = (b , tt) , zero-≤ , ≤-refl , ≤-refl
 upperProgresses (b , _) {a} _ p = Cubical.Data.Empty.rec (¬-<-zero p)
 upperProgresses (b , _) {b} _ p = Cubical.Data.Empty.rec (<-irrefl p)
 upperProgresses (b , _) {c} _ p = Cubical.Data.Empty.rec (<-irrefl p)
 upperProgresses (c , ()) _ _
 
-lowerProgresses : ProgressPreservationFor lower P progress
+lowerProgresses : ProgressPreservationFor lower (Progress.isProgress P) progress
 lowerProgresses false _ _ = true , zero-≤ , ≤-sucℕ , ≤-sucℕ
 lowerProgresses true {a} _ p = Cubical.Data.Empty.rec (¬-<-zero p)
 lowerProgresses true {b} _ p =

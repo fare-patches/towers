@@ -83,6 +83,6 @@ noProgress free with free tt (true , (λ ()) , (λ x → x) , tt) true
 open import Towers.Liveness.Base using (Liveness)
 
 -- The family containing every transition can always take another event.
-notLive : Liveness spin Spin.AA.isProgress Spin.CC.isProgress → ⊥
+notLive : Liveness spin strict event → ⊥
 notLive live = live ((tt , tt) , true) (λ _ → Unit) tt
   (λ _ _ → tt , false , tick , tt) .snd .snd .snd .snd

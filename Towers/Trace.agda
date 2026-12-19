@@ -9,16 +9,18 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Nat using (ℕ; zero; suc)
 open import Cubical.Categories.Category
 open import Towers.Implementation using (System)
-open import Towers.Test using (Test)
+open import Towers.Progress.Base using (Progress)
 
-record Trace {ℓ} (C : System {ℓ}) (x : Category.ob C) (progress : Test C)
+open Progress using (isProgress)
+
+record Trace {ℓ} (C : System {ℓ}) (x : Category.ob C) (progress : Progress C ℓ)
              : Type ℓ where
   no-eta-equality
   field
     state : ℕ → Category.ob C
     initial : x ≡ state zero
     step : (n : ℕ) → C [ state n , state (suc n) ]
-    advances : (n : ℕ) → progress (step n)
+    advances : (n : ℕ) → isProgress progress (step n)
 
   prefix : (n : ℕ) → C [ x , state n ]
   prefix zero = subst (λ y → C [ x , y ]) initial (Category.id C)
