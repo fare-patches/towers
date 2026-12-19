@@ -19,7 +19,7 @@ open import Towers.Implementation
 open import Towers.Skew.Base
 open import Towers.Skew.Adjunction
 open import Towers.Skew.Resumption
-open import Towers.Skew.RoundTrip using (Execution)
+open import Towers.Skew.RoundTrip using (RequestExecution)
 open import Towers.Soundness.Base
 open import Towers.Test
 open import Towers.Counterexamples.Fixtures.Effects using (Silent)
@@ -58,5 +58,5 @@ resume = alignedResumption encoding
 
 -- Even in the forward direction, specifying the destination forces
 -- a conversion between the two isolated representations.
-noExecution : Execution paired → ⊥
-noExecution E = true≢false (Execution.run E true false tt)
+noExecution : RequestExecution paired → ⊥
+noExecution E = true≢false (RequestExecution.run E true false tt)

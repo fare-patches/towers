@@ -24,15 +24,15 @@ open import Towers.Skew.Execution
 open import Towers.Skew.Prefix
 
 open SkewImplementation
-open CommaAdjunction
+open RoundTripStructure
 open RoundTrip
 
 module Coupled {ℓ} {A C : Computation {ℓ}} {I : SkewImplementation A C}
-               (adj : CommaAdjunction I) where
+               (trips : RoundTripStructure I) where
   private
     module A = Category A
     module C = Category C
-    t = adj .unit
+    t = trips .unit
 
   module _ (S : Test A) (ok : ∀ a → S (t a .prefix)) where
     private module R = View (prefixed (realize I) S)
@@ -44,8 +44,8 @@ module Coupled {ℓ} {A C : Computation {ℓ}} {I : SkewImplementation A C}
       Σ[ g ∈ R.O [ realizationPoint a , realizationPoint b ] ]
         (Functor.F-hom R.φ {realizationPoint a} {realizationPoint b} g ≡ h) ×
         (R.effect {realizationPoint a} {realizationPoint b} g ≡
-          translate adj h)
-    realizeRequest h with unitSquare adj h
+          translate trips h)
+    realizeRequest h with unitSquare trips h
     ... | ((g , _) , _) , p , _ , u = ((h , g) , p) , refl , u
 
   module _ (S : Test C) (ok : ∀ a → S (t a .delay)) where
@@ -53,29 +53,29 @@ module Coupled {ℓ} {A C : Computation {ℓ}} {I : SkewImplementation A C}
 
     observationPoint : A.ob → O.O.ob
     observationPoint a =
-      (((representative adj a , t a .finish) , t a .delay) , ok a)
+      (((representative trips a , t a .finish) , t a .delay) , ok a)
 
     observeTranslation : ∀ {a b} (h : A [ a , b ]) →
       Σ[ f ∈ O.O [ observationPoint a , observationPoint b ] ]
         (Functor.F-hom O.φ {observationPoint a} {observationPoint b} f ≡
-          translate adj h) ×
+          translate trips h) ×
         (O.effect {observationPoint a} {observationPoint b} f A.⋆
           t b .suffix ≡ t a .suffix A.⋆ h)
-    observeTranslation {b = b} h with unitSquare adj h
+    observeTranslation {b = b} h with unitSquare trips h
     ... | ((_ , f) , square) , _ , q , u =
-      ((translate adj h , f) , square ∙ cong (C._⋆ t b .delay) u) , refl , q
+      ((translate trips h , f) , square ∙ cong (C._⋆ t b .delay) u) , refl , q
 
     ObserveFromRealizations : Type ℓ
-    ObserveFromRealizations = ∀ a {z} (f : C [ representative adj a , z ]) →
+    ObserveFromRealizations = ∀ a {z} (f : C [ representative trips a , z ]) →
       Realization (prefixed (observe I) S) (λ _ → Unit* {ℓ})
         (observationPoint a) f
 
     observeByExtension : (extra : Test C) →
-      (∀ a {z} (f : C [ representative adj a , z ]) →
+      (∀ a {z} (f : C [ representative trips a , z ]) →
         Σ[ b ∈ A.ob ] Σ[ h ∈ A [ a , b ] ]
-        Σ[ k ∈ C [ z , representative adj b ] ]
-          extra k × (f C.⋆ k ≡ translate adj h)) →
-      (∀ b {z} (k : C [ z , representative adj b ]) →
+        Σ[ k ∈ C [ z , representative trips b ] ]
+          extra k × (f C.⋆ k ≡ translate trips h)) →
+      (∀ b {z} (k : C [ z , representative trips b ]) →
         extra k → S (k C.⋆ t b .delay)) →
       ObserveFromRealizations
     observeByExtension extra extend fits a {z} f with extend a f

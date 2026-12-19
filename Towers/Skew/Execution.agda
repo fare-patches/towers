@@ -19,20 +19,20 @@ open import Towers.Skew.RoundTrip
 
 open SkewImplementation
 open RoundTrip
-open Execution
+open RequestExecution
 open Triangles
-open CommaAdjunction
+open RoundTripStructure
 
 module _ {ℓ} {A C : Computation {ℓ}} {I : SkewImplementation A C}
-         (adj : CommaAdjunction I) where
+         (trips : RoundTripStructure I) where
   private
     module R = View (realize I)
     module O = View (observe I)
     module T = View (staggered (realize I) (observe I))
     module A = Category A
     module C = Category C
-    E = adj .counit
-    t = adj .unit
+    E = trips .counit
+    t = trips .unit
 
   -- Only the realization triangle and naturality in the destination
   -- are needed for this factorization.
@@ -42,7 +42,7 @@ module _ {ℓ} {A C : Computation {ℓ}} {I : SkewImplementation A C}
       E .run o (t a .start) (h A.⋆ t a .prefix) C.⋆
       (t a .delay C.⋆ E .run (t a .finish) r (t a .suffix A.⋆ k))
   runThrough o r {a} h k =
-    let g , p , q = adj .triangles a .realization r k
+    let g , p , q = trips .triangles a .realization r k
         u = h A.⋆ t a .prefix
     in cong (E .run o r)
          (cong (h A.⋆_) (sym p) ∙
@@ -94,9 +94,9 @@ module _ {ℓ} {A C : Computation {ℓ}} {I : SkewImplementation A C}
       (R.effect (w .fst .fst) ≡ translate h)
   unitSquare {a} {b} h =
     let g , p , u =
-          adj .triangles a .realization (t b .start) (h A.⋆ t b .prefix)
+          trips .triangles a .realization (t b .start) (h A.⋆ t b .prefix)
         f , q , v =
-          adj .triangles b .observation (t a .finish) (t a .suffix A.⋆ h)
+          trips .triangles b .observation (t a .finish) (t a .suffix A.⋆ h)
         k = E .run (t a .finish) (t b .start)
         d = t a .delay
         e = t b .delay

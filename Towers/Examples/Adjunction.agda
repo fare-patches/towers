@@ -18,11 +18,11 @@ open import Towers.Skew.RoundTrip
 open import Towers.Skew.Execution
 
 open SkewImplementation
-open Execution
+open RequestExecution
 open RoundTrip
 open Triangles
 open NaturalBijection
-open CommaAdjunction
+open RoundTripStructure
 
 module _ {ℓ} {A C : Computation {ℓ}}
          (O : Functor C A) (R : Functor A C) (adj : O ⊣ R) where
@@ -34,7 +34,7 @@ module _ {ℓ} {A C : Computation {ℓ}}
   graphs .observe = S.span C (𝟙⟨ C ⟩) O
   graphs .realize = S.span A (𝟙⟨ A ⟩) R
 
-  execute : Execution graphs
+  execute : RequestExecution graphs
   execute .run c a f = f ♭
   execute .before h a f = sym (adjNatInC' f h)
   execute .after c k f = adjNatInD f k
@@ -54,17 +54,17 @@ module _ {ℓ} {A C : Computation {ℓ}}
     (sym (adjNatInC C.id (h ♭)) ∙ cong _♯ (C.⋆IdR _) ∙ Iso.ret adjIso h) ,
     sym (C.⋆IdR _ ∙ cong _♭ (A.⋆IdR h))
 
-  graphAdjunction : CommaAdjunction graphs
-  graphAdjunction .unit = trip
-  graphAdjunction .counit = execute
-  graphAdjunction .triangles = laws
+  graphTrips : RoundTripStructure graphs
+  graphTrips .unit = trip
+  graphTrips .counit = execute
+  graphTrips .triangles = laws
 
   translateGraph : ∀ {a b} (h : A [ a , b ]) →
-    translate graphAdjunction h ≡ Functor.F-hom R h
+    translate graphTrips h ≡ Functor.F-hom R h
   translateGraph {a} {b} h =
     cong (λ k → C.id ⋆⟨ C ⟩ execute .run (R ⟅ a ⟆) b (trip a .suffix A.⋆ k))
       (A.⋆IdR h) ∙ sym (laws a .realization b h .snd .snd)
 
-  compilerGraph : compiler graphAdjunction
+  compilerGraph : compiler graphTrips
     (λ a → translateGraph (A.id {a}) ∙ R .Functor.F-id) ≡ R
   compilerGraph = Functor≡ (λ _ → refl) translateGraph

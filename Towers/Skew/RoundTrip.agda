@@ -1,12 +1,19 @@
 {-
   A round trip at a starts with an abstract prefix, realizes a state,
   runs concretely to an observation, then finishes with an abstract suffix.
-  In the other direction, execution takes an observation, a request and
-  a specified realization of its destination.
+  The observation may report a checkpoint before a. Its suffix goes
+  forward from that checkpoint to a, so a request h out of a becomes
+  suffix ⋆ h. No inverse of the suffix is supplied or run. The two
+  spans need not assign a shared meaning to a concrete state.
+
+  Unlike UnitLag, this does not guarantee that the reported checkpoint
+  is reachable from a. See the two flags in Towers.Examples.Skew.
 
   These are constructive candidates for the unit and counit. We ask for
   each triangle to be witnessed by a single apex morphism. This is a
-  strong condition. There is no quotient of witnesses, no bound on the
+  strong condition. Mere existence would suffice for a truncated
+  answer, but unitSquare returns the chosen morphisms and Coupled
+  uses them to lift requests. There is no bound on the
   transitions and no assumption that round trips are natural in a.
 -}
 module Towers.Skew.RoundTrip where
@@ -36,7 +43,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
       delay : C [ R.concrete start , O.φ ⟅ finish ⟆ ]
       suffix : A [ O.concrete finish , a ]
 
-  record Execution : Type ℓ where
+  record RequestExecution : Type ℓ where
     no-eta-equality
     field
       run : (o : O.O.ob) (r : R.O.ob) →
@@ -46,9 +53,10 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
       after : ∀ o {r r'} (g : R.O [ r , r' ]) h →
         run o r' (h A.⋆ Functor.F-hom R.φ g) ≡ run o r h C.⋆ R.effect g
 
-  open Execution
+  open RequestExecution
 
-  record Triangles (E : Execution) {a : A.ob} (t : RoundTrip a) : Type ℓ where
+  record Triangles (E : RequestExecution) {a : A.ob}
+                   (t : RoundTrip a) : Type ℓ where
     no-eta-equality
     open RoundTrip t
     field
@@ -69,7 +77,7 @@ module _ {ℓ} (C : Computation {ℓ}) where
     module C = Category C
 
   open RoundTrip
-  open Execution
+  open RequestExecution
   open Triangles
 
   roundTripId : ∀ a → RoundTrip identity a
@@ -79,7 +87,7 @@ module _ {ℓ} (C : Computation {ℓ}) where
   roundTripId a .delay = C.id
   roundTripId a .suffix = C.id
 
-  executionId : Execution identity
+  executionId : RequestExecution identity
   executionId .run _ _ h = h
   executionId .before _ _ _ = refl
   executionId .after _ _ _ = refl
@@ -95,18 +103,18 @@ module _ {ℓ} (C : Computation {ℓ}) where
 -- counit executes requests between specified endpoints. The two
 -- triangles move requests across the chosen trips in the apexes.
 -- This does not assert an adjunction for path pullback composition.
-record CommaAdjunction {ℓ} {A C : Computation {ℓ}}
+record RoundTripStructure {ℓ} {A C : Computation {ℓ}}
        (I : SkewImplementation A C) : Type ℓ where
   no-eta-equality
   field
     unit : (a : Category.ob A) → RoundTrip I a
-    counit : Execution I
+    counit : RequestExecution I
     triangles : ∀ a → Triangles I counit (unit a)
 
-open CommaAdjunction
+open RoundTripStructure
 
-identityAdjunction : ∀ {ℓ} (C : Computation {ℓ}) →
-  CommaAdjunction (aligned (idImpl C))
-identityAdjunction C .unit = roundTripId C
-identityAdjunction C .counit = executionId C
-identityAdjunction C .triangles = trianglesId C
+identityRoundTrips : ∀ {ℓ} (C : Computation {ℓ}) →
+  RoundTripStructure (aligned (idImpl C))
+identityRoundTrips C .unit = roundTripId C
+identityRoundTrips C .counit = executionId C
+identityRoundTrips C .triangles = trianglesId C

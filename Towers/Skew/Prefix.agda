@@ -39,14 +39,6 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
     module _ (a : Category.ob A) where
       direct = Σ[ x ∈ O.ob ] step a (φ ⟅ x ⟆)
 
-      target : Iso (AfterPrefix I S a) direct
-      target .fun (b , f , sf , x , p) = x , subst (step a) (sym p) (f , sf)
-      target .inv (x , f , sf) = φ ⟅ x ⟆ , f , sf , x , refl
-      target .sec (x , d) i = x , substRefl {B = step a} d i
-      target .ret (b , f , sf , x , p) i =
-        let d = subst-filler (step a) (sym p) (f , sf) (~ i)
-        in p i , d .fst , d .snd , x , λ j → p (i ∧ j)
-
       source : Iso (fiber (Functor.F-ob P.φ) a) direct
       source .fun ((((b , x) , f) , sf) , p) =
         x , subst (λ z → step z (φ ⟅ x ⟆)) p (f , sf)
@@ -59,7 +51,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
 
   totalAfterEquiv : TotalAfter I S ≃ SplitTotal prefixed
   totalAfterEquiv = equivΠCod λ a →
-    isoToEquiv (compIso (target a) (invIso (source a)))
+    isoToEquiv (compIso (afterPrefixIso I S a) (invIso (source a)))
 
 -- Read both spans in the implementation direction A → C.
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where

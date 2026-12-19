@@ -9,6 +9,8 @@
 module Towers.Skew.Totality where
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Foundations.Equiv
+open import Cubical.Foundations.Isomorphism
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
@@ -31,6 +33,26 @@ module _ {ℓ} {A C : Computation {ℓ}} where
   TotalAfter I S = ∀ a → AfterPrefix I S a
 
 module _ {ℓ} {A C : Computation {ℓ}} where
+  module _ (I : Implementation A C) (S : Test A) (a : Category.ob A) where
+    private
+      open View I
+      open Iso
+
+      step : Category.ob A → Category.ob A → Type ℓ
+      step b c = Σ[ f ∈ A [ b , c ] ] S f
+
+    DirectPrefix : Type ℓ
+    DirectPrefix = Σ[ x ∈ View.O.ob I ] step a (View.φ I ⟅ x ⟆)
+
+    afterPrefixIso : Iso (AfterPrefix I S a) DirectPrefix
+    afterPrefixIso .fun (b , f , sf , x , p) =
+      x , subst (step a) (sym p) (f , sf)
+    afterPrefixIso .inv (x , f , sf) = φ ⟅ x ⟆ , f , sf , x , refl
+    afterPrefixIso .sec (x , d) i = x , substRefl {B = step a} d i
+    afterPrefixIso .ret (b , f , sf , x , p) i =
+      let d = subst-filler (step a) (sym p) (f , sf) (~ i)
+      in p i , d .fst , d .snd , x , λ j → p (i ∧ j)
+
   TotalObservation : SkewImplementation A C → Test C → Type ℓ
   TotalObservation I = TotalAfter (observe I)
 
@@ -55,17 +77,38 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   private
     module VU = View U
 
+  -- The two After witnesses live in different computations. The
+  -- second transition becomes the comma lag, with its test evidence.
+  -- Within one computation, bind instead composes the transitions.
+  module _ (first : Test A) (middle : Test M) (a : Category.ob A) where
+    private
+      next : AfterPrefix U first a → Category.ob M
+      next (_ , _ , _ , x , _) = VU.concrete x
+
+      pack : Iso
+        (Σ[ u ∈ AfterPrefix U first a ] DirectPrefix L middle (next u))
+        (AfterPrefix (withLag U L middle) first a)
+      pack .Iso.fun ((z , f , sf , x , p) , y , d , sd) =
+        z , f , sf , (((x , y) , d) , sd) , p
+      pack .Iso.inv (z , f , sf , (((x , y) , d) , sd) , p) =
+        (z , f , sf , x , p) , y , d , sd
+      pack .Iso.sec _ = refl
+      pack .Iso.ret _ = refl
+
+    afterComposeEquiv :
+      (Σ[ u ∈ AfterPrefix U first a ] AfterPrefix L middle (next u)) ≃
+      AfterPrefix (withLag U L middle) first a
+    afterComposeEquiv = isoToEquiv (compIso
+      (Σ-cong-iso-snd (λ u → afterPrefixIso L middle (next u))) pack)
+
   -- Only the middle states produced by the first span need coverage.
   totalAfterCompose : {first : Test A} {middle : Test M} →
     TotalAfter U first →
     (∀ x → AfterPrefix L middle (VU.concrete x)) →
     TotalAfter (withLag U L middle) first
-  totalAfterCompose {middle = middle} hi lo a with hi a
-  ... | z , f , sf , x , p with lo x
-  ... | m , d , sd , y , q =
-    let e , se = subst (λ n → Σ[ k ∈ M [ VU.concrete x , n ] ] middle k)
-                      (sym q) (d , sd)
-    in z , f , sf , (((x , y) , e) , se) , p
+  totalAfterCompose {first} {middle} hi lo a with hi a
+  ... | u@(_ , _ , _ , x , _) =
+    equivFun (afterComposeEquiv first middle a) (u , lo x)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)

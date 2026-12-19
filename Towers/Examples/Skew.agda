@@ -27,10 +27,12 @@ open import Towers.Skew.Composition
 open import Towers.Skew.Budget
 open import Towers.Skew.Totality
 open import Towers.Skew.Coupled
+open import Towers.Skew.Forward
+open import Towers.Observation.Properties using (observableId)
 
 open SkewImplementation
 open RoundTrip
-open Execution
+open RequestExecution
 open Triangles
 
 private
@@ -73,12 +75,12 @@ private
   lo a .suffix = (λ ()) , (λ ())
   lo a .delay = tt
 
-  E : Execution upper
+  E : RequestExecution upper
   E .run _ _ _ = Category.id M {mid}
   E .before _ _ _ = refl
   E .after _ _ _ = refl
 
-  D : Execution lower
+  D : RequestExecution lower
   D .run _ _ _ = tt
   D .before _ _ _ = refl
   D .after _ _ _ = refl
@@ -95,20 +97,20 @@ private
   loLaws a .observation _ h =
     tt , ΣPathP (emptyPath , emptyPath) , refl
 
-  open CommaAdjunction
+  open RoundTripStructure
 
-  hiAdj : CommaAdjunction upper
-  hiAdj .unit _ = hi
-  hiAdj .counit = E
-  hiAdj .triangles _ = hiLaws
+  hiTrips : RoundTripStructure upper
+  hiTrips .unit _ = hi
+  hiTrips .counit = E
+  hiTrips .triangles _ = hiLaws
 
-  loAdj : CommaAdjunction lower
-  loAdj .unit = lo
-  loAdj .counit = D
-  loAdj .triangles = loLaws
+  loTrips : RoundTripStructure lower
+  loTrips .unit = lo
+  loTrips .counit = D
+  loTrips .triangles = loLaws
 
-adjunction : CommaAdjunction composite
-adjunction = composeAdjunction upper lower hiAdj loAdj
+roundTrips : RoundTripStructure composite
+roundTrips = composeRoundTrips upper lower hiTrips loTrips
 
 -- Observation can set only the first flag, realization only the second.
 -- No flag changes during the upper execution. The lower layer must
@@ -135,8 +137,8 @@ private
   second : M [ mid , (true , true) ]
   second = lo mid .prefix
 
-budgeted : CommaAdjunction B.composite
-budgeted = B.adjunction hiAdj loAdj (λ _ → refl) (λ _ → refl)
+budgeted : RoundTripStructure B.composite
+budgeted = B.roundTrips hiTrips loTrips (λ _ → refl) (λ _ → refl)
 
 simple : SimpleExecution (budgeted .counit) silent silent
 simple = B.simpleExecutionCompose E D {silent} {idle} {up} {twoFlags} {silent}
@@ -150,7 +152,7 @@ neitherAllowanceAlone (inl p) = true≢false (sym p)
 neitherAllowanceAlone (inr p) = true≢false (sym p)
 
 -- Even an unlimited prefix cannot get from 11 back to 10. The upper
--- adjunction therefore does not give total observation. Going up we
+-- round trips therefore does not give total observation. Going up we
 -- only encounter 00, which can reach 10 by setting the first flag.
 noUpperCoverage : (S : Test M) → TotalObservation upper S → ⊥
 noUpperCoverage S cover with cover (true , true)
@@ -166,13 +168,57 @@ observeAll = totalAfterCompose (observe lower) (observe upper) {silent} {up}
 -- second flag. Requiring this from 00 would exceed the allowance.
 realizeAll : TotalRealization B.composite silent
 realizeAll = totalAfterCompose (realize upper) (realize lower) {silent} {down}
-  (realizationFromTrips upper silent (hiAdj .unit) (λ _ → tt))
+  (realizationFromTrips upper silent (hiTrips .unit) (λ _ → tt))
   (λ _ → (true , true) , second , refl , tt , refl)
 
 -- Even from the chosen realization at 10, one concrete step can
 -- escape the image of translation. No permitted delay can undo it.
 escape : (S : Test M) (ok : ∀ a → S (hi .delay)) →
-  Coupled.ObserveFromRealizations hiAdj S ok → ⊥
+  Coupled.ObserveFromRealizations hiTrips S ok → ⊥
 escape S ok cover with cover tt {(true , true)} second
 ... | (((z , _) , k) , _) , _ , _ , p , _ =
   subst (λ x → M [ x , mid ]) p k .snd tt
+
+-- At 10 realization chooses 11, but observation reports 00. The
+-- suffix 00 → 10 exists. Even a different observation cannot supply
+-- a forward lag from 10, since every observation reports 00.
+noForwardReport : (o : View.O.ob (observe lower)) →
+  M [ mid , View.concrete (observe lower) o ] → ⊥
+noForwardReport o f = f .fst tt
+
+-- Even with no work requested, reporting 00 after realizing 11
+-- would have to clear both flags.
+noForwardObservation : (rel : EffectRelation lower) (S : Test Silent) →
+  ForwardObservation lower rel S → ⊥
+noForwardObservation rel S report with report tt {tt} tt
+... | _ , _ , _ , h , _ = h .fst tt
+
+-- Two identity layers on M. The realization lag sets the first
+-- flag. After no concrete work, observation sets the second flag.
+-- The abstract effect must include both changes.
+private
+  flags = idImpl M
+  layer = aligned flags
+  module F = Budgeted layer layer down up
+
+  setSecond : ForwardObservation layer (alignedEffects flags) down
+  setSecond r {z} f =
+    let k : M [ z , (z .fst , true) ]
+        k = (λ x → x) , (λ _ → tt)
+        g = f ⋆⟨ M ⟩ k
+    in _ , k , refl , g , g , refl , refl
+
+  bothFlags : ForwardObservation F.composite
+    (compositeEffects layer layer down up
+      (alignedEffects flags) (alignedEffects flags)) idle
+  bothFlags = forwardCompose layer layer down up
+    (alignedEffects flags) (alignedEffects flags) {idle}
+    setSecond (alignedForward flags {idle} (observableId M idle refl))
+
+  initial : View.O.ob (realize F.composite)
+  initial = ((((false , false) , mid) , first) , refl)
+
+bothFlagsReported :
+  bothFlags initial {mid} (Category.id M) .snd .snd .snd .fst ≡
+  (first ⋆⟨ M ⟩ second)
+bothFlagsReported = refl

@@ -23,28 +23,28 @@ open import Towers.Skew.Coupled
 open import Towers.Test using (Test)
 
 open RoundTrip
-open Execution
+open RequestExecution
 open Triangles
-open CommaAdjunction
+open RoundTripStructure
 
 private
   logging : SkewImplementation Silent Effects
   logging = aligned (S.span Effects (Constant Effects Silent tt) (𝟙⟨ Effects ⟩))
 
-loggingAdjunction : CommaAdjunction logging
-loggingAdjunction .unit a .start = tt
-loggingAdjunction .unit a .finish = tt
-loggingAdjunction .unit a .prefix = tt
-loggingAdjunction .unit a .delay = true
-loggingAdjunction .unit a .suffix = tt
-loggingAdjunction .counit .run _ _ _ = false
-loggingAdjunction .counit .before false _ _ = refl
-loggingAdjunction .counit .before true _ _ = refl
-loggingAdjunction .counit .after _ _ _ = refl
-loggingAdjunction .triangles a .realization _ _ = false , refl , refl
-loggingAdjunction .triangles a .observation _ _ = false , refl , refl
+loggingTrips : RoundTripStructure logging
+loggingTrips .unit a .start = tt
+loggingTrips .unit a .finish = tt
+loggingTrips .unit a .prefix = tt
+loggingTrips .unit a .delay = true
+loggingTrips .unit a .suffix = tt
+loggingTrips .counit .run _ _ _ = false
+loggingTrips .counit .before false _ _ = refl
+loggingTrips .counit .before true _ _ = refl
+loggingTrips .counit .after _ _ _ = refl
+loggingTrips .triangles a .realization _ _ = false , refl , refl
+loggingTrips .triangles a .observation _ _ = false , refl , refl
 
-idleEffect : ¬ (translate loggingAdjunction (Category.id Silent {tt})
+idleEffect : ¬ (translate loggingTrips (Category.id Silent {tt})
               ≡ Category.id Effects {tt})
 idleEffect p = true≢false (sym p)
 
@@ -52,13 +52,13 @@ idleEffect p = true≢false (sym p)
 -- step can be extended by recording once. A second recording has
 -- the same effect, so it fits the same budget.
 private
-  delayed : CommaAdjunction logging
+  delayed : RoundTripStructure logging
   delayed .unit a .start = tt
   delayed .unit a .finish = tt
   delayed .unit a .prefix = tt
   delayed .unit a .delay = false
   delayed .unit a .suffix = tt
-  delayed .counit = loggingAdjunction .counit
+  delayed .counit = loggingTrips .counit
   delayed .triangles a .realization _ _ = false , refl , refl
   delayed .triangles a .observation _ _ = false , refl , refl
 

@@ -19,7 +19,7 @@ open import Towers.Skew.RoundTrip
 
 open SkewImplementation
 open RoundTrip
-open Execution
+open RequestExecution
 open Triangles
 
 module _ {ℓ} {A M C : Computation {ℓ}}
@@ -44,8 +44,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   roundTripCompose t b .suffix = t .suffix
   roundTripCompose t b .delay = b .delay
 
-  module _ (E : Execution U) (D : Execution L) where
-    executionCompose : Execution composeSkew
+  module _ (E : RequestExecution U) (D : RequestExecution L) where
+    executionCompose : RequestExecution composeSkew
     executionCompose .run ((v , o) , s) ((r , w) , t) h =
       D .run v w ((s M.⋆ E .run o r h) M.⋆ t)
     executionCompose .before {((v , o) , s)} {((v' , o') , s')}
@@ -96,15 +96,15 @@ module _ {ℓ} {A M C : Computation {ℓ}}
             M.⋆Assoc (OL.effect f) (b .suffix) (t .delay)
       in ((f , u) , square) , abstractPath , concretePath
 
-  open CommaAdjunction
+  open RoundTripStructure
 
-  composeAdjunction : CommaAdjunction U → CommaAdjunction L →
-    CommaAdjunction composeSkew
-  composeAdjunction hi lo .unit a =
+  composeRoundTrips : RoundTripStructure U → RoundTripStructure L →
+    RoundTripStructure composeSkew
+  composeRoundTrips hi lo .unit a =
     let t = hi .unit a
     in roundTripCompose t (lo .unit (RU.concrete (t .start)))
-  composeAdjunction hi lo .counit = executionCompose (hi .counit) (lo .counit)
-  composeAdjunction hi lo .triangles a =
+  composeRoundTrips hi lo .counit = executionCompose (hi .counit) (lo .counit)
+  composeRoundTrips hi lo .triangles a =
     let t = hi .unit a
         m = RU.concrete (t .start)
     in trianglesCompose (hi .counit) (lo .counit) {a} {t} {lo .unit m}

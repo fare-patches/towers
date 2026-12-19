@@ -107,6 +107,42 @@ current state.
 | `BoundedStrongLiveness` | Observe abstract progress at a boundary of every segment of the specified number of progressing transitions. |
 | `MeasuredStrongLiveness` | Observe abstract progress at a boundary whenever the measure of the segment's composite effect reaches the threshold. |
 
+## Skew implementations
+
+A [skew implementation](Towers/Skew/Base.agda) has two spans with
+independent witnesses. `realize` goes from A to C and `observe` from
+C to A. In the forward direction, realizing a state and then observing
+it may advance its meaning. Every abstract transition in that sequence
+goes from the earlier meaning to the later one.
+
+* [`After`](Towers/Skew/Lag.agda) records a transition, evidence that
+  it passes a test and the result at its destination. `TotalAfter`
+  supplies such an answer for every input. Its two specializations
+  are `TotalRealization` and `TotalObservation`.
+* [`withLag`](Towers/Skew/Budget.agda) stores a tested middle transition
+  in the comma apex. `Budgeted` uses independent tests going up and down.
+  [`afterComposeEquiv`](Towers/Skew/Totality.agda) identifies successive
+  answers in the two layers with an answer in the composite.
+* [`ForwardObservation`](Towers/Skew/Forward.agda) accounts for a run
+  from a realization through a small suffix to an observation.
+  `EffectRelation` specifies how the abstract and concrete effects
+  correspond. `forwardTrip` takes an observation immediately after
+  realization, allowing both lags.
+* [`Resumption`](Towers/Skew/Resumption.agda) reaches a realization of
+  the exact observed meaning. `resumePrefix` then uses prefix completeness
+  to continue with a request that may overshoot its destination.
+
+### Checkpoint factorization
+
+[`RoundTripStructure`](Towers/Skew/RoundTrip.agda) studies a separate
+factorization through a checkpoint. `RoundTrip.suffix` goes from the
+reported checkpoint to the requested state. `RequestExecution` runs a
+request from an observation to a specified realization. `SimpleExecution`
+bounds its cost using tests. `Triangles` supplies the apex morphisms
+witnessing both factorizations. This structure alone does not guarantee
+forward observation or an adjunction of spans. The
+[two-flag example](Towers/Examples/Skew.agda) separates the directions.
+
 ## Homonyms
 
 * **Soundness.** In Towers, `isSound` says that the concrete leg presents
