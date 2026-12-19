@@ -80,6 +80,12 @@ module _ {ℓ} where
   module _ {A C : System {ℓ}} (I : Implementation A C) where
     open View I
 
+    measured→counted : (P : Progress A ℓ) (Q S : Progress C ℓ) (n : ℕ) →
+      (∀ {x y} {f : C [ x , y ]} → Count.Segment C S x (suc n) f →
+        Progress.isProgress Q f) →
+      MeasuredStrongLiveness I P Q S → BoundedStrongLiveness I P S n
+    measured→counted P Q S n long hit x s = hit x s (long s)
+
     boundedStrongLive→strongLive :
       (P : Progress A ℓ) (S : Progress C ℓ) (n : ℕ) →
       BoundedStrongLiveness I P S n → StrongLiveness I P S
@@ -109,6 +115,16 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
     ... | z , f , q , t = z , f , subst T (Category.⋆IdL C f) t , q
 
 module _ {ℓ} (C : System {ℓ}) where
+  measuredStrongLiveId : (P S : Progress C ℓ) →
+    MeasuredStrongLiveness (idImpl C) P P S
+  measuredStrongLiveId P S x {f = f} s pf = _ , f , last s , pf
+    where
+    last : ∀ {n y} {u : C [ x , y ]}
+      (t : Count.Segment C S x n u) →
+      Count.At C S x t u
+    last Count.start = refl
+    last (Count.next _ _ _) = inl refl
+
   boundedLiveId : (Q : Progress C ℓ) →
     BoundedLiveness (idImpl C) Q Q
   boundedLiveId Q x d f q = _ , (d ⋆⟨ C ⟩ f) , Category.id C ,

@@ -59,3 +59,11 @@ module _ {ℓ} where
       {f : C [ concrete x , y ]}
       (s : Count.Segment C S (concrete x) (suc n) f) →
       Hit I P x (Count.At C S (concrete x) s)
+
+    -- Measure the total effect of a segment of progressing steps.
+    MeasuredStrongLiveness :
+      Progress A ℓ → Progress C ℓ → Progress C ℓ → Type ℓ
+    MeasuredStrongLiveness P Q S = (x : O.ob) {n : ℕ} {y : Category.ob C}
+      {f : C [ concrete x , y ]}
+      (s : Count.Segment C S (concrete x) n f) → isProgress Q f →
+      Hit I P x (Count.At C S (concrete x) s)
