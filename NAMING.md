@@ -70,6 +70,7 @@ only the recovery suffix must pass the test.
 | `CompletenessForAllTransitions` | A realization of every abstract request, with no simplicity restriction. |
 | `StepCompleteness` | A concrete transition realizing each designated abstract step. The concrete transition may be composite. |
 | `PrefixCompleteness` | A realization of the requested transition followed by a continuation chosen by the implementation. |
+| `Realizability` | Prefix completeness with a simple abstract overshoot, equivalently observability of the converse span. |
 | `Convertibility` | A transition with identity abstract effect between specified representatives of the same abstract state. |
 | `ObservabilityFrom` | For each concrete prefix from j(x), a simple suffix and a transition from x in O whose concrete effect equals the prefix followed by the suffix. |
 | `Observability` | `ObservabilityFrom` for every starting representative x. |
@@ -115,6 +116,11 @@ C to A. In the forward direction, realizing a state and then observing
 it may advance its meaning. Every abstract transition in that sequence
 goes from the earlier meaning to the later one.
 
+* [`commaAligned`](Towers/Skew/Alignment.agda) stores simple abstract
+  and concrete lags in the realization and observation apexes respectively.
+  `ObservabilityAndRealizability` gives `ExactSwitches` in both directions.
+  Switching starts at the representative reached. Continuing on the same
+  side from the earlier state may require a residual.
 * [`After`](Towers/Skew/Lag.agda) records a transition, evidence that
   it passes a test and the result at its destination. `TotalAfter`
   supplies such an answer for every input. Its two specializations

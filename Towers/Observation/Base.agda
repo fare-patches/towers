@@ -10,6 +10,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Data.Nat using (ℕ)
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Category
+open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Implementation
 open import Towers.Test
 
@@ -24,6 +25,14 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
 
   Observability : Test C → Type ℓ
   Observability isSimple = (x : O.ob) → ObservabilityFrom isSimple x
+
+module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
+  -- Prefix completeness with a tested abstract overshoot.
+  Realizability : Test A → Type ℓ
+  Realizability = Observability (converseSpan I)
+
+  ObservabilityAndRealizability : Test A → Test C → Type ℓ
+  ObservabilityAndRealizability P S = Observability I S × Realizability P
 
 module _ {ℓ} where
 

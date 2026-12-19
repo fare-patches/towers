@@ -15,6 +15,7 @@ import Cubical.Categories.Span.Base as S
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Observation.Base using (Observability)
+open import Towers.Skew.Alignment
 open import Towers.Skew.Base
 open import Towers.Skew.Forward
 open import Towers.Skew.Discrepancy
@@ -90,3 +91,24 @@ private
 
 alreadyDone : result .snd .fst ≡ Category.id M {c}
 alreadyDone = isProp≤ _ _
+
+-- A concrete run to b stores b → c in the observation apex. The
+-- opposite switch immediately realizes c and retains precisely this lag.
+private
+  ids : ∀ {x} → small (Category.id M {x})
+  ids {a} = tt
+  ids {b} = tt
+  ids {c} = tt
+
+  switches : ExactSwitches partial small small
+  switches = switchBoth partial small small (finish , finish)
+
+  observed = switches .fst (((a , (a , tt)) , ≤-refl) , tt) {b} zero-≤
+  resumed = returnAtPrefix (S.converseSpan partial) small small ids
+    (observed .fst)
+
+storedLag : observed .fst .fst .snd ≡ lag
+storedLag = refl
+
+resumedEffect : resumed .snd .snd .snd .fst ≡ lag
+resumedEffect = refl

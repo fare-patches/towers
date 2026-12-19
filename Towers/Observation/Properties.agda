@@ -22,6 +22,11 @@ open Functor
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open View I
 
+  realizable→prefixComplete : {P : Test A} →
+    Realizability I P → PrefixCompleteness I
+  realizable→prefixComplete real x h with real x h
+  ... | y , g , k , _ , eq = y , g , k , eq
+
   extendAlong : {isSimple : Test C} → Observability I isSimple →
     (x : O .ob) {m z : C .ob} (p : j ⟅ x ⟆ ≡ m) (h : C [ m , z ]) →
     Σ[ y ∈ O .ob ] Σ[ g ∈ O [ x , y ] ] Σ[ k ∈ C [ z , j ⟅ y ⟆ ] ]
