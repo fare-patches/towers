@@ -19,7 +19,7 @@ open import Towers.Observation.Base
 open Category
 open Functor
 
-module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open View I
 
   extendAlong : {isSimple : Test C} → Observability I isSimple →
@@ -31,13 +31,13 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
       isSimple k × PathP (λ i → C [ p i , j ⟅ y ⟆ ]) (j .F-hom g) (h ⋆⟨ C ⟩ k))
     (ext x)
 
-module _ {ℓ} (X : System {ℓ}) (simple : Test X)
+module _ {ℓ} (X : Computation {ℓ}) (simple : Test X)
   (idSimple : ∀ {x} → simple (Category.id X {x})) where
   observableId : Observability (idImpl X) simple
   observableId x {z} f =
     z , f , Category.id X , idSimple , sym (Category.⋆IdR X f)
 
-module _ {ℓ} {A M C : System {ℓ}}
+module _ {ℓ} {A M C : Computation {ℓ}}
     (U : Implementation A M) (L : Implementation M C) where
   private module VU = View U
   private module VL = View L
@@ -71,7 +71,7 @@ module _ {ℓ} {A M C : System {ℓ}}
 
 module _ {ℓ} where
 
-  module RecoveryLaws {A C : System {ℓ}} (I : Implementation A C) where
+  module RecoveryLaws {A C : Computation {ℓ}} (I : Implementation A C) where
     open View I
     open RecoveryConditions I using (Recovery; Reachable)
 
@@ -114,7 +114,7 @@ module _ {ℓ} where
         unique x (Category.id C) (forgetEffect obs x (Category.id C))
           (x , Category.id C , idSimple)
 
-  module _ (X : System {ℓ}) (simple : Test X)
+  module _ (X : Computation {ℓ}) (simple : Test X)
     (idSimple : ∀ {x} → simple (Category.id X {x})) where
     open RecoveryConditions (idImpl X)
 
@@ -132,7 +132,7 @@ module _ {ℓ} where
       agree (r .snd .fst) (s .snd .fst) (r .snd .snd) (s .snd .snd)
 
   -- Only the two suffixes contribute to the cost after interruption.
-  module _ {A M C : System {ℓ}} (U : Implementation A M)
+  module _ {A M C : Computation {ℓ}} (U : Implementation A M)
     (L : Implementation M C) (cost : ∀ {x y} → C [ x , y ] → ℕ) where
     private
       budget = within {C = C} cost

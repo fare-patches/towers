@@ -25,19 +25,19 @@ open import Towers.Progress.Base
 
 module _ {ℓ} where
 
-  module _ (X : System {ℓ}) (D : Progress X ℓ) where
+  module _ (X : Computation {ℓ}) (D : Progress X ℓ) where
     open Progress D
-    open SystemDynamics X D
+    open ComputationDynamics X D
     -- Following a transition from a terminal state still leaves us terminal.
     terminalAfter : ∀ {x y} → X [ x , y ] → Terminal x → Terminal y
     terminalAfter f stop (z , g , adv) =
       stop (z , (f ⋆⟨ X ⟩ g) , transˡ f g adv)
 
-  progressId : (X : System {ℓ}) (P : Test X) →
+  progressId : (X : Computation {ℓ}) (P : Test X) →
     ProgressPreservationFor (idImpl X) P P
   progressId X P x h ph = _ , h , ph , ph
 
-  module _ {A M C : System {ℓ}} (U : Implementation A M)
+  module _ {A M C : Computation {ℓ}} (U : Implementation A M)
     (L : Implementation M C) (P : Test A) (Q : Test M) (R : Test C) where
     progressCompose : ProgressPreservationFor U P Q → Completeness L Q R →
       ProgressPreservationFor (U I⋆ L) P R
@@ -47,7 +47,7 @@ module _ {ℓ} where
     ... | z , k , rk , q , e =
       ((m , z) , sym q) , ((u , k) , λ i → e (~ i)) , rk , pu
 
-  module DynamicsLaws {A C : System {ℓ}} (I : Implementation A C)
+  module DynamicsLaws {A C : Computation {ℓ}} (I : Implementation A C)
     (DA : Progress A ℓ) (DC : Progress C ℓ) where
     open View I
     open Dynamics I DA DC
@@ -124,7 +124,7 @@ module _ {ℓ} where
       ... | y , u , g , _ , e = y , u , pu , reflect x y u pu
         where pu = subst CC.isProgress (sym e) (CC.transʳ f g pf)
 
-  module _ (X : System {ℓ}) (D : Progress X ℓ) where
+  module _ (X : Computation {ℓ}) (D : Progress X ℓ) where
     open Dynamics (idImpl X) D D
 
     terminationSoundId : TerminationSoundness
@@ -141,7 +141,7 @@ module _ {ℓ} where
     ... | inr np with stable f np pa
     ... | y , g , pg = y , g , _ , refl , AA.transˡ f g pg , AA.transˡ f g pg
 
-  module ProgressComposition {A M C : System {ℓ}}
+  module ProgressComposition {A M C : Computation {ℓ}}
     (U : Implementation A M) (L : Implementation M C)
     (DA : Progress A ℓ) (DM : Progress M ℓ) (DC : Progress C ℓ) where
     module Upper = Dynamics U DA DM

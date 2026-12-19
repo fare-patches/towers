@@ -18,12 +18,12 @@ open Progress using (isProgress; transˡ)
 
 module _ {ℓ} where
 
-  module _ (X : System {ℓ}) where
+  module _ (X : Computation {ℓ}) where
     stronglyLiveId : (P : Progress X ℓ) → StrongLiveness (idImpl X) P P
     stronglyLiveId P x T i more with more (Category.id X) i
     ... | y , g , pg , tg = y , g , subst T (Category.⋆IdL X g) tg , pg
 
-  module _ {A M C : System {ℓ}} (U : Implementation A M)
+  module _ {A M C : Computation {ℓ}} (U : Implementation A M)
            (L : Implementation M C)
            (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) where
     private
@@ -110,7 +110,7 @@ module _ {ℓ} where
         (step λ y f tf → lo y (Tail y f) (here y f tf) (more y f)))
       where open ObservedFutures x T root next
 
-module _ {ℓ} {A M C : System {ℓ}}
+module _ {ℓ} {A M C : Computation {ℓ}}
          (U : Implementation A M) (L : Implementation M C)
          (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) where
   private
@@ -134,7 +134,7 @@ module _ {ℓ} {A M C : System {ℓ}}
     in ((((w , z) , end .fst) , b) , s)
        , ((((h , g) , end .snd) , f) , low) , tf , ph
 
-module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open View I
 
   -- Completing the residual preserves progress of the fresh step.
@@ -165,6 +165,6 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
     finish (y , g , (z , f , e , tf , p) , pg) =
       ((y , z) , e) , ((g , f) , p) , tf , pg
 
-module _ {ℓ} (C : System {ℓ}) (Q : Progress C ℓ) where
+module _ {ℓ} (C : Computation {ℓ}) (Q : Progress C ℓ) where
   liveId : Liveness (idImpl C) Q Q
   liveId = strong→live (idImpl C) Q Q (stronglyLiveId C Q)

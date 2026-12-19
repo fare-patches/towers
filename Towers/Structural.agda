@@ -73,7 +73,7 @@ open R public using () renaming
 
 module _ {ℓ} where
   private variable
-    A C : System {ℓ}
+    A C : Computation {ℓ}
 
   isFullyFaithful : Implementation A C → Type ℓ
   isFullyFaithful I = Functor.isFullyFaithful (View.j I)

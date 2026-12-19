@@ -1,6 +1,6 @@
 {-
   Observability alone need not compose (Counterexamples.MissingLift).
-  With a shared simplicity test on the middle system, completeness of
+  With a shared simplicity test on the middle computation, completeness of
   the lower layer lets it lift the simple suffix chosen by the upper
   layer. The composite is again observable and complete.
 -}
@@ -17,9 +17,9 @@ open import Towers.Observation.Base
 open import Towers.Observation.Properties
 
 module _ {ℓ} where
-  open SimpleSystem
+  open SimpleComputation
 
-  ObservabilityAndCompleteness : (A C : SimpleSystem {ℓ}) →
+  ObservabilityAndCompleteness : (A C : SimpleComputation {ℓ}) →
     Implementation (base A) (base C) → Type ℓ
   ObservabilityAndCompleteness A C I =
     Observability I (simple C) × Completeness I (simple A) (simple C)

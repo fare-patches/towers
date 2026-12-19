@@ -27,7 +27,7 @@ open Progress using (transˡ)
 
 module _ {ℓ} where
   private
-    module _ (C : System {ℓ}) (step : Progress C ℓ)
+    module _ (C : Computation {ℓ}) (step : Progress C ℓ)
              (x : Category.ob C) where
       open Count C step x
       Arr = Σ[ y ∈ Category.ob C ] C [ x , y ]
@@ -48,7 +48,7 @@ module _ {ℓ} where
 
   -- A segment retains its exact boundaries, even if its effect has
   -- another factorization with a different number of steps.
-  countDiverges : (C : System {ℓ}) (S : Progress C ℓ) (n : ℕ) →
+  countDiverges : (C : Computation {ℓ}) (S : Progress C ℓ) (n : ℕ) →
     (x : Category.ob C) (T : AcceptableFuture C x) →
     T (Category.id C) → Productive C x S T →
     Σ[ y ∈ Category.ob C ] Σ[ f ∈ C [ x , y ] ]
@@ -56,7 +56,7 @@ module _ {ℓ} where
   countDiverges C S n x T i more with productivePrefix C S x T i more n
   ... | y , f , s , tf , _ = y , f , tf , s
 
-  module _ (C : System {ℓ}) (atomic : Test C)
+  module _ (C : Computation {ℓ}) (atomic : Test C)
            (exclude : ∀ {x} → ContainsAtLeast C atomic 1
              (Category.id C {x}) → ⊥) where
     -- Each step contains a designated occurrence. Keep one per step.
@@ -80,7 +80,7 @@ module _ {ℓ} where
         (suc n) x T root more
     ... | y , f , tf , s = y , f , tf , segment→contains s
 
-  module _ {A C : System {ℓ}} (I : Implementation A C) where
+  module _ {A C : Computation {ℓ}} (I : Implementation A C) where
     open View I
 
     measured→counted :
@@ -99,7 +99,7 @@ module _ {ℓ} where
     ... | y , f , s , tf , incl with b x s
     ... | z , g , at , pg = z , g , incl at , pg
 
-module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
 
   -- Enough new input eventually accumulates from any current state.
   boundedLive→live : (P : Progress A ℓ) (Q S : Progress C ℓ) →
@@ -119,7 +119,7 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
     enough c T root more with more (Category.id C) root
     ... | z , f , q , t = z , f , subst T (Category.⋆IdL C f) t , q
 
-module _ {ℓ} (C : System {ℓ}) where
+module _ {ℓ} (C : Computation {ℓ}) where
   measuredStrongLiveId :
     (μ : ProgressMeasure C) (t : ℕ) (S : Progress C ℓ) →
     MeasuredStrongLiveness (idImpl C) (atLeast μ t) μ t S
@@ -140,7 +140,7 @@ module _ {ℓ} (C : System {ℓ}) where
     UniformLiveness (idImpl C) Q Q
   uniformLiveId Q n = n , boundedLiveId (Q n)
 
-module _ {ℓ} {A M C : System {ℓ}}
+module _ {ℓ} {A M C : Computation {ℓ}}
          (U : Implementation A M) (L : Implementation M C) where
   private
     module VL = View L

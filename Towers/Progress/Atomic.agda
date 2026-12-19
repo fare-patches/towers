@@ -11,11 +11,11 @@ open import Cubical.Data.Nat using (ℕ; zero; suc)
 open import Cubical.Data.Sigma
 open import Cubical.Data.Unit using (Unit*; tt*)
 open import Cubical.Categories.Category
-open import Towers.Implementation using (System)
+open import Towers.Implementation using (Computation)
 open import Towers.Progress.Base using (Progress)
 open import Towers.Test using (Test)
 
-module _ {ℓ} (C : System {ℓ}) (atomic : Test C) where
+module _ {ℓ} (C : Computation {ℓ}) (atomic : Test C) where
   private module C = Category C
 
   -- Split at the last selected occurrence. A witness supplies one

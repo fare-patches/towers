@@ -1,6 +1,6 @@
 {-
   Every state is observable and represented at both layers.
-  The middle system can take a → b or a → c. Only a → b makes
+  The middle computation can take a → b or a → c. Only a → b makes
   abstract progress, and only a → c is available below.
 -}
 module Towers.Counterexamples.BranchChoice where
@@ -29,7 +29,7 @@ private
 
   -- The first two coordinates keep the branches incomparable.
   -- Requiring outsideB to be monotone also prevents entering b.
-  fork : (guard : Point → ℕ) → System {ℓ-zero}
+  fork : (guard : Point → ℕ) → Computation {ℓ-zero}
   fork guard .Category.ob = Point
   fork guard .Category.Hom[_,_] x y =
     (atB x ≤ atB y) × (atC x ≤ atC y) × (guard x ≤ guard y)

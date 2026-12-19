@@ -11,7 +11,7 @@ open import Cubical.Categories.Category
 open import Towers.Implementation
 open import Towers.Progress.Base using (Progress)
 
-record ProgressMeasure {ℓ} (C : System {ℓ}) : Type ℓ where
+record ProgressMeasure {ℓ} (C : Computation {ℓ}) : Type ℓ where
   no-eta-equality
   field
     measure : ∀ {x y} → C [ x , y ] → ℕ

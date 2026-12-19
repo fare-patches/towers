@@ -24,7 +24,7 @@ open import Towers.Examples.Fixtures.Chain using (chain; rankProgress)
 private
   -- The historical formulation starts at a simultaneous observation.
   -- Keep it here solely to exhibit the composition failure.
-  module _ {A C : System {ℓ-zero}} (I : Implementation A C) where
+  module _ {A C : Computation {ℓ-zero}} (I : Implementation A C) where
     open View I
 
     Aligned : Progress A ℓ-zero → Progress C ℓ-zero → Type₁

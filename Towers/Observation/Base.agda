@@ -13,7 +13,7 @@ open import Cubical.Categories.Category
 open import Towers.Implementation
 open import Towers.Test
 
-module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open View I
 
   ObservabilityFrom : Test C → O.ob → Type ℓ
@@ -27,7 +27,8 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
 
 module _ {ℓ} where
 
-  module RecoveryConditions {A C : System {ℓ}} (I : Implementation A C) where
+  module RecoveryConditions {A C : Computation {ℓ}}
+                            (I : Implementation A C) where
     open View I
     -- A reachable state need not be observable. Recoveries keep the
     -- transition, so multiple effects with the same target are allowed.

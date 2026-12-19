@@ -35,7 +35,7 @@ import Cubical.Categories.Span.Base as S
 open import Towers.Implementation
 
 private
-  module _ {ℓ} (M : System {ℓ}) where
+  module _ {ℓ} (M : Computation {ℓ}) where
     open StructureOver
     module M = Category M
 
@@ -49,7 +49,7 @@ private
       M.⋆Assoc u e v' ∙ cong (u M.⋆_) q ∙ sym (M.⋆Assoc u u' r)
     squares .isPropHomᴰ = M.isSetHom _ _
 
-module _ {ℓ} {A M C : System {ℓ}}
+module _ {ℓ} {A M C : Computation {ℓ}}
          (U : Implementation A M) (L : Implementation M C) where
   private
     module VU = View U

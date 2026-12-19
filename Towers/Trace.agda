@@ -8,12 +8,13 @@ module Towers.Trace where
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Nat using (ℕ; zero; suc)
 open import Cubical.Categories.Category
-open import Towers.Implementation using (System)
+open import Towers.Implementation using (Computation)
 open import Towers.Progress.Base using (Progress)
 
 open Progress using (isProgress)
 
-record Trace {ℓ} (C : System {ℓ}) (x : Category.ob C) (progress : Progress C ℓ)
+record Trace {ℓ} (C : Computation {ℓ}) (x : Category.ob C)
+             (progress : Progress C ℓ)
              : Type ℓ where
   no-eta-equality
   field

@@ -17,7 +17,7 @@ open import Towers.Liveness.Staggered
 
 open Progress using (isProgress)
 
-module _ {ℓ} {C : System {ℓ}} {x : Category.ob C}
+module _ {ℓ} {C : Computation {ℓ}} {x : Category.ob C}
          {progress : Progress C ℓ} where
   private
     Arr = Σ[ y ∈ Category.ob C ] C [ x , y ]
@@ -67,7 +67,7 @@ module _ {ℓ} {C : System {ℓ}} {x : Category.ob C}
       (cong (λ f → visit n .fst , f) (sym (agrees n)) ∙ p)
       (visit n .snd .snd)
 
-module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C)
+module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
          (abstractProgress : Progress A ℓ)
          (concreteProgress : Progress C ℓ) where
   open View I
@@ -87,7 +87,7 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C)
         y , f , occurrence , p = live x U.trace
     in y , f , U.included occurrence , p
 
-module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C)
+module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
          (P : Progress A ℓ) (Q : Progress C ℓ) where
   TraceLiveness : Type ℓ
   TraceLiveness = StrongTraceLiveness (staggered I (idImpl C)) P Q

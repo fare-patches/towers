@@ -23,7 +23,8 @@ open Progress using (isProgress)
 
 module _ {ℓ} where
 
-  module Count (C : System {ℓ}) (step : Progress C ℓ) (x : Category.ob C) where
+  module Count (C : Computation {ℓ}) (step : Progress C ℓ)
+               (x : Category.ob C) where
     -- A chosen factorization, never a canonical history of a transition.
     data Segment : ℕ → {y : Category.ob C} → C [ x , y ] → Type ℓ where
       start : Segment zero (Category.id C)
@@ -35,13 +36,13 @@ module _ {ℓ} where
     At start {z} u = Path Arr (x , Category.id C) (z , u)
     At (next {f = f} s g _) {z} u = Path Arr (_ , f ⋆⟨ C ⟩ g) (z , u) ⊎ At s u
 
-  module _ (C : System {ℓ}) where
+  module _ (C : Computation {ℓ}) where
     LongEnough : Progress C ℓ → Progress C ℓ → Type (ℓ-suc ℓ)
     LongEnough S Q = (x : Category.ob C) (T : AcceptableFuture C x) →
       T (Category.id C) → Productive C x S T →
       Σ[ z ∈ Category.ob C ] Σ[ f ∈ C [ x , z ] ] T f × isProgress Q f
 
-  module _ {A C : System {ℓ}} (I : Implementation A C) where
+  module _ {A C : Computation {ℓ}} (I : Implementation A C) where
     open View I
 
     BoundedLiveness : Progress A ℓ → Progress C ℓ → Type ℓ

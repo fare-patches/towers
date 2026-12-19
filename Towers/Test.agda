@@ -1,6 +1,6 @@
 {-
-  Tests classify transitions and may carry evidence. A simple system
-  equips one system with a test closed under identities and composition.
+  Tests classify transitions and may carry evidence. SimpleComputation
+  equips a computation with a test closed under identities and composition.
 -}
 module Towers.Test where
 
@@ -8,23 +8,23 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Nat using (ℕ)
 open import Cubical.Data.Nat.Order using (_≤_)
 open import Cubical.Categories.Category
-open import Towers.Implementation using (System)
+open import Towers.Implementation using (Computation)
 
 module _ {ℓ} where
   -- Each property supplies its own tests on transitions.
-  Test : System {ℓ} → Type (ℓ-suc ℓ)
+  Test : Computation {ℓ} → Type (ℓ-suc ℓ)
   Test C = ∀ {x y} → C [ x , y ] → Type ℓ
 
-  within : {C : System {ℓ}} → (∀ {x y} → C [ x , y ] → ℕ) → ℕ → Test C
+  within : {C : Computation {ℓ}} → (∀ {x y} → C [ x , y ] → ℕ) → ℕ → Test C
   within cost n f = Lift ℓ (cost f ≤ n)
 
-module _ {ℓ} {M : System {ℓ}} where
+module _ {ℓ} {M : Computation {ℓ}} where
   -- MU and ML are the simplicity tests on M chosen by U and L.
   MiddleCompatible : Test M → Test M → Type ℓ
   MiddleCompatible isSimpleMU isSimpleML =
     ∀ {x y} (u : M [ x , y ]) → isSimpleMU u → isSimpleML u
 
-module _ {ℓ} {C : System {ℓ}} where
+module _ {ℓ} {C : Computation {ℓ}} where
   ComposableTests : Test C → Test C → Test C → Type ℓ
   ComposableTests P Q R = ∀ {x y z} (s : C [ x , y ]) (t : C [ y , z ]) →
     P s → Q t → R (s ⋆⟨ C ⟩ t)
@@ -36,10 +36,10 @@ module _ {ℓ} where
 
   -- Simplicity witnesses need not be unique. For proposition-valued tests
   -- these are precisely the closure laws of a wide subcategory.
-  record SimpleSystem : Type (ℓ-suc ℓ) where
+  record SimpleComputation : Type (ℓ-suc ℓ) where
     no-eta-equality
     field
-      base : System {ℓ}
+      base : Computation {ℓ}
       simple : Test base
       idSimple : ∀ {x} → simple (Category.id base {x})
       composeSimple : ClosureUnderComposition {C = base} simple

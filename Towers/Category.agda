@@ -22,9 +22,9 @@ open Functor
 
 module _ {ℓ : Level} where
   private variable
-    A B C : System {ℓ}
+    A B C : Computation {ℓ}
 
-  module Forgetful {P : (X Y : System {ℓ}) → Implementation X Y → Type ℓ}
+  module Forgetful {P : (X Y : Computation {ℓ}) → Implementation X Y → Type ℓ}
     (D : Decoration (Spans ℓ ℓ) (λ X → X) P) where
     open Decoration D
 
@@ -47,7 +47,7 @@ module _ {ℓ : Level} where
       i = idSpanMap f
       law = ⋆MapIdL i
 
-    arrowId : (A : System {ℓ}) →
+    arrowId : (A : Computation {ℓ}) →
       arrow (idImpl A) (id₁ᴰ A) ≡ Category.id category {A}
     arrowId A = refl
 

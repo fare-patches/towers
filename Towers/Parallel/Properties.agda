@@ -18,7 +18,7 @@ open import Towers.Parallel.Base
 
 module _ {ℓ} where
 
-  module ComponentLaws {Index : Type ℓ} (A C : Index → System {ℓ})
+  module ComponentLaws {Index : Type ℓ} (A C : Index → Computation {ℓ})
     (I : (i : Index) → Implementation (A i) (C i)) where
     private module Part (i : Index) = View (I i)
     open Components A C I

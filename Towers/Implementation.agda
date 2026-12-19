@@ -1,11 +1,11 @@
 {-
-  A system is a category of states and transitions. An implementation
+  A computation is a category of states and transitions. An implementation
   of A in C is a span A ← O → C. Each object of O relates a concrete
   state j(x) to an abstract state φ(x). Each morphism of O relates a
   concrete effect to its abstract interpretation.
 
   To stack two implementations, match the upper concrete state with
-  the lower abstract state by a path in the middle system. The path
+  the lower abstract state by a path in the middle computation. The path
   pullback also matches transitions, including their effects.
 
   Neither leg is constrained. Towers.Soundness states when j presents
@@ -20,23 +20,23 @@ open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
 
 module _ {ℓ} where
-  -- Use one level so that stacking any two layers stays in System.
-  System : Type (ℓ-suc ℓ)
-  System = Category ℓ ℓ
+  -- Use one level so that stacking any two layers stays in Computation.
+  Computation : Type (ℓ-suc ℓ)
+  Computation = Category ℓ ℓ
 
-  Implementation : System → System → Type (ℓ-suc ℓ)
+  Implementation : Computation → Computation → Type (ℓ-suc ℓ)
   Implementation A C = S.Span A C ℓ ℓ
 
   private variable
-    A M C : System
+    A M C : Computation
 
-  idImpl : (A : System) → Implementation A A
+  idImpl : (A : Computation) → Implementation A A
   idImpl = S.idSpan
 
   _I⋆_ : Implementation A M → Implementation M C → Implementation A C
   _I⋆_ = S.composeSpan
 
-  module View {A C : System} (I : Implementation A C) where
+  module View {A C : Computation} (I : Implementation A C) where
     open S.Span I public renaming (apex to O; left to φ; right to j)
     module O = Category O
 

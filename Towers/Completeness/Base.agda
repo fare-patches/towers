@@ -15,7 +15,7 @@ open import Cubical.Modalities.Modality using (Modality)
 open import Towers.Implementation
 open import Towers.Test
 
-module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open View I
 
   Realization : Test C → (x : O.ob) → {z : Category.ob A} →
@@ -35,7 +35,7 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
 
 -- Apply the modality to each answer, so a mere lift of every request
 -- does not require choosing a single function that supplies all lifts.
-module ModalCompleteness (D : ModalFamily) {ℓ} {A C : System {ℓ}}
+module ModalCompleteness (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
                     (I : Implementation A C) where
   open View I
   open Modality (ModalFamily.modalityAt D {ℓ}) using (◯)

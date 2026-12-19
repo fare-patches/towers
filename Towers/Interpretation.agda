@@ -15,7 +15,7 @@ import Cubical.Categories.Span.Relation as R
 open import Towers.Implementation
 open import Towers.Structural using (isLocallyInjective; isFull)
 
-module _ {ℓ} {A C : System {ℓ}} where
+module _ {ℓ} {A C : Computation {ℓ}} where
   module Meaning (I : Implementation A C) where
     open View I using (O; φ; j)
     open Functor hiding (isFaithful; isFullyFaithful; isFull)
@@ -26,7 +26,7 @@ module _ {ℓ} {A C : System {ℓ}} where
     -- Factor j through its full image. The first functor is the identity
     -- on objects and the second is fully faithful. Distinct witnesses
     -- over the same concrete state remain distinct.
-    fullImage : System {ℓ}
+    fullImage : Computation {ℓ}
     fullImage .Category.ob = Category.ob O
     fullImage .Category.Hom[_,_] x y = C [ j ⟅ x ⟆ , j ⟅ y ⟆ ]
     fullImage .Category.id = Category.id C

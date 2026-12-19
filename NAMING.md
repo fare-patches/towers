@@ -1,10 +1,11 @@
 # Naming in Towers
 
-A **system** is a category. Its objects are **states** and its morphisms are
+A **computation** is a category. Its objects are **states** and its morphisms are
 **transitions**. A test may designate some transitions as atomic **steps**.
 A transition can have several factorizations into steps, or none.
 
-An [implementation](Towers/Implementation.agda) of A in C is a span
+An [implementation](Towers/Implementation.agda) of an abstract computation A
+in a concrete computation C is a span
 $A \xleftarrow{\phi} O \xrightarrow{j} C$. Read the implementation from
 abstract to concrete. Each representative $x$ in $O$ has an abstract
 meaning $\phi(x)$ and a concrete state $j(x)$.

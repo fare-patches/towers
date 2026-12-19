@@ -15,11 +15,11 @@ open import Towers.Test
 
 module _ {ℓ} where
 
-  module Components {Index : Type ℓ} (A C : Index → System {ℓ})
+  module Components {Index : Type ℓ} (A C : Index → Computation {ℓ})
     (I : (i : Index) → Implementation (A i) (C i)) where
     private module Part (i : Index) = View (I i)
 
-    product : (Index → System {ℓ}) → System {ℓ}
+    product : (Index → Computation {ℓ}) → Computation {ℓ}
     product X .Category.ob = (i : Index) → Category.ob (X i)
     product X .Category.Hom[_,_] x y = (i : Index) → X i [ x i , y i ]
     product X .Category.id i = Category.id (X i)
@@ -30,11 +30,11 @@ module _ {ℓ} where
       funExt λ i → Category.⋆Assoc (X i) (f i) (g i) (h i)
     product X .Category.isSetHom = isSetΠ λ i → Category.isSetHom (X i)
 
-    pointwise : (X : Index → System {ℓ}) →
+    pointwise : (X : Index → Computation {ℓ}) →
       ((i : Index) → Test (X i)) → Test (product X)
     pointwise X P f = (i : Index) → P i (f i)
 
-    productFunctor : (X Y : Index → System {ℓ}) →
+    productFunctor : (X Y : Index → Computation {ℓ}) →
       ((i : Index) → Functor (X i) (Y i)) → Functor (product X) (product Y)
     productFunctor X Y F .Functor.F-ob x i = F i ⟅ x i ⟆
     productFunctor X Y F .Functor.F-hom f i = Functor.F-hom (F i) (f i)

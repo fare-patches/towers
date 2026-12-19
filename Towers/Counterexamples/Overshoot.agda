@@ -35,7 +35,7 @@ private
   rank b = 0
   rank c = 2
 
-  bottom : System {ℓ-zero}
+  bottom : Computation {ℓ-zero}
   bottom .Category.ob = Point
   bottom .Category.Hom[_,_] x y = (height x ≤ height y) × (rank x ≤ rank y)
   bottom .Category.id = ≤-refl , ≤-refl

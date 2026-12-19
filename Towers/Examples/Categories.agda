@@ -34,7 +34,7 @@ open import Towers.Category using (module Forgetful)
 open import Towers.Soundness.Properties using (soundDecoration)
 open import Towers.Structural
   using (splitTotalDecoration; splitLocallyTotalDecoration)
-open import Towers.Test using (SimpleSystem)
+open import Towers.Test using (SimpleComputation)
 open import Towers.Observation.Composition
   using (observableAndCompleteDecoration)
 
@@ -54,7 +54,7 @@ module _ {ℓ : Level} where
   ObservableAndCompleteBicategory :
     WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
   ObservableAndCompleteBicategory =
-    decorated (Spans ℓ ℓ) SimpleSystem.base observableAndCompleteDecoration
+    decorated (Spans ℓ ℓ) SimpleComputation.base observableAndCompleteDecoration
 
   ObservableAndCompleteCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
   ObservableAndCompleteCategory =

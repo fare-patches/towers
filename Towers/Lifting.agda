@@ -18,7 +18,7 @@ open import Towers.Structural using (◯Total; ◯LocallyTotal)
 open import Towers.Completeness.Base
   using (Realization; module ModalCompleteness)
 
-module Decomposition (D : ModalFamily) {ℓ} {A C : System {ℓ}}
+module Decomposition (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
                      (I : Implementation A C) where
   open View I
   open ModalCompleteness D I

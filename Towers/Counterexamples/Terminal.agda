@@ -11,8 +11,8 @@ import Cubical.Categories.Span as S
 open import Towers.Progress
 
 private
-  -- The abstract system never makes progress. The single strict concrete step
-  -- reaches an invisible terminal state. Dead-end freedom holds vacuously.
+  -- The abstract computation never makes progress. The only concrete
+  -- step reaches an invisible terminal state. Dead-end freedom is vacuous.
   abstractMotion : Progress Middle ℓ-zero
   abstractMotion .Progress.isProgress _ = ⊥
   abstractMotion .Progress.idIsNotProgress x = x

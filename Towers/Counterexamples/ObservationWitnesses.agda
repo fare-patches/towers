@@ -14,17 +14,17 @@ open import Cubical.Categories.Instances.FullSubcategory
 open import Cubical.Foundations.Equiv using (idEquiv)
 open import Cubical.Data.Sigma
 import Cubical.Categories.Span as S
-open import Towers.Implementation using (Implementation; System)
+open import Towers.Implementation using (Implementation; Computation)
 open import Towers.Structural using (Injectivity; isFullyFaithful)
 open import Towers.Soundness using (isSound; observationUnique)
 
 private
-  module _ {ℓ} (X : System {ℓ}) where
+  module _ {ℓ} (X : Computation {ℓ}) where
     observe : Type ℓ → Implementation X X
     observe D = S.span (FullSubcategory X (λ _ → D))
       (FullInclusion X _) (FullInclusion X _)
 
-module _ (X : System {ℓ-zero}) (x : Category.ob X) where
+module _ (X : Computation {ℓ-zero}) (x : Category.ob X) where
   private
     swap : observe X Bool ≡ observe X Bool
     swap = cong (observe X) (ua notEquiv)
@@ -53,7 +53,7 @@ module _ (X : System {ℓ-zero}) (x : Category.ob X) where
 -- choose a type as its output witness, keeping every state and effect fixed.
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Span.Map using (SpanMap)
-module _ (X : System {ℓ-suc ℓ-zero}) (x : Category.ob X) where
+module _ (X : Computation {ℓ-suc ℓ-zero}) (x : Category.ob X) where
   private
     T = observe X Type₀
 

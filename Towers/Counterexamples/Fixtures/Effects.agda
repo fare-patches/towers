@@ -1,5 +1,5 @@
 {-
-  Two one-state systems. Effects admits an idempotent event besides
+  Two one-state computations. Effects admits an idempotent event besides
   the identity. Silent admits only the identity.
 -}
 module Towers.Counterexamples.Fixtures.Effects where

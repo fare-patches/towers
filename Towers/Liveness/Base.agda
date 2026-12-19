@@ -17,7 +17,7 @@ open import Towers.Liveness.Staggered
 open Progress using (isProgress)
 
 module _ {ℓ} where
-  module _ (C : System {ℓ}) (x : Category.ob C) where
+  module _ (C : Computation {ℓ}) (x : Category.ob C) where
     -- Membership may record which occurrence of an effect was reached.
     AcceptableFuture : Type (ℓ-suc ℓ)
     AcceptableFuture = ∀ {y} → C [ x , y ] → Type ℓ
@@ -28,7 +28,7 @@ module _ {ℓ} where
       Σ[ z ∈ Category.ob C ] Σ[ g ∈ C [ y , z ] ]
         isProgress progress g × acceptableFuture (f ⋆⟨ C ⟩ g)
 
-  module _ {A C : System {ℓ}} (I : Implementation A C) where
+  module _ {A C : Computation {ℓ}} (I : Implementation A C) where
     open View I
     Hit : Progress A ℓ → (x : O.ob) → AcceptableFuture C (concrete x) → Type ℓ
     Hit progress x acceptableFuture =
@@ -44,6 +44,6 @@ module _ {ℓ} where
       Hit abstractProgress x acceptableFuture
 
   -- Include the lag both at the start and at the hit.
-  Liveness : {A C : System {ℓ}} → Implementation A C →
+  Liveness : {A C : Computation {ℓ}} → Implementation A C →
     Progress A ℓ → Progress C ℓ → Type (ℓ-suc ℓ)
   Liveness {C = C} I = StrongLiveness (staggered I (idImpl C))

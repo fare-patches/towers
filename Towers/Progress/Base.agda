@@ -1,7 +1,7 @@
 {-
-  Progress is a property of a system's transitions. A composite makes
+  Progress is a property of a computation's transitions. A composite makes
   progress whenever either factor does. Dynamics relates the progress
-  criteria of two systems connected by an implementation.
+  criteria of two computations connected by an implementation.
 -}
 module Towers.Progress.Base where
 
@@ -35,7 +35,7 @@ module _ {ℓ} where
 
   -- The lifting argument works for arbitrary tests. Dynamics specializes
   -- it to progress predicates closed under extension on either side.
-  module _ {A C : System {ℓ}} (I : Implementation A C) where
+  module _ {A C : Computation {ℓ}} (I : Implementation A C) where
     open View I
 
     -- The request witnesses enabledness. The response may make
@@ -46,18 +46,18 @@ module _ {ℓ} where
       Σ[ y ∈ O.ob ] Σ[ f ∈ O.Hom[ x , y ] ]
         isProgressC (effect f) × isProgressA (Functor.F-hom φ f)
 
-  module SystemDynamics (X : System {ℓ}) (D : Progress X ℓ) where
+  module ComputationDynamics (X : Computation {ℓ}) (D : Progress X ℓ) where
     open Progress D
     Enabled : Category.ob X → Type ℓ
     Enabled x = Σ[ y ∈ Category.ob X ] Σ[ f ∈ X [ x , y ] ] isProgress f
     Terminal : Category.ob X → Type ℓ
     Terminal x = Enabled x → ⊥
 
-  module Dynamics {A C : System {ℓ}} (I : Implementation A C)
+  module Dynamics {A C : Computation {ℓ}} (I : Implementation A C)
     (DA : Progress A ℓ) (DC : Progress C ℓ) where
     open View I
-    module P = SystemDynamics A DA
-    module Q = SystemDynamics C DC
+    module P = ComputationDynamics A DA
+    module Q = ComputationDynamics C DC
     module AA = Progress DA
     module CC = Progress DC
 

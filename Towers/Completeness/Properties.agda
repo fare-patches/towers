@@ -16,7 +16,7 @@ open import Towers.Observation.Base using (Observability)
 open Category
 open Functor
 
-module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open View I
 
   liftAlong : {isSimpleA : Test A} {isSimpleC : Test C} →
@@ -31,7 +31,7 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
       (Σ[ q ∈ φ ⟅ y ⟆ ≡ z ] PathP (λ i → A [ p i , q i ]) (φ .F-hom g) h))
     (lifting x)
 
-module _ {ℓ} (X : System {ℓ}) where
+module _ {ℓ} (X : Computation {ℓ}) where
   completeId : (P : Test X) → Completeness (idImpl X) P P
   completeId P x {y} h sh = y , h , sh , refl , refl
 
@@ -44,7 +44,7 @@ module _ {ℓ} (X : System {ℓ}) where
   completeAllId : CompletenessForAllTransitions (idImpl X)
   completeAllId = completeId (λ _ → Unit* {ℓ})
 
-module _ {ℓ} {A M C : System {ℓ}}
+module _ {ℓ} {A M C : Computation {ℓ}}
     (U : Implementation A M) (L : Implementation M C) where
 
   completeCompose :

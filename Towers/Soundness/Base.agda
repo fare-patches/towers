@@ -1,6 +1,6 @@
 {-
   A sound implementation presents its observable states as a full
-  subcategory of the concrete system. Between fixed endpoints
+  subcategory of the concrete computation. Between fixed endpoints
   each concrete transition has a unique lift. Each concrete state
   has at most one observation witness.
 -}
@@ -14,7 +14,7 @@ open import Towers.Structural using (isFullyFaithful)
 
 module _ {ℓ} where
   private variable
-    A C : System {ℓ}
+    A C : Computation {ℓ}
 
   isSound : Implementation A C → Type ℓ
   isSound I = isEmbedding (View.concrete I) × isFullyFaithful I
