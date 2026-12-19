@@ -366,6 +366,13 @@ for [the cut hypothesis](Towers/Cuts/Base.agda) and strong liveness.
 over the only upper-observable point of progress. Both bounded liveness
 and progress preservation can then fail to compose.
 
+[Staggered observations](climbing.md#staggered-observations) give another
+way to stack liveness guarantees. Carry the residual from the previous
+interval into the next and test the new work separately. The middle
+observation may then lag behind the lower one by a transition. The
+[parity example](Towers/Counterexamples/Parity.agda) shows why this
+distinction matters even on infinite computations.
+
 [Bounds](Towers/Bounds/Base.agda) distinguishes chosen step boundaries from
 arbitrary cuts. `UniformLiveness` supplies a concrete threshold for every abstract
 threshold. `boundedLive→live` needs evidence that executions reach the threshold.

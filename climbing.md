@@ -14,6 +14,8 @@ All existentials here give witnesses.
 | [Completeness, all transitions](Towers/Completeness/Properties.agda) | `CompletenessForAllTransitions` | `completeAllId` | `completeAllCompose`, no extra assumptions |
 | [Completeness, simple transitions](Towers/Completeness/Properties.agda) | `Completeness` | `completeId` | `completeCompose`, compatible middle tests |
 | [Observability](Towers/Observation/Properties.agda) | `Observability` | `observableId`, simple identities | `observableCompose`, lower simple lifting, compatible middle tests and `ComposableTests` for suffixes |
+| [Staggered bounded liveness](Towers/Liveness/Staggered/Base.agda) | `StaggeredBoundedLiveness` | `staggeredBoundedId`, test stable under prepending | `staggeredBoundedCompose`, staggered observations and a shared middle test |
+| [Staggered liveness](Towers/Liveness/Staggered/Base.agda) | `StaggeredLiveness` | `staggeredLiveId`, test stable under prepending | `staggeredLiveCompose`, staggered observations and a shared middle test |
 | [Progress preservation](Towers/Progress/Properties.agda) | `ProgressPreservationFor` | `progressId` | `progressCompose`, lower layer lifts the requested progress transition |
 | [Termination soundness](Towers/Progress/Properties.agda) | `TerminationSoundness` | `terminationSoundId` | `terminationSoundCompose`, matching progress structures and lower `SplitFull` |
 | [Cuts](Towers/Cuts/Properties.agda) | `AdmitsCuts` | `cutsId` | `cutsCompose`, no extra assumptions |
@@ -23,7 +25,9 @@ All existentials here give witnesses.
 
 [Implementation](Towers/Implementation.agda) defines the identity and
 composition, upper layer first. The identity proofs use the same test
-on both sides. See [the recovery argument](composition.md) for how
+on both sides. The staggered identity lemmas concern the liveness of
+`idImpl`. They do not assert unit laws for the comma construction.
+See [the recovery argument](composition.md) for how
 completeness supports the composition of observability.
 
 For bounded liveness, choose a measure and a threshold for each system.
@@ -32,6 +36,73 @@ $Q(f) = (n \leq \ell_C(f))$ for concrete transitions. The measures can
 take natural or real values. See [the natural-number example](Towers/Examples/Bounds.agda).
 The proofs do not use additivity. A family of bounds composes pointwise by
 choosing a lower output threshold that meets the upper input threshold.
+
+## Staggered observations
+
+Figure 1 starts the concrete interval exactly at an observation. It ends
+the interval *after* an observation, with a residual concrete effect.
+Where does the next interval start? Its first state is the endpoint of
+that residual. Carry the residual forward as the initial lag.
+
+For an observation $x$, let $d : j(x) → c$ be that lag. Given fresh work
+$f : c → z$ meeting the input threshold $Q$, find an observed transition
+$g : x → y$ and a residual $e : j(y) → z$ satisfying
+
+$$d \star f = j(g) \star e \qquad P(\phi(g)).$$
+
+```mermaid
+flowchart LR
+  X["j(x)"] -->|initial lag d| C["c"]
+  C -->|fresh work f| Z["z"]
+  X -->|"observed effect j(g)"| Y["j(y)"]
+  Y -->|residual e| Z
+  X -.-> AX["φ(x)"]
+  Y -.-> AY["φ(y)"]
+  AX -->|"abstract progress φ(g)"| AY
+```
+
+The dotted links relate the two views of the same observation. The two
+solid routes from $j(x)$ to $z$ must give the same concrete effect.
+
+The test $Q$ applies to $f$ alone. Repeating the construction starts at
+$y$ with lag $e$. For successive intervals the two squares give
+
+$$d_0 \star f_1 \star f_2 = j(g_1) \star j(g_2) \star d_2.$$
+
+The middle residual drops out by substitution and associativity alone.
+No extra transition is appended beyond the supplied endpoint. The law
+accounts for effects. It makes no claim about distinct physical events
+when the semantics identifies them.
+
+[The proofs](Towers/Liveness/Staggered/Properties.agda) relate this to
+the published diagram. Setting $d$ to the identity recovers the original
+bounded guarantee (`startAligned`). Conversely, if prepending any lag
+preserves $Q$, apply the original guarantee to $d \star f$ (`allowLag`).
+Thus for ordinary additive length thresholds the two single-layer
+obligations imply one another. The difference is how we stack layers.
+
+The [staggered span](Towers/Liveness/Staggered/Base.agda) uses the comma
+category of the upper concrete leg and lower abstract leg. Its middle
+witness is a transition $j_U(x) → \phi_L(y)$, which can be noninvertible.
+The lower layer supplies a middle effect meeting $Q$. The upper layer
+consumes exactly that effect and passes on its residual. A higher layer
+can dictate $Q$, for example by needing two ticks before it can promise
+one tick of progress. Neither composition proof requires arbitrary cuts.
+
+For infinite runs we apply the existing strong-liveness proof to positions
+that include a lag. The end of the residual must be a supplied position.
+The observation may be strictly inside the step, or the initial lag may
+already contain the requested progress. With an aligned start
+and a prefix-closed family, this yields ordinary liveness
+(`startAlignedLive`).
+
+[Parity](Towers/Counterexamples/Parity.agda) separates the two composites.
+The upper layer observes zero and the odds. The lower layer visits the
+evens. After zero, the pairs (1, 2), (3, 4), … keep making progress one
+tick apart. Both layers are live, but the ordinary path pullback has no
+further observation. The staggered span records progress between those
+pairs. This gives a liveness result for a different span. In particular,
+it does not provide a simultaneous observation for migration.
 
 ## A missing midpoint
 
@@ -86,4 +157,5 @@ Use the [pinned dependencies](composition.md#checking-the-proofs) with Agda 2.8.
 agda Towers/Counterexamples/MissingLift.agda
 agda Towers/Runs.agda
 agda Towers/Counterexamples/Skipped.agda
+agda Towers/Counterexamples/Parity.agda
 ```
