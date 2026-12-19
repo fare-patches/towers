@@ -1,11 +1,25 @@
 {-
-  An observation can lag behind the current state by an effect d.
-  After a new concrete effect f, a response g leaves a residual e:
+  Staggered observations form the comma category (jᵁ ↓ φᴸ).
 
-      d ⋆ f ≡ j g ⋆ e
+  An object pairs an upper observation x and a lower observation y
+  with a middle transition d : jᵁ x → φᴸ y. The lower layer may already
+  have passed the point the upper layer observed. Requiring a path
+  between those points, as in I⋆, would lose that information.
 
-  Only f must meet the input test. The residual e becomes the starting
-  lag for the next interval. No inverse or cancellation is assumed.
+  A morphism is a commuting square. If the upper observation advances
+  by u and the lower one by v, the new lag e satisfies
+
+      d ⋆ φᴸ v ≡ jᵁ u ⋆ e
+
+  Taking L to be the identity gives the single-layer liveness rule.
+  Only the fresh work v must meet the input test. The next interval
+  starts with e. No inverse or cancellation is assumed.
+
+  Cubical supplies the displayed-category machinery used below.
+  The general Comma construction lives in cubical-categorical-logic
+  (Cubical.Categories.Displayed.Instances.Comma), which also supplies
+  the two projections. We keep this instance local so Towers can
+  depend on Cubical alone.
 -}
 module Towers.Liveness.Staggered where
 
