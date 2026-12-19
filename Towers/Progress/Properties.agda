@@ -142,6 +142,36 @@ module _ {ℓ} where
     module Composite = Dynamics (U I⋆ L) DA DC
     module VL = View L
 
+    private
+      module VU = View U
+
+      MiddleStep : Category.ob M → Category.ob M → Type ℓ
+      MiddleStep m n = Σ[ f ∈ M [ m , n ] ] Progress.isProgress DM f
+
+    -- The lower layer may choose another middle transition, provided
+    -- it still makes progress between upper observations.
+    ObservedProgress : Test M
+    ObservedProgress {m} {n} f =
+      VU.ObservationWitness m × VU.ObservationWitness n ×
+      Progress.isProgress DM f
+
+    progressPreservingCompose : SplitFull U → Upper.ReflectsProgress →
+      Upper.ProgressPreservation →
+      ProgressPreservationFor L ObservedProgress (Progress.isProgress DC) →
+      Composite.ProgressPreservation
+    progressPreservingCompose full reflect hi lo ((x , y) , p) h ph
+      with hi x h ph
+    ... | u , f , pf , _ with
+      subst (λ m → MiddleStep m (VU.concrete u)) p (VU.effect f , pf)
+    ... | t , pt with lo y t ((x , p) , (u , refl) , pt)
+    ... | v , g , pg , _ , (w , q) , pm =
+      let back = transport-filler (λ i → MiddleStep (p (~ i)) (q (~ i)))
+            (Functor.F-hom VL.φ {y} {v} g , pm)
+          k , e = full x w (back i1 .fst)
+          match = e ◁ (λ i → back (~ i) .fst)
+      in ((w , v) , q) , ((k , g) , match) , pg ,
+         reflect x w k (subst (Progress.isProgress DM) (sym e) (back i1 .snd))
+
     -- The terminal witness identifies the endpoint. We still need a
     -- transition in the lower apex to interpret the concrete prefix.
     terminationSoundCompose : SplitFull L → Upper.TerminationSoundness →

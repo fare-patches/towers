@@ -470,6 +470,18 @@ abstract progress. The lower layer can answer either request with
 $a → c$, its only move from $a$. Thus even perfect agreement on states
 leaves the composite unable to make abstract progress.
 
+[`ProgressComposition.progressPreservingCompose`](Towers/Progress/Properties.agda)
+proves a sufficient condition for ordinary pullback composition.
+The upper layer preserves progress and reflects it along observed
+transitions (`ReflectsProgress`). The lower layer preserves progress
+with the middle test restricted to progressing transitions between
+upper-observable states (`ObservedProgress`). The upper layer's move
+witnesses that such a transition is enabled. The lower layer may choose
+a different one. Upper `SplitFull` lifts that actual choice between the
+specified representatives, and reflection gives abstract progress.
+For a sound upper layer, full faithfulness supplies this lift via
+`fullyFaithful→splitFull`.
+
 [Terminal](Towers/Counterexamples/Terminal.agda) separates the two properties.
 
 * A terminal abstract state makes dead-end freedom vacuous. A concrete
