@@ -9,9 +9,9 @@ module Towers.Counterexamples.Overshoot where
 open import Cubical.Foundations.Prelude hiding (lower)
 open import Cubical.Foundations.HLevels
 open import Cubical.Data.Sigma
-open import Cubical.Data.Unit using (tt)
+open import Cubical.Data.Unit using (Unit; tt)
 open import Cubical.Data.Empty using (⊥)
-open import Cubical.Data.Nat using (ℕ)
+open import Cubical.Data.Nat using (ℕ; suc)
 open import Cubical.Data.Nat.Order
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
@@ -19,6 +19,8 @@ open import Cubical.Categories.Instances.FullSubcategory
   using (FullInclusion; FullSubcategory)
 import Cubical.Categories.Span as S
 open import Towers.Implementation
+open import Towers.Test
+open import Towers.Examples.PrefixCompleteness
 open import Towers.Structural using (SplitTotal)
 open import Towers.Counterexamples.Fixtures.Chain
 
@@ -30,6 +32,13 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
     (h : A [ φ ⟅ x ⟆ , z ]) →
     Σ[ y ∈ O.ob ] Σ[ f ∈ O.Hom[ x , y ] ] Σ[ k ∈ A [ z , φ ⟅ y ⟆ ] ]
       Functor.F-hom φ f ≡ (h ⋆⟨ A ⟩ k)
+
+  fromIdentity : (lag : Test A) → (∀ {x} → lag (Category.id A {x})) →
+    StaggeredPrefixCompleteness I lag → PrefixCompleteness
+  fromIdentity lag simpleId liftRequest x h
+    with liftRequest x (Category.id A) simpleId h
+  ... | y , f , k , _ , square =
+    y , f , k , sym (Category.⋆IdL A _) ∙ square
 
 private
   top = FullSubcategory M visible
@@ -64,13 +73,7 @@ private
 bothTotal : SplitTotal upper × SplitTotal lower
 bothTotal = (λ x → x , refl) , (λ x → x , refl)
 
-upperPrefix : PrefixCompleteness upper
-upperPrefix x {y} h = y , h , ≤-refl , isProp≤ _ _
-
--- Always finish at c, even for the request a → b.
-lowerPrefix : PrefixCompleteness lower
-lowerPrefix x {y} h = c , (end x , endRank x) , end y , isProp≤ _ _
-  where
+private
   end : (z : Point) → height z ≤ 2
   end a = zero-≤
   end b = ≤-sucℕ
@@ -79,6 +82,13 @@ lowerPrefix x {y} h = c , (end x , endRank x) , end y , isProp≤ _ _
   endRank a = ≤-sucℕ
   endRank b = zero-≤
   endRank c = ≤-refl
+
+upperPrefix : PrefixCompleteness upper
+upperPrefix x {y} h = y , h , ≤-refl , isProp≤ _ _
+
+-- Always finish at c, even for the request a → b.
+lowerPrefix : PrefixCompleteness lower
+lowerPrefix x {y} h = c , (end x , endRank x) , end y , isProp≤ _ _
 
 compositeFails : PrefixCompleteness (upper I⋆ lower) → ⊥
 compositeFails pc with pc (((a , tt) , a) , refl) {b , tt} zero-≤
@@ -89,3 +99,55 @@ compositeFails pc with pc (((a , tt) , a) , refl) {b , tt} zero-≤
   impossible a _ h _ = ¬-<-zero h
   impossible b _ _ h = ¬-<-zero h
   impossible c () _ _
+
+private
+  -- Both a → b and b → c are allowed, but a → c is too long.
+  oneTick : Test M
+  oneTick {x} {y} _ = height y ≤ suc (height x)
+
+  upperStaggered : StaggeredPrefixCompleteness upper (λ _ → Unit)
+  upperStaggered (a , _) {z = z} e _ h =
+    z , zero-≤ , ≤-refl , tt , isProp≤ _ _
+  upperStaggered (b , _) {z = a , _} e _ h =
+    (b , tt) , ≤-refl , zero-≤ , tt , isProp≤ _ _
+  upperStaggered (b , _) {z = b , _} e _ h =
+    (b , tt) , ≤-refl , ≤-refl , tt , isProp≤ _ _
+  upperStaggered (b , _) {z = c , ()} e _ h
+  upperStaggered (c , ()) e _ h
+
+  -- A request ending at a can keep the old lag. Otherwise c is
+  -- within one tick of the requested endpoint.
+  lowerStaggered : StaggeredPrefixCompleteness lower oneTick
+  lowerStaggered x {z = a} e se h =
+    x , (≤-refl , ≤-refl) , zero-≤ , ≤-trans se (suc-≤-suc h) , isProp≤ _ _
+  lowerStaggered x {z = b} e se h =
+    c , (end x , endRank x) , ≤-sucℕ , ≤-refl , isProp≤ _ _
+  lowerStaggered x {z = c} e se h =
+    c , (end x , endRank x) , ≤-refl , ≤-sucℕ , isProp≤ _ _
+
+  composite = restrictedStaggered upper lower oneTick
+
+staggeredSucceeds : StaggeredPrefixCompleteness composite (λ _ → Unit)
+staggeredSucceeds = staggeredPrefixCompose upper lower oneTick
+  (λ _ → Unit) upperStaggered lowerStaggered
+
+compositeSucceeds : PrefixCompleteness composite
+compositeSucceeds = fromIdentity composite (λ _ → Unit) tt staggeredSucceeds
+
+-- The very request that failed for the path pullback now ends
+-- with the upper layer at b and the lower layer at c.
+private
+  request = compositeSucceeds ((((a , tt) , a) , ≤-refl) , ≤-sucℕ)
+    {b , tt} zero-≤
+
+  endpoint : request .fst .fst .fst ≡ ((b , tt) , c)
+  endpoint = refl
+
+-- Reverse the bottom fork. Having already gone from c to a prevents
+-- honoring the request c → b, even with unrestricted overshoot.
+identityFails : StaggeredPrefixCompleteness (idImpl (bottom ^op))
+  (λ _ → Unit) → ⊥
+identityFails pc with pc a {c} {b} (end a , endRank a) tt (end b , endRank b)
+... | a , _ , (_ , r) , _ = ¬-<-zero r
+... | b , (p , _) , _ = ¬-<-zero p
+... | c , (p , _) , _ = ¬-<-zero (≤-trans ≤-sucℕ p)
