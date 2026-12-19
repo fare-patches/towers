@@ -5,7 +5,7 @@
 module Towers.Counterexamples.Skipped where
 
 open import Cubical.Foundations.Prelude hiding (lower)
-open import Cubical.Foundations.HLevels
+open import Towers.Counterexamples.Fixtures.Chain
 open import Cubical.Data.Sigma
 open import Cubical.Data.Bool using (Bool; false; true)
 open import Cubical.Data.Nat using (ℕ; _+_)
@@ -23,24 +23,6 @@ open import Towers.Bounds using (module Bounds)
 open import Towers.Progress using (ProgressPreservationFor)
 
 private
-  chain : {X : Type₀} → (X → ℕ) → Category ℓ-zero ℓ-zero
-  chain {X} rank .Category.ob = X
-  chain rank .Category.Hom[_,_] a b = rank a ≤ rank b
-  chain rank .Category.id = ≤-refl
-  chain rank .Category._⋆_ = ≤-trans
-  chain rank .Category.⋆IdL _ = isProp≤ _ _
-  chain rank .Category.⋆IdR _ = isProp≤ _ _
-  chain rank .Category.⋆Assoc _ _ _ = isProp≤ _ _
-  chain rank .Category.isSetHom = isProp→isSet isProp≤
-
-  data Point : Type₀ where
-    a b c : Point
-
-  height : Point → ℕ
-  height a = 0
-  height b = 1
-  height c = 2
-
   jump : Bool → Point
   jump false = a
   jump true = c
@@ -48,7 +30,6 @@ private
   rank : Bool → ℕ
   rank x = height (jump x)
 
-  M = chain height
   C = chain rank
 
   lower : Implementation M C
@@ -58,11 +39,6 @@ private
   lower .S.Span.left .Functor.F-hom f = f
   lower .S.Span.left .Functor.F-id = refl
   lower .S.Span.left .Functor.F-seq _ _ = refl
-
-  visible : Point → Type₀
-  visible a = Unit
-  visible b = Unit
-  visible c = ⊥
 
   upper : Implementation M M
   upper = S.span (FullSubcategory M visible)

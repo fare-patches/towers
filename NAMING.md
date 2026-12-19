@@ -149,7 +149,7 @@ and `Lifting.mereDecomposition` for pointwise mere existence.
 |---|---|
 | fullness of the implementation, cofullness | local totality |
 | strong completeness | totality and local totality, with convertibility studied separately |
-| weak completeness | retired because overshoot can lose observability under composition |
+| weak completeness | [prefix completeness](Towers/Counterexamples/Overshoot.agda) (counterexample only) |
 | advancing, non-advancing | progress, stuttering |
 | safe transition | simple transition |
 | advance preservation | progress preservation |

@@ -239,12 +239,20 @@ First realize the requested transition, then convert
 its endpoint to the required representative. Neither operation guarantees
 simplicity. This is why the old term “strong completeness” was misleading.
 
-### Why we dropped weak completeness
+### Prefix completeness (formerly weak completeness)
 
-The thesis allows a requested effect $h$ to be realized as $h \star k$
-for an arbitrary suffix $k$. This factorization gives no point at which
-the caller can resume after $h$. It also fails to compose, even if every
-upper-observable state has a lower representative.
+Progress preservation lets the implementation choose how to make progress.
+Prefix completeness lets the caller specify a direction. Given a request
+$h$, the implementation must realize $h \star k$ for some continuation $k$
+of its choosing. For example, a request to print “hello” permits printing
+“hello!” if the effects compose by concatenation. Printing “goodbye” alone
+would make progress but would fail that request. Exact completeness requires
+the effect “hello” itself.
+
+Factorization alone cannot guarantee a stopping point immediately after $h$.
+We keep [prefix completeness](Towers/Counterexamples/Overshoot.agda) as
+a counterexample because it can fail to compose even when both layers
+are total.
 
 Take the middle chain 0 → 1 → 2. The upper layer observes the full
 subcategory on 0 and 1. The lower layer has the same three states as

@@ -38,6 +38,8 @@ module _ {ℓ} where
   module _ {A C : System {ℓ}} (I : Implementation A C) where
     open View I
 
+    -- The request witnesses enabledness. The response may make
+    -- progress in a different direction.
     ProgressPreservationFor : Test A → Test C → Type ℓ
     ProgressPreservationFor isProgressA isProgressC =
       ∀ (x : O.ob) {a} (h : A [ Φ ⟅ x ⟆ , a ]) → isProgressA h →
