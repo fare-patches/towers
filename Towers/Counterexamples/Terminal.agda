@@ -12,8 +12,7 @@ open import Towers.Progress
 
 private
   -- The abstract system never makes progress. The single strict concrete step
-  -- reaches an invisible terminal state. Stuttering steps preserve
-  -- observation and terminality, and dead-end freedom holds vacuously.
+  -- reaches an invisible terminal state. Dead-end freedom holds vacuously.
   abstractMotion : Progress Middle ℓ-zero
   abstractMotion .Progress.isProgress _ = ⊥
   abstractMotion .Progress.idIsNotProgress x = x
@@ -27,11 +26,6 @@ private
   strict .Progress.transʳ f g (n , p) = n , g p
 
   module Composite = Dynamics (upper I⋆ lower) abstractMotion strict
-
-preserves : Composite.PreservesObservation
-preserves {false} {false} _ _ o = o
-preserves {false} {true} f no _ = Cubical.Data.Empty.rec (no ((λ x → x) , tt))
-preserves {true} _ _ o = Cubical.Data.Empty.rec (invisible o)
 
 deadEndFree : Composite.DeadEndFreedom
 deadEndFree _ (_ , _ , ())

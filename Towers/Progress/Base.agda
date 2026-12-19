@@ -61,10 +61,6 @@ module _ {ℓ} where
     module AA = Progress DA
     module CC = Progress DC
 
-    PreservesObservation : Type ℓ
-    PreservesObservation = ∀ {x y} (f : C [ x , y ]) →
-      CC.isStuttering f → ObservationWitness x → ObservationWitness y
-
     -- A reachable terminal state must itself be observable.
     TerminationSoundness : Type ℓ
     TerminationSoundness = (x : O.ob) {z : Category.ob C} →
@@ -88,7 +84,7 @@ module _ {ℓ} where
       C [ concrete x , z ] → Q.Terminal z → ObservationWitness z
 
     -- A recovery suffix out of a terminal state cannot make progress.
-    -- Reflection, in the reverse direction to PreservesObservation, suffices.
+    -- Reflect observation from its endpoint back to the terminal state.
     ReflectsObservation : Type ℓ
     ReflectsObservation = ∀ {x y} (f : C [ x , y ]) →
       CC.isStuttering f → ObservationWitness y → ObservationWitness x

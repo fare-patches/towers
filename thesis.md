@@ -581,10 +581,10 @@ the definition in its subject module, including which endpoint is fixed.
 | `totality`, `fullness` | `SplitTotal`, `SplitLocallyTotal`. Rename the second in the thesis. Both concrete endpoints are inputs for local totality. |
 | `step-completeness` | [`StepCompleteness`](Towers/Completeness/Base.agda) limits the request to A₁ and allows arbitrary C. The lower layer may need to lift a non-atomic effect. |
 | `weak-completeness` | Rename to `PrefixCompleteness`. Composition uses upper observability and lower completeness for compatible middle tests. Totality alone fails (§3.2.2). |
-| `non-advancing-preserves-observability` | `PreservesObservation` supplies the endpoint for stuttering transitions. The additional Aˢ conclusion is outside this property. |
+| `non-advancing-preserves-observability` | Omitted. No proof needs forward preservation of observation. Termination soundness uses `ReflectsObservation` along a stuttering recovery suffix. |
 | `liveness`, `bounded-liveness` | Interior cuts are permitted. A single progress transition is the special bound discussed above. |
 | `strong-liveness`, `bounded-strong-liveness` | Use the supplied boundaries between progressing transitions. [`MeasuredStrongLiveness`](Towers/Liveness/Bounds/Base.agda) requires the measure of the composite effect to reach a positive threshold (index t means t + 1 units). [`measured→counted`](Towers/Liveness/Bounds/Properties.agda) requires every segment of the specified length to meet that test. |
-| `relevance`, `advance-preservation` | The abstract progress transition in the premise witnesses enabledness. The output transition can differ. Dead-end freedom tests the whole extended concrete arrow. The terminal counterexample satisfies `PreservesObservation`. |
+| `relevance`, `advance-preservation` | The abstract progress transition in the premise witnesses enabledness. The output transition can differ. Dead-end freedom tests the whole extended concrete transition. |
 | `observability`, `observability-3` | Only the suffix is constrained. An observable endpoint suffices given `SplitFull`. Otherwise require an apex transition for the whole composite. The two suffixes must compose into an accepted suffix. Their tests may differ. |
 
 The thesis calls the concrete inclusion injective. Agda permits distinct
