@@ -1,0 +1,74 @@
+{-
+  Bounded liveness tests fresh work and carries the lag forward.
+  Each threshold in a uniform family is a progress criterion.
+  Segment counts start at zero. A positive bound uses the successor
+  of its index, just as in atomicProgress.
+-}
+module Towers.Liveness.Bounds.Base where
+
+open import Cubical.Foundations.Prelude
+open import Cubical.Data.Sigma
+open import Cubical.Data.Nat using (ℕ; zero; suc)
+open import Cubical.Data.Nat.Order using (_≤_)
+open import Cubical.Data.Sum using (_⊎_; inl; inr)
+open import Cubical.Categories.Category
+open import Cubical.Categories.Functor.Base
+open import Towers.Implementation
+open import Towers.Progress.Base using (Progress)
+open import Towers.Progress.Measure
+open import Towers.Liveness.Base
+
+open ProgressMeasure using (measure; atLeast)
+open Progress using (isProgress)
+
+module _ {ℓ} where
+
+  module Count (C : Computation {ℓ}) (step : Progress C ℓ)
+               (x : Category.ob C) where
+    -- A chosen factorization, never a canonical history of a transition.
+    data Segment : ℕ → {y : Category.ob C} → C [ x , y ] → Type ℓ where
+      start : Segment zero (Category.id C)
+      next : ∀ {n y z} {f : C [ x , y ]} (s : Segment n f)
+        (g : C [ y , z ]) → isProgress step g → Segment (suc n) (f ⋆⟨ C ⟩ g)
+
+    private Arr = Σ[ y ∈ Category.ob C ] C [ x , y ]
+    At : ∀ {n y} {f : C [ x , y ]} → Segment n f → AcceptableFuture C x
+    At start {z} u = Path Arr (x , Category.id C) (z , u)
+    At (next {f = f} s g _) {z} u = Path Arr (_ , f ⋆⟨ C ⟩ g) (z , u) ⊎ At s u
+
+  module _ (C : Computation {ℓ}) where
+    LongEnough : Progress C ℓ → Progress C ℓ → Type (ℓ-suc ℓ)
+    LongEnough S Q = (x : Category.ob C) (T : AcceptableFuture C x) →
+      T (Category.id C) → Productive C x S T →
+      Σ[ z ∈ Category.ob C ] Σ[ f ∈ C [ x , z ] ] T f × isProgress Q f
+
+  module _ {A C : Computation {ℓ}} (I : Implementation A C) where
+    open View I
+
+    BoundedLiveness : Progress A ℓ → Progress C ℓ → Type ℓ
+    BoundedLiveness P Q = (x : O.ob) {c z : Category.ob C}
+      (d : C [ concrete x , c ]) (f : C [ c , z ]) → isProgress Q f →
+      Σ[ y ∈ O.ob ] Σ[ g ∈ O.Hom[ x , y ] ] Σ[ e ∈ C [ concrete y , z ] ]
+        ((d ⋆⟨ C ⟩ f) ≡ (effect g ⋆⟨ C ⟩ e)) ×
+          isProgress P (Functor.F-hom φ g)
+
+    -- A bound for each demanded abstract threshold. Thresholds can
+    -- come from lengths or from factorization counts.
+    UniformLiveness : (ℕ → Progress A ℓ) → (ℕ → Progress C ℓ) → Type ℓ
+    UniformLiveness P Q = (n : ℕ) → Σ[ m ∈ ℕ ] BoundedLiveness (P n) (Q m)
+
+    -- The chosen observable prefix must occur at an actual segment boundary.
+    BoundedStrongLiveness : Progress A ℓ → Progress C ℓ → ℕ → Type ℓ
+    BoundedStrongLiveness P S n = (x : O.ob) {y : Category.ob C}
+      {f : C [ concrete x , y ]}
+      (s : Count.Segment C S (concrete x) (suc n) f) →
+      Hit I P x (Count.At C S (concrete x) s)
+
+    -- Measure the total effect of a segment of progressing steps.
+    MeasuredStrongLiveness :
+      Progress A ℓ → ProgressMeasure C → ℕ → Progress C ℓ → Type ℓ
+    MeasuredStrongLiveness P μ t S =
+      (x : O.ob) {n : ℕ} {y : Category.ob C}
+      {f : C [ concrete x , y ]}
+      (s : Count.Segment C S (concrete x) n f) → suc t ≤ measure μ f →
+      Hit I P x (Count.At C S (concrete x) s)

@@ -1,10 +1,8 @@
 name: towers
 include: .
-depend:
-  cubical
-  cubical-categorical-logic
+depend: cubical
 flags:
+  --safe
   --cubical
-  --guarded
+  --no-import-sorts
   --guardedness
-  --rewriting

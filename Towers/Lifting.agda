@@ -1,0 +1,74 @@
+{-
+  Given totality, local totality amounts to lifting every transition
+  and converting between representatives of the same abstract state.
+  The two implications need not recover the original choices.
+-}
+module Towers.Lifting where
+
+open import Cubical.Foundations.Prelude
+open import Cubical.Data.Sigma
+open import Cubical.Data.Unit using (tt*; Unit*)
+open import Cubical.Categories.Category
+open import Cubical.Categories.Functor.Base
+open import Cubical.Modalities.Family
+  using (ModalFamily; identityFamily; propTruncFamily)
+open import Cubical.Modalities.Modality using (Modality)
+open import Towers.Implementation
+open import Towers.Structural using (◯Total; ◯LocallyTotal)
+open import Towers.Completeness.Base
+  using (Realization; module ModalCompleteness)
+
+module Decomposition (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
+                     (I : Implementation A C) where
+  open View I
+  open ModalCompleteness D I
+  open ModalFamily D using (bind; fmap)
+  open Modality (ModalFamily.modalityAt D {ℓ}) using (◯)
+
+  locallyTotal→convertible : ◯LocallyTotal D I → Convertibility
+  locallyTotal→convertible locallyTotal x y p =
+    locallyTotal x y (subst (λ a → A [ φ ⟅ x ⟆ , a ]) p (Category.id A))
+
+  private
+    whisker : ∀ {a b c} (f : A [ a , b ]) (p : b ≡ c) →
+      (f ⋆⟨ A ⟩ subst (λ d → A [ b , d ]) p (Category.id A)) ≡
+        subst (λ d → A [ a , d ]) p f
+    whisker {a} {b} f = J (λ c p →
+      (f ⋆⟨ A ⟩ subst (λ d → A [ b , d ]) p (Category.id A)) ≡
+        subst (λ d → A [ a , d ]) p f)
+      (cong (λ t → f ⋆⟨ A ⟩ t)
+        (substRefl {B = λ d → A [ b , d ]} (Category.id A)) ∙
+       Category.⋆IdR A f ∙ sym (substRefl {B = λ d → A [ a , d ]} f))
+
+  completeConvertible→locallyTotal :
+    CompletenessForAllTransitions → Convertibility → ◯LocallyTotal D I
+  completeConvertible→locallyTotal comp convert x y h =
+    bind (comp x h tt*) λ { (z , f , _ , p , q) →
+      fmap (λ { (g , r) → (f ⋆⟨ O ⟩ g) ,
+        (Functor.F-seq φ {x} {z} {y} f g ∙
+         cong (λ t → Functor.F-hom φ {x} {z} f ⋆⟨ A ⟩ t) r ∙
+         whisker (Functor.F-hom φ {x} {z} f) p ∙ fromPathP q) })
+        (convert z y p) }
+
+  totalLocallyTotal→completeForAllTransitions :
+    ◯Total D I × ◯LocallyTotal D I → CompletenessForAllTransitions
+  totalLocallyTotal→completeForAllTransitions (total , local) x {a} h _ =
+    bind (total a) λ { (y , p) →
+      subst (λ b → (u : A [ φ ⟅ x ⟆ , b ]) →
+        ◯ (Realization I (λ _ → Unit* {ℓ}) x u))
+        p (λ u → fmap (λ { (f , e) → y , f , tt* , refl , e })
+                       (local x y u)) h }
+
+  decomposition :
+    ((◯Total D I × ◯LocallyTotal D I) →
+      ◯Total D I × CompletenessForAllTransitions × Convertibility) ×
+    ((◯Total D I × CompletenessForAllTransitions × Convertibility) →
+      ◯Total D I × ◯LocallyTotal D I)
+  decomposition .fst w = w .fst ,
+    totalLocallyTotal→completeForAllTransitions w ,
+    locallyTotal→convertible (w .snd)
+  decomposition .snd (t , c , v) = t , completeConvertible→locallyTotal c v
+
+open Decomposition identityFamily public
+open Decomposition propTruncFamily public using () renaming
+  (decomposition to mereDecomposition)

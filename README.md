@@ -1,18 +1,53 @@
 # Towers of Implementations in Cubical Category Theory
 
-This library describes Towers of Implementations, as first formalized
-in [Francois-Rene Rideau's PhD thesis][1], on top of
-the [cubical][2] and [cubical-categorical-logic][3] libraries.
+Towers formalizes implementations, their composition and the choices
+preserved by comparisons in Agda. It builds on [Cubical with the span series][cubical].
 
-[1]: https://fare.tunes.org/tmp/phd/thesis.pdf
-[2]: https://github.com/agda/cubical
-[3]: https://github.com/um-catlab/cubical-categorical-logic
+## Checking the proofs
 
-[When observability composes](composition.md) documents the Agda records, the two composition lemmas, and a finite counterexample.
+Use Agda 2.8.0. Register `cubical.agda-lib` from the
+[pinned Cubical revision][cubical] in your Agda libraries file.
+Cubical is the only dependency. From the repository root, run
 
-## Papers and Talks by Francois-Rene Rideau on the topic
+```sh
+make check
+```
+
+`make check` generates `Towers/Everything.agda` from the Agda files under
+`Towers/` and typechecks it with warnings treated as errors. If Agda 2.8.0
+is installed as `agda-2.8`, run `make check AGDA=agda-2.8`.
+
+[cubical]: https://github.com/fare-patches/cubical/tree/cd2edd6d92eab909f2dec4d5804044cc41b405cd
+
+## Implementations
+
+[Naming conventions](NAMING.md) distinguish existence from chosen witnesses.
+
+An [implementation](Towers/Implementation.agda) of an abstract computation $A$
+in a concrete computation $C$ is an arbitrary span $A \xleftarrow{\phi} O \xrightarrow{j} C$.
+The observation witnesses at $c$ form the fiber of $j$ over $c$.
+[`isSound`](Towers/Soundness/Base.agda) means that $j$ presents a full subcategory
+of $C$. It embeds observable states and is fully faithful on transitions.
+A concrete state may be unobservable. In a sound implementation, its observation
+witness is unique up to a path whenever one exists. See the [soundness proofs](Towers/Soundness/Properties.agda).
+
+## Reading the proofs
+
+Start with [Implementation](Towers/Implementation.agda), then read the
+[structural properties](Towers/Structural.agda). The [naming table](NAMING.md#structural-properties)
+relates them to the definitions in Cubical.
+For topics split into submodules, import the parent module for both.
+For example, `Towers.Completeness` re-exports
+[the lifting conditions](Towers/Completeness/Base.agda) and
+[their proofs](Towers/Completeness/Properties.agda).
+
+## Papers and talks by François-René Rideau
 
 ### Papers
+
+[Creators, Turtles and Puppeteers: Three Axes of Runtime Reflection for Simpler, Safer Computing](https://arxiv.org/abs/2612.24412),
+December 2026. The paper explains how observability and composition support
+migration between implementations.
 
 [Reconciling Semantics and Reflection — Formalisms, Protocols, Applications and Architecture](http://fare.tunes.org/tmp/phd/thesis.pdf),
 unfinished PhD thesis (started 1998, largely rewritten circa 2016).

@@ -1,0 +1,88 @@
+{-
+  These examples check that the composition laws suffice to build
+  categories. No particular combination here has a privileged role
+  in practice. An application chooses its own mix of properties,
+  extra data and requirements on comparisons.
+
+  For example, two debuggers may both require bounded observability
+  and completeness. One may need comparisons to preserve a mapping
+  from machine states to source locations. The other may reconstruct
+  that mapping after migration. Even with the same properties and
+  data, they need different notions of comparison.
+
+  Pairing decorations with _×ᴰ_ combines their identity and composition
+  laws. In TotalLocallyTotalCategory, changing the chosen representatives
+  or lifts leaves the morphism unchanged by Forgetful.forgetWitnesses.
+
+  In PreservingLocallyTotalCategory, comparisons preserve the chosen
+  lifts between fixed endpoints. PreservingTotalLocallyTotalCategory
+  also requires them to preserve the chosen state representatives.
+  In both cases the quotient uses comparisons invertible under those
+  requirements. The lifts themselves need not respect composition.
+-}
+module Towers.Examples.Categories where
+
+open import Cubical.Foundations.Prelude
+open import Cubical.Categories.Category.Base using (Category)
+open import Cubical.Categories.Span.Bicategory using (Spans)
+import Cubical.Categories.Span.Split as L
+open import Cubical.Categories.Span.Choices using (SpansWithChoices)
+open import Cubical.WildCat.Bicategory
+open import Cubical.WildCat.Bicategory.Decorated
+open import Cubical.WildCat.Bicategory.Homotopy
+open import Towers.Category using (module Forgetful)
+open import Towers.Soundness.Properties using (soundDecoration)
+open import Towers.Structural
+  using (splitTotalDecoration; splitLocallyTotalDecoration)
+open import Towers.Test using (SimpleComputation)
+open import Towers.Observation.Composition
+  using (observableAndCompleteDecoration)
+
+module _ {ℓ : Level} where
+  -- Soundness is a proposition. Forgetful and preserving comparisons
+  -- therefore coincide on sound implementations.
+  SoundBicategory :
+    WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
+  SoundBicategory =
+    Forgetful.bicategory soundDecoration
+
+  SoundCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
+  SoundCategory =
+    homotopyCategory SoundBicategory
+
+  -- Comparisons may ignore the chosen recoveries and lifts.
+  ObservableAndCompleteBicategory :
+    WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
+  ObservableAndCompleteBicategory =
+    decorated (Spans ℓ ℓ) SimpleComputation.base observableAndCompleteDecoration
+
+  ObservableAndCompleteCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
+  ObservableAndCompleteCategory =
+    homotopyCategory ObservableAndCompleteBicategory
+
+  TotalLocallyTotalBicategory :
+    WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
+  TotalLocallyTotalBicategory =
+    Forgetful.bicategory (splitTotalDecoration ×ᴰ splitLocallyTotalDecoration)
+
+  TotalLocallyTotalCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
+  TotalLocallyTotalCategory =
+    homotopyCategory TotalLocallyTotalBicategory
+
+  PreservingLocallyTotalBicategory :
+    WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
+  PreservingLocallyTotalBicategory =
+    L.SplitSpans {ℓ} {ℓ}
+
+  PreservingLocallyTotalCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
+  PreservingLocallyTotalCategory =
+    homotopyCategory PreservingLocallyTotalBicategory
+
+  PreservingTotalLocallyTotalBicategory :
+    WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
+  PreservingTotalLocallyTotalBicategory =
+    SpansWithChoices {ℓ} {ℓ}
+
+  PreservingTotalLocallyTotalCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
+  PreservingTotalLocallyTotalCategory =
+    homotopyCategory PreservingTotalLocallyTotalBicategory
