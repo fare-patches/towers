@@ -6,14 +6,12 @@ module Towers.Diagrams.Properties where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
-open import Cubical.Data.Unit using (tt*; Unit*)
 open import Cubical.Data.Nat using (ℕ; suc)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Progress.Base using (Progress)
-open import Towers.Completeness
 open import Towers.Liveness.Bounds.Base
 open import Towers.Liveness.Base
 
@@ -32,10 +30,6 @@ module _ {ℓ} where
 
   module DiagramIdentity (X : System {ℓ}) where
     open Diagrams (idImpl X)
-
-    step : (P : Test X) → StepCompleteness P
-    step P x h _ =
-      _ , h , tt* , refl , refl
 
     backward : (P : Test X) → BackwardLifting P P
     backward P x f p = _ , f , p , refl , refl
@@ -72,8 +66,3 @@ module _ {ℓ} where
       along : ∀ {m} (r : VU.concrete x ≡ m) → Goal m r
       along = J Goal (hi x)
     ... | u , h , ph , q , e = ((u , v) , q) , ((h , g) , e) , ph , eq
-
-    -- Sufficient for the step diagram if the lower layer lifts all effects.
-    stepCompose : Upper.StepCompleteness P → CompletenessForAllTransitions L →
-      Composite.StepCompleteness P
-    stepCompose = completeCompose U L {P} (λ _ s → s)

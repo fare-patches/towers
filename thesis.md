@@ -302,6 +302,7 @@ give the identity and composition proofs alongside the properties.
 | --- | --- | --- | --- |
 | Completeness for all transitions | `completeAllId` | `completeAllCompose` | None |
 | Completeness for simple transitions | `completeId` | `completeCompose` | Middle tests compatible, automatic for a shared `SimpleSystem` |
+| Step completeness | `stepCompleteId` | `stepCompleteCompose` | The lower layer lifts all middle transitions |
 | Totality | `Structural.splitTotalId` | `Structural.splitTotalCompose` | None |
 | Local totality | `Structural.splitLocallyTotalId` | `Structural.splitLocallyTotalCompose` | None |
 

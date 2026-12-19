@@ -4,7 +4,7 @@
 module Towers.Completeness.Properties where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Data.Unit using (Unit*)
+open import Cubical.Data.Unit using (Unit*; tt*)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
@@ -35,6 +35,9 @@ module _ {ℓ} (X : System {ℓ}) where
   completeId : (P : Test X) → Completeness (idImpl X) P P
   completeId P x {y} h sh = y , h , sh , refl , refl
 
+  stepCompleteId : (atomic : Test X) → StepCompleteness (idImpl X) atomic
+  stepCompleteId atomic x {y} h _ = y , h , tt* , refl , refl
+
   prefixCompleteId : PrefixCompleteness (idImpl X)
   prefixCompleteId x {z} h = z , h , Category.id X , sym (X .⋆IdR h)
 
@@ -58,6 +61,12 @@ module _ {ℓ} {A M C : System {ℓ}}
       (View.effect U f) (compat _ qf)
   ... | v , g , sg , q , e = ((u , v) , sym q) , ((f , g) , λ i → e (~ i)) ,
     sg , eq
+
+  -- A single abstract step can require a non-atomic middle transition.
+  stepCompleteCompose : (atomic : Test A) →
+    StepCompleteness U atomic → CompletenessForAllTransitions L →
+    StepCompleteness (U I⋆ L) atomic
+  stepCompleteCompose atomic = completeCompose {atomic} (λ _ s → s)
 
   completeAllCompose : CompletenessForAllTransitions U →
     CompletenessForAllTransitions L → CompletenessForAllTransitions (U I⋆ L)

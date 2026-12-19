@@ -44,6 +44,11 @@ module ModalCompleteness (D : ModalFamily) {ℓ} {A C : System {ℓ}}
   Completeness isSimpleA isSimpleC = (x : O.ob) {z : Category.ob A}
     (h : A [ φ ⟅ x ⟆ , z ]) → isSimpleA h → ◯ (Realization I isSimpleC x h)
 
+  -- The test designates abstract steps. Their concrete realizations
+  -- may be arbitrary transitions.
+  StepCompleteness : Test A → Type ℓ
+  StepCompleteness atomic = Completeness atomic (λ _ → Unit* {ℓ})
+
   CompletenessForAllTransitions : Type ℓ
   CompletenessForAllTransitions =
     Completeness (λ _ → Unit* {ℓ}) (λ _ → Unit* {ℓ})
@@ -55,9 +60,11 @@ module ModalCompleteness (D : ModalFamily) {ℓ} {A C : System {ℓ}}
       subst (λ a → A [ φ ⟅ x ⟆ , a ]) p (Category.id A))
 
 open ModalCompleteness identityFamily public
-  using (Completeness; CompletenessForAllTransitions; Convertibility)
+  using (Completeness; StepCompleteness; CompletenessForAllTransitions
+        ; Convertibility)
 open ModalCompleteness propTruncFamily public using () renaming
   ( Completeness to isComplete
+  ; StepCompleteness to isStepComplete
   ; CompletenessForAllTransitions to isCompleteForAllTransitions
   ; Convertibility to isConvertible
   )
