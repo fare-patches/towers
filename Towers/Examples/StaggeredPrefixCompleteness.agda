@@ -4,7 +4,7 @@
   admissible. The request must be honored even if e committed to a
   branch, so this is stronger than asking from the current observation.
 -}
-module Towers.Examples.PrefixCompleteness where
+module Towers.Examples.StaggeredPrefixCompleteness where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -14,6 +14,7 @@ open import Cubical.Categories.Instances.FullSubcategory
   using (FullInclusion; FullSubcategory)
 import Cubical.Categories.Span as S
 open import Towers.Implementation
+open import Towers.Completeness.Base using (PrefixCompleteness)
 open import Towers.Liveness.Staggered
 open import Towers.Test
 
@@ -26,6 +27,13 @@ module _ {ℓ} {A C : System {ℓ}} (I : Implementation A C) where
     (e : A [ a , φ ⟅ x ⟆ ]) → admissible e → (h : A [ a , z ]) →
     Σ[ y ∈ O.ob ] Σ[ f ∈ O.Hom[ x , y ] ] Σ[ k ∈ A [ z , φ ⟅ y ⟆ ] ]
       admissible k × ((e ⋆⟨ A ⟩ Functor.F-hom φ f) ≡ (h ⋆⟨ A ⟩ k))
+
+  fromIdentity : (lag : Test A) → (∀ {x} → lag (Category.id A {x})) →
+    StaggeredPrefixCompleteness lag → PrefixCompleteness I
+  fromIdentity lag simpleId liftRequest x h
+    with liftRequest x (Category.id A) simpleId h
+  ... | y , f , k , _ , square =
+    y , f , k , sym (Category.⋆IdL A _) ∙ square
 
 module _ {ℓ} {A M C : System {ℓ}} (U : Implementation A M)
          (L : Implementation M C) (middle : Test M) where

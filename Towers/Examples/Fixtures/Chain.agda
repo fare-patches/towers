@@ -1,7 +1,7 @@
 {-
   The chain a → b → c with only a and b visible to the upper layer.
 -}
-module Towers.Counterexamples.Fixtures.Chain where
+module Towers.Examples.Fixtures.Chain where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels

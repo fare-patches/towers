@@ -19,7 +19,7 @@ import Cubical.Categories.Span as S
 open import Towers.Implementation
 open import Towers.Progress.Base using (Progress)
 open import Towers.Liveness
-open import Towers.Counterexamples.Fixtures.Chain using (chain; rankProgress)
+open import Towers.Examples.Fixtures.Chain using (chain; rankProgress)
 
 private
   -- The historical formulation starts at a simultaneous observation.

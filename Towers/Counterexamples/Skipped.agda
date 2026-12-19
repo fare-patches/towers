@@ -5,7 +5,7 @@
 module Towers.Counterexamples.Skipped where
 
 open import Cubical.Foundations.Prelude hiding (lower)
-open import Towers.Counterexamples.Fixtures.Chain
+open import Towers.Examples.Fixtures.Chain
 open import Cubical.Data.Sigma
 open import Cubical.Data.Bool using (Bool; false; true)
 open import Cubical.Data.Nat using (ℕ)

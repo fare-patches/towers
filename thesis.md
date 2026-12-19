@@ -372,7 +372,7 @@ observation, even if every transition counts as simple.
 
 #### Carrying the overshoot into the next request
 
-[Staggered prefix completeness](Towers/Examples/PrefixCompleteness.agda)
+[Staggered prefix completeness](Towers/Examples/StaggeredPrefixCompleteness.agda)
 allows the observation to be ahead of the caller by an admissible effect
 $e : a → φ(x)$. For **every** request $h : a → z$, find an observation
 transition $f : x → y$ and an admissible $k : z → φ(y)$ satisfying
@@ -384,7 +384,7 @@ layer receives the upper concrete effect as its request and the current
 middle lag as its own initial overshoot. Its answer supplies the new
 middle lag. The proof never composes two admissible lags.
 
-In [the example](Towers/Counterexamples/Overshoot.agda), the middle lag
+In [the example](Towers/Examples/Overshoot.agda), the middle lag
 may be at most one tick. The request 0 → 1 now succeeds with the upper
 layer at 1, the lower at 2 and lag 1 → 2. Two such ticks would exceed
 the bound. The original path pullback still fails.
@@ -392,7 +392,7 @@ the bound. The original path pullback still fails.
 This guarantee has a cost. The caller can request a different branch
 from the point *before* the overshoot. Even the identity fails on a
 fork with no common successor if the first branch is an admissible
-overshoot (`identityFails`). Recovering an observation before the
+overshoot ([`identityFails`](Towers/Counterexamples/Overshoot.agda)). Recovering an observation before the
 caller chooses a request would give a different contract.
 
 ## §3.2.3 — Progress and liveness
