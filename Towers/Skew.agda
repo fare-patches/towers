@@ -10,3 +10,5 @@ open import Towers.Skew.Execution public
 open import Towers.Skew.Composition public
 open import Towers.Skew.Budget public
 open import Towers.Skew.Forward public
+open import Towers.Skew.Discrepancy public
+open import Towers.Skew.Residual public

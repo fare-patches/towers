@@ -126,8 +126,26 @@ goes from the earlier meaning to the later one.
 * [`ForwardObservation`](Towers/Skew/Forward.agda) accounts for a run
   from a realization through a small suffix to an observation.
   `EffectRelation` specifies how the abstract and concrete effects
-  correspond. `forwardTrip` takes an observation immediately after
-  realization, allowing both lags.
+  correspond. A trivial relation still requires reachability and a
+  small recovery. For aligned spans, `alignedEffects` requires one
+  apex morphism to witness both effects.
+* [`DirectPrefix`](Towers/Skew/Totality.agda) pairs a representative
+  with a tested transition to its meaning. `afterPrefixIso` identifies
+  this with `AfterPrefix`, retaining all witnesses and paths.
+* [`BoundedReturn`](Towers/Skew/Discrepancy.agda) bounds both the concrete
+  delay and its abstract effect at a given realization. `forwardTrip`
+  combines the latter bound with the initial prefix. `reverseSkew`
+  exchanges the spans to study the other direction. `alignedReturn`
+  reuses the original witness, so both effects are identities.
+* A [`Residual`](Towers/Skew/Residual.agda) continues a particular request
+  after an initial lag. The remaining work after the lag must give the
+  same effect as the request followed by the allowed final lag.
+  [The chain example](Towers/Examples/Residual.agda) skips a state
+  that has no representative in either direction.
+* [`UnitCell` and `CounitCell`](Towers/Skew/Adjunction.agda) are span maps
+  from the abstract identity to realization followed by observation,
+  and from observation followed by realization to the concrete identity.
+  These use exact span composition.
 * [`Resumption`](Towers/Skew/Resumption.agda) reaches a realization of
   the exact observed meaning. `resumePrefix` then uses prefix completeness
   to continue with a request that may overshoot its destination.

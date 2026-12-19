@@ -16,7 +16,6 @@ open import Cubical.Categories.Span.Inverse using (module Inverse)
 open import Towers.Implementation
 open import Towers.Skew.Base
 open import Towers.Structural using (Functionality; SplitTotal)
-open import Towers.Test
 
 open SkewImplementation
 open SpanMap
@@ -49,20 +48,6 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
         q = λ i → η .leg₂ i ⟅ a ⟆
     in returns ε o x q ∙ sym (returns ε o y (q ∙ p))
 
-  -- Allow the reported meaning to advance from the input state.
-  UnitLag : Test A → Type ℓ
-  UnitLag small = (a : Category.ob A) →
-    Σ[ r ∈ R.O.ob ] Σ[ o ∈ O.O.ob ]
-      (R.φ ⟅ r ⟆ ≡ a) × (R.concrete r ≡ O.φ ⟅ o ⟆) ×
-      (Σ[ f ∈ A [ a , O.concrete o ] ] small f)
-
-module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
-  alignedUnitLag : (S : Test A) → (∀ {x} → S (Category.id A {x})) →
-    SplitTotal I → UnitLag (aligned I) S
-  alignedUnitLag S ids total a with total a
-  ... | x , p = x , x , p , refl ,
-    subst (λ z → Σ[ f ∈ A [ a , z ] ] S f) (sym p) (Category.id A , ids)
-
 module _ {ℓ} (C : Computation {ℓ}) where
   private
     η = Inverse.inverse (composeSpanIdL (idImpl C))
@@ -77,7 +62,3 @@ module _ {ℓ} (C : Computation {ℓ}) where
   counitId .map = ε .map
   counitId .leg₁ = ε .leg₁
   counitId .leg₂ = ε .leg₂
-
-  unitLagId : (S : Test C) → (∀ {x} → S (Category.id C {x})) →
-    UnitLag (aligned (idImpl C)) S
-  unitLagId S ids = alignedUnitLag (idImpl C) S ids (λ a → a , refl)

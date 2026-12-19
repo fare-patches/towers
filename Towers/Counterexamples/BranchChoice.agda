@@ -20,6 +20,7 @@ open import Towers.Test using (Test)
 open import Towers.Completeness.Base using (CompletenessForAllTransitions)
 open import Towers.Observation.Base using (Observability)
 open import Towers.Skew.Prefix
+open import Towers.Skew.Residual
 open import Towers.Progress.Base
 open import Towers.Examples.Fixtures.Chain using (Point; a; b; c; rankProgress)
 
@@ -116,14 +117,19 @@ exactStarts : CompleteFromObservations upper anyLag tt
 exactStarts =
   observable→completeFromObservations upper anyLag tt identityObserves
 
+private
+  noJoin : ∀ y → M [ b , y ] → M [ c , y ] → ⊥
+  noJoin a f _ = ¬-<-zero (f .fst)
+  noJoin b _ h = ¬-<-zero (h .snd .fst)
+  noJoin c f _ = ¬-<-zero (f .fst)
+
+noResidual : Residual M anyLag {a} {b} {c}
+  (zero-≤ , ≤-refl , ≤-refl) (≤-refl , zero-≤ , ≤-refl) → ⊥
+noResidual (y , g , k , _) = noJoin y g k
+
 arbitraryStartsFail : CompletenessForAllTransitions delayed → ⊥
 arbitraryStartsFail complete
   with complete (((a , b) , (zero-≤ , ≤-refl , ≤-refl)) , tt)
             {c} (≤-refl , zero-≤ , ≤-refl) tt*
 ... | (((w , y) , k) , _) , ((_ , g) , _) , _ , p , _ =
   noJoin y g (subst (λ z → M [ z , y ]) p k)
-  where
-  noJoin : ∀ y → M [ b , y ] → M [ c , y ] → ⊥
-  noJoin a f _ = ¬-<-zero (f .fst)
-  noJoin b _ h = ¬-<-zero (h .snd .fst)
-  noJoin c f _ = ¬-<-zero (f .fst)

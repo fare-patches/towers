@@ -13,6 +13,7 @@ open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span.Base as S
 open import Towers.Skew.Base
 open import Towers.Skew.Forward
+open import Towers.Skew.Discrepancy
 open import Towers.Implementation
 open import Towers.Completeness.Properties using (prefixCompleteId)
 open import Towers.Observation.Properties using (observableId)
@@ -60,14 +61,15 @@ private
   anyStep : Test Bottom
   anyStep _ = Unit
 
-  setFlag : TotalRealization (aligned flags) anyStep
-  setFlag _ = true , (λ _ → tt) , tt , true , refl
+  setFlag : DirectPrefix flags anyStep false
+  setFlag = true , (λ _ → tt) , tt
 
   report = alignedForward flags {anyStep} (observableId Bottom anyStep tt)
+  check = boundedReturn (aligned flags) {alignedEffects flags} {anyStep}
+    {anyStep} report (λ _ _ _ _ _ _ → tt)
 
 reportsSetFlag : View.concrete (observe (aligned flags))
-  (forwardTrip (aligned flags) {anyStep} {anyStep} {alignedEffects flags}
-    setFlag report false .snd .snd .snd .fst) ≡ true
+  (check (setFlag .fst) .fst) ≡ true
 reportsSetFlag = refl
 
 -- Resume at false and request the irreversible step to true.

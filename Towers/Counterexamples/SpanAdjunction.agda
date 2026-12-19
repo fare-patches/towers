@@ -44,9 +44,6 @@ sound .snd _ _ = idEquiv _ .snd
 observable : (c : Bool) → View.ObservationWitness encoding c
 observable c = c , refl
 
-unitLag : (S : Test Silent) → S {tt} {tt} tt → UnitLag paired S
-unitLag S small = alignedUnitLag encoding S small (λ _ → true , refl)
-
 noCounit : CounitCell paired → ⊥
 noCounit ε = true≢false (returns paired ε false true refl)
 
