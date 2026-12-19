@@ -1,4 +1,87 @@
-% Sources for Towers, in chronological order. Keys shared with thesis.bib.
+% Sources for Towers, in chronological order.
+% TODO locate a public copy of Rideau1999 and check the original definitions.
+% TODO check the 1998 CNET report, Vers une Approche Formelle de la Réflexion,
+% against the manuscript before describing its relation to Rideau1999.
+
+@Article{Kleene1945,
+  author={Stephen Cole Kleene},
+  title={On the Interpretation of Intuitionistic Number Theory},
+  journal={The Journal of Symbolic Logic},
+  volume={10},
+  number={4},
+  pages={109--124},
+  year={1945},
+  doi={10.2307/2269016},
+  note={
+    Number realizability interprets arithmetic formulas by computational
+    evidence. Realizability in Towers asks how an implementation can carry
+    out an abstract transition, allowing a simple suffix. The shared name
+    can be misleading.}}
+
+@InProceedings{Milner1971,
+  author={Robin Milner},
+  title={An Algebraic Definition of Simulation Between Programs},
+  booktitle={Proceedings of the 2nd International Joint Conference on Artificial Intelligence (IJCAI 1971)},
+  pages={481--489},
+  location={London, UK},
+  year={1971},
+  month=sep,
+  url={https://purl.stanford.edu/pt852hh7476},
+  note={
+    Compare simulation with the lifting problem in Towers.Completeness.
+    Starting at a related pair of states, which transitions must the other
+    computation match? Towers also records the effect of the match and
+    allows several observation witnesses for a single pair of states.}}
+
+@InCollection{Howard1980,
+  author={William A. Howard},
+  editor={J. P. Seldin and J. R. Hindley},
+  title={The formulae-as-types notion of construction},
+  booktitle={To H. B. Curry: Essays on Combinatory Logic, Lambda Calculus and Formalism},
+  pages={479--490},
+  publisher={Academic Press},
+  year={1980},
+  note={
+    A proof of Observability is a program. Given an interrupted
+    transition, it returns a continuation to a safe point and a witness
+    interpreting the whole transition. Propositional truncation would
+    hide those choices.}}
+
+@PhdThesis{Smith1982,
+  author={Brian Cantwell Smith},
+  title={{P}rocedural {R}eflection in {P}rogramming {L}anguages},
+  school={MIT},
+  year={1982},
+  month=jan,
+  note={
+    The reflective tower of interpreters motivates asking what a running
+    program can learn about its implementation. In Towers a compiler can
+    also be a layer. The question becomes how to recover a meaningful
+    abstract state from the running concrete one.}}
+
+@TechReport{Lamport1988,
+  author={Leslie Lamport},
+  title={{A} {S}imple {A}pproach to {S}pecifying {C}oncurrent {S}ystems},
+  number={SRC-015},
+  url={https://lamport.azurewebsites.net/pubs/simple-approach.pdf},
+  institution={Digital},
+  year={1988},
+  note={
+    The distinction between safety and liveness helps separate two
+    questions. Are observed effects allowed? Can concrete work continue
+    indefinitely without abstract progress? Towers.Liveness asks the
+    latter using productive families of effects.}}
+
+@Misc{Bawden1989,
+  author={Alan Bawden},
+  title={{PCLSR}ing: Keeping Process State Modular},
+  year={1989},
+  url={https://fare.tunes.org/tmp/emergent/pclsr.htm},
+  note={
+    An interrupt can catch a process partway through a system call.
+    What state should another process see? This is a concrete motivation
+    for observability. To model a restart in Towers one must account for
+    effects already performed, even if the program counter is restored.}}
 
 @Article{Makkai1996,
   author={Michael Makkai},
@@ -13,6 +96,60 @@
     Anafunctors separate the existence of representatives from a choice
     of them. Towers makes this distinction for both states and transitions.
     A choice of lifts alone need not respect composition.}}
+
+@TechReport{Rideau1999,
+  author={François-René Rideau},
+  title={Formalizing the Notion of Implementation, as Illustrated with Concurrent Garbage Collection},
+  institution={France Telecom R\&D},
+  type={Unpublished research report},
+  year={1999},
+  note={
+    Unpublished precursor to the implementation theory in FarePhD.
+    Concurrent garbage collection raises the question of when an
+    intermediate machine state has a program-level interpretation.
+    The thesis traces observability to this report, where I called it
+    soundness. Towers separates reaching an observable state from the
+    structural properties of the concrete leg.}}
+
+@TechReport{Rideau1999Reflection,
+  author={François-René Rideau},
+  title={Reflection, Non-determinism, and the Lambda-Calculus},
+  institution={CNET},
+  type={Rapport de recherche non publié},
+  year={1999},
+  url={http://fare.tunes.org/tmp/rndlc/},
+  note={
+    Partiality and nondeterminism arise when a computation can inspect
+    its implementation. Towers allows a concrete state to have no
+    observation witness, and an abstract state to have several concrete
+    representatives. These are independent choices in the span model.}}
+
+@Misc{Benabou2000,
+  author={Jean Bénabou},
+  title={Distributors at Work},
+  howpublished={Lecture notes, TU Darmstadt},
+  year={2000},
+  month=jun,
+  url={https://ncatlab.org/nlab/files/Benabou-DistributorsAtWork.pdf},
+  note={
+    Distributors provide a useful comparison for the proposed adjunction
+    between realization and observation. In Towers the intermediate
+    representative and the lag are explicit inputs to subsequent switches.
+    An adjunction of induced profunctors would still leave us to construct
+    those witnesses and check their budgets.}}
+
+@Misc{Hoffnung2011,
+  author={Alexander E. Hoffnung},
+  title={Spans in 2-Categories: A Monoidal Tricategory},
+  year={2011},
+  eprint={1112.0560},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/1112.0560},
+  note={
+    Compare three ways of matching adjacent layers. A path pullback
+    records equality, an isocomma object records an isomorphism, and
+    a comma object records a directed transition. The last permits an
+    irreversible effect between safe points.}}
 
 @Article{Roberts2012,
   author={David Michael Roberts},
@@ -44,20 +181,132 @@
     layer. The analogy stops there. See Baumann2025 for the role of the
     comparison maps in removing a layer.}}
 
-@InProceedings{Rideau2018Climbing,
+@Misc{Censi2015,
+  author={Andrea Censi},
+  title={A Mathematical Theory of Co-Design},
+  year={2015},
+  eprint={1512.08055},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/1512.08055},
+  note={
+    A supplier can provide more than a design requires. Baumann2025
+    models this compatibility by comma composition. In Towers the
+    corresponding witness is a transition between safe points. Two
+    transitions with the same endpoints can have different effects.}}
+
+@InProceedings{Feeley2015Migration,
+  author={Marc Feeley},
+  title={Compiling for Multi-language Task Migration},
+  booktitle={Proceedings of the 11th Symposium on Dynamic Languages},
+  year={2015},
+  pages={63--77},
+  doi={10.1145/2816707.2816713},
+  note={
+    Rideau2018 points to the Gambit virtual machine as a common level
+    at which a running task can be captured and resumed across targets.
+    This illustrates why the state reported by one implementation must
+    be usable by another.}}
+
+@Misc{Rideau2016FCI,
   author={François-René Rideau},
-  title={Climbing Up the Semantic Tower — at Runtime},
-  booktitle={Off the Beaten Track (OBT 2018), co-located with POPL 2018},
-  location={Los Angeles, CA, USA},
+  title={First-Class Implementations},
+  howpublished={Talk at {BostonHaskell}},
+  year={2016},
+  url={https://youtu.be/heU8NyX5Hus},
+  note={
+    An introduction to the runtime operations behind the formal
+    properties. Read alongside Rideau2017FCI and Rideau2018 to see
+    how the ability to observe a computation makes a change of
+    implementation possible. Later presentations at {Lisp NYC} in
+    2017 and {LambdaConf} in 2018 are linked from the Towers README.}}
+
+@Unpublished{Rideau2017FCI,
+  author={François-René Rideau},
+  title={Reflection with First-Class Implementations},
+  year={2017},
+  url={https://github.com/fare/fci2017},
+  note={
+    Manuscript submitted to {SNAPL} 2017. Proposes using the proofs
+    attached to an implementation as operations for moving up and down
+    a tower at runtime. This motivates keeping chosen representatives
+    and transition lifts available to programs in Towers.}}
+
+@Article{Flueckiger2018,
+  author={Olivier Flückiger and Gabriel Scherer and Ming-Ho Yee and Aviral Goel and Amal Ahmed and Jan Vitek},
+  title={Correctness of Speculative Optimizations with Dynamic Deoptimization},
+  journal={Proceedings of the ACM on Programming Languages},
+  volume={2},
+  number={POPL},
   year={2018},
   month=jan,
-  url={https://arxiv.org/pdf/2606.04034},
+  doi={10.1145/3158137},
+  eid={49},
+  pages={49:1--49:28},
   note={
-    The runtime protocol motivates composing observation with completeness.
-    If the lower layer stops first, the upper layer may need a further
-    transition to reach its own safe point. The lower layer must then
-    realize that transition. Towers.Observation.Composition makes this
-    dependency explicit.}}
+    A deoptimization point lets optimized code reconstruct a source
+    state. In Towers this raises a second question. From an arbitrary
+    interruption, can the implementation reach such a point with only
+    a simple suffix and account for the entire effect?}}
+
+@InProceedings{Rideau2018,
+  author={François-René Rideau},
+  title={Climbing Up the Semantic Tower --- at Runtime},
+  booktitle={Off the Beaten Track Workshop at POPL},
+  month=jan,
+  year={2018},
+  url={https://github.com/fare/climbing},
+  note={
+    A short introduction to the implementation theory of FarePhD and
+    its use at runtime. Towers.Observation.Composition makes one
+    dependency explicit. When the upper layer needs a further transition
+    to reach a safe point, the lower layer must be able to realize it.
+    Towers.Liveness also accounts for the lag between observations at
+    the beginning and end of a period of progress.}}
+
+@Unpublished{FarePhD,
+  author={François-René Rideau},
+  title={Reconciling Semantics and Reflection},
+  school={Telecom Paristech},
+  year={2018},
+  url={https://bit.ly/FarePhD},
+  note={
+    Undefended thesis, first drafted in 2018 and still under revision.
+    The central question is what a running program may change while
+    preserving the meaning on which its users rely. Part I develops
+    properties of implementations. Part II uses their witnesses to
+    negotiate changes at runtime. Observability lets an interrupted
+    computation reach a state at which the change can be made.
+    Parts III and IV explore applications and a reflective architecture.
+    Towers formalizes the implementation theory and tests its composition
+    laws. Towers.Interpretation recovers the partial functor from concrete
+    to abstract computations under explicit hypotheses on the span.}}
+
+@Article{Vezzosi2019,
+  author={Andrea Vezzosi and Anders Mörtberg and Andreas Abel},
+  title={{Cubical Agda}: A Dependently Typed Programming Language with
+         Univalence and Higher Inductive Types},
+  journal={Proceedings of the ACM on Programming Languages},
+  volume={3},
+  number={ICFP},
+  eid={87},
+  pages={87:1--87:29},
+  year={2019},
+  doi={10.1145/3341691},
+  note={
+    Cubical paths let the composite of two implementations retain the
+    identification of their intermediate states. Towers can transport
+    transitions along that path without assuming that states form a set.}}
+
+@Misc{AgdaCommunity2025,
+  author={{The Agda Community}},
+  title={{Cubical Agda Library}},
+  year={2025},
+  url={https://github.com/agda/cubical},
+  note={
+    The library provides the categories, functors and path operations
+    used throughout Towers. The revision pinned in the Towers README
+    includes additional work on spans and comma categories. The comma
+    construction adapts the displayed category in cubical-categorical-logic.}}
 
 % TODO after merging skew-implementation: email Roland Baumann about
 % the lag tests and the role of lax maps in removing identity layers.
@@ -81,17 +330,22 @@
     concern identity layers and leave open the relation between
     observation and realization.}}
 
-@Misc{Rideau2026,
+@Misc{Rideau2026Creators,
   author={François-René Rideau},
-  title={Creators, Turtles and Puppeteers: Three Axes of Runtime Reflection for Simpler, Safer Computing},
+  title={Creators, Turtles and Puppeteers:
+           Three Axes of Runtime Reflection for Simpler, Safer Computing},
   year={2026},
   month=dec,
   eprint={2612.24412},
-  archiveprefix={arXiv},
-  primaryclass={cs.PL},
+  archivePrefix={arXiv},
+  primaryClass={cs.PL},
   url={https://arxiv.org/abs/2612.24412},
   note={
-    Migration motivates giving observation and realization distinct
-    spans. A running computation can stop where the old implementation
-    can report its state, then resume where the new one can realize it.
-    Towers.Skew tracks the intervening effects and their budgets.}}
+    Develops the distinction in FarePhD between code generation
+    (pre/post), semantic implementation (hypo/hyper) and runtime control
+    (back/fore). Towers concentrates on the implementation axis.
+    Generalized migration connects it to runtime control. A controller
+    can ask one implementation to report a state and another to resume
+    from it. Towers.Skew allows their safe points to differ and tracks
+    the effects incurred in between. The architecture of back-computations
+    lies outside the formalization. Submitted to Substrates 2027.}}
