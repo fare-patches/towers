@@ -4,6 +4,47 @@ Run `make check` with the [pinned dependencies](composition.md#checking-the-proo
 The reference is the chapter *Properties of Implementations* in `10-semantics.tex`.
 The span development distinguishes chosen lifts from mere existence.
 
+## Why categories?
+
+We chose categories to abstract over how a computation records its history.
+In a free category on a transition graph, a morphism records the entire
+sequence of elementary transitions. That is a useful choice for an audit
+trail. If two independent updates commute, we may instead identify their
+two orders. If the order of writes to a log matters, we can retain it in
+the effect, even when both orders leave the machine in the same state.
+Each system decides which distinctions its effects record.
+
+Categories also let us develop one theory of implementation across
+formalisms that would otherwise need separate definitions and proofs.
+A reachability preorder records only whether one state can reach another.
+A labelled path can record every step. A pair of counters can record how
+many times each of two operations occurred. In each case we can ask the
+same question about an implementation. Given a starting representation
+and a requested abstract effect, can we realize that effect concretely?
+The definition of completeness and its composition proof use the same
+operations in all three cases.
+
+Independent parallel composition comes for free from the categorical
+product. Each component keeps its own effects and their order. An idle
+component contributes its identity. By the identity laws alone,
+
+$$(f,1) \star (1,g) = (f,g) = (1,g) \star (f,1).$$
+
+We need no global interleaving to describe what the two components did.
+The same construction works for an indexed family of components.
+[Completeness and recovery](Towers/Parallel/Properties.agda) follow
+componentwise for pointwise tests. If two components write to a shared
+log whose order matters, that interaction must enter the model.
+
+Even if we started with free histories everywhere, composition would take
+us beyond them. A path pullback over the terminal category gives the
+same independent product. Take two free categories on one loop each.
+The [resulting grid](https://github.com/fare-patches/cubical/blob/cd2edd6d92eab909f2dec4d5804044cc41b405cd/Cubical/Categories/Span/Split/Examples.agda)
+has effects in $\mathbb{N} \times \mathbb{N}$. East followed by north
+equals north followed by east. Any attempt to choose a representative
+word for every effect while preserving composition would have to choose
+both orders for the same diagonal.
+
 ## §§3.1 and 3.3.1 — Partiality, soundness and category laws
 
 [Implementation](Towers/Implementation.agda) takes the apex and both
@@ -264,6 +305,15 @@ condition. In particular, the lower layer can answer a request for
 unreachable from 0.
 
 ## §3.2.3 — Progress and liveness
+
+The [choice of categories](#why-categories) matters here.
+`PrefixClosed` requires closure under **every** factorization of a
+cumulative effect. If $f = g \star h$, a prefix-closed family containing $f$ must
+contain $g$. In the grid, both east and north are prefixes of the same
+diagonal effect. This says nothing about which update physically ran first.
+If that distinction matters, the system must record it in its effects.
+Strong liveness asks for a hit at one of the supplied positions without
+assuming the family contains every prefix.
 
 `Progress` is independent of the implementation. A stuttering transition
 admits no proof of progress. Use `BoundedLiveness` with progress as both
