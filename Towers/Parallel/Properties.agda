@@ -41,9 +41,9 @@ module _ {ℓ} where
       (λ i → r i .snd .snd .fst) ,
       (λ t i → r i .snd .snd .snd .fst t) , (λ t i → r i .snd .snd .snd .snd t)
 
-    -- An external barrier, like a runtime asking selected threads to
-    -- stop at safe points for garbage collection. Only the recovery
-    -- suffix leaves unselected threads idle. They may have run during f.
+    -- An external barrier, like a runtime asking selected threads
+    -- to stop at safe points for garbage collection. During recovery,
+    -- unselected components perform the identity transition.
     module Barrier (selected : Index → Type ℓ)
       (dec : (i : Index) → selected i ⊎ (selected i → ⊥)) where
 
