@@ -24,6 +24,7 @@ open import Cubical.Functions.Embedding using (isEmbedding; isEmbedding-∘; can
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
+open import Towers.Soundness.Base using (FullEmbedding)
 open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Budget using (module Budgeted)
@@ -32,10 +33,6 @@ open import Towers.Skew.Soundness using (isSound)
 open Functor
 
 private
-  module _ {ℓ} {X Y : Computation {ℓ}} where
-    FullEmbedding : Functor X Y → Type ℓ
-    FullEmbedding F = isEmbedding (F .F-ob) × isFullyFaithful F
-
   module _ {ℓ} {X Y Z : Computation {ℓ}} (F : Functor X Y) (G : Functor Y Z) where
     stack : FullEmbedding F → FullEmbedding G → FullEmbedding (G ∘F F)
     stack f g .fst = isEmbedding-∘ (g .fst) (f .fst)

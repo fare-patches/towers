@@ -1,8 +1,11 @@
 {-
-  A sound implementation presents its observable states as a full
-  subcategory of the concrete computation. Between fixed endpoints
-  each concrete transition has a unique lift. Each concrete state
-  has at most one observation witness.
+  Stacking sound implementations preserves soundness. To interpret a
+  machine transition, lift it first to bytecode and then to source.
+  Each lift is unique once we fix the witnesses at both ends.
+
+  If each layer also determines its witnesses from concrete states,
+  so does the stack. Only this extra condition is needed for
+  observationUnique and for agreement on the abstract state.
 -}
 module Towers.Soundness.Properties where
 
@@ -28,23 +31,30 @@ module _ {ℓ} where
     A M C : Computation {ℓ}
 
   soundId : isSound (idImpl A)
-  soundId .fst x y = idEquiv _ .snd
-  soundId {A = A} .snd = fullyFaithfulId {A = A}
+  soundId {A = A} = fullyFaithfulId {A = A}
 
   soundCompose : (U : Implementation A M) (L : Implementation M C) →
     isSound U → isSound L → isSound (U I⋆ L)
-  soundCompose U L hi lo =
+  soundCompose = fullyFaithfulCompose
+
+  fullEmbeddingId : isFullEmbedding (idImpl A)
+  fullEmbeddingId .fst x y = idEquiv _ .snd
+  fullEmbeddingId {A = A} .snd = soundId {A = A}
+
+  fullEmbeddingCompose : (U : Implementation A M) (L : Implementation M C) →
+    isFullEmbedding U → isFullEmbedding L → isFullEmbedding (U I⋆ L)
+  fullEmbeddingCompose U L hi lo =
     isEmbedding-∘ (lo .fst) (P.embedding₂ (hi .fst)) ,
-    fullyFaithfulCompose U L (hi .snd) (lo .snd)
+    soundCompose U L (hi .snd) (lo .snd)
     where module P = PathPullback (View.j U) (View.φ L)
 
-  observationUnique : (I : Implementation A C) → isSound I →
+  observationUnique : (I : Implementation A C) → isEmbedding (View.concrete I) →
     (c : Category.ob C) → isProp (View.ObservationWitness I c)
-  observationUnique I h = isEmbedding→hasPropFibers (h .fst)
+  observationUnique I h = isEmbedding→hasPropFibers h
 
-  sound→injective : (I : Implementation A C) → isSound I → Injectivity I
-  sound→injective I h x y e = cong (Functor.F-ob (View.φ I))
-    (isEmbedding→Inj (h .fst) x y e)
+  embedding→injective : (I : Implementation A C) → isEmbedding (View.concrete I) → Injectivity I
+  embedding→injective I h x y e = cong (Functor.F-ob (View.φ I))
+    (isEmbedding→Inj h x y e)
 
 module _ {ℓ} where
   soundDecoration : Decoration (Spans ℓ ℓ) (λ X → X) (λ _ _ → isSound)

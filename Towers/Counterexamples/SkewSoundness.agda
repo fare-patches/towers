@@ -58,14 +58,14 @@ private
   setFlag : R.ob
   setFlag = (((true , true) , (λ x → x)) , tt)
 
-realizationAmbiguous : Implementation.isSound (realize B.composite) → ⊥
-realizationAmbiguous sound = true≢false
-  (Implementation.sound→injective (realize B.composite) sound setFlag changed refl)
+open import Towers.Structural using (Injectivity)
+open import Cubical.Foundations.Equiv using (invEq)
 
-observationAmbiguous : Implementation.isSound (S.converseSpan (observe B.composite)) → ⊥
-observationAmbiguous sound = true≢false
-  (Implementation.sound→injective (S.converseSpan (observe B.composite))
-    sound changed unset refl)
+realizationAmbiguous : Injectivity (realize B.composite) → ⊥
+realizationAmbiguous agree = true≢false (agree setFlag changed refl)
+
+observationAmbiguous : Injectivity (S.converseSpan (observe B.composite)) → ⊥
+observationAmbiguous agree = true≢false (agree changed unset refl)
 
 -- Nor can we repair soundness just by allowing ambiguous states.
 -- At concrete true, a change from setFlag to changed would have
@@ -77,12 +77,18 @@ noRealizationLift ((f , _) , _) = f tt
 noObservationLift : SkewView.O B.composite [ changed , unset ] → ⊥
 noObservationLift ((_ , f) , _) = f tt
 
+realizationNotSound : Implementation.isSound (realize B.composite) → ⊥
+realizationNotSound ff = noRealizationLift (invEq (_ , ff setFlag changed) (Category.id Bottom {true}))
+
+observationNotSound : Implementation.isSound (S.converseSpan (observe B.composite)) → ⊥
+observationNotSound ff = noObservationLift (invEq (_ , ff changed unset) (Category.id Bottom {false}))
+
 import Towers.Skew.Soundness.Composition as Interface
 
 -- Both layers are sound. It is the interface that fails the test.
 unsoundInterface : Interface.isSoundInterface layer layer any any → ⊥
 unsoundInterface ok =
-  realizationAmbiguous (Interface.soundCompose layer layer any any flagsSound ok .fst)
+  realizationNotSound (Interface.soundCompose layer layer any any flagsSound ok .fst .snd)
 
 open import Towers.Skew.UniqueExplanation
 
@@ -112,6 +118,6 @@ resume = readBack
 open import Towers.Skew.Soundness.WithLag
 
 soundWithFlagLag :
-  Implementation.isSound (realizationWithLag layer layer any any) ×
-  Implementation.isSound (observationWithLag layer layer any any)
-soundWithFlagLag = soundWithLag layer layer any any flagsSound
+  Implementation.isFullEmbedding (realizationWithLag layer layer any any) ×
+  Implementation.isFullEmbedding (observationWithLag layer layer any any)
+soundWithFlagLag = fullEmbeddingsWithLag layer layer any any flagsSound

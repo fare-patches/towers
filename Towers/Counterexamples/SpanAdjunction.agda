@@ -106,8 +106,7 @@ private
   paired = aligned encoding
 
 sound : isSound encoding
-sound .fst _ _ = idEquiv _ .snd
-sound .snd _ _ = idEquiv _ .snd
+sound _ _ = idEquiv _ .snd
 
 observable : (c : Bool) → View.ObservationWitness encoding c
 observable c = c , refl

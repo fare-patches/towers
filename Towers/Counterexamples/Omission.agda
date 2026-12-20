@@ -36,7 +36,7 @@ missing all = PT.rec isProp⊥ (λ w → true≢false (w .snd)) (all tt tt false
 
 notSound : isSound silentOnly → ⊥
 notSound h = missing (forgetChoice silentOnly
-  (fullyFaithful→splitFull silentOnly (h .snd)))
+  (fullyFaithful→splitFull silentOnly h))
 
 -- No continuation can undo the missing event.
 endpointRecovery : RecoveryConditions.EndpointRecovery silentOnly (λ _ → Unit)

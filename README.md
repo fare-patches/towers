@@ -27,10 +27,12 @@ The full check includes examples and counterexamples. Import
 An [implementation](Towers/Implementation.agda) of an abstract computation $A$
 in a concrete computation $C$ is an arbitrary span $A \xleftarrow{\phi} O \xrightarrow{j} C$.
 The observation witnesses at $c$ form the fiber of $j$ over $c$.
-[Soundness](Towers/Soundness/Base.agda) is for $j$ to present a full subcategory of $C$.
-It embeds observable states and is fully faithful on transitions.
-A concrete state may be unobservable. In a sound implementation, its observation
-witness is unique up to a path whenever one exists. See the [soundness proofs](Towers/Soundness/Properties.agda).
+[Soundness](Towers/Soundness/Base.agda) means that $j$ is fully faithful.
+Fix a witness at each end of a concrete transition. Exactly one transition
+in $O$ must account for it. The witnesses themselves may carry an
+[unused bit](Towers/Examples/ObservationWitnesses.agda).
+A full embedding additionally makes the witness unique whenever it exists.
+[Both properties compose](Towers/Soundness/Properties.agda).
 
 ## Reading the proofs
 

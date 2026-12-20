@@ -83,10 +83,12 @@ representation. To read a span as a partial functor from left to
 right, its left leg must be a full embedding. Turning the span around
 gives us no such guarantee for the other leg.
 
-Carry [soundness](Towers/Skew/Soundness.agda) separately. We want
-a partial functor from concrete to abstract in both cases, so the
-leg into the concrete computation must be a full embedding. That
-leg is on the left for observation and on the right for realization.
+Carry soundness separately. For an aligned implementation, fix the
+witnesses and ask whether each concrete transition lifts uniquely.
+Say explicitly when the concrete state must also determine its witness.
+The current [skew definition](Towers/Skew/Soundness.agda) requires both
+properties of each concrete leg, on the left for observation and on
+the right for realization.
 
 ## Keep the relevant facts in view
 

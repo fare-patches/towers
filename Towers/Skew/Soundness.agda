@@ -11,9 +11,10 @@
 
   Each leg into the concrete computation must be a full embedding.
   Observation puts that leg on the left, so we exchange the legs
-  before applying Implementation.isSound. For aligned implementations
-  the same proof works twice. Under comma composition even the
-  choice of lag can change the meaning. See Skew.Soundness.Composition
+  before applying Implementation.isFullEmbedding. The skew test still
+  requires unique witnesses, so aligned soundness alone does not
+  suffice here. Under comma composition even the choice of lag
+  can change the meaning. See Skew.Soundness.Composition
   for the exact condition and Counterexamples.SkewSoundness for
   failures on both states and transitions.
 -}
@@ -29,16 +30,16 @@ open import Towers.Skew.Base
 open SkewImplementation
 
 module _ {ℓ} {A C : Computation {ℓ}} where
-  -- Implementation.isSound tests the right leg. Put C on the right
+  -- Implementation.isFullEmbedding tests the right leg. Put C on the right
   -- for both tests.
   isSound : SkewImplementation A C → Type ℓ
   isSound I =
-    Implementation.isSound (realize I) ×
-    Implementation.isSound (converseSpan (observe I))
+    Implementation.isFullEmbedding (realize I) ×
+    Implementation.isFullEmbedding (converseSpan (observe I))
 
-  alignedSound : (I : Implementation A C) → Implementation.isSound I →
+  alignedSound : (I : Implementation A C) → Implementation.isFullEmbedding I →
     isSound (aligned I)
   alignedSound I sound = sound , sound
 
 soundId : ∀ {ℓ} (C : Computation {ℓ}) → isSound (aligned (idImpl C))
-soundId C = alignedSound (idImpl C) (Implementation.soundId {A = C})
+soundId C = alignedSound (idImpl C) (Implementation.fullEmbeddingId {A = C})

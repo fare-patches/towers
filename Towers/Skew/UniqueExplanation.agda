@@ -27,6 +27,7 @@ open import Cubical.Categories.Span.Base using (converseSpan)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
+import Towers.Soundness.Base as Implementation
 open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Excursion
@@ -95,12 +96,20 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   -- Full faithfulness of j gives a unique witness transition g over f.
   -- Projecting g through φ then determines h. No embedding of states
   -- is needed here because x and y are already fixed.
-  alignedExplanationUnique : Functor.isFullyFaithful j →
+  alignedExplanationUnique : Implementation.isSound I →
     hasUniqueExplanation (aligned I) (alignedEffects I)
   alignedExplanationUnique ff x y f =
     uniqueInStages {Q = λ g h → Functor.F-hom φ g ≡ h}
       (ff x y .isEquiv.equiv-proof f)
       (λ w → isContrSingl (Functor.F-hom φ (w .fst)))
+
+  -- Conversely, forget the abstract answer h. We can reconstruct
+  -- it from the lift g, so the lift itself is unique.
+  uniqueExplanation→sound : hasUniqueExplanation (aligned I) (alignedEffects I) →
+    Implementation.isSound I
+  uniqueExplanation→sound unique x y .isEquiv.equiv-proof f =
+    isContrRetract (λ { (g , p) → Functor.F-hom φ g , g , p , refl })
+      (λ { (_ , g , p , _) → g , p }) (λ _ → refl) (unique x y f)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)

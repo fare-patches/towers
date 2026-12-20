@@ -88,25 +88,33 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   observationWithLag : Implementation A (ObservationContext L up)
   observationWithLag = S.span Both.O Both.O.φ retainUp
 
-  -- On states, keep the lag and its evidence. On transitions, keep
-  -- the commuting square. Only the upper component needs a lift.
-  soundWithLag : isSound U →
+  -- Lifting a transition only needs full faithfulness above.
+  -- Keep the lower transition and the commuting square unchanged.
+  soundWithLag : Implementation.isSound (realize U) →
+    Implementation.isSound (S.converseSpan (observe U)) →
     Implementation.isSound realizationWithLag × Implementation.isSound observationWithLag
-  soundWithLag (r , o) .fst .fst =
+  soundWithLag r o .fst (((x , y) , d) , _) (((x' , y') , e) , _) =
+    Σ-cong-equiv-fst
+      {B = λ w → (d ⋆⟨ M ⟩ Lower.R.abstractTransition (w .snd)) ≡ (w .fst ⋆⟨ M ⟩ e)}
+      (≃-× (_ , r x x') (idEquiv (Lower.R [ y , y' ]))) .snd
+  soundWithLag r o .snd (((x , y) , d) , _) (((x' , y') , e) , _) =
+    Σ-cong-equiv-fst
+      {B = λ w → (d ⋆⟨ M ⟩ w .snd) ≡ (Lower.O.abstractTransition (w .fst) ⋆⟨ M ⟩ e)}
+      (≃-× (idEquiv (Lower.O [ x , x' ])) (_ , o y y')) .snd
+
+  -- Recovering the upper witness from the enriched state also
+  -- requires the upper concrete leg to embed states.
+  fullEmbeddingsWithLag : isSound U →
+    Implementation.isFullEmbedding realizationWithLag × Implementation.isFullEmbedding observationWithLag
+  fullEmbeddingsWithLag (r , o) .fst .fst =
     let pair = ×Monotone↪ (Upper.R.concreteState , r .fst)
                  ((λ x → x) , λ _ _ → idEquiv _ .snd)
         lag = λ (w : Category.ob M × Lower.R.ob) → M [ w .fst , Lower.R.abstractState (w .snd) ]
     in keep _ (λ (w : Σ _ lag) → down (w .snd)) (keep _ lag (pair .snd))
-  soundWithLag (r , o) .snd .fst =
+  fullEmbeddingsWithLag (r , o) .snd .fst =
     let pair = ×Monotone↪ ((λ x → x) , λ _ _ → idEquiv _ .snd)
                  (Upper.O.concreteState , o .fst)
         lag = λ (w : Lower.O.ob × Category.ob M) → M [ Lower.O.abstractState (w .fst) , w .snd ]
     in keep _ (λ (w : Σ _ lag) → up (w .snd)) (keep _ lag (pair .snd))
-  soundWithLag (r , o) .fst .snd (((x , y) , d) , _) (((x' , y') , e) , _) =
-    Σ-cong-equiv-fst
-      {B = λ w → (d ⋆⟨ M ⟩ Lower.R.abstractTransition (w .snd)) ≡ (w .fst ⋆⟨ M ⟩ e)}
-      (≃-× (_ , r .snd x x') (idEquiv (Lower.R [ y , y' ]))) .snd
-  soundWithLag (r , o) .snd .snd (((x , y) , d) , _) (((x' , y') , e) , _) =
-    Σ-cong-equiv-fst
-      {B = λ w → (d ⋆⟨ M ⟩ w .snd) ≡ (Lower.O.abstractTransition (w .fst) ⋆⟨ M ⟩ e)}
-      (≃-× (idEquiv (Lower.O [ x , x' ])) (_ , o .snd y y')) .snd
+  fullEmbeddingsWithLag (r , o) .fst .snd = soundWithLag (r .snd) (o .snd) .fst
+  fullEmbeddingsWithLag (r , o) .snd .snd = soundWithLag (r .snd) (o .snd) .snd

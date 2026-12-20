@@ -1,7 +1,8 @@
 {-
-  Confusion of states violates embedding. Give every state two observation
-  witnesses and interpret both by the same state. Exchanging the witnesses
-  gives a loop of implementations distinct from the constant loop.
+  An unused bit makes no difference to the computation, but swapping
+  its values gives a nontrivial loop of implementations. Thus the
+  type of implementations need not be a set. The same issue arises
+  for comparisons that choose extra witness data.
 -}
 module Towers.Counterexamples.ObservationWitnesses where
 
@@ -10,19 +11,10 @@ open import Cubical.Foundations.Univalence using (ua; uaβ)
 open import Cubical.Data.Bool using (Bool; true; true≢false; false; notEquiv)
 open import Cubical.Data.Empty using (⊥)
 open import Cubical.Categories.Category using (Category)
-open import Cubical.Categories.Instances.FullSubcategory
-open import Cubical.Foundations.Equiv using (idEquiv)
 open import Cubical.Data.Sigma
 import Cubical.Categories.Span as S
 open import Towers.Implementation using (Implementation; Computation)
-open import Towers.Structural using (Injectivity; isFullyFaithful)
-open import Towers.Soundness using (isSound; observationUnique)
-
-private
-  module _ {ℓ} (X : Computation {ℓ}) where
-    observe : Type ℓ → Implementation X X
-    observe D = S.span (FullSubcategory X (λ _ → D))
-      (FullInclusion X _) (FullInclusion X _)
+open import Towers.Examples.ObservationWitnesses using (observe)
 
 module _ (X : Computation {ℓ-zero}) (x : Category.ob X) where
   private
@@ -31,18 +23,6 @@ module _ (X : Computation {ℓ-zero}) (x : Category.ob X) where
 
     act : observe X Bool ≡ observe X Bool → Bool
     act p = transport (λ i → Category.ob (S.Span.apex (p i))) (x , false) .snd
-
-  -- Full faithfulness alone cannot rule out duplicated states.
-  fullyFaithful : isFullyFaithful (observe X Bool)
-  fullyFaithful _ _ = idEquiv _ .snd
-
-  agrees : Injectivity (observe X Bool)
-  agrees _ _ p = p
-
-  notSound : isSound (observe X Bool) → ⊥
-  notSound h = true≢false
-    (λ i → observationUnique (observe X Bool) h x
-      ((x , true) , refl) ((x , false) , refl) i .fst .snd)
 
   notSetImplementations : isSet (Implementation X X) → ⊥
   notSetImplementations set = true≢false

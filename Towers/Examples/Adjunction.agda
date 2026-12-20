@@ -176,7 +176,7 @@ observedEvent = refl
 
 import Towers.Skew.Soundness as Skew
 open import Towers.Skew.InterpretationViaObservation
-open import Towers.Soundness using (soundId)
+open import Towers.Soundness using (fullEmbeddingId)
 
 -- Realization keeps the flag, observation reports it set. Each
 -- interpretation is sound on its own. The delay actually sets the
@@ -185,7 +185,7 @@ private
   safePointLayer = fromFunctors finish (𝟙⟨ A ⟩)
 
 safePointSound : Skew.isSound safePointLayer
-safePointSound = soundId {A = A} , (λ _ _ → idEquiv _ .snd) ,
+safePointSound = fullEmbeddingId {A = A} , (λ _ _ → idEquiv _ .snd) ,
   (λ _ _ → idEquiv _ .snd)
 
 -- Here the machine actually stores the flag. To interpret a

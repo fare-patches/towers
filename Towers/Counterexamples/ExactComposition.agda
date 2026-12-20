@@ -30,7 +30,7 @@ open import Cubical.Categories.Span.Relation using (fullyFaithfulLeftCompose)
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Realizability using (StrongRealizability; liftAlong)
-open import Towers.Soundness using (soundCompose)
+open import Towers.Soundness using (fullEmbeddingCompose)
 open import Towers.Skew.Base
 open import Towers.Skew.Lag using (After; bind)
 open import Towers.Skew.SpotTrip using (SameStateSpotTrip)
@@ -50,7 +50,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   skewSoundExact : Skew.isSound U → Skew.isSound L →
     Skew.isSound composeExact
   skewSoundExact (ur , uo) (lr , lo) =
-    soundCompose (realize U) (realize L) ur lr ,
+    fullEmbeddingCompose (realize U) (realize L) ur lr ,
     isEmbedding-∘ (lo .fst) (P.embedding₁ (uo .fst)) ,
     fullyFaithfulLeftCompose (observe L) (observe U) (lo .snd) (uo .snd)
     where module P = PathPullback (View.j (observe L)) (View.φ (observe U))

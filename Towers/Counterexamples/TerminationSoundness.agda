@@ -123,13 +123,12 @@ private
   stuck = S.span stopped (FullInclusion _ _) (𝟙⟨ stopped ⟩)
 
 stuckSound : isSound stuck
-stuckSound .fst _ _ = idEquiv _ .snd
-stuckSound .snd _ _ = idEquiv _ .snd
+stuckSound _ _ = idEquiv _ .snd
 
 stuckAdjunction : AdjunctionUpToSimple (aligned stuck)
   (identityLag Bottom) (λ {x} {y} → identityLag stopped {x} {y})
   (𝟙⟨ stopped ⟩) (idTrans (𝟙⟨ stopped ⟩))
-stuckAdjunction = alignedAdjunction stuck (stuckSound .snd)
+stuckAdjunction = alignedAdjunction stuck stuckSound
   (𝟙⟨ stopped ⟩) (idTrans (𝟙⟨ stopped ⟩))
   (λ _ _ → idEquiv _ .snd) _ _ (λ _ → refl , refl) (λ _ → refl , refl)
 

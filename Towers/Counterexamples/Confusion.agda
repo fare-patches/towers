@@ -9,7 +9,7 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Bool using (true; false; true≢false)
 open import Cubical.Data.Unit using (tt)
 open import Cubical.Data.Empty using (⊥)
-open import Cubical.Data.Sigma using (snd; _,_)
+open import Cubical.Data.Sigma using (_,_)
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
 open import Towers.Soundness using (isSound)
@@ -50,7 +50,7 @@ notFullyFaithful h = nonfaithful (fullyFaithful→faithful agreed h)
 interpretation = Meaning.Descent.meaning agreed full locallyInjective
 
 ambiguousNotSound : isSound ambiguous → ⊥
-ambiguousNotSound h = nonfaithful (fullyFaithful→faithful ambiguous (h .snd))
+ambiguousNotSound h = nonfaithful (fullyFaithful→faithful ambiguous h)
 
 agreedNotSound : isSound agreed → ⊥
-agreedNotSound h = notFullyFaithful (h .snd)
+agreedNotSound h = notFullyFaithful h

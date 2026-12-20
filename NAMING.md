@@ -37,7 +37,8 @@ See [Writing in Towers](WRITING.md) for how to explain a construction.
 
 * **Totality** here for implementations means every abstract state has a representative.
   In computability theory, a total computable function halts on every input.
-* **Soundness** here for implementations means the concrete span legs are full embeddings.
+* **Soundness** of an aligned implementation means that the concrete leg is fully faithful.
+  The current skew definition also requires each concrete leg to embed states.
   In logic, soundness means that derivability implies semantic consequence.
 * **Realizability** here for implementations means being able to find a concrete state
   through which to prolong and implement an abstract computation.

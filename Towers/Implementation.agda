@@ -8,8 +8,8 @@
   the lower abstract state by a path in the middle computation. The path
   pullback also matches transitions, including their effects.
 
-  Neither leg is constrained. Towers.Soundness states when j presents
-  O as a full subcategory of C.
+  Neither leg is constrained. Towers.Soundness asks whether each concrete
+  transition lifts uniquely once its two witnesses are fixed.
 -}
 module Towers.Implementation where
 

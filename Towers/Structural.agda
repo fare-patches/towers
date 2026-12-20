@@ -7,8 +7,8 @@
   For example, two machine states may represent the same source state.
   This violates functionality if the machine states are distinct, but
   is compatible with injectivity. Even a single machine state may have
-  several witnesses with the same meaning. Soundness additionally
-  requires the concrete leg to embed states.
+  several witnesses with the same meaning. Both injectivity and
+  soundness allow such duplicates.
 
   Locally, fix two representatives x and y. Apply the same questions
   to the relation between transitions φ(x) → φ(y) and j(x) → j(y).
