@@ -1,12 +1,12 @@
 # Towers of Implementations in Cubical Category Theory
 
 Towers formalizes implementations, their composition and the choices
-preserved by comparisons in Agda. It builds on [Cubical with spans and comma categories][cubical].
+preserved by comparisons in Agda. It builds on [Cubical with spans and comma categories](https://github.com/fare-patches/cubical/tree/spans).
 
 ## Checking the proofs
 
 Use Agda 2.8.0. Register `cubical.agda-lib` from the
-[pinned Cubical revision][cubical] in your Agda libraries file.
+[pinned Cubical revision](https://github.com/fare-patches/cubical/tree/6e060dc0af1a7357a760f9117f2c9bd4f8dc58ef) in your Agda libraries file.
 Cubical is the only dependency. From the repository root, run
 
 ```sh
@@ -20,11 +20,9 @@ is installed as `agda-2.8`, run `make check AGDA=agda-2.8`.
 The full check includes examples and counterexamples. Import
 `Towers.Skew` to use the skew implementation theory without loading either.
 
-[cubical]: https://github.com/fare-patches/cubical/tree/6e060dc0af1a7357a760f9117f2c9bd4f8dc58ef
+[cubical]: 
 
 ## Implementations
-
-[Naming conventions](NAMING.md) distinguish existence from chosen witnesses.
 
 An [implementation](Towers/Implementation.agda) of an abstract computation $A$
 in a concrete computation $C$ is an arbitrary span $A \xleftarrow{\phi} O \xrightarrow{j} C$.
@@ -46,6 +44,8 @@ For example, `Towers.Completeness` re-exports
 
 The [annotated bibliography](towers.bib) connects the proofs to prior work
 and points out where the hypotheses differ.
+
+[Naming conventions](NAMING.md) distinguish existence from chosen witnesses.
 
 ## Papers and talks by François-René Rideau
 
@@ -74,6 +74,6 @@ unpublished manuscript, 2017 ([PDF](http://fare.tunes.org/files/fci2017/fci.pdf)
 [BostonHaskell in 2016](https://youtu.be/heU8NyX5Hus)
 ([slides](http://fare.tunes.org/files/cs/fci-bh2016.pdf)),
 [Lisp NYC in 2017](https://www.meetup.com/LispNYC/events/237759785/)
-([slides](http://fare.tunes.org/files/cs/fci-ln2017.pdf) (no surviving archived video?),
+([slides](http://fare.tunes.org/files/cs/fci-ln2017.pdf) (no surviving archived video?)),
 and at [LambdaConf 2018](https://youtu.be/fH51qhI3hq0)
 ([slides](http://fare.tunes.org/files/cs/fci-lc2018.pdf)).
