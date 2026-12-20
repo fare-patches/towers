@@ -77,9 +77,14 @@ and Concrete in definitions and theorem statements. A reader asking
 whether concrete work makes abstract progress should see which is which.
 Use symmetry inside the proof whenever it helps.
 
-For a shared construction, start with the span from **Home** (left)
-to **Away** (right).
-Home is the notional point of departure. Name every state and transition
+**By default, the abstract computation is Home and the concrete
+computation is Away.** Give the direct witness in this orientation
+first. We realize an abstract state, do the work in the concrete
+computation and observe the result back in the abstract computation.
+Make the exchange explicit when starting from the concrete side.
+
+The first span goes from Home (left) to Away (right).
+Home is the point of departure. Name every state and transition
 relative to that choice, including those on the return span. In
 [Crossings](Towers/Skew/Base.agda) the return span points back, so
 `Coming.homeState` uses its right leg. Time still goes forward.

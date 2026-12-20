@@ -1,7 +1,8 @@
 {-
-  We start at Home and do some work Away. A span relates the two
-  computations. Each witness in W pairs a state at home with one
-  away. Each transition in W pairs a transition on each side.
+  By default we start in the abstract computation (Home) and do
+  the work in the concrete computation (Away). A witness w in W
+  pairs the abstract state homeState w with the concrete state
+  awayState w. A transition in W pairs a transition on each side.
 
   To realize a source state on a machine, put the source on the
   left and the machine on the right. To start at the machine and

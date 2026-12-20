@@ -66,9 +66,10 @@ reverseSkew : ∀ {ℓ} {Home Away : Computation {ℓ}} →
 reverseSkew I .going = coming I
 reverseSkew I .coming = going I
 
--- In the usual orientation the abstract computation is home.
--- Realization takes us to the concrete computation. Observation
--- brings us back. With the machine at home the roles are reversed.
+-- By default the abstract computation is Home and the concrete
+-- computation is Away. We leave with a realization witness r and
+-- return with an observation witness o. Use reverseSkew to start
+-- from the concrete side.
 open SkewImplementation public renaming (going to realize; coming to observe)
 
 -- A realization r and an observation o each name two states.
