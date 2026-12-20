@@ -6,7 +6,8 @@
   reports as set. A separate event is still observable in the run.
 
   The first example gives an adjunction up to a simple advance.
-  The second has a concrete roundtrip but no recovery by a silent advance.
+  The second admits an excursion through the abstract level, but
+  no silent advance can recover the erased event.
 -}
 module Towers.Examples.Adjunction where
 
@@ -22,14 +23,14 @@ open import Cubical.Categories.Functors.Constant
 open import Cubical.Categories.NaturalTransformation.Base
 open import Towers.Implementation
 open import Towers.Skew.Graphs
-open import Towers.Skew.Roundtrip
+open import Towers.Skew.Excursion
 open import Towers.Test
-open import Towers.Skew.Roundtrip.Properties
+open import Towers.Skew.Excursion.Properties
 open import Towers.Skew.Transposition
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Counterexamples.Fixtures.Effects using (Effects; Silent)
 
-open ConcreteRoundtrip
+open ExcursionThroughAbstract
 
 -- Observation reports a set flag. Realization forgets the flag but
 -- retains a separate event. Returning may set the flag, never the event.
@@ -84,17 +85,17 @@ noReportReachesUnset : (c : Category.ob Effects) →
 noReportReachesUnset c h = h .fst tt
 
 -- The realization span is unsound. Its concrete leg identifies the event
--- with the identity, violating faithfulness. The roundtrip still translates runs,
+-- with the identity, violating faithfulness. The excursion still translates runs,
 -- but no silent advance can restore the lost distinction.
 private
   lossy = graphs (Constant Silent Effects tt) (Constant Effects Silent tt)
 
-  eraseEvent : ConcreteRoundtrip lossy
+  eraseEvent : ExcursionThroughAbstract lossy
   eraseEvent .realizeTransition _ _ _ = tt
   eraseEvent .before _ _ _ = refl
   eraseEvent .after _ _ _ = refl
 
-lossyTransformation : RoundtripNaturalTransformation lossy
+lossyTransformation : ExcursionNaturalTransformation lossy
 lossyTransformation = toNaturalTransformation lossy eraseEvent
 
 noSilentRoundtripRecovery :

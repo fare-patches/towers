@@ -17,11 +17,11 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Budget
-open import Towers.Skew.Roundtrip
+open import Towers.Skew.Excursion
 open import Towers.Skew.Transposition
 
 open SkewImplementation
-open ConcreteRoundtrip
+open ExcursionThroughAbstract
 open AdjunctionUpToSimple
 open Functor
 open NatTrans

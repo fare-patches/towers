@@ -173,25 +173,25 @@ goes from the earlier meaning to the later one.
 * [`Resumption`](Towers/Skew/Resumption.agda) reaches a realization of
   the exact observed meaning. `resumePrefix` then uses prefix completeness
   to realize an abstract transition with possible overshoot.
-* [`ConcreteRoundtrip`](Towers/Skew/Roundtrip.agda) supplies
+* [`ExcursionThroughAbstract`](Towers/Skew/Excursion.agda) supplies
   `realizeTransition`. The caller specifies the starting observation,
   the destination representative and the abstract transition. The result
   is a concrete transition between those endpoints. `SimpleRealization`
   relates the abstract and concrete simplicity tests.
-* [`AbstractRoundtrip`](Towers/Skew/Roundtrip.agda) supplies
+* [`ExcursionThroughConcrete`](Towers/Skew/Excursion.agda) supplies
   `observeTransition`. Given a starting realization, a final observation
   and a concrete transition, it computes the abstract effect naturally
-  in both endpoints. This is `ConcreteRoundtrip` on `reverseSkew I`.
+  in both endpoints. This is `ExcursionThroughAbstract` on `reverseSkew I`.
   For aligned implementations, full faithfulness of the concrete leg
   suffices. [`observedEffectsCompose`](Towers/Skew/EffectMeaning.agda)
   proves that taking the graph of this operation respects composition.
 
 ### Adjunctions and simple transitions
 
-* [`concreteRoundtripEquiv`](Towers/Skew/Roundtrip/Properties.agda) identifies
-  a concrete roundtrip with a natural transformation between the outer
+* [`excursionThroughAbstractEquiv`](Towers/Skew/Excursion/Properties.agda) identifies
+  an excursion through the abstract level with a natural transformation between the outer
   legs of observation followed by realization, composed by comma.
-  `abstractRoundtripEquiv` applies the same result to the reversed implementation.
+  `excursionThroughConcreteEquiv` applies the same result to the reversed implementation.
   Neither equivalence requires an adjunction.
 * [`AdjunctionUpToSimple`](Towers/Skew/Transposition.agda) is an optional
   law on transitions between specified representatives. Realization goes
@@ -224,8 +224,8 @@ goes from the earlier meaning to the later one.
   and simple identities we recover Cubical's ordinary O ⊣ R in both
   directions. [The flag example](Towers/Examples/Adjunction.agda)
   needs a genuine advance and distinguishes two effects at one state.
-  A second example erases that distinction. It admits a concrete
-  roundtrip but cannot satisfy the recovery laws with a silent lag.
+  A second example erases that distinction. It admits an excursion
+  through the abstract level but cannot satisfy the recovery laws with a silent lag.
 * [`leftAdjunction` and `rightAdjunction`](Towers/Skew/Unitors.agda)
   concern a different pair of operations. On the comma apexes,
   removing an identity layer is left adjoint to inserting it on the

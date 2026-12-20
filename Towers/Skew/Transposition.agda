@@ -20,10 +20,10 @@ import Cubical.Categories.Span.Base as S
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
-open import Towers.Skew.Roundtrip
+open import Towers.Skew.Excursion
 
 open SkewImplementation
-open ConcreteRoundtrip
+open ExcursionThroughAbstract
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   private
@@ -38,13 +38,13 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     interpreting T .realize = S.span R.O R.j (R.φ ∘F T)
 
   TransitionInterpretation : Functor R.O R.O → Type ℓ
-  TransitionInterpretation T = ConcreteRoundtrip (interpreting T)
+  TransitionInterpretation T = ExcursionThroughAbstract (interpreting T)
 
   record AdjunctionUpToSimple (P : Test A) (S : Test C)
       (T : Functor R.O R.O) (advance : NatTrans (𝟙⟨ R.O ⟩) T) : Type ℓ where
     no-eta-equality
     field
-      down : ConcreteRoundtrip I
+      down : ExcursionThroughAbstract I
       up : TransitionInterpretation T
       abstractSimple : ∀ r → P (Functor.F-hom R.φ (advance ⟦ r ⟧))
       concreteSimple : ∀ r → S (R.effect (advance ⟦ r ⟧))

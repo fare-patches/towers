@@ -12,10 +12,10 @@ open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Comma using (commaCompose)
 open import Towers.Skew.Base
-open import Towers.Skew.Roundtrip
+open import Towers.Skew.Excursion
 
 open SkewImplementation
-open ConcreteRoundtrip
+open ExcursionThroughAbstract
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C) where
@@ -29,8 +29,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   composeSkew .realize = commaCompose (realize U) (realize L)
   composeSkew .observe = commaCompose (observe L) (observe U)
 
-  module _ (E : ConcreteRoundtrip U) (D : ConcreteRoundtrip L) where
-    realizationCompose : ConcreteRoundtrip composeSkew
+  module _ (E : ExcursionThroughAbstract U) (D : ExcursionThroughAbstract L) where
+    realizationCompose : ExcursionThroughAbstract composeSkew
     realizationCompose .realizeTransition ((v , o) , s) ((r , w) , t) h =
       D .realizeTransition v w ((s M.⋆ E .realizeTransition o r h) M.⋆ t)
     realizationCompose .before {((v , o) , s)} {((v' , o') , s')}
@@ -61,10 +61,10 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C) where
   -- Observe below first. The realization lag precedes the reported
   -- middle effect and the observation lag follows it.
-  module _ (hi : AbstractRoundtrip U) (lo : AbstractRoundtrip L) where
+  module _ (hi : ExcursionThroughConcrete U) (lo : ExcursionThroughConcrete L) where
     private both = realizationCompose (reverseSkew L) (reverseSkew U) lo hi
 
-    observationCompose : AbstractRoundtrip (composeSkew U L)
+    observationCompose : ExcursionThroughConcrete (composeSkew U L)
     observationCompose .realizeTransition = both .realizeTransition
     observationCompose .before = both .before
     observationCompose .after = both .after

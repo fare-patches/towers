@@ -1,15 +1,16 @@
 {-
-  We name a roundtrip after the level we leave and return to.
-  The caller supplies a transition at the level we visit.
-  The result is a transition at the level we started from.
+  An excursion goes through the level where the caller supplies a
+  transition. Through the abstract level, we use a source step to
+  produce a machine run. Through the concrete level, we use a machine
+  run to report a source transition.
 
-  A concrete roundtrip starts and ends at the machine. Suppose we
-  stop with 3 in register 5. The debugger shows x = 3. We request
+  For an excursion through the abstract level, suppose we stop with
+  3 in register 5. The debugger shows x = 3. We request
   the source step x := x + 1 and specify that x must be in register 7
   on resumption. The result is a machine run from the stopped state
   to the chosen state with 4 in register 7.
 
-  An abstract roundtrip starts and ends at the source program. We
+  For an excursion through the concrete level, we
   resume with x = 4, let the machine run and observe x = 9 at the
   next stop. Given that machine run, the debugger reports the source
   transition that took us from x = 4 to x = 9.
@@ -28,14 +29,14 @@
   might relate two stops, recording both the change from x = 3 to
   x = 4 and the instructions that made the change.
 
-  Each roundtrip uses one witness of each kind. Together they give
+  Each excursion uses one witness of each kind. Together they give
   both endpoints at both levels. Their order tells us which trip
   we are making.
 
-    ConcreteRoundtrip   O to R   source transition in, machine run out
-    AbstractRoundtrip   R to O   machine run in, source transition out
+    ExcursionThroughAbstract   O to R   source transition in, machine run out
+    ExcursionThroughConcrete   R to O   machine run in, source transition out
 -}
-module Towers.Skew.Roundtrip where
+module Towers.Skew.Excursion where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Categories.Category
@@ -54,7 +55,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- Observation o tells us where the source transition starts.
   -- Realization r tells us where the machine run must end.
   -- Read ⋆ from left to right.
-  record ConcreteRoundtrip : Type ℓ where
+  record ExcursionThroughAbstract : Type ℓ where
     no-eta-equality
     field
       -- At o we know what the machine state means. Given a source
@@ -108,16 +109,16 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- the roles of source and machine with reverseSkew lets us reuse
   -- the same definition. Now before moves between two resumptions
   -- and after moves between two stops. Time still runs forward.
-  AbstractRoundtrip : Type ℓ
-  AbstractRoundtrip = ConcreteRoundtrip (reverseSkew I)
+  ExcursionThroughConcrete : Type ℓ
+  ExcursionThroughConcrete = ExcursionThroughAbstract (reverseSkew I)
 
   -- Given the observation operation and the actual machine run
   -- f from r to o, report the source transition from the state we
   -- resumed to the state the debugger now displays.
-  observeTransition : AbstractRoundtrip → (r : R.ob) (o : O.ob) →
+  observeTransition : ExcursionThroughConcrete → (r : R.ob) (o : O.ob) →
     C [ R.concreteState r , O.concreteState o ] →
     A [ R.abstractState r , O.abstractState o ]
-  observeTransition = ConcreteRoundtrip.realizeTransition
+  observeTransition = ExcursionThroughAbstract.realizeTransition
 
 module _ {ℓ} (C : Computation {ℓ}) where
   -- With C implementing itself by the identity span, both witnesses
@@ -126,14 +127,14 @@ module _ {ℓ} (C : Computation {ℓ}) where
   -- Pass the requested h down and the executed f up unchanged.
   -- Both sides of each law then compute to the same composite.
   private identity = aligned (idImpl C)
-  open ConcreteRoundtrip
+  open ExcursionThroughAbstract
 
-  realizationId : ConcreteRoundtrip identity
+  realizationId : ExcursionThroughAbstract identity
   realizationId .realizeTransition _ _ h = h
   realizationId .before _ _ _ = refl
   realizationId .after _ _ _ = refl
 
-  observationId : AbstractRoundtrip identity
+  observationId : ExcursionThroughConcrete identity
   observationId .realizeTransition _ _ f = f
   observationId .before _ _ _ = refl
   observationId .after _ _ _ = refl
@@ -157,6 +158,6 @@ module _ {ℓ} (C : Computation {ℓ}) where
     realizeTransition : AbstractTransitions[O,R] ⇒ ConcreteTransitions[O,R]
     observeTransition : ConcreteTransitions[R,O] ⇒ AbstractTransitions[R,O]
 
-  Skew.Roundtrip.Properties gives the equivalent formulation on the
+  Skew.Excursion.Properties gives the equivalent formulation on the
   comma composite.
 -}

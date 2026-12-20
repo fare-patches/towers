@@ -14,8 +14,8 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Observation.Base using (Observability)
 open import Towers.Skew.Base
-open import Towers.Skew.Roundtrip
-  using (AbstractRoundtrip; observeTransition)
+open import Towers.Skew.Excursion
+  using (ExcursionThroughConcrete; observeTransition)
 open import Towers.Skew.Budget using (module Budgeted)
 
 open SkewImplementation
@@ -33,7 +33,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     C [ R.concrete r , O.φ ⟅ o ⟆ ] → Type ℓ
 
   -- Every natural observation gives a correspondence by its graph.
-  observedEffects : AbstractRoundtrip I → TransitionCorrespondence
+  observedEffects : ExcursionThroughConcrete I → TransitionCorrespondence
   observedEffects read r o h f = observeTransition I read r o f ≡ h
 
   ForwardObservation : TransitionCorrespondence → Test C → Type ℓ

@@ -20,8 +20,8 @@ open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
-open import Towers.Skew.Roundtrip
-  using (AbstractRoundtrip; observeTransition)
+open import Towers.Skew.Excursion
+  using (ExcursionThroughConcrete; observeTransition)
 open import Towers.Skew.Forward
 open import Towers.Skew.Budget using (module Budgeted)
 
@@ -36,7 +36,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   isEffectMeaningUnique rel = ∀ r o (f : C [ R.concrete r , O.φ ⟅ o ⟆ ]) →
     isContr (Σ[ h ∈ A [ R.φ ⟅ r ⟆ , O.concrete o ] ] rel r o h f)
 
-  observedMeaning : (read : AbstractRoundtrip I) →
+  observedMeaning : (read : ExcursionThroughConcrete I) →
     isEffectMeaningUnique (observedEffects I read)
   observedMeaning read r o f = isContrSingl (observeTransition I read r o f)
 
@@ -97,8 +97,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)
-         (up down : Test M) (hi : AbstractRoundtrip U)
-         (lo : AbstractRoundtrip L) where
+         (up down : Test M) (hi : ExcursionThroughConcrete U)
+         (lo : ExcursionThroughConcrete L) where
   private module B = Budgeted U L up down
 
   -- Composing the two graphs retains a middle effect and its proof.
