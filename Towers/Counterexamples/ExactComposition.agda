@@ -24,7 +24,7 @@ open import Cubical.Categories.Span.Base using (converseSpan)
 open import Cubical.Categories.Span.Relation using (fullyFaithfulLeftCompose)
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Completeness using (Completeness; liftAlong)
+open import Towers.Realizability using (StrongRealizability; liftAlong)
 open import Towers.Soundness using (soundCompose)
 open import Towers.Skew.Base
 open import Towers.Skew.Lag using (After; bind)
@@ -58,7 +58,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   totalObservationExactCompose :
     {middle : Test M} {first second combined : Test C} →
     ComposableTests {C = C} first second combined →
-    Completeness (converseSpan (observe L)) middle second →
+    StrongRealizability (converseSpan (observe L)) middle second →
     TotalObservation U middle → TotalObservation L first →
     TotalObservation composeExact combined
   totalObservationExactCompose {middle} {first} {second} {combined}
@@ -78,7 +78,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   -- budget may be larger than either input budget.
   resumeCompose : {middle : Test M} {first second combined : Test C} →
     ComposableTests {C = C} first second combined →
-    Completeness (realize L) middle second →
+    StrongRealizability (realize L) middle second →
     Resumption U middle → Resumption L first →
     Resumption composeExact combined
   resumeCompose {middle} {second = second} combine liftMiddle hi lo

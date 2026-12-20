@@ -1,8 +1,18 @@
 {-
-  Completeness lifts an abstract transition from a specified
-  representative. Each layer chooses its own tests for simplicity.
+  Given a concrete representative, how closely can we follow a
+  requested abstract transition? StrongRealizability matches the
+  transition exactly. WeakRealizability allows any continuation.
+  Realizability (in Towers.Observation.Base) tests that continuation.
+
+  A debugger might have to stop just after a requested assignment,
+  be allowed to run on to any later safe point, or have permission
+  to run on only while no further output is produced.
+
+  For strong realizability the abstract test selects the requests
+  and the concrete test constrains their lifts. Neither test permits
+  changing the requested abstract transition.
 -}
-module Towers.Completeness.Base where
+module Towers.Realizability.Base where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Unit using (Unit*)
@@ -27,15 +37,15 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
 
   -- The caller chooses the prefix. The implementation chooses the
   -- continuation, with no simplicity requirement on either part.
-  PrefixCompleteness : Type ℓ
-  PrefixCompleteness = (x : O.ob) {z : Category.ob A}
+  WeakRealizability : Type ℓ
+  WeakRealizability = (x : O.ob) {z : Category.ob A}
     (h : A [ φ ⟅ x ⟆ , z ]) →
     Σ[ y ∈ O.ob ] Σ[ f ∈ O.Hom[ x , y ] ] Σ[ k ∈ A [ z , φ ⟅ y ⟆ ] ]
       Functor.F-hom φ f ≡ (h ⋆⟨ A ⟩ k)
 
 -- Apply the modality to each answer, so a mere lift of each transition
 -- does not require choosing a single function that supplies all lifts.
-module ModalCompleteness (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
+module ModalStrongRealizability (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
                     (I : Implementation A C) where
   open View I
   open Modality (ModalFamily.modalityAt D {ℓ}) using (◯)
@@ -43,18 +53,18 @@ module ModalCompleteness (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
   -- The abstract test selects requests. The concrete test constrains
   -- the run that answers each request. The caller supplies the starting
   -- representative x and the implementation chooses the destination.
-  Completeness : Test A → Test C → Type ℓ
-  Completeness isSimpleA isSimpleC = (x : O.ob) {z : Category.ob A}
+  StrongRealizability : Test A → Test C → Type ℓ
+  StrongRealizability isSimpleA isSimpleC = (x : O.ob) {z : Category.ob A}
     (h : A [ φ ⟅ x ⟆ , z ]) → isSimpleA h → ◯ (Realization I isSimpleC x h)
 
   -- The test designates abstract steps. Their concrete realizations
   -- may be arbitrary transitions.
-  StepCompleteness : Test A → Type ℓ
-  StepCompleteness atomic = Completeness atomic (λ _ → Unit* {ℓ})
+  StrongStepRealizability : Test A → Type ℓ
+  StrongStepRealizability atomic = StrongRealizability atomic (λ _ → Unit* {ℓ})
 
-  CompletenessForAllTransitions : Type ℓ
-  CompletenessForAllTransitions =
-    Completeness (λ _ → Unit* {ℓ}) (λ _ → Unit* {ℓ})
+  StrongRealizabilityForAllTransitions : Type ℓ
+  StrongRealizabilityForAllTransitions =
+    StrongRealizability (λ _ → Unit* {ℓ}) (λ _ → Unit* {ℓ})
 
   -- Conversion lifts the abstract identity along a path of meanings.
   Convertibility : Type ℓ
@@ -62,14 +72,14 @@ module ModalCompleteness (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
     ◯ (Σ[ f ∈ O.Hom[ x , y ] ] Functor.F-hom φ {x} {y} f ≡
       subst (λ a → A [ φ ⟅ x ⟆ , a ]) p (Category.id A))
 
--- Completeness and Convertibility supply witnesses. Their is-prefixed
+-- StrongRealizability and Convertibility supply witnesses. Their is-prefixed
 -- variants assert existence separately for each request.
-open ModalCompleteness identityFamily public
-  using (Completeness; StepCompleteness; CompletenessForAllTransitions
+open ModalStrongRealizability identityFamily public
+  using (StrongRealizability; StrongStepRealizability; StrongRealizabilityForAllTransitions
         ; Convertibility)
-open ModalCompleteness propTruncFamily public using () renaming
-  ( Completeness to isComplete
-  ; StepCompleteness to isStepComplete
-  ; CompletenessForAllTransitions to isCompleteForAllTransitions
+open ModalStrongRealizability propTruncFamily public using () renaming
+  ( StrongRealizability to isStronglyRealizable
+  ; StrongStepRealizability to isStrongStepRealizable
+  ; StrongRealizabilityForAllTransitions to isStronglyRealizableForAllTransitions
   ; Convertibility to isConvertible
   )

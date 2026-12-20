@@ -1,7 +1,7 @@
 {-
   Observability extends any concrete prefix from an observable state
-  by a simple suffix. Composition uses completeness of the lower layer
-  to realize the suffix requested by the upper layer.
+  by a simple suffix. For composition the lower layer needs strong
+  realizability to match the upper layer's recovery suffix exactly.
 -}
 module Towers.Observation.Base where
 
@@ -29,7 +29,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   Observability isSimple = (x : O.ob) → ObservabilityFrom isSimple x
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
-  -- Prefix completeness with a tested abstract overshoot.
+  -- The abstract request may be followed by a suffix that passes the test.
   Realizability : Test A → Type ℓ
   Realizability = Observability (converseSpan I)
 

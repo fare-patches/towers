@@ -18,7 +18,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Completeness
+open import Towers.Realizability
 open import Towers.Observation.Base using (Observability)
 open import Towers.Structural using (SplitFull)
 open import Towers.Progress.Base
@@ -39,7 +39,7 @@ module _ {ℓ} where
 
   module _ {A M C : Computation {ℓ}} (U : Implementation A M)
     (L : Implementation M C) (P : Test A) (Q : Test M) (R : Test C) where
-    progressCompose : ProgressPreservationFor U P Q → Completeness L Q R →
+    progressCompose : ProgressPreservationFor U P Q → StrongRealizability L Q R →
       ProgressPreservationFor (U I⋆ L) P R
     progressCompose hi lo ((x , y) , p) h ph with hi x h ph
     ... | m , u , qu , pu with liftAlong L {Q} {R} lo y (sym p)

@@ -13,7 +13,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Completeness
+open import Towers.Realizability
 open import Towers.Skew.Base
 open import Towers.Skew.Excursion using (module Excursion; ExcursionThroughAbstract)
 open import Towers.Structural using (SplitTotal)
@@ -42,19 +42,19 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   ... | r , p = r , p , _ , small o r p
 
   -- Observation supplies o. Resumption reaches a realization of
-  -- exactly its meaning. Only then may prefix completeness overshoot
+  -- exactly its meaning. Only then may weak realizability overshoot
   -- the next transition. The path p transports it across equality.
   resumePrefix : {S : Test C} → Resumption S →
-    PrefixCompleteness (realize I) → (o : O.O.ob) {z : Category.ob A} →
+    WeakRealizability (realize I) → (o : O.O.ob) {z : Category.ob A} →
     (h : A [ O.concrete o , z ]) →
     Σ[ r ∈ R.O.ob ] Σ[ p ∈ R.φ ⟅ r ⟆ ≡ O.concrete o ]
     Σ[ d ∈ C [ O.φ ⟅ o ⟆ , R.concrete r ] ] S d ×
     (Σ[ y ∈ R.O.ob ] Σ[ g ∈ R.O [ r , y ] ] Σ[ k ∈ A [ z , R.φ ⟅ y ⟆ ] ]
       Functor.F-hom R.φ g ≡
         (subst (λ a → A [ a , z ]) (sym p) h ⋆⟨ A ⟩ k))
-  resumePrefix resume complete o {z} h with resume o
+  resumePrefix resume weaklyRealizable o {z} h with resume o
   ... | r , p , d , sd = r , p , d , sd ,
-    complete r (subst (λ a → A [ a , z ]) (sym p) h)
+    weaklyRealizable r (subst (λ a → A [ a , z ]) (sym p) h)
 
 module _ {ℓ} {A C : Computation {ℓ}} where
   alignedResumption : (I : Implementation A C) (S : Test C) →

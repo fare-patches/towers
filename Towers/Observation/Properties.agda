@@ -11,7 +11,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Completeness.Base
+open import Towers.Realizability.Base
 open import Towers.Paths
 open import Towers.Structural using (SplitFull)
 open import Towers.Observation.Base
@@ -22,9 +22,9 @@ open Functor
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open View I
 
-  realizable→prefixComplete : {P : Test A} →
-    Realizability I P → PrefixCompleteness I
-  realizable→prefixComplete real x h with real x h
+  realizable→weaklyRealizable : {P : Test A} →
+    Realizability I P → WeakRealizability I
+  realizable→weaklyRealizable real x h with real x h
   ... | y , g , k , _ , eq = y , g , k , eq
 
   extendAlong : {isSimple : Test C} → Observability I isSimple →
@@ -55,7 +55,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     MiddleCompatible {M = M} isSimpleMU isSimpleML →
     ComposableTests {C = C} lowerSuffix liftedSuffix compositeSuffix →
     Observability U isSimpleMU → Observability L lowerSuffix →
-    Completeness L isSimpleML liftedSuffix →
+    StrongRealizability L isSimpleML liftedSuffix →
     Observability (U I⋆ L) compositeSuffix
   observableCompose {isSimpleMU} compat combine hi lo lifting ((x , y) , p) f
     with lo y f
@@ -148,7 +148,7 @@ module _ {ℓ} where
       (isSimpleM : Test M) (r l : ℕ) →
       Observability U isSimpleM →
       Observability L (budget r) →
-      Completeness L isSimpleM (budget l) →
+      StrongRealizability L isSimpleM (budget l) →
       Observability (U I⋆ L) (budget (r + l))
     boundedObservableCompose subadditive isSimpleM r l =
       observableCompose U L {isSimpleM} {isSimpleM}

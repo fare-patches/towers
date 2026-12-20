@@ -13,7 +13,7 @@
   Locally, fix two representatives x and y. Apply the same questions
   to the relation between transitions φ(x) → φ(y) and j(x) → j(y).
   Thus local totality fixes the destination representative in advance,
-  whereas completeness lets the implementation choose it.
+  whereas strong realizability lets the implementation choose it.
 
   Local surjectivity is fullness of j. Local injectivity only requires
   agreement of abstract transitions when concrete transitions agree.

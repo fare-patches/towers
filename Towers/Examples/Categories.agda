@@ -5,7 +5,7 @@
   extra data and requirements on comparisons.
 
   For example, two debuggers may both require bounded observability
-  and completeness. One may need comparisons to preserve a mapping
+  and strong realizability. One may need comparisons to preserve a mapping
   from machine states to source locations. The other may reconstruct
   that mapping after migration. Even with the same properties and
   data, they need different notions of comparison.
@@ -36,7 +36,7 @@ open import Towers.Structural
   using (splitTotalDecoration; splitLocallyTotalDecoration)
 open import Towers.Test using (SimpleComputation)
 open import Towers.Observation.Composition
-  using (observableAndCompleteDecoration)
+  using (observableAndStronglyRealizableDecoration)
 
 module _ {ℓ : Level} where
   -- Soundness is a proposition. Forgetful and preserving comparisons
@@ -51,14 +51,14 @@ module _ {ℓ : Level} where
     homotopyCategory SoundBicategory
 
   -- Comparisons may ignore the chosen recoveries and lifts.
-  ObservableAndCompleteBicategory :
+  ObservableAndStronglyRealizableBicategory :
     WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
-  ObservableAndCompleteBicategory =
-    decorated (Spans ℓ ℓ) SimpleComputation.base observableAndCompleteDecoration
+  ObservableAndStronglyRealizableBicategory =
+    decorated (Spans ℓ ℓ) SimpleComputation.base observableAndStronglyRealizableDecoration
 
-  ObservableAndCompleteCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
-  ObservableAndCompleteCategory =
-    homotopyCategory ObservableAndCompleteBicategory
+  ObservableAndStronglyRealizableCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
+  ObservableAndStronglyRealizableCategory =
+    homotopyCategory ObservableAndStronglyRealizableBicategory
 
   TotalLocallyTotalBicategory :
     WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ

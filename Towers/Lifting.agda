@@ -15,13 +15,13 @@ open import Cubical.Modalities.Family
 open import Cubical.Modalities.Modality using (Modality)
 open import Towers.Implementation
 open import Towers.Structural using (◯Total; ◯LocallyTotal)
-open import Towers.Completeness.Base
-  using (Realization; module ModalCompleteness)
+open import Towers.Realizability.Base
+  using (Realization; module ModalStrongRealizability)
 
 module Decomposition (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
                      (I : Implementation A C) where
   open View I
-  open ModalCompleteness D I
+  open ModalStrongRealizability D I
   open ModalFamily D using (bind; fmap)
   open Modality (ModalFamily.modalityAt D {ℓ}) using (◯)
 
@@ -40,9 +40,9 @@ module Decomposition (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
         (substRefl {B = λ d → A [ b , d ]} (Category.id A)) ∙
        Category.⋆IdR A f ∙ sym (substRefl {B = λ d → A [ a , d ]} f))
 
-  completeConvertible→locallyTotal :
-    CompletenessForAllTransitions → Convertibility → ◯LocallyTotal D I
-  completeConvertible→locallyTotal comp convert x y h =
+  stronglyRealizableConvertible→locallyTotal :
+    StrongRealizabilityForAllTransitions → Convertibility → ◯LocallyTotal D I
+  stronglyRealizableConvertible→locallyTotal comp convert x y h =
     bind (comp x h tt*) λ { (z , f , _ , p , q) →
       fmap (λ { (g , r) → (f ⋆⟨ O ⟩ g) ,
         (Functor.F-seq φ {x} {z} {y} f g ∙
@@ -50,9 +50,9 @@ module Decomposition (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
          whisker (Functor.F-hom φ {x} {z} f) p ∙ fromPathP q) })
         (convert z y p) }
 
-  totalLocallyTotal→completeForAllTransitions :
-    ◯Total D I × ◯LocallyTotal D I → CompletenessForAllTransitions
-  totalLocallyTotal→completeForAllTransitions (total , local) x {a} h _ =
+  totalLocallyTotal→stronglyRealizableForAllTransitions :
+    ◯Total D I × ◯LocallyTotal D I → StrongRealizabilityForAllTransitions
+  totalLocallyTotal→stronglyRealizableForAllTransitions (total , local) x {a} h _ =
     bind (total a) λ { (y , p) →
       subst (λ b → (u : A [ φ ⟅ x ⟆ , b ]) →
         ◯ (Realization I (λ _ → Unit* {ℓ}) x u))
@@ -61,13 +61,13 @@ module Decomposition (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
 
   decomposition :
     ((◯Total D I × ◯LocallyTotal D I) →
-      ◯Total D I × CompletenessForAllTransitions × Convertibility) ×
-    ((◯Total D I × CompletenessForAllTransitions × Convertibility) →
+      ◯Total D I × StrongRealizabilityForAllTransitions × Convertibility) ×
+    ((◯Total D I × StrongRealizabilityForAllTransitions × Convertibility) →
       ◯Total D I × ◯LocallyTotal D I)
   decomposition .fst w = w .fst ,
-    totalLocallyTotal→completeForAllTransitions w ,
+    totalLocallyTotal→stronglyRealizableForAllTransitions w ,
     locallyTotal→convertible (w .snd)
-  decomposition .snd (t , c , v) = t , completeConvertible→locallyTotal c v
+  decomposition .snd (t , c , v) = t , stronglyRealizableConvertible→locallyTotal c v
 
 open Decomposition identityFamily public
 open Decomposition propTruncFamily public using () renaming

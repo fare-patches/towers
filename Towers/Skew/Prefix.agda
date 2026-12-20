@@ -18,7 +18,7 @@
   a witness of this enlarged span at the original state (split totality).
   For transitions, Observability amounts to lifting every concrete run
   from a witness whose stored prefix is the identity. We prove both
-  implications for this restricted form of completeness.
+  implications for this restricted form of Strong Realizability.
 -}
 module Towers.Skew.Prefix where
 
@@ -34,7 +34,7 @@ open import Cubical.Data.Unit using (Unit*; tt*)
 open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Structural using (SplitTotal; SplitSurjective)
 open import Towers.Observation.Base using (Observability)
-open import Towers.Completeness.Base using (Realization)
+open import Towers.Realizability.Base using (Realization)
 open import Towers.Skew.Base
 open import Towers.Comma using (commaComposeWithLag)
 open import Towers.Skew.Totality
@@ -111,17 +111,17 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- Lift any run f ending at z. Its destination in P records how
   -- to continue from z to an observation. S tests that continuation.
   -- Unit* imposes no further test on the resulting abstract transition.
-  CompleteFromObservations : Type ℓ
-  CompleteFromObservations = (x : V.O.ob) {z : C.ob}
+  StrongRealizabilityFromObservations : Type ℓ
+  StrongRealizabilityFromObservations = (x : V.O.ob) {z : C.ob}
     (f : C [ V.concrete x , z ]) →
     Realization P (λ _ → Unit* {ℓ}) (exactPoint x) f
 
   -- Recovery k reaches observation y and passes S by sk. The concrete
   -- effect of g is f followed by k. This equality eq supplies the
   -- commuting square from the identity prefix at x to k at z.
-  observable→completeFromObservations :
-    Observability I S → CompleteFromObservations
-  observable→completeFromObservations obs x {z} f with obs x f
+  observable→strongRealizabilityFromObservations :
+    Observability I S → StrongRealizabilityFromObservations
+  observable→strongRealizabilityFromObservations obs x {z} f with obs x f
   ... | y , g , k , sk , eq =
     (((z , y) , k) , sk) ,
     ((f , g) , C.⋆IdL (V.effect g) ∙ eq) , tt* , refl , refl
@@ -129,9 +129,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- The lift returns h ending at w, with paths p and q identifying
   -- w and h with z and f. Transport k, its test evidence and the
   -- equation from the square together to recover the requested run.
-  completeFromObservations→observable :
-    CompleteFromObservations → Observability I S
-  completeFromObservations→observable complete x {z} f with complete x f
+  strongRealizabilityFromObservations→observable :
+    StrongRealizabilityFromObservations → Observability I S
+  strongRealizabilityFromObservations→observable liftRun x {z} f with liftRun x f
   ... | (((w , y) , k) , sk) , ((h , g) , square) , _ , p , q =
     y , g , subst (λ (a : Σ[ b ∈ C.ob ] C [ V.concrete x , b ]) →
       Σ[ d ∈ C [ a .fst , V.concrete y ] ]

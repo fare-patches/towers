@@ -12,7 +12,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Completeness.Base
+open import Towers.Realizability.Base
 open import Towers.Observation
 open import Towers.Parallel.Base
 
@@ -32,10 +32,10 @@ module _ {ℓ} where
       (λ i → r i .snd .snd .fst) , (λ i → r i .snd .snd .snd .fst) ,
       funExt (λ i → r i .snd .snd .snd .snd)
 
-    complete : (P : (i : Index) → Test (A i)) (Q : (i : Index) → Test (C i)) →
-      ((i : Index) → Completeness (I i) (P i) (Q i)) →
-      Completeness independent (pointwise A P) (pointwise C Q)
-    complete P Q lifts x h sh =
+    stronglyRealizable : (P : (i : Index) → Test (A i)) (Q : (i : Index) → Test (C i)) →
+      ((i : Index) → StrongRealizability (I i) (P i) (Q i)) →
+      StrongRealizability independent (pointwise A P) (pointwise C Q)
+    stronglyRealizable P Q lifts x h sh =
       let r = λ (i : Index) → lifts i (x i) (h i) (sh i) in
       (λ i → r i .fst) , (λ i → r i .snd .fst) ,
       (λ i → r i .snd .snd .fst) ,

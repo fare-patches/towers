@@ -21,7 +21,7 @@ and [module guidelines](https://github.com/agda/cubical/blob/cd2edd6d92eab909f2d
 * Use camelCase. CapitalizeTypes, start terms and lemmas with lowercase,
   and prefix propositional properties with `is`. For existence properties,
   distinguish mere existence (`isTotal`) from choices (`SplitTotal`).
-  For lifts, use `Completeness` for choices and `isComplete` for existence.
+  For lifts, use `StrongRealizability` for choices and `isStronglyRealizable` for existence.
 * Reserve `Strong` for a property that implies the ordinary one.
   Use `Preserving` when comparisons must respect chosen witnesses.
 * Keep shared proofs with their subject. Put theorems needing extra imports
@@ -40,7 +40,7 @@ and [module guidelines](https://github.com/agda/cubical/blob/cd2edd6d92eab909f2d
 * **Soundness** here for implementations means the concrete span legs are full embeddings.
   In logic, soundness means that derivability implies semantic consequence.
 * **Realizability** here for implementations means being able to find a concrete state
-  through which to prolong and and implement an abstract computation.
+  through which to prolong and implement an abstract computation.
   In logic it concerns computational evidence for formulas.
 * **Observability** here for implementations means being able to find an abstract state
   through which to prolong and recover the meaning of a concrete computation.

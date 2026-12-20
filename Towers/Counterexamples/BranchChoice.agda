@@ -17,7 +17,7 @@ import Cubical.Categories.Span as S
 open import Towers.Implementation
 open import Cubical.Data.Unit using (Unit; tt; tt*)
 open import Towers.Test using (Test)
-open import Towers.Completeness.Base using (CompletenessForAllTransitions)
+open import Towers.Realizability.Base using (StrongRealizabilityForAllTransitions)
 open import Towers.Observation.Base using (Observability)
 open import Towers.Skew.Prefix
 open import Towers.Skew.Residual
@@ -113,9 +113,9 @@ private
 identityObserves : Observability upper anyLag
 identityObserves x {z} f = z , f , Category.id M , tt , sym (Category.⋆IdR M f)
 
-exactStarts : CompleteFromObservations upper anyLag tt
+exactStarts : StrongRealizabilityFromObservations upper anyLag tt
 exactStarts =
-  observable→completeFromObservations upper anyLag tt identityObserves
+  observable→strongRealizabilityFromObservations upper anyLag tt identityObserves
 
 private
   noJoin : ∀ y → M [ b , y ] → M [ c , y ] → ⊥
@@ -127,9 +127,9 @@ noResidual : Residual M anyLag {a} {b} {c}
   (zero-≤ , ≤-refl , ≤-refl) (≤-refl , zero-≤ , ≤-refl) → ⊥
 noResidual (y , g , k , _) = noJoin y g k
 
-arbitraryStartsFail : CompletenessForAllTransitions delayed → ⊥
-arbitraryStartsFail complete
-  with complete (((a , b) , (zero-≤ , ≤-refl , ≤-refl)) , tt)
+arbitraryStartsFail : StrongRealizabilityForAllTransitions delayed → ⊥
+arbitraryStartsFail stronglyRealizable
+  with stronglyRealizable (((a , b) , (zero-≤ , ≤-refl , ≤-refl)) , tt)
             {c} (≤-refl , zero-≤ , ≤-refl) tt*
 ... | (((w , y) , k) , _) , ((_ , g) , _) , _ , p , _ =
   noJoin y g (subst (λ z → M [ z , y ]) p k)

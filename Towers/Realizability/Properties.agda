@@ -1,7 +1,7 @@
 {-
-  Lift transitions along paths and compose complete implementations.
+  Lift transitions along paths and compose strongly realizable implementations.
 -}
-module Towers.Completeness.Properties where
+module Towers.Realizability.Properties where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Unit using (Unit*; tt*)
@@ -10,7 +10,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Completeness.Base
+open import Towers.Realizability.Base
 open import Towers.Observation.Base using (Observability)
 
 open Category
@@ -20,7 +20,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open View I
 
   liftAlong : {isSimpleA : Test A} {isSimpleC : Test C} →
-    Completeness I isSimpleA isSimpleC →
+    StrongRealizability I isSimpleA isSimpleC →
     (x : O .ob) {m z : A .ob} (p : φ ⟅ x ⟆ ≡ m)
     (h : A [ m , z ]) → isSimpleA h →
     Σ[ y ∈ O .ob ] Σ[ g ∈ O [ x , y ] ] isSimpleC (j .F-hom g) ×
@@ -32,28 +32,28 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
     (lifting x)
 
 module _ {ℓ} (X : Computation {ℓ}) where
-  completeId : (P : Test X) → Completeness (idImpl X) P P
-  completeId P x {y} h sh = y , h , sh , refl , refl
+  stronglyRealizableId : (P : Test X) → StrongRealizability (idImpl X) P P
+  stronglyRealizableId P x {y} h sh = y , h , sh , refl , refl
 
-  stepCompleteId : (atomic : Test X) → StepCompleteness (idImpl X) atomic
-  stepCompleteId atomic x {y} h _ = y , h , tt* , refl , refl
+  strongStepRealizableId : (atomic : Test X) → StrongStepRealizability (idImpl X) atomic
+  strongStepRealizableId atomic x {y} h _ = y , h , tt* , refl , refl
 
-  prefixCompleteId : PrefixCompleteness (idImpl X)
-  prefixCompleteId x {z} h = z , h , Category.id X , sym (X .⋆IdR h)
+  weaklyRealizableId : WeakRealizability (idImpl X)
+  weaklyRealizableId x {z} h = z , h , Category.id X , sym (X .⋆IdR h)
 
-  completeAllId : CompletenessForAllTransitions (idImpl X)
-  completeAllId = completeId (λ _ → Unit* {ℓ})
+  stronglyRealizableAllId : StrongRealizabilityForAllTransitions (idImpl X)
+  stronglyRealizableAllId = stronglyRealizableId (λ _ → Unit* {ℓ})
 
 module _ {ℓ} {A M C : Computation {ℓ}}
     (U : Implementation A M) (L : Implementation M C) where
 
-  completeCompose :
+  stronglyRealizableCompose :
     {isSimpleA : Test A} {isSimpleMU isSimpleML : Test M} {isSimpleC : Test C} →
     MiddleCompatible {M = M} isSimpleMU isSimpleML →
-    Completeness U isSimpleA isSimpleMU →
-    Completeness L isSimpleML isSimpleC →
-    Completeness (U I⋆ L) isSimpleA isSimpleC
-  completeCompose {_} {_} {isSimpleML} {isSimpleC} compat hi lo
+    StrongRealizability U isSimpleA isSimpleMU →
+    StrongRealizability L isSimpleML isSimpleC →
+    StrongRealizability (U I⋆ L) isSimpleA isSimpleC
+  stronglyRealizableCompose {_} {_} {isSimpleML} {isSimpleC} compat hi lo
     ((x , y) , p) h ph
     with hi x h ph
   ... | u , f , qf , eq
@@ -63,14 +63,14 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     sg , eq
 
   -- A single abstract step can require a non-atomic middle transition.
-  stepCompleteCompose : (atomic : Test A) →
-    StepCompleteness U atomic → CompletenessForAllTransitions L →
-    StepCompleteness (U I⋆ L) atomic
-  stepCompleteCompose atomic = completeCompose {atomic} (λ _ s → s)
+  strongStepRealizableCompose : (atomic : Test A) →
+    StrongStepRealizability U atomic → StrongRealizabilityForAllTransitions L →
+    StrongStepRealizability (U I⋆ L) atomic
+  strongStepRealizableCompose atomic = stronglyRealizableCompose {atomic} (λ _ s → s)
 
-  completeAllCompose : CompletenessForAllTransitions U →
-    CompletenessForAllTransitions L → CompletenessForAllTransitions (U I⋆ L)
-  completeAllCompose = completeCompose (λ _ s → s)
+  stronglyRealizableAllCompose : StrongRealizabilityForAllTransitions U →
+    StrongRealizabilityForAllTransitions L → StrongRealizabilityForAllTransitions (U I⋆ L)
+  stronglyRealizableAllCompose = stronglyRealizableCompose (λ _ s → s)
 
   private
     module VU = View U
@@ -79,12 +79,12 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   -- The lower layer overshoots by d. Observe d from the upper
   -- endpoint, then lift just the simple recovery suffix s exactly.
   -- Both layers now agree on the middle effect m ⋆ d ⋆ s.
-  prefixCompleteCompose :
+  weaklyRealizableCompose :
     {isSimpleMU isSimpleML : Test M} {isSimpleC : Test C} →
     MiddleCompatible {M = M} isSimpleMU isSimpleML →
-    Observability U isSimpleMU → Completeness L isSimpleML isSimpleC →
-    PrefixCompleteness U → PrefixCompleteness L → PrefixCompleteness (U I⋆ L)
-  prefixCompleteCompose compat observe liftSuffix hi lo ((x , y) , p) h
+    Observability U isSimpleMU → StrongRealizability L isSimpleML isSimpleC →
+    WeakRealizability U → WeakRealizability L → WeakRealizability (U I⋆ L)
+  weaklyRealizableCompose compat observe liftSuffix hi lo ((x , y) , p) h
     with hi x h
   ... | u , f , k , upper
     with lo y (subst (λ a → M [ a , VU.concrete u ]) p (VU.effect f))

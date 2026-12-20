@@ -15,7 +15,7 @@ open import Towers.Skew.Base
 open import Towers.Skew.Forward
 open import Towers.Skew.Discrepancy
 open import Towers.Implementation
-open import Towers.Completeness.Properties using (prefixCompleteId)
+open import Towers.Realizability.Properties using (weaklyRealizableId)
 open import Towers.Observation.Properties using (observableId)
 open import Towers.Test using (Test)
 open import Towers.Skew.Resumption
@@ -75,6 +75,6 @@ reportsSetFlag = refl
 -- Resume at false and take the irreversible step to true.
 resumeSetsFlag :
   resumePrefix (aligned flags) {anyStep} (alignedResumption flags anyStep tt)
-    (prefixCompleteId Bottom) false {true} (λ _ → tt)
+    (weaklyRealizableId Bottom) false {true} (λ _ → tt)
     .snd .snd .snd .snd .fst ≡ true
 resumeSetsFlag = refl
