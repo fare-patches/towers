@@ -187,7 +187,14 @@ goes from the earlier meaning to the later one.
   proves that taking the graph of this operation respects composition.
 * Both directions share the `Excursion` record. `takeHome` returns the transition
   at the home level. `before` and `after` move the departure and return
-  boundaries. `commute` combines them to transport a commuting square.
+  boundaries. `commute` combines them to transport a commuting square.[^excursion-functors]
+
+[^excursion-functors]: One could start with functors and obtain the span
+    case via the functors induced by each span. For $X \xleftarrow{p} S \xrightarrow{q} Y$, restrict along $p$ and left Kan extend along $q$
+    to go from $[X,\mathbf{Set}]$ to $[Y,\mathbf{Set}]$. Passing to
+    opposite categories gives the direction of Grandis’s two forward
+    units. We work directly with spans to retain the chosen witnesses
+    and check their lag budgets. See [Grandis2005 and Baumann2025](towers.bib).
 
 ### Adjunctions and simple transitions
 
