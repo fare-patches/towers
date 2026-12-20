@@ -16,8 +16,8 @@ open import Towers.Skew.Lag public
 open import Towers.Skew.Totality public
 open import Towers.Skew.Prefix public
 open import Towers.Skew.Resumption public
-open import Towers.Skew.Diagonal public
-open import Towers.Skew.Diagonal.Properties public
+open import Towers.Skew.Roundtrip public
+open import Towers.Skew.Roundtrip.Properties public
 open import Towers.Skew.Transposition public
 open import Towers.Skew.AlignedAdjunction public
 open import Towers.Skew.Interpretation public

@@ -15,11 +15,11 @@ open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
-open import Towers.Skew.Diagonal
+open import Towers.Skew.Roundtrip
 open import Towers.Skew.Transposition
 
 open Functor
-open DownwardDiagonal
+open ConcreteRoundtrip
 open AdjunctionUpToSimple
 
 private
@@ -46,7 +46,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   module _ (ff : isFullyFaithful φ) where
     private module L = HomLift φ ff
 
-    alignedRealization : DownwardDiagonal (aligned I)
+    alignedRealization : ConcreteRoundtrip (aligned I)
     alignedRealization .realizeTransition x y h =
       effect (invEq (L.hom x y) h)
     alignedRealization .before f z h =
@@ -81,10 +81,10 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
       alignedAdjunction .up = alignedInterpretation
       alignedAdjunction .abstractSimple = p
       alignedAdjunction .concreteSimple = s
-      alignedAdjunction .abstractRoundTrip x y h =
+      alignedAdjunction .abstractRoundtripRecovery x y h =
         F-seq φ _ _ ∙ cong (λ k → k ⋆⟨ A ⟩ F-hom φ (δ ⟦ y ⟧))
           (cong (F-hom φ) (retEq (J.hom x y) _) ∙ secEq (L.hom x y) h)
-      alignedAdjunction .concreteRoundTrip x y f =
+      alignedAdjunction .concreteRoundtripRecovery x y f =
         cong effect (retEq (L.hom x (T ⟅ y ⟆)) _) ∙ F-seq j _ _ ∙
         cong (λ k → k ⋆⟨ C ⟩ effect (δ ⟦ y ⟧)) (secEq (J.hom x y) f)
 
@@ -94,7 +94,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
          (ff : isFullyFaithful (View.j I)) where
   private read = alignedRealization (converseSpan I) ff
 
-  alignedObservation : UpwardDiagonal (aligned I)
+  alignedObservation : AbstractRoundtrip (aligned I)
   alignedObservation .realizeTransition = read .realizeTransition
   alignedObservation .before = read .before
   alignedObservation .after = read .after

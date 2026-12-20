@@ -19,7 +19,7 @@ open import Towers.Completeness.Properties using (prefixCompleteId)
 open import Towers.Observation.Properties using (observableId)
 open import Towers.Test using (Test)
 open import Towers.Skew.Resumption
-open import Towers.Skew.Diagonal using (DownwardDiagonal)
+open import Towers.Skew.Roundtrip using (ConcreteRoundtrip)
 open import Towers.Skew.Totality
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Counterexamples.Fixtures.Effects using (Silent)
@@ -42,10 +42,10 @@ private
   flag .observe .S.Span.right .Functor.F-seq _ _ = refl
 
   -- Every realization sets the flag, regardless of the initial state.
-  initialize : DownwardDiagonal flag
-  initialize .DownwardDiagonal.realizeTransition _ _ _ _ = tt
-  initialize .DownwardDiagonal.before _ _ _ = refl
-  initialize .DownwardDiagonal.after _ _ _ = refl
+  initialize : ConcreteRoundtrip flag
+  initialize .ConcreteRoundtrip.realizeTransition _ _ _ _ = tt
+  initialize .ConcreteRoundtrip.before _ _ _ = refl
+  initialize .ConcreteRoundtrip.after _ _ _ = refl
 
 observeNow : TotalObservation flag (λ _ → Unit)
 observeNow c = c , (λ x → x) , tt , c , refl

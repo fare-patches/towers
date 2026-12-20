@@ -3,7 +3,7 @@
   The concrete transition moves forward from the observed state to the
   selected representative. A runtime can choose a representation
   it can reach, even when other representations are inaccessible.
-  DownwardDiagonal allows the caller to specify the destination.
+  ConcreteRoundtrip allows the caller to specify the destination.
 -}
 module Towers.Skew.Resumption where
 
@@ -15,7 +15,7 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Completeness
 open import Towers.Skew.Base
-open import Towers.Skew.Diagonal using (DownwardDiagonal)
+open import Towers.Skew.Roundtrip using (ConcreteRoundtrip)
 open import Towers.Structural using (SplitTotal)
 
 open SkewImplementation
@@ -32,10 +32,10 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 
   -- A realization prefix can change the abstract state. To resume
   -- at the exact meaning we ask for a representative of that state.
-  resumeByRealization : (E : DownwardDiagonal I) (S : Test C) →
+  resumeByRealization : (E : ConcreteRoundtrip I) (S : Test C) →
     SplitTotal (realize I) →
     (∀ o r (p : R.φ ⟅ r ⟆ ≡ O.concrete o) →
-      S (DownwardDiagonal.realizeTransition E o r
+      S (ConcreteRoundtrip.realizeTransition E o r
         (subst (λ a → A [ O.concrete o , a ]) (sym p) (Category.id A)))) →
     Resumption S
   resumeByRealization E S total small o with total (O.concrete o)

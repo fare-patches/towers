@@ -1,13 +1,13 @@
 {-
-  Hom formulation of an adjunction up to a simple forward transition.
-  Fix an observation o and a destination representative r. Realization
-  translates an abstract transition to a concrete transition. Interpretation
-  can finish later, at T r. Both round trips must reproduce the entire
-  input effect followed by the corresponding leg of the same advance.
+  Translating a transition and translating it back must recover the
+  original transition followed by a prescribed advance. The advance
+  depends on the destination representative r alone.
 
-  This is an additional property. The advance must be natural in r,
-  independent of the input transition. No unit for comma composition is assumed.
-  On graphs with the identity advance this recovers O ⊣ R.
+  For example, resuming a program may set a flag. The recovered run
+  must still account for every event before that flag is set.
+
+  This is the hom formulation of an adjunction up to a simple advance.
+  On graphs with identity advance it recovers O ⊣ R.
 -}
 module Towers.Skew.Transposition where
 
@@ -20,10 +20,10 @@ import Cubical.Categories.Span.Base as S
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
-open import Towers.Skew.Diagonal
+open import Towers.Skew.Roundtrip
 
 open SkewImplementation
-open DownwardDiagonal
+open ConcreteRoundtrip
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   private
@@ -38,13 +38,13 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     interpreting T .realize = S.span R.O R.j (R.φ ∘F T)
 
   TransitionInterpretation : Functor R.O R.O → Type ℓ
-  TransitionInterpretation T = DownwardDiagonal (interpreting T)
+  TransitionInterpretation T = ConcreteRoundtrip (interpreting T)
 
   record AdjunctionUpToSimple (P : Test A) (S : Test C)
       (T : Functor R.O R.O) (advance : NatTrans (𝟙⟨ R.O ⟩) T) : Type ℓ where
     no-eta-equality
     field
-      down : DownwardDiagonal I
+      down : ConcreteRoundtrip I
       up : TransitionInterpretation T
       abstractSimple : ∀ r → P (Functor.F-hom R.φ (advance ⟦ r ⟧))
       concreteSimple : ∀ r → S (R.effect (advance ⟦ r ⟧))
@@ -54,10 +54,14 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     interpretTransition = up .realizeTransition
 
     field
-      abstractRoundTrip : ∀ o r h →
+      -- Realize the source transition h from observation o to
+      -- realization r, then interpret the run up to T r.
+      abstractRoundtripRecovery : ∀ o r h →
         interpretTransition o r (down .realizeTransition o r h)
           ≡ h A.⋆ Functor.F-hom R.φ (advance ⟦ r ⟧)
-      concreteRoundTrip : ∀ o r f →
+      -- Interpret the machine run f first, then realize the result
+      -- directly to T r. The same advance accounts for both recoveries.
+      concreteRoundtripRecovery : ∀ o r f →
         down .realizeTransition o (T ⟅ r ⟆) (interpretTransition o r f)
           ≡ f C.⋆ R.effect (advance ⟦ r ⟧)
 
@@ -70,7 +74,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
                 (C [ O.φ ⟅ o ⟆ , R.concrete r ])
   exactTransposition adj o r = iso
     (adj .down .realizeTransition o r) (interpretTransition adj o r)
-    (λ f → adj .concreteRoundTrip o r f ∙
+    (λ f → adj .concreteRoundtripRecovery o r f ∙
       cong (C._⋆_ f) (Functor.F-id R.j) ∙ C.⋆IdR f)
-    (λ h → adj .abstractRoundTrip o r h ∙
+    (λ h → adj .abstractRoundtripRecovery o r h ∙
       cong (A._⋆_ h) (Functor.F-id R.φ) ∙ A.⋆IdR h)

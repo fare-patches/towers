@@ -16,18 +16,18 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Comma using (commaComposeWithLag)
 open import Towers.Skew.Base
-open import Towers.Skew.Diagonal
+open import Towers.Skew.Roundtrip
 open import Towers.Skew.Composition
 
 open SkewImplementation
-open DownwardDiagonal
+open ConcreteRoundtrip
 
 module _ {ℓ} {A C : Computation {ℓ}} {I : SkewImplementation A C} where
   private
     module O = View (observe I)
     module R = View (realize I)
 
-  SimpleRealization : DownwardDiagonal I → Test A → Test C → Type ℓ
+  SimpleRealization : ConcreteRoundtrip I → Test A → Test C → Type ℓ
   SimpleRealization E abstractTest concreteTest =
     ∀ o r (h : A [ O.concrete o , R.φ ⟅ r ⟆ ]) →
       abstractTest h → concreteTest (E .realizeTransition o r h)
@@ -48,10 +48,10 @@ module Budgeted {ℓ} {A M C : Computation {ℓ}}
   composite .realize =
     commaComposeWithLag (realize U) (realize L) realizationLag
 
-  module _ (hi : UpwardDiagonal U) (lo : UpwardDiagonal L) where
+  module _ (hi : AbstractRoundtrip U) (lo : AbstractRoundtrip L) where
     private both = observationCompose U L hi lo
 
-    observation : UpwardDiagonal composite
+    observation : AbstractRoundtrip composite
     observation .realizeTransition r o =
       both .realizeTransition (r .fst) (o .fst)
     observation .before {r} {r'} g o =
@@ -59,10 +59,10 @@ module Budgeted {ℓ} {A M C : Computation {ℓ}}
     observation .after r {o} {o'} g =
       both .after (r .fst) {o .fst} {o' .fst} g
 
-  module _ (E : DownwardDiagonal U) (D : DownwardDiagonal L) where
+  module _ (E : ConcreteRoundtrip U) (D : ConcreteRoundtrip L) where
     private ED = realizationCompose U L E D
 
-    realization : DownwardDiagonal composite
+    realization : ConcreteRoundtrip composite
     realization .realizeTransition o r = ED .realizeTransition (o .fst) (r .fst)
     realization .before {o} {o'} f r =
       ED .before {o .fst} {o' .fst} f (r .fst)
@@ -95,7 +95,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     module B = Budgeted U L (budget up) (budget down)
 
   boundedRealizationCompose :
-    (E : DownwardDiagonal U) (D : DownwardDiagonal L)
+    (E : ConcreteRoundtrip U) (D : ConcreteRoundtrip L)
     {input : Test A} {result : Test C} →
     SimpleRealization E input (budget work) →
     SimpleRealization D (budget ((up + work) + down)) result →

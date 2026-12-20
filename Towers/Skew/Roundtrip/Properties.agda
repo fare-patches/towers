@@ -1,5 +1,5 @@
 {-
-  A downward diagonal assigns a machine run to each source transition
+  A concrete roundtrip assigns a machine run to each source transition
   with specified endpoints. Its two endpoint laws together say that
   translating a commuting square gives a commuting square.
 
@@ -9,14 +9,15 @@
 
   The comma composite of observation followed by realization collects
   these requests. Its outer legs select the initial and final machine
-  states. A diagonal is equivalently a natural transformation between
-  those legs. Reversing the implementation gives the upward version.
+  states. A concrete roundtrip is equivalently a natural transformation
+  between those legs. Reversing the implementation gives the abstract
+  roundtrip.
 
   In the terminology of Baumann2025, §4.2, one can read this as a
   normalized lax counit by factoring each run through its starting
   state. The equivalence below assumes no adjunction.
 -}
-module Towers.Skew.Diagonal.Properties where
+module Towers.Skew.Roundtrip.Properties where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism
@@ -28,10 +29,10 @@ open import Cubical.Categories.NaturalTransformation.Base
 open import Towers.Implementation
 open import Towers.Comma
 open import Towers.Skew.Base
-open import Towers.Skew.Diagonal
+open import Towers.Skew.Roundtrip
 
 open SkewImplementation
-open DownwardDiagonal
+open ConcreteRoundtrip
 open NatTrans
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
@@ -44,10 +45,10 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- A request ((o , r) , h) consists of the starting observation o,
   -- the chosen destination realization r and the source transition h.
   -- Q.φ selects the machine state at o and Q.j the one at r.
-  DiagonalNaturalTransformation : Type ℓ
-  DiagonalNaturalTransformation = NatTrans Q.φ Q.j
+  RoundtripNaturalTransformation : Type ℓ
+  RoundtripNaturalTransformation = NatTrans Q.φ Q.j
 
-  toNaturalTransformation : DownwardDiagonal I → DiagonalNaturalTransformation
+  toNaturalTransformation : ConcreteRoundtrip I → RoundtripNaturalTransformation
   toNaturalTransformation E .N-ob ((o , r) , h) = E .realizeTransition o r h
   toNaturalTransformation E .N-hom
     {((o , r) , h)} {((o' , r') , k)} ((f , g) , square) =
@@ -56,7 +57,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- Conversely, read the component at a request as the machine run.
   -- To recover before, move the observation by f and hold r fixed.
   -- To recover after, move the realization by g and hold o fixed.
-  fromNaturalTransformation : DiagonalNaturalTransformation → DownwardDiagonal I
+  fromNaturalTransformation : RoundtripNaturalTransformation → ConcreteRoundtrip I
   fromNaturalTransformation α .realizeTransition o r h = α ⟦ (o , r) , h ⟧
   fromNaturalTransformation α .before {o} {o'} f r h =
     let k = O.abstractTransition f A.⋆ h
@@ -74,8 +75,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 
   -- Both conversions keep the run itself. The remaining fields are
   -- equalities of transitions, hence propositions because homs are sets.
-  downwardDiagonalEquiv : DownwardDiagonal I ≃ DiagonalNaturalTransformation
-  downwardDiagonalEquiv =
+  concreteRoundtripEquiv : ConcreteRoundtrip I ≃ RoundtripNaturalTransformation
+  concreteRoundtripEquiv =
     isoToEquiv (iso toNaturalTransformation fromNaturalTransformation sec ret)
     where
     sec : ∀ α → toNaturalTransformation (fromNaturalTransformation α) ≡ α
@@ -96,6 +97,6 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- Now the input is a machine run from a realization to an observation.
   -- The two outer legs select its initial and final source states.
-  upwardDiagonalEquiv :
-    UpwardDiagonal I ≃ DiagonalNaturalTransformation (reverseSkew I)
-  upwardDiagonalEquiv = downwardDiagonalEquiv (reverseSkew I)
+  abstractRoundtripEquiv :
+    AbstractRoundtrip I ≃ RoundtripNaturalTransformation (reverseSkew I)
+  abstractRoundtripEquiv = concreteRoundtripEquiv (reverseSkew I)

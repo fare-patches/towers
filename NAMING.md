@@ -173,33 +173,34 @@ goes from the earlier meaning to the later one.
 * [`Resumption`](Towers/Skew/Resumption.agda) reaches a realization of
   the exact observed meaning. `resumePrefix` then uses prefix completeness
   to realize an abstract transition with possible overshoot.
-* [`DownwardDiagonal`](Towers/Skew/Diagonal.agda) supplies
+* [`ConcreteRoundtrip`](Towers/Skew/Roundtrip.agda) supplies
   `realizeTransition`. The caller specifies the starting observation,
   the destination representative and the abstract transition. The result
   is a concrete transition between those endpoints. `SimpleRealization`
   relates the abstract and concrete simplicity tests.
-* [`UpwardDiagonal`](Towers/Skew/Diagonal.agda) supplies
+* [`AbstractRoundtrip`](Towers/Skew/Roundtrip.agda) supplies
   `observeTransition`. Given a starting realization, a final observation
   and a concrete transition, it computes the abstract effect naturally
-  in both endpoints. This is `DownwardDiagonal` on `reverseSkew I`.
+  in both endpoints. This is `ConcreteRoundtrip` on `reverseSkew I`.
   For aligned implementations, full faithfulness of the concrete leg
   suffices. [`observedEffectsCompose`](Towers/Skew/EffectMeaning.agda)
   proves that taking the graph of this operation respects composition.
 
 ### Adjunctions and simple transitions
 
-* [`downwardDiagonalEquiv`](Towers/Skew/Diagonal/Properties.agda) identifies
-  a downward diagonal with a natural transformation between the outer
+* [`concreteRoundtripEquiv`](Towers/Skew/Roundtrip/Properties.agda) identifies
+  a concrete roundtrip with a natural transformation between the outer
   legs of observation followed by realization, composed by comma.
-  `upwardDiagonalEquiv` applies the same result to the reversed implementation.
+  `abstractRoundtripEquiv` applies the same result to the reversed implementation.
   Neither equivalence requires an adjunction.
 * [`AdjunctionUpToSimple`](Towers/Skew/Transposition.agda) is an optional
   law on transitions between specified representatives. Realization goes
   down. Interpretation goes up and may finish at a later representative.
   The forward move is natural in the destination and independent of the
   transition. Its abstract and concrete effects must both be simple.
-  Translating either way and back must give exactly the original effect
-  followed by the corresponding effect of that move.
+  The laws `abstractRoundtripRecovery` and `concreteRoundtripRecovery`
+  require translation and back-translation to recover the original
+  transition followed by the corresponding leg of that move.
 * [`interpretAfterObservation`](Towers/Skew/Interpretation.agda) builds
   the upward translation from observation full faithfulness and a
   compatible choice of checkpoints. Continue concretely to the checkpoint,
@@ -207,7 +208,7 @@ goes from the earlier meaning to the later one.
 * [`alignedAdjunction`](Towers/Skew/AlignedAdjunction.agda) translates
   effects between represented endpoints when both legs are fully faithful.
   [Termination soundness](Towers/Counterexamples/Terminal.agda) is independent
-  of this round-trip law.
+  of these recovery laws.
 * [`adjunctionCompose`](Towers/Skew/AdjunctionComposition.agda) gives
   sufficient conditions for composition. `AdvanceLag` carries the realization
   lag forward along the two advances, respecting changes of representation.
@@ -223,8 +224,8 @@ goes from the earlier meaning to the later one.
   and simple identities we recover Cubical's ordinary O ⊣ R in both
   directions. [The flag example](Towers/Examples/Adjunction.agda)
   needs a genuine advance and distinguishes two effects at one state.
-  A second example erases that distinction. It admits a downward
-  diagonal but cannot satisfy the round-trip laws with a silent lag.
+  A second example erases that distinction. It admits a concrete
+  roundtrip but cannot satisfy the recovery laws with a silent lag.
 * [`leftAdjunction` and `rightAdjunction`](Towers/Skew/Unitors.agda)
   concern a different pair of operations. On the comma apexes,
   removing an identity layer is left adjoint to inserting it on the

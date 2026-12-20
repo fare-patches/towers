@@ -1,20 +1,19 @@
 {-
-  A diagonal translates a transition between witnesses of different
-  kinds. The downward diagonal takes an abstract transition from an
-  observation to a realization and produces a concrete one. The upward
-  diagonal takes a concrete transition from a realization to an
-  observation and produces an abstract one. Both run forward.
+  A roundtrip starts and ends in the same computation, possibly at
+  different states. A concrete roundtrip observes, takes an abstract
+  transition and realizes the result. An abstract roundtrip realizes,
+  takes a concrete transition and observes the result.
 
   For example, a debugger implements a source step from a breakpoint
   to a chosen machine state ready to resume. It then reports
   the source transition from resumption to the next breakpoint.
 
-  Each diagonal is a map of profunctors. For the downward diagonal
+  Each roundtrip is a map of profunctors. For a concrete roundtrip
   these are A(φ_O o, φ_R r) and C(j_O o, j_R r). The laws before and
-  after express naturality in o and r. Skew.Diagonal.Properties gives
+  after express naturality in o and r. Skew.Roundtrip.Properties gives
   the equivalent formulation on the comma composite.
 -}
-module Towers.Skew.Diagonal where
+module Towers.Skew.Roundtrip where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Categories.Category
@@ -32,7 +31,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- I implements A in C. An object o of O witnesses an observation,
   -- and an object r of R witnesses a realization. Each relates a
   -- source state in A to a machine state in C. Read ⋆ left to right.
-  record DownwardDiagonal : Type ℓ where
+  record ConcreteRoundtrip : Type ℓ where
     no-eta-equality
     field
       -- At o we know what the machine state means. Given a source
@@ -88,16 +87,16 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- In general we cannot feed the output of realizeTransition to
   -- observeTransition directly. Realization goes from o to r, while
   -- observation expects a run from a realization to an observation.
-  UpwardDiagonal : Type ℓ
-  UpwardDiagonal = DownwardDiagonal (reverseSkew I)
+  AbstractRoundtrip : Type ℓ
+  AbstractRoundtrip = ConcreteRoundtrip (reverseSkew I)
 
   -- Given the observation operation and the actual machine run
   -- f from r to o, report its source effect from the state we
   -- resumed to the state the debugger now displays.
-  observeTransition : UpwardDiagonal → (r : R.ob) (o : O.ob) →
+  observeTransition : AbstractRoundtrip → (r : R.ob) (o : O.ob) →
     C [ R.concreteState r , O.concreteState o ] →
     A [ R.abstractState r , O.abstractState o ]
-  observeTransition = DownwardDiagonal.realizeTransition
+  observeTransition = ConcreteRoundtrip.realizeTransition
 
 module _ {ℓ} (C : Computation {ℓ}) where
   -- With C implementing itself by the identity span, both witnesses
@@ -106,14 +105,14 @@ module _ {ℓ} (C : Computation {ℓ}) where
   -- Pass the requested h down and the executed f up unchanged.
   -- Both sides of each law then compute to the same composite.
   private identity = aligned (idImpl C)
-  open DownwardDiagonal
+  open ConcreteRoundtrip
 
-  realizationId : DownwardDiagonal identity
+  realizationId : ConcreteRoundtrip identity
   realizationId .realizeTransition _ _ h = h
   realizationId .before _ _ _ = refl
   realizationId .after _ _ _ = refl
 
-  observationId : UpwardDiagonal identity
+  observationId : AbstractRoundtrip identity
   observationId .realizeTransition _ _ f = f
   observationId .before _ _ _ = refl
   observationId .after _ _ _ = refl

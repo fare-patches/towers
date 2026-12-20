@@ -6,7 +6,7 @@
   reports as set. A separate event is still observable in the run.
 
   The first example gives an adjunction up to a simple advance.
-  The second has a downward diagonal but no silent round trip.
+  The second has a concrete roundtrip but no recovery by a silent advance.
 -}
 module Towers.Examples.Adjunction where
 
@@ -22,14 +22,14 @@ open import Cubical.Categories.Functors.Constant
 open import Cubical.Categories.NaturalTransformation.Base
 open import Towers.Implementation
 open import Towers.Skew.Graphs
-open import Towers.Skew.Diagonal
+open import Towers.Skew.Roundtrip
 open import Towers.Test
-open import Towers.Skew.Diagonal.Properties
+open import Towers.Skew.Roundtrip.Properties
 open import Towers.Skew.Transposition
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Counterexamples.Fixtures.Effects using (Effects; Silent)
 
-open DownwardDiagonal
+open ConcreteRoundtrip
 
 -- Observation reports a set flag. Realization forgets the flag but
 -- retains a separate event. Returning may set the flag, never the event.
@@ -62,9 +62,9 @@ delayed .up .before _ _ _ = refl
 delayed .up .after _ _ _ = refl
 delayed .abstractSimple _ = refl
 delayed .concreteSimple _ = refl
-delayed .abstractRoundTrip _ _ h =
+delayed .abstractRoundtripRecovery _ _ h =
   ΣPathP (refl , sym (Category.⋆IdR Effects (h .snd)))
-delayed .concreteRoundTrip _ _ f = sym (Category.⋆IdR Effects f)
+delayed .concreteRoundtripRecovery _ _ f = sym (Category.⋆IdR Effects f)
 
 -- From true there is no transition to false, even for a silent effect.
 noExactInterpretation : TransitionInterpretation layer (𝟙⟨ A ⟩) → ⊥
@@ -84,25 +84,25 @@ noReportReachesUnset : (c : Category.ob Effects) →
 noReportReachesUnset c h = h .fst tt
 
 -- The realization span is unsound. Its concrete leg identifies the event
--- with the identity, violating faithfulness. The diagonal still translates runs,
+-- with the identity, violating faithfulness. The roundtrip still translates runs,
 -- but no silent advance can restore the lost distinction.
 private
   lossy = graphs (Constant Silent Effects tt) (Constant Effects Silent tt)
 
-  eraseEvent : DownwardDiagonal lossy
+  eraseEvent : ConcreteRoundtrip lossy
   eraseEvent .realizeTransition _ _ _ = tt
   eraseEvent .before _ _ _ = refl
   eraseEvent .after _ _ _ = refl
 
-lossyTransformation : DiagonalNaturalTransformation lossy
+lossyTransformation : RoundtripNaturalTransformation lossy
 lossyTransformation = toNaturalTransformation lossy eraseEvent
 
-noSilentRoundTrip :
+noSilentRoundtripRecovery :
   (T : Functor Effects Effects) (δ : NatTrans (𝟙⟨ Effects ⟩) T) →
   AdjunctionUpToSimple lossy idle (λ _ → Unit) T δ → ⊥
-noSilentRoundTrip T δ e =
+noSilentRoundtripRecovery T δ e =
   true≢false (sym (e .abstractSimple tt) ∙
-    sym (e .abstractRoundTrip tt tt true) ∙ e .abstractRoundTrip tt tt false)
+    sym (e .abstractRoundtripRecovery tt tt true) ∙ e .abstractRoundtripRecovery tt tt false)
 
 open import Cubical.Foundations.Equiv using (idEquiv; isEquiv)
 open import Cubical.Foundations.Isomorphism using (iso; isoToIsEquiv)
@@ -196,7 +196,7 @@ checkpointAdjunction .up =
             ; N-hom = NatTrans.N-hom (idTrans finish) })
 checkpointAdjunction .abstractSimple _ = refl
 checkpointAdjunction .concreteSimple _ = refl
-checkpointAdjunction .abstractRoundTrip _ _ h =
+checkpointAdjunction .abstractRoundtripRecovery _ _ h =
   ΣPathP (refl , Category.⋆IdR Effects _)
-checkpointAdjunction .concreteRoundTrip _ _ f =
+checkpointAdjunction .concreteRoundtripRecovery _ _ f =
   ΣPathP (refl , Category.⋆IdR Effects _)

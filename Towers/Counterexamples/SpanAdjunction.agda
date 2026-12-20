@@ -24,7 +24,7 @@ open import Cubical.Categories.Category using (Category)
 open import Towers.Implementation
 open import Towers.Skew.Base
 open import Towers.Skew.Resumption
-open import Towers.Skew.Diagonal using (DownwardDiagonal)
+open import Towers.Skew.Roundtrip using (ConcreteRoundtrip)
 open import Towers.Soundness.Base
 open import Towers.Test
 open import Towers.Counterexamples.Fixtures.Effects using (Silent)
@@ -105,9 +105,9 @@ resume = alignedResumption encoding
 
 -- Even in the forward direction, specifying the destination forces
 -- a conversion between the two isolated representations.
-noDownwardDiagonal : DownwardDiagonal paired → ⊥
-noDownwardDiagonal E =
-  true≢false (DownwardDiagonal.realizeTransition E true false tt)
+noConcreteRoundtrip : ConcreteRoundtrip paired → ⊥
+noConcreteRoundtrip E =
+  true≢false (ConcreteRoundtrip.realizeTransition E true false tt)
 
 open import Towers.Observation.Base using (ObservabilityAndRealizability)
 open import Towers.Progress.Base using (Progress; module Dynamics)
@@ -130,7 +130,7 @@ terminationSound DA DC x {z} f terminal =
 -- Allowing simple prefixes still includes the two zero-lag endpoints.
 noCommaRealization : (P : Test Silent) (S : Test C) →
   P {tt} {tt} tt → S {true} {true} refl →
-  DownwardDiagonal (commaAligned encoding P S) → ⊥
+  ConcreteRoundtrip (commaAligned encoding P S) → ⊥
 noCommaRealization P S p s E = true≢false
-  (DownwardDiagonal.realizeTransition E
+  (ConcreteRoundtrip.realizeTransition E
     (((true , true) , refl) , s) (((tt , false) , tt) , p) tt)

@@ -17,11 +17,11 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Budget
-open import Towers.Skew.Diagonal
+open import Towers.Skew.Roundtrip
 open import Towers.Skew.Transposition
 
 open SkewImplementation
-open DownwardDiagonal
+open ConcreteRoundtrip
 open AdjunctionUpToSimple
 open Functor
 open NatTrans
@@ -165,23 +165,23 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
       hi .up .after (target o) (g .fst .fst) (middle o r f)
     adjunctionCompose .abstractSimple r = hi .abstractSimple (upper r)
     adjunctionCompose .concreteSimple r = lo .concreteSimple (lower r)
-    adjunctionCompose .abstractRoundTrip o r h =
+    adjunctionCompose .abstractRoundtripRecovery o r h =
       let k = hi .down .realizeTransition (target o) (upper r) h
       in cong (interpretTransition hi (target o) (upper r))
-           (cong (factor o r) (lo .abstractRoundTrip (source o) (lower r)
+           (cong (factor o r) (lo .abstractRoundtripRecovery (source o) (lower r)
              ((o .fst .snd M.⋆ k) M.⋆ lag r)) ∙
             retEq (wrap o r , unique o r) k) ∙
-         hi .abstractRoundTrip (target o) (upper r) h
-    adjunctionCompose .concreteRoundTrip o r f =
+         hi .abstractRoundtripRecovery (target o) (upper r) h
+    adjunctionCompose .concreteRoundtripRecovery o r f =
       let k = middle o r f
           s = o .fst .snd
           d = RU.effect (δ ⟦ upper r ⟧)
           e = F-hom RL.φ (ε ⟦ lower r ⟧)
       in cong (lo .down .realizeTransition (source o) (V ⟅ lower r ⟆))
            (cong (M._⋆ next r)
-             (cong (s M.⋆_) (hi .concreteRoundTrip (target o) (upper r) k)
+             (cong (s M.⋆_) (hi .concreteRoundtripRecovery (target o) (upper r) k)
               ∙ sym (M.⋆Assoc s k d)) ∙
             M.⋆Assoc _ d _ ∙ cong ((s M.⋆ k) M.⋆_) (sym (square r)) ∙
             sym (M.⋆Assoc _ _ e) ∙ secEq (wrap o r , unique o r)
               (interpretTransition lo (source o) (lower r) f)) ∙
-         lo .concreteRoundTrip (source o) (lower r) f
+         lo .concreteRoundtripRecovery (source o) (lower r) f

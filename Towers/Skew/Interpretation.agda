@@ -6,7 +6,7 @@
   The concrete delay reaches the checkpoint. The abstract comparison
   goes from its reported meaning to the advanced destination. Both
   move forward. Naturality says these choices respect transitions
-  between realizations. The round-trip and budget laws remain separate.
+  between realizations. The recovery and budget laws remain separate.
 -}
 module Towers.Skew.Interpretation where
 
@@ -16,12 +16,12 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.NaturalTransformation.Base
 open import Towers.Implementation
 open import Towers.Skew.Base
-open import Towers.Skew.Diagonal
+open import Towers.Skew.Roundtrip
 open import Towers.Skew.Transposition
 open import Towers.Skew.AlignedAdjunction using (alignedRealization)
 
 open SkewImplementation
-open DownwardDiagonal
+open ConcreteRoundtrip
 open NatTrans
 open Functor
 

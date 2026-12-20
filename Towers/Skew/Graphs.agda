@@ -20,12 +20,12 @@ open import Cubical.Categories.Adjoint using (module NaturalBijection)
 import Cubical.Categories.Span.Base as S
 open import Towers.Implementation
 open import Towers.Skew.Base
-open import Towers.Skew.Diagonal
+open import Towers.Skew.Roundtrip
 open import Towers.Test
 open import Towers.Skew.Transposition
 
 open SkewImplementation
-open DownwardDiagonal
+open ConcreteRoundtrip
 open NaturalBijection
 
 module _ {ℓ} {A C : Computation {ℓ}}
@@ -61,9 +61,9 @@ module _ {ℓ} {A C : Computation {ℓ}}
       graphAdjunction .abstractSimple a = idsA
       graphAdjunction .concreteSimple a =
         subst S (sym (Functor.F-id R)) idsC
-      graphAdjunction .abstractRoundTrip c a h =
+      graphAdjunction .abstractRoundtripRecovery c a h =
         Iso.ret adjIso h ∙ sym (Category.⋆IdR A h)
-      graphAdjunction .concreteRoundTrip c a f =
+      graphAdjunction .concreteRoundtripRecovery c a f =
         Iso.sec adjIso f ∙ sym (Category.⋆IdR C f) ∙
         cong (λ g → f ⋆⟨ C ⟩ g) (sym (Functor.F-id R))
 
@@ -101,7 +101,7 @@ module _ {ℓ} {A C : Computation {ℓ}}
     observeTriangle c =
       sym (U .before (η ⟦ c ⟧) (O ⟅ c ⟆) C.id) ∙
       cong (U .realizeTransition c (O ⟅ c ⟆)) (C.⋆IdR _) ∙
-      e .abstractRoundTrip c (O ⟅ c ⟆) A.id ∙ A.⋆IdL _
+      e .abstractRoundtripRecovery c (O ⟅ c ⟆) A.id ∙ A.⋆IdL _
 
     realizeTriangle : ∀ a →
       η ⟦ R ⟅ a ⟆ ⟧ C.⋆ Functor.F-hom R (ε ⟦ a ⟧)
@@ -109,4 +109,4 @@ module _ {ℓ} {A C : Computation {ℓ}}
     realizeTriangle a =
       sym (D .after (R ⟅ a ⟆) (ε ⟦ a ⟧) A.id) ∙
       cong (D .realizeTransition (R ⟅ a ⟆) (T ⟅ a ⟆)) (A.⋆IdL _) ∙
-      e .concreteRoundTrip (R ⟅ a ⟆) a C.id ∙ C.⋆IdL _
+      e .concreteRoundtripRecovery (R ⟅ a ⟆) a C.id ∙ C.⋆IdL _
