@@ -47,19 +47,24 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewView I
 
   -- Fix realization r, observation o and concrete transition f before
-  -- asking for the abstract h and evidence relating h to f.
+  -- asking for the abstract transition h. The pair (h , p) contains
+  -- the answer and the evidence p required by rel. isContr supplies
+  -- one such pair and identifies every other valid pair with it.
   isSound : TransitionCorrespondence I → Type ℓ
   isSound rel =
     ∀ r o (f : C [ R.concreteState r , O.concreteState o ]) →
     isContr (Σ[ h ∈ A [ R.abstractState r , O.abstractState o ] ] rel r o h f)
 
-  -- For the graph of read, h must be exactly the answer of takeHome.
+  -- If read itself defines which reports are correct, it suffices
+  -- to return takeHome's answer. This says nothing about whether
+  -- read meets an independently specified correspondence.
   observedEffectsSound : (read : ExcursionThroughConcrete I) →
     isSound (observedEffects I read)
   observedEffectsSound read r o f = isContrSingl (read .takeHome r o f)
 
-  -- A recovery algorithm need only choose where and how to stop.
-  -- The entire prefix and suffix then determine the reported effect.
+  -- Given soundness, the debugger only has to choose an observation
+  -- o and an allowed recovery k to reach it. Soundness interprets
+  -- the entire transition f followed by k, including any effects of k.
   observeFromRecovery : {rel : TransitionCorrespondence I} {S : Test C} →
     isSound rel →
     ((r : R.ob) {z : Category.ob C} → C [ R.concreteState r , z ] →
@@ -68,8 +73,10 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   observeFromRecovery unique recover r f with recover r f
   ... | o , k , sk = o , k , sk , unique r o (f ⋆⟨ C ⟩ k) .fst
 
-  -- The recovery must select a concrete transition. At its endpoint
-  -- mere observability suffices because the witness is unique.
+  -- What if the debugger supplies k and knows its destination c
+  -- is observable, but does not supply o? Here we additionally assume
+  -- that c determines o. This lets us recover o from mere existence.
+  -- Soundness alone allows several witnesses at c.
   observeAtSafePoint : {rel : TransitionCorrespondence I} {S : Test C} →
     isEmbedding O.concreteState → isSound rel →
     ((r : R.ob) {z : Category.ob C} → C [ R.concreteState r , z ] →
@@ -137,8 +144,11 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          where
   private module B = Budgeted U L up down
 
-  -- First interpret below. The two stored lags then determine the
-  -- whole middle transition to interpret above.
+  -- Below, s and v fix how we entered and left the machine.
+  -- Its transition f determines a unique bytecode transition m
+  -- with evidence. Above, r and o fix the source states. Interpret
+  -- the realization lag d, then m, then the observation lag u as
+  -- one transition. Both lags are already fixed by the witnesses.
   soundCompose : isSound U hi →
     isSound L lo → isSound B.composite
       (compositeEffects U L up down hi lo)
