@@ -1,8 +1,18 @@
 {-
-  Put the two simple lags in separate comma apexes. Switching sides
-  starts at the representative already reached. The answer stores
-  the recovery in the opposite apex, so no further lag is needed.
-  Continuing on the same side is a different problem (Skew.Residual).
+  Can we switch levels exactly even if we need extra work to reach
+  a safe point? Yes, if we record that work in the answer. We prove
+  this for observation and realization, and recover the original
+  guarantees when both budgets allow identity transitions.
+
+  A debugger can describe a machine stopped just before a store
+  by saying “finish the store, then read this slot”. The description
+  starts exactly where the machine stopped. Reading the value still
+  requires the store.
+
+  We attach a prefix to each direction of one span by comma
+  composition. Each switch starts where the incoming prefix ended
+  and stores its recovery in the outgoing witness. Continuing on
+  the same side may instead require a residual (Skew.Residual).
 -}
 module Towers.Skew.Alignment where
 
@@ -32,6 +42,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
          (P : Test A) (S : Test C) where
   private module V = View I
 
+  -- P tests the advance in A on the way down. S tests the advance
+  -- in C on the way up. Each remains attached to its own witness.
   commaAligned : SkewImplementation A C
   commaAligned .realize = prefixed I P
   commaAligned .observe = prefixed (converseSpan I) S
@@ -54,6 +66,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
     (cong (λ u → p ⋆⟨ A ⟩ u) (Functor.F-id V.φ) ∙ Category.⋆IdR A p) ,
     (Functor.F-id V.j ∙ sym (Category.⋆IdL C (Category.id C)))
 
+  -- obs supplies k after f. Put k inside the new observation at z.
+  -- The extra transition required outside that observation is now
+  -- the identity. The report still includes the incoming prefix p.
   observeComma : Observability I S →
     ForwardObservation commaAligned commaEffects (identityLag C)
   observeComma obs (((a , x) , p) , _) {z} f with obs x f
@@ -62,6 +77,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
     (p ⋆⟨ A ⟩ Functor.F-hom V.φ g) , g , refl ,
     eq ∙ cong (λ u → u ⋆⟨ C ⟩ k) (sym (Category.⋆IdR C f))
 
+  -- Start with an empty abstract prefix. The external recovery d
+  -- is an identity up to the paths p and q. Use them to move the
+  -- stored recovery k back to z, keeping its budget evidence.
   recoverObservation : (∀ {a} → P (Category.id A {a})) →
     ForwardObservation commaAligned commaEffects (identityLag C) →
     Observability I S
@@ -78,6 +96,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
          (P : Test A) (S : Test C) where
   private skew = commaAligned I P S
 
+  -- Exact here concerns the external recovery in either direction.
+  -- The stored prefixes may still advance both computations.
   ExactSwitches : Type ℓ
   ExactSwitches =
     ForwardObservation skew (commaEffects I P S) (identityLag C) ×

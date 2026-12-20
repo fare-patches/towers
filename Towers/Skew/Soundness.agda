@@ -1,12 +1,19 @@
 {-
-  A concrete checkpoint has at most one witness on each side.
-  Between two checkpoints on the same side every concrete effect
-  has a unique lift. The two sides may still disagree at a state
-  where both are defined.
+  Can we read a concrete checkpoint unambiguously? We ask this
+  separately for observation and realization. On either side, a
+  concrete state has at most one witness, and a concrete transition
+  between witnessed states has exactly one corresponding transition
+  between those witnesses.
 
-  A comma witness also records a middle lag. Different lags may
-  lead to different meanings of the same concrete state, as shown
-  in Counterexamples.SkewUnit.
+  For example, a debugger and a loader may each assign a unique
+  source location to a machine address. These requirements alone
+  do not make them agree with each other at that address.
+
+  Each leg into the concrete computation must be a full embedding.
+  Observation puts that leg on the left, so we exchange the legs
+  before applying isSound. For aligned implementations the same
+  proof works twice. Under comma composition even the choice of lag
+  can change the meaning (Towers.Counterexamples.SkewUnit).
 -}
 module Towers.Skew.Soundness where
 
@@ -20,6 +27,7 @@ open import Towers.Skew.Base
 open SkewImplementation
 
 module _ {ℓ} {A C : Computation {ℓ}} where
+  -- isSound tests the right leg. Both tests below must concern C.
   isSkewSound : SkewImplementation A C → Type ℓ
   isSkewSound I = isSound (realize I) × isSound (converseSpan (observe I))
 

@@ -1,13 +1,19 @@
 {-
-  When observation O and realization R are functors, we can translate
-  a transition and ask what survives the round trip.
+  Suppose observation and realization each compute one answer for
+  every input and respect sequential composition. If translating a
+  transition across and back recovers it exactly, the two translation
+  procedures give an ordinary adjunction. We also derive what happens
+  when the round trip adds a prescribed advance.
 
-  For example, resuming a debugger and stopping it immediately may
-  set a flag. The advance δ records that change at the source level.
+  Resuming a debugger and immediately stopping it may set a flag.
+  Both ways of accounting for the switch must then include the same
+  flag update, even though we asked for no work.
 
-  With identity advance the graph spans recover the adjunction O ⊣ R.
-  In general the unit η still goes from the identity to RO, while
-  the analogue of the counit ε goes from OR to the advance functor T.
+  O reads a concrete state c and R represents an abstract state a.
+  The adjunction O ⊣ R pairs transitions O c → a with transitions
+  c → R a, consistently as c and a vary. Conversely, when both tests
+  admit identities, such an adjunction supplies the exact round trips.
+  With an advance δ, the triangle laws below end at δ and R δ.
 -}
 module Towers.Skew.Graphs where
 
@@ -31,6 +37,8 @@ open NaturalBijection
 module _ {ℓ} {A C : Computation {ℓ}}
          (O : Functor C A) (R : Functor A C) where
 
+  -- A state itself serves as the witness. The other endpoint is
+  -- obtained by applying O on the way up and R on the way down.
   graphs : SkewImplementation A C
   graphs .observe = S.span C (𝟙⟨ C ⟩) O
   graphs .realize = S.span A (𝟙⟨ A ⟩) R
@@ -55,6 +63,8 @@ module _ {ℓ} {A C : Computation {ℓ}}
     ExactGraphAdjunction =
       AdjunctionUpToSimple graphs P S (𝟙⟨ A ⟩) (idTrans (𝟙⟨ A ⟩))
 
+    -- exactTransposition supplies the inverse translations. Moving the
+    -- destination or the start gives the two required naturality laws.
     recoverAdjunction : ExactGraphAdjunction → O ⊣ R
     recoverAdjunction e ._⊣_.adjIso = exactTransposition graphs e _ _
     recoverAdjunction e ._⊣_.adjNatInD f k = e .down .after _ k f
@@ -64,6 +74,8 @@ module _ {ℓ} {A C : Computation {ℓ}}
              (idsC : ∀ {c} → S (Category.id C {c})) (adj : O ⊣ R) where
       open _⊣_ adj
 
+      -- ♭ translates down and ♯ translates up. The inverse laws of the
+      -- bijection give the round trips after we append identity steps.
       graphAdjunction : ExactGraphAdjunction
       graphAdjunction .down .takeHome c a f = f ♭
       graphAdjunction .down .before h a f = sym (adjNatInC' f h)
@@ -109,6 +121,8 @@ module _ {ℓ} {A C : Computation {ℓ}}
         (Functor.F-hom R f) f C.id C.id
         (C.⋆IdR _ ∙ sym (C.⋆IdL _))
 
+    -- Observe the concrete return η at c, then follow ε. The result
+    -- must be the prescribed advance at the observed state O c.
     observeTriangle : ∀ c →
       Functor.F-hom O (η ⟦ c ⟧) A.⋆ ε ⟦ O ⟅ c ⟆ ⟧ ≡ δ ⟦ O ⟅ c ⟆ ⟧
     observeTriangle c =
@@ -116,6 +130,8 @@ module _ {ℓ} {A C : Computation {ℓ}}
       cong (U .takeHome c (O ⟅ c ⟆)) (C.⋆IdR _) ∙
       e .abstractRoundtripRecovery c (O ⟅ c ⟆) A.id ∙ A.⋆IdL _
 
+    -- Start instead at R a. Follow η there by the realization of ε.
+    -- This must implement exactly the advance at a.
     realizeTriangle : ∀ a →
       η ⟦ R ⟅ a ⟆ ⟧ C.⋆ Functor.F-hom R (ε ⟦ a ⟧)
         ≡ Functor.F-hom R (δ ⟦ a ⟧)

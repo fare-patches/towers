@@ -1,13 +1,18 @@
 {-
-  Exact composition requires matching middle states. With independently
-  chosen safe points it can lose every observation and realization.
-  The two flags below admit a forward transition through 10, yet
-  neither 00 nor 11 equals 10. Towers.Examples.Skew checks that comma
-  composition can use both transitions.
+  Requiring two layers to stop at exactly the same middle state
+  can leave the composite with no observations or realizations.
+  Soundness survives even then. It constrains the witnesses we
+  have without promising that we have any.
 
-  Exact matching preserves soundness even in this empty case. The
-  positive results for observation and resumption require the lower
-  layer to realize the transition needed to reach a shared safe point.
+  Two flags can be set independently. The lower layer observes
+  at 00 and realizes at 11. The upper layer uses 10 for both.
+  Neither pair matches, yet 00 → 10 and 10 → 11 are possible.
+  Towers.Examples.Skew uses those transitions to connect the layers.
+
+  Here the pullback requires equality. The positive results show
+  how to reach a common state by doing extra concrete work below,
+  provided the appropriate lower span can lift the middle transition
+  exactly and the concrete budget covers both stages.
 -}
 module Towers.Counterexamples.ExactComposition where
 
@@ -36,6 +41,8 @@ open SkewImplementation
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C) where
+  -- Match realizations from U to L and observations from L to U.
+  -- Neither match records an intervening middle transition.
   composeExact : SkewImplementation A C
   composeExact .realize = realize U I⋆ realize L
   composeExact .observe = observe L I⋆ observe U
@@ -93,10 +100,12 @@ private
   open import Towers.Counterexamples.Fixtures.TwoFlags
   exact = composeExact upper lower
 
+-- The last component would identify the middle states 00 and 10.
 noExactObservation : View.O.ob (observe exact) → ⊥
 noExactObservation z =
   true≢false (sym (cong (λ (x : Category.ob M) → x .fst) (z .snd)))
 
+-- In the opposite direction it would identify 10 and 11.
 noExactRealization : View.O.ob (realize exact) → ⊥
 noExactRealization z =
   true≢false (sym (cong (λ (x : Category.ob M) → x .snd) (z .snd)))

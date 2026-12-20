@@ -1,9 +1,9 @@
 {-
   Can we absorb the lag into the implementation? Suppose that from
   every concrete state we can advance a little and then observe
-  the abstract computation. We can make the advance
-  part of the answer. For each concrete state we now give a pair
-  comprising a way to reach a safe point and an observation there.
+  the abstract computation. We can include the advance in the
+  answer. Each concrete state gets a pair consisting of a transition
+  to a safe point and an observation there.
   We prove that this preserves exactly the choices we had before.
   The same trick works for realization.
 
@@ -22,8 +22,9 @@
   For states this turns totality after a lag into ordinary split
   totality. For transitions it turns Observability into Strong
   Realizability in the reverse direction, restricted to starts with
-  identity lag.
-  The restriction matters even for the identity implementation.
+  identity lag. S must admit identities. Even if S admits every
+  transition, allowing arbitrary starting lags can break the result
+  (Towers.Counterexamples.BranchChoice).
 -}
 module Towers.Skew.Prefix where
 
@@ -46,9 +47,10 @@ open import Towers.Skew.Totality
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
          (S : Test A) where
-  -- Read I from A to C. A witness at a now includes a transition
-  -- from a to the input state of an original witness x, together
-  -- with evidence that the transition passes S.
+  -- The identity layer remembers the input a. The prefix goes from
+  -- a to the input of an original witness x and must pass S. It advances
+  -- the abstract computation when we realize and the concrete computation
+  -- when we instantiate I below with the observation span.
   prefixed : Implementation A C
   prefixed = restrictedCommaCompose (idImpl A) I S
 
@@ -122,6 +124,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
          (S : Test C) (ids : ∀ {c} → S (Category.id C {c})) where
   private
+    -- Here P takes requests in C and answers in A. Its first projection
+    -- records exactly the requested concrete transition f. The second
+    -- records the change g of observations, including recovery.
     P = prefixed (converseSpan I) S
     module V = View I
     module C = Category C

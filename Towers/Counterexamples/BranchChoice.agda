@@ -1,7 +1,16 @@
 {-
-  Every state is observable and represented at both layers.
-  The middle computation can take a → b or a → c. Only a → b makes
-  abstract progress, and only a → c is available below.
+  Each layer can preserve the possibility of progress while the
+  composite loses it. A layer may choose a different branch from
+  the one that made progress useful to its neighbour.
+
+  At a the middle computation can go to b or c. Only b counts as
+  abstract progress. The lower layer can reach only c from a.
+  All three states have representatives, including b.
+
+  The same fork explains two other failures. After choosing b
+  there is no way to catch up with a request for c (Skew.Residual).
+  Even for the identity implementation, attaching that advance to
+  the starting observation breaks the lifting property of Skew.Prefix.
 -}
 module Towers.Counterexamples.BranchChoice where
 
@@ -69,6 +78,8 @@ private
   bound b = ≤-refl
   bound c = ≤-refl
 
+  -- P counts reaching b. Q counts reaching either endpoint. R counts
+  -- reaching c. The upper identity therefore changes the progress test.
   P = rankProgress M atB fst 0
   Q = rankProgress M rank (λ f → ≤-+-≤ (f .fst) (f .snd .fst)) 0
   R = rankProgress C atC (λ f → f .snd .fst) 0
@@ -91,6 +102,8 @@ lowerProgresses b {y} _ p = Cubical.Data.Empty.rec
 lowerProgresses c {y} _ p = Cubical.Data.Empty.rec
   (<-irrefl (≤-trans p (bound y)))
 
+-- The abstract request enables progress at a. Any answer must
+-- reach b, but the lower guard forbids entering b from a.
 compositeFails : Composite.ProgressPreservation → ⊥
 compositeFails preserve
   with preserve ((a , a) , refl) {b} (zero-≤ , ≤-refl , ≤-refl) ≤-refl
@@ -118,6 +131,8 @@ exactStarts =
   observable→strongRealizabilityFromObservations upper anyLag tt identityObserves
 
 private
+  -- Neither terminal branch can reach the other. Even an unlimited
+  -- allowance for extra work cannot supply a common destination.
   noJoin : ∀ y → M [ b , y ] → M [ c , y ] → ⊥
   noJoin a f _ = ¬-<-zero (f .fst)
   noJoin b _ h = ¬-<-zero (h .snd .fst)

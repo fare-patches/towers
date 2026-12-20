@@ -1,8 +1,18 @@
 {-
-  Between represented endpoints a fully faithful leg lets us recover
-  the apex transition. With both legs fully faithful the translations
-  are inverse, and interpretation may also append a natural advance.
-  Nothing here requires an abstract successor to have a representative.
+  Fix two states already represented in both computations. If each
+  transition between them at either level comes from exactly one
+  change of witnesses, we can translate it across and back. We can
+  also account for a prescribed advance at the destination.
+
+  For example, consider two lossless encodings of an event log.
+  Between represented snapshots we can decode a sequence of events
+  and encode it again. This says nothing about whether an arbitrary
+  new snapshot has an encoding.
+
+  Full faithfulness of a leg is exactly what lets us recover the
+  witness transition from its projection. We use the abstract leg
+  for realization and the concrete leg for interpretation. With both,
+  the two round trips retain just the prescribed extra work.
 -}
 module Towers.Skew.AlignedAdjunction where
 
@@ -25,6 +35,9 @@ open AdjunctionUpToSimple
 private
   module HomLift {ℓ} {O X : Computation {ℓ}} (F : Functor O X)
               (ff : isFullyFaithful F) where
+    -- invEq (hom x y) recovers a transition between witnesses x and y.
+    -- pre and post let us recover it before or after extending it at
+    -- either endpoint. These are the two switch laws for an excursion.
     hom : ∀ x y → O [ x , y ] ≃ X [ F ⟅ x ⟆ , F ⟅ y ⟆ ]
     hom x y = F-hom F , ff x y
 
@@ -65,6 +78,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
     alignedInterpretation .before u z f =
       cong (F-hom φ) (cong (λ v → v O.⋆ δ ⟦ z ⟧) (J.pre u z f)
         ∙ O.⋆Assoc u _ _) ∙ F-seq φ u _
+    -- The advance δ at y must commute with the change v from y to z.
+    -- That is the use of naturality below.
     alignedInterpretation .after x {y} {z} v f =
       let u = invEq (J.hom x y) f
       in cong (F-hom φ) (cong (λ w → w O.⋆ δ ⟦ z ⟧) (J.post x v f)
@@ -76,6 +91,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
              (s : ∀ r → S (effect (δ ⟦ r ⟧))) where
       private module L = HomLift φ ff
 
+      -- p and s check the same advance δ against the two budgets.
+      -- In either round trip, recovering the witness transition cancels
+      -- the preceding projection, leaving that advance at the end.
       alignedAdjunction : AdjunctionUpToSimple (aligned I) P S T δ
       alignedAdjunction .down = alignedRealization ff
       alignedAdjunction .up = alignedInterpretation

@@ -1,9 +1,20 @@
 {-
-  One abstract state has two isolated concrete representations.
-  Observing and resuming the same representation is always possible.
-  An ordinary span counit would identify the two representations.
-  In fact the unit and counit alone force realization to be total
-  and functional on states, even before imposing the triangle laws.
+  A system may resume using its current representation even when
+  it cannot convert to another representation of the very same
+  abstract state. Requiring an ordinary adjunction of spans would
+  rule out this freedom of representation.
+
+  Let a single abstract state have two encodings, false and true,
+  with no transition between them. We can observe either and resume
+  in place. Asking to start in false and finish in true fails even
+  when the requested abstract transition does nothing.
+
+  The unit chooses a representation for every abstract state.
+  The counit forces every realization of an observed meaning back
+  to the observed concrete state. Together they force functionality
+  on states before we even ask for the triangle laws. These are
+  maps of spans under pullback composition, a different requirement
+  from translating transitions as in Skew.Transposition.
 -}
 module Towers.Counterexamples.SpanAdjunction where
 
@@ -39,9 +50,13 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     module R = View (realize I)
     module O = View (observe I)
 
+  -- For each a, realize a and observe it back as a. The map out of
+  -- the identity span supplies both witnesses.
   UnitCell : Type ℓ
   UnitCell = SpanMap (idImpl A) (realize I I⋆ observe I)
 
+  -- Here the caller supplies the observation and the realization.
+  -- Mapping their pair to the identity span identifies its endpoints.
   CounitCell : Type ℓ
   CounitCell = SpanMap (observe I I⋆ realize I) (idImpl C)
 
@@ -97,6 +112,7 @@ sound .snd _ _ = idEquiv _ .snd
 observable : (c : Bool) → View.ObservationWitness encoding c
 observable c = c , refl
 
+-- Observe false and choose true to realize the very same meaning.
 noCounit : CounitCell paired → ⊥
 noCounit ε = true≢false (returns paired ε false true refl)
 

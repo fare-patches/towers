@@ -1,14 +1,18 @@
 {-
-  Reassociating a tower preserves each middle transition and its
-  test evidence. Inserting the identity uses an identity lag.
-  Removing it would have to eliminate arbitrary admitted lags.
+  Grouping three layers in either order gives the same answer to a
+  switch request, including the work at both interfaces. Inserting
+  an identity layer is also possible if its budget allows doing
+  nothing. Removing it is a separate problem.
 
-  Reassociation is invertible, while the unit maps go only one way
-  in general. Compare Szlachanyi2012, Definition 2.1, in towers.bib.
-  There one map inserts a unit and the other removes one. Here both
-  maps insert an identity layer.
-  Baumann2025, §2.5, allows lax maps of spans to remove the layer
-  and uses the lag itself to compare the endpoints.
+  For example, group a compiler with a bytecode interpreter first,
+  or group the interpreter with a machine emulator first. A debugger
+  still has to account for the same bytecode and machine transitions.
+  Changing the parentheses changes only where we store them.
+
+  Reassociation is an isomorphism of spans. Both unit maps here
+  insert a layer. In Szlachanyi2012, Definition 2.1, one inserts and
+  one removes. Baumann2025, §2.5, allows the endpoint to change by
+  the lag itself on removal. See Skew.Unitors for that comparison.
 -}
 module Towers.Skew.Laws where
 
@@ -37,6 +41,9 @@ module _ {ℓ} {A M N C : Computation {ℓ}}
     left = restrictedCommaCompose (restrictedCommaCompose U V P) L Q
     right = restrictedCommaCompose U (restrictedCommaCompose V L Q) P
 
+    -- x, y, z are the three layer witnesses. Keep d in M with its
+    -- evidence p and e in N with q. Move the two agreements s and t
+    -- with their respective interfaces when regrouping f, g and h.
     reassociate : Functor (View.O left) (View.O right)
     reassociate .F-ob ((((((x , y) , d) , p) , z) , e) , q) =
       (((x , (((y , z) , e) , q)) , d) , p)
@@ -72,6 +79,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
     module A = Category A
     module C = Category C
 
+  -- Pair x with its abstract state and an empty abstract prefix.
   insertLeft : (P : Test A) → (∀ {x} → P (A.id {x})) →
     SpanMap I (restrictedCommaCompose (idImpl A) I P)
   insertLeft P ids .map .F-ob x = (((φ ⟅ x ⟆ , x) , A.id) , ids)
@@ -84,6 +92,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   insertLeft P ids .leg₁ = Functor≡ (λ _ → refl) (λ _ → refl)
   insertLeft P ids .leg₂ = Functor≡ (λ _ → refl) (λ _ → refl)
 
+  -- Pair x with its concrete state and an empty concrete lag.
   insertRight : (S : Test C) → (∀ {x} → S (C.id {x})) →
     SpanMap I (restrictedCommaCompose I (idImpl C) S)
   insertRight S ids .map .F-ob x = (((x , concrete x) , C.id) , ids)
@@ -119,12 +128,17 @@ module SwitchLaws {ℓ} {A M N C : Computation {ℓ}}
     y = compositeEffects U VL.composite upM downM u vl
     module R = View (realize X.composite)
 
+  -- X groups U with V first, Y groups V with L first. On the way
+  -- up we encounter L first, so observationAssoc goes from Y to X.
   realizationAssoc : SpanIso (realize X.composite) (realize Y.composite)
   realizationAssoc = lagAssoc (realize U) (realize V) (realize L) downM downN
 
   observationAssoc : SpanIso (observe Y.composite) (observe X.composite)
   observationAssoc = lagAssoc (observe L) (observe V) (observe U) upN upM
 
+  -- Repackage an answer without choosing new work. Keep the recovery
+  -- k, the report h, the intermediate transitions n and m, and the
+  -- three explanations t, s and p.
   answerAssoc : (output : Test A) (recovery : Test C) →
     (r : R.O.ob) {z : Category.ob C} (f : C [ R.concrete r , z ]) →
     Iso (SwitchAnswer X.composite x output recovery r f)
@@ -154,6 +168,8 @@ module SwitchLaws {ℓ} {A M N C : Computation {ℓ}}
       second = switchCompose U VL.composite upM downM u vl
         {input} {recovery} {workM} {middleM} {output} addM upper bottom
 
+    -- first and second use the very same three switching procedures.
+    -- After repacking the answer they compute identically, hence refl.
     switchAssoc : (r : R.O.ob) {z : Category.ob C}
       (f : C [ R.concrete r , z ]) (sf : input f) →
       Iso.fun (answerAssoc output recovery r f) (first r f sf) ≡

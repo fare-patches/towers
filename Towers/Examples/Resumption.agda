@@ -1,7 +1,17 @@
 {-
-  A concrete flag can only be set. Observation accepts both states.
-  Realization always produces the initialized state. Setting the flag
-  permits resumption.
+  Resuming at the meaning we just observed can require concrete
+  work. The first example shows how. The second shows why taking
+  an abstract step before choosing a representation is different.
+
+  A machine can set an initialization flag but cannot clear it.
+  The debugger accepts either value, while the loader always sets
+  the flag. If the abstract computation ignores the flag, we can
+  resume by setting it without changing the abstract state.
+
+  Now make the flag visible at both levels. Setting it before we
+  choose a representation means that an immediate observation
+  already reports true. To start at false, resume there first and
+  ask for the transition to true afterwards.
 -}
 module Towers.Examples.Resumption where
 
@@ -47,9 +57,13 @@ private
   initialize .Excursion.before _ _ _ = refl
   initialize .Excursion.after _ _ _ = refl
 
+-- Use the identity at c as the observation prefix, even when c
+-- has not been initialized.
 observeNow : TotalObservation flag (λ _ → Unit)
 observeNow c = c , (λ x → x) , tt , c , refl
 
+-- There is only one abstract state to represent. initialize takes
+-- us to its chosen representation from either observation.
 resume : Resumption flag (λ _ → Unit)
 resume = resumeByRealization flag initialize (λ _ → Unit)
   (λ _ → tt , refl) (λ _ _ _ → tt)

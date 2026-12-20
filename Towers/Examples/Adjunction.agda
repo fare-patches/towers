@@ -1,13 +1,17 @@
 {-
-  A round trip can advance the state while preserving every event.
-  Erasing an event can make recovery impossible.
+  A round trip can change the state and still account for every
+  event. We exhibit a translation that does this, contrast it with
+  one that loses an event, and check that the first kind of recovery
+  can survive composition.
 
-  For example, a machine can omit a flag that the debugger always
-  reports as set. A separate event is still observable in the transition.
+  A machine need not store a flag if the debugger always reports
+  it as set. An independent event still matters. We allow setting
+  the flag on return, but the return itself may never add that event.
 
   The first example gives an adjunction up to a simple advance.
-  The second admits an excursion through the abstract level, but
-  no silent advance can recover the erased event.
+  The second can realize transitions but cannot recover the erased
+  event by a silent advance. The last two constructions exercise
+  Skew.AdjunctionComposition and Skew.Interpretation respectively.
 -}
 module Towers.Examples.Adjunction where
 
@@ -54,6 +58,9 @@ private
 
 open AdjunctionUpToSimple
 
+-- down keeps the event component of h. up supplies the flag
+-- transition and keeps the same event f. finish sets the flag,
+-- so both translations agree on what the return may add.
 delayed : AdjunctionUpToSimple layer simple idle finish setFlag
 delayed .down .takeHome _ _ h = h .snd
 delayed .down .before _ _ _ = refl
@@ -98,6 +105,8 @@ private
 lossyTransformation : ExcursionNaturalTransformation lossy
 lossyTransformation = toNaturalTransformation lossy eraseEvent
 
+-- Try the round trip on the event. The machine sees only its
+-- identity, while the allowed advance cannot account for an event.
 noSilentRoundtripRecovery :
   (T : Functor Effects Effects) (δ : NatTrans (𝟙⟨ Effects ⟩) T) →
   AdjunctionUpToSimple lossy idle (λ _ → Unit) T δ → ⊥
@@ -178,6 +187,9 @@ checkpointSound : isSkewSound checkpointLayer
 checkpointSound = soundId {A = A} , (λ _ _ → idEquiv _ .snd) ,
   (λ _ _ → idEquiv _ .snd)
 
+-- Here the machine actually stores the flag. To interpret a
+-- transition, first set it at the destination. The resulting
+-- checkpoint reports the required meaning without further change.
 checkpointAdjunction : AdjunctionUpToSimple checkpointLayer simple simple
   finish setFlag
 checkpointAdjunction .down .takeHome o r h =

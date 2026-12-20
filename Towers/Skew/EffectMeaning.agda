@@ -1,9 +1,18 @@
 {-
-  Different choices of safe points can give a concrete state different
-  meanings. Once the starting realization and final observation have
-  been supplied, we can still ask for a unique interpretation of the
-  transition, including its evidence. This property survives comma composition
-  even when the composite no longer embeds checkpoints into states.
+  Once we know how execution started and how we observed its end,
+  does the concrete transition have exactly one abstract explanation?
+  We prove that uniqueness with these endpoints fixed survives
+  composition, even when the concrete state alone has several meanings.
+
+  A machine address might be shared by two source locations. Fix
+  which location we entered from and which one the debugger reports.
+  We can now ask what the intervening instructions accomplished
+  without having to infer either location from the address alone.
+
+  We require a unique pair consisting of the explanation and its
+  evidence. In Agda, isContr gives one such pair and identifies
+  every other pair with it. In the composite we first determine the
+  middle transition, then interpret it together with both fixed lags.
 -}
 module Towers.Skew.EffectMeaning where
 
@@ -32,10 +41,13 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     module R = View (realize I)
     module O = View (observe I)
 
+  -- Fix realization r, observation o and concrete transition f before
+  -- asking for the abstract h and evidence relating h to f.
   isEffectMeaningUnique : TransitionCorrespondence I → Type ℓ
   isEffectMeaningUnique rel = ∀ r o (f : C [ R.concrete r , O.φ ⟅ o ⟆ ]) →
     isContr (Σ[ h ∈ A [ R.φ ⟅ r ⟆ , O.concrete o ] ] rel r o h f)
 
+  -- For the graph of read, h must be exactly the answer of takeHome.
   observedMeaning : (read : ExcursionThroughConcrete I) →
     isEffectMeaningUnique (observedEffects I read)
   observedMeaning read r o f = isContrSingl (read .takeHome r o f)
@@ -67,6 +79,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open View I
 
+  -- Full faithfulness of j gives a unique witness transition g over f.
+  -- Projecting g through φ then determines h. No embedding of states
+  -- is needed here because x and y are already fixed.
   alignedMeaning : Functor.isFullyFaithful j →
     isEffectMeaningUnique (aligned I) (alignedEffects I)
   alignedMeaning ff x y f =
@@ -103,6 +118,9 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
   -- Composing the two graphs retains a middle effect and its proof.
   -- The lower observation determines that pair uniquely.
+  -- Keep the intermediate answer m explicitly or call the composed
+  -- excursion directly. The equivalence removes m and its evidence
+  -- because lo has exactly one answer for these endpoints.
   observedEffectsCompose : ∀ r o h f →
     compositeEffects U L up down (observedEffects U hi) (observedEffects L lo)
       r o h f ≃ observedEffects B.composite (B.observation hi lo) r o h f

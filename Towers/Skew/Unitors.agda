@@ -1,9 +1,21 @@
 {-
-  Baumann2025, §2.5, restricted to admissible lags. On the apexes,
-  forgetting an extra identity layer is adjoint to inserting it.
-  The displaced endpoint is compared by the lag itself, so forgetting
-  is generally only a lax map of spans (Counterexamples.SkewUnit).
-  The test may carry data. Only insertion needs evidence, for identities.
+  What do we lose by forgetting an identity layer? We recover the
+  original witness, but one endpoint may move. The stored lag tells
+  us exactly how far and in which direction it moves.
+
+  A debugger may remember both an interrupted state and a later
+  safe point. Keeping only the safe point loses the interruption
+  location. Conversely, at a safe point we can always record an
+  empty delay if the test admits it.
+
+  Consider the witnesses and the transitions between them. When
+  the identity layer comes first, removal is left adjoint to
+  insertion. When it comes last, removal is right adjoint to
+  insertion. The lags
+  are the components of the natural transformations comparing the
+  displaced endpoints. This gives the comparisons used for lax maps
+  of spans in Baumann2025, §2.5, here with tested lags. Strict removal
+  can fail (Towers.Counterexamples.SkewUnit).
 -}
 module Towers.Skew.Unitors where
 
@@ -36,12 +48,16 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   module _ (P : Test A) where
     private module L = View (restrictedCommaCompose (idImpl A) I P)
 
+    -- z packages ((a , x) , d) with evidence that P allows d.
+    -- Keep x. The abstract endpoint moves from a to φ x along d.
     removeLeft : Functor L.O O
     removeLeft .F-ob z = z .fst .fst .snd
     removeLeft .F-hom f = f .fst .snd
     removeLeft .F-id = refl
     removeLeft .F-seq _ _ = refl
 
+    -- The lag is already in z. The commuting square already in f
+    -- gives naturality, with the equality read in reverse.
     leftLag : NatTrans L.φ (φ ∘F removeLeft)
     leftLag .N-ob z = z .fst .snd
     leftLag .N-hom f = sym (f .snd)
@@ -69,6 +85,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   module _ (S : Test C) where
     private module R = View (restrictedCommaCompose I (idImpl C) S)
 
+    -- Here z packages ((x , c) , d) with evidence that S allows d.
+    -- Keep x. Now d goes from the retained state j x to c.
     removeRight : Functor R.O O
     removeRight .F-ob z = z .fst .fst .fst
     removeRight .F-hom f = f .fst .fst
@@ -82,6 +100,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
     rightLagSimple : ∀ z → S (rightLag ⟦ z ⟧)
     rightLagSimple z = z .snd
 
+    -- For a transition from an inserted identity to z, the first
+    -- component g determines the second. Follow the concrete effect
+    -- of g by the stored lag of z. This reverses the adjunction above.
     rightAdjunction : (ids : ∀ {x} → S (C.id {x})) →
       (insertRight I S ids .map) ⊣ removeRight
     rightAdjunction _ .adjIso .fun f = f .fst .fst

@@ -1,9 +1,20 @@
 {-
-  Realization surrounds the middle effect with two lags. Interpretation
-  must recover that effect after the lower layer's advance. We require
-  unique factorization only between the relevant endpoints. No inverse
-  transition is used. The advances must also carry the realization lag
-  to an admitted lag, naturally in its endpoints.
+  When do two layers that each recover a transition after a round
+  trip still do so together? We give sufficient conditions. After
+  the two prescribed advances the layers must still connect, and
+  we must be able to identify the middle work uniquely once the
+  extra work at both ends has been included.
+
+  Think of a bytecode trace with a known prologue and epilogue.
+  If every relevant trace splits uniquely into those parts and a
+  body, we can recover the body for the source debugger. We need
+  no way to execute the prologue or epilogue backwards.
+
+  AdvanceLag says how the realization lag changes when we advance
+  both endpoints. The equivalence required of wrap below gives
+  existence as well as uniqueness of the body, for each fixed pair
+  of endpoints. Under these hypotheses adjunctionCompose constructs
+  both translations and proves both round-trip laws.
 -}
 module Towers.Skew.AdjunctionComposition where
 
@@ -45,6 +56,8 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
     module OL = View (observe L)
     module RL = View (realize L)
     module M = Category M
+    -- Read a realization from upper to lower. Read an observation
+    -- from source (lower) to target (upper). Both connect through M.
     upper : R.O.ob → RU.O.ob
     upper z = z .fst .fst .fst
     lower : R.O.ob → RL.O.ob
@@ -56,6 +69,10 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
     lag : (r : R.O.ob) → M [ RU.concrete (upper r) , RL.φ ⟅ lower r ⟆ ]
     lag z = z .fst .snd
 
+  -- δ moves the upper realization by T and ε the lower one by V.
+  -- next joins the new endpoints and admitted checks its budget.
+  -- square equates two ways to advance across the interface.
+  -- natural says the new lags still agree when r changes by g.
   record AdvanceLag : Type ℓ where
     no-eta-equality
     field
@@ -78,6 +95,9 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
   module _ (a : AdvanceLag) where
     open AdvanceLag a
 
+    -- Shift a composite realization by moving both witnesses and
+    -- replacing the old lag with next. The square for each r makes
+    -- the two advances one transition of the composite.
     shift : Functor R.O R.O
     shift .F-ob r = ((T ⟅ upper r ⟆ , V ⟅ lower r ⟆) , next r) , admitted r
     shift .F-hom {r} {r'} g =
@@ -96,10 +116,14 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
     open AdvanceLag a
 
     private
+      -- factor inverts the operation of surrounding k with extra work.
+      -- It does not invert any of the individual transitions in M.
       factor : ∀ o r → M [ OL.concrete (source o) , RL.φ ⟅ V ⟅ lower r ⟆ ⟆ ] →
         M [ OU.φ ⟅ target o ⟆ , RU.concrete (upper r) ]
       factor o r = invEq (wrap o r , unique o r)
 
+      -- lo interprets f all the way to the advanced lower destination.
+      -- Recover the part between the endpoints that hi expects.
       middle : ∀ o r → C [ O.φ ⟅ o ⟆ , R.concrete r ] →
         M [ OU.φ ⟅ target o ⟆ , RU.concrete (upper r) ]
       middle o r f = factor o r (interpretTransition lo (source o) (lower r) f)
@@ -125,6 +149,9 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
              (lo .up .before (g .fst .fst) (lower r) f ∙ sym path)
            ∙ retEq (wrap o r , unique o r) (u M.⋆ k)
 
+      -- Moving the destination changes the lower advance from e to e′.
+      -- nat moves the lower change v past e′, turning v into w. The
+      -- lag square then lets us recognize the same wrapped transition.
       post : ∀ o {r r'} (g : R.O [ r , r' ]) f →
         middle o r' (f ⋆⟨ C ⟩ R.effect {r} {r'} g) ≡
         middle o r f M.⋆ RU.effect (g .fst .fst)
@@ -165,6 +192,8 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
       hi .up .after (target o) (g .fst .fst) (middle o r f)
     adjunctionCompose .abstractSimple r = hi .abstractSimple (upper r)
     adjunctionCompose .concreteSimple r = lo .concreteSimple (lower r)
+    -- Starting in A, the lower round trip yields wrap o r k. Factoring
+    -- recovers k, leaving just the upper round trip to account for.
     adjunctionCompose .abstractRoundtripRecovery o r h =
       let k = hi .down .takeHome (target o) (upper r) h
       in cong (interpretTransition hi (target o) (upper r))
@@ -172,6 +201,9 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
              ((o .fst .snd M.⋆ k) M.⋆ lag r)) ∙
             retEq (wrap o r , unique o r) k) ∙
          hi .abstractRoundtripRecovery (target o) (upper r) h
+    -- Starting in C, the upper round trip appends d. The square
+    -- exchanges d followed by next r for the old lag followed by e.
+    -- This restores the whole lower interpretation for its round trip.
     adjunctionCompose .concreteRoundtripRecovery o r f =
       let k = middle o r f
           s = o .fst .snd

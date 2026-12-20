@@ -1,7 +1,16 @@
 {-
-  A round trip starts at a supplied witness. The concrete delay and
-  the abstract advance have separate budgets. A caller starting before
-  the witness must also account for its initial lag.
+  If we realize an abstract state and immediately ask to observe it,
+  how far can the computation advance in the meantime? We bound the
+  concrete work and the abstract change separately. We also show how
+  to include any abstract work needed to reach the initial realization.
+
+  One machine instruction might commit an entire transaction. A bound
+  of one instruction alone tells us little about how many abstract
+  updates the observer may report.
+
+  BoundsEffects supplies the missing implication for every related
+  pair of transitions. Across two layers the upper bound must cover
+  the middle transition together with both interface lags.
 -}
 module Towers.Skew.Discrepancy where
 
@@ -23,6 +32,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     module R = View (realize I)
     module O = View (observe I)
 
+  -- Starting at r, reach observation o by concrete work d passing S.
+  -- Its abstract explanation h must pass Q and correspond to d by rel.
   BoundedReturn : TransitionCorrespondence I → Test A → Test C → R.O.ob → Type ℓ
   BoundedReturn rel Q S r =
     Σ[ o ∈ O.O.ob ] Σ[ d ∈ C [ R.concrete r , O.φ ⟅ o ⟆ ] ] S d ×
@@ -32,6 +43,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   BoundsEffects : TransitionCorrespondence I → Test C → Test A → Type ℓ
   BoundsEffects rel S Q = ∀ r o h d → rel r o h d → S d → Q h
 
+  -- Ask report about the identity at r. The only concrete work left
+  -- is recovery d, so bound applies directly after removing the identity.
   boundedReturn : {rel : TransitionCorrespondence I} {Q : Test A} {S : Test C} →
     ForwardObservation I rel S → BoundsEffects rel S Q →
     ∀ r → BoundedReturn rel Q S r
@@ -40,6 +53,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     let e = subst (rel r o h) (Category.⋆IdL C d) q
     in o , d , sd , h , bound r o h d e sd , e
 
+  -- p moves the original abstract state a to the one realized by r.
+  -- join must accept p followed by the reported change h under test T.
   forwardTrip :
     {rel : TransitionCorrespondence I} {P Q T : Test A} {S : Test C} →
     ComposableTests {C = A} P Q T →
@@ -69,6 +84,9 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          where
   private module B = Budgeted U L up down
 
+  -- below turns the bound on f into one on m. addWork prepends the
+  -- realization lag d. addLag appends the observation lag u. Only now
+  -- can upper bound the abstract change h.
   boundsCompose : {S : Test C} {work subtotal overall : Test M} {Q : Test A} →
     ComposableTests {C = M} down work subtotal →
     ComposableTests {C = M} subtotal up overall →

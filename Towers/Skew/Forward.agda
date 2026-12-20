@@ -1,9 +1,18 @@
 {-
-  Start at a realization, take a concrete transition, then advance
-  to an observation.
-  Its meaning must be reachable from the realized meaning. The two
-  apexes need not coincide, so the caller specifies which abstract and
-  concrete effects correspond across them.
+  After starting from a realization, can we explain an arbitrary
+  concrete transition in abstract terms? We may advance a little to
+  reach an observation. The explanation must cover everything that
+  happened, including that advance. We prove how to combine the
+  explanations supplied by two layers.
+
+  Suppose a debugger interrupts an output operation. Finishing the
+  operation may emit the last byte. Reporting only the work done
+  before the interruption would lose that byte.
+
+  Realizations and observations belong to separate spans. We supply
+  a relation saying which transitions across them correspond. For
+  an aligned implementation, using the two projections of a single
+  witness transition gives precisely ordinary Observability.
 -}
 module Towers.Skew.Forward where
 
@@ -28,6 +37,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 
   -- A correspondence can admit several explanations of a transition, or
   -- none. A switch needs one explanation at the checkpoint it reaches.
+  -- r fixes the start and o the finish at both levels. The next
+  -- arguments are the proposed abstract explanation h and the
+  -- concrete transition f it explains.
   TransitionCorrespondence : Type (ℓ-suc ℓ)
   TransitionCorrespondence = (r : R.O.ob) (o : O.O.ob) →
     A [ R.φ ⟅ r ⟆ , O.concrete o ] →
@@ -37,6 +49,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   observedEffects : ExcursionThroughConcrete I → TransitionCorrespondence
   observedEffects read r o h f = read .takeHome r o f ≡ h
 
+  -- The caller fixes r and f. Choose a recovery k from its endpoint z
+  -- to an observation o. Only k must pass small. Relate h to f ⋆ k.
   ForwardObservation : TransitionCorrespondence → Test C → Type ℓ
   ForwardObservation relates small =
     (r : R.O.ob) {z : Category.ob C} (f : C [ R.concrete r , z ]) →
@@ -78,6 +92,10 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     Σ[ m ∈ M [ R.φ ⟅ s ⟆ , O.concrete v ] ]
       lo s v m f × hi r o h ((d ⋆⟨ M ⟩ m) ⋆⟨ M ⟩ u)
 
+  -- Read the proof from the bottom layer upwards. below extends f
+  -- by k and reports m. The starting realization already carries d,
+  -- so upper must explain d ⋆ m. It appends u and reports h. The
+  -- composite stores u with its observation and returns k to the caller.
   forwardCompose : {S : Test C} →
     ForwardObservation U hi up → ForwardObservation L lo S →
     ForwardObservation B.composite compositeEffects S

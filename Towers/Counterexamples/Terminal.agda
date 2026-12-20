@@ -1,3 +1,20 @@
+{-
+  What can we conclude when the concrete computation stops?
+  Three examples separate termination soundness from dead-end
+  freedom, liveness and the ability to translate transitions
+  between represented states.
+
+  First the concrete computation stops where we cannot observe
+  it, although no abstract progress was required. Then a machine
+  can keep ticking forever without advancing the abstract state.
+  Its termination guarantee is vacuous because it never stops.
+
+  Finally a machine represents only an unset flag. Every transition
+  between represented states translates exactly in both directions,
+  yet the abstract computation can set the flag and the machine
+  cannot. The adjunction in Skew.AlignedAdjunction relates fixed
+  endpoints. It cannot supply the missing destination.
+-}
 module Towers.Counterexamples.Terminal where
 
 open import Cubical.Foundations.Prelude hiding (lower)
@@ -27,9 +44,13 @@ private
 
   module Composite = Dynamics (upper I⋆ lower) abstractMotion strict
 
+-- The premise asks for abstract progress. abstractMotion makes
+-- that premise impossible, regardless of what happens below.
 deadEndFree : Composite.DeadEndFreedom
 deadEndFree _ (_ , _ , ())
 
+-- Termination soundness would have to supply an observation of
+-- the final concrete state true, which the composite lacks.
 fails : Composite.TerminationSoundness → ⊥
 fails sound = invisible (sound start {true} (λ _ → tt)
   (λ { (_ , _ , (n , _)) → n tt }) .fst)
@@ -110,6 +131,9 @@ stuckAdjunction = alignedAdjunction stuck (stuckSound .snd)
   (𝟙⟨ stopped ⟩) (idTrans (𝟙⟨ stopped ⟩))
   (λ _ _ → idEquiv _ .snd) _ _ (λ _ → refl , refl) (λ _ → refl , refl)
 
+-- At false the concrete computation has nowhere to go. The
+-- abstract computation can still set the flag, so its only
+-- possible interpretation cannot be terminal.
 stuckFails : (D : Progress stopped ℓ-zero) →
   Dynamics.TerminationSoundness stuck strict D → ⊥
 stuckFails D sound with sound (false , tt) (Category.id stopped) terminal

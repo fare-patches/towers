@@ -1,13 +1,16 @@
 {-
-  Translating a transition and translating it back must recover the
-  original transition followed by a prescribed advance. The advance
-  depends on the destination representative r alone.
+  Translate a transition to the other computation and back. What
+  must survive? We require the original transition followed by a
+  prescribed advance. The destination determines that advance,
+  independently of how we got there.
 
-  For example, resuming a program may set a flag. The recovered transition
-  must still account for every event before that flag is set.
+  Resuming a program may set a flag. Translating a transition there
+  and back may add the flag update, but must still account for every
+  event before it. Both translations must agree on which update it is.
 
-  This is the hom formulation of an adjunction up to a simple advance.
-  On graphs with identity advance it recovers O ⊣ R.
+  With identity advance we prove that translation gives a bijection
+  between transitions with these endpoints. On graphs of functors
+  this is the hom formulation of an adjunction (Skew.Graphs).
 -}
 module Towers.Skew.Transposition where
 
@@ -37,9 +40,17 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     interpreting T .observe = S.converseSpan (observe I)
     interpreting T .realize = S.span R.O R.j (R.φ ∘F T)
 
+  -- Keep the original observation o and realization r as endpoints.
+  -- Read the concrete transition ending at r as an abstract transition
+  -- ending at the meaning of T r. This is why interpreting changes
+  -- the abstract leg of realization while retaining its concrete leg.
   TransitionInterpretation : Functor R.O R.O → Type ℓ
   TransitionInterpretation T = ExcursionThroughAbstract (interpreting T)
 
+  -- advance assigns each r a transition to T r. Naturality says that
+  -- advancing before a change of representation agrees with advancing
+  -- after it, using T on the change. P and S test the abstract and
+  -- concrete projections of that same transition.
   record AdjunctionUpToSimple (P : Test A) (S : Test C)
       (T : Functor R.O R.O) (advance : NatTrans (𝟙⟨ R.O ⟩) T) : Type ℓ where
     no-eta-equality
@@ -68,6 +79,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open AdjunctionUpToSimple
 
   -- Removing a zero lag uses only functoriality and the identity laws.
+  -- Fix o and r. With T the identity and no advance, down and up
+  -- land at the original endpoints and each undoes the other.
   exactTransposition : {P : Test A} {S : Test C} →
     AdjunctionUpToSimple P S (𝟙⟨ R.O ⟩) (idTrans (𝟙⟨ R.O ⟩)) →
     ∀ o r → Iso (A [ O.concrete o , R.φ ⟅ r ⟆ ])

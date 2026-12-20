@@ -1,12 +1,41 @@
 {-
-  A tower can execute a program and report its behavior even when adjacent
-  layers reach their checkpoints at different times.
+  Can we interrupt the concrete computation, find out what the
+  abstract computation has done, then resume? Can we still do this
+  when each layer knows only its immediate neighbours? The modules
+  below give conditions under which switching works through a tower.
 
-  For example, a debugger may need the runtime to advance to a safe
-  point before it can inspect a source variable.
+  A debugger may read bytecode halfway through a source statement.
+  An interpreter can finish it to report the source state. Resuming
+  on the machine may require a different bytecode boundary. We keep
+  both advances, even when the layers share no safe point.
 
-  This module collects the two spans, their comma composition and the
-  properties of the translations between their witnesses.
+  A reading guide
+
+    Start with Switch.twoWayCompose for the overall guarantee.
+    Each layer must accept what its neighbour reports together
+    with the lag left by the previous switch.
+
+    Base separates observation from realization. Towers.Comma and
+    Composition connect adjacent layers through middle transitions.
+    Budget restricts the allowed lags. Laws shows what happens when
+    we regroup three layers. Unitors explains the identity layer.
+
+    Totality and Prefix ask where we can switch. Resumption asks
+    whether we can continue at the meaning just observed. Residual
+    asks what happens if we have already taken a different step.
+
+    Alignment shows how storing the lag makes switching exact.
+    Soundness asks whether a concrete checkpoint determines its
+    meaning within each direction separately.
+
+    Forward and EffectMeaning ask what transition we can report
+    and whether that answer is unique. Discrepancy bounds how much
+    can happen even on an immediate return.
+
+    Excursion compares different choices of when to switch.
+    Transposition asks what survives a translation there and back.
+    Graphs recovers ordinary adjunctions in the exact functor case.
+    AdjunctionComposition gives conditions for stacking these laws.
 -}
 module Towers.Skew where
 

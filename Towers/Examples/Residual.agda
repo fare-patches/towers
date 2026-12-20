@@ -1,6 +1,15 @@
 {-
-  On a → b → c both legs omit b. Realizing a → b can take us to c.
-  The subsequent b → c has then already been performed.
+  A request can already have been fulfilled by the extra work we
+  did for a previous request. Keeping the lag tells us when to skip
+  that work the second time.
+
+  In the chain a → b → c only a and c have representatives.
+  To implement a → b we go on to c. If the next request is b → c,
+  we can stay at c. The remaining transition is the identity.
+
+  We compute this answer with continueAfterLag. We then switch
+  directions with the lag stored in the observation and check that
+  the reported transition still accounts for b → c.
 -}
 module Towers.Examples.Residual where
 
@@ -77,12 +86,16 @@ private
 
   -- Take both transitions in the realization direction. The shared
   -- witness can immediately serve as the next observation.
+  -- The first request starts exactly at a. Recovery contributes
+  -- the transition from b to c that the next request will ask for.
   start = continueAfterLag (reverseSkew (aligned partial))
     {alignedEffects (S.converseSpan partial)} {idle} {small} {small}
     join (alignedForward (S.converseSpan partial) {small} finish)
     (a , tt) {a} {b} ≤-refl zero-≤
     (residualId M idle refl {a} {b} zero-≤)
 
+  -- Reuse the destination and overshoot returned by start.
+  -- Both paths already end at c, so both continuations can be empty.
   result = continueAfterLag (reverseSkew (aligned partial))
     {alignedEffects (S.converseSpan partial)} {idle} {small} {small}
     join (alignedForward (S.converseSpan partial) {small} finish)

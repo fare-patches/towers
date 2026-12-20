@@ -1,8 +1,19 @@
 {-
-  Two flags can be set independently and never cleared. The upper layer
-  uses 10 in both directions. The lower layer observes at 00 and realizes
-  at 11. The comma composite retains 00 → 10 on the way up and
-  10 → 11 on the way down.
+  Two layers with no common safe point can still observe and
+  realize through separate forward transitions. The composite
+  can even cover all its inputs when one layer cannot cover all
+  the intermediate states in isolation.
+
+  Two flags can be set independently and never cleared. The upper
+  layer uses 10 in both directions. The lower layer observes at 00
+  and realizes at 11. Going up sets the first flag (00 → 10).
+  Coming down sets the second (10 → 11). Even if the abstract
+  computation does nothing, both changes must be accounted for.
+
+  The comma composite stores these two lags separately. Compare
+  Counterexamples.ExactComposition, where equality loses both.
+  The last example uses two identity layers to check that reporting
+  the effect of an immediate return includes both lags.
 -}
 module Towers.Examples.Skew where
 
@@ -69,6 +80,8 @@ private
   second : M [ mid , (true , true) ]
   second = (λ x → x) , (λ _ → tt)
 
+-- The upper work is idle. Combining its allowance with up and
+-- then down permits the lower layer to set both flags.
 simple : SimpleRealization (B.realization E D) silent silent
 simple = B.simpleRealizationCompose E D {silent} {idle} {up} {twoFlags} {silent}
   (λ _ _ p q → p ∙ cong snd q)
@@ -87,6 +100,8 @@ noUpperCoverage S cover with cover (true , true)
 ... | z , f , _ , _ , p =
   subst (λ m → M [ (true , true) , m ]) (sym p) f .snd tt
 
+-- The lower layer reports only 00. It suffices to get from there
+-- to 10. The impossible request to observe 11 never arises.
 observeAll : TotalObservation B.composite silent
 observeAll = totalAfterCompose (observe lower) (observe upper) {silent} {up}
   (λ _ → tt , tt , tt , tt , refl)

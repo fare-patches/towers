@@ -1,6 +1,17 @@
 {-
-  The flag can be set once. Allow that transition at the interface,
-  but ask the outside world to see no change on a round trip.
+  Even an identity layer can change what a composite implementation
+  promises. Its interface may admit extra work, and we cannot in
+  general discard that work while keeping both endpoints fixed.
+
+  Take a flag that can be set but never cleared. Each identity layer
+  can return immediately. Allow the middle transition to set the
+  flag and a return may now have to report that change. If the only
+  safe point was the unset state, we may have lost it forever.
+
+  This obstructs removal by a map of spans and can destroy soundness
+  of each direction. Yet once we fix the witnesses, including their
+  lags, every concrete transition still has a unique abstract meaning.
+  Compare Skew.Unitors and Skew.EffectMeaning.
 -}
 module Towers.Counterexamples.SkewUnit where
 
@@ -38,6 +49,8 @@ private
   effects = alignedEffects flags
   module B = Budgeted layer layer any any
 
+  -- Start at abstract false and realize concrete true. The middle
+  -- transition sets the flag before any further work is requested.
   changed : View.O.ob (realize B.composite)
   changed = (((false , true) , (λ ())) , tt)
 
@@ -46,6 +59,8 @@ private
 idleLayer : ∀ r → BoundedReturn layer effects idle idle r
 idleLayer = alignedReturn flags idle idle refl refl
 
+-- An idle abstract report would have to leave false unchanged.
+-- The observation starts with a flag already set.
 idleFails : BoundedReturn B.composite
   (compositeEffects layer layer any any effects effects) idle idle changed → ⊥
 idleFails ((((v , o) , u) , _) , d , _ , _ , p , _) =
@@ -93,6 +108,8 @@ noRightUnit J put drop =
           (λ i → drop .leg₁ i ⟅ z ⟆)
   in subst Label e tt
 
+-- Specialize noRightUnit to the identity layer. Insertion is
+-- available, so a map back would give the forbidden pair of maps.
 noRemoval : SpanMap (restrictedCommaCompose flags flags any) flags → ⊥
 noRemoval = noRightUnit flags (insertRight flags any tt)
 
@@ -135,6 +152,8 @@ private
   unset : R.O.ob
   unset = (((false , false) , (λ x → x)) , tt)
 
+-- Even a concrete identity needs an abstract explanation. Starting
+-- at true and ending at an unchanged false would reverse the flag.
 noIdleAdjunction : {S : Test Bottom} {T : Functor R.O R.O}
   {δ : NatTrans (𝟙⟨ R.O ⟩) T} →
   AdjunctionUpToSimple B.composite idle S T δ → ⊥
