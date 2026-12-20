@@ -8,9 +8,8 @@
   computations. The latter can be fine for “continue”, but can put
   us past the point where the caller wanted to choose a branch.
 
-  This is the return trip of Skew.ReturnBounds with the roles of
-  observation and realization exchanged. We still move forward in
-  time. The implementation chooses where to resume.
+  Skew.BoundedRoundtrips defines BoundedResumption. Here we vary
+  how closely the resumed computation must match what we observed.
 
   Returning to the same abstract state need not mean doing nothing.
   A transition can emit an event and leave the state unchanged.
@@ -34,7 +33,7 @@ open import Towers.Realizability
 open import Towers.Skew.Base
 open import Towers.Skew.Lag using (identityLag)
 open import Towers.Skew.ForwardObservation
-open import Towers.Skew.ReturnBounds using (BoundedReturn; alignedReturn)
+open import Towers.Skew.BoundedRoundtrips using (BoundedResumption; alignedBoundedObservation)
 open import Towers.Skew.Excursion using (module Excursion; ExcursionThroughAbstract)
 open import Towers.Structural using (SplitTotal)
 
@@ -43,22 +42,15 @@ open SkewImplementation
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewView I
 
-  -- From observation o choose realization r. The reversed return
-  -- asks first for an abstract advance h passing P, then concrete
-  -- work d passing S. The last field is rel o r d h.
-  Resumption : TransitionCorrespondence (reverseSkew I) →
-    Test A → Test C → Type ℓ
-  Resumption rel P S = ∀ o → BoundedReturn (reverseSkew I) rel S P o
-
   -- Weak resumption checks both budgets but ignores whether d
   -- implements h. Strong resumption requires d to implement the
   -- abstract identity. The concrete work may still be substantial.
   -- This meets any abstract budget that admits identities.
   WeakResumption : Test A → Test C → Type ℓ
-  WeakResumption = Resumption (λ _ _ _ _ → Unit*)
+  WeakResumption = BoundedResumption I (λ _ _ _ _ → Unit*)
 
   StrongResumption : TransitionCorrespondence (reverseSkew I) → Test C → Type ℓ
-  StrongResumption rel = Resumption rel (identityLag A)
+  StrongResumption rel = BoundedResumption I rel (identityLag A)
 
   -- For a request already chosen at o we only need the state
   -- equality p to start that request at r. Keep this smaller
@@ -151,4 +143,4 @@ module _ {ℓ} {A C : Computation {ℓ}} where
     (∀ {x} → S (Category.id C {x})) →
     StrongResumption (aligned I) (alignedEffects (converseSpan I)) S
   alignedResumption I S ids =
-    alignedReturn (converseSpan I) S (identityLag A) ids (refl , refl)
+    alignedBoundedObservation (converseSpan I) S (identityLag A) ids (refl , refl)

@@ -76,6 +76,8 @@ module _ {ℓ} {A C : Computation {ℓ}} where
 
 -- Exchange the roles of the computations and their spans.
 -- Transitions within each computation still go forward.
+-- Soundness is a separate question. After reversal the other leg
+-- of each span would have to be a full embedding.
 reverseSkew : ∀ {ℓ} {A C : Computation {ℓ}} →
   SkewImplementation A C → SkewImplementation C A
 reverseSkew I .realize = observe I

@@ -27,7 +27,7 @@ open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span.Base as S
 open import Towers.Skew.Base
 open import Towers.Skew.ForwardObservation
-open import Towers.Skew.ReturnBounds
+open import Towers.Skew.BoundedRoundtrips
 open import Towers.Implementation
 open import Towers.Realizability.Properties using (weaklyRealizableId)
 open import Towers.Observation.Properties using (observableId)
@@ -84,7 +84,7 @@ private
 
   report = observability→forwardObservation flags {anyStep}
     (observableId Bottom anyStep tt)
-  check = boundedReturn (aligned flags) {alignedEffects flags} {anyStep}
+  check = observeFromEffectBound (aligned flags) {alignedEffects flags} {anyStep}
     {anyStep} report (λ _ _ _ _ _ _ → tt)
 
 reportsSetFlag : SkewView.O.abstractState (aligned flags)
@@ -117,7 +117,7 @@ private
 notifyAtSameState : SameStateResumption layer notify
 notifyAtSameState o = o , refl , false , refl
 
-notifyOnReturn : Resumption layer match notify notify
+notifyOnReturn : BoundedResumption layer match notify notify
 notifyOnReturn o = o , false , refl , false , refl , false , refl , refl
 
 -- To resume strongly the same witness transition g would have to

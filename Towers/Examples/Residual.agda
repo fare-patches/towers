@@ -27,7 +27,7 @@ open import Towers.Observation.Base using (Observability)
 open import Towers.Skew.ExactSwitching
 open import Towers.Skew.Base
 open import Towers.Skew.ForwardObservation
-open import Towers.Skew.ReturnBounds
+open import Towers.Skew.BoundedRoundtrips
 open import Towers.Skew.Residual
 open import Towers.Examples.Fixtures.Chain
 
@@ -68,13 +68,12 @@ unrealizable : View.ObservationWitness (S.converseSpan partial) b → ⊥
 unrealizable = unobservable
 
 -- Starting at the supplied representative costs nothing in either direction.
-immediate : ∀ x →
-  BoundedReturn (aligned partial) (alignedEffects partial) idle idle x
-immediate = alignedReturn partial idle idle refl refl
+immediate : BoundedObservation (aligned partial) (alignedEffects partial) idle idle
+immediate = alignedBoundedObservation partial idle idle refl refl
 
 -- Pay for the initial lag exactly once.
 tripBound : near b c
-tripBound = returnAfterPrefix (aligned partial) {alignedEffects partial}
+tripBound = observeAfterPrefix (aligned partial) {alignedEffects partial}
   {small} {idle}
   {small} {idle} (λ {x} {y} {z} f g sf p →
     subst (near x) p sf)

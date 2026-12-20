@@ -28,7 +28,7 @@ open import Towers.Skew.Base
 open import Towers.Skew.Lag using (identityLag)
 open import Towers.Skew.LagAbsorption using (absorbLag; alreadySafe)
 open import Towers.Skew.ForwardObservation
-open import Towers.Skew.ReturnBounds using (BoundedReturn)
+open import Towers.Skew.BoundedRoundtrips using (BoundedObservation)
 
 open SkewImplementation
 
@@ -53,7 +53,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- No work between switches. Reuse x and its identity morphism.
   -- The abstract effect is exactly the incoming prefix p.
   reportIncomingLag : (∀ {c} → S (Category.id C {c})) →
-    ∀ r → BoundedReturn absorbBothLags effectsWithLags P (identityLag C) r
+    BoundedObservation absorbBothLags effectsWithLags P (identityLag C)
   reportIncomingLag ids (((a , x) , p) , sp) =
     alreadySafe (converseSpan I) S ids x ,
     Category.id C , (refl , refl) , p , sp , V.O.id ,

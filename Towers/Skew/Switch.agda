@@ -27,8 +27,7 @@ open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Budget using (module Budgeted)
 open import Towers.Skew.ForwardObservation
-open import Towers.Skew.ReturnBounds
-open import Towers.Skew.Resumption using (Resumption)
+open import Towers.Skew.BoundedRoundtrips
 
 open SkewImplementation
 
@@ -49,11 +48,11 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     input f → SwitchAnswer rel output recovery r f
 
   -- An immediate request to switch back is the case f = identity.
-  switchReturn :
+  observeFromSwitch :
     {rel : TransitionCorrespondence I} {P S : Test C} {Q : Test A} →
     (∀ {x} → P (Category.id C {x})) → BoundedSwitch rel P Q S →
-    ∀ r → BoundedReturn I rel Q S r
-  switchReturn {rel} ids switchAt r with switchAt r (Category.id C) ids
+    BoundedObservation I rel Q S
+  observeFromSwitch {rel} ids switchAt r with switchAt r (Category.id C) ids
   ... | o , k , sk , h , sh , e =
     o , k , sk , h , sh , subst (rel r o h) (Category.⋆IdL C k) e
 
@@ -118,13 +117,13 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C)
 
   -- Switch straight back after realizing or observing. The second
   -- return is precisely resumption, with the same two budgets.
-  twoWayReturns : (∀ {x} → a .input (Category.id A {x})) →
+  switchRoundtrips : (∀ {x} → a .input (Category.id A {x})) →
     (∀ {x} → c .input (Category.id C {x})) → TwoWaySwitch →
-    (∀ r → BoundedReturn I up (a .output) (c .recovery) r) ×
-    Resumption I down (a .recovery) (c .output)
-  twoWayReturns idsA idsC (goUp , goDown) =
-    switchReturn I {up} {c .input} {c .recovery} {a .output} idsC goUp ,
-    switchReturn (reverseSkew I) {down} {a .input} {a .recovery}
+    BoundedRoundtrips I up down
+      (a .output) (c .recovery) (a .recovery) (c .output)
+  switchRoundtrips idsA idsC (goUp , goDown) =
+    observeFromSwitch I {up} {c .input} {c .recovery} {a .output} idsC goUp ,
+    observeFromSwitch (reverseSkew I) {down} {a .input} {a .recovery}
       {c .output} idsA goDown
 
 -- At the previous switch, the sender had to recover before it could

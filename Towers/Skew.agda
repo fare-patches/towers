@@ -19,7 +19,8 @@
 
     Base separates observation from realization. Towers.Comma and
     Composition connect adjacent layers through middle transitions.
-    Budget restricts the allowed lags. Associativity shows how
+    Budget restricts the allowed lags. BoundedExcursions counts
+    both lags when translating a transition. Associativity shows how
     to regroup three layers. Unitors explains the identity layer.
 
     Totality asks where we can switch. LagAbsorption shows how to
@@ -40,7 +41,7 @@
     realization and observation witnesses before asking whether
     the explanation is unique.
     Counterexamples.IdentityLayer shows how this can hold even
-    when soundness fails. ReturnBounds limits how far we can
+    when soundness fails. BoundedRoundtrips limits how far we can
     advance when we switch straight back.
 
     Excursion compares different choices of when to switch.
@@ -67,10 +68,11 @@ open import Towers.Skew.InterpretationViaObservation public
 open import Towers.Skew.Functors public
 open import Towers.Skew.Composition public
 open import Towers.Skew.Budget public
+open import Towers.Skew.BoundedExcursions public
 open import Towers.Skew.AdjunctionComposition public
 open import Towers.Skew.ForwardObservation public
 open import Towers.Skew.UniqueExplanation public
-open import Towers.Skew.ReturnBounds public
+open import Towers.Skew.BoundedRoundtrips public
 open import Towers.Skew.Residual public
 open import Towers.Skew.ExactSwitching public
 open import Towers.Skew.Switch public

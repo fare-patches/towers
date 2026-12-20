@@ -31,7 +31,7 @@ open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Comma using (restrictedCommaCompose)
 open import Towers.Skew.Budget
-open import Towers.Skew.ReturnBounds
+open import Towers.Skew.BoundedRoundtrips
 open import Towers.Skew.ForwardObservation
 open import Towers.Skew.Switch
 open import Towers.Skew.Unitors using (insertRight)
@@ -58,12 +58,12 @@ private
 
 -- Each layer alone meets the idle budget. The composite must allow
 -- the flag change already present in the realization witness.
-idleLayer : ∀ r → BoundedReturn layer effects idle idle r
-idleLayer = alignedReturn flags idle idle refl refl
+idleLayer : BoundedObservation layer effects idle idle
+idleLayer = alignedBoundedObservation flags idle idle refl refl
 
 -- An idle abstract report would have to leave false unchanged.
 -- The observation starts with a flag already set.
-compositeCannotStayIdle : BoundedReturn B.composite flagEffects idle idle changed → ⊥
+compositeCannotStayIdle : BoundedObservationAt B.composite flagEffects idle idle changed → ⊥
 compositeCannotStayIdle ((((v , o) , u) , _) , d , _ , _ , p , _) =
   subst Label (sym p) (u (d tt))
 
@@ -83,10 +83,9 @@ private
     (switchInside , switchOutside) (switchOutside , switchInside)
 
 bothReturnsAllowFlagChange :
-  (∀ r → BoundedReturn B.composite flagEffects any idle r) ×
-  (∀ o → BoundedReturn (reverseSkew B.composite) flagEffects any idle o)
+  BoundedRoundtrips B.composite flagEffects flagEffects any idle idle any
 bothReturnsAllowFlagChange =
-  twoWayReturns B.composite flagEffects flagEffects
+  switchRoundtrips B.composite flagEffects flagEffects
   outer outer refl refl both
 
 -- A right unit J would have to reproduce the identity span. In
@@ -121,12 +120,11 @@ private
   escaped : SkewView.R.ob F.composite
   escaped = (((false , true) , (λ ())) , tt)
 
-fixedReturns : ∀ r →
-  BoundedReturn (aligned fixed) (alignedEffects fixed) any any r
-fixedReturns = alignedReturn fixed any any tt tt
+fixedReturns : BoundedObservation (aligned fixed) (alignedEffects fixed) any any
+fixedReturns = alignedBoundedObservation fixed any any tt tt
 
 noReturnAfterEscape : (rel : TransitionCorrespondence F.composite) →
-  BoundedReturn F.composite rel any any escaped → ⊥
+  BoundedObservationAt F.composite rel any any escaped → ⊥
 noReturnAfterEscape rel ((((v , o) , u) , _) , d , _) = u (d tt)
 
 open import Cubical.Categories.NaturalTransformation.Base

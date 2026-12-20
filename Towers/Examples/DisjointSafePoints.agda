@@ -33,6 +33,7 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Excursion
+open import Towers.Skew.BoundedExcursions
 open import Towers.Skew.Budget
 open import Towers.Skew.Totality
 open import Towers.Skew.ForwardObservation
@@ -71,6 +72,12 @@ private
     Σ[ m ∈ Category.ob M ] Σ[ s ∈ M [ x , m ] ] Σ[ t ∈ M [ m , y ] ]
       up s × down t × (s ⋆⟨ M ⟩ t ≡ h)
 
+  addIdle : ComposableTests {C = M} up idle up
+  addIdle _ _ p q = p ∙ cong snd q
+
+  allowBoth : ComposableTests {C = M} up down twoFlags
+  allowBoth s t p q = _ , s , t , p , q , refl
+
   silent : Test Silent
   silent _ = Unit
 
@@ -84,10 +91,9 @@ private
 -- then down permits the lower layer to set both flags.
 compositeRealizationIsSimple :
   SimpleRealization (B.realization realizeUpper realizeLower) silent silent
-compositeRealizationIsSimple = B.simpleRealizationCompose
+compositeRealizationIsSimple = simpleRealizationCompose upper lower up down
   realizeUpper realizeLower {silent} {idle} {up} {twoFlags} {silent}
-  (λ _ _ p q → p ∙ cong snd q)
-  (λ s t p q → _ , s , t , p , q , refl)
+  addIdle allowBoth
   (λ _ _ _ _ → refl) (λ _ _ _ _ → tt)
 
 neitherAllowanceAlone :
@@ -174,3 +180,12 @@ bothLagsObserved :
     initial (((mid , (true , true)) , second) , refl) (Category.id M) ≡
     (first ⋆⟨ M ⟩ second)
 bothLagsObserved = refl
+
+-- In F the realization lag sets the first flag and the observation
+-- lag the second. The same allowance covers every idle transition.
+bothLagsBounded :
+  SimpleObservation {I = F.composite}
+    (F.observation (observationId M) (observationId M)) idle twoFlags
+bothLagsBounded = simpleObservationCompose layer layer down up
+  (observationId M) (observationId M) {idle} {idle} {up} {twoFlags} {twoFlags}
+  addIdle allowBoth (simpleObservationId M idle) (simpleObservationId M twoFlags)
