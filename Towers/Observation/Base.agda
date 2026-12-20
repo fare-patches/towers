@@ -75,9 +75,11 @@ module _ {ℓ} where
       UniqueUpTo E = (x : O.ob) {z : Category.ob C} → C [ concrete x , z ] →
         (r s : Recovery isSimple z) → E (meaning r) (meaning s)
 
-      -- All simple recoveries from the same reachable state must
-      -- give meanings that agree up to E.
-      StrongObservability : (Category.ob A → Category.ob A → Type ℓ) → Type ℓ
-      StrongObservability E = Observability I isSimple × UniqueUpTo E
+      -- Recovery may take different paths. From the same reachable
+      -- machine state, all simple recoveries must report the same
+      -- abstract meaning up to E. The result is deterministic up to E.
+      -- Called “Strong Observability” in Rideau2018Thesis, §3.2.5, pp. 64–65.
+      DeterministicObservability : (Category.ob A → Category.ob A → Type ℓ) → Type ℓ
+      DeterministicObservability E = Observability I isSimple × UniqueUpTo E
 
     open AtTest public

@@ -106,15 +106,15 @@ module _ {ℓ} where
       extend : Observability I isSimple → Reachable → Category.ob A
       extend obs (_ , x , f) = meaning (forgetEffect obs x f)
 
-      independent : ∀ {E} (strong : StrongObservability E)
+      independent : ∀ {E} (deterministic : DeterministicObservability E)
         {z} (x y : O.ob) (f : C [ concrete x , z ]) (g : C [ concrete y , z ]) →
-        E (extend (strong .fst) (z , x , f)) (extend (strong .fst) (z , y , g))
+        E (extend (deterministic .fst) (z , x , f)) (extend (deterministic .fst) (z , y , g))
       independent (obs , unique) x y f g =
         unique x f (forgetEffect obs x f) (forgetEffect obs y g)
 
-      agrees : ∀ {E} (strong : StrongObservability E)
+      agrees : ∀ {E} (deterministic : DeterministicObservability E)
         (idSimple : ∀ {z} → isSimple (Category.id C {z})) (x : O.ob) →
-        E (extend (strong .fst) (concrete x , x , Category.id C)) (φ ⟅ x ⟆)
+        E (extend (deterministic .fst) (concrete x , x , Category.id C)) (φ ⟅ x ⟆)
       agrees (obs , unique) idSimple x =
         unique x (Category.id C) (forgetEffect obs x (Category.id C))
           (x , Category.id C , idSimple)
@@ -129,11 +129,11 @@ module _ {ℓ} where
       observableId X (λ f → simple f × B f) (idSimple , b)
 
     -- Simple transitions from the same state must end in equivalent states.
-    stronglyObservableId : (E : Category.ob X → Category.ob X → Type ℓ) →
+    deterministicallyObservableId : (E : Category.ob X → Category.ob X → Type ℓ) →
       (∀ {x y z} (f : X [ x , y ]) (g : X [ x , z ]) →
         simple f → simple g → E y z) →
-      StrongObservability simple E
-    stronglyObservableId E agree = observableId X simple idSimple , λ _ _ r s →
+      DeterministicObservability simple E
+    deterministicallyObservableId E agree = observableId X simple idSimple , λ _ _ r s →
       agree (r .snd .fst) (s .snd .fst) (r .snd .snd) (s .snd .snd)
 
   -- Only the two suffixes contribute to the cost after interruption.
