@@ -1,5 +1,7 @@
 # Writing in Towers
 
+**Spend clanker tokens to spare squishy tokens.**
+
 Write for a computer scientist who understands computation and may never
 have studied category theory. One such reader is the author returning
 six months later. Even a reader who understood the previous file yesterday
