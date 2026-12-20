@@ -1,29 +1,31 @@
 {-
-  A roundtrip starts and ends in the same computation, possibly at
-  different states. A concrete roundtrip observes, takes an abstract
-  transition and realizes the result. An abstract roundtrip realizes,
-  takes a concrete transition and observes the result.
+  A roundtrip translates a run between two ways of describing a
+  computation. We return to the same level, usually in a new state.
 
-  For example, a debugger implements a source step from a breakpoint
-  to a chosen machine state ready to resume. It then reports
-  the source transition from resumption to the next breakpoint.
+  Suppose a debugger shows x = 3 because register 5 contains 3.
+  We ask it to execute x := x + 1 and resume with x in register 7.
+  Which machine instructions will get us there? That is the concrete
+  roundtrip. Later the machine stops again. What did the source
+  program do since we resumed it? That is the abstract roundtrip.
 
-  For witness categories X and Y (O for observations, R for
-  realizations), the span legs give two ways to ask which transitions
-  connect x in X to y in Y. Project both witnesses to A or both to C.
+  We keep track of four computations. A is the source program and C
+  is the machine. O and R each keep track of both levels at once.
 
-    AbstractTransitions[X,Y](x,y) = A(φ_X x, φ_Y y)
-    ConcreteTransitions[X,Y](x,y) = C(j_X x, j_Y y)
+  A state of O records an observation, such as reading x from
+  register 5 at the first stop. A state of R records a realization,
+  such as keeping x in register 7 when we resume. We call these
+  records witnesses. Each tells us which source state goes with
+  which machine state, and how we know they go together.
 
-  These are profunctors, i.e. functors Xᵒᵖ × Y → Set. Each roundtrip
-  supplies a natural transformation between them.
+  A transition in O or R records a source transition and a machine
+  transition that go together. For example, a single transition in O
+  might relate two stops, recording both the change from x = 3 to
+  x = 4 and the instructions that made the change.
 
-    realizeTransition : AbstractTransitions[O,R] ⇒ ConcreteTransitions[O,R]
-    observeTransition : ConcreteTransitions[R,O] ⇒ AbstractTransitions[R,O]
-
-  The law before expresses naturality under precomposition at x,
-  and after under postcomposition at y. Skew.Roundtrip.Properties
-  gives the equivalent formulation on the comma composite.
+  A roundtrip uses one witness of each kind.
+  To implement a request we go from O to R. To explain what happened
+  after resuming we go from R to O. In either case the two witnesses
+  give us both endpoints at both levels.
 -}
 module Towers.Skew.Roundtrip where
 
@@ -40,9 +42,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     module A = Category A
     module C = Category C
 
-  -- I implements A in C. An object o of O witnesses an observation,
-  -- and an object r of R witnesses a realization. Each relates a
-  -- source state in A to a machine state in C. Read ⋆ left to right.
+  -- I implements A in C. Here o records what we see at the stop
+  -- and r records how we want to resume. Read ⋆ from left to right.
   record ConcreteRoundtrip : Type ℓ where
     no-eta-equality
     field
@@ -92,18 +93,15 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   private
     open SkewView I
 
-  -- Now start the machine at r and inspect it later at o.
-  -- reverseSkew exchanges A with C and R with O. Thus before now
-  -- handles a prefix between realizations and after a suffix between
-  -- observations. The run itself still goes forward from r to o.
-  -- In general we cannot feed the output of realizeTransition to
-  -- observeTransition directly. Realization goes from o to r, while
-  -- observation expects a run from a realization to an observation.
+  -- Start the machine at r and inspect it later at o. Exchanging
+  -- the roles of source and machine with reverseSkew lets us reuse
+  -- the same definition. Now before moves between two resumptions
+  -- and after moves between two stops. Time still runs forward.
   AbstractRoundtrip : Type ℓ
   AbstractRoundtrip = ConcreteRoundtrip (reverseSkew I)
 
   -- Given the observation operation and the actual machine run
-  -- f from r to o, report its source effect from the state we
+  -- f from r to o, report the source transition from the state we
   -- resumed to the state the debugger now displays.
   observeTransition : AbstractRoundtrip → (r : R.ob) (o : O.ob) →
     C [ R.concreteState r , O.concreteState o ] →
@@ -128,3 +126,26 @@ module _ {ℓ} (C : Computation {ℓ}) where
   observationId .realizeTransition _ _ f = f
   observationId .before _ _ _ = refl
   observationId .after _ _ _ = refl
+
+{-
+  Categorical description
+
+  Take X and Y to be O and R in either order. For a witness x in X,
+  φ_X x is its source state and j_X x its machine state. Applying the
+  same projections to y in Y gives two sets of possible runs.
+
+    AbstractTransitions[X,Y](x,y) = A(φ_X x, φ_Y y)
+    ConcreteTransitions[X,Y](x,y) = C(j_X x, j_Y y)
+
+  A transition into x extends a run at the beginning. A transition
+  out of y extends it at the end. This makes each assignment a
+  profunctor Xᵒᵖ × Y → Set. The laws before and after say that
+  translation commutes with these extensions. In other words, the
+  translations are natural transformations.
+
+    realizeTransition : AbstractTransitions[O,R] ⇒ ConcreteTransitions[O,R]
+    observeTransition : ConcreteTransitions[R,O] ⇒ AbstractTransitions[R,O]
+
+  Skew.Roundtrip.Properties gives the equivalent formulation on the
+  comma composite.
+-}
