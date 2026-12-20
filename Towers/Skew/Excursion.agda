@@ -35,10 +35,13 @@
   between those observations. A transition in R does the same for
   two realizations. An excursion uses one endpoint of each kind.
 
-  In either direction, takeHome brings back the transition made
-  during the excursion. The laws before and after let us move the
-  departure and return across a transition. The theorem commute
-  combines the two laws when both boundaries move.
+  Home is where we start and finish. Away is where we run the
+  intervening computation. We call the diagonal from Home to Away
+  the going, and the one from Away to Home the coming.
+
+  The law before lets us move the switch on the way out. The law
+  after does the same on the way home. The theorem commute combines
+  both laws.
 
     ExcursionThroughAbstract   O to R   source transition in, machine run out
     ExcursionThroughConcrete   R to O   machine run in, source transition out
@@ -52,53 +55,48 @@ open import Towers.Skew.Base
 
 open SkewImplementation
 
-module _ {ℓ} {Abroad Home : Computation {ℓ}} (I : SkewImplementation Abroad Home) where
+module _ {ℓ} {Away Home : Computation {ℓ}} (I : SkewImplementation Away Home) where
   private
     open SkewView I
-    module Abroad = Category Abroad
+    module Away = Category Away
     module Home = Category Home
 
-  -- We leave Home at o, make a transition in Abroad and return
-  -- Home at r. In SkewView the abstract leg leads to Abroad and
-  -- the concrete leg to Home. Read ⋆ from left to right.
-  --
-  -- For the example below, Home is the machine and Abroad the source
-  -- program. Reversing I exchanges their roles.
+  -- In SkewView I the abstract leg leads to Away and the concrete
+  -- leg to Home. In the interpreter example the machine is Home
+  -- and the source program is Away. Read ⋆ from left to right.
   record Excursion : Type ℓ where
     no-eta-equality
     field
-      -- Given a transition h abroad, takeHome returns the transition
+      -- Given a transition h in Away, takeHome returns the transition
       -- at home between the states specified by o and r.
       takeHome : (o : O.ob) (r : R.ob) →
-        Abroad [ O.abstractState o , R.abstractState r ] →
+        Away [ O.abstractState o , R.abstractState r ] →
         Home [ O.concreteState o , R.concreteState r ]
 
-      -- The upward diagonal of f goes from the machine state at o
-      -- to the source state at o'. We can observe at o and take
-      -- the source part of f, or run its machine part and observe
-      -- at o'. Continuing with h to r must give the same machine
-      -- transition either way.
+      -- Going from Home at o to Away at o', we can switch at o
+      -- and perform the Away part of f, or perform the Home part
+      -- of f and switch at o'. Continuing with h to r must give
+      -- the same transition at home either way.
       before : ∀ {o o'} (f : O [ o , o' ]) r h →
-        takeHome o r (O.abstractTransition f Abroad.⋆ h) ≡
+        takeHome o r (O.abstractTransition f Away.⋆ h) ≡
           O.concreteTransition f Home.⋆ takeHome o' r h
 
-      -- The downward diagonal of g goes from the source state at r
-      -- to the machine state at r'. We can realize at r and run
-      -- the machine part of g, or take its source part and realize
-      -- at r'. After h from o, both choices must give the same
-      -- machine transition.
+      -- Coming from Away at r to Home at r', we can switch at r
+      -- and perform the Home part of g, or perform the Away part
+      -- of g and switch at r'. After h from o, both choices must
+      -- give the same transition at home.
       after : ∀ o {r r'} (g : R [ r , r' ]) h →
-        takeHome o r' (h Abroad.⋆ R.abstractTransition g) ≡
+        takeHome o r' (h Away.⋆ R.abstractTransition g) ≡
           takeHome o r h Home.⋆ R.concreteTransition g
 
-    -- Move both boundaries. The transitions h and k abroad go
+    -- Move both boundaries. The transitions h and k in Away go
     -- from o to r and from o' to r', respectively. If taking f
-    -- then k agrees with taking h then g abroad, the corresponding
+    -- then k agrees with taking h then g in Away, the corresponding
     -- runs at home agree too.
     commute : ∀ {o o' r r'} (f : O [ o , o' ]) (g : R [ r , r' ])
-      (h : Abroad [ O.abstractState o , R.abstractState r ])
-      (k : Abroad [ O.abstractState o' , R.abstractState r' ]) →
-      O.abstractTransition f Abroad.⋆ k ≡ h Abroad.⋆ R.abstractTransition g →
+      (h : Away [ O.abstractState o , R.abstractState r ])
+      (k : Away [ O.abstractState o' , R.abstractState r' ]) →
+      O.abstractTransition f Away.⋆ k ≡ h Away.⋆ R.abstractTransition g →
       O.concreteTransition f Home.⋆ takeHome o' r' k ≡
         takeHome o r h Home.⋆ R.concreteTransition g
     commute {o} {o'} {r} {r'} f g h k square =
@@ -112,14 +110,12 @@ module _ {ℓ} {Abroad Home : Computation {ℓ}} (I : SkewImplementation Abroad 
 
 module _ {ℓ} {A C : Computation {ℓ}} where
   -- From observation to realization, take a source transition home
-  -- to the machine. We leave along the upward diagonal and return
-  -- along the downward one.
+  -- to the machine. Going is observation. Coming is realization.
   ExcursionThroughAbstract : SkewImplementation A C → Type ℓ
   ExcursionThroughAbstract I = Excursion I
 
   -- From realization to observation, take a machine run home to
-  -- the source program. The diagonals exchange roles. Time still
-  -- runs forward.
+  -- the source program. Going is realization. Coming is observation.
   ExcursionThroughConcrete : SkewImplementation A C → Type ℓ
   ExcursionThroughConcrete I = Excursion (reverseSkew I)
 
