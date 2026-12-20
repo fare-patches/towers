@@ -18,7 +18,7 @@ open import Towers.Counterexamples.Fixtures.Return using (Bottom; Label)
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
-open import Towers.Comma using (commaComposeWithLag)
+open import Towers.Comma using (restrictedCommaCompose)
 open import Towers.Skew.Budget
 open import Towers.Skew.Discrepancy
 open import Towers.Skew.Forward
@@ -81,19 +81,19 @@ allowChange =
 -- particular, some witness would end at true. Its incoming lag can
 -- always be replaced by a transition from false, keeping that target.
 noRightUnit : (J : Implementation Bottom Bottom) →
-  SpanMap flags (commaComposeWithLag flags J any) →
-  SpanMap (commaComposeWithLag flags J any) flags → ⊥
+  SpanMap flags (restrictedCommaCompose flags J any) →
+  SpanMap (restrictedCommaCompose flags J any) flags → ⊥
 noRightUnit J put drop =
   let w = put .map ⟅ true ⟆
       y = w .fst .fst .snd
-      z : View.O.ob (commaComposeWithLag flags J any)
+      z : View.O.ob (restrictedCommaCompose flags J any)
       z = (((false , y) , (λ ())) , tt)
       e = (λ i → put .leg₂ (~ i) ⟅ true ⟆) ∙
           (λ i → drop .leg₂ (~ i) ⟅ z ⟆) ∙
           (λ i → drop .leg₁ i ⟅ z ⟆)
   in subst Label e tt
 
-noRemoval : SpanMap (commaComposeWithLag flags flags any) flags → ⊥
+noRemoval : SpanMap (restrictedCommaCompose flags flags any) flags → ⊥
 noRemoval = noRightUnit flags (insertRight flags any tt)
 
 -- With just one upper safe point, even an unlimited output budget

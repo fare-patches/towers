@@ -38,7 +38,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Comma using (commaComposeWithLag)
+open import Towers.Comma using (restrictedCommaCompose)
 open import Towers.Skew.Base
 open import Towers.Skew.Excursion
 open import Towers.Skew.Composition
@@ -73,9 +73,9 @@ module Budgeted {ℓ} {A M C : Computation {ℓ}}
   -- separately on the way up (observation) and down (realization).
   composite : SkewImplementation A C
   composite .observe =
-    commaComposeWithLag (observe L) (observe U) observationLag
+    restrictedCommaCompose (observe L) (observe U) observationLag
   composite .realize =
-    commaComposeWithLag (realize U) (realize L) realizationLag
+    restrictedCommaCompose (realize U) (realize L) realizationLag
 
   -- Each endpoint pairs the old witness (.fst) with evidence that
   -- its lag passed the test (.snd). Forgetting the evidence lets us

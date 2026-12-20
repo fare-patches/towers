@@ -34,7 +34,7 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Lag using (After; now)
-open import Towers.Comma using (commaComposeWithLag)
+open import Towers.Comma using (restrictedCommaCompose)
 open import Towers.Skew.Budget using (module Budgeted)
 
 open SkewImplementation
@@ -111,7 +111,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       -- witnesses x and y. Unpacking recovers both choices verbatim.
       pack : Iso
         (Σ[ u ∈ AfterPrefix U first a ] DirectPrefix L middle (next u))
-        (AfterPrefix (commaComposeWithLag U L middle) first a)
+        (AfterPrefix (restrictedCommaCompose U L middle) first a)
       pack .Iso.fun ((z , f , sf , x , p) , y , d , sd) =
         z , f , sf , (((x , y) , d) , sd) , p
       pack .Iso.inv (z , f , sf , (((x , y) , d) , sd) , p) =
@@ -121,7 +121,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
     afterComposeEquiv :
       (Σ[ u ∈ AfterPrefix U first a ] AfterPrefix L middle (next u)) ≃
-      AfterPrefix (commaComposeWithLag U L middle) first a
+      AfterPrefix (restrictedCommaCompose U L middle) first a
     afterComposeEquiv = isoToEquiv (compIso
       (Σ-cong-iso-snd (λ u → afterPrefixIso L middle (next u))) pack)
 
@@ -129,7 +129,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   totalAfterCompose : {first : Test A} {middle : Test M} →
     TotalAfter U first →
     (∀ x → AfterPrefix L middle (VU.concrete x)) →
-    TotalAfter (commaComposeWithLag U L middle) first
+    TotalAfter (restrictedCommaCompose U L middle) first
   totalAfterCompose {first} {middle} hi lo a with hi a
   ... | u@(_ , _ , _ , x , _) =
     equivFun (afterComposeEquiv first middle a) (u , lo x)

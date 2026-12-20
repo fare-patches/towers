@@ -41,7 +41,7 @@ open import Towers.Structural using (SplitTotal; SplitSurjective)
 open import Towers.Observation.Base using (Observability)
 open import Towers.Realizability.Base using (Realization)
 open import Towers.Skew.Base
-open import Towers.Comma using (commaComposeWithLag)
+open import Towers.Comma using (restrictedCommaCompose)
 open import Towers.Skew.Totality
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
@@ -50,7 +50,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- from a to the input state of an original witness x, together
   -- with evidence that the transition passes S.
   prefixed : Implementation A C
-  prefixed = commaComposeWithLag (idImpl A) I S
+  prefixed = restrictedCommaCompose (idImpl A) I S
 
   private
     open View I

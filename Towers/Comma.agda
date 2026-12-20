@@ -154,10 +154,12 @@ private
     open View I
     incl = FullInclusion O P
 
--- For z = ((x , y) , d), z .snd is precisely d. A budgeted witness
--- is (z , sd), where sd proves S d. We keep all commuting squares
--- between admitted witnesses. Composing squares does not concatenate
--- the lags, so S need not be closed under composition.
-commaComposeWithLag : ∀ {ℓ} {A M C : Computation {ℓ}} →
+-- Every witness z = ((x , y) , d) of commaCompose U L has a lag d.
+-- restrictedCommaCompose U L S tests that lag (z .snd) against S.
+-- A witness now includes evidence sd of S d, giving the pair (z , sd).
+-- We keep all commuting squares between admitted witnesses. Composing
+-- squares does not concatenate lags, so S need not be closed under
+-- composition.
+restrictedCommaCompose : ∀ {ℓ} {A M C : Computation {ℓ}} →
   Implementation A M → Implementation M C → Test M → Implementation A C
-commaComposeWithLag U L S = restrict (commaCompose U L) (λ z → S (z .snd))
+restrictedCommaCompose U L S = restrict (commaCompose U L) (λ z → S (z .snd))

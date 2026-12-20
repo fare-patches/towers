@@ -34,7 +34,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
     module C = Category C
 
   module _ (P : Test A) where
-    private module L = View (commaComposeWithLag (idImpl A) I P)
+    private module L = View (restrictedCommaCompose (idImpl A) I P)
 
     removeLeft : Functor L.O O
     removeLeft .F-ob z = z .fst .fst .snd
@@ -67,7 +67,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
     leftAdjunction _ .adjNatInC _ _ = refl
 
   module _ (S : Test C) where
-    private module R = View (commaComposeWithLag I (idImpl C) S)
+    private module R = View (restrictedCommaCompose I (idImpl C) S)
 
     removeRight : Functor R.O O
     removeRight .F-ob z = z .fst .fst .fst

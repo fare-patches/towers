@@ -21,7 +21,7 @@ open import Cubical.Categories.Span.Base using (SpanIso; spanIso)
 open import Cubical.Categories.Span.Map using (SpanMap)
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Comma using (commaComposeWithLag)
+open import Towers.Comma using (restrictedCommaCompose)
 open import Towers.Skew.Budget
 open import Towers.Skew.Base
 open import Towers.Skew.Forward
@@ -34,8 +34,8 @@ module _ {ℓ} {A M N C : Computation {ℓ}}
          (U : Implementation A M) (V : Implementation M N)
          (L : Implementation N C) (P : Test M) (Q : Test N) where
   private
-    left = commaComposeWithLag (commaComposeWithLag U V P) L Q
-    right = commaComposeWithLag U (commaComposeWithLag V L Q) P
+    left = restrictedCommaCompose (restrictedCommaCompose U V P) L Q
+    right = restrictedCommaCompose U (restrictedCommaCompose V L Q) P
 
     reassociate : Functor (View.O left) (View.O right)
     reassociate .F-ob ((((((x , y) , d) , p) , z) , e) , q) =
@@ -73,7 +73,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
     module C = Category C
 
   insertLeft : (P : Test A) → (∀ {x} → P (A.id {x})) →
-    SpanMap I (commaComposeWithLag (idImpl A) I P)
+    SpanMap I (restrictedCommaCompose (idImpl A) I P)
   insertLeft P ids .map .F-ob x = (((φ ⟅ x ⟆ , x) , A.id) , ids)
   insertLeft P ids .map .F-hom f =
     (φ .F-hom f , f) , A.⋆IdL _ ∙ sym (A.⋆IdR _)
@@ -85,7 +85,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   insertLeft P ids .leg₂ = Functor≡ (λ _ → refl) (λ _ → refl)
 
   insertRight : (S : Test C) → (∀ {x} → S (C.id {x})) →
-    SpanMap I (commaComposeWithLag I (idImpl C) S)
+    SpanMap I (restrictedCommaCompose I (idImpl C) S)
   insertRight S ids .map .F-ob x = (((x , concrete x) , C.id) , ids)
   insertRight S ids .map .F-hom f =
     (f , effect f) , C.⋆IdL _ ∙ sym (C.⋆IdR _)
