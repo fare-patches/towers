@@ -286,6 +286,12 @@ Reserve public imports for re-export modules.
 
 ### Towers conventions
 
+* Start a module with the computational problem it addresses and how
+  the construction solves it. A concrete example can help readers see
+  why the problem arises. Explain which assumptions matter and why.
+* Keep equations concise. Explain the roles of unfamiliar variables
+  where they first appear, especially what each witness records and
+  which state a result describes. See [Skew.Lag](Towers/Skew/Lag.agda).
 * In `U I⋆ L`, write the upper layer first. Use `Upper`, `Lower` and
   `Composite` for the property modules and `VU`, `VL` and `VC` for their
   respective views. For example, `VL.φ` interprets lower transitions.

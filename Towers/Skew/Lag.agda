@@ -1,7 +1,17 @@
 {-
-  A debugger may have to run a little further to reach a safe point.
-  Its report describes the state it reaches. We keep the transition
-  so the caller can account for the effects of getting there.
+  A computation may have to advance before it can supply a result.
+  For instance, a debugger may need to reach a safe point before
+  reporting the state of a running program.
+
+  After packages the result together with the transition required
+  to obtain it and evidence that this transition is simple enough.
+  Such operations can be sequenced, each consuming part of an
+  overall simplicity budget.
+
+  When identities are simple, simplicity is closed under composition
+  and its evidence is propositional, After gives a monad on state-indexed
+  families. We prove the Kleisli laws without assuming that states
+  or results form sets.
 -}
 module Towers.Skew.Lag where
 
