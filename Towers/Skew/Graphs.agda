@@ -9,11 +9,25 @@
   Both ways of accounting for the switch must then include the same
   flag update, even though we asked for no work.
 
-  O reads a concrete state c and R represents an abstract state a.
+  This is a useful special case, but a narrow one. A debugger may
+  need to reach a safe point before it can observe anything. A loader
+  may need to reuse whichever representation is already in memory.
+  Here O must read every concrete state c, and R must choose a
+  representation of each abstract state a from a alone.
+
+  The graph of a functor uses the input itself as the witness.
   The adjunction O ⊣ R pairs transitions O c → a with transitions
   c → R a, consistently as c and a vary. Conversely, when both tests
   admit identities, such an adjunction supplies the exact round trips.
   With an advance δ, the triangle laws below end at δ and R δ.
+
+  Observation is automatically sound because its concrete leg is
+  the identity. Soundness of realization additionally requires R
+  to be a full embedding. In the exact case this makes O ⊣ R a
+  reflection. Every c can then advance to R (O c), and every
+  transition from c to any R a factors uniquely through that
+  advance. Even two encodings of the same value that cannot be
+  converted into one another can defeat this requirement.
 -}
 module Towers.Skew.Graphs where
 
