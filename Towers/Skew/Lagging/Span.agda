@@ -63,7 +63,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   withLag = restrictedCommaCompose (idImpl A) I S
 
   -- If we are already at a safe point, we need no advance. This is
-  -- how insertLeft in Skew.Unitors inserts an identity layer.
+  -- how insertLeft in Skew.Composition.Properties inserts an identity layer.
   alreadySafe : (∀ {a} → S (Category.id A {a})) →
     View.O.ob I → View.O.ob withLag
   alreadySafe ids x =

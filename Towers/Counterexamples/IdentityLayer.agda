@@ -11,7 +11,7 @@
   This obstructs removal by a map of spans and can destroy soundness
   of each direction. Yet once we fix the witnesses, including their
   lags, every concrete transition still has a unique abstract meaning.
-  Compare Skew.Unitors and Skew.UniqueExplanation.
+  Compare Skew.Composition.Properties and Skew.UniqueExplanation.
 -}
 module Towers.Counterexamples.IdentityLayer where
 
@@ -34,7 +34,7 @@ open import Towers.Skew.Budget
 open import Towers.Skew.BoundedSpotTrips
 open import Towers.Skew.Trip
 open import Towers.Skew.BoundedTrips
-open import Towers.Skew.Unitors using (insertRight)
+open import Towers.Skew.Composition.Properties using (insertRight)
 
 open SpanMap
 open SkewImplementation
