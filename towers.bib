@@ -26,10 +26,8 @@
   month=sep,
   url={https://purl.stanford.edu/pt852hh7476},
   note={
-    Compare simulation with the lifting problem in Towers.Completeness.
-    Starting at a related pair of states, which transitions must the other
-    computation match? Towers also records the effect of the match and
-    allows several observation witnesses for a single pair of states.}}
+    Introduces the notion of simulation between two computations.
+    Implementations of Towers generalize a lot of concepts from those simulations.}}
 
 @InCollection{Howard1980,
   author={William A. Howard},
@@ -40,22 +38,8 @@
   publisher={Academic Press},
   year={1980},
   note={
-    A proof of Observability is a program. Given an interrupted
-    transition, it returns a continuation to a safe point and a witness
-    interpreting the whole transition. Propositional truncation would
-    hide those choices.}}
-
-@PhdThesis{Smith1982,
-  author={Brian Cantwell Smith},
-  title={{P}rocedural {R}eflection in {P}rogramming {L}anguages},
-  school={MIT},
-  year={1982},
-  month=jan,
-  note={
-    The reflective tower of interpreters motivates asking what a running
-    program can learn about its implementation. In Towers a compiler can
-    also be a layer. The question becomes how to recover a meaningful
-    abstract state from the running concrete one.}}
+    Formalizes the Curry-Howard correspondence, wherein propositions are types and proofs are programs.
+    These days in Agda we remember those programs and actually compute with them.}}
 
 @TechReport{Lamport1988,
   author={Leslie Lamport},
@@ -65,10 +49,9 @@
   institution={Digital},
   year={1988},
   note={
-    The distinction between safety and liveness helps separate two
-    questions. Are observed effects allowed? Can concrete work continue
-    indefinitely without abstract progress? Towers.Liveness asks the
-    latter using productive families of effects.}}
+    The distinction between safety and liveness helps separate two questions.
+    Safety: Are observed effects allowed? Liveness: Can concrete work continue
+    indefinitely without abstract progress?}}
 
 @Misc{Bawden1989,
   author={Alan Bawden},
@@ -76,10 +59,9 @@
   year={1989},
   url={https://fare.tunes.org/tmp/emergent/pclsr.htm},
   note={
-    An interrupt can catch a process partway through a system call.
-    What state should another process see? This is a concrete motivation
-    for observability. To model a restart in Towers one must account for
-    effects already performed, even if the program counter is restored.}}
+    ITS ensured that a process being debugged or inspected by other processes
+    would never be caught "with its pants down" while in the middle of a system call.
+    This is an early concrete motivation for observability.}}
 
 @Article{Makkai1996,
   author={Michael Makkai},
@@ -91,9 +73,8 @@
   year={1996},
   doi={10.1016/0022-4049(95)00029-1},
   note={
-    Anafunctors separate the existence of representatives from a choice
-    of them. Towers makes this distinction for both states and transitions.
-    A choice of lifts alone need not respect composition.}}
+    Anafunctors separate the existence of representatives from a choice of them.
+    Towers uses surjectivity-like properties while constructively remembering choices made.}}
 
 @TechReport{Rideau1999,
   author={François-René Rideau},
@@ -102,27 +83,12 @@
   type={Unpublished research report},
   year={1999},
   note={
-    This first version treated only rewrite systems. It recorded no
-    effects and made no distinction between transitions with the same
-    source and target.
+    This first unpublished report about the ideas formalized by Towers.
+    It was based on rewrite systems and did not handle effects,
+    making no distinction between transitions with the same source and target.
     Concurrent garbage collection raises the question of when an
     intermediate machine state has a program-level interpretation.
-    The thesis traces observability to this report, where I called it
-    soundness. Towers separates reaching an observable state from the
-    structural properties of the concrete leg.}}
-
-@TechReport{Rideau1999Reflection,
-  author={François-René Rideau},
-  title={Reflection, Non-determinism, and the Lambda-Calculus},
-  institution={CNET},
-  type={Rapport de recherche non publié},
-  year={1999},
-  url={http://fare.tunes.org/tmp/rndlc/},
-  note={
-    Partiality and nondeterminism arise when a computation can inspect
-    its implementation. Towers allows a concrete state to have no
-    observation witness, and an abstract state to have several concrete
-    representatives. These are independent choices in the span model.}}
+    The thesis traces observability to this report, where I called it soundness.}}
 
 @Misc{Benabou2000,
   author={Jean Bénabou},
@@ -132,11 +98,10 @@
   month=jun,
   url={https://ncatlab.org/nlab/files/Benabou-DistributorsAtWork.pdf},
   note={
-    Distributors provide a useful comparison for the proposed adjunction
-    between realization and observation. In Towers the intermediate
-    representative and the lag are explicit inputs to subsequent switches.
-    An adjunction of induced profunctors would still leave us to construct
-    those witnesses and check their budgets.}}
+    Distributors (since then more popularly known as profunctors) are
+    non-constructive models of relations, wherein the spans used by Towers
+    are constructive models of the same, that induce profunctors.
+    Properties of profunctors therefore have a precursor or analog for spans.}}
 
 @Article{Grandis2005,
   author={Marco Grandis},
@@ -253,24 +218,10 @@
   year={2016},
   url={https://youtu.be/heU8NyX5Hus},
   note={
-    When I revived the theory in 2016, I used categories to abstract
-    over the representation of effects. Distinct morphisms can have
-    the same source and target. Conversely, different sequences of
-    steps can compose to the same morphism. A free category of labelled
-    paths is one possible model when the entire history matters.
-    Later presentations at {Lisp NYC} in
-    2017 and {LambdaConf} in 2018 are linked from the Towers README.}}
-
-@Unpublished{Rideau2017FCI,
-  author={François-René Rideau},
-  title={Reflection with First-Class Implementations},
-  year={2017},
-  url={https://github.com/fare/fci2017},
-  note={
-    Unpublished manuscript. Proposes using the proofs
-    attached to an implementation as operations for moving up and down
-    a tower at runtime. This motivates keeping chosen representatives
-    and transition lifts available to programs in Towers.}}
+    Talk presenting the principles of the theory formalized by Towers,
+    while working on my resurrect thesis.
+    Later presentations at {Lisp NYC} in 2017 and {LambdaConf} in 2018
+    are linked from the Towers README.}}
 
 @Article{Flueckiger2018,
   author={Olivier Flückiger and Gabriel Scherer and Ming-Ho Yee and Aviral Goel and Amal Ahmed and Jan Vitek},
@@ -285,9 +236,7 @@
   pages={49:1--49:28},
   note={
     A deoptimization point lets optimized code reconstruct a source
-    state. In Towers this raises a second question. From an arbitrary
-    interruption, can the implementation reach such a point with only
-    a simple suffix and account for the entire effect?}}
+    state.}}
 
 @InProceedings{Rideau2018,
   author={François-René Rideau},
@@ -311,17 +260,12 @@
   year={2018},
   url={https://bit.ly/FarePhD},
   note={
-    Undefended thesis, first drafted in 2018 and still under revision.
-    The central question is what a running program may change while
-    preserving the meaning on which its users rely. Part I develops
-    the categorical account of implementations I adopted in 2016.
-    Part II uses witnesses of implementation properties to
-    negotiate changes at runtime. Observability lets an interrupted
-    computation reach a state at which the change can be made.
-    Parts III and IV explore applications and a reflective architecture.
-    Towers formalizes the implementation theory and tests its composition
-    laws. Towers.Interpretation recovers the partial functor from concrete
-    to abstract computations under explicit hypotheses on the span.}}
+    Undefended thesis, first drafted in 1998, revised 2016-2017 to use
+    categories instead of rewrite systems to account for effectful transitions.
+    Still under revision. The origin of the theory being formalized in Towers.
+    Towers corresponds to part I of the thesis. Part II uses witnesses
+    of the correctness proofs at runtime as a runtime reflection protocol.
+    Parts III and IV explore applications and a reflective architecture.}}
 
 @Article{Vezzosi2019,
   author={Andrea Vezzosi and Anders Mörtberg and Andreas Abel},
@@ -391,9 +335,10 @@
   note={
     Develops the distinction in Rideau2018Thesis between code generation
     (pre/post), semantic implementation (hypo/hyper) and runtime control
-    (back/fore). Towers concentrates on the implementation axis.
+    (back/front). Towers formalizes of the implementation axis.
     Generalized migration connects it to runtime control. A controller
     can ask one implementation to report a state and another to resume
-    from it. Towers.Skew allows their safe points to differ and tracks
-    the effects incurred in between. The architecture of back-computations
-    lies outside the formalization. Submitted to Substrates 2027.}}
+    from it—which is possible if you don't forget your proof of correctness
+    and instead keep witnesses as paths along which you can transport your computation states.
+    The architecture of back-computations lies outside the formalization.
+    Submitted to Substrates 2027.}}
