@@ -1,25 +1,12 @@
 {-
-  Suppose a debugger stops a machine C and shows the programmer
-  a state of the source program A. The programmer asks to step to
-  the next source line and resume execution. Which machine transition
-  implements that source step? Conversely, when the machine next
-  stops, what did the program do since we resumed it?
+  From observation to realization, we translate abstract transitions
+  into concrete ones. From realization to observation, we translate
+  concrete transitions into abstract ones. Both translations are
+  natural in the two supplied endpoint witnesses.
 
-  Skew.Base gives us two ways to relate states. We can inspect the
-  machine at an observation point and start it at a realization point.
-  Here we ask how to translate a whole transition between such points.
-  The two questions use the points in opposite orders.
-
-  To realize a source step, the caller supplies both the observation
-  we start from and the particular machine representation we must
-  reach. To observe a run, the caller supplies both the realization
-  we started from and the observation we reached. Finding these
-  points, possibly after some further execution, is a separate problem.
-
-  Why insist on laws at both ends? When we stack implementations,
-  one layer may need to run a little further to meet the next layer.
-  Skew.Composition uses these laws to account for that extra execution
-  whether it precedes or follows the transition being translated.
+  For example, a debugger implements a source step from a breakpoint
+  to a chosen machine state ready to resume. It then reports
+  the source effect of the run from resumption to the next breakpoint.
 -}
 module Towers.Skew.Realization where
 
@@ -38,13 +25,12 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     module A = Category A
     module C = Category C
 
-  -- I implements A in C. View calls the right leg of a span j and
-  -- its action on states and transitions concrete and effect.
-  -- The observation span runs from C to A, so read the names as follows.
+  -- I implements A in C. In each span φ is the left leg and j the
+  -- right leg. The spans face opposite ways.
   --
-  --   witness                 state in A       state in C
-  --   o in O.O (observe I)    O.concrete o     O.φ ⟅ o ⟆
-  --   r in R.O (realize I)    R.φ ⟅ r ⟆        R.concrete r
+  --   witness                 abstract state   concrete state
+  --   o in O.O (observe I)    O.j ⟅ o ⟆        O.φ ⟅ o ⟆
+  --   r in R.O (realize I)    R.φ ⟅ r ⟆        R.j ⟅ r ⟆
   --
   -- A transition in either apex records a pair of related transitions,
   -- one in A and one in C. Read ⋆ in execution order, left to right.
@@ -55,7 +41,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
       -- transition h from that meaning to the meaning of r, produce
       -- a machine transition ending at the exact state chosen by r.
       realizeTransition : (o : O.O.ob) (r : R.O.ob) →
-        A [ O.concrete o , R.φ ⟅ r ⟆ ] → C [ O.φ ⟅ o ⟆ , R.concrete r ]
+        A [ O.j ⟅ o ⟆ , R.φ ⟅ r ⟆ ] → C [ O.φ ⟅ o ⟆ , R.j ⟅ r ⟆ ]
 
       -- f takes us from observation o to observation o'. The source
       -- transition h starts at the meaning of o' and ends at that of r.
@@ -63,7 +49,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
       -- run the machine part of f and realize h from o'. Both ways
       -- must give the same machine transition.
       before : ∀ {o o'} (f : O.O [ o , o' ]) r h →
-        realizeTransition o r (O.effect f A.⋆ h) ≡
+        realizeTransition o r (Functor.F-hom O.j f A.⋆ h) ≡
           Functor.F-hom O.φ f C.⋆ realizeTransition o' r h
 
       -- h takes us from the meaning of o to that of r. The transition
@@ -72,12 +58,12 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
       -- to r and then run the machine part of g.
       after : ∀ o {r r'} (g : R.O [ r , r' ]) h →
         realizeTransition o r' (h A.⋆ Functor.F-hom R.φ g) ≡
-          realizeTransition o r h C.⋆ R.effect g
+          realizeTransition o r h C.⋆ Functor.F-hom R.j g
 
-  -- These are the two naturality laws in the observation and
-  -- realization witnesses. Even an identity source transition may
-  -- require work, e.g. to put inspected data back into registers
-  -- in the layout required for resumption.
+  -- Skew.Composition uses before and after to account for the extra
+  -- execution needed to reach the next layer's observation or
+  -- realization point. Even a source identity may require work,
+  -- e.g. restoring registers before resumption.
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   private
@@ -98,7 +84,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- f from r to o, report its source effect from the state we
   -- resumed to the state the debugger now displays.
   observeTransition : TransitionObservation → (r : R.O.ob) (o : O.O.ob) →
-    C [ R.concrete r , O.φ ⟅ o ⟆ ] → A [ R.φ ⟅ r ⟆ , O.concrete o ]
+    C [ R.j ⟅ r ⟆ , O.φ ⟅ o ⟆ ] → A [ R.φ ⟅ r ⟆ , O.j ⟅ o ⟆ ]
   observeTransition = TransitionRealization.realizeTransition
 
 module _ {ℓ} (C : Computation {ℓ}) where
