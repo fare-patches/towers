@@ -40,6 +40,7 @@
     Soundness asks whether a concrete state determines its meaning
     in each direction separately. Soundness.Composition tells us
     exactly when stacking a layer on a sound one preserves this.
+    Soundness.WithLag shows what we regain by retaining the lag.
     Trip asks how to reach a safe point and translate the work
     done so far in either direction.
     BoundedTrips also tests the input and output.
@@ -61,6 +62,7 @@ module Towers.Skew where
 open import Towers.Skew.Base public
 open import Towers.Skew.Soundness public
 open import Towers.Skew.Soundness.Composition public
+open import Towers.Skew.Soundness.WithLag public
 open import Towers.Skew.Lag public
 open import Towers.Skew.Totality public
 open import Towers.Skew.Lagging.Span public

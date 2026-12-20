@@ -33,8 +33,7 @@ open import Cubical.Categories.NaturalTransformation.Base
 open import Cubical.Categories.Span.Map using (SpanMap)
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Comma
-open import Towers.Skew.Lagging.Span using (withLag; alreadySafe)
+open import Towers.Skew.Lagging.Span using (withLag; withOutputLag; alreadySafe)
 
 open Functor
 open NatTrans
@@ -101,7 +100,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
 
   -- Pair x with its concrete state and an empty concrete lag.
   insertRight : (S : Test C) → (∀ {x} → S (C.id {x})) →
-    SpanMap I (restrictedCommaCompose I (idImpl C) S)
+    SpanMap I (withOutputLag I S)
   insertRight S ids .map .F-ob x = (((x , concrete x) , C.id) , ids)
   insertRight S ids .map .F-hom f =
     (f , effect f) , C.⋆IdL _ ∙ sym (C.⋆IdR _)
@@ -113,7 +112,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   insertRight S ids .leg₂ = Functor≡ (λ _ → refl) (λ _ → refl)
 
   module _ (S : Test C) where
-    private module R = View (restrictedCommaCompose I (idImpl C) S)
+    private module R = View (withOutputLag I S)
 
     -- Here z packages ((x , c) , d) with evidence that S allows d.
     -- Keep x. Now d goes from the retained state j x to c.

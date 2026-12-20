@@ -46,6 +46,14 @@ open import Towers.Skew.Base
 open import Towers.Comma using (restrictedCommaCompose)
 open import Towers.Skew.Totality
 
+module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
+  -- On the output side, x has already supplied a state in C.
+  -- (((x , c) , d) , sd) records how we got from that state to c.
+  -- For a lower observation this is the advance from the bytecode
+  -- state it reports to one the upper debugger may be able to read.
+  withOutputLag : Test C → Implementation A C
+  withOutputLag T = restrictedCommaCompose I (idImpl C) T
+
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
          (S : Test A) where
   -- Read (((a , x) , p) , sp) as a record. The left state is a.

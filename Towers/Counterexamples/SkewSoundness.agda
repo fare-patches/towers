@@ -105,3 +105,13 @@ readBack (((x , y) , d) , _) =
 
 resume : StrongSpotTrip (reverseSkew B.composite) flagEffects any
 resume = readBack
+
+-- The same composite becomes unambiguous in both directions if we
+-- keep the lower witness and its lag. From false, staying at false
+-- and setting the flag are now two distinct inputs to the debugger.
+open import Towers.Skew.Soundness.WithLag
+
+soundWithFlagLag :
+  Implementation.isSound (realizationWithLag layer layer any any) ×
+  Implementation.isSound (observationWithLag layer layer any any)
+soundWithFlagLag = soundWithLag layer layer any any flagsSound
