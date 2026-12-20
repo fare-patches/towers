@@ -31,14 +31,14 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
   module _ (E : ExcursionThroughAbstract U) (D : ExcursionThroughAbstract L) where
     realizationCompose : ExcursionThroughAbstract composeSkew
-    realizationCompose .realizeTransition ((v , o) , s) ((r , w) , t) h =
-      D .realizeTransition v w ((s M.⋆ E .realizeTransition o r h) M.⋆ t)
+    realizationCompose .takeHome ((v , o) , s) ((r , w) , t) h =
+      D .takeHome v w ((s M.⋆ E .takeHome o r h) M.⋆ t)
     realizationCompose .before {((v , o) , s)} {((v' , o') , s')}
       ((g , f) , square) ((r , w) , t) h =
-      let k = E .realizeTransition o' r h
+      let k = E .takeHome o' r h
           u = Functor.F-hom OU.φ f
           p = OL.effect g
-      in cong (D .realizeTransition v w) (
+      in cong (D .takeHome v w) (
            cong (λ z → (s M.⋆ z) M.⋆ t) (E .before f r h) ∙
            cong (M._⋆ t) (sym (M.⋆Assoc s u k) ∙
              cong (M._⋆ k) square ∙ M.⋆Assoc p s' k) ∙
@@ -46,10 +46,10 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          D .before g w ((s' M.⋆ k) M.⋆ t)
     realizationCompose .after ((v , o) , s) {((r , w) , t)} {((r' , w') , t')}
       ((f , g) , square) h =
-      let k = E .realizeTransition o r h
+      let k = E .takeHome o r h
           u = View.effect (realize U) f
           p = Functor.F-hom RL.φ g
-      in cong (D .realizeTransition v w') (
+      in cong (D .takeHome v w') (
            cong (λ z → (s M.⋆ z) M.⋆ t') (E .after o f h) ∙
            cong (M._⋆ t') (sym (M.⋆Assoc s k u)) ∙
            M.⋆Assoc (s M.⋆ k) u t' ∙
@@ -65,6 +65,6 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     private both = realizationCompose (reverseSkew L) (reverseSkew U) lo hi
 
     observationCompose : ExcursionThroughConcrete (composeSkew U L)
-    observationCompose .realizeTransition = both .realizeTransition
+    observationCompose .takeHome = both .takeHome
     observationCompose .before = both .before
     observationCompose .after = both .after

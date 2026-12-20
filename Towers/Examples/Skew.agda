@@ -35,12 +35,12 @@ open ExcursionThroughAbstract
 
 private
   E : ExcursionThroughAbstract upper
-  E .realizeTransition _ _ _ = Category.id M {mid}
+  E .takeHome _ _ _ = Category.id M {mid}
   E .before _ _ _ = refl
   E .after _ _ _ = refl
 
   D : ExcursionThroughAbstract lower
-  D .realizeTransition _ _ _ = tt
+  D .takeHome _ _ _ = tt
   D .before _ _ _ = refl
   D .after _ _ _ = refl
 
@@ -108,7 +108,7 @@ lowerSound = ((λ _ _ → idEquiv _ .snd) , (λ _ _ → idEquiv _ .snd)) ,
 -- Even with no work requested, reporting 00 after realizing 11
 -- would have to clear both flags.
 noExcursionThroughConcrete : ExcursionThroughConcrete lower → ⊥
-noExcursionThroughConcrete read = observeTransition lower read tt tt tt .fst tt
+noExcursionThroughConcrete read = read .takeHome tt tt tt .fst tt
 
 noForwardObservation :
   (rel : TransitionCorrespondence lower) (S : Test Silent) →
@@ -152,8 +152,7 @@ bothFlagsReported = refl
 -- Supply both checkpoints directly. No concrete work occurs between
 -- them, but the composed observation must still report both lags.
 bothLagsObserved :
-  observeTransition F.composite
-    (F.observation (observationId M) (observationId M))
+  F.observation (observationId M) (observationId M) .takeHome
     initial (((mid , (true , true)) , second) , refl) (Category.id M) ≡
     (first ⋆⟨ M ⟩ second)
 bothLagsObserved = refl

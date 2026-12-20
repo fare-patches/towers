@@ -107,7 +107,7 @@ resume = alignedResumption encoding
 -- a conversion between the two isolated representations.
 noExcursionThroughAbstract : ExcursionThroughAbstract paired → ⊥
 noExcursionThroughAbstract E =
-  true≢false (ExcursionThroughAbstract.realizeTransition E true false tt)
+  true≢false (ExcursionThroughAbstract.takeHome E true false tt)
 
 open import Towers.Observation.Base using (ObservabilityAndRealizability)
 open import Towers.Progress.Base using (Progress; module Dynamics)
@@ -132,5 +132,5 @@ noCommaRealization : (P : Test Silent) (S : Test C) →
   P {tt} {tt} tt → S {true} {true} refl →
   ExcursionThroughAbstract (commaAligned encoding P S) → ⊥
 noCommaRealization P S p s E = true≢false
-  (ExcursionThroughAbstract.realizeTransition E
+  (ExcursionThroughAbstract.takeHome E
     (((true , true) , refl) , s) (((tt , false) , tt) , p) tt)

@@ -42,10 +42,10 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
       read = alignedRealization (observe I) ff
       report : ∀ o r → C [ O.φ ⟅ o ⟆ , O.φ ⟅ checkpoint ⟅ r ⟆ ⟆ ] →
         A [ O.concrete o , O.concrete (checkpoint ⟅ r ⟆) ]
-      report o r = read .realizeTransition o (checkpoint ⟅ r ⟆)
+      report o r = read .takeHome o (checkpoint ⟅ r ⟆)
 
     interpretAfterObservation : TransitionInterpretation I T
-    interpretAfterObservation .realizeTransition o r f =
+    interpretAfterObservation .takeHome o r f =
       report o r (f C.⋆ delay ⟦ r ⟧) A.⋆ compare ⟦ r ⟧
     interpretAfterObservation .before {o} {o'} u r f =
       cong (A._⋆ compare ⟦ r ⟧)

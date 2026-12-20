@@ -55,10 +55,10 @@ private
 open AdjunctionUpToSimple
 
 delayed : AdjunctionUpToSimple layer simple idle finish setFlag
-delayed .down .realizeTransition _ _ h = h .snd
+delayed .down .takeHome _ _ h = h .snd
 delayed .down .before _ _ _ = refl
 delayed .down .after _ _ _ = refl
-delayed .up .realizeTransition _ _ f = (λ _ → tt) , f
+delayed .up .takeHome _ _ f = (λ _ → tt) , f
 delayed .up .before _ _ _ = refl
 delayed .up .after _ _ _ = refl
 delayed .abstractSimple _ = refl
@@ -70,7 +70,7 @@ delayed .concreteRoundtripRecovery _ _ f = sym (Category.⋆IdR Effects f)
 -- From true there is no transition to false, even for a silent effect.
 noExactInterpretation : TransitionInterpretation layer (𝟙⟨ A ⟩) → ⊥
 noExactInterpretation up =
-  (up .realizeTransition tt (false , tt) true) .fst tt
+  (up .takeHome tt (false , tt) true) .fst tt
 
 -- The component at this request preserves the event.
 eventSurvives :
@@ -91,7 +91,7 @@ private
   lossy = graphs (Constant Silent Effects tt) (Constant Effects Silent tt)
 
   eraseEvent : ExcursionThroughAbstract lossy
-  eraseEvent .realizeTransition _ _ _ = tt
+  eraseEvent .takeHome _ _ _ = tt
   eraseEvent .before _ _ _ = refl
   eraseEvent .after _ _ _ = refl
 
@@ -180,7 +180,7 @@ checkpointSound = soundId {A = A} , (λ _ _ → idEquiv _ .snd) ,
 
 checkpointAdjunction : AdjunctionUpToSimple checkpointLayer simple simple
   finish setFlag
-checkpointAdjunction .down .realizeTransition o r h =
+checkpointAdjunction .down .takeHome o r h =
   setFlag ⟦ o ⟧ ⋆⟨ A ⟩ h
 checkpointAdjunction .down .before {o} {o′} f r h =
   sym (Category.⋆Assoc A (setFlag ⟦ o ⟧) (Functor.F-hom finish f) h) ∙

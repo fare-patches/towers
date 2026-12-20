@@ -51,18 +51,18 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 
     interpretTransition : ∀ o r → C [ O.φ ⟅ o ⟆ , R.concrete r ] →
       A [ O.concrete o , R.φ ⟅ T ⟅ r ⟆ ⟆ ]
-    interpretTransition = up .realizeTransition
+    interpretTransition = up .takeHome
 
     field
       -- Realize the source transition h from observation o to
       -- realization r, then interpret the run up to T r.
       abstractRoundtripRecovery : ∀ o r h →
-        interpretTransition o r (down .realizeTransition o r h)
+        interpretTransition o r (down .takeHome o r h)
           ≡ h A.⋆ Functor.F-hom R.φ (advance ⟦ r ⟧)
       -- Interpret the machine run f first, then realize the result
       -- directly to T r. The same advance accounts for both recoveries.
       concreteRoundtripRecovery : ∀ o r f →
-        down .realizeTransition o (T ⟅ r ⟆) (interpretTransition o r f)
+        down .takeHome o (T ⟅ r ⟆) (interpretTransition o r f)
           ≡ f C.⋆ R.effect (advance ⟦ r ⟧)
 
   open AdjunctionUpToSimple
@@ -73,7 +73,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     ∀ o r → Iso (A [ O.concrete o , R.φ ⟅ r ⟆ ])
                 (C [ O.φ ⟅ o ⟆ , R.concrete r ])
   exactTransposition adj o r = iso
-    (adj .down .realizeTransition o r) (interpretTransition adj o r)
+    (adj .down .takeHome o r) (interpretTransition adj o r)
     (λ f → adj .concreteRoundtripRecovery o r f ∙
       cong (C._⋆_ f) (Functor.F-id R.j) ∙ C.⋆IdR f)
     (λ h → adj .abstractRoundtripRecovery o r h ∙

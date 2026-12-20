@@ -153,7 +153,7 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
     adjunctionCompose :
       AdjunctionUpToSimple B.composite P S (shift a) (advance a)
     adjunctionCompose .down = B.realization (hi .down) (lo .down)
-    adjunctionCompose .up .realizeTransition o r f =
+    adjunctionCompose .up .takeHome o r f =
       interpretTransition hi (target o) (upper r) (middle o r f)
     adjunctionCompose .up .before {o} {o'} g r f =
       cong (interpretTransition hi (target o) (upper r))
@@ -166,7 +166,7 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
     adjunctionCompose .abstractSimple r = hi .abstractSimple (upper r)
     adjunctionCompose .concreteSimple r = lo .concreteSimple (lower r)
     adjunctionCompose .abstractRoundtripRecovery o r h =
-      let k = hi .down .realizeTransition (target o) (upper r) h
+      let k = hi .down .takeHome (target o) (upper r) h
       in cong (interpretTransition hi (target o) (upper r))
            (cong (factor o r) (lo .abstractRoundtripRecovery (source o) (lower r)
              ((o .fst .snd M.⋆ k) M.⋆ lag r)) ∙
@@ -177,7 +177,7 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
           s = o .fst .snd
           d = RU.effect (δ ⟦ upper r ⟧)
           e = F-hom RL.φ (ε ⟦ lower r ⟧)
-      in cong (lo .down .realizeTransition (source o) (V ⟅ lower r ⟆))
+      in cong (lo .down .takeHome (source o) (V ⟅ lower r ⟆))
            (cong (M._⋆ next r)
              (cong (s M.⋆_) (hi .concreteRoundtripRecovery (target o) (upper r) k)
               ∙ sym (M.⋆Assoc s k d)) ∙

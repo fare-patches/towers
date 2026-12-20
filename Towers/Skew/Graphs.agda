@@ -52,10 +52,10 @@ module _ {ℓ} {A C : Computation {ℓ}}
       open _⊣_ adj
 
       graphAdjunction : ExactGraphAdjunction
-      graphAdjunction .down .realizeTransition c a f = f ♭
+      graphAdjunction .down .takeHome c a f = f ♭
       graphAdjunction .down .before h a f = sym (adjNatInC' f h)
       graphAdjunction .down .after c k f = adjNatInD f k
-      graphAdjunction .up .realizeTransition c a g = g ♯
+      graphAdjunction .up .takeHome c a g = g ♯
       graphAdjunction .up .before h a g = adjNatInC g h
       graphAdjunction .up .after c k g = sym (adjNatInD' g k)
       graphAdjunction .abstractSimple a = idsA
@@ -81,18 +81,18 @@ module _ {ℓ} {A C : Computation {ℓ}}
     -- Realize the identity at the observed state O c. For a machine
     -- transition f, the two source routes both reduce to O f.
     η : NatTrans (𝟙⟨ C ⟩) (R ∘F O)
-    η .N-ob c = D .realizeTransition c (O ⟅ c ⟆) A.id
+    η .N-ob c = D .takeHome c (O ⟅ c ⟆) A.id
     η .N-hom {x} {y} f =
-      realizeSquare D {x} {y} {O ⟅ x ⟆} {O ⟅ y ⟆}
+      commute D {x} {y} {O ⟅ x ⟆} {O ⟅ y ⟆}
         f (Functor.F-hom O f) A.id A.id
         (A.⋆IdR _ ∙ sym (A.⋆IdL _))
 
     -- Interpret the identity at R a. Here both machine routes reduce
     -- to R f, and the resulting source transition ends at T a.
     ε : NatTrans (O ∘F R) T
-    ε .N-ob a = U .realizeTransition (R ⟅ a ⟆) a C.id
+    ε .N-ob a = U .takeHome (R ⟅ a ⟆) a C.id
     ε .N-hom {x} {y} f =
-      realizeSquare U {R ⟅ x ⟆} {R ⟅ y ⟆} {x} {y}
+      commute U {R ⟅ x ⟆} {R ⟅ y ⟆} {x} {y}
         (Functor.F-hom R f) f C.id C.id
         (C.⋆IdR _ ∙ sym (C.⋆IdL _))
 
@@ -100,7 +100,7 @@ module _ {ℓ} {A C : Computation {ℓ}}
       Functor.F-hom O (η ⟦ c ⟧) A.⋆ ε ⟦ O ⟅ c ⟆ ⟧ ≡ δ ⟦ O ⟅ c ⟆ ⟧
     observeTriangle c =
       sym (U .before (η ⟦ c ⟧) (O ⟅ c ⟆) C.id) ∙
-      cong (U .realizeTransition c (O ⟅ c ⟆)) (C.⋆IdR _) ∙
+      cong (U .takeHome c (O ⟅ c ⟆)) (C.⋆IdR _) ∙
       e .abstractRoundtripRecovery c (O ⟅ c ⟆) A.id ∙ A.⋆IdL _
 
     realizeTriangle : ∀ a →
@@ -108,5 +108,5 @@ module _ {ℓ} {A C : Computation {ℓ}}
         ≡ Functor.F-hom R (δ ⟦ a ⟧)
     realizeTriangle a =
       sym (D .after (R ⟅ a ⟆) (ε ⟦ a ⟧) A.id) ∙
-      cong (D .realizeTransition (R ⟅ a ⟆) (T ⟅ a ⟆)) (A.⋆IdL _) ∙
+      cong (D .takeHome (R ⟅ a ⟆) (T ⟅ a ⟆)) (A.⋆IdL _) ∙
       e .concreteRoundtripRecovery (R ⟅ a ⟆) a C.id ∙ C.⋆IdL _

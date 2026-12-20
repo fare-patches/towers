@@ -49,16 +49,16 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   ExcursionNaturalTransformation = NatTrans Q.φ Q.j
 
   toNaturalTransformation : ExcursionThroughAbstract I → ExcursionNaturalTransformation
-  toNaturalTransformation E .N-ob ((o , r) , h) = E .realizeTransition o r h
+  toNaturalTransformation E .N-ob ((o , r) , h) = E .takeHome o r h
   toNaturalTransformation E .N-hom
     {((o , r) , h)} {((o' , r') , k)} ((f , g) , square) =
-    realizeSquare E {o} {o'} {r} {r'} f g h k (sym square)
+    commute E {o} {o'} {r} {r'} f g h k (sym square)
 
   -- Conversely, read the component at a request as the machine run.
   -- To recover before, move the observation by f and hold r fixed.
   -- To recover after, move the realization by g and hold o fixed.
   fromNaturalTransformation : ExcursionNaturalTransformation → ExcursionThroughAbstract I
-  fromNaturalTransformation α .realizeTransition o r h = α ⟦ (o , r) , h ⟧
+  fromNaturalTransformation α .takeHome o r h = α ⟦ (o , r) , h ⟧
   fromNaturalTransformation α .before {o} {o'} f r h =
     let k = O.abstractTransition f A.⋆ h
     in sym (C.⋆IdR _)
@@ -86,7 +86,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
       (α .N-hom f) i
 
     ret : ∀ E → fromNaturalTransformation (toNaturalTransformation E) ≡ E
-    ret E i .realizeTransition = E .realizeTransition
+    ret E i .takeHome = E .takeHome
     ret E i .before f r h = C.isSetHom _ _
       (fromNaturalTransformation (toNaturalTransformation E) .before f r h)
       (E .before f r h) i

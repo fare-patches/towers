@@ -174,17 +174,20 @@ goes from the earlier meaning to the later one.
   the exact observed meaning. `resumePrefix` then uses prefix completeness
   to realize an abstract transition with possible overshoot.
 * [`ExcursionThroughAbstract`](Towers/Skew/Excursion.agda) supplies
-  `realizeTransition`. The caller specifies the starting observation,
+  `takeHome`. The caller specifies the starting observation,
   the destination representative and the abstract transition. The result
   is a concrete transition between those endpoints. `SimpleRealization`
   relates the abstract and concrete simplicity tests.
 * [`ExcursionThroughConcrete`](Towers/Skew/Excursion.agda) supplies
-  `observeTransition`. Given a starting realization, a final observation
+  `takeHome`. Given a starting realization, a final observation
   and a concrete transition, it computes the abstract effect naturally
   in both endpoints. This is `ExcursionThroughAbstract` on `reverseSkew I`.
   For aligned implementations, full faithfulness of the concrete leg
   suffices. [`observedEffectsCompose`](Towers/Skew/EffectMeaning.agda)
   proves that taking the graph of this operation respects composition.
+* Both excursions use the same names. `takeHome` returns the transition
+  at the home level. `before` and `after` move the departure and return
+  boundaries. `commute` combines them to transport a commuting square.
 
 ### Adjunctions and simple transitions
 

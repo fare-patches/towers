@@ -21,11 +21,11 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Excursion
-  using (ExcursionThroughConcrete; observeTransition)
 open import Towers.Skew.Forward
 open import Towers.Skew.Budget using (module Budgeted)
 
 open SkewImplementation
+open ExcursionThroughAbstract using (takeHome)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   private
@@ -38,7 +38,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 
   observedMeaning : (read : ExcursionThroughConcrete I) →
     isEffectMeaningUnique (observedEffects I read)
-  observedMeaning read r o f = isContrSingl (observeTransition I read r o f)
+  observedMeaning read r o f = isContrSingl (read .takeHome r o f)
 
   -- A recovery algorithm need only choose where and how to stop.
   -- The entire prefix and suffix then determine the reported effect.

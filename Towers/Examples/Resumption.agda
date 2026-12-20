@@ -43,7 +43,7 @@ private
 
   -- Every realization sets the flag, regardless of the initial state.
   initialize : ExcursionThroughAbstract flag
-  initialize .ExcursionThroughAbstract.realizeTransition _ _ _ _ = tt
+  initialize .ExcursionThroughAbstract.takeHome _ _ _ _ = tt
   initialize .ExcursionThroughAbstract.before _ _ _ = refl
   initialize .ExcursionThroughAbstract.after _ _ _ = refl
 

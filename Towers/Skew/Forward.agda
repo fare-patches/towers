@@ -15,10 +15,10 @@ open import Towers.Test
 open import Towers.Observation.Base using (Observability)
 open import Towers.Skew.Base
 open import Towers.Skew.Excursion
-  using (ExcursionThroughConcrete; observeTransition)
 open import Towers.Skew.Budget using (module Budgeted)
 
 open SkewImplementation
+open ExcursionThroughAbstract using (takeHome)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   private
@@ -34,7 +34,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 
   -- Every natural observation gives a correspondence by its graph.
   observedEffects : ExcursionThroughConcrete I → TransitionCorrespondence
-  observedEffects read r o h f = observeTransition I read r o f ≡ h
+  observedEffects read r o h f = read .takeHome r o f ≡ h
 
   ForwardObservation : TransitionCorrespondence → Test C → Type ℓ
   ForwardObservation relates small =

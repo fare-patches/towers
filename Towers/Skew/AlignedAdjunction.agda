@@ -47,7 +47,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
     private module L = HomLift φ ff
 
     alignedRealization : ExcursionThroughAbstract (aligned I)
-    alignedRealization .realizeTransition x y h =
+    alignedRealization .takeHome x y h =
       effect (invEq (L.hom x y) h)
     alignedRealization .before f z h =
       cong effect (L.pre f z h) ∙ F-seq j f _
@@ -60,7 +60,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
 
     -- Soundness supplies this half even when φ loses information.
     alignedInterpretation : TransitionInterpretation (aligned I) T
-    alignedInterpretation .realizeTransition x y f =
+    alignedInterpretation .takeHome x y f =
       F-hom φ (invEq (J.hom x y) f O.⋆ δ ⟦ y ⟧)
     alignedInterpretation .before u z f =
       cong (F-hom φ) (cong (λ v → v O.⋆ δ ⟦ z ⟧) (J.pre u z f)
@@ -95,6 +95,6 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   private read = alignedRealization (converseSpan I) ff
 
   alignedObservation : ExcursionThroughConcrete (aligned I)
-  alignedObservation .realizeTransition = read .realizeTransition
+  alignedObservation .takeHome = read .takeHome
   alignedObservation .before = read .before
   alignedObservation .after = read .after

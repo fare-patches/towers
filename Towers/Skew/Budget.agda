@@ -30,7 +30,7 @@ module _ {ℓ} {A C : Computation {ℓ}} {I : SkewImplementation A C} where
   SimpleRealization : ExcursionThroughAbstract I → Test A → Test C → Type ℓ
   SimpleRealization E abstractTest concreteTest =
     ∀ o r (h : A [ O.concrete o , R.φ ⟅ r ⟆ ]) →
-      abstractTest h → concreteTest (E .realizeTransition o r h)
+      abstractTest h → concreteTest (E .takeHome o r h)
 
 module _ {ℓ} (C : Computation {ℓ}) (S : Test C) where
   simpleRealizationId : SimpleRealization (realizationId C) S S
@@ -52,8 +52,8 @@ module Budgeted {ℓ} {A M C : Computation {ℓ}}
     private both = observationCompose U L hi lo
 
     observation : ExcursionThroughConcrete composite
-    observation .realizeTransition r o =
-      both .realizeTransition (r .fst) (o .fst)
+    observation .takeHome r o =
+      both .takeHome (r .fst) (o .fst)
     observation .before {r} {r'} g o =
       both .before {r .fst} {r' .fst} g (o .fst)
     observation .after r {o} {o'} g =
@@ -63,7 +63,7 @@ module Budgeted {ℓ} {A M C : Computation {ℓ}}
     private ED = realizationCompose U L E D
 
     realization : ExcursionThroughAbstract composite
-    realization .realizeTransition o r = ED .realizeTransition (o .fst) (r .fst)
+    realization .takeHome o r = ED .takeHome (o .fst) (r .fst)
     realization .before {o} {o'} f r =
       ED .before {o .fst} {o' .fst} f (r .fst)
     realization .after o {r} {r'} g =
@@ -79,7 +79,7 @@ module Budgeted {ℓ} {A M C : Computation {ℓ}}
       SimpleRealization realization input result
     simpleRealizationCompose addWork addLag hi lo
       (((v , o) , s) , ps) (((r , w) , t) , pt) h ph =
-      let k = E .realizeTransition o r h
+      let k = E .takeHome o r h
       in lo v w ((s M.⋆ k) M.⋆ t)
            (addLag (s M.⋆ k) t (addWork s k ps (hi o r h ph)) pt)
 

@@ -35,7 +35,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   resumeByRealization : (E : ExcursionThroughAbstract I) (S : Test C) →
     SplitTotal (realize I) →
     (∀ o r (p : R.φ ⟅ r ⟆ ≡ O.concrete o) →
-      S (ExcursionThroughAbstract.realizeTransition E o r
+      S (ExcursionThroughAbstract.takeHome E o r
         (subst (λ a → A [ O.concrete o , a ]) (sym p) (Category.id A)))) →
     Resumption S
   resumeByRealization E S total small o with total (O.concrete o)

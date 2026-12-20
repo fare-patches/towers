@@ -35,6 +35,11 @@
   between those observations. A transition in R does the same for
   two realizations. An excursion uses one endpoint of each kind.
 
+  In either direction, takeHome brings back the transition made
+  during the excursion. The laws before and after let us move the
+  departure and return across a transition. The theorem commute
+  combines the two laws when both boundaries move.
+
     ExcursionThroughAbstract   O to R   source transition in, machine run out
     ExcursionThroughConcrete   R to O   machine run in, source transition out
 -}
@@ -63,7 +68,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
       -- At o we know what the machine state means. Given a source
       -- transition h from that meaning to the meaning of r, produce
       -- a machine transition ending at the exact state chosen by r.
-      realizeTransition : (o : O.ob) (r : R.ob) →
+      takeHome : (o : O.ob) (r : R.ob) →
         A [ O.abstractState o , R.abstractState r ] →
         C [ O.concreteState o , R.concreteState r ]
 
@@ -73,8 +78,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
       -- at o'. Continuing with h to r must give the same machine
       -- transition either way.
       before : ∀ {o o'} (f : O [ o , o' ]) r h →
-        realizeTransition o r (O.abstractTransition f A.⋆ h) ≡
-          O.concreteTransition f C.⋆ realizeTransition o' r h
+        takeHome o r (O.abstractTransition f A.⋆ h) ≡
+          O.concreteTransition f C.⋆ takeHome o' r h
 
       -- The downward diagonal of g goes from the source state at r
       -- to the machine state at r'. We can realize at r and run
@@ -82,22 +87,22 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
       -- at r'. After h from o, both choices must give the same
       -- machine transition.
       after : ∀ o {r r'} (g : R [ r , r' ]) h →
-        realizeTransition o r' (h A.⋆ R.abstractTransition g) ≡
-          realizeTransition o r h C.⋆ R.concreteTransition g
+        takeHome o r' (h A.⋆ R.abstractTransition g) ≡
+          takeHome o r h C.⋆ R.concreteTransition g
 
     -- Move both boundaries. The source transitions h and k go
     -- from o to r and from o' to r', respectively. If taking f
     -- then k agrees with taking h then g at the source level,
     -- the corresponding machine runs agree too.
-    realizeSquare : ∀ {o o' r r'} (f : O [ o , o' ]) (g : R [ r , r' ])
+    commute : ∀ {o o' r r'} (f : O [ o , o' ]) (g : R [ r , r' ])
       (h : A [ O.abstractState o , R.abstractState r ])
       (k : A [ O.abstractState o' , R.abstractState r' ]) →
       O.abstractTransition f A.⋆ k ≡ h A.⋆ R.abstractTransition g →
-      O.concreteTransition f C.⋆ realizeTransition o' r' k ≡
-        realizeTransition o r h C.⋆ R.concreteTransition g
-    realizeSquare {o} {o'} {r} {r'} f g h k square =
+      O.concreteTransition f C.⋆ takeHome o' r' k ≡
+        takeHome o r h C.⋆ R.concreteTransition g
+    commute {o} {o'} {r} {r'} f g h k square =
       sym (before f r' k) ∙
-      cong (realizeTransition o r') square ∙ after o g h
+      cong (takeHome o r') square ∙ after o g h
 
   -- Skew.Composition uses before and after to account for the extra
   -- execution needed to reach the next layer's observation or
@@ -105,11 +110,6 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- e.g. restoring registers before resumption.
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
-  private
-    open SkewView I
-    module A = Category A
-    module C = Category C
-
   -- We go from A through C back to A. Start the machine at r and
   -- inspect it later at o. Exchanging the two levels with reverseSkew
   -- puts the downward diagonal at the start (before, between
@@ -118,26 +118,13 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   ExcursionThroughConcrete : Type ℓ
   ExcursionThroughConcrete = ExcursionThroughAbstract (reverseSkew I)
 
-  -- Given the observation operation and the actual machine run
-  -- f from r to o, report the source transition from the state we
-  -- resumed to the state the debugger now displays.
-  observeTransition : ExcursionThroughConcrete → (r : R.ob) (o : O.ob) →
-    C [ R.concreteState r , O.concreteState o ] →
-    A [ R.abstractState r , O.abstractState o ]
-  observeTransition = ExcursionThroughAbstract.realizeTransition
-
-  -- Now h and k are machine runs from r to o and from r' to o'.
-  -- If running g then k agrees with running h then f, the two
-  -- reported source transitions agree. This is the same proof
-  -- with the roles of the two computations exchanged.
-  observeSquare : (E : ExcursionThroughConcrete) →
-    ∀ {r r' o o'} (g : R [ r , r' ]) (f : O [ o , o' ])
-    (h : C [ R.concreteState r , O.concreteState o ])
-    (k : C [ R.concreteState r' , O.concreteState o' ]) →
-    R.concreteTransition g C.⋆ k ≡ h C.⋆ O.concreteTransition f →
-    R.abstractTransition g A.⋆ observeTransition E r' o' k ≡
-      observeTransition E r o h A.⋆ O.abstractTransition f
-  observeSquare = ExcursionThroughAbstract.realizeSquare
+-- For a concrete excursion E, takeHome takes a realization r,
+-- an observation o and the machine run from r to o. It brings back
+-- the source transition. The same laws and proof of commute apply
+-- with realizations at departure and observations at return.
+module ExcursionThroughConcrete {ℓ} {A C : Computation {ℓ}}
+    {I : SkewImplementation A C} (E : ExcursionThroughConcrete I) =
+  ExcursionThroughAbstract E
 
 module _ {ℓ} (C : Computation {ℓ}) where
   -- With C implementing itself by the identity span, both witnesses
@@ -149,12 +136,12 @@ module _ {ℓ} (C : Computation {ℓ}) where
   open ExcursionThroughAbstract
 
   realizationId : ExcursionThroughAbstract identity
-  realizationId .realizeTransition _ _ h = h
+  realizationId .takeHome _ _ h = h
   realizationId .before _ _ _ = refl
   realizationId .after _ _ _ = refl
 
   observationId : ExcursionThroughConcrete identity
-  observationId .realizeTransition _ _ f = f
+  observationId .takeHome _ _ f = f
   observationId .before _ _ _ = refl
   observationId .after _ _ _ = refl
 
@@ -174,8 +161,10 @@ module _ {ℓ} (C : Computation {ℓ}) where
   translation commutes with these extensions. In other words, the
   translations are natural transformations.
 
-    realizeTransition : AbstractTransitions[O,R] ⇒ ConcreteTransitions[O,R]
-    observeTransition : ConcreteTransitions[R,O] ⇒ AbstractTransitions[R,O]
+    ExcursionThroughAbstract.takeHome
+      AbstractTransitions[O,R] ⇒ ConcreteTransitions[O,R]
+    ExcursionThroughConcrete.takeHome
+      ConcreteTransitions[R,O] ⇒ AbstractTransitions[R,O]
 
   Skew.Excursion.Properties gives the equivalent formulation on the
   comma composite.
