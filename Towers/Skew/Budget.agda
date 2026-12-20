@@ -1,8 +1,19 @@
 {-
-  Observation and realization spend separate parts of the middle
-  simplicity budget. The tests restrict objects of the two comma
-  categories. A square between admitted objects needs no further
-  evidence, so neither test has to be closed under composition.
+  How much work must the lower layer handle to realize a source
+  transition? We prove that it suffices to cover the upper layer's
+  work plus two allowances for reaching safe points, one to observe
+  the source state and one to resume the machine.
+
+  Suppose a source step takes at most 10 bytecode instructions.
+  Allow 2 more to finish the current statement before observing
+  the source state and 3 to reach a point where the machine can
+  resume. If the lower layer can realize any such run of at most
+  15 instructions within a millisecond, the whole step, including
+  both switches, fits in that millisecond.
+
+  Each lag test selects a full subcategory of a comma category.
+  We keep every transition between admitted objects, so neither
+  lag test needs to be closed under composition.
 -}
 module Towers.Skew.Budget where
 
@@ -27,6 +38,9 @@ module _ {ℓ} {A C : Computation {ℓ}} {I : SkewImplementation A C} where
     module O = View (observe I)
     module R = View (realize I)
 
+  -- For any starting observation o and final realization r, if the
+  -- source transition h passes abstractTest, the concrete run that
+  -- E assigns to it must pass concreteTest.
   SimpleRealization : ExcursionThroughAbstract I → Test A → Test C → Type ℓ
   SimpleRealization E abstractTest concreteTest =
     ∀ o r (h : A [ O.concrete o , R.φ ⟅ r ⟆ ]) →
@@ -42,12 +56,17 @@ module Budgeted {ℓ} {A M C : Computation {ℓ}}
   private
     module M = Category M
 
+  -- U implements A in M and L implements M in C. Test the lag in M
+  -- separately on the way up (observation) and down (realization).
   composite : SkewImplementation A C
   composite .observe =
     commaComposeWithLag (observe L) (observe U) observationLag
   composite .realize =
     commaComposeWithLag (realize U) (realize L) realizationLag
 
+  -- Each endpoint pairs the old witness (.fst) with evidence that
+  -- its lag passed the test (.snd). Forgetting the evidence lets us
+  -- reuse both excursions and their laws from Skew.Composition.
   module _ (hi : ExcursionThroughConcrete U) (lo : ExcursionThroughConcrete L) where
     private both = observationCompose U L hi lo
 
@@ -69,8 +88,13 @@ module Budgeted {ℓ} {A M C : Computation {ℓ}}
     realization .after o {r} {r'} g =
       ED .after (o .fst) {r .fst} {r' .fst} g
 
-    -- The lower layer receives the observation lag, the actual work
-    -- and the realization lag, in that order.
+    -- The upper layer E turns h into the middle transition k.
+    -- Given ph that h passes input, hi shows that k passes work.
+    -- The observation pair (v , o) supplies lag s with evidence ps.
+    -- The realization pair (r , w) supplies lag t with evidence pt.
+    -- addWork checks s ⋆ k against subtotal, then addLag checks
+    -- (s ⋆ k) ⋆ t against overall. Now lo gives the result guarantee
+    -- for the run D assigns to that whole transition from v to w.
     simpleRealizationCompose :
       {input : Test A} {work subtotal overall : Test M} {result : Test C} →
       ComposableTests {C = M} observationLag work subtotal →
@@ -94,6 +118,10 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     add = withinCompose {C = M} cost subadditive
     module B = Budgeted U L (budget up) (budget down)
 
+  -- Only the middle computation uses numerical bounds here.
+  -- Subadditivity lets us add the three allowances even if executing
+  -- the parts together costs less. The input and result tests are free
+  -- to use different measures.
   boundedRealizationCompose :
     (E : ExcursionThroughAbstract U) (D : ExcursionThroughAbstract L)
     {input : Test A} {result : Test C} →
