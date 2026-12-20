@@ -23,6 +23,8 @@
 module Towers.Skew.Base where
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Categories.Category
+open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Implementation
 
@@ -33,6 +35,35 @@ record SkewImplementation {ℓ} (A C : Computation {ℓ}) : Type (ℓ-suc ℓ) w
     observe : Implementation C A
 
 open SkewImplementation
+
+-- In the ordinary orientation A ← X → C, each witness in X relates
+-- two states. Each transition in X relates two transitions. Project
+-- either one to A with φ or to C with j.
+module WitnessView {ℓ} {A C : Computation {ℓ}} (J : Implementation A C) where
+  open Category (View.O J) public
+  open View J public using (φ; j)
+    renaming (concrete to concreteState; effect to concreteTransition)
+
+  abstractState : ob → Category.ob A
+  abstractState = Functor.F-ob φ
+
+  abstractTransition : ∀ {x y} → View.O J [ x , y ] →
+    A [ abstractState x , abstractState y ]
+  abstractTransition = Functor.F-hom φ
+
+-- We store each span in the direction we use it. To name its legs
+-- as in an ordinary implementation, put A on the left in both views.
+-- Taking the converse exchanges the legs and leaves the transitions
+-- alone. Thus j is always the leg that soundness requires to be a
+-- full embedding, even when we use it backwards to observe C.
+module SkewView {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+  O : Computation {ℓ}
+  O = View.O (observe I)
+  R : Computation {ℓ}
+  R = View.O (realize I)
+
+  module O = WitnessView (converseSpan (observe I))
+  module R = WitnessView (realize I)
 
 -- An aligned implementation shares one apex in both directions.
 module _ {ℓ} {A C : Computation {ℓ}} where
