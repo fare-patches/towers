@@ -46,7 +46,7 @@ module _ {ℓ} where
       ... | z , g , pg , tg = z , _ , next s g pg , tg ,
         λ { (inl p) → along T tg p ; (inr at) → incl at }
 
-  -- A segment retains its exact boundaries, even if its effect has
+  -- A segment retains its exact boundaries, even if its composite transition has
   -- another factorization with a different number of steps.
   countDiverges : (C : Computation {ℓ}) (S : Progress C ℓ) (n : ℕ) →
     (x : Category.ob C) (T : AcceptableFuture C x) →
@@ -95,7 +95,7 @@ module _ {ℓ} where
       (P : Progress A ℓ) (S : Progress C ℓ) (n : ℕ) →
       BoundedStrongLiveness I P S n → StrongLiveness I P S
     boundedStrongLive→strongLive P S n b x T i more
-      with productivePrefix C S (concrete x) T i more (suc n)
+      with productivePrefix C S (awayState x) T i more (suc n)
     ... | y , f , s , tf , incl with b x s
     ... | z , g , at , pg = z , g , incl at , pg
 
@@ -150,7 +150,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     BoundedLiveness U P Q → BoundedLiveness L Q R →
     BoundedLiveness (commaCompose U L) P R
   boundedLiveCompose P Q R hi lo ((x , y) , d) r f rf with lo y r f rf
-  ... | z , g , s , eq , q with hi x d (Functor.F-hom VL.φ g) q
+  ... | z , g , s , eq , q with hi x d (VL.homeTransition g) q
   ... | w , h , e , square , p =
     ((w , z) , e) , ((h , g) , square) , s , eq , p
 

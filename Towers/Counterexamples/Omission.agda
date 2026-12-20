@@ -16,16 +16,16 @@ open import Towers.Implementation using (Implementation)
 open import Towers.Soundness using (isSound)
 open import Towers.Structural
 open import Towers.Observation using (module RecoveryConditions; Observability)
-open import Towers.Counterexamples.Fixtures.Effects
+open import Towers.Counterexamples.Fixtures.Events
 
 private
-  includeId : Functor Silent Effects
+  includeId : Functor Silent Events
   includeId .Functor.F-ob x = x
   includeId .Functor.F-hom _ = true
   includeId .Functor.F-id = refl
   includeId .Functor.F-seq _ _ = refl
 
-  silentOnly : Implementation Silent Effects
+  silentOnly : Implementation Silent Events
   silentOnly = S.span Silent 𝟙⟨ Silent ⟩ includeId
 
 faithful : isFaithful silentOnly

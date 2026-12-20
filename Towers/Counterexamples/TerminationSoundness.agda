@@ -57,7 +57,7 @@ unobservableStop sound = invisible (sound start {true} (λ _ → tt)
 
 -- The concrete event is always enabled, so termination soundness holds
 -- vacuously. Its abstract effect is always the identity.
-open import Towers.Counterexamples.Fixtures.Effects using (Effects)
+open import Towers.Counterexamples.Fixtures.Events using (Events)
 open import Cubical.Data.Unit using (Unit)
 open import Cubical.Data.Bool using (true≢false)
 open import Cubical.Categories.Functor.Base using (Functor; 𝟙⟨_⟩)
@@ -65,22 +65,22 @@ open import Cubical.Categories.Category using (Category)
 
 private
   -- No factorization of the identity contains the idempotent event.
-  event : Progress Effects ℓ-zero
-  event = atomicProgress Effects (λ f → f ≡ false) exclude 0
+  event : Progress Events ℓ-zero
+  event = atomicProgress Events (λ f → f ≡ false) exclude 0
     where
     exclude : ∀ {x} →
-      ContainsAtLeast Effects (λ f → f ≡ false) 1
-        (Category.id Effects {x}) → ⊥
+      ContainsAtLeast Events (λ f → f ≡ false) 1
+        (Category.id Events {x}) → ⊥
     exclude (_ , _ , false , _ , _ , _ , _ , p) = true≢false (sym p)
     exclude (_ , _ , true , false , _ , _ , _ , p) = true≢false (sym p)
     exclude (_ , _ , true , true , _ , _ , p , _) = true≢false p
 
   tick : Progress.isProgress event {tt} {tt} false
-  tick = containsStep Effects (λ f → f ≡ false) {tt} {tt} false refl
+  tick = containsStep Events (λ f → f ≡ false) {tt} {tt} false refl
 
-  spin : Implementation Bottom Effects
-  spin .S.Span.apex = Effects
-  spin .S.Span.right = 𝟙⟨ Effects ⟩
+  spin : Implementation Bottom Events
+  spin .S.Span.apex = Events
+  spin .S.Span.right = 𝟙⟨ Events ⟩
   spin .S.Span.left .Functor.F-ob _ = false
   spin .S.Span.left .Functor.F-hom _ x = x
   spin .S.Span.left .Functor.F-id = refl
@@ -114,7 +114,7 @@ open import Towers.Skew.Lag using (identityLag)
 open import Towers.Skew.RoundtripRecovery using (AdjunctionUpToSimple)
 open import Towers.Skew.AlignedAdjunction using (alignedAdjunction)
 
--- Only false is represented. All effects between represented states
+-- Only false is represented. All transitions between represented states
 -- translate exactly, but the abstract step to true has nowhere to go.
 private
   stopped = FullSubcategory Bottom Visible

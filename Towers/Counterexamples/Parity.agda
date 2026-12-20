@@ -29,17 +29,17 @@ private
     open View I
 
     Aligned : Progress A ℓ-zero → Progress C ℓ-zero → Type₁
-    Aligned P S = (x : O.ob) (T : AcceptableFuture C (concrete x)) →
+    Aligned P S = (x : W.ob) (T : AcceptableFuture C (awayState x)) →
       T (Category.id C) → Productive C _ S T →
-      (∀ {y z} (f : C [ concrete x , y ]) (g : C [ y , z ]) →
+      (∀ {y z} (f : C [ awayState x , y ]) (g : C [ y , z ]) →
         T (f ⋆⟨ C ⟩ g) → T f) → Hit I P x T
 
     aligned : (P : Progress A ℓ-zero) (Q : Progress C ℓ-zero) →
       Liveness I P Q → Aligned P Q
     aligned P Q live x T root more cut
-      with live ((x , concrete x) , Category.id C) T root more
+      with live ((x , awayState x) , Category.id C) T root more
     ... | ((y , z) , e) , ((g , f) , square) , tf , pg =
-      y , g , cut (effect g) e
+      y , g , cut (awayTransition g) e
         (subst T (sym (Category.⋆IdL C f) ∙ square) tf) , pg
 
   Even : ℕ → Type₀
@@ -103,7 +103,7 @@ layersLive : Aligned upper P Q ×
 layersLive = aligned upper P Q upperLive ,
              aligned lower Q R lowerLive
 
--- All bottom effects from zero form a prefix-closed productive family.
+-- All bottom transitions from zero form a prefix-closed productive family.
 alignedFails : Aligned (upper I⋆ lower) P R → ⊥
 alignedFails live with live (((0 , tt) , (0 , tt)) , refl) (λ _ → Unit) tt
   (λ { {n , en} _ _ → (suc (suc n) , en) , ≤-suc ≤-sucℕ , ≤-refl , tt })

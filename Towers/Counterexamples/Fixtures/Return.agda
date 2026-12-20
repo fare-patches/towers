@@ -64,8 +64,8 @@ upper = S.span (FullSubcategory Middle Visible)
 private
   module VC = View (upper I⋆ lower)
 
-start : VC.O.ob
+start : VC.W.ob
 start = ((false , tt) , false) , refl
 
-invisible : VC.ObservationWitness true → ⊥
+invisible : VC.AwayWitness true → ⊥
 invisible ((((z , oz) , y) , p) , q) = subst Visible (p ∙ q) oz

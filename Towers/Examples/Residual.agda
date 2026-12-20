@@ -58,22 +58,22 @@ private
   lag : M [ b , c ]
   lag = ≤-sucℕ
 
-  atEnd : View.O.ob partial
+  atEnd : View.W.ob partial
   atEnd = (c , tt)
 
-unobservable : View.ObservationWitness partial b → ⊥
+unobservable : View.AwayWitness partial b → ⊥
 unobservable ((x , e) , p) = subst endpoint p e
 
-unrealizable : View.ObservationWitness (S.converseSpan partial) b → ⊥
+unrealizable : View.AwayWitness (S.converseSpan partial) b → ⊥
 unrealizable = unobservable
 
 -- Starting at the supplied representative costs nothing in either direction.
-immediate : BoundedSpotTrip (aligned partial) (alignedEffects partial) idle idle
+immediate : BoundedSpotTrip (aligned partial) (alignedCorrespondence partial) idle idle
 immediate = alignedBoundedSpotTrip partial idle idle refl refl
 
 -- Pay for the initial lag exactly once.
 tripBound : near b c
-tripBound = spotTripAfterPrefix (aligned partial) {alignedEffects partial}
+tripBound = spotTripAfterPrefix (aligned partial) {alignedCorrespondence partial}
   {small} {idle}
   {small} {idle} (λ {x} {y} {z} f g sf p →
     subst (near x) p sf)
@@ -87,7 +87,7 @@ private
   -- the realization direction. The destination of the first request
   -- can serve as the starting witness of the second.
   continue = continueAfterLag (reverseSkew (aligned partial))
-    {alignedEffects (S.converseSpan partial)} {idle} {small} {small}
+    {alignedCorrespondence (S.converseSpan partial)} {idle} {small} {small}
     join (alignedObservability
       (S.converseSpan partial) {small} finish)
 
@@ -123,5 +123,5 @@ private
 storedLag : observed .fst .fst .snd ≡ lag
 storedLag = refl
 
-resumedEffect : let _ , _ , _ , h , _ = resumed in h ≡ lag
-resumedEffect = refl
+resumedTransition : let _ , _ , _ , h , _ = resumed in h ≡ lag
+resumedTransition = refl

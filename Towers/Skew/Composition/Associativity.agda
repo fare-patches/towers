@@ -42,7 +42,7 @@ module _ {ℓ} {A M N C : Computation {ℓ}}
     -- x, y, z are the three layer witnesses. Keep d in M with its
     -- evidence p and e in N with q. Move the two agreements s and t
     -- with their respective interfaces when regrouping f, g and h.
-    reassociate : Functor (View.O left) (View.O right)
+    reassociate : Functor (View.W left) (View.W right)
     reassociate .F-ob ((((((x , y) , d) , p) , z) , e) , q) =
       (((x , (((y , z) , e) , q)) , d) , p)
     reassociate .F-hom ((((f , g) , s) , h) , t) = ((f , ((g , h) , t)) , s)
@@ -53,7 +53,7 @@ module _ {ℓ} {A M N C : Computation {ℓ}}
       (ΣPathP (refl , ΣPathP (refl , Category.isSetHom N _ _ _ _)) ,
        isProp→PathP (λ _ → Category.isSetHom M _ _) _ _)
 
-    undo : Functor (View.O right) (View.O left)
+    undo : Functor (View.W right) (View.W left)
     undo .F-ob (((x , (((y , z) , e) , q)) , d) , p) =
       ((((((x , y) , d) , p) , z) , e) , q)
     undo .F-hom ((f , ((g , h) , t)) , s) = ((((f , g) , s) , h) , t)
@@ -71,7 +71,7 @@ module _ {ℓ} {A M N C : Computation {ℓ}}
     (Functor≡ (λ _ → refl) (λ _ → refl))
     (Functor≡ (λ _ → refl) (λ _ → refl))
 
--- The two spans associate in opposite orders. Each effect witness
+-- The two spans associate in opposite orders. Each correspondence witness
 -- retains both intermediate transitions and all three layer proofs.
 open SkewImplementation
 open SpanIso using (forward; backward)
@@ -88,11 +88,11 @@ module ShortTripAssociativity {ℓ} {A M N C : Computation {ℓ}}
     module VL = Budgeted V L upN downN
     module X = Budgeted UV.composite L upN downN
     module Y = Budgeted U VL.composite upM downM
-    uv = compositeEffects U V upM downM u v
-    vl = compositeEffects V L upN downN v l
-    x = compositeEffects UV.composite L upN downN uv l
-    y = compositeEffects U VL.composite upM downM u vl
-    open SkewView X.composite using (R)
+    uv = compositeCorrespondence U V upM downM u v
+    vl = compositeCorrespondence V L upN downN v l
+    x = compositeCorrespondence UV.composite L upN downN uv l
+    y = compositeCorrespondence U VL.composite upM downM u vl
+    open SkewView X.composite using (Going)
 
   -- X groups U with V first, Y groups V with L first. On the way
   -- up we encounter L first, so observationAssoc goes from Y to X.
@@ -108,7 +108,7 @@ module ShortTripAssociativity {ℓ} {A M N C : Computation {ℓ}}
   -- k, the report h, the intermediate transitions n and m, and the
   -- three explanations t, s and p.
   answerAssoc : (output : Test A) (recovery : Test C) →
-    (r : R.ob) {z : Category.ob C} (f : C [ R.concreteState r , z ]) →
+    (r : Going.ob) {z : Category.ob C} (f : C [ Going.awayState r , z ]) →
     Iso (ShortTrip X.composite x output recovery r f)
         (ShortTrip Y.composite y output recovery
           (realizationAssoc .forward ⟅ r ⟆) f)
@@ -138,8 +138,8 @@ module ShortTripAssociativity {ℓ} {A M N C : Computation {ℓ}}
 
     -- first and second use the very same three switching procedures.
     -- After repacking the answer they compute identically, hence refl.
-    shortTripAssoc : (r : R.ob) {z : Category.ob C}
-      (f : C [ R.concreteState r , z ]) (sf : input f) →
+    shortTripAssoc : (r : Going.ob) {z : Category.ob C}
+      (f : C [ Going.awayState r , z ]) (sf : input f) →
       Iso.fun (answerAssoc output recovery r f) (first r f sf) ≡
       second (realizationAssoc .forward ⟅ r ⟆) f sf
     shortTripAssoc r f sf = refl

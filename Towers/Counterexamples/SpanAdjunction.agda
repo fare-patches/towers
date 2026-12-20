@@ -36,11 +36,11 @@ open import Towers.Implementation
 open import Towers.Skew.Base
 open import Towers.Skew.SpotTrip
 open import Towers.Skew.BoundedSpotTrips using (alignedStrongSpotTrip)
-open import Towers.Skew.Trips using (alignedEffects)
+open import Towers.Skew.Trips using (alignedCorrespondence)
 open import Towers.Skew.Excursion using (module Excursion; ExcursionThroughAbstract)
 open import Towers.Soundness.Base
 open import Towers.Test
-open import Towers.Counterexamples.Fixtures.Effects using (Silent)
+open import Towers.Counterexamples.Fixtures.Events using (Silent)
 
 open import Towers.Structural using (Functionality; SplitTotal)
 
@@ -64,15 +64,15 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   unit→total η a = (η .map ⟅ a ⟆) .fst .fst , λ i → η .leg₁ i ⟅ a ⟆
 
   -- Every realization of the observed meaning has the same state.
-  counitForcesSameState : CounitCell → (o : O.ob) (r : R.ob) →
-    O.abstractState o ≡ R.abstractState r → R.concreteState r ≡ O.concreteState o
+  counitForcesSameState : CounitCell → (o : Coming.ob) (r : Going.ob) →
+    Coming.homeState o ≡ Going.homeState r → Going.awayState r ≡ Coming.awayState o
   counitForcesSameState ε o r p =
     let z = (o , r) , p
     in sym (λ i → ε .leg₂ i ⟅ z ⟆) ∙ (λ i → ε .leg₁ i ⟅ z ⟆)
 
   cells→functional : UnitCell → CounitCell → Functionality (realize I)
   cells→functional η ε x y p =
-    let a = R.abstractState x
+    let a = Going.homeState x
         o = (η .map ⟅ a ⟆) .fst .snd
         q = λ i → η .leg₂ i ⟅ a ⟆
     in counitForcesSameState ε o x q ∙ sym (counitForcesSameState ε o y (q ∙ p))
@@ -108,7 +108,7 @@ private
 sound : isSound encoding
 sound _ _ = idEquiv _ .snd
 
-observable : (c : Bool) → View.ObservationWitness encoding c
+observable : (c : Bool) → View.AwayWitness encoding c
 observable c = c , refl
 
 -- Observe false and choose true to realize the very same meaning.
@@ -116,7 +116,7 @@ noCounit : CounitCell paired → ⊥
 noCounit ε = true≢false (counitForcesSameState paired ε false true refl)
 
 resume : (S : Test C) → (∀ {x} → S {x} {x} refl) →
-  StrongSpotTrip (reverseSkew paired) (alignedEffects (S.converseSpan encoding)) S
+  StrongSpotTrip (reverseSkew paired) (alignedCorrespondence (S.converseSpan encoding)) S
 resume = alignedStrongSpotTrip (S.converseSpan encoding)
 
 -- Even in the forward direction, specifying the destination forces

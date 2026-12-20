@@ -41,31 +41,32 @@ open import Towers.Skew.Budget using (module Budgeted)
 
 open Excursion
 
-module _ {ℓ} {A C : Computation {ℓ}} {I : SkewImplementation A C} where
+module _ {ℓ} {Home Away : Computation {ℓ}} {I : SkewImplementation Home Away} where
   open SkewView I
 
-  -- Observe at o, perform h in A, then resume at r. What work in C
-  -- does E assign to the whole excursion?
-  SimpleRealization : ExcursionThroughAbstract I → Test A → Test C → Type ℓ
-  SimpleRealization E input result =
-    ∀ o r (h : A [ O.abstractState o , R.abstractState r ]) →
-      input h → result (E .takeHome o r h)
+  -- Fix the two crossings. Does a small transition away translate
+  -- to a small transition at home?
+  SimpleExcursion : Excursion I → Test Away → Test Home → Type ℓ
+  SimpleExcursion E input result =
+    ∀ x y (h : Away [ Going.awayState x , Coming.awayState y ]) →
+      input h → result (E .takeHome x y h)
 
 module _ {ℓ} {A C : Computation {ℓ}} {I : SkewImplementation A C} where
-  -- Realize at r, perform a transition in C, then observe at o.
-  -- What change in A does the observer report?
+  SimpleRealization : ExcursionThroughAbstract I → Test A → Test C → Type ℓ
+  SimpleRealization = SimpleExcursion {I = reverseSkew I}
+
   SimpleObservation : ExcursionThroughConcrete I → Test C → Test A → Type ℓ
-  SimpleObservation = SimpleRealization {I = reverseSkew I}
+  SimpleObservation = SimpleExcursion {I = I}
 
 -- Each direction takes its input test first and its result test second.
 BoundedExcursions : ∀ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) →
   ExcursionThroughAbstract I → ExcursionThroughConcrete I →
   Test A → Test C → Test C → Test A → Type ℓ
 BoundedExcursions I down up inputA resultC inputC resultA =
-  SimpleRealization down inputA resultC × SimpleObservation {I = I} up inputC resultA
+  SimpleRealization {I = I} down inputA resultC × SimpleObservation {I = I} up inputC resultA
 
 module _ {ℓ} (C : Computation {ℓ}) (S : Test C) where
-  simpleRealizationId : SimpleRealization (realizationId C) S S
+  simpleRealizationId : SimpleRealization {I = aligned (idImpl C)} (realizationId C) S S
   simpleRealizationId _ _ _ p = p
 
   simpleObservationId : SimpleObservation {I = aligned (idImpl C)} (observationId C) S S
@@ -90,8 +91,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       {input : Test A} {work subtotal overall : Test M} {result : Test C} →
       ComposableTests {C = M} observationLag work subtotal →
       ComposableTests {C = M} subtotal realizationLag overall →
-      SimpleRealization E input work → SimpleRealization D overall result →
-      SimpleRealization (B.realization E D) input result
+      SimpleRealization {I = U} E input work → SimpleRealization {I = L} D overall result →
+      SimpleRealization {I = B.composite} (B.realization E D) input result
     simpleRealizationCompose addWork addLag hi lo
       (((v , o) , s) , ps) (((r , w) , t) , pt) h ph =
       let k = E .takeHome o r h
@@ -136,9 +137,9 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   boundedRealizationCompose :
     (E : ExcursionThroughAbstract U) (D : ExcursionThroughAbstract L)
     {input : Test A} {result : Test C} →
-    SimpleRealization E input (budget work) →
-    SimpleRealization D (budget ((up + work) + down)) result →
-    SimpleRealization (B.realization E D) input result
+    SimpleRealization {I = U} E input (budget work) →
+    SimpleRealization {I = L} D (budget ((up + work) + down)) result →
+    SimpleRealization {I = B.composite} (B.realization E D) input result
   boundedRealizationCompose E D {input} {result} =
     simpleRealizationCompose U L (budget up) (budget down) E D
       {input} {budget work} {budget (up + work)}

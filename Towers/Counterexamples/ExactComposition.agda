@@ -53,7 +53,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     fullEmbeddingCompose (realize U) (realize L) ur lr ,
     isEmbedding-∘ (lo .fst) (P.embedding₁ (uo .fst)) ,
     fullyFaithfulLeftCompose (observe L) (observe U) (lo .snd) (uo .snd)
-    where module P = PathPullback (View.j (observe L)) (View.φ (observe U))
+    where module P = PathPullback (View.awayLeg (observe L)) (View.homeLeg (observe U))
 
   private
     below = converseSpan (observe L)
@@ -72,13 +72,13 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     combine lifting hi lo c =
     bind C {S = first} {T = second} {U = combined} combine (lo c) finish
     where
-    finish : (z : Category.ob C) → VL.ObservationWitness z →
-      After C second VC.ObservationWitness z
-    finish z (v , p) with hi (VL.φ ⟅ v ⟆)
+    finish : (z : Category.ob C) → VL.AwayWitness z →
+      After C second VC.AwayWitness z
+    finish z (v , p) with hi (VL.homeState v)
     ... | m , d , sd , u , q with lifting v d sd
     ... | w , g , sg , e , _ =
-      subst (After C second VC.ObservationWitness) p
-        (VL.concrete w , VL.effect g , sg , ((w , u) , e ∙ sym q) , refl)
+      subst (After C second VC.AwayWitness) p
+        (VL.awayState w , VL.awayTransition g , sg , ((w , u) , e ∙ sym q) , refl)
 
   -- First resume below. From that particular representative, lift the
   -- middle transition required to resume above. The resulting concrete
@@ -95,7 +95,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   ... | r , e , d , sd | s , q , g , sg
     with liftAlong (realize L) {middle} {second} liftMiddle s (q ∙ p) d sd
   ... | w , k , sk , match , _ =
-    ((r , w) , sym match) , e , (g ⋆⟨ C ⟩ SkewView.R.concreteTransition L k) ,
+    ((r , w) , sym match) , e , (g ⋆⟨ C ⟩ SkewView.Going.awayTransition L k) ,
     combine g _ sg sk
 
 private
@@ -103,11 +103,11 @@ private
   exact = composeExact upper lower
 
 -- The last component would identify the middle states 00 and 10.
-noExactObservation : SkewView.O.ob exact → ⊥
+noExactObservation : SkewView.Coming.ob exact → ⊥
 noExactObservation z =
   true≢false (sym (cong (λ (x : Category.ob M) → x .fst) (z .snd)))
 
 -- In the opposite direction it would identify 10 and 11.
-noExactRealization : SkewView.R.ob exact → ⊥
+noExactRealization : SkewView.Going.ob exact → ⊥
 noExactRealization z =
   true≢false (sym (cong (λ (x : Category.ob M) → x .snd) (z .snd)))

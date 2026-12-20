@@ -26,6 +26,12 @@ The full check includes examples and counterexamples. Import
 
 An [implementation](Towers/Implementation.agda) of an abstract computation $A$
 in a concrete computation $C$ is an arbitrary span $A \xleftarrow{\phi} O \xrightarrow{j} C$.
+The first span goes from Home on the left to Away on the right.
+Here $A$ is Home and $C$ is Away. In [View](Towers/Implementation.agda),
+$\phi$ is `homeLeg`, $j$ is `awayLeg`, and $O$ is `W`, the computation of witnesses.
+[Skew implementations](Towers/Skew/Base.agda) supply a separate span for
+the return. Both crossings use the departure's choice of Home.
+
 The observation witnesses at $c$ form the fiber of $j$ over $c$.
 [Soundness](Towers/Soundness/Base.agda) means that $j$ is fully faithful.
 Fix a witness at each end of a concrete transition. Exactly one transition

@@ -1,8 +1,8 @@
 {-
-  Two one-state computations. Effects admits an idempotent event besides
+  Two one-state computations. Events admits an idempotent event besides
   the identity. Silent admits only the identity.
 -}
-module Towers.Counterexamples.Fixtures.Effects where
+module Towers.Counterexamples.Fixtures.Events where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Bool using (Bool; true; false; isSetBool)
@@ -13,17 +13,17 @@ _∙ₑ_ : Bool → Bool → Bool
 true ∙ₑ b = b
 false ∙ₑ b = false
 
-Effects : Category ℓ-zero ℓ-zero
-Effects .Category.ob = Unit
-Effects .Category.Hom[_,_] _ _ = Bool
-Effects .Category.id = true
-Effects .Category._⋆_ = _∙ₑ_
-Effects .Category.⋆IdL _ = refl
-Effects .Category.⋆IdR true = refl
-Effects .Category.⋆IdR false = refl
-Effects .Category.⋆Assoc true _ _ = refl
-Effects .Category.⋆Assoc false _ _ = refl
-Effects .Category.isSetHom = isSetBool
+Events : Category ℓ-zero ℓ-zero
+Events .Category.ob = Unit
+Events .Category.Hom[_,_] _ _ = Bool
+Events .Category.id = true
+Events .Category._⋆_ = _∙ₑ_
+Events .Category.⋆IdL _ = refl
+Events .Category.⋆IdR true = refl
+Events .Category.⋆IdR false = refl
+Events .Category.⋆Assoc true _ _ = refl
+Events .Category.⋆Assoc false _ _ = refl
+Events .Category.isSetHom = isSetBool
 
 Silent : Category ℓ-zero ℓ-zero
 Silent .Category.ob = Unit

@@ -1,7 +1,7 @@
 {-
-  An acceptable future is a family indexed by cumulative effects.
-  Witnesses can distinguish repeated occurrences of the same effect.
-  Strong liveness requires the observed concrete effect itself to be
+  An acceptable future is a family indexed by composite transitions.
+  Witnesses can distinguish repeated occurrences of the same composite transition.
+  Strong liveness requires the observed concrete transition itself to be
   acceptable. Ordinary liveness allows an initial lag and a residual.
 -}
 module Towers.Liveness.Base where
@@ -18,7 +18,7 @@ open Progress using (isProgress)
 
 module _ {ℓ} where
   module _ (C : Computation {ℓ}) (x : Category.ob C) where
-    -- Membership may record which occurrence of an effect was reached.
+    -- Membership may record which occurrence of a transition was reached.
     AcceptableFuture : Type (ℓ-suc ℓ)
     AcceptableFuture = ∀ {y} → C [ x , y ] → Type ℓ
 
@@ -32,15 +32,15 @@ module _ {ℓ} where
 
   module _ {A C : Computation {ℓ}} (I : Implementation A C) where
     open View I
-    Hit : Progress A ℓ → (x : O.ob) → AcceptableFuture C (concrete x) → Type ℓ
+    Hit : Progress A ℓ → (x : W.ob) → AcceptableFuture C (awayState x) → Type ℓ
     Hit progress x acceptableFuture =
-      Σ[ y ∈ O.ob ] Σ[ f ∈ O.Hom[ x , y ] ]
-        acceptableFuture (effect f) ×
-        isProgress progress (Functor.F-hom φ {x} {y} f)
+      Σ[ y ∈ W.ob ] Σ[ f ∈ W.Hom[ x , y ] ]
+        acceptableFuture (awayTransition f) ×
+        isProgress progress (homeTransition {x} {y} f)
 
     StrongLiveness : Progress A ℓ → Progress C ℓ → Type (ℓ-suc ℓ)
     StrongLiveness abstractProgress concreteProgress =
-      (x : O.ob) (acceptableFuture : AcceptableFuture C (concrete x)) →
+      (x : W.ob) (acceptableFuture : AcceptableFuture C (awayState x)) →
       acceptableFuture (Category.id C) →
       Productive C _ concreteProgress acceptableFuture →
       Hit abstractProgress x acceptableFuture

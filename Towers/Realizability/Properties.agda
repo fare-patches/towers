@@ -21,14 +21,14 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
 
   liftAlong : {isSimpleA : Test A} {isSimpleC : Test C} →
     StrongRealizability I isSimpleA isSimpleC →
-    (x : O .ob) {m z : A .ob} (p : φ ⟅ x ⟆ ≡ m)
+    (x : W .ob) {m z : A .ob} (p : homeState x ≡ m)
     (h : A [ m , z ]) → isSimpleA h →
-    Σ[ y ∈ O .ob ] Σ[ g ∈ O [ x , y ] ] isSimpleC (j .F-hom g) ×
-      (Σ[ q ∈ φ ⟅ y ⟆ ≡ z ] PathP (λ i → A [ p i , q i ]) (φ .F-hom g) h)
+    Σ[ y ∈ W .ob ] Σ[ g ∈ W [ x , y ] ] isSimpleC (awayTransition g) ×
+      (Σ[ q ∈ homeState y ≡ z ] PathP (λ i → A [ p i , q i ]) (homeTransition g) h)
   liftAlong {isSimpleA} {isSimpleC} lifting x {z = z} = J (λ m p →
     (h : A [ m , z ]) → isSimpleA h →
-    Σ[ y ∈ O .ob ] Σ[ g ∈ O [ x , y ] ] isSimpleC (j .F-hom g) ×
-      (Σ[ q ∈ φ ⟅ y ⟆ ≡ z ] PathP (λ i → A [ p i , q i ]) (φ .F-hom g) h))
+    Σ[ y ∈ W .ob ] Σ[ g ∈ W [ x , y ] ] isSimpleC (awayTransition g) ×
+      (Σ[ q ∈ homeState y ≡ z ] PathP (λ i → A [ p i , q i ]) (homeTransition g) h))
     (lifting x)
 
 module _ {ℓ} (X : Computation {ℓ}) where
@@ -58,7 +58,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     with hi x h ph
   ... | u , f , qf , eq
     with liftAlong L {isSimpleML} {isSimpleC} lo y (sym p)
-      (View.effect U f) (compat _ qf)
+      (View.awayTransition U f) (compat _ qf)
   ... | v , g , sg , q , e = ((u , v) , sym q) , ((f , g) , λ i → e (~ i)) ,
     sg , eq
 
@@ -78,7 +78,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
   -- The lower layer overshoots by d. Observe d from the upper
   -- endpoint, then lift just the simple recovery suffix s exactly.
-  -- Both layers now agree on the middle effect m ⋆ d ⋆ s.
+  -- Both layers now agree on the middle transition m ⋆ d ⋆ s.
   weaklyRealizableCompose :
     {isSimpleMU isSimpleML : Test M} {isSimpleC : Test C} →
     MiddleCompatible {M = M} isSimpleMU isSimpleML →
@@ -87,23 +87,23 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   weaklyRealizableCompose compat observe liftSuffix hi lo ((x , y) , p) h
     with hi x h
   ... | u , f , k , upper
-    with lo y (subst (λ a → M [ a , VU.concrete u ]) p (VU.effect f))
+    with lo y (subst (λ a → M [ a , VU.awayState u ]) p (VU.awayTransition f))
   ... | v , g , d , overshoot with observe u d
   ... | w , r , s , simple , recovery with liftSuffix v s (compat s simple)
   ... | t , l , _ , q , suffix =
-    ((w , t) , sym q) , ((f VU.O.⋆ r , g VL.O.⋆ l) , match) ,
-    (k ⋆⟨ A ⟩ VU.φ .F-hom r) ,
-    (VU.φ .F-seq f r ∙ cong (λ a → a ⋆⟨ A ⟩ VU.φ .F-hom r) upper ∙
-     A .⋆Assoc h k (VU.φ .F-hom r))
+    ((w , t) , sym q) , ((f VU.W.⋆ r , g VL.W.⋆ l) , match) ,
+    (k ⋆⟨ A ⟩ VU.homeTransition r) ,
+    (VU.homeLeg .F-seq f r ∙ cong (λ a → a ⋆⟨ A ⟩ VU.homeTransition r) upper ∙
+     A .⋆Assoc h k (VU.homeTransition r))
     where
-    m = VU.effect f
-    move = subst-filler (λ a → M [ a , VU.concrete u ]) p m
+    m = VU.awayTransition f
+    move = subst-filler (λ a → M [ a , VU.awayState u ]) p m
 
     match : PathP (λ i → M [ p i , q (~ i) ])
-      (VU.effect (f VU.O.⋆ r)) (VL.φ .F-hom (g VL.O.⋆ l))
+      (VU.awayTransition (f VU.W.⋆ r)) (VL.homeTransition (g VL.W.⋆ l))
     match =
-      (VU.j .F-seq f r ∙ cong (λ a → m ⋆⟨ M ⟩ a) recovery ∙
+      (VU.awayLeg .F-seq f r ∙ cong (λ a → m ⋆⟨ M ⟩ a) recovery ∙
        sym (M .⋆Assoc m d s))
       ◁ (λ i → (move i ⋆⟨ M ⟩ d) ⋆⟨ M ⟩ suffix (~ i)) ▷
-      (cong (λ a → a ⋆⟨ M ⟩ VL.φ .F-hom l) (sym overshoot) ∙
-       sym (VL.φ .F-seq g l))
+      (cong (λ a → a ⋆⟨ M ⟩ VL.homeTransition l) (sym overshoot) ∙
+       sym (VL.homeLeg .F-seq g l))

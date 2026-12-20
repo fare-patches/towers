@@ -49,68 +49,70 @@ open SkewImplementation
 open Excursion
 open NatTrans
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away) where
   private
-    module A = Category A
-    module C = Category C
+    module Away = Category Away
+    module Home = Category Home
     open SkewView I
-    module Q = View (commaCompose (observe I) (realize I))
+    module Q = View (commaCompose (going I) (coming I))
 
-  -- A request ((o , r) , h) consists of the starting observation o,
-  -- the chosen destination realization r and the source transition h.
-  -- Q.φ selects the machine state at o and Q.j the one at r.
+  -- A request ((o , r) , h) fixes the two crossings and the work h
+  -- away. The composite starts and ends at Home. Its left and right
+  -- legs therefore select the two home states, in that order.
   ExcursionNaturalTransformation : Type ℓ
-  ExcursionNaturalTransformation = NatTrans Q.φ Q.j
+  ExcursionNaturalTransformation = NatTrans Q.homeLeg Q.awayLeg
 
-  toNaturalTransformation : ExcursionThroughAbstract I → ExcursionNaturalTransformation
+  toNaturalTransformation : Excursion I → ExcursionNaturalTransformation
   toNaturalTransformation E .N-ob ((o , r) , h) = E .takeHome o r h
   toNaturalTransformation E .N-hom
     {((o , r) , h)} {((o' , r') , k)} ((f , g) , square) =
     commute E {o} {o'} {r} {r'} f g h k (sym square)
 
-  -- Conversely, read the component at a request as the concrete transition.
-  -- To recover before, move the observation by f and hold r fixed.
-  -- To recover after, move the realization by g and hold o fixed.
-  fromNaturalTransformation : ExcursionNaturalTransformation → ExcursionThroughAbstract I
+  -- Conversely, read the component at a request as the transition at home.
+  -- To recover before, move the going by f and hold r fixed.
+  -- To recover after, move the coming by g and hold o fixed.
+  fromNaturalTransformation : ExcursionNaturalTransformation → Excursion I
   fromNaturalTransformation α .takeHome o r h = α ⟦ (o , r) , h ⟧
   fromNaturalTransformation α .before {o} {o'} f r h =
-    let k = O.abstractTransition f A.⋆ h
-    in sym (C.⋆IdR _)
-       ∙ cong (C._⋆_ (α ⟦ (o , r) , k ⟧)) (sym (Functor.F-id R.j))
+    let k = Going.awayTransition f Away.⋆ h
+    in sym (Home.⋆IdR _)
+       ∙ cong (Home._⋆_ (α ⟦ (o , r) , k ⟧)) (sym (Functor.F-id Coming.homeLeg))
        ∙ sym (α .N-hom {(o , r) , k} {(o' , r) , h}
-         ((f , R.id) , cong (A._⋆_ k) (Functor.F-id R.φ) ∙ A.⋆IdR k))
+         ((f , Coming.id) , cong (Away._⋆_ k) (Functor.F-id Coming.awayLeg) ∙ Away.⋆IdR k))
   fromNaturalTransformation α .after o {r} {r'} g h =
-    let k = h A.⋆ R.abstractTransition g
-    in sym (C.⋆IdL _)
-       ∙ cong (λ u → u C.⋆ α ⟦ (o , r') , k ⟧) (sym (Functor.F-id O.j))
+    let k = h Away.⋆ Coming.awayTransition g
+    in sym (Home.⋆IdL _)
+       ∙ cong (λ u → u Home.⋆ α ⟦ (o , r') , k ⟧) (sym (Functor.F-id Going.homeLeg))
        ∙ α .N-hom {(o , r) , h} {(o , r') , k}
-         ((O.id , g) , sym (cong (λ u → u A.⋆ k)
-           (Functor.F-id O.φ) ∙ A.⋆IdL k))
+         ((Going.id , g) , sym (cong (λ u → u Away.⋆ k)
+           (Functor.F-id Going.awayLeg) ∙ Away.⋆IdL k))
 
   -- Both conversions keep the transition itself. The remaining fields are
   -- equalities of transitions, hence propositions because homs are sets.
-  excursionThroughAbstractEquiv : ExcursionThroughAbstract I ≃ ExcursionNaturalTransformation
-  excursionThroughAbstractEquiv =
+  excursionEquiv : Excursion I ≃ ExcursionNaturalTransformation
+  excursionEquiv =
     isoToEquiv (iso toNaturalTransformation fromNaturalTransformation sec ret)
     where
     sec : ∀ α → toNaturalTransformation (fromNaturalTransformation α) ≡ α
     sec α i .N-ob = α .N-ob
-    sec α i .N-hom f = C.isSetHom _ _
+    sec α i .N-hom f = Home.isSetHom _ _
       (toNaturalTransformation (fromNaturalTransformation α) .N-hom f)
       (α .N-hom f) i
 
     ret : ∀ E → fromNaturalTransformation (toNaturalTransformation E) ≡ E
     ret E i .takeHome = E .takeHome
-    ret E i .before f r h = C.isSetHom _ _
+    ret E i .before f r h = Home.isSetHom _ _
       (fromNaturalTransformation (toNaturalTransformation E) .before f r h)
       (E .before f r h) i
-    ret E i .after o g h = C.isSetHom _ _
+    ret E i .after o g h = Home.isSetHom _ _
       (fromNaturalTransformation (toNaturalTransformation E) .after o g h)
       (E .after o g h) i
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
-  -- The input is a concrete transition from a realization to an
-  -- observation. The outer legs select its initial and final abstract states.
   excursionThroughConcreteEquiv :
-    ExcursionThroughConcrete I ≃ ExcursionNaturalTransformation (reverseSkew I)
-  excursionThroughConcreteEquiv = excursionThroughAbstractEquiv (reverseSkew I)
+    ExcursionThroughConcrete I ≃ ExcursionNaturalTransformation I
+  excursionThroughConcreteEquiv = excursionEquiv I
+
+  excursionThroughAbstractEquiv :
+    ExcursionThroughAbstract I ≃ ExcursionNaturalTransformation (reverseSkew I)
+  excursionThroughAbstractEquiv = excursionEquiv (reverseSkew I)

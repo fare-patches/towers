@@ -35,38 +35,42 @@ open import Towers.Skew.Composition
 open SkewImplementation
 open Excursion
 
+-- N is the near layer, F the far one. At the interface we test
+-- the lag on the way out and the lag on the way home separately.
+module WithLags {ℓ} {Home M Away : Computation {ℓ}}
+                (N : SkewImplementation Home M) (F : SkewImplementation M Away)
+                (out back : Test M) where
+  composite : SkewImplementation Home Away
+  composite .going = restrictedCommaCompose (going N) (going F) out
+  composite .coming = restrictedCommaCompose (coming F) (coming N) back
+
+  -- Each crossing pairs the original witness with evidence for its
+  -- lag. Forget that evidence to reuse the unrestricted excursion.
+  module _ (near : Excursion N) (far : Excursion F) where
+    private both = excursionCompose N F near far
+
+    excursion : Excursion composite
+    excursion .takeHome x y = both .takeHome (x .fst) (y .fst)
+    excursion .before {x} {x′} g y =
+      both .before {x .fst} {x′ .fst} g (y .fst)
+    excursion .after x {y} {y′} g =
+      both .after (x .fst) {y .fst} {y′ .fst} g
+
+-- At home in A we leave by realization. At home in C we leave
+-- by observation. Keep the public budgets in observation, realization order.
 module Budgeted {ℓ} {A M C : Computation {ℓ}}
                 (U : SkewImplementation A M) (L : SkewImplementation M C)
                 (observationLag realizationLag : Test M) where
+  private
+    module FromA = WithLags U L realizationLag observationLag
+    module FromC = WithLags (reverseSkew L) (reverseSkew U) observationLag realizationLag
 
-  -- U implements A in M and L implements M in C. Test the lag in M
-  -- separately on the way up (observation) and down (realization).
-  composite : SkewImplementation A C
-  composite .observe =
-    restrictedCommaCompose (observe L) (observe U) observationLag
-  composite .realize =
-    restrictedCommaCompose (realize U) (realize L) realizationLag
+  open FromA public using (composite)
 
-  -- Each endpoint pairs the old witness (.fst) with evidence that
-  -- its lag passed the test (.snd). Forgetting the evidence lets us
-  -- reuse both excursions and their laws from Skew.Composition.
-  module _ (hi : ExcursionThroughConcrete U) (lo : ExcursionThroughConcrete L) where
-    private both = observationCompose U L hi lo
+  observation : ExcursionThroughConcrete U → ExcursionThroughConcrete L →
+    ExcursionThroughConcrete composite
+  observation = FromA.excursion
 
-    observation : ExcursionThroughConcrete composite
-    observation .takeHome r o =
-      both .takeHome (r .fst) (o .fst)
-    observation .before {r} {r'} g o =
-      both .before {r .fst} {r' .fst} g (o .fst)
-    observation .after r {o} {o'} g =
-      both .after (r .fst) {o .fst} {o' .fst} g
-
-  module _ (E : ExcursionThroughAbstract U) (D : ExcursionThroughAbstract L) where
-    private ED = realizationCompose U L E D
-
-    realization : ExcursionThroughAbstract composite
-    realization .takeHome o r = ED .takeHome (o .fst) (r .fst)
-    realization .before {o} {o'} f r =
-      ED .before {o .fst} {o' .fst} f (r .fst)
-    realization .after o {r} {r'} g =
-      ED .after (o .fst) {r .fst} {r' .fst} g
+  realization : ExcursionThroughAbstract U → ExcursionThroughAbstract L →
+    ExcursionThroughAbstract composite
+  realization hi lo = FromC.excursion lo hi

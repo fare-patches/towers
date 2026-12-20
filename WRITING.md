@@ -56,6 +56,12 @@ and `Skew.isSound`. Explain the difference once, where it arises.
 The aligned span supplies its own transition correspondence.
 In the skew case we have to specify one.
 
+In formal names, say *transition* for what a computation does and
+*correspondence* for what relates transitions across layers. Reserve
+*effect* for informal explanations of what must be preserved. For
+example, two transitions can leave the machine in the same state
+even though only one emitted a byte.
+
 ## Make the most of the symmetry of spans
 
 With spans we often get two properties for the price of one. Before
@@ -64,8 +70,22 @@ when we exchange the two computations. Explain both readings. Wherever
 possible, give the definition and proof once and obtain the other
 direction by exchanging roles. Time still goes forward.
 
-Describe trips in terms of *home* and *away*. Either computation can
-be home. Say which is which in each example.
+Start with the span from **Home** (left) to **Away** (right).
+Home is the notional point of departure. Name every state and transition
+relative to that choice, including those on the return span. In
+[Crossings](Towers/Skew/Base.agda) the return span points back, so
+`Coming.homeState` uses its right leg. Time still goes forward.
+
+Write the common construction first, then specialize it.
+
+| Home | Away | Going | Coming |
+| --- | --- | --- | --- |
+| Abstract | Concrete | Realize | Observe |
+| Concrete | Abstract | Observe | Realize |
+
+Use `converseSpan` to exchange roles for an aligned implementation and
+`reverseSkew` for a skew one. The latter exchanges two independent spans.
+In either case state any additional hypotheses in the chosen direction.
 
 * A [trip](Towers/Skew/Trips.agda) brings us home. The departure
   witness is given. When away in the concrete computation we return

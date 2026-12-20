@@ -43,17 +43,17 @@ module _ {ℓ} where
       funExt λ i → Functor.F-seq (F i) (f i) (g i)
 
     independent : Implementation (product A) (product C)
-    independent = S.span (product Part.O)
-      (productFunctor Part.O A Part.φ) (productFunctor Part.O C Part.j)
+    independent = S.span (product Part.W)
+      (productFunctor Part.W A Part.homeLeg) (productFunctor Part.W C Part.awayLeg)
 
     Ready : (Index → Type ℓ) → Category.ob (product C) → Type ℓ
     Ready selected x = (i : Index) → selected i →
-      Part.ObservationWitness i (x i)
+      Part.AwayWitness i (x i)
 
-    -- Compare the full concrete effect along both observation paths.
+    -- Compare the whole concrete transition along both observation paths.
     Observed : (i : Index) {x z : Category.ob (C i)} →
-      Part.ObservationWitness i x → Part.ObservationWitness i z →
+      Part.AwayWitness i x → Part.AwayWitness i z →
       C i [ x , z ] → Type ℓ
     Observed i (u , p) (v , q) f =
-      Σ[ h ∈ Part.O i [ u , v ] ]
-        PathP (λ t → C i [ p t , q t ]) (Part.effect i h) f
+      Σ[ h ∈ Part.W i [ u , v ] ]
+        PathP (λ t → C i [ p t , q t ]) (Part.awayTransition i h) f

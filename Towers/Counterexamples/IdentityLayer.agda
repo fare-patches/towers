@@ -45,24 +45,24 @@ private
 
   flags = idImpl Bottom
   layer = aligned flags
-  effects = alignedEffects flags
+  rel = alignedCorrespondence flags
   module B = Budgeted layer layer any any
   -- The two identity layers use the same relation in either direction.
-  flagEffects = compositeEffects layer layer any any effects effects
+  flagCorrespondence = compositeCorrespondence layer layer any any rel rel
 
   -- Start at abstract false and realize concrete true. The middle
   -- transition sets the flag before any further work is requested.
-  changed : SkewView.R.ob B.composite
+  changed : SkewView.Going.ob B.composite
   changed = (((false , true) , (λ ())) , tt)
 
 -- Each layer alone meets the idle budget. The composite must allow
 -- the flag change already present in the realization witness.
-idleLayer : BoundedSpotTrip layer effects idle idle
+idleLayer : BoundedSpotTrip layer rel idle idle
 idleLayer = alignedBoundedSpotTrip flags idle idle refl refl
 
 -- An idle abstract report would have to leave false unchanged.
 -- The observation starts with a flag already set.
-compositeCannotStayIdle : BoundedSpotTripAt B.composite flagEffects idle idle changed → ⊥
+compositeCannotStayIdle : BoundedSpotTripAt B.composite flagCorrespondence idle idle changed → ⊥
 compositeCannotStayIdle ((((v , o) , u) , _) , d , _ , _ , p , _) =
   subst Label (sym p) (u (d tt))
 
@@ -76,15 +76,15 @@ private
   innerTrip = boundedReturnabilityId Bottom any any tt
   outerTrip = boundedReturnabilityId Bottom idle idle refl
 
-  both : BoundedTrips B.composite flagEffects flagEffects outer outer
-  both = boundedTripsCompose layer layer effects effects effects effects
+  both : BoundedTrips B.composite flagCorrespondence flagCorrespondence outer outer
+  both = boundedTripsCompose layer layer rel rel rel rel
     outer middle middle outer (λ _ _ _ _ → tt) (λ _ _ _ _ → tt)
     (innerTrip , outerTrip) (outerTrip , innerTrip)
 
 bothReturnsAllowFlagChange :
-  BoundedSpotTrips B.composite flagEffects flagEffects any idle any idle
+  BoundedSpotTrips B.composite flagCorrespondence flagCorrespondence any idle any idle
 bothReturnsAllowFlagChange =
-  trips→spotTrips B.composite flagEffects flagEffects
+  trips→spotTrips B.composite flagCorrespondence flagCorrespondence
   outer outer refl refl both
 
 -- A right unit J would have to reproduce the identity span. In
@@ -96,7 +96,7 @@ noRightUnit : (J : Implementation Bottom Bottom) →
 noRightUnit J put drop =
   let w = put .map ⟅ true ⟆
       y = w .fst .fst .snd
-      z : View.O.ob (restrictedCommaCompose flags J any)
+      z : View.W.ob (restrictedCommaCompose flags J any)
       z = (((false , y) , (λ ())) , tt)
       e = (λ i → put .leg₂ (~ i) ⟅ true ⟆) ∙
           (λ i → drop .leg₂ (~ i) ⟅ z ⟆) ∙
@@ -116,10 +116,10 @@ private
 
   module F = Budgeted (aligned fixed) layer any any
 
-  escaped : SkewView.R.ob F.composite
+  escaped : SkewView.Going.ob F.composite
   escaped = (((false , true) , (λ ())) , tt)
 
-fixedReturns : BoundedSpotTrip (aligned fixed) (alignedEffects fixed) any any
+fixedReturns : BoundedSpotTrip (aligned fixed) (alignedCorrespondence fixed) any any
 fixedReturns = alignedBoundedSpotTrip fixed any any tt tt
 
 noReturnAfterEscape : (rel : TransitionCorrespondence F.composite) →
@@ -142,14 +142,14 @@ flagAdjunction = alignedAdjunction flags (λ _ _ → idEquiv _ .snd)
   idle idle (λ _ → refl) (λ _ → refl)
 
 private
-  open SkewView B.composite using (R)
-  unset : R.ob
+  open SkewView B.composite using (Going)
+  unset : Going.ob
   unset = (((false , false) , (λ x → x)) , tt)
 
 -- Even a concrete identity needs an abstract explanation. Starting
 -- at true and ending at an unchanged false would reverse the flag.
-noIdleAdjunction : {S : Test Bottom} {T : Functor R R}
-  {δ : NatTrans (𝟙⟨ R ⟩) T} →
+noIdleAdjunction : {S : Test Bottom} {T : Functor Going Going}
+  {δ : NatTrans (𝟙⟨ Going ⟩) T} →
   AdjunctionUpToSimple B.composite idle S T δ → ⊥
 noIdleAdjunction e =
   subst Label (sym (abstractSimple e unset))

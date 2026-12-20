@@ -42,9 +42,9 @@ module _ {ℓ} where
     -- progress in a different direction.
     ProgressPreservationFor : Test A → Test C → Type ℓ
     ProgressPreservationFor isProgressA isProgressC =
-      ∀ (x : O.ob) {a} (h : A [ φ ⟅ x ⟆ , a ]) → isProgressA h →
-      Σ[ y ∈ O.ob ] Σ[ f ∈ O.Hom[ x , y ] ]
-        isProgressC (effect f) × isProgressA (Functor.F-hom φ f)
+      ∀ (x : W.ob) {a} (h : A [ homeState x , a ]) → isProgressA h →
+      Σ[ y ∈ W.ob ] Σ[ f ∈ W.Hom[ x , y ] ]
+        isProgressC (awayTransition f) × isProgressA (homeTransition f)
 
   module ComputationDynamics (X : Computation {ℓ}) (D : Progress X ℓ) where
     open Progress D
@@ -63,18 +63,18 @@ module _ {ℓ} where
 
     -- A reachable terminal state must itself be observable.
     TerminationSoundness : Type ℓ
-    TerminationSoundness = (x : O.ob) {z : Category.ob C} →
-      C [ concrete x , z ] → Q.Terminal z →
-      Σ[ oz ∈ ObservationWitness z ] P.Terminal (φ ⟅ oz .fst ⟆)
+    TerminationSoundness = (x : W.ob) {z : Category.ob C} →
+      C [ awayState x , z ] → Q.Terminal z →
+      Σ[ oz ∈ AwayWitness z ] P.Terminal (homeLeg ⟅ oz .fst ⟆)
 
     -- Once the source is enabled, every machine prefix must extend
     -- to a transition that makes observable progress at both levels.
     DeadEndFreedom : Type ℓ
-    DeadEndFreedom = (x : O.ob) → P.Enabled (φ ⟅ x ⟆) →
-      {z : Category.ob C} (f : C [ concrete x , z ]) →
-      Σ[ y ∈ O.ob ] Σ[ g ∈ C [ z , concrete y ] ]
-        Σ[ u ∈ O.Hom[ x , y ] ] (effect u ≡ (f ⋆⟨ C ⟩ g)) ×
-          CC.isProgress (effect u) × AA.isProgress (Functor.F-hom φ u)
+    DeadEndFreedom = (x : W.ob) → P.Enabled (homeState x) →
+      {z : Category.ob C} (f : C [ awayState x , z ]) →
+      Σ[ y ∈ W.ob ] Σ[ g ∈ C [ z , awayState y ] ]
+        Σ[ u ∈ W.Hom[ x , y ] ] (awayTransition u ≡ (f ⋆⟨ C ⟩ g)) ×
+          CC.isProgress (awayTransition u) × AA.isProgress (homeTransition u)
 
     -- Here one such transition suffices. The implementation chooses it.
     ProgressPreservation : Type ℓ
@@ -83,26 +83,26 @@ module _ {ℓ} where
 
     -- Terminality alone supplies no observation witness for the endpoint.
     TerminalObservable : Type ℓ
-    TerminalObservable = (x : O.ob) {z : Category.ob C} →
-      C [ concrete x , z ] → Q.Terminal z → ObservationWitness z
+    TerminalObservable = (x : W.ob) {z : Category.ob C} →
+      C [ awayState x , z ] → Q.Terminal z → AwayWitness z
 
     -- A recovery suffix out of a terminal state cannot make progress.
     -- Reflect observation from its endpoint back to the terminal state.
     ReflectsObservation : Type ℓ
     ReflectsObservation = ∀ {x y} (f : C [ x , y ]) →
-      CC.isStuttering f → ObservationWitness y → ObservationWitness x
+      CC.isStuttering f → AwayWitness y → AwayWitness x
 
     -- The recovered meaning must still admit progress, or the prefix
     -- must already have achieved progress at both levels.
     ProgressOrEnabled : Type ℓ
-    ProgressOrEnabled = (x y : O.ob) (u : O.Hom[ x , y ]) →
-      P.Enabled (φ ⟅ x ⟆) →
-      (CC.isProgress (effect u)
-        × AA.isProgress (Functor.F-hom φ {x} {y} u)) ⊎ P.Enabled (φ ⟅ y ⟆)
+    ProgressOrEnabled = (x y : W.ob) (u : W.Hom[ x , y ]) →
+      P.Enabled (homeState x) →
+      (CC.isProgress (awayTransition u)
+        × AA.isProgress (homeTransition {x} {y} u)) ⊎ P.Enabled (homeState y)
 
     -- A concrete loop can make progress forever with constant meaning.
     -- Reflection rules this out. Deciding enabledness supplies an actual
     -- transition when the stuck-state alternative is impossible.
     ReflectsProgress : Type ℓ
-    ReflectsProgress = (x y : O.ob) (f : O.Hom[ x , y ]) →
-      CC.isProgress (effect f) → AA.isProgress (Functor.F-hom φ {x} {y} f)
+    ReflectsProgress = (x y : W.ob) (f : W.Hom[ x , y ]) →
+      CC.isProgress (awayTransition f) → AA.isProgress (homeTransition {x} {y} f)

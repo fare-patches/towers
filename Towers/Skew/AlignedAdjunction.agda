@@ -33,22 +33,22 @@ open Excursion
 open AdjunctionUpToSimple
 
 private
-  module HomLift {ℓ} {O X : Computation {ℓ}} (F : Functor O X)
+  module HomLift {ℓ} {W X : Computation {ℓ}} (F : Functor W X)
               (ff : isFullyFaithful F) where
     -- invEq (hom x y) recovers a transition between witnesses x and y.
     -- pre and post let us recover it before or after extending it at
     -- either endpoint. These are the two switch laws for an excursion.
-    hom : ∀ x y → O [ x , y ] ≃ X [ F ⟅ x ⟆ , F ⟅ y ⟆ ]
+    hom : ∀ x y → W [ x , y ] ≃ X [ F ⟅ x ⟆ , F ⟅ y ⟆ ]
     hom x y = F-hom F , ff x y
 
-    pre : ∀ {x y} (f : O [ x , y ]) z h →
-      invEq (hom x z) (F-hom F f ⋆⟨ X ⟩ h) ≡ f ⋆⟨ O ⟩ invEq (hom y z) h
+    pre : ∀ {x y} (f : W [ x , y ]) z h →
+      invEq (hom x z) (F-hom F f ⋆⟨ X ⟩ h) ≡ f ⋆⟨ W ⟩ invEq (hom y z) h
     pre f z h = sym (cong (invEq (hom _ z))
       (F-seq F f _ ∙ cong (Category._⋆_ X (F-hom F f)) (secEq (hom _ z) h)))
       ∙ retEq (hom _ z) _
 
-    post : ∀ x {y z} (g : O [ y , z ]) h →
-      invEq (hom x z) (h ⋆⟨ X ⟩ F-hom F g) ≡ invEq (hom x y) h ⋆⟨ O ⟩ g
+    post : ∀ x {y z} (g : W [ y , z ]) h →
+      invEq (hom x z) (h ⋆⟨ X ⟩ F-hom F g) ≡ invEq (hom x y) h ⋆⟨ W ⟩ g
     post x g h = sym (cong (invEq (hom x _))
       (F-seq F _ g ∙ cong (λ k → k ⋆⟨ X ⟩ F-hom F g) (secEq (hom x _) h)))
       ∙ retEq (hom x _) _
@@ -56,40 +56,40 @@ private
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open View I
 
-  module _ (ff : isFullyFaithful φ) where
-    private module L = HomLift φ ff
+  module _ (ff : isFullyFaithful homeLeg) where
+    private module L = HomLift homeLeg ff
 
     alignedRealization : ExcursionThroughAbstract (aligned I)
     alignedRealization .takeHome x y h =
-      effect (invEq (L.hom x y) h)
+      awayTransition (invEq (L.hom x y) h)
     alignedRealization .before f z h =
-      cong effect (L.pre f z h) ∙ F-seq j f _
+      cong awayTransition (L.pre f z h) ∙ F-seq awayLeg f _
     alignedRealization .after x g h =
-      cong effect (L.post x g h) ∙ F-seq j _ g
+      cong awayTransition (L.post x g h) ∙ F-seq awayLeg _ g
 
-  module _ (fj : isFullyFaithful j)
-           (T : Functor O O) (δ : NatTrans (𝟙⟨ O ⟩) T) where
-    private module J = HomLift j fj
+  module _ (fj : isFullyFaithful awayLeg)
+           (T : Functor W W) (δ : NatTrans (𝟙⟨ W ⟩) T) where
+    private module J = HomLift awayLeg fj
 
     -- Soundness supplies this half even when φ loses information.
     alignedInterpretation : TransitionInterpretation (aligned I) T
     alignedInterpretation .takeHome x y f =
-      F-hom φ (invEq (J.hom x y) f O.⋆ δ ⟦ y ⟧)
+      homeTransition (invEq (J.hom x y) f W.⋆ δ ⟦ y ⟧)
     alignedInterpretation .before u z f =
-      cong (F-hom φ) (cong (λ v → v O.⋆ δ ⟦ z ⟧) (J.pre u z f)
-        ∙ O.⋆Assoc u _ _) ∙ F-seq φ u _
+      cong (homeTransition) (cong (λ v → v W.⋆ δ ⟦ z ⟧) (J.pre u z f)
+        ∙ W.⋆Assoc u _ _) ∙ F-seq homeLeg u _
     -- The advance δ at y must commute with the change v from y to z.
     -- That is the use of naturality below.
     alignedInterpretation .after x {y} {z} v f =
       let u = invEq (J.hom x y) f
-      in cong (F-hom φ) (cong (λ w → w O.⋆ δ ⟦ z ⟧) (J.post x v f)
-        ∙ O.⋆Assoc u v _ ∙ cong (O._⋆_ u) (NatTrans.N-hom δ v)
-        ∙ sym (O.⋆Assoc u _ _)) ∙ F-seq φ _ _
+      in cong (homeTransition) (cong (λ w → w W.⋆ δ ⟦ z ⟧) (J.post x v f)
+        ∙ W.⋆Assoc u v _ ∙ cong (W._⋆_ u) (NatTrans.N-hom δ v)
+        ∙ sym (W.⋆Assoc u _ _)) ∙ F-seq homeLeg _ _
 
-    module _ (ff : isFullyFaithful φ) (P : Test A) (S : Test C)
-             (p : ∀ r → P (F-hom φ (δ ⟦ r ⟧)))
-             (s : ∀ r → S (effect (δ ⟦ r ⟧))) where
-      private module L = HomLift φ ff
+    module _ (ff : isFullyFaithful homeLeg) (P : Test A) (S : Test C)
+             (p : ∀ r → P (homeTransition (δ ⟦ r ⟧)))
+             (s : ∀ r → S (awayTransition (δ ⟦ r ⟧))) where
+      private module L = HomLift homeLeg ff
 
       -- p and s check the same advance δ against the two budgets.
       -- In either round trip, recovering the witness transition cancels
@@ -100,16 +100,16 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
       alignedAdjunction .abstractSimple = p
       alignedAdjunction .concreteSimple = s
       alignedAdjunction .abstractRoundtripRecovery x y h =
-        F-seq φ _ _ ∙ cong (λ k → k ⋆⟨ A ⟩ F-hom φ (δ ⟦ y ⟧))
-          (cong (F-hom φ) (retEq (J.hom x y) _) ∙ secEq (L.hom x y) h)
+        F-seq homeLeg _ _ ∙ cong (λ k → k ⋆⟨ A ⟩ homeTransition (δ ⟦ y ⟧))
+          (cong (homeTransition) (retEq (J.hom x y) _) ∙ secEq (L.hom x y) h)
       alignedAdjunction .concreteRoundtripRecovery x y f =
-        cong effect (retEq (L.hom x (T ⟅ y ⟆)) _) ∙ F-seq j _ _ ∙
-        cong (λ k → k ⋆⟨ C ⟩ effect (δ ⟦ y ⟧)) (secEq (J.hom x y) f)
+        cong awayTransition (retEq (L.hom x (T ⟅ y ⟆)) _) ∙ F-seq awayLeg _ _ ∙
+        cong (λ k → k ⋆⟨ C ⟩ awayTransition (δ ⟦ y ⟧)) (secEq (J.hom x y) f)
 
 -- In the aligned case both endpoints already lie in the same apex.
 -- Full faithfulness of the concrete leg recovers the whole transition.
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
-         (ff : isFullyFaithful (View.j I)) where
+         (ff : isFullyFaithful (View.awayLeg I)) where
   -- Reverse the span once and reuse all three fields. Agda distinguishes
   -- aligned (converseSpan I) from reverseSkew (aligned I), even though
   -- their two spans agree. Projecting the fields exposes that agreement.

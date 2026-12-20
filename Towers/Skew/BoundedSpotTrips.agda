@@ -23,7 +23,7 @@ open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
-open import Towers.Skew.BoundedTrips using (BoundedReturnability; BoundedTrips; TripBudget; BoundsEffects)
+open import Towers.Skew.BoundedTrips using (BoundedReturnability; BoundedTrips; TripBudget; BoundsTranslations)
 open import Towers.Skew.Totality
 open import Towers.Skew.Trips
 open import Towers.Skew.SpotTrip
@@ -31,44 +31,44 @@ open import Towers.Skew.Lag using (identityLag)
 
 open SkewImplementation
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away) where
   open SkewView I
 
   -- Q limits the change at home in A. S limits recovery away in C.
-  BoundedSpotTripAt : TransitionCorrespondence I → Test A → Test C → R.ob → Type ℓ
+  BoundedSpotTripAt : TransitionCorrespondence I → Test Home → Test Away → Going.ob → Type ℓ
   BoundedSpotTripAt rel Q S = SpotTripAt I (withShortTranslation I rel Q) S
 
-  BoundedSpotTrip : TransitionCorrespondence I → Test A → Test C → Type ℓ
+  BoundedSpotTrip : TransitionCorrespondence I → Test Home → Test Away → Type ℓ
   BoundedSpotTrip rel Q S = SpotTrip I (withShortTranslation I rel Q) S
 
   -- An immediate request to switch back is the case f = identity.
   spotTripFromBoundedReturnability :
-    {rel : TransitionCorrespondence I} {P S : Test C} {Q : Test A} →
-    (∀ {x} → P (Category.id C {x})) → BoundedReturnability I rel P Q S →
+    {rel : TransitionCorrespondence I} {P S : Test Away} {Q : Test Home} →
+    (∀ {x} → P (Category.id Away {x})) → BoundedReturnability I rel P Q S →
     BoundedSpotTrip rel Q S
   spotTripFromBoundedReturnability {rel} {S = S} {Q} ids travel r =
-    spotTripFromTrip I {withShortTranslation I rel Q} {S} r (travel r (Category.id C) ids)
+    spotTripFromTrip I {withShortTranslation I rel Q} {S} r (travel r (Category.id Away) ids)
 
-  -- Ask report about the identity at r. The only concrete work left
+  -- Ask report about the identity at r. The only work away left
   -- is recovery d, so bound applies directly after removing the identity.
-  spotTripFromEffectBound : {rel : TransitionCorrespondence I} {Q : Test A} {S : Test C} →
-    Returnability I rel S → BoundsEffects I rel S Q →
+  spotTripFromTranslationBound : {rel : TransitionCorrespondence I} {Q : Test Home} {S : Test Away} →
+    Returnability I rel S → BoundsTranslations I rel S Q →
     BoundedSpotTrip rel Q S
-  spotTripFromEffectBound {rel} {Q} {S} report bound r =
+  spotTripFromTranslationBound {rel} {Q} {S} report bound r =
     let o , d , sd , h , e = spotTripFromReturnability I {rel} {S} report r
     in o , d , sd , h , bound r o h d e sd , e
 
-  -- p moves the original abstract state a to the one realized by r.
+  -- p moves the original home state a to the one at departure r.
   -- join must accept p followed by the reported change h under test T.
   spotTripAfterPrefix :
-    {rel : TransitionCorrespondence I} {P Q T : Test A} {S : Test C} →
-    ComposableTests {C = A} P Q T →
-    {a : Category.ob A} (start : DirectPrefix (realize I) P a) →
+    {rel : TransitionCorrespondence I} {P Q T : Test Home} {S : Test Away} →
+    ComposableTests {C = Home} P Q T →
+    {a : Category.ob Home} (start : DirectPrefix (going I) P a) →
     BoundedSpotTrip rel Q S →
     Σ[ result ∈ BoundedSpotTripAt rel Q S (start .fst) ]
       let _ , p , _ = start
           _ , _ , _ , h , _ = result
-      in T (p ⋆⟨ A ⟩ h)
+      in T (p ⋆⟨ Home ⟩ h)
   spotTripAfterPrefix join (r , p , sp) report with report r
   ... | result@(_ , _ , _ , h , sh , _) = result , join p h sp sh
 
@@ -88,13 +88,13 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   -- Both directions can immediately reuse the given representative.
   alignedBoundedSpotTrip : (P : Test A) (S : Test C) →
     (∀ {a} → P (Category.id A {a})) → (∀ {c} → S (Category.id C {c})) →
-    BoundedSpotTrip (aligned I) (alignedEffects I) P S
+    BoundedSpotTrip (aligned I) (alignedCorrespondence I) P S
   alignedBoundedSpotTrip P S idsA idsC x = x , Category.id C , idsC ,
-    Category.id A , idsA , V.O.id , Functor.F-id V.j , Functor.F-id V.φ
+    Category.id A , idsA , V.W.id , Functor.F-id V.awayLeg , Functor.F-id V.homeLeg
 
   -- An aligned implementation can also leave Away untouched.
   alignedStrongSpotTrip : (Q : Test A) → (∀ {x} → Q (Category.id A {x})) →
-    StrongSpotTrip (aligned I) (alignedEffects I) Q
+    StrongSpotTrip (aligned I) (alignedCorrespondence I) Q
   alignedStrongSpotTrip Q ids =
     alignedBoundedSpotTrip Q (identityLag C) ids (refl , refl)
 

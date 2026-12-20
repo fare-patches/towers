@@ -26,34 +26,35 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Functors.Constant
 open import Cubical.Categories.NaturalTransformation.Base
 open import Towers.Implementation
+open import Towers.Skew.Base
 open import Towers.Skew.Functors
 open import Towers.Skew.Excursion
 open import Towers.Test
 open import Towers.Skew.Excursion.Properties
 open import Towers.Skew.RoundtripRecovery
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
-open import Towers.Counterexamples.Fixtures.Effects using (Effects; Silent)
+open import Towers.Counterexamples.Fixtures.Events using (Events; Silent)
 
 open Excursion
 
 -- Observation reports a set flag. Realization forgets the flag but
 -- retains a separate event. Returning may set the flag, never the event.
 private
-  A = Bottom ×C Effects
-  report = Constant Effects Bottom true ,F 𝟙⟨ Effects ⟩
-  erase = Snd Bottom Effects
+  A = Bottom ×C Events
+  report = Constant Events Bottom true ,F 𝟙⟨ Events ⟩
+  erase = Snd Bottom Events
   layer = fromFunctors report erase
   finish = report ∘F erase
 
   setFlag : NatTrans (𝟙⟨ A ⟩) finish
   setFlag .NatTrans.N-ob _ = (λ _ → tt) , true
   setFlag .NatTrans.N-hom f =
-    ΣPathP (refl , Category.⋆IdR Effects (f .snd))
+    ΣPathP (refl , Category.⋆IdR Events (f .snd))
 
   simple : Test A
   simple f = f .snd ≡ true
 
-  idle : Test Effects
+  idle : Test Events
   idle f = f ≡ true
 
 open AdjunctionUpToSimple
@@ -71,23 +72,23 @@ delayed .up .after _ _ _ = refl
 delayed .abstractSimple _ = refl
 delayed .concreteSimple _ = refl
 delayed .abstractRoundtripRecovery _ _ h =
-  ΣPathP (refl , sym (Category.⋆IdR Effects (h .snd)))
-delayed .concreteRoundtripRecovery _ _ f = sym (Category.⋆IdR Effects f)
+  ΣPathP (refl , sym (Category.⋆IdR Events (h .snd)))
+delayed .concreteRoundtripRecovery _ _ f = sym (Category.⋆IdR Events f)
 
--- From true there is no transition to false, even for a silent effect.
+-- From true there is no transition to false, even silently.
 noExactInterpretation : TransitionInterpretation layer (𝟙⟨ A ⟩) → ⊥
 noExactInterpretation up =
   (up .takeHome tt (false , tt) true) .fst tt
 
 -- The component at this request preserves the event.
 eventSurvives :
-  toNaturalTransformation layer (delayed .down) ⟦ (tt , (true , tt)) ,
+  toNaturalTransformation (reverseSkew layer) (delayed .down) ⟦ (tt , (true , tt)) ,
     ((λ x → x) , false) ⟧ ≡ false
 eventSurvives = refl
 
 -- A unit as in Baumann2025 would need a transition from
 -- some reported meaning to the unset state. No observation can do so.
-noReportReachesUnset : (c : Category.ob Effects) →
+noReportReachesUnset : (c : Category.ob Events) →
   A [ report ⟅ c ⟆ , (false , tt) ] → ⊥
 noReportReachesUnset c h = h .fst tt
 
@@ -95,20 +96,20 @@ noReportReachesUnset c h = h .fst tt
 -- with the identity, violating faithfulness. The excursion still translates transitions,
 -- but no silent advance can restore the lost distinction.
 private
-  lossy = fromFunctors (Constant Silent Effects tt) (Constant Effects Silent tt)
+  lossy = fromFunctors (Constant Silent Events tt) (Constant Events Silent tt)
 
   eraseEvent : ExcursionThroughAbstract lossy
   eraseEvent .takeHome _ _ _ = tt
   eraseEvent .before _ _ _ = refl
   eraseEvent .after _ _ _ = refl
 
-lossyTransformation : ExcursionNaturalTransformation lossy
-lossyTransformation = toNaturalTransformation lossy eraseEvent
+lossyTransformation : ExcursionNaturalTransformation (reverseSkew lossy)
+lossyTransformation = toNaturalTransformation (reverseSkew lossy) eraseEvent
 
 -- Try the round trip on the event. The machine sees only its
 -- identity, while the allowed advance cannot account for an event.
 noSilentRoundtripRecovery :
-  (T : Functor Effects Effects) (δ : NatTrans (𝟙⟨ Effects ⟩) T) →
+  (T : Functor Events Events) (δ : NatTrans (𝟙⟨ Events ⟩) T) →
   AdjunctionUpToSimple lossy idle (λ _ → Unit) T δ → ⊥
 noSilentRoundtripRecovery T δ e =
   true≢false (sym (e .abstractSimple tt) ∙
@@ -117,7 +118,6 @@ noSilentRoundtripRecovery T δ e =
 open import Cubical.Foundations.Equiv using (idEquiv; isEquiv)
 open import Cubical.Foundations.Isomorphism using (iso; isoToIsEquiv)
 open import Cubical.Categories.Span.Base using (span)
-open import Towers.Skew.Base
 open import Towers.Skew.Budget
 open import Towers.Skew.AlignedAdjunction
 open import Towers.Skew.AdjunctionComposition
@@ -125,13 +125,13 @@ open import Towers.Skew.AdjunctionComposition
 -- The upper layer represents only set flags. The lower identity
 -- layer may set the flag on return. Neither lag may consume the event.
 private
-  atSet = span Effects (𝟙⟨ Effects ⟩) report
+  atSet = span Events (𝟙⟨ Events ⟩) report
   top = aligned atSet
   bottom = aligned (idImpl A)
   hi = alignedAdjunction atSet
     (λ _ _ → isoToIsEquiv (iso (Functor.F-hom report) snd
       (λ _ → refl) (λ _ → refl)))
-    (𝟙⟨ Effects ⟩) (idTrans (𝟙⟨ Effects ⟩)) (λ _ _ → idEquiv _ .snd)
+    (𝟙⟨ Events ⟩) (idTrans (𝟙⟨ Events ⟩)) (λ _ _ → idEquiv _ .snd)
     idle simple (λ _ → refl) (λ _ → refl)
   lo = alignedAdjunction (idImpl A) (λ _ _ → idEquiv _ .snd)
     finish setFlag (λ _ _ → idEquiv _ .snd) simple simple
@@ -157,9 +157,9 @@ private
     where
     clean : ∀ b → (K.wrap o r ((λ _ → tt) , b)) .snd ≡ b
     clean b =
-      let _⋆_ = Category._⋆_ Effects
+      let _⋆_ = Category._⋆_ Events
       in cong₂ (λ s t → ((s ⋆ b) ⋆ t) ⋆ true) (o .snd) (r .snd) ∙
-         Category.⋆IdR Effects (b ⋆ true) ∙ Category.⋆IdR Effects b
+         Category.⋆IdR Events (b ⋆ true) ∙ Category.⋆IdR Events b
 
 stacked : AdjunctionUpToSimple B.composite idle simple
   (K.shift advanceLag) (K.advance advanceLag)
@@ -205,6 +205,6 @@ safePointAdjunction .up =
 safePointAdjunction .abstractSimple _ = refl
 safePointAdjunction .concreteSimple _ = refl
 safePointAdjunction .abstractRoundtripRecovery _ _ h =
-  ΣPathP (refl , Category.⋆IdR Effects _)
+  ΣPathP (refl , Category.⋆IdR Events _)
 safePointAdjunction .concreteRoundtripRecovery _ _ f =
-  ΣPathP (refl , Category.⋆IdR Effects _)
+  ΣPathP (refl , Category.⋆IdR Events _)

@@ -52,10 +52,10 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away
 
   -- The caller supplies r. Choose o, recovery d in Away passing S,
   -- and a transition h in Home accounting for d according to rel.
-  SpotTripAt : TransitionCorrespondence I → Test Away → R.ob → Type ℓ
+  SpotTripAt : TransitionCorrespondence I → Test Away → Going.ob → Type ℓ
   SpotTripAt rel S r =
-    Σ[ o ∈ O.ob ] Σ[ d ∈ Away [ R.concreteState r , O.concreteState o ] ] S d ×
-    (Σ[ h ∈ Home [ R.abstractState r , O.abstractState o ] ] rel r o h d)
+    Σ[ o ∈ Coming.ob ] Σ[ d ∈ Away [ Going.awayState r , Coming.awayState o ] ] S d ×
+    (Σ[ h ∈ Home [ Going.homeState r , Coming.homeState o ] ] rel r o h d)
 
   SpotTrip : TransitionCorrespondence I → Test Away → Type ℓ
   SpotTrip rel S = ∀ r → SpotTripAt rel S r
@@ -63,7 +63,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away
   -- A trip with no intervening work explains id ⋆ d. Remove the
   -- identity once, whether or not the report carries a budget.
   spotTripFromTrip : {rel : TransitionCorrespondence I} {S : Test Away}
-    (r : R.ob) → Trip I rel S r (Category.id Away) → SpotTripAt rel S r
+    (r : Going.ob) → Trip I rel S r (Category.id Away) → SpotTripAt rel S r
   spotTripFromTrip {rel} r (o , d , sd , h , e) =
     o , d , sd , h , subst (rel r o h) (Category.⋆IdL Away d) e
 
@@ -83,9 +83,9 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away
   -- A pending request needs the same starting state in Away. This
   -- alone says nothing about which effects occurred on the way back.
   SameStateSpotTrip : Test Home → Type ℓ
-  SameStateSpotTrip Q = (r : R.ob) →
-    Σ[ o ∈ O.ob ] (O.concreteState o ≡ R.concreteState r) ×
-      (Σ[ h ∈ Home [ R.abstractState r , O.abstractState o ] ] Q h)
+  SameStateSpotTrip Q = (r : Going.ob) →
+    Σ[ o ∈ Coming.ob ] (Coming.awayState o ≡ Going.awayState r) ×
+      (Σ[ h ∈ Home [ Going.homeState r , Coming.homeState o ] ] Q h)
 
   sameStateFromStrong : {rel : TransitionCorrespondence I} {Q : Test Home} →
     StrongSpotTrip rel Q → SameStateSpotTrip Q
@@ -120,34 +120,28 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away
   -- from the return witness o. Weak realizability lifts f to g but
   -- may overshoot by any k. Only the initial work h in Home pays Q.
   spotTripThenWeakLift : {Q : Test Home} → SameStateSpotTrip Q →
-    WeakRealizability (observe I) → (r : R.ob) {z : Category.ob Away} →
-    (f : Away [ R.concreteState r , z ]) →
-    Σ[ o ∈ O.ob ] Σ[ p ∈ O.concreteState o ≡ R.concreteState r ]
-    Σ[ h ∈ Home [ R.abstractState r , O.abstractState o ] ] Q h ×
-    (Σ[ y ∈ O.ob ] Σ[ g ∈ O [ o , y ] ] Σ[ k ∈ Away [ z , O.concreteState y ] ]
-      O.concreteTransition g ≡
+    WeakRealizability (coming I) → (r : Going.ob) {z : Category.ob Away} →
+    (f : Away [ Going.awayState r , z ]) →
+    Σ[ o ∈ Coming.ob ] Σ[ p ∈ Coming.awayState o ≡ Going.awayState r ]
+    Σ[ h ∈ Home [ Going.homeState r , Coming.homeState o ] ] Q h ×
+    (Σ[ y ∈ Coming.ob ] Σ[ g ∈ Coming [ o , y ] ] Σ[ k ∈ Away [ z , Coming.awayState y ] ]
+      Coming.awayTransition g ≡
         (subst (λ a → Away [ a , z ]) (sym p) f ⋆⟨ Away ⟩ k))
   spotTripThenWeakLift back liftRequest r {z} f with back r
   ... | o , p , h , qh = o , p , h , qh ,
     liftRequest o (subst (λ a → Away [ a , z ]) (sym p) f)
 
--- An excursion is indexed by the computation visited first (Away),
--- while a trip is indexed by the computation we return to (Home).
--- The same proof covers resumption with E through the abstract
--- computation and observation with E through the concrete one.
-module _ {ℓ} {Away Home : Computation {ℓ}} (I : SkewImplementation Away Home) where
-  open SkewView I
-
+  -- The excursion and the spot trip have the same Home.
   -- total chooses a way back at the current Away state. E translates
   -- the identity between the two witnesses. small bounds that translation
   -- for every matching pair, though we only use it at the chosen one.
   strongSpotTripFromExcursion : (E : Excursion I) (Q : Test Home) →
-    SplitTotal (realize I) →
-    (∀ o r (p : R.abstractState r ≡ O.abstractState o) →
+    SplitTotal (coming I) →
+    (∀ o r (p : Coming.awayState r ≡ Going.awayState o) →
       Q (Excursion.takeHome E o r
-        (subst (λ a → Away [ O.abstractState o , a ]) (sym p) (Category.id Away)))) →
-    StrongSpotTrip (reverseSkew I) (realizedEffects I E) Q
-  strongSpotTripFromExcursion E Q total small o with total (O.abstractState o)
+        (subst (λ a → Away [ Going.awayState o , a ]) (sym p) (Category.id Away)))) →
+    StrongSpotTrip (excursionCorrespondence I E) Q
+  strongSpotTripFromExcursion E Q total small o with total (Going.awayState o)
   ... | r , p =
     let d , q = identityAlong Away p .fst
     in r , d , (p , (λ i → q (~ i))) , _ , small o r p , refl

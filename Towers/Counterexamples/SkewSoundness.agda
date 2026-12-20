@@ -35,14 +35,14 @@ private
   any _ = Unit
   flags = idImpl Bottom
   layer = aligned flags
-  effects = alignedEffects flags
+  rel = alignedCorrespondence flags
   module B = Budgeted layer layer any any
-  flagEffects = compositeEffects layer layer any any effects effects
+  flagCorrespondence = compositeCorrespondence layer layer any any rel rel
 
-  open SkewView B.composite using (R)
+  open SkewView B.composite using (Going)
   -- The same triples serve in both directions. The first state
   -- is the input and the second is the output.
-  unset changed : R.ob
+  unset changed : Going.ob
   unset = (((false , false) , (λ x → x)) , tt)
   changed = (((false , true) , (λ ())) , tt)
 
@@ -56,7 +56,7 @@ flagsEmbedded : E.hasFullEmbeddings layer
 flagsEmbedded = E.embeddingsId Bottom
 
 private
-  setFlag : R.ob
+  setFlag : Going.ob
   setFlag = (((true , true) , (λ x → x)) , tt)
 
 open import Towers.Structural using (Injectivity)
@@ -72,10 +72,10 @@ observationAmbiguous agree = true≢false (agree changed unset refl)
 -- At concrete true, a change from setFlag to changed would have
 -- to clear the abstract flag. At concrete false, a change from
 -- changed to unset would do the same. Neither concrete identity lifts.
-noRealizationLift : SkewView.R B.composite [ setFlag , changed ] → ⊥
+noRealizationLift : SkewView.Going B.composite [ setFlag , changed ] → ⊥
 noRealizationLift ((f , _) , _) = f tt
 
-noObservationLift : SkewView.O B.composite [ changed , unset ] → ⊥
+noObservationLift : SkewView.Coming B.composite [ changed , unset ] → ⊥
 noObservationLift ((_ , f) , _) = f tt
 
 realizationNotSound : Implementation.isSound (realize B.composite) → ⊥
@@ -92,19 +92,19 @@ interfaceFails ok =
   realizationNotSound (Interface.embeddingsCompose layer layer any any flagsEmbedded ok .fst .snd)
 
 -- The same composite is sound for the composed correspondence.
-compositeSound : isSound B.composite flagEffects
-compositeSound = soundCompose layer layer any any effects effects
+compositeSound : isSound B.composite flagCorrespondence
+compositeSound = soundCompose layer layer any any rel rel
   (soundId Bottom) (soundId Bottom)
 
 -- Return at y with no further lag. The work at home is exactly
 -- the incoming lag d, which may have set the flag.
-readBack : StrongSpotTrip B.composite flagEffects any
+readBack : StrongSpotTrip B.composite flagCorrespondence any
 readBack (((x , y) , d) , _) =
   (((y , y) , id) , tt) , id , (refl , refl) , d , tt ,
   id , (id , refl , refl) , (d , refl , refl)
   where id = Category.id Bottom {y}
 
-resume : StrongSpotTrip (reverseSkew B.composite) flagEffects any
+resume : StrongSpotTrip (reverseSkew B.composite) flagCorrespondence any
 resume = readBack
 
 -- The same composite becomes unambiguous in both directions if we

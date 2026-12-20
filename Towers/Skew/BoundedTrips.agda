@@ -31,33 +31,33 @@ open import Towers.Skew.Trips
 
 open SkewImplementation
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away) where
   open SkewView I
 
   -- For a request f, recovery bounds the extra work k while away.
   -- The output test bounds the transition h we bring home for f ⋆ k.
-  ShortTrip : TransitionCorrespondence I → Test A → Test C →
-    (r : R.ob) {z : Category.ob C} → C [ R.concreteState r , z ] → Type ℓ
+  ShortTrip : TransitionCorrespondence I → Test Home → Test Away →
+    (r : Going.ob) {z : Category.ob Away} → Away [ Going.awayState r , z ] → Type ℓ
   ShortTrip rel output recovery =
     Trip I (withShortTranslation I rel output) recovery
 
   -- The input test applies to f alone. Every admitted f needs an answer.
-  BoundedReturnability : TransitionCorrespondence I → Test C → Test A → Test C → Type ℓ
+  BoundedReturnability : TransitionCorrespondence I → Test Away → Test Home → Test Away → Type ℓ
   BoundedReturnability rel input output recovery =
-    (r : R.ob) {z : Category.ob C} (f : C [ R.concreteState r , z ]) →
+    (r : Going.ob) {z : Category.ob Away} (f : Away [ Going.awayState r , z ]) →
     input f → ShortTrip rel output recovery r f
 
   -- A bound on the recovery alone says nothing about its meaning.
-  BoundsEffects : TransitionCorrespondence I → Test C → Test A → Type ℓ
-  BoundsEffects rel S Q = ∀ r o h d → rel r o h d → S d → Q h
+  BoundsTranslations : TransitionCorrespondence I → Test Away → Test Home → Type ℓ
+  BoundsTranslations rel S Q = ∀ r o h d → rel r o h d → S d → Q h
 
   -- One sufficient condition bounds every explanation. Combine the
   -- input and recovery tests before applying that stronger hypothesis.
-  boundedReturnabilityFromEffectBound :
-    {rel : TransitionCorrespondence I} {P S T : Test C} {Q : Test A} →
-    ComposableTests {C = C} P S T → Returnability I rel S →
-    BoundsEffects rel T Q → BoundedReturnability rel P Q S
-  boundedReturnabilityFromEffectBound add report bound r f sf with report r f
+  boundedReturnabilityFromTranslationBound :
+    {rel : TransitionCorrespondence I} {P S T : Test Away} {Q : Test Home} →
+    ComposableTests {C = Away} P S T → Returnability I rel S →
+    BoundsTranslations rel T Q → BoundedReturnability rel P Q S
+  boundedReturnabilityFromTranslationBound add report bound r f sf with report r f
   ... | o , k , sk , h , e =
     o , k , sk , h , bound r o h _ e (add f k sf sk) , e
 
@@ -73,7 +73,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 
 module _ {ℓ} (C : Computation {ℓ}) where
   boundedReturnabilityId : (P S : Test C) → (∀ {x} → S (Category.id C {x})) →
-    BoundedReturnability (aligned (idImpl C)) (alignedEffects (idImpl C)) P P S
+    BoundedReturnability (aligned (idImpl C)) (alignedCorrespondence (idImpl C)) P P S
   boundedReturnabilityId P S ids x {y} f sf =
     y , Category.id C , ids , f , sf , f , sym (Category.⋆IdR C f) , refl
 
@@ -93,7 +93,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     ComposableTests {C = M} down work middle →
     BoundedReturnability U hi middle output up →
     BoundedReturnability L lo input work recovery →
-    BoundedReturnability B.composite (compositeEffects U L up down hi lo)
+    BoundedReturnability B.composite (compositeCorrespondence U L up down hi lo)
       input output recovery
   boundedReturnabilityCompose add upper below (((r , s) , d) , sd) f sf =
     let v , k , sk , m , sm , q = below s f sf
@@ -128,15 +128,15 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
   returnabilityCompose : {S : Test C} →
     Returnability U hi up → Returnability L lo S →
-    Returnability B.composite (compositeEffects U L up down hi lo) S
+    Returnability B.composite (compositeCorrespondence U L up down hi lo) S
   returnabilityCompose {S} upper below =
-    forgetTrivialTests B.composite (compositeEffects U L up down hi lo) S
+    forgetTrivialTests B.composite (compositeCorrespondence U L up down hi lo) S
       (boundedReturnabilityCompose U L up down hi lo
         {unrestricted C} {S} {unrestricted M} {unrestricted M} {unrestricted A}
         (λ _ _ _ _ → tt*) (allowAll U hi up upper) (allowAll L lo S below))
 
 -- At each end a trip may take an input and append a recovery.
--- In the other direction this end receives the reported effect.
+-- In the other direction this end receives the reported transition.
 record TripBudget {ℓ} (X : Computation {ℓ}) : Type (ℓ-suc ℓ) where
   no-eta-equality
   constructor budget
@@ -185,8 +185,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   boundedTripsCompose :
     AcceptsReportAfterRecovery m n → AcceptsReportAfterRecovery n m →
     BoundedTrips U u uʳ a m → BoundedTrips L l lʳ n c →
-    BoundedTrips B.composite (compositeEffects U L up down u l)
-      (compositeEffects (reverseSkew L) (reverseSkew U) down up lʳ uʳ) a c
+    BoundedTrips B.composite (compositeCorrespondence U L up down u l)
+      (compositeCorrespondence (reverseSkew L) (reverseSkew U) down up lʳ uʳ) a c
   boundedTripsCompose addUp addDown
       (upperUp , upperDown) (lowerUp , lowerDown) =
     boundedReturnabilityCompose U L up down u l
@@ -196,7 +196,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       {a .input} {a .recovery} {m .output} {n .input} {c .output}
       addDown lowerDown upperDown
 
--- The middle effect includes both interface lags, even at zero work.
+-- The middle transition includes both interface lags, even at zero work.
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)
          (up down : Test M)
@@ -208,13 +208,13 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   -- below turns the bound on f into one on m. addWork prepends the
   -- realization lag d. addLag appends the observation lag u. Only now
   -- can upper bound the abstract change h.
-  boundsEffectsCompose :
+  boundsTranslationsCompose :
     {S : Test C} {work subtotal overall : Test M} {Q : Test A} →
     ComposableTests {C = M} down work subtotal →
     ComposableTests {C = M} subtotal up overall →
-    BoundsEffects U hi overall Q → BoundsEffects L lo S work →
-    BoundsEffects B.composite (compositeEffects U L up down hi lo) S Q
-  boundsEffectsCompose addWork addLag upper below
+    BoundsTranslations U hi overall Q → BoundsTranslations L lo S work →
+    BoundsTranslations B.composite (compositeCorrespondence U L up down hi lo) S Q
+  boundsTranslationsCompose addWork addLag upper below
     (((r , s) , d) , sd) (((v , o) , u) , su) h f (m , q , p) sf =
     upper r o h _ p (addLag (d ⋆⟨ M ⟩ m) u
       (addWork d m sd (below s v m f q sf)) su)

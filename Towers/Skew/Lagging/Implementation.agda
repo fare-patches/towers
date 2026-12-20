@@ -45,45 +45,45 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
 
   -- Count the incoming abstract prefix and the outgoing concrete
   -- recovery exactly once, on opposite sides of the same morphism.
-  effectsWithLags : TransitionCorrespondence withLags
-  effectsWithLags (((a , x) , p) , _) (((c , y) , k) , _) h f =
-    Σ[ g ∈ V.O [ x , y ] ]
-      (p ⋆⟨ A ⟩ Functor.F-hom V.φ g ≡ h) ×
-      (V.effect g ≡ f ⋆⟨ C ⟩ k)
+  correspondenceWithLags : TransitionCorrespondence withLags
+  correspondenceWithLags (((a , x) , p) , _) (((c , y) , k) , _) h f =
+    Σ[ g ∈ V.W [ x , y ] ]
+      (p ⋆⟨ A ⟩ V.homeTransition g ≡ h) ×
+      (V.awayTransition g ≡ f ⋆⟨ C ⟩ k)
 
   -- No work between switches. Reuse x and its identity morphism.
-  -- The abstract effect is exactly the incoming prefix p.
+  -- The abstract transition is exactly the incoming prefix p.
   reportIncomingLag : (∀ {c} → S (Category.id C {c})) →
-    BoundedSpotTrip withLags effectsWithLags P (identityLag C)
+    BoundedSpotTrip withLags correspondenceWithLags P (identityLag C)
   reportIncomingLag ids (((a , x) , p) , sp) =
     Span.alreadySafe (converseSpan I) S ids x ,
-    Category.id C , (refl , refl) , p , sp , V.O.id ,
-    (cong (λ u → p ⋆⟨ A ⟩ u) (Functor.F-id V.φ) ∙ Category.⋆IdR A p) ,
-    (Functor.F-id V.j ∙ sym (Category.⋆IdL C (Category.id C)))
+    Category.id C , (refl , refl) , p , sp , V.W.id ,
+    (cong (λ u → p ⋆⟨ A ⟩ u) (Functor.F-id V.homeLeg) ∙ Category.⋆IdR A p) ,
+    (Functor.F-id V.awayLeg ∙ sym (Category.⋆IdL C (Category.id C)))
 
   -- obs supplies k after f. Put k inside the new observation at z.
   -- The extra transition required outside that observation is now
   -- the identity. The report still includes the incoming prefix p.
   storeRecovery : Aligned.Observability I S →
-    Observability withLags effectsWithLags (identityLag C)
+    Observability withLags correspondenceWithLags (identityLag C)
   storeRecovery obs (((a , x) , p) , _) {z} f with obs x f
   ... | y , g , k , sk , eq =
     (((z , y) , k) , sk) , Category.id C , (refl , refl) ,
-    (p ⋆⟨ A ⟩ Functor.F-hom V.φ g) , g , refl ,
+    (p ⋆⟨ A ⟩ V.homeTransition g) , g , refl ,
     eq ∙ cong (λ u → u ⋆⟨ C ⟩ k) (sym (Category.⋆IdR C f))
 
   -- Start with an empty abstract prefix. The external recovery d
   -- is an identity up to the paths p and q. Use them to move the
   -- stored recovery k back to z, keeping its budget evidence.
   recoverObservation : (∀ {a} → P (Category.id A {a})) →
-    Observability withLags effectsWithLags (identityLag C) →
+    Observability withLags correspondenceWithLags (identityLag C) →
     Aligned.Observability I S
   recoverObservation ids report x {z} f
     with report (Span.alreadySafe I P ids x) f
   ... | (((w , y) , k) , sk) , d , (p , q) , _ , g , _ , eq =
     let t , st , e = subst (λ (u : Σ[ b ∈ Category.ob C ] C [ z , b ]) →
-          Σ[ t ∈ C [ u .fst , V.concrete y ] ]
-            S t × (V.effect g ≡ ((f ⋆⟨ C ⟩ u .snd) ⋆⟨ C ⟩ t)))
+          Σ[ t ∈ C [ u .fst , V.awayState y ] ]
+            S t × (V.awayTransition g ≡ ((f ⋆⟨ C ⟩ u .snd) ⋆⟨ C ⟩ t)))
           (λ i → p i , q i) (k , sk , eq)
     in y , g , t , st , e ∙ cong (λ u → u ⋆⟨ C ⟩ t) (Category.⋆IdR C f)
 
@@ -95,9 +95,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- The stored prefixes may still advance both computations.
   ExactTrips : Type ℓ
   ExactTrips =
-    Observability skew (effectsWithLags I P S) (identityLag C) ×
+    Observability skew (correspondenceWithLags I P S) (identityLag C) ×
     Realizability skew
-      (effectsWithLags (converseSpan I) S P) (identityLag A)
+      (correspondenceWithLags (converseSpan I) S P) (identityLag A)
 
   storeBothRecoveries : Aligned.ObservabilityAndRealizability I P S → ExactTrips
   storeBothRecoveries (obs , real) =

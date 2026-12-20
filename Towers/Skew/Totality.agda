@@ -39,16 +39,16 @@ open import Towers.Skew.Budget using (module Budgeted)
 
 open SkewImplementation
 
-module _ {ℓ} {A C : Computation {ℓ}} where
-  -- Read I from A to C in either direction of travel. Starting at a
-  -- in A, take a transition that passes S to a state related by I to
-  -- some state in C. TotalAfter supplies this choice for every a.
-  -- ObservationWitness takes a fiber on the right, so we reverse I
-  -- to ask for a witness at the endpoint in A.
-  AfterPrefix : Implementation A C → Test A → Category.ob A → Type ℓ
-  AfterPrefix I S = After A S (View.ObservationWitness (converseSpan I))
+module _ {ℓ} {Home Away : Computation {ℓ}} where
+  -- Starting at a, take a transition at home that passes S to a
+  -- state where we can leave. TotalAfter supplies a way out for
+  -- every starting state a.
+  -- HomeWitness records the chosen crossing and identifies its
+  -- starting state with the endpoint of the prefix.
+  AfterPrefix : Implementation Home Away → Test Home → Category.ob Home → Type ℓ
+  AfterPrefix I S = After Home S (View.HomeWitness I)
 
-  TotalAfter : Implementation A C → Test A → Type ℓ
+  TotalAfter : Implementation Home Away → Test Home → Type ℓ
   TotalAfter I S = ∀ a → AfterPrefix I S a
 
 module _ {ℓ} {A C : Computation {ℓ}} where
@@ -65,12 +65,12 @@ module _ {ℓ} {A C : Computation {ℓ}} where
     -- A-state as the endpoint directly. Transport f together with
     -- its evidence sf along the reverse of p to get the same choice.
     DirectPrefix : Type ℓ
-    DirectPrefix = Σ[ x ∈ View.O.ob I ] step a (View.φ I ⟅ x ⟆)
+    DirectPrefix = Σ[ x ∈ View.W.ob I ] step a (View.homeState I x)
 
     afterPrefixIso : Iso (AfterPrefix I S a) DirectPrefix
     afterPrefixIso .fun (b , f , sf , x , p) =
       x , subst (step a) (sym p) (f , sf)
-    afterPrefixIso .inv (x , f , sf) = φ ⟅ x ⟆ , f , sf , x , refl
+    afterPrefixIso .inv (x , f , sf) = homeState x , f , sf , x , refl
     afterPrefixIso .sec (x , d) i = x , substRefl {B = step a} d i
     afterPrefixIso .ret (b , f , sf , x , p) i =
       let d = subst-filler (step a) (sym p) (f , sf) (~ i)
@@ -104,7 +104,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       -- The first choice u gives a witness x. Its M-state is where
       -- we start the second search, even when travelling upwards.
       next : AfterPrefix U first a → Category.ob M
-      next (_ , _ , _ , x , _) = VU.concrete x
+      next (_ , _ , _ , x , _) = VU.awayState x
 
       -- Keep the first transition f from a to z and its evidence sf.
       -- Store the middle transition d and its evidence sd with the two
@@ -128,7 +128,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   -- Only the middle states produced by the first span need coverage.
   totalAfterCompose : {first : Test A} {middle : Test M} →
     TotalAfter U first →
-    (∀ x → AfterPrefix L middle (VU.concrete x)) →
+    (∀ x → AfterPrefix L middle (VU.awayState x)) →
     TotalAfter (restrictedCommaCompose U L middle) first
   totalAfterCompose {first} {middle} hi lo a with hi a
   ... | u@(_ , _ , _ , x , _) =
@@ -146,7 +146,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     TotalObservation B.composite S
   totalObservationCompose {S} hi lo =
     totalAfterCompose (observe L) (observe U) {S} {up} lo
-      (λ x → hi (View.concrete (observe L) x))
+      (λ x → hi (View.awayState (observe L) x))
 
   -- Realization starts above. S tests the abstract transition, down the
   -- middle transition needed before the lower layer can resume.
@@ -155,4 +155,4 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     TotalRealization B.composite S
   totalRealizationCompose {S} hi lo =
     totalAfterCompose (realize U) (realize L) {S} {down} hi
-      (λ x → lo (View.concrete (realize U) x))
+      (λ x → lo (View.awayState (realize U) x))

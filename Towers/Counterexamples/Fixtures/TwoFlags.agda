@@ -13,7 +13,7 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Functors.Constant
 open import Cubical.Categories.Instances.BinProduct
 import Cubical.Categories.Span.Base as S
-open import Towers.Counterexamples.Fixtures.Effects using (Silent)
+open import Towers.Counterexamples.Fixtures.Events using (Silent)
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Skew.Base
 

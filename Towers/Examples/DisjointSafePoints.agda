@@ -31,7 +31,7 @@ open import Cubical.Data.Empty using (⊥)
 open import Cubical.Data.Unit using (Unit; tt)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
-open import Towers.Counterexamples.Fixtures.Effects using (Silent)
+open import Towers.Counterexamples.Fixtures.Events using (Silent)
 open import Towers.Counterexamples.Fixtures.TwoFlags
 open import Towers.Implementation
 open import Towers.Test
@@ -96,7 +96,7 @@ private
 -- The upper work is idle. Combining its allowance with up and
 -- then down permits the lower layer to set both flags.
 compositeRealizationIsSimple :
-  SimpleRealization (B.realization realizeUpper realizeLower) silent silent
+  SimpleRealization {I = B.composite} (B.realization realizeUpper realizeLower) silent silent
 compositeRealizationIsSimple = simpleRealizationCompose upper lower up down
   realizeUpper realizeLower {silent} {idle} {up} {twoFlags} {silent}
   addIdle allowBoth
@@ -157,24 +157,24 @@ private
   module F = Budgeted layer layer down up
 
   read = alignedObservation flags (Aligned.soundId {A = M})
-  reports = observedEffects layer read
+  reports = observedCorrespondence layer read
 
   setSecond : Observability layer reports down
   setSecond = observeAtSafePoint layer {reports} {down}
     (λ _ _ → idEquiv _ .snd)
-    (observedEffectsSound layer read)
+    (observedCorrespondenceSound layer read)
     (λ r {z} f → (z .fst , true) , ((λ x → x) , (λ _ → tt)) , refl ,
       ∣ (z .fst , true) , refl ∣₁)
 
   bothFlags : Observability F.composite
-    (compositeEffects layer layer down up
-      reports (alignedEffects flags)) idle
+    (compositeCorrespondence layer layer down up
+      reports (alignedCorrespondence flags)) idle
   bothFlags = returnabilityCompose layer layer down up
-    reports (alignedEffects flags) {idle}
+    reports (alignedCorrespondence flags) {idle}
     setSecond
     (alignedObservability flags {idle} (observableId M idle refl))
 
-  initial : SkewView.R.ob F.composite
+  initial : SkewView.Going.ob F.composite
   initial = ((((false , false) , mid) , first) , refl)
 
 bothFlagsReported :

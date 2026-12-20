@@ -30,7 +30,7 @@ module _ (X : Computation {ℓ-zero}) (x : Category.ob X) where
      transportRefl false)
 
 -- The same obstruction occurs one dimension higher. A comparison can
--- choose a type as its output witness, keeping every state and effect fixed.
+-- choose a type as its output witness, keeping every state and transition fixed.
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Span.Map using (SpanMap)
 module _ (X : Computation {ℓ-suc ℓ-zero}) (x : Category.ob X) where

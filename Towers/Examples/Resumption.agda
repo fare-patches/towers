@@ -36,7 +36,7 @@ open import Towers.Skew.SpotTrip
 open import Towers.Skew.Excursion using (module Excursion; ExcursionThroughAbstract; ExcursionThroughConcrete)
 open import Towers.Skew.Totality
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
-open import Towers.Counterexamples.Fixtures.Effects using (Silent; Effects)
+open import Towers.Counterexamples.Fixtures.Events using (Silent; Events)
 
 private
   open SkewImplementation
@@ -68,8 +68,8 @@ observeNow c = c , (λ x → x) , tt , c , refl
 
 -- There is only one abstract state to represent. initialize takes
 -- us to its chosen representation from either observation.
-resume : StrongSpotTrip (reverseSkew flag) (realizedEffects flag initialize) (λ _ → Unit)
-resume = strongSpotTripFromExcursion flag initialize (λ _ → Unit)
+resume : StrongSpotTrip (reverseSkew flag) (realizedCorrespondence flag initialize) (λ _ → Unit)
+resume = strongSpotTripFromExcursion (reverseSkew flag) initialize (λ _ → Unit)
   (λ _ → tt , refl) (λ _ _ _ → tt)
 
 -- In the other direction we start with the flag already set. Reading
@@ -80,8 +80,8 @@ private
   readFlag .Excursion.before _ _ _ = refl
   readFlag .Excursion.after _ _ _ = refl
 
-readBack : StrongSpotTrip flag (observedEffects flag readFlag) (λ _ → Unit)
-readBack = strongSpotTripFromExcursion (reverseSkew flag) readFlag (λ _ → Unit)
+readBack : StrongSpotTrip flag (observedCorrespondence flag readFlag) (λ _ → Unit)
+readBack = strongSpotTripFromExcursion flag readFlag (λ _ → Unit)
   (λ c → c , refl) (λ _ _ _ → tt)
 
 -- An irreversible abstract prefix. The realization sets the flag
@@ -96,17 +96,17 @@ private
 
   report = alignedObservability flags {anyStep}
     (observableId Bottom anyStep tt)
-  check = spotTripFromEffectBound (aligned flags) {alignedEffects flags} {anyStep}
+  check = spotTripFromTranslationBound (aligned flags) {alignedCorrespondence flags} {anyStep}
     {anyStep} report (λ _ _ _ _ _ _ → tt)
 
-reportsSetFlag : SkewView.O.abstractState (aligned flags)
+reportsSetFlag : SkewView.Coming.homeState (aligned flags)
   (check (setFlag .fst) .fst) ≡ true
 reportsSetFlag = refl
 
 -- Resume at false and take the irreversible step to true.
 resumeSetsFlag :
   let resumeHere = sameStateFromStrong (reverseSkew (aligned flags))
-        {alignedEffects (S.converseSpan flags)} {anyStep}
+        {alignedCorrespondence (S.converseSpan flags)} {anyStep}
         (alignedStrongSpotTrip (S.converseSpan flags) anyStep tt)
       _ , _ , _ , _ , destination , _ =
         spotTripThenWeakLift (reverseSkew (aligned flags)) {anyStep} resumeHere
@@ -114,14 +114,14 @@ resumeSetsFlag :
   in destination ≡ true
 resumeSetsFlag = refl
 
--- Suppose resuming must emit a notification. In Effects, false
+-- Suppose resuming must emit a notification. In Events, false
 -- denotes the event and true the identity. Both end at tt.
 private
-  notifications = idImpl Effects
+  notifications = idImpl Events
   layer = aligned notifications
-  match = alignedEffects (S.converseSpan notifications)
+  match = alignedCorrespondence (S.converseSpan notifications)
 
-  notify : Test Effects
+  notify : Test Events
   notify f = f ≡ false
 
 -- The state is unchanged. An ordinary return can faithfully report

@@ -32,39 +32,36 @@ open import Towers.Skew.Excursion
 open SkewImplementation
 open Excursion
 
-module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : SkewImplementation A M) (L : SkewImplementation M C) where
+module _ {ℓ} {Home M Away : Computation {ℓ}}
+         (U : SkewImplementation Home M) (L : SkewImplementation M Away) where
   private
     module M = Category M
-    module OU = View (observe U)
-    module RL = View (realize L)
-    module OL = View (observe L)
+    module Near = SkewView U
+    module Far = SkewView L
 
-  -- U implements A in M and L implements M in C. We realize from
-  -- A through M to C and observe from C through M to A.
-  composeSkew : SkewImplementation A C
-  composeSkew .realize = commaCompose (realize U) (realize L)
-  composeSkew .observe = commaCompose (observe L) (observe U)
+  -- Leave through U then L. Return through L then U.
+  composeSkew : SkewImplementation Home Away
+  composeSkew .going = commaCompose (going U) (going L)
+  composeSkew .coming = commaCompose (coming L) (coming U)
 
-  module _ (E : ExcursionThroughAbstract U) (D : ExcursionThroughAbstract L) where
-    -- Starting from C, v observes a state of M. The lag s takes us
-    -- to the state where o observes the start of h in A. At the end
-    -- of h, r gives a state of M. The lag t takes us to the state
-    -- that w realizes in C. E accounts for h in M, then D accounts
-    -- for the composite transition in C. Read ⋆ from left to right.
-    realizationCompose : ExcursionThroughAbstract composeSkew
-    realizationCompose .takeHome ((v , o) , s) ((r , w) , t) h =
+  module _ (D : Excursion U) (E : Excursion L) where
+    -- Cross the near layer at v. The lag s in M takes us to o,
+    -- where we cross the far layer. E translates h back to M,
+    -- ending at r. The lag t takes us to w for the last crossing.
+    -- D translates all three parts together. Read ⋆ left to right.
+    excursionCompose : Excursion composeSkew
+    excursionCompose .takeHome ((v , o) , s) ((r , w) , t) h =
       D .takeHome v w ((s M.⋆ E .takeHome o r h) M.⋆ t)
 
-    -- Move the going. The upper observation changes by f, the lower
-    -- by g. In M, we can follow s by the upper change u, or the lower
+    -- Move the going. The far departure changes by f, the near
+    -- by g. In M, we can follow s by the far change u, or the near
     -- change p by the new lag s'. Either way we can continue with k,
-    -- the transition E supplies from the new observation.
-    realizationCompose .before {((v , o) , s)} {((v' , o') , s')}
+    -- the transition E supplies from the new departure.
+    excursionCompose .before {((v , o) , s)} {((v' , o') , s')}
       ((g , f) , square) ((r , w) , t) h =
       let k = E .takeHome o' r h
-          u = Functor.F-hom OU.φ f
-          p = OL.effect g
+          u = Far.Going.homeTransition f
+          p = Near.Going.awayTransition g
       in cong (D .takeHome v w) (
            cong (λ z → (s M.⋆ z) M.⋆ t) (E .before f r h) ∙
            cong (M._⋆ t) (sym (M.⋆Assoc s u k) ∙
@@ -73,13 +70,13 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          D .before g w ((s' M.⋆ k) M.⋆ t)
 
     -- Move the coming. After the middle transition k, we can follow the
-    -- upper change u (from f) by the new lag t', or the old lag t
-    -- by the lower change p (from g). The square equates these transitions.
-    realizationCompose .after ((v , o) , s) {((r , w) , t)} {((r' , w') , t')}
+    -- far change u (from f) by the new lag t', or the old lag t
+    -- by the near change p (from g). The square equates these transitions.
+    excursionCompose .after ((v , o) , s) {((r , w) , t)} {((r' , w') , t')}
       ((f , g) , square) h =
       let k = E .takeHome o r h
-          u = View.effect (realize U) f
-          p = Functor.F-hom RL.φ g
+          u = Far.Coming.homeTransition f
+          p = Near.Coming.awayTransition g
       in cong (D .takeHome v w') (
            cong (λ z → (s M.⋆ z) M.⋆ t') (E .after o f h) ∙
            cong (M._⋆ t') (sym (M.⋆Assoc s k u)) ∙
@@ -90,13 +87,11 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C) where
-  -- For a transition in C, lo reports a transition in M. Now the realization
-  -- lag comes first and the observation lag comes last. We use hi to
-  -- report the whole transition in A, reusing the proof with layers reversed.
-  module _ (hi : ExcursionThroughConcrete U) (lo : ExcursionThroughConcrete L) where
-    private both = realizationCompose (reverseSkew L) (reverseSkew U) lo hi
+  -- Observing takes us home to A. Realizing takes us home to C.
+  observationCompose : ExcursionThroughConcrete U → ExcursionThroughConcrete L →
+    ExcursionThroughConcrete (composeSkew U L)
+  observationCompose = excursionCompose U L
 
-    observationCompose : ExcursionThroughConcrete (composeSkew U L)
-    observationCompose .takeHome = both .takeHome
-    observationCompose .before = both .before
-    observationCompose .after = both .after
+  realizationCompose : ExcursionThroughAbstract U → ExcursionThroughAbstract L →
+    ExcursionThroughAbstract (composeSkew U L)
+  realizationCompose hi lo = excursionCompose (reverseSkew L) (reverseSkew U) lo hi

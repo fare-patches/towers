@@ -73,9 +73,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- If we are already at a safe point, we need no advance. This is
   -- how insertLeft in Skew.Composition.Unitors inserts an identity layer.
   alreadySafe : (∀ {a} → S (Category.id A {a})) →
-    View.O.ob I → View.O.ob withLag
+    View.W.ob I → View.W.ob withLag
   alreadySafe ids x =
-    (((View.φ I ⟅ x ⟆ , x) , Category.id A) , ids)
+    (((View.homeState I x , x) , Category.id A) , ids)
 
   private
     open View I
@@ -89,14 +89,14 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
       -- DirectPrefix fixes both endpoints. The fiber names the
       -- source b separately. Transport f and its evidence sf from
       -- b to a along p. afterPrefixIso handles the other endpoint.
-      source : Iso (fiber (Functor.F-ob P.φ) a) (DirectPrefix I S a)
+      source : Iso (fiber (Functor.F-ob P.homeLeg) a) (DirectPrefix I S a)
       source .fun ((((b , x) , f) , sf) , p) =
-        x , subst (λ z → step z (φ ⟅ x ⟆)) p (f , sf)
+        x , subst (λ z → step z (homeState x)) p (f , sf)
       source .inv (x , f , sf) = (((a , x) , f) , sf) , refl
       source .sec (x , d) i =
-        x , substRefl {B = λ z → step z (φ ⟅ x ⟆)} d i
+        x , substRefl {B = λ z → step z (homeState x)} d i
       source .ret ((((b , x) , f) , sf) , p) i =
-        let d = subst-filler (λ z → step z (φ ⟅ x ⟆)) p (f , sf) (~ i)
+        let d = subst-filler (λ z → step z (homeState x)) p (f , sf) (~ i)
         in (((p (~ i) , x) , d .fst) , d .snd) , λ j → p (~ i ∨ j)
 
   -- TotalAfter asks how to advance and which witness to use next.
@@ -132,7 +132,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 --
 -- The destination in P represents the point where f stopped. It stores
 -- k as the prefix to the next observation. Thus the request is exactly
--- f, while the concrete effect of g is f followed by k. The same k is
+-- f, while the concrete transition of g is f followed by k. The same k is
 -- a suffix of the execution and a prefix to the observation.
 --
 -- We must start with no branch already chosen. Suppose a can go to
@@ -155,20 +155,20 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- lift in P records how to reach an observation from z within S.
   -- Unit* imposes no further test on the resulting abstract transition.
   StrongRealizabilityFromSafePoints : Type ℓ
-  StrongRealizabilityFromSafePoints = (x : V.O.ob) {z : C.ob}
-    (f : C [ V.concrete x , z ]) →
+  StrongRealizabilityFromSafePoints = (x : V.W.ob) {z : C.ob}
+    (f : C [ V.awayState x , z ]) →
     Realization P (λ _ → Unit* {ℓ})
       (alreadySafe (converseSpan I) S ids x) f
 
   -- Recovery k reaches observation y and passes S by sk. The concrete
-  -- effect of g is f followed by k. This equality eq supplies the
+  -- transition of g is f followed by k. This equality eq supplies the
   -- commuting square from the identity prefix at x to k at z.
   liftFromObservation :
     Observability I S → StrongRealizabilityFromSafePoints
   liftFromObservation obs x {z} f with obs x f
   ... | y , g , k , sk , eq =
     (((z , y) , k) , sk) ,
-    ((f , g) , C.⋆IdL (V.effect g) ∙ eq) , tt* , refl , refl
+    ((f , g) , C.⋆IdL (V.awayTransition g) ∙ eq) , tt* , refl , refl
 
   -- The lift returns h ending at w, with paths p and q identifying
   -- w and h with z and f. Transport k, its test evidence and the
@@ -177,7 +177,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
     StrongRealizabilityFromSafePoints → Observability I S
   observeFromLift liftTransition x {z} f with liftTransition x f
   ... | (((w , y) , k) , sk) , ((h , g) , square) , _ , p , q =
-    y , g , subst (λ (a : Σ[ b ∈ C.ob ] C [ V.concrete x , b ]) →
-      Σ[ d ∈ C [ a .fst , V.concrete y ] ]
-        S d × (V.effect g ≡ a .snd C.⋆ d))
-      (λ i → p i , q i) (k , sk , sym (C.⋆IdL (V.effect g)) ∙ square)
+    y , g , subst (λ (a : Σ[ b ∈ C.ob ] C [ V.awayState x , b ]) →
+      Σ[ d ∈ C [ a .fst , V.awayState y ] ]
+        S d × (V.awayTransition g ≡ a .snd C.⋆ d))
+      (λ i → p i , q i) (k , sk , sym (C.⋆IdL (V.awayTransition g)) ∙ square)

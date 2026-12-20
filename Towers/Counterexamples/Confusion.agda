@@ -1,5 +1,5 @@
 {-
-  Confusion of effects violates faithfulness. The concrete leg sends
+  Confusion of transitions violates faithfulness. The concrete leg sends
   both the event and the identity to the same concrete transition.
   Vary the abstract leg to distinguish ambiguity from redundancy.
   Conversely, erasing the event on the abstract side is sound.
@@ -18,21 +18,21 @@ import Cubical.Categories.Span as S
 open import Towers.Soundness using (isSound)
 open import Towers.Structural
 open import Towers.Interpretation using (module Meaning)
-open import Towers.Counterexamples.Fixtures.Effects
+open import Towers.Counterexamples.Fixtures.Events
 
 private
-  erase : Functor Effects Silent
+  erase : Functor Events Silent
   erase .Functor.F-ob x = x
   erase .Functor.F-hom _ = tt
   erase .Functor.F-id = refl
   erase .Functor.F-seq _ _ = refl
 
   -- The concrete leg even has chosen lifts, but φ distinguishes them.
-  ambiguous = S.span Effects 𝟙⟨ Effects ⟩ erase
+  ambiguous = S.span Events 𝟙⟨ Events ⟩ erase
 
 -- The machine may handle an internal event without changing
 -- anything in the abstract computation.
-silentEvent = S.span Effects erase 𝟙⟨ Effects ⟩
+silentEvent = S.span Events erase 𝟙⟨ Events ⟩
 
 silentEventSound : isSound silentEvent
 silentEventSound _ _ = idEquiv _ .snd
@@ -45,7 +45,7 @@ ambiguousMeaning d = true≢false (d true false refl)
 
 private
   -- Same concrete leg, now φ agrees on its fibers without j being faithful.
-  agreed = S.span Effects erase erase
+  agreed = S.span Events erase erase
 
 nonfaithful : Functor.isFaithful erase → ⊥
 nonfaithful faithful = true≢false (faithful tt tt true false refl)

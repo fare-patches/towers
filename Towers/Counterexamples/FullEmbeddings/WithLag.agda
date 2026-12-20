@@ -51,10 +51,10 @@ private
 -- The choice of upper layer plays no part in either computation.
 module _ {ℓ} {M C : Computation {ℓ}} (L : SkewImplementation M C) where
   RealizationContext : Test M → Computation {ℓ}
-  RealizationContext down = View.O (withLag (realize L) down)
+  RealizationContext down = View.W (withLag (realize L) down)
 
   ObservationContext : Test M → Computation {ℓ}
-  ObservationContext up = View.O (withOutputLag (observe L) up)
+  ObservationContext up = View.W (withOutputLag (observe L) up)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)
@@ -64,29 +64,29 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     module Both = SkewView B.composite
     module Upper = SkewView U
     module Lower = SkewView L
-    retainDown : Functor Both.R (RealizationContext L down)
-    retainDown .F-ob (((r , s) , d) , sd) = (((Upper.R.concreteState r , s) , d) , sd)
-    retainDown .F-hom ((f , g) , sq) = ((Upper.R.concreteTransition f , g) , sq)
-    retainDown .F-id = ΣPathP (ΣPathP (Upper.R.j .F-id , refl) ,
+    retainDown : Functor Both.Going (RealizationContext L down)
+    retainDown .F-ob (((r , s) , d) , sd) = (((Upper.Going.awayState r , s) , d) , sd)
+    retainDown .F-hom ((f , g) , sq) = ((Upper.Going.awayTransition f , g) , sq)
+    retainDown .F-id = ΣPathP (ΣPathP (Upper.Going.awayLeg .F-id , refl) ,
       isProp→PathP (λ _ → Category.isSetHom M _ _) _ _)
     retainDown .F-seq ((f , _) , _) ((g , _) , _) =
-      ΣPathP (ΣPathP (Upper.R.j .F-seq f g , refl) ,
+      ΣPathP (ΣPathP (Upper.Going.awayLeg .F-seq f g , refl) ,
         isProp→PathP (λ _ → Category.isSetHom M _ _) _ _)
 
-    retainUp : Functor Both.O (ObservationContext L up)
-    retainUp .F-ob (((v , o) , d) , sd) = (((v , Upper.O.concreteState o) , d) , sd)
-    retainUp .F-hom ((f , g) , sq) = ((f , Upper.O.concreteTransition g) , sq)
-    retainUp .F-id = ΣPathP (ΣPathP (refl , Upper.O.j .F-id) ,
+    retainUp : Functor Both.Coming (ObservationContext L up)
+    retainUp .F-ob (((v , o) , d) , sd) = (((v , Upper.Coming.awayState o) , d) , sd)
+    retainUp .F-hom ((f , g) , sq) = ((f , Upper.Coming.awayTransition g) , sq)
+    retainUp .F-id = ΣPathP (ΣPathP (refl , Upper.Coming.awayLeg .F-id) ,
       isProp→PathP (λ _ → Category.isSetHom M _ _) _ _)
     retainUp .F-seq ((_ , f) , _) ((_ , g) , _) =
-      ΣPathP (ΣPathP (refl , Upper.O.j .F-seq f g) ,
+      ΣPathP (ΣPathP (refl , Upper.Coming.awayLeg .F-seq f g) ,
         isProp→PathP (λ _ → Category.isSetHom M _ _) _ _)
 
   realizationWithLag : Implementation A (RealizationContext L down)
-  realizationWithLag = S.span Both.R Both.R.φ retainDown
+  realizationWithLag = S.span Both.Going Both.Going.homeLeg retainDown
 
   observationWithLag : Implementation A (ObservationContext L up)
-  observationWithLag = S.span Both.O Both.O.φ retainUp
+  observationWithLag = S.span Both.Coming Both.Coming.homeLeg retainUp
 
   -- Lifting a transition only needs full faithfulness above.
   -- Keep the lower transition and the commuting square unchanged.
@@ -95,26 +95,26 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     Implementation.isSound realizationWithLag × Implementation.isSound observationWithLag
   soundWithLag r o .fst (((x , y) , d) , _) (((x' , y') , e) , _) =
     Σ-cong-equiv-fst
-      {B = λ w → (d ⋆⟨ M ⟩ Lower.R.abstractTransition (w .snd)) ≡ (w .fst ⋆⟨ M ⟩ e)}
-      (≃-× (_ , r x x') (idEquiv (Lower.R [ y , y' ]))) .snd
+      {B = λ w → (d ⋆⟨ M ⟩ Lower.Going.homeTransition (w .snd)) ≡ (w .fst ⋆⟨ M ⟩ e)}
+      (≃-× (_ , r x x') (idEquiv (Lower.Going [ y , y' ]))) .snd
   soundWithLag r o .snd (((x , y) , d) , _) (((x' , y') , e) , _) =
     Σ-cong-equiv-fst
-      {B = λ w → (d ⋆⟨ M ⟩ w .snd) ≡ (Lower.O.abstractTransition (w .fst) ⋆⟨ M ⟩ e)}
-      (≃-× (idEquiv (Lower.O [ x , x' ])) (_ , o y y')) .snd
+      {B = λ w → (d ⋆⟨ M ⟩ w .snd) ≡ (Lower.Coming.homeTransition (w .fst) ⋆⟨ M ⟩ e)}
+      (≃-× (idEquiv (Lower.Coming [ x , x' ])) (_ , o y y')) .snd
 
   -- Recovering the upper witness from the enriched state also
   -- requires the upper concrete leg to embed states.
   fullEmbeddingsWithLag : hasFullEmbeddings U →
     Implementation.isFullEmbedding realizationWithLag × Implementation.isFullEmbedding observationWithLag
   fullEmbeddingsWithLag (r , o) .fst .fst =
-    let pair = ×Monotone↪ (Upper.R.concreteState , r .fst)
+    let pair = ×Monotone↪ (Upper.Going.awayState , r .fst)
                  ((λ x → x) , λ _ _ → idEquiv _ .snd)
-        lag = λ (w : Category.ob M × Lower.R.ob) → M [ w .fst , Lower.R.abstractState (w .snd) ]
+        lag = λ (w : Category.ob M × Lower.Going.ob) → M [ w .fst , Lower.Going.homeState (w .snd) ]
     in keep _ (λ (w : Σ _ lag) → down (w .snd)) (keep _ lag (pair .snd))
   fullEmbeddingsWithLag (r , o) .snd .fst =
     let pair = ×Monotone↪ ((λ x → x) , λ _ _ → idEquiv _ .snd)
-                 (Upper.O.concreteState , o .fst)
-        lag = λ (w : Lower.O.ob × Category.ob M) → M [ Lower.O.abstractState (w .fst) , w .snd ]
+                 (Upper.Coming.awayState , o .fst)
+        lag = λ (w : Lower.Coming.ob × Category.ob M) → M [ Lower.Coming.homeState (w .fst) , w .snd ]
     in keep _ (λ (w : Σ _ lag) → up (w .snd)) (keep _ lag (pair .snd))
   fullEmbeddingsWithLag (r , o) .fst .snd = soundWithLag (r .snd) (o .snd) .fst
   fullEmbeddingsWithLag (r , o) .snd .snd = soundWithLag (r .snd) (o .snd) .snd

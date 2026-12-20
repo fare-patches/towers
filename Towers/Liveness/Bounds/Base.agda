@@ -49,11 +49,11 @@ module _ {ℓ} where
     -- Account for the initial lag d and carry the remaining lag e
     -- forward after observing abstract progress.
     BoundedLiveness : Progress A ℓ → Progress C ℓ → Type ℓ
-    BoundedLiveness P Q = (x : O.ob) {c z : Category.ob C}
-      (d : C [ concrete x , c ]) (f : C [ c , z ]) → isProgress Q f →
-      Σ[ y ∈ O.ob ] Σ[ g ∈ O.Hom[ x , y ] ] Σ[ e ∈ C [ concrete y , z ] ]
-        ((d ⋆⟨ C ⟩ f) ≡ (effect g ⋆⟨ C ⟩ e)) ×
-          isProgress P (Functor.F-hom φ g)
+    BoundedLiveness P Q = (x : W.ob) {c z : Category.ob C}
+      (d : C [ awayState x , c ]) (f : C [ c , z ]) → isProgress Q f →
+      Σ[ y ∈ W.ob ] Σ[ g ∈ W.Hom[ x , y ] ] Σ[ e ∈ C [ awayState y , z ] ]
+        ((d ⋆⟨ C ⟩ f) ≡ (awayTransition g ⋆⟨ C ⟩ e)) ×
+          isProgress P (homeTransition g)
 
     -- A bound for each demanded abstract threshold. Thresholds can
     -- come from lengths or from factorization counts.
@@ -62,16 +62,16 @@ module _ {ℓ} where
 
     -- The chosen observable prefix must occur at an actual segment boundary.
     BoundedStrongLiveness : Progress A ℓ → Progress C ℓ → ℕ → Type ℓ
-    BoundedStrongLiveness P S n = (x : O.ob) {y : Category.ob C}
-      {f : C [ concrete x , y ]}
-      (s : Count.Segment C S (concrete x) (suc n) f) →
-      Hit I P x (Count.At C S (concrete x) s)
+    BoundedStrongLiveness P S n = (x : W.ob) {y : Category.ob C}
+      {f : C [ awayState x , y ]}
+      (s : Count.Segment C S (awayState x) (suc n) f) →
+      Hit I P x (Count.At C S (awayState x) s)
 
-    -- Measure the total effect of a segment of progressing steps.
+    -- Measure the composite transition of a segment of progressing steps.
     MeasuredStrongLiveness :
       Progress A ℓ → ProgressMeasure C → ℕ → Progress C ℓ → Type ℓ
     MeasuredStrongLiveness P μ t S =
-      (x : O.ob) {n : ℕ} {y : Category.ob C}
-      {f : C [ concrete x , y ]}
-      (s : Count.Segment C S (concrete x) n f) → suc t ≤ measure μ f →
-      Hit I P x (Count.At C S (concrete x) s)
+      (x : W.ob) {n : ℕ} {y : Category.ob C}
+      {f : C [ awayState x , y ]}
+      (s : Count.Segment C S (awayState x) n f) → suc t ≤ measure μ f →
+      Hit I P x (Count.At C S (awayState x) s)

@@ -43,32 +43,37 @@ open import Towers.Skew.Budget using (module Budgeted)
 open SkewImplementation
 open Excursion using (takeHome)
 
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away) where
+  open SkewView I
+
+  -- Fix the two crossings x and y and the transition f away.
+  -- The pair (h , p) contains the answer at home and its evidence.
+  -- isContr supplies one pair and identifies every other valid pair
+  -- with it. Reversing I would ask an independent question.
+  isSound : TransitionCorrespondence I → Type ℓ
+  isSound rel =
+    ∀ x y (f : Away [ Going.awayState x , Coming.awayState y ]) →
+    isContr (Σ[ h ∈ Home [ Going.homeState x , Coming.homeState y ] ] rel x y h f)
+
+  -- If the excursion defines which answers are correct, return
+  -- takeHome's answer. An independent specification needs its own proof.
+  excursionSound : (E : Excursion I) → isSound (excursionCorrespondence I E)
+  excursionSound E x y f = isContrSingl (E .takeHome x y f)
+
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewView I
 
-  -- Fix realization r, observation o and concrete transition f before
-  -- asking for the abstract transition h. The pair (h , p) contains
-  -- the answer and the evidence p required by rel. isContr supplies
-  -- one such pair and identifies every other valid pair with it.
-  isSound : TransitionCorrespondence I → Type ℓ
-  isSound rel =
-    ∀ r o (f : C [ R.concreteState r , O.concreteState o ]) →
-    isContr (Σ[ h ∈ A [ R.abstractState r , O.abstractState o ] ] rel r o h f)
-
-  -- If read itself defines which reports are correct, it suffices
-  -- to return takeHome's answer. This says nothing about whether
-  -- read meets an independently specified correspondence.
-  observedEffectsSound : (read : ExcursionThroughConcrete I) →
-    isSound (observedEffects I read)
-  observedEffectsSound read r o f = isContrSingl (read .takeHome r o f)
+  observedCorrespondenceSound : (read : ExcursionThroughConcrete I) →
+    isSound I (observedCorrespondence I read)
+  observedCorrespondenceSound = excursionSound I
 
   -- Given soundness, the debugger only has to choose an observation
   -- o and an allowed recovery k to reach it. Soundness interprets
   -- the entire transition f followed by k, including any effects of k.
   observeFromRecovery : {rel : TransitionCorrespondence I} {S : Test C} →
-    isSound rel →
-    ((r : R.ob) {z : Category.ob C} → C [ R.concreteState r , z ] →
-      Σ[ o ∈ O.ob ] Σ[ k ∈ C [ z , O.concreteState o ] ] S k) →
+    isSound I rel →
+    ((r : Going.ob) {z : Category.ob C} → C [ Going.awayState r , z ] →
+      Σ[ o ∈ Coming.ob ] Σ[ k ∈ C [ z , Coming.awayState o ] ] S k) →
     Observability I rel S
   observeFromRecovery unique recover r f with recover r f
   ... | o , k , sk = o , k , sk , unique r o (f ⋆⟨ C ⟩ k) .fst
@@ -78,10 +83,10 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- that c determines o. This lets us recover o from mere existence.
   -- Soundness alone allows several witnesses at c.
   observeAtSafePoint : {rel : TransitionCorrespondence I} {S : Test C} →
-    isEmbedding O.concreteState → isSound rel →
-    ((r : R.ob) {z : Category.ob C} → C [ R.concreteState r , z ] →
+    isEmbedding Coming.awayState → isSound I rel →
+    ((r : Going.ob) {z : Category.ob C} → C [ Going.awayState r , z ] →
       Σ[ c ∈ Category.ob C ] Σ[ k ∈ C [ z , c ] ] S k ×
-        PT.∥ View.ObservationWitness (converseSpan (observe I)) c ∥₁) →
+        PT.∥ Coming.AwayWitness c ∥₁) →
     Observability I rel S
   observeAtSafePoint {rel} {S} emb unique stop =
     observeFromRecovery {rel} {S} unique λ r {z} f →
@@ -106,34 +111,34 @@ private
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open View I
 
-  -- Full faithfulness of j gives a unique witness transition g over f.
-  -- Projecting g through φ then determines h. No embedding of states
+  -- Full faithfulness of awayLeg gives a unique witness transition g over f.
+  -- Projecting g through homeLeg then determines h. No embedding of states
   -- is needed here because x and y are already fixed.
   alignedSound : Implementation.isSound I →
-    isSound (aligned I) (alignedEffects I)
+    isSound (aligned I) (alignedCorrespondence I)
   alignedSound ff x y f =
-    uniqueInStages {Q = λ g h → Functor.F-hom φ g ≡ h}
+    uniqueInStages {Q = λ g h → homeTransition g ≡ h}
       (ff x y .isEquiv.equiv-proof f)
-      (λ w → isContrSingl (Functor.F-hom φ (w .fst)))
+      (λ w → isContrSingl (homeTransition (w .fst)))
 
   -- Conversely, forget the abstract answer h. We can reconstruct
   -- it from the lift g, so the lift itself is unique.
-  soundAligned : isSound (aligned I) (alignedEffects I) →
+  soundAligned : isSound (aligned I) (alignedCorrespondence I) →
     Implementation.isSound I
   soundAligned unique x y .isEquiv.equiv-proof f =
-    isContrRetract (λ { (g , p) → Functor.F-hom φ g , g , p , refl })
+    isContrRetract (λ { (g , p) → homeTransition g , g , p , refl })
       (λ { (_ , g , p , _) → g , p }) (λ _ → refl) (unique x y f)
 
   -- In the aligned case the evidence contains the lift itself.
   -- Even two lifts with the same abstract effect would violate uniqueness.
-  alignedSoundness : Implementation.isSound I ≃ isSound (aligned I) (alignedEffects I)
+  alignedSoundness : Implementation.isSound I ≃ isSound (aligned I) (alignedCorrespondence I)
   alignedSoundness = propBiimpl→Equiv
     (isPropΠ2 λ _ _ → isPropIsEquiv _)
     (isPropΠ3 λ _ _ _ → isPropIsContr)
     alignedSound soundAligned
 
 soundId : ∀ {ℓ} (C : Computation {ℓ}) →
-  isSound (aligned (idImpl C)) (alignedEffects (idImpl C))
+  isSound (aligned (idImpl C)) (alignedCorrespondence (idImpl C))
 soundId C = alignedSound (idImpl C) (Implementation.soundId {A = C})
 
 module _ {ℓ} {A M C : Computation {ℓ}}
@@ -151,7 +156,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   -- one transition. Both lags are already fixed by the witnesses.
   soundCompose : isSound U hi →
     isSound L lo → isSound B.composite
-      (compositeEffects U L up down hi lo)
+      (compositeCorrespondence U L up down hi lo)
   soundCompose upper below
       (((r , s) , d) , _) (((v , o) , u) , _) f =
     uniqueInStages {Q = λ m h → hi r o h ((d ⋆⟨ M ⟩ m) ⋆⟨ M ⟩ u)}
@@ -166,11 +171,11 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   -- Keep the intermediate answer m explicitly or call the composed
   -- excursion directly. The equivalence removes m and its evidence
   -- because lo has exactly one answer for these endpoints.
-  observedEffectsCompose : ∀ r o h f →
-    compositeEffects U L up down (observedEffects U hi) (observedEffects L lo)
-      r o h f ≃ observedEffects B.composite (B.observation hi lo) r o h f
-  observedEffectsCompose (((r , s) , d) , _) (((v , o) , u) , _) h f =
+  observedCorrespondenceCompose : ∀ r o h f →
+    compositeCorrespondence U L up down (observedCorrespondence U hi) (observedCorrespondence L lo)
+      r o h f ≃ observedCorrespondence B.composite (B.observation hi lo) r o h f
+  observedCorrespondenceCompose (((r , s) , d) , _) (((v , o) , u) , _) h f =
     compEquiv (invEquiv Σ-assoc-≃)
       (Σ-contractFst
-        {B = λ w → observedEffects U hi r o h ((d ⋆⟨ M ⟩ w .fst) ⋆⟨ M ⟩ u)}
-        (observedEffectsSound L lo s v f))
+        {B = λ w → observedCorrespondence U hi r o h ((d ⋆⟨ M ⟩ w .fst) ⋆⟨ M ⟩ u)}
+        (observedCorrespondenceSound L lo s v f))

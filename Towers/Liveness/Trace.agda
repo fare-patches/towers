@@ -25,7 +25,7 @@ module _ {ℓ} {C : Computation {ℓ}} {x : Category.ob C}
   module _ (t : Trace C x progress) where
     open Trace t
 
-    -- Keep the index even when two prefixes have the same effect.
+    -- Keep the index even when two prefixes have the same composite transition.
     Occurs : AcceptableFuture C x
     Occurs {y} f = Σ[ n ∈ ℕ ] Path Arr (state n , prefix n) (y , f)
 
@@ -73,7 +73,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   open View I
 
   StrongTraceLiveness : Type ℓ
-  StrongTraceLiveness = (x : O.ob) (t : Trace C (concrete x) concreteProgress) →
+  StrongTraceLiveness = (x : W.ob) (t : Trace C (awayState x) concreteProgress) →
     Hit I abstractProgress x (Occurs t)
 
   strongTraceLiveness :
@@ -82,7 +82,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   strongTraceLiveness .fst live x t =
     live x (Occurs t) (occursId t) (productiveTrace t)
   strongTraceLiveness .snd live x future root next =
-    let module U = Unfold {C = C} {x = concrete x} {progress = concreteProgress}
+    let module U = Unfold {C = C} {x = awayState x} {progress = concreteProgress}
                           future root next
         y , f , occurrence , p = live x U.trace
     in y , f , U.included occurrence , p

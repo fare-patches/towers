@@ -1,7 +1,11 @@
 {-
-  Observability extends any concrete prefix from an observable state
-  by a simple suffix. For composition the lower layer needs strong
-  realizability to match the upper layer's recovery suffix exactly.
+  After switching from Home to Away, can we always get back?
+  We may take a simple extra transition to reach a safe point.
+  One witness transition must account for the entire time away.
+
+  A debugger may finish a store before reporting a source state.
+  Conversely, an interpreter may finish a statement before resuming
+  on the machine. Both use the same rule with the span reversed.
 -}
 module Towers.Observation.Base where
 
@@ -14,27 +18,36 @@ open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Implementation
 open import Towers.Test
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : Implementation Home Away) where
   open View I
 
-  -- Only the recovery suffix k must pass the test. The transition g
-  -- must account for the entire transition, including the original prefix f.
-  ObservabilityFrom : Test C → O.ob → Type ℓ
-  ObservabilityFrom isSimple x =
-    {z : Category.ob C} (f : C [ concrete x , z ]) →
-    Σ[ y ∈ O.ob ] Σ[ g ∈ O.Hom[ x , y ] ] Σ[ k ∈ C [ z , concrete y ] ]
-      isSimple k × (effect g ≡ (f ⋆⟨ C ⟩ k))
+  -- We left at x and took f. Return at y after the extra work k.
+  -- The home transition is homeTransition g. Only k must pass S.
+  Trip : Test Away → (x : W.ob) {z : Category.ob Away} →
+    Away [ awayState x , z ] → Type ℓ
+  Trip S x {z} f =
+    Σ[ y ∈ W.ob ] Σ[ g ∈ W [ x , y ] ] Σ[ k ∈ Away [ z , awayState y ] ]
+      S k × (awayTransition g ≡ (f ⋆⟨ Away ⟩ k))
 
-  Observability : Test C → Type ℓ
-  Observability isSimple = (x : O.ob) → ObservabilityFrom isSimple x
+  ReturnabilityFrom : Test Away → W.ob → Type ℓ
+  ReturnabilityFrom S x =
+    {z : Category.ob Away} (f : Away [ awayState x , z ]) → Trip S x f
+
+  Returnability : Test Away → Type ℓ
+  Returnability S = (x : W.ob) → ReturnabilityFrom S x
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
-  -- The abstract request may be followed by a suffix that passes the test.
+  ObservabilityFrom : Test C → View.W.ob I → Type ℓ
+  ObservabilityFrom = ReturnabilityFrom I
+
+  Observability : Test C → Type ℓ
+  Observability = Returnability I
+
   Realizability : Test A → Type ℓ
-  Realizability = Observability (converseSpan I)
+  Realizability = Returnability (converseSpan I)
 
   ObservabilityAndRealizability : Test A → Test C → Type ℓ
-  ObservabilityAndRealizability P S = Observability I S × Realizability P
+  ObservabilityAndRealizability P S = Observability S × Realizability P
 
 module _ {ℓ} where
 
@@ -42,21 +55,21 @@ module _ {ℓ} where
                             (I : Implementation A C) where
     open View I
     -- A reachable state need not be observable. Recoveries keep the
-    -- transition, so multiple effects with the same target are allowed.
+    -- transition, so distinct transitions with the same target are allowed.
     Recovery : Test C → Category.ob C → Type ℓ
-    Recovery isSimple z = Σ[ y ∈ O.ob ] Σ[ g ∈ C [ z , concrete y ] ] isSimple g
+    Recovery isSimple z = Σ[ y ∈ W.ob ] Σ[ g ∈ C [ z , awayState y ] ] isSimple g
 
     Reachable : Type ℓ
-    Reachable = Σ[ z ∈ Category.ob C ] Σ[ x ∈ O.ob ] C [ concrete x , z ]
+    Reachable = Σ[ z ∈ Category.ob C ] Σ[ x ∈ W.ob ] C [ awayState x , z ]
 
     module AtTest (isSimple : Test C) where
       EndpointRecovery : Type ℓ
-      EndpointRecovery = (x : O.ob) {z : Category.ob C} →
-        C [ concrete x , z ] → Recovery isSimple z
+      EndpointRecovery = (x : W.ob) {z : Category.ob C} →
+        C [ awayState x , z ] → Recovery isSimple z
 
       RestrictedObservability : (valid : Category.ob A → Type ℓ) → Type ℓ
       RestrictedObservability valid =
-        (x : O.ob) → valid (φ ⟅ x ⟆) → ObservabilityFrom I isSimple x
+        (x : W.ob) → valid (homeState x) → ObservabilityFrom I isSimple x
 
       BudgetedObservability : Test C → Type ℓ
       BudgetedObservability budget =
@@ -68,11 +81,11 @@ module _ {ℓ} where
         BudgetedObservability (within {C = C} cost n)
 
       meaning : ∀ {z} → Recovery isSimple z → Category.ob A
-      meaning r = φ ⟅ r .fst ⟆
+      meaning r = homeLeg ⟅ r .fst ⟆
 
       -- E can be equality or equivalence modulo simple reductions.
       UniqueUpTo : (Category.ob A → Category.ob A → Type ℓ) → Type ℓ
-      UniqueUpTo E = (x : O.ob) {z : Category.ob C} → C [ concrete x , z ] →
+      UniqueUpTo E = (x : W.ob) {z : Category.ob C} → C [ awayState x , z ] →
         (r s : Recovery isSimple z) → E (meaning r) (meaning s)
 
       -- Recovery may take different paths. From the same reachable

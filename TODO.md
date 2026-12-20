@@ -8,12 +8,15 @@ that uses it. Check off a follow-up once we have discussed it.
 
 ### Changes to revisit
 
-Checked against the recorded reviews at branch revision [5d9690c](https://github.com/fare-patches/towers/commit/5d9690cafbc60ac02bf9fc3b0dcdb5da5f1ba5f1).
-The bounds formerly in Budget were reviewed in
-BoundedExcursions. The shared Home/Away excursion was already discussed.
-
-- [ ] With **Soundness**, revisit [Base](Towers/Skew/Base.agda#L16) and
-  [aligned soundness](Towers/Soundness/Base.agda). What determines the
+- [ ] With **Soundness**, check the orientation once in
+  [View](Towers/Implementation.agda) and [Crossings](Towers/Skew/Base.agda).
+  Compare [aligned](Towers/Observation/Base.agda) and
+  [skew](Towers/Skew/Trips.agda) returnability. Both take Home first.
+- [ ] With **BoundedTrips**, follow one pair of lags through
+  [excursionCompose](Towers/Skew/Composition.agda) and
+  [WithLags](Towers/Skew/Budget.agda). The same proof handles both directions.
+  Check the two specializations of [excursionEquiv](Towers/Skew/Excursion/Properties.agda).
+- [ ] With **Soundness**, revisit [aligned soundness](Towers/Soundness/Base.agda). What determines the
   interpretation once both witnesses are fixed? Check the
   [composition proofs](Towers/Soundness/Properties.agda) and
   [unused bit](Towers/Examples/ObservationWitnesses.agda) alongside it.

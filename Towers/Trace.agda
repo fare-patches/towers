@@ -1,7 +1,7 @@
 {-
-  An infinite trace retains every individual transition. Its prefix
-  effect uses composition in C, so distinct histories can have the
-  same effect. The index still distinguishes their occurrences.
+  A trace retains every individual transition. Two different prefixes
+  can compose to the same transition in C. The index still tells us
+  where each prefix ends.
 -}
 module Towers.Trace where
 

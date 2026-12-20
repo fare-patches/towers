@@ -27,7 +27,7 @@ module Decomposition (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
 
   locallyTotal→convertible : ◯LocallyTotal D I → Convertibility
   locallyTotal→convertible locallyTotal x y p =
-    locallyTotal x y (subst (λ a → A [ φ ⟅ x ⟆ , a ]) p (Category.id A))
+    locallyTotal x y (subst (λ a → A [ homeState x , a ]) p (Category.id A))
 
   private
     whisker : ∀ {a b c} (f : A [ a , b ]) (p : b ≡ c) →
@@ -44,17 +44,17 @@ module Decomposition (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
     StrongRealizabilityForAllTransitions → Convertibility → ◯LocallyTotal D I
   stronglyRealizableConvertible→locallyTotal comp convert x y h =
     bind (comp x h tt*) λ { (z , f , _ , p , q) →
-      fmap (λ { (g , r) → (f ⋆⟨ O ⟩ g) ,
-        (Functor.F-seq φ {x} {z} {y} f g ∙
-         cong (λ t → Functor.F-hom φ {x} {z} f ⋆⟨ A ⟩ t) r ∙
-         whisker (Functor.F-hom φ {x} {z} f) p ∙ fromPathP q) })
+      fmap (λ { (g , r) → (f ⋆⟨ W ⟩ g) ,
+        (Functor.F-seq homeLeg {x} {z} {y} f g ∙
+         cong (λ t → homeTransition {x} {z} f ⋆⟨ A ⟩ t) r ∙
+         whisker (homeTransition {x} {z} f) p ∙ fromPathP q) })
         (convert z y p) }
 
   totalLocallyTotal→stronglyRealizableForAllTransitions :
     ◯Total D I × ◯LocallyTotal D I → StrongRealizabilityForAllTransitions
   totalLocallyTotal→stronglyRealizableForAllTransitions (total , local) x {a} h _ =
     bind (total a) λ { (y , p) →
-      subst (λ b → (u : A [ φ ⟅ x ⟆ , b ]) →
+      subst (λ b → (u : A [ homeState x , b ]) →
         ◯ (Realization I (λ _ → Unit* {ℓ}) x u))
         p (λ u → fmap (λ { (f , e) → y , f , tt* , refl , e })
                        (local x y u)) h }

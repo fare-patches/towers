@@ -1,5 +1,5 @@
 {-
-  Measure the effect of a transition. Extending it on either side
+  Measure a transition. Extending it on either side
   cannot decrease its value. Additivity is unnecessary.
 -}
 module Towers.Progress.Measure where

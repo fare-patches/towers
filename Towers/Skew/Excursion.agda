@@ -55,50 +55,50 @@ open import Towers.Skew.Base
 
 open SkewImplementation
 
-module _ {ℓ} {Away Home : Computation {ℓ}} (I : SkewImplementation Away Home) where
+module _ {ℓ} {Home Away : Computation {ℓ}}
+         (out : Implementation Home Away) (back : Implementation Away Home) where
   private
-    open SkewView I
+    open Crossings out back
     module Away = Category Away
     module Home = Category Home
 
-  -- In SkewView I the abstract leg leads to Away and the concrete
-  -- leg to Home. In the interpreter example the machine is Home
-  -- and the source program is Away. Read ⋆ from left to right.
-  record Excursion : Type ℓ where
+  -- In the interpreter example the machine is Home and the source
+  -- computation is Away. Read ⋆ from left to right.
+  record ExcursionAlong : Type ℓ where
     no-eta-equality
     field
       -- Given a transition h in Away, takeHome returns the transition
       -- at home between the states specified by o and r.
-      takeHome : (o : O.ob) (r : R.ob) →
-        Away [ O.abstractState o , R.abstractState r ] →
-        Home [ O.concreteState o , R.concreteState r ]
+      takeHome : (o : Going.ob) (r : Coming.ob) →
+        Away [ Going.awayState o , Coming.awayState r ] →
+        Home [ Going.homeState o , Coming.homeState r ]
 
       -- Going from Home at o to Away at o', we can switch at o
       -- and perform the Away part of f, or perform the Home part
       -- of f and switch at o'. Continuing with h to r must give
       -- the same transition at home either way.
-      before : ∀ {o o'} (f : O [ o , o' ]) r h →
-        takeHome o r (O.abstractTransition f Away.⋆ h) ≡
-          O.concreteTransition f Home.⋆ takeHome o' r h
+      before : ∀ {o o'} (f : Going [ o , o' ]) r h →
+        takeHome o r (Going.awayTransition f Away.⋆ h) ≡
+          Going.homeTransition f Home.⋆ takeHome o' r h
 
       -- Coming from Away at r to Home at r', we can switch at r
       -- and perform the Home part of g, or perform the Away part
       -- of g and switch at r'. After h from o, both choices must
       -- give the same transition at home.
-      after : ∀ o {r r'} (g : R [ r , r' ]) h →
-        takeHome o r' (h Away.⋆ R.abstractTransition g) ≡
-          takeHome o r h Home.⋆ R.concreteTransition g
+      after : ∀ o {r r'} (g : Coming [ r , r' ]) h →
+        takeHome o r' (h Away.⋆ Coming.awayTransition g) ≡
+          takeHome o r h Home.⋆ Coming.homeTransition g
 
     -- Move both boundaries. The transitions h and k in Away go
     -- from o to r and from o' to r', respectively. If taking f
     -- then k agrees with taking h then g in Away, the corresponding
     -- transitions at home agree too.
-    commute : ∀ {o o' r r'} (f : O [ o , o' ]) (g : R [ r , r' ])
-      (h : Away [ O.abstractState o , R.abstractState r ])
-      (k : Away [ O.abstractState o' , R.abstractState r' ]) →
-      O.abstractTransition f Away.⋆ k ≡ h Away.⋆ R.abstractTransition g →
-      O.concreteTransition f Home.⋆ takeHome o' r' k ≡
-        takeHome o r h Home.⋆ R.concreteTransition g
+    commute : ∀ {o o' r r'} (f : Going [ o , o' ]) (g : Coming [ r , r' ])
+      (h : Away [ Going.awayState o , Coming.awayState r ])
+      (k : Away [ Going.awayState o' , Coming.awayState r' ]) →
+      Going.awayTransition f Away.⋆ k ≡ h Away.⋆ Coming.awayTransition g →
+      Going.homeTransition f Home.⋆ takeHome o' r' k ≡
+        takeHome o r h Home.⋆ Coming.homeTransition g
     commute {o} {o'} {r} {r'} f g h k square =
       sym (before f r' k) ∙
       cong (takeHome o r') square ∙ after o g h
@@ -108,16 +108,23 @@ module _ {ℓ} {Away Home : Computation {ℓ}} (I : SkewImplementation Away Home
   -- realization point. Even a source identity may require work,
   -- e.g. restoring registers before resumption.
 
+-- Only the two spans matter. Reversing twice supplies exactly
+-- the same arguments to ExcursionAlong, even for an unknown I.
+module Excursion = ExcursionAlong
+Excursion : ∀ {ℓ} {Home Away : Computation {ℓ}} →
+  SkewImplementation Home Away → Type ℓ
+Excursion I = ExcursionAlong (going I) (coming I)
+
 module _ {ℓ} {A C : Computation {ℓ}} where
   -- From observation to realization, take a source transition home
   -- to the machine. Going is observation. Coming is realization.
   ExcursionThroughAbstract : SkewImplementation A C → Type ℓ
-  ExcursionThroughAbstract I = Excursion I
+  ExcursionThroughAbstract I = Excursion (reverseSkew I)
 
   -- From realization to observation, take a concrete transition home
   -- to the abstract computation. Going is realization. Coming is observation.
   ExcursionThroughConcrete : SkewImplementation A C → Type ℓ
-  ExcursionThroughConcrete I = Excursion (reverseSkew I)
+  ExcursionThroughConcrete I = Excursion I
 
 module _ {ℓ} (C : Computation {ℓ}) where
   -- With C implementing itself by the identity span, both witnesses

@@ -97,10 +97,10 @@ module _ {ℓ} where
     A C : Computation {ℓ}
 
   isFullyFaithful : Implementation A C → Type ℓ
-  isFullyFaithful I = Functor.isFullyFaithful (View.j I)
+  isFullyFaithful I = Functor.isFullyFaithful (View.awayLeg I)
 
   isFaithful : Implementation A C → Type ℓ
-  isFaithful I = Functor.isFaithful (View.j I)
+  isFaithful I = Functor.isFaithful (View.awayLeg I)
 
   fullyFaithfulId : isFullyFaithful (idImpl A)
   fullyFaithfulId x y = idEquiv _ .snd
@@ -114,7 +114,7 @@ module _ {ℓ} where
 
   fullyFaithful→faithful : (I : Implementation A C) →
     isFullyFaithful I → isFaithful I
-  fullyFaithful→faithful I h = isFullyFaithful→Faithful {F = View.j I} h
+  fullyFaithful→faithful I h = isFullyFaithful→Faithful {F = View.awayLeg I} h
 
   forgetChoice : (I : Implementation A C) → SplitFull I → isFull I
   forgetChoice I choose x y f = ∣ choose x y f ∣₁

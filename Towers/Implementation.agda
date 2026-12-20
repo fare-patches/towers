@@ -1,15 +1,17 @@
 {-
-  A computation is a category of states and transitions. An implementation
-  of A in C is a span A ← O → C. Each object of O relates a concrete
-  state j(x) to an abstract state φ(x). Each morphism of O relates a
-  concrete effect to its abstract interpretation.
+  We start at Home and do some work Away. A span relates the two
+  computations. Each witness in W pairs a state at home with one
+  away. Each transition in W pairs a transition on each side.
 
-  To stack two implementations, match the upper concrete state with
-  the lower abstract state by a path in the middle computation. The path
-  pullback also matches transitions, including their effects.
+  To realize a source state on a machine, put the source on the
+  left and the machine on the right. To start at the machine and
+  observe, exchange the legs. For an aligned implementation the
+  same witnesses serve in both directions.
 
-  Neither leg is constrained. Towers.Soundness asks whether each concrete
-  transition lifts uniquely once its two witnesses are fixed.
+  In Home ← W → Away, homeLeg and awayLeg are functors. In the
+  usual abstract-to-concrete orientation these are φ and j.
+  Stacking spans matches states and transitions in the middle
+  computation by a path pullback. Neither leg is constrained.
 -}
 module Towers.Implementation where
 
@@ -25,7 +27,7 @@ module _ {ℓ} where
   Computation = Category ℓ ℓ
 
   Implementation : Computation → Computation → Type (ℓ-suc ℓ)
-  Implementation A C = S.Span A C ℓ ℓ
+  Implementation Home Away = S.Span Home Away ℓ ℓ
 
   private variable
     A M C : Computation
@@ -36,16 +38,28 @@ module _ {ℓ} where
   _I⋆_ : Implementation A M → Implementation M C → Implementation A C
   _I⋆_ = S.composeSpan
 
-  module View {A C : Computation} (I : Implementation A C) where
-    open S.Span I public renaming (apex to O; left to φ; right to j)
-    module O = Category O
+  -- Home is where we start. Away is where we do the work before
+  -- returning. In the usual orientation Home is abstract and Away
+  -- concrete. Take the converse span to exchange their roles.
+  module View {Home Away : Computation} (I : Implementation Home Away) where
+    open S.Span I public renaming (apex to W; left to homeLeg; right to awayLeg)
+    module W = Category W
 
-    concrete : O.ob → Category.ob C
-    concrete = Functor.F-ob j
+    homeState : W.ob → Category.ob Home
+    homeState = Functor.F-ob homeLeg
 
-    effect : ∀ {x y} → O [ x , y ] → C [ concrete x , concrete y ]
-    effect = Functor.F-hom j
+    awayState : W.ob → Category.ob Away
+    awayState = Functor.F-ob awayLeg
 
-    -- A witness retains the apex object and its path to the given state.
-    ObservationWitness : Category.ob C → Type ℓ
-    ObservationWitness = fiber concrete
+    homeTransition : ∀ {x y} → W [ x , y ] → Home [ homeState x , homeState y ]
+    homeTransition = Functor.F-hom homeLeg
+
+    awayTransition : ∀ {x y} → W [ x , y ] → Away [ awayState x , awayState y ]
+    awayTransition = Functor.F-hom awayLeg
+
+    -- Keep the witness and the path identifying its state on the given side.
+    HomeWitness : Category.ob Home → Type ℓ
+    HomeWitness = fiber homeState
+
+    AwayWitness : Category.ob Away → Type ℓ
+    AwayWitness = fiber awayState

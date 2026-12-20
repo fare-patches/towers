@@ -28,12 +28,12 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   ... | y , g , k , _ , eq = y , g , k , eq
 
   extendAlong : {isSimple : Test C} → Observability I isSimple →
-    (x : O .ob) {m z : C .ob} (p : j ⟅ x ⟆ ≡ m) (h : C [ m , z ]) →
-    Σ[ y ∈ O .ob ] Σ[ g ∈ O [ x , y ] ] Σ[ k ∈ C [ z , j ⟅ y ⟆ ] ]
-      isSimple k × PathP (λ i → C [ p i , j ⟅ y ⟆ ]) (j .F-hom g) (h ⋆⟨ C ⟩ k)
+    (x : W .ob) {m z : C .ob} (p : awayState x ≡ m) (h : C [ m , z ]) →
+    Σ[ y ∈ W .ob ] Σ[ g ∈ W [ x , y ] ] Σ[ k ∈ C [ z , awayState y ] ]
+      isSimple k × PathP (λ i → C [ p i , awayState y ]) (awayTransition g) (h ⋆⟨ C ⟩ k)
   extendAlong {isSimple} ext x {z = z} = J (λ m p → (h : C [ m , z ]) →
-    Σ[ y ∈ O .ob ] Σ[ g ∈ O [ x , y ] ] Σ[ k ∈ C [ z , j ⟅ y ⟆ ] ]
-      isSimple k × PathP (λ i → C [ p i , j ⟅ y ⟆ ]) (j .F-hom g) (h ⋆⟨ C ⟩ k))
+    Σ[ y ∈ W .ob ] Σ[ g ∈ W [ x , y ] ] Σ[ k ∈ C [ z , awayState y ] ]
+      isSimple k × PathP (λ i → C [ p i , awayState y ]) (awayTransition g) (h ⋆⟨ C ⟩ k))
     (ext x)
 
 module _ {ℓ} (X : Computation {ℓ}) (simple : Test X)
@@ -60,19 +60,19 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   observableCompose {isSimpleMU} compat combine hi lo lifting ((x , y) , p) f
     with lo y f
   ... | z , g , s , ss , e with extendAlong U {isSimpleMU} hi x p
-    (VL.φ .F-hom {y} {z} g)
+    (VL.homeTransition {y} {z} g)
   ... | u , h , t , qt , a with lifting z t (compat t qt)
   ... | v , k , sk , q , b =
-    ((u , v) , sym q) , ((h , g ⋆⟨ VL.O ⟩ k) , match) ,
-    (s ⋆⟨ C ⟩ VL.effect k) , combine s _ ss sk ,
-    (VL.j .F-seq g k ∙ cong (λ r → r ⋆⟨ C ⟩ VL.effect k) e ∙
-     C .⋆Assoc f s (VL.effect k))
+    ((u , v) , sym q) , ((h , g ⋆⟨ VL.W ⟩ k) , match) ,
+    (s ⋆⟨ C ⟩ VL.awayTransition k) , combine s _ ss sk ,
+    (VL.awayLeg .F-seq g k ∙ cong (λ r → r ⋆⟨ C ⟩ VL.awayTransition k) e ∙
+     C .⋆Assoc f s (VL.awayTransition k))
     where
-    match : PathP (λ i → M [ p i , q (~ i) ]) (VU.effect h)
-      (VL.φ .F-hom {y} {v} (g ⋆⟨ VL.O ⟩ k))
+    match : PathP (λ i → M [ p i , q (~ i) ]) (VU.awayTransition h)
+      (VL.homeTransition {y} {v} (g ⋆⟨ VL.W ⟩ k))
     match = stitch M p (sym q) a
-      ((λ i → VL.φ .F-hom {y} {z} g ⋆⟨ M ⟩ b (~ i)) ▷
-        sym (VL.φ .F-seq {y} {z} {v} g k))
+      ((λ i → VL.homeTransition {y} {z} g ⋆⟨ M ⟩ b (~ i)) ▷
+        sym (VL.homeLeg .F-seq {y} {z} {v} g k))
 
 module _ {ℓ} where
 
@@ -83,8 +83,8 @@ module _ {ℓ} where
     module _ (isSimple : Test C) where
       open RecoveryConditions.AtTest I isSimple
 
-      forgetEffect : Observability I isSimple → EndpointRecovery
-      forgetEffect obs x f with obs x f
+      forgetLift : Observability I isSimple → EndpointRecovery
+      forgetLift obs x f with obs x f
       ... | y , _ , g , sg , _ = y , g , sg
 
       -- Endpoint recovery suffices when concrete transitions between
@@ -104,19 +104,19 @@ module _ {ℓ} where
       ... | y , h , g , (sg , _) , e = y , h , g , sg , e
 
       extend : Observability I isSimple → Reachable → Category.ob A
-      extend obs (_ , x , f) = meaning (forgetEffect obs x f)
+      extend obs (_ , x , f) = meaning (forgetLift obs x f)
 
       independent : ∀ {E} (deterministic : DeterministicObservability E)
-        {z} (x y : O.ob) (f : C [ concrete x , z ]) (g : C [ concrete y , z ]) →
+        {z} (x y : W.ob) (f : C [ awayState x , z ]) (g : C [ awayState y , z ]) →
         E (extend (deterministic .fst) (z , x , f)) (extend (deterministic .fst) (z , y , g))
       independent (obs , unique) x y f g =
-        unique x f (forgetEffect obs x f) (forgetEffect obs y g)
+        unique x f (forgetLift obs x f) (forgetLift obs y g)
 
       agrees : ∀ {E} (deterministic : DeterministicObservability E)
-        (idSimple : ∀ {z} → isSimple (Category.id C {z})) (x : O.ob) →
-        E (extend (deterministic .fst) (concrete x , x , Category.id C)) (φ ⟅ x ⟆)
+        (idSimple : ∀ {z} → isSimple (Category.id C {z})) (x : W.ob) →
+        E (extend (deterministic .fst) (awayState x , x , Category.id C)) (homeState x)
       agrees (obs , unique) idSimple x =
-        unique x (Category.id C) (forgetEffect obs x (Category.id C))
+        unique x (Category.id C) (forgetLift obs x (Category.id C))
           (x , Category.id C , idSimple)
 
   module _ (X : Computation {ℓ}) (simple : Test X)

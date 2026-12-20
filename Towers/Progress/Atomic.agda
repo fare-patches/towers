@@ -1,7 +1,7 @@
 {-
   An atomic step can cease to be atomic when extended. Containing a
   designated step survives extension on either side. Count occurrences
-  in a factorization, allowing arbitrary effects between them.
+  in a factorization, allowing arbitrary transitions between them.
 -}
 module Towers.Progress.Atomic where
 

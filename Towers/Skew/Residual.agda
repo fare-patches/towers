@@ -1,7 +1,7 @@
 {-
   What if the concrete computation has already advanced before we
   ask it to take a particular transition? We can still honor the
-  request if we can continue from here and obtain the same effect
+  request if we can continue from here and obtain the same composite transition
   as the request followed by an allowed extra transition.
 
   Suppose we asked to copy ten bytes and three have already been
@@ -42,22 +42,22 @@ module _ {ℓ} (C : Computation {ℓ}) where
   residualId Q ids f = _ , f , C.id , ids , C.⋆IdL f ∙ sym (C.⋆IdR f)
 
 -- For an abstract transition use the same square with the spans exchanged.
-module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away) where
   private
     open SkewView I
-    module C = Category C
+    module Away = Category Away
 
-  -- r is available where p ended. Observe g from there, appending k.
-  -- The observer explains g ⋆ k. From the requested endpoint the
+  -- r is available where p ended. Translate g from there, appending k.
+  -- The answer covers g ⋆ k. From the requested endpoint the
   -- extra work is q ⋆ k, so join must combine the Q and S budgets.
-  continueAfterLag : {rel : TransitionCorrespondence I} {Q S T : Test C} →
-    ComposableTests {C = C} Q S T → Returnability I rel S →
-    (r : R.ob) {a b : C.ob} (p : C [ a , R.concreteState r ]) (f : C [ a , b ]) →
-    Residual C Q p f →
-    Σ[ o ∈ O.ob ] Σ[ g ∈ C [ R.concreteState r , O.concreteState o ] ]
-    Σ[ q ∈ C [ b , O.concreteState o ] ] T q × (p C.⋆ g ≡ f C.⋆ q) ×
-    (Σ[ h ∈ A [ R.abstractState r , O.abstractState o ] ] rel r o h g)
+  continueAfterLag : {rel : TransitionCorrespondence I} {Q S T : Test Away} →
+    ComposableTests {C = Away} Q S T → Returnability I rel S →
+    (r : Going.ob) {a b : Away.ob} (p : Away [ a , Going.awayState r ]) (f : Away [ a , b ]) →
+    Residual Away Q p f →
+    Σ[ o ∈ Coming.ob ] Σ[ g ∈ Away [ Going.awayState r , Coming.awayState o ] ]
+    Σ[ q ∈ Away [ b , Coming.awayState o ] ] T q × (p Away.⋆ g ≡ f Away.⋆ q) ×
+    (Σ[ h ∈ Home [ Going.homeState r , Coming.homeState o ] ] rel r o h g)
   continueAfterLag join report r p f (_ , g , q , sq , e) with report r g
   ... | o , k , sk , h , match =
-    o , g C.⋆ k , q C.⋆ k , join q k sq sk ,
-    (sym (C.⋆Assoc p g k) ∙ cong (C._⋆ k) e ∙ C.⋆Assoc f q k) , h , match
+    o , g Away.⋆ k , q Away.⋆ k , join q k sq sk ,
+    (sym (Away.⋆Assoc p g k) ∙ cong (Away._⋆ k) e ∙ Away.⋆Assoc f q k) , h , match
