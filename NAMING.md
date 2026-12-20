@@ -26,8 +26,11 @@ and [module guidelines](https://github.com/agda/cubical/blob/cd2edd6d92eab909f2d
   Use `Preserving` when comparisons must respect chosen witnesses.
 * Keep shared proofs with their subject. Put theorems needing extra imports
   in `Properties`. Reserve public imports for re-export modules.
-* Explain the computational problem, give a short example, then relate it
-  to familiar or published mathematics. Explain witnesses and variables where introduced.
+* Open each file with a paragraph summarizing what it defines or proves
+  and what that means for computations. Assume the reader understands
+  computing and knows no category theory. Give a short example, then
+  relate the result to familiar mathematics and prior work where relevant.
+* Explain witnesses and variables where introduced.
   Keep equations concise. Cite prior work by key from [towers.bib](towers.bib).
 
 ## Potential Homonymy Pitfalls

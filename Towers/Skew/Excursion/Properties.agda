@@ -1,21 +1,25 @@
 {-
-  An excursion through the abstract level assigns a machine run to
-  each source transition with specified endpoints. Moving the start
-  and finish together must preserve agreement between runs.
+  If two ways of dividing the work between machine and interpreter
+  describe the same source transition, they must also describe the
+  same machine transition. We show that this requirement is equivalent
+  to checking the two switches separately, one on the way into the
+  interpreter and one on the way back to the machine.
 
-  For example, a debugger can execute the first instruction separately
-  or include it in a requested block. Both runs must agree. The same
-  holds for the last instruction.
+  Suppose we run three iterations of a loop. We can run the first
+  on the machine and interpret the last two, or interpret the first
+  two and run the last on the machine. Why do these runs agree?
+  By before, the first agrees with interpreting all three iterations.
+  By after, so does the second.
 
-  The comma composite of observation followed by realization collects
-  these requests. Its outer legs select the initial and final machine
-  states. An excursion through the abstract level is equivalently a
-  natural transformation between those legs. Reversing the implementation
-  gives the corresponding result for excursions through the concrete level.
+  Skew.Excursion proves the general rule (commute) from before and
+  after. Here we recover each law by holding the other switch fixed.
+  The same argument works with machine and interpreter interchanged.
 
-  In the terminology of Baumann2025, §4.2, one can read this as a
-  normalized lax counit by factoring each run through its starting
-  state. The equivalence below assumes no adjunction.
+  Categorically, commute is naturality for the transformation from
+  the functor selecting the initial machine state to the one selecting
+  the final machine state. These are the outer legs of the comma
+  composite of observe and realize (Baumann2025, §4.2). The components
+  are exactly the machine transitions returned by takeHome.
 -}
 module Towers.Skew.Excursion.Properties where
 
