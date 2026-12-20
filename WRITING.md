@@ -66,11 +66,19 @@ even though only one emitted a byte.
 
 With spans we often get two properties for the price of one. Before
 defining a property for observation, ask what it says about realization
-when we exchange the two computations. Explain both readings. Wherever
-possible, give the definition and proof once and obtain the other
-direction by exchanging roles. Time still goes forward.
+when we exchange the two computations. Wherever possible, give the
+definition and proof once and obtain the other direction by exchanging
+roles.
 
-Start with the span from **Home** (left) to **Away** (right).
+**Choose public names by asking whether both directions are useful.**
+For trips, excursions and budgets, use Home and Away and explain both
+readings. For soundness, liveness and progress preservation, use Abstract
+and Concrete in definitions and theorem statements. A reader asking
+whether concrete work makes abstract progress should see which is which.
+Use symmetry inside the proof whenever it helps.
+
+For a shared construction, start with the span from **Home** (left)
+to **Away** (right).
 Home is the notional point of departure. Name every state and transition
 relative to that choice, including those on the return span. In
 [Crossings](Towers/Skew/Base.agda) the return span points back, so

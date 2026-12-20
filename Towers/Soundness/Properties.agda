@@ -46,14 +46,14 @@ module _ {ℓ} where
   fullEmbeddingCompose U L hi lo =
     isEmbedding-∘ (lo .fst) (P.embedding₂ (hi .fst)) ,
     soundCompose U L (hi .snd) (lo .snd)
-    where module P = PathPullback (View.awayLeg U) (View.homeLeg L)
+    where module P = PathPullback (DirectionalView.concreteLeg U) (DirectionalView.abstractLeg L)
 
-  observationUnique : (I : Implementation A C) → isEmbedding (View.awayState I) →
-    (c : Category.ob C) → isProp (View.AwayWitness I c)
+  observationUnique : (I : Implementation A C) → isEmbedding (DirectionalView.concreteState I) →
+    (c : Category.ob C) → isProp (DirectionalView.ConcreteWitness I c)
   observationUnique I h = isEmbedding→hasPropFibers h
 
-  embedding→injective : (I : Implementation A C) → isEmbedding (View.awayState I) → Injectivity I
-  embedding→injective I h x y e = cong (Functor.F-ob (View.homeLeg I))
+  embedding→injective : (I : Implementation A C) → isEmbedding (DirectionalView.concreteState I) → Injectivity I
+  embedding→injective I h x y e = cong (Functor.F-ob (DirectionalView.abstractLeg I))
     (isEmbedding→Inj h x y e)
 
 module _ {ℓ} where

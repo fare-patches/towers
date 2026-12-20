@@ -43,37 +43,33 @@ open import Towers.Skew.Budget using (module Budgeted)
 open SkewImplementation
 open Excursion using (takeHome)
 
-module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away) where
-  open SkewView I
+module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+  open DirectionalSkewView I
 
-  -- Fix the two crossings x and y and the transition f away.
-  -- The pair (h , p) contains the answer at home and its evidence.
-  -- isContr supplies one pair and identifies every other valid pair
-  -- with it. Reversing I would ask an independent question.
+  -- Fix the realization r, the observation o and the concrete transition f.
+  -- isContr gives an abstract transition h with evidence that it accounts
+  -- for f, and identifies every other valid pair with this one.
   isSound : TransitionCorrespondence I → Type ℓ
   isSound rel =
-    ∀ x y (f : Away [ Going.awayState x , Coming.awayState y ]) →
-    isContr (Σ[ h ∈ Home [ Going.homeState x , Coming.homeState y ] ] rel x y h f)
-
-  -- If the excursion defines which answers are correct, return
-  -- takeHome's answer. An independent specification needs its own proof.
-  excursionSound : (E : Excursion I) → isSound (excursionCorrespondence I E)
-  excursionSound E x y f = isContrSingl (E .takeHome x y f)
+    ∀ r o (f : C [ R.concreteState r , O.concreteState o ]) →
+    isContr (Σ[ h ∈ A [ R.abstractState r , O.abstractState o ] ] rel r o h f)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
-  open SkewView I
+  open DirectionalSkewView I
 
+  -- If the observer defines correctness, its own answer is correct
+  -- by construction. An independent specification needs its own proof.
   observedCorrespondenceSound : (read : ExcursionThroughConcrete I) →
     isSound I (observedCorrespondence I read)
-  observedCorrespondenceSound = excursionSound I
+  observedCorrespondenceSound read r o f = isContrSingl (read .takeHome r o f)
 
   -- Given soundness, the debugger only has to choose an observation
   -- o and an allowed recovery k to reach it. Soundness interprets
   -- the entire transition f followed by k, including any effects of k.
   observeFromRecovery : {rel : TransitionCorrespondence I} {S : Test C} →
     isSound I rel →
-    ((r : Going.ob) {z : Category.ob C} → C [ Going.awayState r , z ] →
-      Σ[ o ∈ Coming.ob ] Σ[ k ∈ C [ z , Coming.awayState o ] ] S k) →
+    ((r : R.ob) {z : Category.ob C} → C [ R.concreteState r , z ] →
+      Σ[ o ∈ O.ob ] Σ[ k ∈ C [ z , O.concreteState o ] ] S k) →
     Observability I rel S
   observeFromRecovery unique recover r f with recover r f
   ... | o , k , sk = o , k , sk , unique r o (f ⋆⟨ C ⟩ k) .fst
@@ -83,10 +79,10 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- that c determines o. This lets us recover o from mere existence.
   -- Soundness alone allows several witnesses at c.
   observeAtSafePoint : {rel : TransitionCorrespondence I} {S : Test C} →
-    isEmbedding Coming.awayState → isSound I rel →
-    ((r : Going.ob) {z : Category.ob C} → C [ Going.awayState r , z ] →
+    isEmbedding O.concreteState → isSound I rel →
+    ((r : R.ob) {z : Category.ob C} → C [ R.concreteState r , z ] →
       Σ[ c ∈ Category.ob C ] Σ[ k ∈ C [ z , c ] ] S k ×
-        PT.∥ Coming.AwayWitness c ∥₁) →
+        PT.∥ O.ConcreteWitness c ∥₁) →
     Observability I rel S
   observeAtSafePoint {rel} {S} emb unique stop =
     observeFromRecovery {rel} {S} unique λ r {z} f →
@@ -109,24 +105,24 @@ private
       (isContrΣ first second)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
-  open View I
+  open DirectionalView I
 
-  -- Full faithfulness of awayLeg gives a unique witness transition g over f.
-  -- Projecting g through homeLeg then determines h. No embedding of states
+  -- Full faithfulness of concreteLeg gives a unique witness transition g over f.
+  -- Projecting g through abstractLeg then determines h. No embedding of states
   -- is needed here because x and y are already fixed.
   alignedSound : Implementation.isSound I →
     isSound (aligned I) (alignedCorrespondence I)
   alignedSound ff x y f =
-    uniqueInStages {Q = λ g h → homeTransition g ≡ h}
+    uniqueInStages {Q = λ g h → abstractTransition g ≡ h}
       (ff x y .isEquiv.equiv-proof f)
-      (λ w → isContrSingl (homeTransition (w .fst)))
+      (λ w → isContrSingl (abstractTransition (w .fst)))
 
   -- Conversely, forget the abstract answer h. We can reconstruct
   -- it from the lift g, so the lift itself is unique.
   soundAligned : isSound (aligned I) (alignedCorrespondence I) →
     Implementation.isSound I
   soundAligned unique x y .isEquiv.equiv-proof f =
-    isContrRetract (λ { (g , p) → homeTransition g , g , p , refl })
+    isContrRetract (λ { (g , p) → abstractTransition g , g , p , refl })
       (λ { (_ , g , p , _) → g , p }) (λ _ → refl) (unique x y f)
 
   -- In the aligned case the evidence contains the lift itself.

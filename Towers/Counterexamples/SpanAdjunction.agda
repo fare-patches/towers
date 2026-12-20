@@ -48,7 +48,7 @@ open SkewImplementation
 open SpanMap
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
-  open SkewView I
+  open DirectionalSkewView I
 
   -- For each a, realize a and observe it back as a. The map out of
   -- the identity span supplies both witnesses.
@@ -64,15 +64,15 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   unit→total η a = (η .map ⟅ a ⟆) .fst .fst , λ i → η .leg₁ i ⟅ a ⟆
 
   -- Every realization of the observed meaning has the same state.
-  counitForcesSameState : CounitCell → (o : Coming.ob) (r : Going.ob) →
-    Coming.homeState o ≡ Going.homeState r → Going.awayState r ≡ Coming.awayState o
+  counitForcesSameState : CounitCell → (o : O.ob) (r : R.ob) →
+    O.abstractState o ≡ R.abstractState r → R.concreteState r ≡ O.concreteState o
   counitForcesSameState ε o r p =
     let z = (o , r) , p
     in sym (λ i → ε .leg₂ i ⟅ z ⟆) ∙ (λ i → ε .leg₁ i ⟅ z ⟆)
 
   cells→functional : UnitCell → CounitCell → Functionality (realize I)
   cells→functional η ε x y p =
-    let a = Going.homeState x
+    let a = R.abstractState x
         o = (η .map ⟅ a ⟆) .fst .snd
         q = λ i → η .leg₂ i ⟅ a ⟆
     in counitForcesSameState ε o x q ∙ sym (counitForcesSameState ε o y (q ∙ p))
@@ -108,7 +108,7 @@ private
 sound : isSound encoding
 sound _ _ = idEquiv _ .snd
 
-observable : (c : Bool) → View.AwayWitness encoding c
+observable : (c : Bool) → DirectionalView.ConcreteWitness encoding c
 observable c = c , refl
 
 -- Observe false and choose true to realize the very same meaning.

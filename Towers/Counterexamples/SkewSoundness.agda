@@ -39,10 +39,10 @@ private
   module B = Budgeted layer layer any any
   flagCorrespondence = compositeCorrespondence layer layer any any rel rel
 
-  open SkewView B.composite using (Going)
+  open DirectionalSkewView B.composite using (R)
   -- The same triples serve in both directions. The first state
   -- is the input and the second is the output.
-  unset changed : Going.ob
+  unset changed : R.ob
   unset = (((false , false) , (λ x → x)) , tt)
   changed = (((false , true) , (λ ())) , tt)
 
@@ -56,7 +56,7 @@ flagsEmbedded : E.hasFullEmbeddings layer
 flagsEmbedded = E.embeddingsId Bottom
 
 private
-  setFlag : Going.ob
+  setFlag : R.ob
   setFlag = (((true , true) , (λ x → x)) , tt)
 
 open import Towers.Structural using (Injectivity)
@@ -72,10 +72,10 @@ observationAmbiguous agree = true≢false (agree changed unset refl)
 -- At concrete true, a change from setFlag to changed would have
 -- to clear the abstract flag. At concrete false, a change from
 -- changed to unset would do the same. Neither concrete identity lifts.
-noRealizationLift : SkewView.Going B.composite [ setFlag , changed ] → ⊥
+noRealizationLift : DirectionalSkewView.R B.composite [ setFlag , changed ] → ⊥
 noRealizationLift ((f , _) , _) = f tt
 
-noObservationLift : SkewView.Coming B.composite [ changed , unset ] → ⊥
+noObservationLift : DirectionalSkewView.O B.composite [ changed , unset ] → ⊥
 noObservationLift ((_ , f) , _) = f tt
 
 realizationNotSound : Implementation.isSound (realize B.composite) → ⊥

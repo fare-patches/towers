@@ -35,24 +35,24 @@ open Functor
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   private
-    open SkewView I renaming (Going to R; Coming to O)
+    open DirectionalSkewView I
     module A = Category A
     module C = Category C
 
   -- Only the concrete leg of observation needs to be fully faithful.
   -- The witnesses at both ends of the extended transition are already known.
-  module _ (ff : isFullyFaithful O.awayLeg) (T : Functor R R)
+  module _ (ff : isFullyFaithful O.concreteLeg) (T : Functor R R)
            (observationAtSafePoint : Functor R O)
-           (delay : NatTrans R.awayLeg (O.awayLeg ∘F observationAtSafePoint))
-           (compare : NatTrans (O.homeLeg ∘F observationAtSafePoint) (R.homeLeg ∘F T)) where
+           (delay : NatTrans R.concreteLeg (O.concreteLeg ∘F observationAtSafePoint))
+           (compare : NatTrans (O.abstractLeg ∘F observationAtSafePoint) (R.abstractLeg ∘F T)) where
     private
       read = alignedRealization (observe I) ff
       -- Both endpoints are now observations. Full faithfulness of the
       -- leg into C lets read recover the change of observations and
       -- project it into A.
       report : ∀ o r →
-        C [ O.awayState o , O.awayState (observationAtSafePoint ⟅ r ⟆) ] →
-        A [ O.homeState o , O.homeState (observationAtSafePoint ⟅ r ⟆) ]
+        C [ O.concreteState o , O.concreteState (observationAtSafePoint ⟅ r ⟆) ] →
+        A [ O.abstractState o , O.abstractState (observationAtSafePoint ⟅ r ⟆) ]
       report o r = read .takeHome o (observationAtSafePoint ⟅ r ⟆)
 
     -- After f in C, take delay to the safe point and observe there.
@@ -70,7 +70,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     interpretViaObservation .after o {r} {r'} v f =
       let g = f C.⋆ delay ⟦ r ⟧
           h = report o r g
-          eq = C.⋆Assoc f (R.awayTransition v) _ ∙
+          eq = C.⋆Assoc f (R.concreteTransition v) _ ∙
             cong (f C.⋆_) (N-hom delay v) ∙ sym (C.⋆Assoc f _ _)
       in cong (A._⋆ compare ⟦ r' ⟧)
            (cong (report o r') eq ∙ read .after o (F-hom observationAtSafePoint v) g) ∙

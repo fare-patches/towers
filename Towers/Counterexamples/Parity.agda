@@ -26,20 +26,20 @@ private
   -- The historical formulation starts at a simultaneous observation.
   -- Keep it here solely to exhibit the composition failure.
   module _ {A C : Computation {ℓ-zero}} (I : Implementation A C) where
-    open View I
+    open DirectionalView I
 
     Aligned : Progress A ℓ-zero → Progress C ℓ-zero → Type₁
-    Aligned P S = (x : W.ob) (T : AcceptableFuture C (awayState x)) →
+    Aligned P S = (x : W.ob) (T : AcceptableFuture C (concreteState x)) →
       T (Category.id C) → Productive C _ S T →
-      (∀ {y z} (f : C [ awayState x , y ]) (g : C [ y , z ]) →
+      (∀ {y z} (f : C [ concreteState x , y ]) (g : C [ y , z ]) →
         T (f ⋆⟨ C ⟩ g) → T f) → Hit I P x T
 
     aligned : (P : Progress A ℓ-zero) (Q : Progress C ℓ-zero) →
       Liveness I P Q → Aligned P Q
     aligned P Q live x T root more cut
-      with live ((x , awayState x) , Category.id C) T root more
+      with live ((x , concreteState x) , Category.id C) T root more
     ... | ((y , z) , e) , ((g , f) , square) , tf , pg =
-      y , g , cut (awayTransition g) e
+      y , g , cut (concreteTransition g) e
         (subst T (sym (Category.⋆IdL C f) ∙ square) tf) , pg
 
   Even : ℕ → Type₀

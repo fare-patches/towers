@@ -49,18 +49,18 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          (up down : Test M) where
   private
     module B = Budgeted U L up down
-    module Both = SkewView B.composite
-    module Lower = SkewView L
+    module Both = DirectionalSkewView B.composite
+    module Lower = DirectionalSkewView L
 
     -- Realize from the top down. The lower witness comes second.
-    lowerRealization : Functor Both.Going Lower.Going
+    lowerRealization : Functor Both.R Lower.R
     lowerRealization .F-ob (((_ , x) , _) , _) = x
     lowerRealization .F-hom ((_ , f) , _) = f
     lowerRealization .F-id = refl
     lowerRealization .F-seq _ _ = refl
 
     -- Observe from the bottom up. The lower witness comes first.
-    lowerObservation : Functor Both.Coming Lower.Coming
+    lowerObservation : Functor Both.O Lower.O
     lowerObservation .F-ob (((x , _) , _) , _) = x
     lowerObservation .F-hom ((f , _) , _) = f
     lowerObservation .F-id = refl
@@ -73,10 +73,10 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
   embeddingsCompose : hasFullEmbeddings L → interfaceEmbeddings → hasFullEmbeddings B.composite
   embeddingsCompose (r , o) (downOK , upOK) =
-    stack lowerRealization Lower.Going.awayLeg downOK r ,
-    stack lowerObservation Lower.Coming.awayLeg upOK o
+    stack lowerRealization Lower.R.concreteLeg downOK r ,
+    stack lowerObservation Lower.O.concreteLeg upOK o
 
   interfaceEmbeddingsNecessary : hasFullEmbeddings L → hasFullEmbeddings B.composite → interfaceEmbeddings
   interfaceEmbeddingsNecessary (r , o) (bothR , bothO) =
-    cancel lowerRealization Lower.Going.awayLeg r bothR ,
-    cancel lowerObservation Lower.Coming.awayLeg o bothO
+    cancel lowerRealization Lower.R.concreteLeg r bothR ,
+    cancel lowerObservation Lower.O.concreteLeg o bothO

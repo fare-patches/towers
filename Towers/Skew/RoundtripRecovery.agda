@@ -30,14 +30,14 @@ open Excursion
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   private
-    open SkewView I renaming (Going to R; Coming to O)
+    open DirectionalSkewView I
     module A = Category A
     module C = Category C
 
     -- Keep the same witnesses. Exchange abstract and concrete transitions.
     interpreting : Functor R R → SkewImplementation C A
     interpreting T .observe = S.converseSpan (observe I)
-    interpreting T .realize = S.span R R.awayLeg (R.homeLeg ∘F T)
+    interpreting T .realize = S.span R R.concreteLeg (R.abstractLeg ∘F T)
 
   -- Keep the original observation o and realization r as endpoints.
   -- Read the concrete transition ending at r as an abstract transition
@@ -56,11 +56,11 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     field
       down : ExcursionThroughAbstract I
       up : TransitionInterpretation T
-      abstractSimple : ∀ r → P (R.homeTransition (advance ⟦ r ⟧))
-      concreteSimple : ∀ r → S (R.awayTransition (advance ⟦ r ⟧))
+      abstractSimple : ∀ r → P (R.abstractTransition (advance ⟦ r ⟧))
+      concreteSimple : ∀ r → S (R.concreteTransition (advance ⟦ r ⟧))
 
-    interpretTransition : ∀ o r → C [ O.awayState o , R.awayState r ] →
-      A [ O.homeState o , R.homeState (T ⟅ r ⟆) ]
+    interpretTransition : ∀ o r → C [ O.concreteState o , R.concreteState r ] →
+      A [ O.abstractState o , R.abstractState (T ⟅ r ⟆) ]
     interpretTransition = up .takeHome
 
     field
@@ -68,12 +68,12 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
       -- realization r, then interpret the transition up to T r.
       abstractRoundtripRecovery : ∀ o r h →
         interpretTransition o r (down .takeHome o r h)
-          ≡ h A.⋆ R.homeTransition (advance ⟦ r ⟧)
+          ≡ h A.⋆ R.abstractTransition (advance ⟦ r ⟧)
       -- Interpret the concrete transition f first, then realize the result
       -- directly to T r. The same advance accounts for both recoveries.
       concreteRoundtripRecovery : ∀ o r f →
         down .takeHome o (T ⟅ r ⟆) (interpretTransition o r f)
-          ≡ f C.⋆ R.awayTransition (advance ⟦ r ⟧)
+          ≡ f C.⋆ R.concreteTransition (advance ⟦ r ⟧)
 
   open AdjunctionUpToSimple
 
@@ -82,11 +82,11 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- land at the original endpoints and each undoes the other.
   exactRoundtripIso : {P : Test A} {S : Test C} →
     AdjunctionUpToSimple P S (𝟙⟨ R ⟩) (idTrans (𝟙⟨ R ⟩)) →
-    ∀ o r → Iso (A [ O.homeState o , R.homeState r ])
-                (C [ O.awayState o , R.awayState r ])
+    ∀ o r → Iso (A [ O.abstractState o , R.abstractState r ])
+                (C [ O.concreteState o , R.concreteState r ])
   exactRoundtripIso adj o r = iso
     (adj .down .takeHome o r) (interpretTransition adj o r)
     (λ f → adj .concreteRoundtripRecovery o r f ∙
-      cong (C._⋆_ f) (Functor.F-id R.awayLeg) ∙ C.⋆IdR f)
+      cong (C._⋆_ f) (Functor.F-id R.concreteLeg) ∙ C.⋆IdR f)
     (λ h → adj .abstractRoundtripRecovery o r h ∙
-      cong (A._⋆_ h) (Functor.F-id R.homeLeg) ∙ A.⋆IdR h)
+      cong (A._⋆_ h) (Functor.F-id R.abstractLeg) ∙ A.⋆IdR h)

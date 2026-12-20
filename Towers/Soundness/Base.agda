@@ -32,4 +32,4 @@ module _ {ℓ} where
   FullEmbedding F = isEmbedding (Functor.F-ob F) × Functor.isFullyFaithful F
 
   isFullEmbedding : Implementation A C → Type ℓ
-  isFullEmbedding I = FullEmbedding (View.awayLeg I)
+  isFullEmbedding I = FullEmbedding (DirectionalView.concreteLeg I)

@@ -36,15 +36,15 @@ module _ {ℓ} where
   -- The lifting argument works for arbitrary tests. Dynamics specializes
   -- it to progress predicates closed under extension on either side.
   module _ {A C : Computation {ℓ}} (I : Implementation A C) where
-    open View I
+    open DirectionalView I
 
     -- The abstract transition witnesses enabledness. We may make
     -- progress in a different direction.
     ProgressPreservationFor : Test A → Test C → Type ℓ
     ProgressPreservationFor isProgressA isProgressC =
-      ∀ (x : W.ob) {a} (h : A [ homeState x , a ]) → isProgressA h →
+      ∀ (x : W.ob) {a} (h : A [ abstractState x , a ]) → isProgressA h →
       Σ[ y ∈ W.ob ] Σ[ f ∈ W.Hom[ x , y ] ]
-        isProgressC (awayTransition f) × isProgressA (homeTransition f)
+        isProgressC (concreteTransition f) × isProgressA (abstractTransition f)
 
   module ComputationDynamics (X : Computation {ℓ}) (D : Progress X ℓ) where
     open Progress D
@@ -55,7 +55,7 @@ module _ {ℓ} where
 
   module Dynamics {A C : Computation {ℓ}} (I : Implementation A C)
     (DA : Progress A ℓ) (DC : Progress C ℓ) where
-    open View I
+    open DirectionalView I
     module P = ComputationDynamics A DA
     module Q = ComputationDynamics C DC
     module AA = Progress DA
@@ -64,17 +64,17 @@ module _ {ℓ} where
     -- A reachable terminal state must itself be observable.
     TerminationSoundness : Type ℓ
     TerminationSoundness = (x : W.ob) {z : Category.ob C} →
-      C [ awayState x , z ] → Q.Terminal z →
-      Σ[ oz ∈ AwayWitness z ] P.Terminal (homeLeg ⟅ oz .fst ⟆)
+      C [ concreteState x , z ] → Q.Terminal z →
+      Σ[ oz ∈ ConcreteWitness z ] P.Terminal (abstractLeg ⟅ oz .fst ⟆)
 
     -- Once the source is enabled, every machine prefix must extend
     -- to a transition that makes observable progress at both levels.
     DeadEndFreedom : Type ℓ
-    DeadEndFreedom = (x : W.ob) → P.Enabled (homeState x) →
-      {z : Category.ob C} (f : C [ awayState x , z ]) →
-      Σ[ y ∈ W.ob ] Σ[ g ∈ C [ z , awayState y ] ]
-        Σ[ u ∈ W.Hom[ x , y ] ] (awayTransition u ≡ (f ⋆⟨ C ⟩ g)) ×
-          CC.isProgress (awayTransition u) × AA.isProgress (homeTransition u)
+    DeadEndFreedom = (x : W.ob) → P.Enabled (abstractState x) →
+      {z : Category.ob C} (f : C [ concreteState x , z ]) →
+      Σ[ y ∈ W.ob ] Σ[ g ∈ C [ z , concreteState y ] ]
+        Σ[ u ∈ W.Hom[ x , y ] ] (concreteTransition u ≡ (f ⋆⟨ C ⟩ g)) ×
+          CC.isProgress (concreteTransition u) × AA.isProgress (abstractTransition u)
 
     -- Here one such transition suffices. The implementation chooses it.
     ProgressPreservation : Type ℓ
@@ -84,25 +84,25 @@ module _ {ℓ} where
     -- Terminality alone supplies no observation witness for the endpoint.
     TerminalObservable : Type ℓ
     TerminalObservable = (x : W.ob) {z : Category.ob C} →
-      C [ awayState x , z ] → Q.Terminal z → AwayWitness z
+      C [ concreteState x , z ] → Q.Terminal z → ConcreteWitness z
 
     -- A recovery suffix out of a terminal state cannot make progress.
     -- Reflect observation from its endpoint back to the terminal state.
     ReflectsObservation : Type ℓ
     ReflectsObservation = ∀ {x y} (f : C [ x , y ]) →
-      CC.isStuttering f → AwayWitness y → AwayWitness x
+      CC.isStuttering f → ConcreteWitness y → ConcreteWitness x
 
     -- The recovered meaning must still admit progress, or the prefix
     -- must already have achieved progress at both levels.
     ProgressOrEnabled : Type ℓ
     ProgressOrEnabled = (x y : W.ob) (u : W.Hom[ x , y ]) →
-      P.Enabled (homeState x) →
-      (CC.isProgress (awayTransition u)
-        × AA.isProgress (homeTransition {x} {y} u)) ⊎ P.Enabled (homeState y)
+      P.Enabled (abstractState x) →
+      (CC.isProgress (concreteTransition u)
+        × AA.isProgress (abstractTransition {x} {y} u)) ⊎ P.Enabled (abstractState y)
 
     -- A concrete loop can make progress forever with constant meaning.
     -- Reflection rules this out. Deciding enabledness supplies an actual
     -- transition when the stuck-state alternative is impossible.
     ReflectsProgress : Type ℓ
     ReflectsProgress = (x y : W.ob) (f : W.Hom[ x , y ]) →
-      CC.isProgress (awayTransition f) → AA.isProgress (homeTransition {x} {y} f)
+      CC.isProgress (concreteTransition f) → AA.isProgress (abstractTransition {x} {y} f)

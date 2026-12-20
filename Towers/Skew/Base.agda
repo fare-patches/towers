@@ -71,6 +71,21 @@ reverseSkew I .coming = going I
 -- brings us back. With the machine at home the roles are reversed.
 open SkewImplementation public renaming (going to realize; coming to observe)
 
+-- A realization r and an observation o each name two states.
+-- R.concreteState r is where concrete work starts, O.concreteState o
+-- where we read the result. Orient both spans alike to name their legs.
+private
+  module DirectionalCrossing {ℓ} {A C : Computation {ℓ}} (J : Implementation A C) where
+    open Category (View.W J) public
+    open DirectionalView J public
+
+module DirectionalSkewView {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+  R O : Computation {ℓ}
+  R = SkewView.Going I
+  O = SkewView.Coming I
+  module R = DirectionalCrossing (realize I)
+  module O = DirectionalCrossing (converseSpan (observe I))
+
 module _ {ℓ} {A C : Computation {ℓ}} where
   aligned : Implementation A C → SkewImplementation A C
   aligned I .going = I

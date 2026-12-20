@@ -52,7 +52,7 @@ private
 
   -- Start at abstract false and realize concrete true. The middle
   -- transition sets the flag before any further work is requested.
-  changed : SkewView.Going.ob B.composite
+  changed : DirectionalSkewView.R.ob B.composite
   changed = (((false , true) , (λ ())) , tt)
 
 -- Each layer alone meets the idle budget. The composite must allow
@@ -96,7 +96,7 @@ noRightUnit : (J : Implementation Bottom Bottom) →
 noRightUnit J put drop =
   let w = put .map ⟅ true ⟆
       y = w .fst .fst .snd
-      z : View.W.ob (restrictedCommaCompose flags J any)
+      z : DirectionalView.W.ob (restrictedCommaCompose flags J any)
       z = (((false , y) , (λ ())) , tt)
       e = (λ i → put .leg₂ (~ i) ⟅ true ⟆) ∙
           (λ i → drop .leg₂ (~ i) ⟅ z ⟆) ∙
@@ -116,7 +116,7 @@ private
 
   module F = Budgeted (aligned fixed) layer any any
 
-  escaped : SkewView.Going.ob F.composite
+  escaped : DirectionalSkewView.R.ob F.composite
   escaped = (((false , true) , (λ ())) , tt)
 
 fixedReturns : BoundedSpotTrip (aligned fixed) (alignedCorrespondence fixed) any any
@@ -142,14 +142,14 @@ flagAdjunction = alignedAdjunction flags (λ _ _ → idEquiv _ .snd)
   idle idle (λ _ → refl) (λ _ → refl)
 
 private
-  open SkewView B.composite using (Going)
-  unset : Going.ob
+  open DirectionalSkewView B.composite using (R)
+  unset : R.ob
   unset = (((false , false) , (λ x → x)) , tt)
 
 -- Even a concrete identity needs an abstract explanation. Starting
 -- at true and ending at an unchanged false would reverse the flag.
-noIdleAdjunction : {S : Test Bottom} {T : Functor Going Going}
-  {δ : NatTrans (𝟙⟨ Going ⟩) T} →
+noIdleAdjunction : {S : Test Bottom} {T : Functor R R}
+  {δ : NatTrans (𝟙⟨ R ⟩) T} →
   AdjunctionUpToSimple B.composite idle S T δ → ⊥
 noIdleAdjunction e =
   subst Label (sym (abstractSimple e unset))

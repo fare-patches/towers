@@ -27,24 +27,24 @@ module _ {ℓ} where
            (L : Implementation M C)
            (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) where
     private
-      module VU = View U
-      module VL = View L
+      module VU = DirectionalView U
+      module VL = DirectionalView L
 
       -- A transition from the lower interpretation may start at a state
       -- only path-equal to the upper concrete source.
       module At (x : VU.W.ob) where
-        Result : ∀ {m} → VU.awayState x ≡ m → AcceptableFuture M m → Type ℓ
+        Result : ∀ {m} → VU.concreteState x ≡ m → AcceptableFuture M m → Type ℓ
         Result {m} p T =
           Σ[ u ∈ VU.W.ob ] Σ[ h ∈ VU.W.Hom[ x , u ] ]
-          Σ[ v ∈ M [ m , VU.awayState u ] ]
-            PathP (λ i → M [ p i , VU.awayState u ]) (VU.awayTransition h) v ×
-            T v × isProgress P (VU.homeTransition h)
+          Σ[ v ∈ M [ m , VU.concreteState u ] ]
+            PathP (λ i → M [ p i , VU.concreteState u ]) (VU.concreteTransition h) v ×
+            T v × isProgress P (VU.abstractTransition h)
 
-        exact : (T : AcceptableFuture M (VU.awayState x)) →
+        exact : (T : AcceptableFuture M (VU.concreteState x)) →
           Hit U P x T → Result refl T
-        exact T (u , h , t , ph) = u , h , VU.awayTransition h , refl , t , ph
+        exact T (u , h , t , ph) = u , h , VU.concreteTransition h , refl , t , ph
 
-        strong : StrongLiveness U P Q → ∀ {m} (p : VU.awayState x ≡ m)
+        strong : StrongLiveness U P Q → ∀ {m} (p : VU.concreteState x ≡ m)
           (T : AcceptableFuture M m) → T (Category.id M) → Productive M _ Q T →
           Result p T
         strong hi = J (λ m p → (T : AcceptableFuture M m) → T (Category.id M) →
@@ -52,10 +52,10 @@ module _ {ℓ} where
           (λ T r n → exact T (hi x T r n))
 
       module ObservedFutures (x : VL.W.ob)
-        (T : AcceptableFuture C (VL.awayState x))
+        (T : AcceptableFuture C (VL.concreteState x))
         (root : T (Category.id C))
         (next : Productive C _ R T) where
-        F = VL.homeLeg
+        F = VL.abstractLeg
         -- Use equality of endpoint/transition pairs so we can transport the
         -- upper observation evidence without assuming it is unique.
         Arr = Σ[ m ∈ Category.ob M ] M [ F ⟅ x ⟆ , m ]
@@ -64,38 +64,38 @@ module _ {ℓ} where
 
         S : AcceptableFuture M (F ⟅ x ⟆)
         S {m} u = Σ[ y ∈ VL.W.ob ] Σ[ f ∈ VL.W.Hom[ x , y ] ]
-          T (VL.awayTransition f) × (image y f ≡ (m , u))
+          T (VL.concreteTransition f) × (image y f ≡ (m , u))
 
         start : S (Category.id M)
         start = x , Category.id VL.W ,
-          subst T (sym (Functor.F-id VL.awayLeg {x})) root ,
+          subst T (sym (Functor.F-id VL.concreteLeg {x})) root ,
            (λ i → _ , Functor.F-id F {x} i)
 
         Tail : (y : VL.W.ob) → VL.W.Hom[ x , y ] →
-          AcceptableFuture C (VL.awayState y)
-        Tail y f g = T (VL.awayTransition f ⋆⟨ C ⟩ g)
+          AcceptableFuture C (VL.concreteState y)
+        Tail y f g = T (VL.concreteTransition f ⋆⟨ C ⟩ g)
 
-        here : ∀ y f → T (VL.awayTransition f) → Tail y f (Category.id C)
-        here y f = subst T (sym (Category.⋆IdR C (VL.awayTransition f)))
+        here : ∀ y f → T (VL.concreteTransition f) → Tail y f (Category.id C)
+        here y f = subst T (sym (Category.⋆IdR C (VL.concreteTransition f)))
 
         more : ∀ y f → Productive C _ R (Tail y f)
-        more y f g t with next (VL.awayTransition f ⋆⟨ C ⟩ g) t
+        more y f g t with next (VL.concreteTransition f ⋆⟨ C ⟩ g) t
         ... | z , h , rh , th = z , h , rh ,
-          subst T (Category.⋆Assoc C (VL.awayTransition f) g h) th
+          subst T (Category.⋆Assoc C (VL.concreteTransition f) g h) th
 
-        step : (∀ y f → T (VL.awayTransition f) → Hit L Q y (Tail y f)) →
+        step : (∀ y f → T (VL.concreteTransition f) → Hit L Q y (Tail y f)) →
           Productive M _ Q S
         step hit u (y , f , tf , eq) with hit y f tf
         ... | z , g , tg , qg = subst Extend eq
           (F ⟅ z ⟆ , Functor.F-hom F {y} {z} g , qg ,
-            (z , (f ⋆⟨ VL.W ⟩ g) , subst T (sym (Functor.F-seq VL.awayLeg f g)) tg ,
+            (z , (f ⋆⟨ VL.W ⟩ g) , subst T (sym (Functor.F-seq VL.concreteLeg f g)) tg ,
               (λ i → _ , Functor.F-seq F {x} {y} {z} f g i)))
           where
           Extend : Arr → Type ℓ
           Extend (m , v) = Σ[ n ∈ Category.ob M ] Σ[ w ∈ M [ m , n ] ]
             isProgress Q w × S (v ⋆⟨ M ⟩ w)
 
-        finish : ∀ u (p : VU.awayState u ≡ F ⟅ x ⟆) → At.Result u p S →
+        finish : ∀ u (p : VU.concreteState u ≡ F ⟅ x ⟆) → At.Result u p S →
           Hit (U I⋆ L) P ((u , x) , p) T
         finish u p (w , h , v , e , (y , g , tg , eq) , ph) =
           ((w , y) , sym (cong fst eq)) ,
@@ -114,8 +114,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          (U : Implementation A M) (L : Implementation M C)
          (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) where
   private
-    module VU = View U
-    module VL = View L
+    module VU = DirectionalView U
+    module VL = DirectionalView L
 
   -- The proof for exact boundaries applies to states that already
   -- include the lag. Reattach the middle residual at the matched target.
@@ -125,17 +125,17 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   liveCompose hi lo ((((x , y) , d) , c) , r) T root more
     with stronglyLiveCompose (commaCompose U (idImpl M))
       (commaCompose L (idImpl C)) P Q R hi lo
-      ((((x , VL.homeState y) , d) , ((y , c) , r)) , refl) T root more
+      ((((x , VL.abstractState y) , d) , ((y , c) , r)) , refl) T root more
   ... | ((((w , m) , e) , ((z , b) , s)) , path) ,
         ((((h , u) , up) , ((g , f) , low)) , match) , tf , ph =
-    let end = subst (λ a → Σ[ t ∈ M [ VU.awayState w , a .fst ] ]
-                    (d ⋆⟨ M ⟩ a .snd) ≡ (VU.awayTransition h ⋆⟨ M ⟩ t))
+    let end = subst (λ a → Σ[ t ∈ M [ VU.concreteState w , a .fst ] ]
+                    (d ⋆⟨ M ⟩ a .snd) ≡ (VU.concreteTransition h ⋆⟨ M ⟩ t))
                     (λ i → path i , match i) (e , up)
     in ((((w , z) , end .fst) , b) , s)
        , ((((h , g) , end .snd) , f) , low) , tf , ph
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
-  open View I
+  open DirectionalView I
 
   -- Completing the residual preserves progress of the fresh step.
   strong→live : (P : Progress A ℓ) (Q : Progress C ℓ) →
@@ -143,7 +143,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   strong→live P Q strong ((x , c) , d) T root more =
     finish (strong x Prefix start next)
     where
-    Prefix : AcceptableFuture C (awayState x)
+    Prefix : AcceptableFuture C (concreteState x)
     Prefix {y} g =
       Σ[ z ∈ Category.ob C ] Σ[ f ∈ C [ c , z ] ] Σ[ e ∈ C [ y , z ] ]
         T f × ((d ⋆⟨ C ⟩ f) ≡ (g ⋆⟨ C ⟩ e))
@@ -152,7 +152,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
     start = c , Category.id C , d , root ,
       Category.⋆IdR C d ∙ sym (Category.⋆IdL C d)
 
-    next : Productive C (awayState x) Q Prefix
+    next : Productive C (concreteState x) Q Prefix
     next g (z , f , e , tf , p) with more f tf
     ... | w , h , q , th =
       w , (e ⋆⟨ C ⟩ h) , transˡ Q e h q ,

@@ -174,7 +174,7 @@ private
     setSecond
     (alignedObservability flags {idle} (observableId M idle refl))
 
-  initial : SkewView.Going.ob F.composite
+  initial : DirectionalSkewView.R.ob F.composite
   initial = ((((false , false) , mid) , first) , refl)
 
 bothFlagsReported :

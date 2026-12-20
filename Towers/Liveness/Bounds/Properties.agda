@@ -81,7 +81,7 @@ module _ {ℓ} where
     ... | y , f , tf , s = y , f , tf , segment→contains s
 
   module _ {A C : Computation {ℓ}} (I : Implementation A C) where
-    open View I
+    open DirectionalView I
 
     measured→counted :
       (P : Progress A ℓ) (μ : ProgressMeasure C) (t : ℕ)
@@ -95,7 +95,7 @@ module _ {ℓ} where
       (P : Progress A ℓ) (S : Progress C ℓ) (n : ℕ) →
       BoundedStrongLiveness I P S n → StrongLiveness I P S
     boundedStrongLive→strongLive P S n b x T i more
-      with productivePrefix C S (awayState x) T i more (suc n)
+      with productivePrefix C S (concreteState x) T i more (suc n)
     ... | y , f , s , tf , incl with b x s
     ... | z , g , at , pg = z , g , incl at , pg
 
@@ -143,14 +143,14 @@ module _ {ℓ} (C : Computation {ℓ}) where
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : Implementation A M) (L : Implementation M C) where
   private
-    module VL = View L
+    module VL = DirectionalView L
 
   boundedLiveCompose :
     (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) →
     BoundedLiveness U P Q → BoundedLiveness L Q R →
     BoundedLiveness (commaCompose U L) P R
   boundedLiveCompose P Q R hi lo ((x , y) , d) r f rf with lo y r f rf
-  ... | z , g , s , eq , q with hi x d (VL.homeTransition g) q
+  ... | z , g , s , eq , q with hi x d (VL.abstractTransition g) q
   ... | w , h , e , square , p =
     ((w , z) , e) , ((h , g) , square) , s , eq , p
 

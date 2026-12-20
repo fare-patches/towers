@@ -70,10 +70,10 @@ module _ {ℓ} {C : Computation {ℓ}} {x : Category.ob C}
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
          (abstractProgress : Progress A ℓ)
          (concreteProgress : Progress C ℓ) where
-  open View I
+  open DirectionalView I
 
   StrongTraceLiveness : Type ℓ
-  StrongTraceLiveness = (x : W.ob) (t : Trace C (awayState x) concreteProgress) →
+  StrongTraceLiveness = (x : W.ob) (t : Trace C (concreteState x) concreteProgress) →
     Hit I abstractProgress x (Occurs t)
 
   strongTraceLiveness :
@@ -82,7 +82,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   strongTraceLiveness .fst live x t =
     live x (Occurs t) (occursId t) (productiveTrace t)
   strongTraceLiveness .snd live x future root next =
-    let module U = Unfold {C = C} {x = awayState x} {progress = concreteProgress}
+    let module U = Unfold {C = C} {x = concreteState x} {progress = concreteProgress}
                           future root next
         y , f , occurrence , p = live x U.trace
     in y , f , U.included occurrence , p

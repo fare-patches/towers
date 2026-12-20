@@ -54,42 +54,42 @@ private
       ∙ retEq (hom x _) _
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
-  open View I
+  open DirectionalView I
 
-  module _ (ff : isFullyFaithful homeLeg) where
-    private module L = HomLift homeLeg ff
+  module _ (ff : isFullyFaithful abstractLeg) where
+    private module L = HomLift abstractLeg ff
 
     alignedRealization : ExcursionThroughAbstract (aligned I)
     alignedRealization .takeHome x y h =
-      awayTransition (invEq (L.hom x y) h)
+      concreteTransition (invEq (L.hom x y) h)
     alignedRealization .before f z h =
-      cong awayTransition (L.pre f z h) ∙ F-seq awayLeg f _
+      cong concreteTransition (L.pre f z h) ∙ F-seq concreteLeg f _
     alignedRealization .after x g h =
-      cong awayTransition (L.post x g h) ∙ F-seq awayLeg _ g
+      cong concreteTransition (L.post x g h) ∙ F-seq concreteLeg _ g
 
-  module _ (fj : isFullyFaithful awayLeg)
+  module _ (fj : isFullyFaithful concreteLeg)
            (T : Functor W W) (δ : NatTrans (𝟙⟨ W ⟩) T) where
-    private module J = HomLift awayLeg fj
+    private module J = HomLift concreteLeg fj
 
     -- Soundness supplies this half even when φ loses information.
     alignedInterpretation : TransitionInterpretation (aligned I) T
     alignedInterpretation .takeHome x y f =
-      homeTransition (invEq (J.hom x y) f W.⋆ δ ⟦ y ⟧)
+      abstractTransition (invEq (J.hom x y) f W.⋆ δ ⟦ y ⟧)
     alignedInterpretation .before u z f =
-      cong (homeTransition) (cong (λ v → v W.⋆ δ ⟦ z ⟧) (J.pre u z f)
-        ∙ W.⋆Assoc u _ _) ∙ F-seq homeLeg u _
+      cong (abstractTransition) (cong (λ v → v W.⋆ δ ⟦ z ⟧) (J.pre u z f)
+        ∙ W.⋆Assoc u _ _) ∙ F-seq abstractLeg u _
     -- The advance δ at y must commute with the change v from y to z.
     -- That is the use of naturality below.
     alignedInterpretation .after x {y} {z} v f =
       let u = invEq (J.hom x y) f
-      in cong (homeTransition) (cong (λ w → w W.⋆ δ ⟦ z ⟧) (J.post x v f)
+      in cong (abstractTransition) (cong (λ w → w W.⋆ δ ⟦ z ⟧) (J.post x v f)
         ∙ W.⋆Assoc u v _ ∙ cong (W._⋆_ u) (NatTrans.N-hom δ v)
-        ∙ sym (W.⋆Assoc u _ _)) ∙ F-seq homeLeg _ _
+        ∙ sym (W.⋆Assoc u _ _)) ∙ F-seq abstractLeg _ _
 
-    module _ (ff : isFullyFaithful homeLeg) (P : Test A) (S : Test C)
-             (p : ∀ r → P (homeTransition (δ ⟦ r ⟧)))
-             (s : ∀ r → S (awayTransition (δ ⟦ r ⟧))) where
-      private module L = HomLift homeLeg ff
+    module _ (ff : isFullyFaithful abstractLeg) (P : Test A) (S : Test C)
+             (p : ∀ r → P (abstractTransition (δ ⟦ r ⟧)))
+             (s : ∀ r → S (concreteTransition (δ ⟦ r ⟧))) where
+      private module L = HomLift abstractLeg ff
 
       -- p and s check the same advance δ against the two budgets.
       -- In either round trip, recovering the witness transition cancels
@@ -100,16 +100,16 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
       alignedAdjunction .abstractSimple = p
       alignedAdjunction .concreteSimple = s
       alignedAdjunction .abstractRoundtripRecovery x y h =
-        F-seq homeLeg _ _ ∙ cong (λ k → k ⋆⟨ A ⟩ homeTransition (δ ⟦ y ⟧))
-          (cong (homeTransition) (retEq (J.hom x y) _) ∙ secEq (L.hom x y) h)
+        F-seq abstractLeg _ _ ∙ cong (λ k → k ⋆⟨ A ⟩ abstractTransition (δ ⟦ y ⟧))
+          (cong (abstractTransition) (retEq (J.hom x y) _) ∙ secEq (L.hom x y) h)
       alignedAdjunction .concreteRoundtripRecovery x y f =
-        cong awayTransition (retEq (L.hom x (T ⟅ y ⟆)) _) ∙ F-seq awayLeg _ _ ∙
-        cong (λ k → k ⋆⟨ C ⟩ awayTransition (δ ⟦ y ⟧)) (secEq (J.hom x y) f)
+        cong concreteTransition (retEq (L.hom x (T ⟅ y ⟆)) _) ∙ F-seq concreteLeg _ _ ∙
+        cong (λ k → k ⋆⟨ C ⟩ concreteTransition (δ ⟦ y ⟧)) (secEq (J.hom x y) f)
 
 -- In the aligned case both endpoints already lie in the same apex.
 -- Full faithfulness of the concrete leg recovers the whole transition.
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
-         (ff : isFullyFaithful (View.awayLeg I)) where
+         (ff : isFullyFaithful (DirectionalView.concreteLeg I)) where
   -- Reverse the span once and reuse all three fields. Agda distinguishes
   -- aligned (converseSpan I) from reverseSkew (aligned I), even though
   -- their two spans agree. Projecting the fields exposes that agreement.

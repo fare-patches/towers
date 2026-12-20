@@ -32,6 +32,11 @@ $\phi$ is `homeLeg`, $j$ is `awayLeg`, and $O$ is `W`, the computation of witnes
 [Skew implementations](Towers/Skew/Base.agda) supply a separate span for
 the return. Both crossings use the departure's choice of Home.
 
+When the roles are fixed, `DirectionalView` calls $\phi$ `abstractLeg`
+and $j$ `concreteLeg`. In `DirectionalSkewView`, `R` names realizations
+and `O` observations. For instance, `R.concreteState r` is the concrete
+state we start from and `O.concreteState o` the one we observe.
+
 The observation witnesses at $c$ form the fiber of $j$ over $c$.
 [Soundness](Towers/Soundness/Base.agda) means that $j$ is fully faithful.
 Fix a witness at each end of a concrete transition. Exactly one transition

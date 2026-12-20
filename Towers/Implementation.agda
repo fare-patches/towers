@@ -63,3 +63,13 @@ module _ {ℓ} where
 
     AwayWitness : Category.ob Away → Type ℓ
     AwayWitness = fiber awayState
+
+  -- When the question fixes the roles, A is abstract and C concrete.
+  -- These are the same projections, with names that say which computation
+  -- supplies the transition or state.
+  module DirectionalView {A C : Computation} (I : Implementation A C) where
+    open View I public renaming
+      ( homeLeg to abstractLeg; awayLeg to concreteLeg
+      ; homeState to abstractState; awayState to concreteState
+      ; homeTransition to abstractTransition; awayTransition to concreteTransition
+      ; HomeWitness to AbstractWitness; AwayWitness to ConcreteWitness )

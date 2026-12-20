@@ -99,7 +99,7 @@ private
   check = spotTripFromTranslationBound (aligned flags) {alignedCorrespondence flags} {anyStep}
     {anyStep} report (λ _ _ _ _ _ _ → tt)
 
-reportsSetFlag : SkewView.Coming.homeState (aligned flags)
+reportsSetFlag : DirectionalSkewView.O.abstractState (aligned flags)
   (check (setFlag .fst) .fst) ≡ true
 reportsSetFlag = refl
 

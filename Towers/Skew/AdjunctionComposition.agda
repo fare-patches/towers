@@ -41,17 +41,17 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
     (U : SkewImplementation A M) (L : SkewImplementation M C)
     (obsLag realLag : Test M)
     {P : Test A} {Q Q' : Test M} {S : Test C}
-    {T : Functor (SkewView.Going U) (SkewView.Going U)}
-    {V : Functor (SkewView.Going L) (SkewView.Going L)}
+    {T : Functor (DirectionalSkewView.R U) (DirectionalSkewView.R U)}
+    {V : Functor (DirectionalSkewView.R L) (DirectionalSkewView.R L)}
     {δ : NatTrans (𝟙⟨ _ ⟩) T} {ε : NatTrans (𝟙⟨ _ ⟩) V}
     (hi : AdjunctionUpToSimple U P Q T δ)
     (lo : AdjunctionUpToSimple L Q' S V ε) where
 
   private
     module B = Budgeted U L obsLag realLag
-    open SkewView U renaming (Going to RU; Coming to OU)
-    open SkewView L renaming (Going to RL; Coming to OL)
-    open SkewView B.composite renaming (Going to R; Coming to O)
+    open DirectionalSkewView U renaming (R to RU; O to OU)
+    open DirectionalSkewView L renaming (R to RL; O to OL)
+    open DirectionalSkewView B.composite
     module M = Category M
     -- Each composite witness includes one witness per layer. The order
     -- follows the direction of travel, down for r and up for o.
@@ -60,7 +60,7 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
     lowerR : R.ob → RL.ob
     lowerR (((_ , r) , _) , _) = r
     downLag : (r : R.ob) →
-      M [ RU.awayState (upperR r) , RL.homeState (lowerR r) ]
+      M [ RU.concreteState (upperR r) , RL.abstractState (lowerR r) ]
     downLag ((_ , d) , _) = d
 
     lowerO : O.ob → OL.ob
@@ -68,7 +68,7 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
     upperO : O.ob → OU.ob
     upperO (((_ , o) , _) , _) = o
     upLag : (o : O.ob) →
-      M [ OL.homeState (lowerO o) , OU.awayState (upperO o) ]
+      M [ OL.abstractState (lowerO o) , OU.concreteState (upperO o) ]
     upLag ((_ , u) , _) = u
 
   -- δ moves the upper realization by T and ε the lower one by V.
@@ -79,22 +79,22 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
     no-eta-equality
     field
       next : (r : R.ob) →
-        M [ RU.awayState (T ⟅ upperR r ⟆) , RL.homeState (V ⟅ lowerR r ⟆) ]
+        M [ RU.concreteState (T ⟅ upperR r ⟆) , RL.abstractState (V ⟅ lowerR r ⟆) ]
       admitted : ∀ r → realLag (next r)
-      square : ∀ r → downLag r M.⋆ RL.homeTransition (ε ⟦ lowerR r ⟧) ≡
-        RU.awayTransition (δ ⟦ upperR r ⟧) M.⋆ next r
+      square : ∀ r → downLag r M.⋆ RL.abstractTransition (ε ⟦ lowerR r ⟧) ≡
+        RU.concreteTransition (δ ⟦ upperR r ⟧) M.⋆ next r
       natural : ∀ {r r'} (g : R [ r , r' ]) →
-        next r M.⋆ RL.homeTransition (F-hom V (g .fst .snd)) ≡
-        RU.awayTransition (F-hom T (g .fst .fst)) M.⋆ next r'
+        next r M.⋆ RL.abstractTransition (F-hom V (g .fst .snd)) ≡
+        RU.concreteTransition (F-hom T (g .fst .fst)) M.⋆ next r'
 
   -- To ask the lower layer for the middle transition k, include the
   -- travel to its start (upLag), the travel from its end (downLag)
   -- and the advance ε that the lower round trip adds at the end.
   wrap : (o : O.ob) (r : R.ob) →
-    M [ OU.awayState (upperO o) , RU.awayState (upperR r) ] →
-    M [ OL.homeState (lowerO o) , RL.homeState (V ⟅ lowerR r ⟆) ]
+    M [ OU.concreteState (upperO o) , RU.concreteState (upperR r) ] →
+    M [ OL.abstractState (lowerO o) , RL.abstractState (V ⟅ lowerR r ⟆) ]
   wrap o r k =
-    ((upLag o M.⋆ k) M.⋆ downLag r) M.⋆ RL.homeTransition (ε ⟦ lowerR r ⟧)
+    ((upLag o M.⋆ k) M.⋆ downLag r) M.⋆ RL.abstractTransition (ε ⟦ lowerR r ⟧)
 
   module _ (a : AdvanceLag) where
     open AdvanceLag a
@@ -123,27 +123,27 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
       -- factor inverts the operation of surrounding k with extra work.
       -- It does not invert any of the individual transitions in M.
       factor : ∀ o r →
-        M [ OL.homeState (lowerO o) , RL.homeState (V ⟅ lowerR r ⟆) ] →
-        M [ OU.awayState (upperO o) , RU.awayState (upperR r) ]
+        M [ OL.abstractState (lowerO o) , RL.abstractState (V ⟅ lowerR r ⟆) ] →
+        M [ OU.concreteState (upperO o) , RU.concreteState (upperR r) ]
       factor o r = invEq (wrap o r , unique o r)
 
       -- lo interprets f all the way to the advanced lower destination.
       -- Recover the part between the endpoints that hi expects.
-      middle : ∀ o r → C [ O.awayState o , R.awayState r ] →
-        M [ OU.awayState (upperO o) , RU.awayState (upperR r) ]
+      middle : ∀ o r → C [ O.concreteState o , R.concreteState r ] →
+        M [ OU.concreteState (upperO o) , RU.concreteState (upperR r) ]
       middle o r f = factor o r (interpretTransition lo (lowerO o) (lowerR r) f)
 
       -- Uniqueness forces the recovered transition to be natural at both ends.
       beforeMiddle : ∀ {o o'} (g : O [ o , o' ]) r f →
-        middle o r (O.awayTransition {o} {o'} g ⋆⟨ C ⟩ f) ≡
-        OU.awayTransition (g .fst .snd) M.⋆ middle o' r f
+        middle o r (O.concreteTransition {o} {o'} g ⋆⟨ C ⟩ f) ≡
+        OU.concreteTransition (g .fst .snd) M.⋆ middle o' r f
       beforeMiddle {o} {o'} g r f =
-        let u = OU.awayTransition (g .fst .snd)
-            v = OL.homeTransition (g .fst .fst)
+        let u = OU.concreteTransition (g .fst .snd)
+            v = OL.abstractTransition (g .fst .fst)
             k = middle o' r f
             s = upLag o
             t = downLag r
-            e = RL.homeTransition (ε ⟦ lowerR r ⟧)
+            e = RL.abstractTransition (ε ⟦ lowerR r ⟧)
             eq = sym (M.⋆Assoc s u k) ∙ cong (M._⋆ k) (g .snd) ∙
               M.⋆Assoc v _ _
             path = cong (M._⋆ e) (cong (M._⋆ t) eq ∙ M.⋆Assoc v _ t)
@@ -158,18 +158,18 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
       -- nat moves the lower change v past e′, turning v into w. The
       -- lag square then lets us recognize the same wrapped transition.
       afterMiddle : ∀ o {r r'} (g : R [ r , r' ]) f →
-        middle o r' (f ⋆⟨ C ⟩ R.awayTransition {r} {r'} g) ≡
-        middle o r f M.⋆ RU.awayTransition (g .fst .fst)
+        middle o r' (f ⋆⟨ C ⟩ R.concreteTransition {r} {r'} g) ≡
+        middle o r f M.⋆ RU.concreteTransition (g .fst .fst)
       afterMiddle o {r} {r'} g f =
-        let u = RU.awayTransition (g .fst .fst)
-            v = RL.homeTransition (g .fst .snd)
-            w = RL.homeTransition (F-hom V (g .fst .snd))
+        let u = RU.concreteTransition (g .fst .fst)
+            v = RL.abstractTransition (g .fst .snd)
+            w = RL.abstractTransition (F-hom V (g .fst .snd))
             k = middle o r f
             s = upLag o
-            e = RL.homeTransition (ε ⟦ lowerR r ⟧)
-            e' = RL.homeTransition (ε ⟦ lowerR r' ⟧)
-            nat = sym (F-seq RL.homeLeg _ _) ∙ cong (RL.homeTransition)
-              (N-hom ε (g .fst .snd)) ∙ F-seq RL.homeLeg _ _
+            e = RL.abstractTransition (ε ⟦ lowerR r ⟧)
+            e' = RL.abstractTransition (ε ⟦ lowerR r' ⟧)
+            nat = sym (F-seq RL.abstractLeg _ _) ∙ cong (RL.abstractTransition)
+              (N-hom ε (g .fst .snd)) ∙ F-seq RL.abstractLeg _ _
             eq = cong (M._⋆ downLag r') (sym (M.⋆Assoc s k u)) ∙
               M.⋆Assoc _ u _ ∙ cong ((s M.⋆ k) M.⋆_) (sym (g .snd)) ∙
               sym (M.⋆Assoc _ _ v)
@@ -212,8 +212,8 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
     adjunctionCompose .concreteRoundtripRecovery o r f =
       let k = middle o r f
           s = upLag o
-          d = RU.awayTransition (δ ⟦ upperR r ⟧)
-          e = RL.homeTransition (ε ⟦ lowerR r ⟧)
+          d = RU.concreteTransition (δ ⟦ upperR r ⟧)
+          e = RL.abstractTransition (ε ⟦ lowerR r ⟧)
       in cong (lo .down .takeHome (lowerO o) (V ⟅ lowerR r ⟆))
            (cong (M._⋆ next r)
              (cong (s M.⋆_)

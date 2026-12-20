@@ -31,16 +31,16 @@ module _ {ℓ} where
         isProgress progress g × acceptableFuture (f ⋆⟨ C ⟩ g)
 
   module _ {A C : Computation {ℓ}} (I : Implementation A C) where
-    open View I
-    Hit : Progress A ℓ → (x : W.ob) → AcceptableFuture C (awayState x) → Type ℓ
+    open DirectionalView I
+    Hit : Progress A ℓ → (x : W.ob) → AcceptableFuture C (concreteState x) → Type ℓ
     Hit progress x acceptableFuture =
       Σ[ y ∈ W.ob ] Σ[ f ∈ W.Hom[ x , y ] ]
-        acceptableFuture (awayTransition f) ×
-        isProgress progress (homeTransition {x} {y} f)
+        acceptableFuture (concreteTransition f) ×
+        isProgress progress (abstractTransition {x} {y} f)
 
     StrongLiveness : Progress A ℓ → Progress C ℓ → Type (ℓ-suc ℓ)
     StrongLiveness abstractProgress concreteProgress =
-      (x : W.ob) (acceptableFuture : AcceptableFuture C (awayState x)) →
+      (x : W.ob) (acceptableFuture : AcceptableFuture C (concreteState x)) →
       acceptableFuture (Category.id C) →
       Productive C _ concreteProgress acceptableFuture →
       Hit abstractProgress x acceptableFuture
