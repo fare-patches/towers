@@ -24,6 +24,12 @@
   the machine. We call o and r witnesses. Each relates two states
   at the same instant. Neither advances the program.
 
+  Think of time running to the right, with the source program above
+  the machine. Observing goes up and realizing goes down. A diagonal
+  advances time and changes level. For example, can we switch to
+  the interpreter just before a loop iteration or just after it
+  and get the same machine run?
+
   A transition in O relates two observations. It records both what
   changed in the source program and what changed in the machine
   between those observations. A transition in R does the same for
@@ -61,33 +67,35 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
         A [ O.abstractState o , R.abstractState r ] →
         C [ O.concreteState o , R.concreteState r ]
 
-      -- f takes us from observation o to observation o'. The source
-      -- transition h starts at the meaning of o' and ends at that of r.
-      -- We can include the source effect of f in the request, or first
-      -- run the machine part of f and realize h from o'. Both ways
-      -- must give the same machine transition.
+      -- The upward diagonal of f goes from the machine state at o
+      -- to the source state at o'. We can observe at o and take
+      -- the source part of f, or run its machine part and observe
+      -- at o'. Continuing with h to r must give the same machine
+      -- transition either way.
       before : ∀ {o o'} (f : O [ o , o' ]) r h →
         realizeTransition o r (O.abstractTransition f A.⋆ h) ≡
           O.concreteTransition f C.⋆ realizeTransition o' r h
 
-      -- h takes us from the meaning of o to that of r. The transition
-      -- g continues from realization r to r'. We can ask to realize
-      -- the extended source transition directly to r', or realize h
-      -- to r and then run the machine part of g.
+      -- The downward diagonal of g goes from the source state at r
+      -- to the machine state at r'. We can realize at r and run
+      -- the machine part of g, or take its source part and realize
+      -- at r'. After h from o, both choices must give the same
+      -- machine transition.
       after : ∀ o {r r'} (g : R [ r , r' ]) h →
         realizeTransition o r' (h A.⋆ R.abstractTransition g) ≡
           realizeTransition o r h C.⋆ R.concreteTransition g
 
-    -- Move both endpoints at once. Starting at o, we can follow f
-    -- then k, or h then g, to reach the meaning of r'. If the two
-    -- abstract runs agree, the corresponding machine runs agree too.
-    translateSquare : ∀ {o o' r r'} (f : O [ o , o' ]) (g : R [ r , r' ])
+    -- Move both boundaries. The source transitions h and k go
+    -- from o to r and from o' to r', respectively. If taking f
+    -- then k agrees with taking h then g at the source level,
+    -- the corresponding machine runs agree too.
+    realizeSquare : ∀ {o o' r r'} (f : O [ o , o' ]) (g : R [ r , r' ])
       (h : A [ O.abstractState o , R.abstractState r ])
       (k : A [ O.abstractState o' , R.abstractState r' ]) →
       O.abstractTransition f A.⋆ k ≡ h A.⋆ R.abstractTransition g →
       O.concreteTransition f C.⋆ realizeTransition o' r' k ≡
         realizeTransition o r h C.⋆ R.concreteTransition g
-    translateSquare {o} {o'} {r} {r'} f g h k square =
+    realizeSquare {o} {o'} {r} {r'} f g h k square =
       sym (before f r' k) ∙
       cong (realizeTransition o r') square ∙ after o g h
 
@@ -99,12 +107,14 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   private
     open SkewView I
+    module A = Category A
+    module C = Category C
 
   -- We go from A through C back to A. Start the machine at r and
-  -- inspect it later at o. To reuse the definition, reverseSkew
-  -- exchanges the roles of source and machine. Now before moves
-  -- between two resumptions and after moves between two stops.
-  -- Time still runs forward.
+  -- inspect it later at o. Exchanging the two levels with reverseSkew
+  -- puts the downward diagonal at the start (before, between
+  -- realizations) and the upward diagonal at the end (after, between
+  -- observations). Time still runs forward.
   ExcursionThroughConcrete : Type ℓ
   ExcursionThroughConcrete = ExcursionThroughAbstract (reverseSkew I)
 
@@ -115,6 +125,19 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     C [ R.concreteState r , O.concreteState o ] →
     A [ R.abstractState r , O.abstractState o ]
   observeTransition = ExcursionThroughAbstract.realizeTransition
+
+  -- Now h and k are machine runs from r to o and from r' to o'.
+  -- If running g then k agrees with running h then f, the two
+  -- reported source transitions agree. This is the same proof
+  -- with the roles of the two computations exchanged.
+  observeSquare : (E : ExcursionThroughConcrete) →
+    ∀ {r r' o o'} (g : R [ r , r' ]) (f : O [ o , o' ])
+    (h : C [ R.concreteState r , O.concreteState o ])
+    (k : C [ R.concreteState r' , O.concreteState o' ]) →
+    R.concreteTransition g C.⋆ k ≡ h C.⋆ O.concreteTransition f →
+    R.abstractTransition g A.⋆ observeTransition E r' o' k ≡
+      observeTransition E r o h A.⋆ O.abstractTransition f
+  observeSquare = ExcursionThroughAbstract.realizeSquare
 
 module _ {ℓ} (C : Computation {ℓ}) where
   -- With C implementing itself by the identity span, both witnesses

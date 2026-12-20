@@ -52,7 +52,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   toNaturalTransformation E .N-ob ((o , r) , h) = E .realizeTransition o r h
   toNaturalTransformation E .N-hom
     {((o , r) , h)} {((o' , r') , k)} ((f , g) , square) =
-    translateSquare E {o} {o'} {r} {r'} f g h k (sym square)
+    realizeSquare E {o} {o'} {r} {r'} f g h k (sym square)
 
   -- Conversely, read the component at a request as the machine run.
   -- To recover before, move the observation by f and hold r fixed.

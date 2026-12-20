@@ -83,7 +83,7 @@ module _ {ℓ} {A C : Computation {ℓ}}
     η : NatTrans (𝟙⟨ C ⟩) (R ∘F O)
     η .N-ob c = D .realizeTransition c (O ⟅ c ⟆) A.id
     η .N-hom {x} {y} f =
-      translateSquare D {x} {y} {O ⟅ x ⟆} {O ⟅ y ⟆}
+      realizeSquare D {x} {y} {O ⟅ x ⟆} {O ⟅ y ⟆}
         f (Functor.F-hom O f) A.id A.id
         (A.⋆IdR _ ∙ sym (A.⋆IdL _))
 
@@ -92,7 +92,7 @@ module _ {ℓ} {A C : Computation {ℓ}}
     ε : NatTrans (O ∘F R) T
     ε .N-ob a = U .realizeTransition (R ⟅ a ⟆) a C.id
     ε .N-hom {x} {y} f =
-      translateSquare U {R ⟅ x ⟆} {R ⟅ y ⟆} {x} {y}
+      realizeSquare U {R ⟅ x ⟆} {R ⟅ y ⟆} {x} {y}
         (Functor.F-hom R f) f C.id C.id
         (C.⋆IdR _ ∙ sym (C.⋆IdL _))
 
