@@ -11,9 +11,22 @@
   15 instructions within a millisecond, the whole step, including
   both switches, fits in that millisecond.
 
-  Each lag test selects a full subcategory of a comma category.
-  We keep every transition between admitted objects, so neither
-  lag test needs to be closed under composition.
+  The simplicity budget limits which observations and realizations
+  we admit for the composite. Here we accept a pair of observations
+  only if the bytecode transition connecting them takes at most
+  two instructions.
+
+  The two observations together with that transition (the lag)
+  form an object of the comma category. Testing the lag tells us
+  which objects to keep. We keep all morphisms between those
+  objects, so we get a full subcategory. Likewise for realizations.
+
+  We compose the commuting squares, not their lags. Each square
+  describes how both observations advance from one pair of safe
+  points to the next. When we compose two squares, the shared lag
+  becomes an internal edge. The initial and final lags still meet
+  their budgets, even though two instructions followed by two more
+  could exceed a budget of two.
 -}
 module Towers.Skew.Budget where
 
