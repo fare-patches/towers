@@ -45,6 +45,9 @@ module _ {ℓ} where
   module _ {A C : Computation {ℓ}} (I : Implementation A C) where
     open View I
 
+    -- Only fresh work f counts toward the concrete threshold.
+    -- Account for the initial lag d and carry the remaining lag e
+    -- forward after observing abstract progress.
     BoundedLiveness : Progress A ℓ → Progress C ℓ → Type ℓ
     BoundedLiveness P Q = (x : O.ob) {c z : Category.ob C}
       (d : C [ concrete x , c ]) (f : C [ c , z ]) → isProgress Q f →

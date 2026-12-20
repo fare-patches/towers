@@ -78,7 +78,7 @@ eventSurvives :
     ((λ x → x) , false) ⟧ ≡ false
 eventSurvives = refl
 
--- A Baumann-style unit would also have to supply a transition from
+-- A unit as in Baumann2025 would need a transition from
 -- some reported meaning to the unset state. No observation can do so.
 noReportReachesUnset : (c : Category.ob Effects) →
   A [ report ⟅ c ⟆ , (false , tt) ] → ⊥

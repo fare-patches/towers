@@ -22,6 +22,8 @@ module _ {ℓ} where
     AcceptableFuture : Type (ℓ-suc ℓ)
     AcceptableFuture = ∀ {y} → C [ x , y ] → Type ℓ
 
+    -- Every acceptable run has a progressing extension that remains
+    -- acceptable. A rooted family also accepts the identity.
     Productive : Progress C ℓ → AcceptableFuture → Type ℓ
     Productive progress acceptableFuture =
       ∀ {y} (f : C [ x , y ]) → acceptableFuture f →
@@ -43,7 +45,9 @@ module _ {ℓ} where
       Productive C _ concreteProgress acceptableFuture →
       Hit abstractProgress x acceptableFuture
 
-  -- Include the lag both at the start and at the hit.
+  -- The initial lag runs from the last observation to the current
+  -- state. This lag followed by some acceptable run must factor into
+  -- an observation of abstract progress followed by a new lag.
   Liveness : {A C : Computation {ℓ}} → Implementation A C →
     Progress A ℓ → Progress C ℓ → Type (ℓ-suc ℓ)
   Liveness {C = C} I = StrongLiveness (commaCompose I (idImpl C))

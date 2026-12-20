@@ -165,6 +165,9 @@ module _ {ℓ} (C : Computation {ℓ}) where
   can be given independently, even for spans with many possible
   observations or realizations of a state.
 
+  For a possible comparison via induced functors on arbitrary spans,
+  see the notes on Grandis2005 and Baumann2025 in towers.bib.
+
   Skew.Excursion.Properties gives the equivalent formulation on the
   comma composite.
 -}

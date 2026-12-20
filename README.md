@@ -35,8 +35,7 @@ witness is unique up to a path whenever one exists. See the [soundness proofs](T
 ## Reading the proofs
 
 Start with [Implementation](Towers/Implementation.agda), then read the
-[structural properties](Towers/Structural.agda). The [naming table](NAMING.md#structural-properties)
-relates them to the definitions in Cubical.
+[structural properties](Towers/Structural.agda).
 For topics split into submodules, import the parent module for both.
 For example, `Towers.Completeness` re-exports
 [the lifting conditions](Towers/Completeness/Base.agda) and
@@ -45,7 +44,7 @@ For example, `Towers.Completeness` re-exports
 The [annotated bibliography](towers.bib) connects the proofs to prior work
 and points out where the hypotheses differ.
 
-[Naming conventions](NAMING.md) distinguish existence from chosen witnesses.
+See [Naming in Towers](NAMING.md) for conventions and potential ambiguities.
 
 ## Papers and talks by François-René Rideau
 

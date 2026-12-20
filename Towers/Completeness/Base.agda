@@ -40,6 +40,9 @@ module ModalCompleteness (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
   open View I
   open Modality (ModalFamily.modalityAt D {ℓ}) using (◯)
 
+  -- The abstract test selects requests. The concrete test constrains
+  -- the run that answers each request. The caller supplies the starting
+  -- representative x and the implementation chooses the destination.
   Completeness : Test A → Test C → Type ℓ
   Completeness isSimpleA isSimpleC = (x : O.ob) {z : Category.ob A}
     (h : A [ φ ⟅ x ⟆ , z ]) → isSimpleA h → ◯ (Realization I isSimpleC x h)
@@ -59,6 +62,8 @@ module ModalCompleteness (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
     ◯ (Σ[ f ∈ O.Hom[ x , y ] ] Functor.F-hom φ {x} {y} f ≡
       subst (λ a → A [ φ ⟅ x ⟆ , a ]) p (Category.id A))
 
+-- Completeness and Convertibility supply witnesses. Their is-prefixed
+-- variants assert existence separately for each request.
 open ModalCompleteness identityFamily public
   using (Completeness; StepCompleteness; CompletenessForAllTransitions
         ; Convertibility)

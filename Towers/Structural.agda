@@ -1,7 +1,24 @@
 {-
-  Read the span from abstract to concrete. Totality concerns the
-  abstract leg and surjectivity the concrete leg. Agreement on the
-  concrete side determines an abstract meaning under injectivity.
+  Read A ← O → C as a relation from abstract states to concrete states.
+  Totality asks whether every input has an output, surjectivity whether
+  every output has an input. Functionality fixes the input and asks
+  for agreement of outputs. Injectivity asks the converse.
+
+  For example, two machine states may represent the same source state.
+  This violates functionality if the machine states are distinct, but
+  is compatible with injectivity. Even a single machine state may have
+  several witnesses with the same meaning. Soundness additionally
+  requires the concrete leg to embed states.
+
+  Locally, fix two representatives x and y. Apply the same questions
+  to the relation between transitions φ(x) → φ(y) and j(x) → j(y).
+  Thus local totality fixes the destination representative in advance,
+  whereas completeness lets the implementation choose it.
+
+  Local surjectivity is fullness of j. Local injectivity only requires
+  agreement of abstract transitions when concrete transitions agree.
+  Faithfulness of j requires agreement of the witnessing transitions
+  in O themselves. The renamings below give the Cubical vocabulary.
 -}
 module Towers.Structural where
 
@@ -30,6 +47,8 @@ module ModalLaws (D : ModalFamily) where
     ; locallyRightTotalCompose to fullCompose
     )
 
+-- Propositional truncation asserts existence for each request.
+-- The identity modality supplies a choice for each request.
 open ModalLaws propTruncFamily public
 open ModalLaws identityFamily public renaming
   ( totalId to splitTotalId
@@ -42,6 +61,8 @@ open ModalLaws identityFamily public renaming
   ; fullCompose to splitFullCompose
   )
 
+-- Functionality and Injectivity supply paths between states. Different
+-- paths may carry different information when states do not form a set.
 open R public using () renaming
   ( ◯LeftTotal to ◯Total
   ; ◯RightTotal to ◯Surjective

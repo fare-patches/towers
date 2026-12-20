@@ -67,6 +67,8 @@ module _ {ℓ} where
       C [ concrete x , z ] → Q.Terminal z →
       Σ[ oz ∈ ObservationWitness z ] P.Terminal (φ ⟅ oz .fst ⟆)
 
+    -- Once the source is enabled, every machine prefix must extend
+    -- to a run that makes observable progress at both levels.
     DeadEndFreedom : Type ℓ
     DeadEndFreedom = (x : O.ob) → P.Enabled (φ ⟅ x ⟆) →
       {z : Category.ob C} (f : C [ concrete x , z ]) →
@@ -74,6 +76,7 @@ module _ {ℓ} where
         Σ[ u ∈ O.Hom[ x , y ] ] (effect u ≡ (f ⋆⟨ C ⟩ g)) ×
           CC.isProgress (effect u) × AA.isProgress (Functor.F-hom φ u)
 
+    -- Here one such run suffices. The implementation chooses it.
     ProgressPreservation : Type ℓ
     ProgressPreservation =
       ProgressPreservationFor I AA.isProgress CC.isProgress

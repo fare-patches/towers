@@ -40,6 +40,9 @@ module _ {ℓ} {A C : Computation {ℓ}} where
       step : Category.ob A → Category.ob A → Type ℓ
       step b c = Σ[ f ∈ A [ b , c ] ] S f
 
+    -- Choose a representative x and a tested transition from a to
+    -- its meaning. The isomorphism below retains the endpoint path
+    -- information stored in AfterPrefix.
     DirectPrefix : Type ℓ
     DirectPrefix = Σ[ x ∈ View.O.ob I ] step a (View.φ I ⟅ x ⟆)
 

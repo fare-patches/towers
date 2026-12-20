@@ -62,7 +62,7 @@ the examples and counterexamples. The shared fixtures can be read in place.
   contributions with a reader who missed the design discussions in mind.
   Explain the problem, give an example, then explain what each witness
   records and where each hypothesis matters. Follow the
-  [comment conventions](NAMING.md#towers-conventions). Keep Cubical
+  [comment conventions](NAMING.md#principles). Keep Cubical
   examples independent of Towers.
 - [ ] **After merging `skew-implementation`**, email Roland Baumann.
   Link the merged work and ask how his lax maps for removing identity

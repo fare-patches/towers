@@ -17,6 +17,8 @@ open import Towers.Test
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open View I
 
+  -- Only the recovery suffix k must pass the test. The transition g
+  -- must account for the entire run, including the original prefix f.
   ObservabilityFrom : Test C → O.ob → Type ℓ
   ObservabilityFrom isSimple x =
     {z : Category.ob C} (f : C [ concrete x , z ]) →
@@ -60,6 +62,7 @@ module _ {ℓ} where
       BudgetedObservability budget =
         Observability I (λ f → isSimple f × budget f)
 
+      -- One bound must cover the recovery cost for every prefix.
       BoundedObservability : (∀ {x y} → C [ x , y ] → ℕ) → Type ℓ
       BoundedObservability cost = Σ[ n ∈ ℕ ]
         BudgetedObservability (within {C = C} cost n)
@@ -72,6 +75,8 @@ module _ {ℓ} where
       UniqueUpTo E = (x : O.ob) {z : Category.ob C} → C [ concrete x , z ] →
         (r s : Recovery isSimple z) → E (meaning r) (meaning s)
 
+      -- All simple recoveries from the same reachable state must
+      -- give meanings that agree up to E.
       StrongObservability : (Category.ob A → Category.ob A → Type ℓ) → Type ℓ
       StrongObservability E = Observability I isSimple × UniqueUpTo E
 

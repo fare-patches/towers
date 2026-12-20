@@ -11,7 +11,8 @@ open import Cubical.Categories.Category
 open import Towers.Implementation using (Computation)
 
 module _ {ℓ} where
-  -- Each property supplies its own tests on transitions.
+  -- A test can designate atomic steps. A transition may have several
+  -- factorizations into steps or none. Each property chooses its tests.
   Test : Computation {ℓ} → Type (ℓ-suc ℓ)
   Test C = ∀ {x y} → C [ x , y ] → Type ℓ
 

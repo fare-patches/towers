@@ -4,8 +4,7 @@
   Removing it would have to eliminate arbitrary admitted lags.
 
   Reassociation is invertible, while the unit maps go only one way
-  in general. Compare Szlachányi, Skew-monoidal categories and
-  bialgebroids (Szlachanyi2012 in towers.bib), Definition 2.1.
+  in general. Compare Szlachanyi2012, Definition 2.1, in towers.bib.
   There one map inserts a unit and the other removes one. Here both
   maps insert an identity layer.
   Baumann2025, §2.5, allows lax maps of spans to remove the layer
