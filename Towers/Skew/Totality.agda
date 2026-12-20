@@ -1,7 +1,8 @@
 {-
-  Can we observe the program from every machine state, or resume
-  on the machine from every program state, if we may first advance
-  within a given budget? We prove that each guarantee composes.
+  From any state of the concrete computation, can we advance within
+  budget to a state we can observe? From any state of the abstract
+  computation, can we advance within budget to a state we can
+  realize? We prove that each guarantee composes.
   The first layer keeps its original budget. The second layer's
   advance counts against a separate budget in the middle computation.
 
@@ -75,8 +76,8 @@ module _ {ℓ} {A C : Computation {ℓ}} where
       let d = subst-filler (step a) (sym p) (f , sf) (~ i)
       in p i , d .fst , d .snd , x , λ j → p (i ∧ j)
 
-  -- On the way up we may advance the machine before reading it.
-  -- On the way down we may advance the program before realizing it.
+  -- On the way up we may advance the concrete computation before observation.
+  -- On the way down we may advance the abstract computation before realization.
   TotalObservation : SkewImplementation A C → Test C → Type ℓ
   TotalObservation I = TotalAfter (observe I)
 
@@ -138,7 +139,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          (up down : Test M) where
   private module B = Budgeted U L up down
 
-  -- Observation starts below. S tests the machine run, up the
+  -- Observation starts below. S tests the concrete run, up the
   -- middle run needed before the upper layer can read its state.
   totalObservationCompose : {S : Test C} →
     TotalObservation U up → TotalObservation L S →
@@ -147,7 +148,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     totalAfterCompose (observe L) (observe U) {S} {up} lo
       (λ x → hi (View.concrete (observe L) x))
 
-  -- Realization starts above. S tests the source run, down the
+  -- Realization starts above. S tests the abstract run, down the
   -- middle run needed before the lower layer can resume.
   totalRealizationCompose : {S : Test A} →
     TotalRealization U S → TotalRealization L down →
