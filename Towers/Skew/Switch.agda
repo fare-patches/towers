@@ -11,7 +11,7 @@
   prepared to explain twelve steps. Any further work it needs to
   reach a source checkpoint comes out of its own recovery budget.
 
-  Start with switchCompose for one direction. twoWayCompose applies
+  Start with switchCompose for one direction. twoWaySwitchCompose applies
   it twice with the layers in opposite orders. The tests may express
   other constraints besides cost. Only the answers actually chosen
   by the switch have to pass the output test.
@@ -32,24 +32,19 @@ open import Towers.Skew.Discrepancy
 open SkewImplementation
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
-  private
-    module R = View (realize I)
-    module O = View (observe I)
+  open SkewView I
 
-  -- From realization r the caller has taken f to z. Choose recovery k
-  -- to observation o. Test k separately, but report an abstract h
-  -- accounting for f followed by k. rel says what counts as agreement.
+  -- A switch gives an ordinary observation answer with one extra
+  -- obligation. Its chosen abstract report h must pass output.
   SwitchAnswer : TransitionCorrespondence I → Test A → Test C →
-    (r : R.O.ob) {z : Category.ob C} → C [ R.concrete r , z ] → Type ℓ
-  SwitchAnswer rel output recovery r {z} f =
-    Σ[ o ∈ O.O.ob ] Σ[ k ∈ C [ z , O.φ ⟅ o ⟆ ] ] recovery k ×
-    (Σ[ h ∈ A [ R.φ ⟅ r ⟆ , O.concrete o ] ]
-      output h × rel r o h (f ⋆⟨ C ⟩ k))
+    (r : R.ob) {z : Category.ob C} → C [ R.concreteState r , z ] → Type ℓ
+  SwitchAnswer rel output recovery =
+    ObservationAnswer I (λ r o h f → output h × rel r o h f) recovery
 
   -- The input test applies to f alone. Every admitted f needs an answer.
   BoundedSwitch : TransitionCorrespondence I → Test C → Test A → Test C → Type ℓ
   BoundedSwitch rel input output recovery =
-    (r : R.O.ob) {z : Category.ob C} (f : C [ R.concrete r , z ]) →
+    (r : R.ob) {z : Category.ob C} (f : C [ R.concreteState r , z ]) →
     input f → SwitchAnswer rel output recovery r f
 
   -- An immediate request to switch back is the case f = identity.
@@ -63,11 +58,11 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 
   -- One sufficient condition bounds every explanation. Combine the
   -- input and recovery tests before applying that stronger hypothesis.
-  switchFromBounds :
+  switchFromEffectBound :
     {rel : TransitionCorrespondence I} {P S T : Test C} {Q : Test A} →
     ComposableTests {C = C} P S T → ForwardObservation I rel S →
     BoundsEffects I rel T Q → BoundedSwitch rel P Q S
-  switchFromBounds add report bound r f sf with report r f
+  switchFromEffectBound add report bound r f sf with report r f
   ... | o , k , sk , h , e =
     o , k , sk , h , bound r o h _ e (add f k sf sk) , e
 
@@ -75,7 +70,7 @@ module _ {ℓ} (C : Computation {ℓ}) where
   switchId : (P S : Test C) → (∀ {x} → S (Category.id C {x})) →
     BoundedSwitch (aligned (idImpl C)) (alignedEffects (idImpl C)) P P S
   switchId P S ids x {y} f sf =
-    y , Category.id C , ids , f , sf , f , refl , sym (Category.⋆IdR C f)
+    y , Category.id C , ids , f , sf , f , sym (Category.⋆IdR C f) , refl
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)
@@ -85,8 +80,6 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          where
   private module B = Budgeted U L up down
 
-  -- Only the incoming lag is prepended to the middle work. The upper
-  -- switch supplies the outgoing lag and accounts for it in its effect.
   -- below explains f followed by k as m. Prepend the stored lag d
   -- before asking upper. It appends u and reports h. The answer keeps
   -- k as concrete recovery and stores u in the composite observation.
@@ -116,20 +109,28 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C)
          (up : TransitionCorrespondence I)
          (down : TransitionCorrespondence (reverseSkew I))
          (a : SwitchBudget A) (c : SwitchBudget C) where
-  -- The two directions may use different correspondences. TwoWay
+  -- The two directions may use different correspondences. TwoWaySwitch
   -- alone does not say they undo one another.
-  TwoWay : Type ℓ
-  TwoWay = BoundedSwitch I up (c .input) (a .output) (c .recovery) ×
+  TwoWaySwitch : Type ℓ
+  TwoWaySwitch = BoundedSwitch I up (c .input) (a .output) (c .recovery) ×
     BoundedSwitch (reverseSkew I) down (a .input) (c .output) (a .recovery)
 
-  bothReturns : (∀ {x} → a .input (Category.id A {x})) →
-    (∀ {x} → c .input (Category.id C {x})) → TwoWay →
+  twoWayReturns : (∀ {x} → a .input (Category.id A {x})) →
+    (∀ {x} → c .input (Category.id C {x})) → TwoWaySwitch →
     (∀ r → BoundedReturn I up (a .output) (c .recovery) r) ×
     (∀ o → BoundedReturn (reverseSkew I) down (c .output) (a .recovery) o)
-  bothReturns idsA idsC (hi , lo) =
-    switchReturn I {up} {c .input} {c .recovery} {a .output} idsC hi ,
+  twoWayReturns idsA idsC (goUp , goDown) =
+    switchReturn I {up} {c .input} {c .recovery} {a .output} idsC goUp ,
     switchReturn (reverseSkew I) {down} {a .input} {a .recovery}
-      {c .output} idsA lo
+      {c .output} idsA goDown
+
+-- At the previous switch, the sender had to recover before it could
+-- continue. At this switch it reports what happened since. The receiver
+-- must accept the two transitions together, in that order.
+AcceptsReportAfterRecovery : ∀ {ℓ} {M : Computation {ℓ}} →
+  SwitchBudget M → SwitchBudget M → Type ℓ
+AcceptsReportAfterRecovery {M = M} receiver sender =
+  ComposableTests {C = M} (sender .recovery) (sender .output) (receiver .input)
 
 -- Each layer sets its own middle budget. Neither test has to be
 -- closed under composition. The two directions spend different lags.
@@ -146,19 +147,20 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     down = n .recovery
     module B = Budgeted U L up down
 
-  -- m is the upper layer's contract on M and n the lower layer's.
-  -- Going up, n.recovery followed by n.output must fit m.input.
-  -- Going down, m.recovery followed by m.output must fit n.input.
-  twoWayCompose :
-    ComposableTests {C = M} down (n .output) (m .input) →
-    ComposableTests {C = M} up (m .output) (n .input) →
-    TwoWay U u uʳ a m → TwoWay L l lʳ n c →
-    TwoWay B.composite (compositeEffects U L up down u l)
+  -- u and l explain concrete work going up. uʳ and lʳ explain
+  -- abstract work going down. m and n are the upper and lower
+  -- layers' respective budgets for the same middle computation M.
+  -- Going up, m receives from n. Going down, n receives from m.
+  twoWaySwitchCompose :
+    AcceptsReportAfterRecovery m n → AcceptsReportAfterRecovery n m →
+    TwoWaySwitch U u uʳ a m → TwoWaySwitch L l lʳ n c →
+    TwoWaySwitch B.composite (compositeEffects U L up down u l)
       (compositeEffects (reverseSkew L) (reverseSkew U) down up lʳ uʳ) a c
-  twoWayCompose addUp addDown (hi , hiʳ) (lo , loʳ) =
+  twoWaySwitchCompose addUp addDown
+      (upperUp , upperDown) (lowerUp , lowerDown) =
     switchCompose U L up down u l
       {c .input} {c .recovery} {n .output} {m .input} {a .output}
-      addUp hi lo ,
+      addUp upperUp lowerUp ,
     switchCompose (reverseSkew L) (reverseSkew U) down up lʳ uʳ
       {a .input} {a .recovery} {m .output} {n .input} {c .output}
-      addDown loʳ hiʳ
+      addDown lowerDown upperDown

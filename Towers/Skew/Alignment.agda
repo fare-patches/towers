@@ -25,7 +25,7 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Observation.Base
 open import Towers.Skew.Base
-open import Towers.Skew.Prefix using (prefixed)
+open import Towers.Skew.Prefix using (prefixed; withIdentityPrefix)
 open import Towers.Skew.Forward
 open import Towers.Skew.Discrepancy using (BoundedReturn)
 
@@ -61,7 +61,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   returnAtPrefix : (∀ {c} → S (Category.id C {c})) →
     ∀ r → BoundedReturn commaAligned commaEffects P (identityLag C) r
   returnAtPrefix ids (((a , x) , p) , sp) =
-    (((V.concrete x , x) , Category.id C) , ids) ,
+    withIdentityPrefix (converseSpan I) S ids x ,
     Category.id C , (refl , refl) , p , sp , V.O.id ,
     (cong (λ u → p ⋆⟨ A ⟩ u) (Functor.F-id V.φ) ∙ Category.⋆IdR A p) ,
     (Functor.F-id V.j ∙ sym (Category.⋆IdL C (Category.id C)))
@@ -69,9 +69,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- obs supplies k after f. Put k inside the new observation at z.
   -- The extra transition required outside that observation is now
   -- the identity. The report still includes the incoming prefix p.
-  observeComma : Observability I S →
+  storeRecovery : Observability I S →
     ForwardObservation commaAligned commaEffects (identityLag C)
-  observeComma obs (((a , x) , p) , _) {z} f with obs x f
+  storeRecovery obs (((a , x) , p) , _) {z} f with obs x f
   ... | y , g , k , sk , eq =
     (((z , y) , k) , sk) , Category.id C , (refl , refl) ,
     (p ⋆⟨ A ⟩ Functor.F-hom V.φ g) , g , refl ,
@@ -84,7 +84,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
     ForwardObservation commaAligned commaEffects (identityLag C) →
     Observability I S
   recoverObservation ids report x {z} f
-    with report (((V.φ ⟅ x ⟆ , x) , Category.id A) , ids) f
+    with report (withIdentityPrefix I P ids x) f
   ... | (((w , y) , k) , sk) , d , (p , q) , _ , g , _ , eq =
     let t , st , e = subst (λ (u : Σ[ b ∈ Category.ob C ] C [ z , b ]) →
           Σ[ t ∈ C [ u .fst , V.concrete y ] ]
@@ -104,13 +104,13 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
     ForwardObservation (reverseSkew skew)
       (commaEffects (converseSpan I) S P) (identityLag A)
 
-  switchBoth : ObservabilityAndRealizability I P S → ExactSwitches
-  switchBoth (obs , real) =
-    observeComma I P S obs , observeComma (converseSpan I) S P real
+  storeBothRecoveries : ObservabilityAndRealizability I P S → ExactSwitches
+  storeBothRecoveries (obs , real) =
+    storeRecovery I P S obs , storeRecovery (converseSpan I) S P real
 
-  recoverBoth : (∀ {a} → P (Category.id A {a})) →
+  recoverBothDirections : (∀ {a} → P (Category.id A {a})) →
     (∀ {c} → S (Category.id C {c})) →
     ExactSwitches → ObservabilityAndRealizability I P S
-  recoverBoth idA idC (obs , real) =
+  recoverBothDirections idA idC (obs , real) =
     recoverObservation I P S idA obs ,
     recoverObservation (converseSpan I) S P idC real

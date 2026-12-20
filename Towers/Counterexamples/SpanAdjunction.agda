@@ -46,9 +46,7 @@ open SkewImplementation
 open SpanMap
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
-  private
-    module R = View (realize I)
-    module O = View (observe I)
+  open SkewView I
 
   -- For each a, realize a and observe it back as a. The map out of
   -- the identity span supplies both witnesses.
@@ -64,15 +62,15 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   unit→total η a = (η .map ⟅ a ⟆) .fst .fst , λ i → η .leg₁ i ⟅ a ⟆
 
   -- Every realization of the observed meaning has the same state.
-  returns : CounitCell → (o : O.O.ob) (r : R.O.ob) →
-    O.concrete o ≡ R.φ ⟅ r ⟆ → R.concrete r ≡ O.φ ⟅ o ⟆
+  returns : CounitCell → (o : O.ob) (r : R.ob) →
+    O.abstractState o ≡ R.abstractState r → R.concreteState r ≡ O.concreteState o
   returns ε o r p =
     let z = (o , r) , p
     in sym (λ i → ε .leg₂ i ⟅ z ⟆) ∙ (λ i → ε .leg₁ i ⟅ z ⟆)
 
   cells→functional : UnitCell → CounitCell → Functionality (realize I)
   cells→functional η ε x y p =
-    let a = R.φ ⟅ x ⟆
+    let a = R.abstractState x
         o = (η .map ⟅ a ⟆) .fst .snd
         q = λ i → η .leg₂ i ⟅ a ⟆
     in returns ε o x q ∙ sym (returns ε o y (q ∙ p))

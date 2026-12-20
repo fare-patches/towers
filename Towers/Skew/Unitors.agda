@@ -11,11 +11,13 @@
   Consider the witnesses and the transitions between them. When
   the identity layer comes first, removal is left adjoint to
   insertion. When it comes last, removal is right adjoint to
-  insertion. The lags
-  are the components of the natural transformations comparing the
-  displaced endpoints. This gives the comparisons used for lax maps
-  of spans in Baumann2025, §2.5, here with tested lags. Strict removal
-  can fail (Towers.Counterexamples.SkewUnit).
+  insertion. The lags compare the displaced endpoints, one per
+  witness. Together they form natural transformations.
+
+  Both maps of spans here insert a layer. In Szlachanyi2012,
+  Definition 2.1, one inserts and one removes. Baumann2025, §2.5,
+  allows a lag on removal via lax maps of spans. Here the lag must
+  also pass a test. Strict removal can fail (see SkewUnit).
 -}
 module Towers.Skew.Unitors where
 
@@ -30,7 +32,7 @@ open import Cubical.Categories.Span.Map using (SpanMap)
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Comma
-open import Towers.Skew.Laws using (insertLeft; insertRight)
+open import Towers.Skew.Prefix using (prefixed; withIdentityPrefix)
 
 open Functor
 open NatTrans
@@ -45,8 +47,21 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
     module A = Category A
     module C = Category C
 
+  -- Pair x with its abstract state and an empty abstract prefix.
+  insertLeft : (P : Test A) → (∀ {x} → P (A.id {x})) →
+    SpanMap I (prefixed I P)
+  insertLeft P ids .map .F-ob = withIdentityPrefix I P ids
+  insertLeft P ids .map .F-hom f =
+    (φ .F-hom f , f) , A.⋆IdL _ ∙ sym (A.⋆IdR _)
+  insertLeft P ids .map .F-id = ΣPathP
+    (ΣPathP (φ .F-id , refl) , isProp→PathP (λ _ → A.isSetHom _ _) _ _)
+  insertLeft P ids .map .F-seq f g = ΣPathP
+    (ΣPathP (φ .F-seq f g , refl) , isProp→PathP (λ _ → A.isSetHom _ _) _ _)
+  insertLeft P ids .leg₁ = Functor≡ (λ _ → refl) (λ _ → refl)
+  insertLeft P ids .leg₂ = Functor≡ (λ _ → refl) (λ _ → refl)
+
   module _ (P : Test A) where
-    private module L = View (restrictedCommaCompose (idImpl A) I P)
+    private module L = View (prefixed I P)
 
     -- z packages ((a , x) , d) with evidence that P allows d.
     -- Keep x. The abstract endpoint moves from a to φ x along d.
@@ -68,7 +83,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
     -- A morphism into an inserted identity is determined by its
     -- second component. The square forces the first component.
     leftAdjunction : (ids : ∀ {x} → P (A.id {x})) →
-      removeLeft ⊣ (insertLeft I P ids .map)
+      removeLeft ⊣ (insertLeft P ids .map)
     leftAdjunction _ .adjIso {c = z} .fun g =
       ((leftLag ⟦ z ⟧ A.⋆ F-hom φ g) , g) , sym (A.⋆IdR _)
     leftAdjunction _ .adjIso .inv f = f .fst .snd
@@ -81,6 +96,19 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
         sym (A.⋆Assoc _ _ _) , refl) ,
         isProp→PathP (λ _ → A.isSetHom _ _) _ _)
     leftAdjunction _ .adjNatInC _ _ = refl
+
+  -- Pair x with its concrete state and an empty concrete lag.
+  insertRight : (S : Test C) → (∀ {x} → S (C.id {x})) →
+    SpanMap I (restrictedCommaCompose I (idImpl C) S)
+  insertRight S ids .map .F-ob x = (((x , concrete x) , C.id) , ids)
+  insertRight S ids .map .F-hom f =
+    (f , effect f) , C.⋆IdL _ ∙ sym (C.⋆IdR _)
+  insertRight S ids .map .F-id = ΣPathP
+    (ΣPathP (refl , j .F-id) , isProp→PathP (λ _ → C.isSetHom _ _) _ _)
+  insertRight S ids .map .F-seq f g = ΣPathP
+    (ΣPathP (refl , j .F-seq f g) , isProp→PathP (λ _ → C.isSetHom _ _) _ _)
+  insertRight S ids .leg₁ = Functor≡ (λ _ → refl) (λ _ → refl)
+  insertRight S ids .leg₂ = Functor≡ (λ _ → refl) (λ _ → refl)
 
   module _ (S : Test C) where
     private module R = View (restrictedCommaCompose I (idImpl C) S)
@@ -104,7 +132,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
     -- component g determines the second. Follow the concrete effect
     -- of g by the stored lag of z. This reverses the adjunction above.
     rightAdjunction : (ids : ∀ {x} → S (C.id {x})) →
-      (insertRight I S ids .map) ⊣ removeRight
+      (insertRight S ids .map) ⊣ removeRight
     rightAdjunction _ .adjIso .fun f = f .fst .fst
     rightAdjunction _ .adjIso {d = z} .inv g =
       (g , (effect g C.⋆ rightLag ⟦ z ⟧)) , C.⋆IdL _

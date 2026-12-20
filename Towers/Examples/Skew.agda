@@ -154,14 +154,15 @@ private
       reports (alignedEffects flags)) idle
   bothFlags = forwardCompose layer layer down up
     reports (alignedEffects flags) {idle}
-    setSecond (alignedForward flags {idle} (observableId M idle refl))
+    setSecond
+    (observability→forwardObservation flags {idle} (observableId M idle refl))
 
-  initial : View.O.ob (realize F.composite)
+  initial : SkewView.R.ob F.composite
   initial = ((((false , false) , mid) , first) , refl)
 
 bothFlagsReported :
-  bothFlags initial {mid} (Category.id M) .snd .snd .snd .fst ≡
-  (first ⋆⟨ M ⟩ second)
+  let _ , _ , _ , h , _ = bothFlags initial {mid} (Category.id M)
+  in h ≡ (first ⋆⟨ M ⟩ second)
 bothFlagsReported = refl
 
 -- Supply both checkpoints directly. No concrete work occurs between

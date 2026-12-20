@@ -31,9 +31,7 @@ open SkewImplementation
 open Excursion using (takeHome)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
-  private
-    module R = View (realize I)
-    module O = View (observe I)
+  open SkewView I
 
   -- A correspondence can admit several explanations of a transition, or
   -- none. A switch needs one explanation at the checkpoint it reaches.
@@ -41,38 +39,46 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- arguments are the proposed abstract explanation h and the
   -- concrete transition f it explains.
   TransitionCorrespondence : Type (ℓ-suc ℓ)
-  TransitionCorrespondence = (r : R.O.ob) (o : O.O.ob) →
-    A [ R.φ ⟅ r ⟆ , O.concrete o ] →
-    C [ R.concrete r , O.φ ⟅ o ⟆ ] → Type ℓ
+  TransitionCorrespondence = (r : R.ob) (o : O.ob) →
+    A [ R.abstractState r , O.abstractState o ] →
+    C [ R.concreteState r , O.concreteState o ] → Type ℓ
 
   -- Every natural observation gives a correspondence by its graph.
   observedEffects : ExcursionThroughConcrete I → TransitionCorrespondence
   observedEffects read r o h f = read .takeHome r o f ≡ h
 
-  -- The caller fixes r and f. Choose a recovery k from its endpoint z
-  -- to an observation o. Only k must pass small. Relate h to f ⋆ k.
+  -- Starting at r, the concrete transition f stops at z. Choose an
+  -- observation o reachable by a recovery k passing S. Report h for
+  -- the whole transition, including the work done to reach o.
+  ObservationAnswer : TransitionCorrespondence → Test C →
+    (r : R.ob) {z : Category.ob C} → C [ R.concreteState r , z ] → Type ℓ
+  ObservationAnswer rel S r {z} f =
+    Σ[ o ∈ O.ob ] Σ[ k ∈ C [ z , O.concreteState o ] ] S k ×
+    (Σ[ h ∈ A [ R.abstractState r , O.abstractState o ] ]
+      rel r o h (f ⋆⟨ C ⟩ k))
+
   ForwardObservation : TransitionCorrespondence → Test C → Type ℓ
-  ForwardObservation relates small =
-    (r : R.O.ob) {z : Category.ob C} (f : C [ R.concrete r , z ]) →
-    Σ[ o ∈ O.O.ob ] Σ[ k ∈ C [ z , O.φ ⟅ o ⟆ ] ] small k ×
-    (Σ[ h ∈ A [ R.φ ⟅ r ⟆ , O.concrete o ] ] relates r o h (f ⋆⟨ C ⟩ k))
+  ForwardObservation rel S =
+    (r : R.ob) {z : Category.ob C} (f : C [ R.concreteState r , z ]) →
+    ObservationAnswer rel S r f
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   private module V = View I
 
+  -- First lift f to a witness transition g, then read off h.
   alignedEffects : TransitionCorrespondence (aligned I)
   alignedEffects x y h f = Σ[ g ∈ V.O [ x , y ] ]
-    (Functor.F-hom V.φ g ≡ h) × (V.effect g ≡ f)
+    (V.effect g ≡ f) × (Functor.F-hom V.φ g ≡ h)
 
-  alignedForward : {S : Test C} → Observability I S →
+  observability→forwardObservation : {S : Test C} → Observability I S →
     ForwardObservation (aligned I) alignedEffects S
-  alignedForward obs x f with obs x f
-  ... | y , g , k , sk , p = y , k , sk , Functor.F-hom V.φ g , g , refl , p
+  observability→forwardObservation obs x f with obs x f
+  ... | y , g , k , sk , p = y , k , sk , Functor.F-hom V.φ g , g , p , refl
 
-  forward→observable : {S : Test C} →
+  forwardObservation→observability : {S : Test C} →
     ForwardObservation (aligned I) alignedEffects S → Observability I S
-  forward→observable report x f with report x f
-  ... | y , k , sk , _ , g , _ , p = y , g , k , sk , p
+  forwardObservation→observability report x f with report x f
+  ... | y , k , sk , _ , g , p , _ = y , g , k , sk , p
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)
@@ -82,14 +88,13 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          where
   private
     module B = Budgeted U L up down
-    module R = View (realize L)
-    module O = View (observe L)
+    open SkewView L
 
   -- The upper layer sees the incoming realization lag, the reported
   -- middle work, then its own observation lag. Only the lags are tested.
   compositeEffects : TransitionCorrespondence B.composite
   compositeEffects (((r , s) , d) , _) (((v , o) , u) , _) h f =
-    Σ[ m ∈ M [ R.φ ⟅ s ⟆ , O.concrete v ] ]
+    Σ[ m ∈ M [ R.abstractState s , O.abstractState v ] ]
       lo s v m f × hi r o h ((d ⋆⟨ M ⟩ m) ⋆⟨ M ⟩ u)
 
   -- Read the proof from the bottom layer upwards. below extends f

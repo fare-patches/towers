@@ -83,17 +83,17 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   -- First resume below. From that particular representative, lift the
   -- middle transition required to resume above. The resulting concrete
   -- budget may be larger than either input budget.
-  resumeCompose : {middle : Test M} {first second combined : Test C} →
+  resumptionExactCompose : {middle : Test M} {first second combined : Test C} →
     ComposableTests {C = C} first second combined →
     StrongRealizability (realize L) middle second →
     Resumption U middle → Resumption L first →
     Resumption composeExact combined
-  resumeCompose {middle} {second = second} combine liftMiddle hi lo
+  resumptionExactCompose {middle} {second = second} combine liftMiddle hi lo
     ((v , u) , p) with hi u | lo v
   ... | r , e , d , sd | s , q , g , sg
     with liftAlong (realize L) {middle} {second} liftMiddle s (q ∙ p) d sd
   ... | w , k , sk , match , _ =
-    ((r , w) , sym match) , e , (g ⋆⟨ C ⟩ View.effect (realize L) k) ,
+    ((r , w) , sym match) , e , (g ⋆⟨ C ⟩ SkewView.R.concreteTransition L k) ,
     combine g _ sg sk
 
 private
@@ -101,11 +101,11 @@ private
   exact = composeExact upper lower
 
 -- The last component would identify the middle states 00 and 10.
-noExactObservation : View.O.ob (observe exact) → ⊥
+noExactObservation : SkewView.O.ob exact → ⊥
 noExactObservation z =
   true≢false (sym (cong (λ (x : Category.ob M) → x .fst) (z .snd)))
 
 -- In the opposite direction it would identify 10 and 11.
-noExactRealization : View.O.ob (realize exact) → ⊥
+noExactRealization : SkewView.R.ob exact → ⊥
 noExactRealization z =
   true≢false (sym (cong (λ (x : Category.ob M) → x .snd) (z .snd)))

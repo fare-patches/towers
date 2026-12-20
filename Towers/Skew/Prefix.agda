@@ -54,6 +54,13 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   prefixed : Implementation A C
   prefixed = restrictedCommaCompose (idImpl A) I S
 
+  -- A checkpoint we already have needs no advance. This is also
+  -- how insertLeft in Skew.Unitors inserts an identity layer.
+  withIdentityPrefix : (∀ {a} → S (Category.id A {a})) →
+    View.O.ob I → View.O.ob prefixed
+  withIdentityPrefix ids x =
+    (((View.φ I ⟅ x ⟆ , x) , Category.id A) , ids)
+
   private
     open View I
     module P = View prefixed
@@ -63,14 +70,10 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
     step a b = Σ[ f ∈ A [ a , b ] ] S f
 
     module _ (a : Category.ob A) where
-      -- In direct, f starts at a and ends at the A-state of x.
-      -- AfterPrefix names its target separately (see afterPrefixIso
-      -- in Skew.Totality). The fiber below names its source separately.
-      direct = Σ[ x ∈ O.ob ] step a (φ ⟅ x ⟆)
-
-      -- The stored prefix f starts at b. Use the path p from b to a
-      -- to transport both f and its evidence sf to the requested source.
-      source : Iso (fiber (Functor.F-ob P.φ) a) direct
+      -- DirectPrefix fixes both endpoints. The fiber names the
+      -- source b separately. Transport f and its evidence sf from
+      -- b to a along p. afterPrefixIso handles the other endpoint.
+      source : Iso (fiber (Functor.F-ob P.φ) a) (DirectPrefix I S a)
       source .fun ((((b , x) , f) , sf) , p) =
         x , subst (λ z → step z (φ ⟅ x ⟆)) p (f , sf)
       source .inv (x , f , sf) = (((a , x) , f) , sf) , refl
@@ -119,7 +122,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 -- We must start with no branch already chosen. Suppose a can go to
 -- either b or c and the branches never meet. A witness at a that
 -- already promises to go to b cannot honor a request to go to c.
--- See arbitraryStartsFail in Towers.Counterexamples.BranchChoice.
+-- See arbitraryPrefixesFail in Towers.Counterexamples.BranchChoice.
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
          (S : Test C) (ids : ∀ {c} → S (Category.id C {c})) where
@@ -131,26 +134,22 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
     module V = View I
     module C = Category C
 
-  -- Keep the original observation x. The hypothesis ids lets us
-  -- use the identity as its prefix without spending any steps.
-  exactPoint : V.O.ob → View.O.ob P
-  exactPoint x = (((V.concrete x , x) , C.id) , ids)
-
-  -- Start at exactPoint x, with identity lag. Lift any concrete transition
-  -- f ending at z. Its destination in P records how to continue
+  -- Starting at x with no lag, lift any concrete transition f
+  -- ending at z. Its destination in P records how to continue
   -- from z to an observation. S tests that continuation.
   -- Unit* imposes no further test on the resulting abstract transition.
-  StrongRealizabilityFromObservations : Type ℓ
-  StrongRealizabilityFromObservations = (x : V.O.ob) {z : C.ob}
+  StrongRealizabilityAtIdentityPrefixes : Type ℓ
+  StrongRealizabilityAtIdentityPrefixes = (x : V.O.ob) {z : C.ob}
     (f : C [ V.concrete x , z ]) →
-    Realization P (λ _ → Unit* {ℓ}) (exactPoint x) f
+    Realization P (λ _ → Unit* {ℓ})
+      (withIdentityPrefix (converseSpan I) S ids x) f
 
   -- Recovery k reaches observation y and passes S by sk. The concrete
   -- effect of g is f followed by k. This equality eq supplies the
   -- commuting square from the identity prefix at x to k at z.
-  observable→strongRealizabilityFromObservations :
-    Observability I S → StrongRealizabilityFromObservations
-  observable→strongRealizabilityFromObservations obs x {z} f with obs x f
+  liftFromObservation :
+    Observability I S → StrongRealizabilityAtIdentityPrefixes
+  liftFromObservation obs x {z} f with obs x f
   ... | y , g , k , sk , eq =
     (((z , y) , k) , sk) ,
     ((f , g) , C.⋆IdL (V.effect g) ∙ eq) , tt* , refl , refl
@@ -158,9 +157,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- The lift returns h ending at w, with paths p and q identifying
   -- w and h with z and f. Transport k, its test evidence and the
   -- equation from the square together to recover the requested transition.
-  strongRealizabilityFromObservations→observable :
-    StrongRealizabilityFromObservations → Observability I S
-  strongRealizabilityFromObservations→observable liftTransition x {z} f with liftTransition x f
+  observeFromLift :
+    StrongRealizabilityAtIdentityPrefixes → Observability I S
+  observeFromLift liftTransition x {z} f with liftTransition x f
   ... | (((w , y) , k) , sk) , ((h , g) , square) , _ , p , q =
     y , g , subst (λ (a : Σ[ b ∈ C.ob ] C [ V.concrete x , b ]) →
       Σ[ d ∈ C [ a .fst , V.concrete y ] ]

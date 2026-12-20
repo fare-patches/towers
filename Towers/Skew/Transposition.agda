@@ -30,21 +30,20 @@ open Excursion
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   private
-    module R = View (realize I)
-    module O = View (observe I)
+    open SkewView I
     module A = Category A
     module C = Category C
 
     -- Keep the same witnesses. Exchange abstract and concrete effects.
-    interpreting : Functor R.O R.O → SkewImplementation C A
+    interpreting : Functor R R → SkewImplementation C A
     interpreting T .observe = S.converseSpan (observe I)
-    interpreting T .realize = S.span R.O R.j (R.φ ∘F T)
+    interpreting T .realize = S.span R R.j (R.φ ∘F T)
 
   -- Keep the original observation o and realization r as endpoints.
   -- Read the concrete transition ending at r as an abstract transition
   -- ending at the meaning of T r. This is why interpreting changes
   -- the abstract leg of realization while retaining its concrete leg.
-  TransitionInterpretation : Functor R.O R.O → Type ℓ
+  TransitionInterpretation : Functor R R → Type ℓ
   TransitionInterpretation T = ExcursionThroughAbstract (interpreting T)
 
   -- advance assigns each r a transition to T r. Naturality says that
@@ -52,16 +51,16 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- after it, using T on the change. P and S test the abstract and
   -- concrete projections of that same transition.
   record AdjunctionUpToSimple (P : Test A) (S : Test C)
-      (T : Functor R.O R.O) (advance : NatTrans (𝟙⟨ R.O ⟩) T) : Type ℓ where
+      (T : Functor R R) (advance : NatTrans (𝟙⟨ R ⟩) T) : Type ℓ where
     no-eta-equality
     field
       down : ExcursionThroughAbstract I
       up : TransitionInterpretation T
-      abstractSimple : ∀ r → P (Functor.F-hom R.φ (advance ⟦ r ⟧))
-      concreteSimple : ∀ r → S (R.effect (advance ⟦ r ⟧))
+      abstractSimple : ∀ r → P (R.abstractTransition (advance ⟦ r ⟧))
+      concreteSimple : ∀ r → S (R.concreteTransition (advance ⟦ r ⟧))
 
-    interpretTransition : ∀ o r → C [ O.φ ⟅ o ⟆ , R.concrete r ] →
-      A [ O.concrete o , R.φ ⟅ T ⟅ r ⟆ ⟆ ]
+    interpretTransition : ∀ o r → C [ O.concreteState o , R.concreteState r ] →
+      A [ O.abstractState o , R.abstractState (T ⟅ r ⟆) ]
     interpretTransition = up .takeHome
 
     field
@@ -69,12 +68,12 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
       -- realization r, then interpret the transition up to T r.
       abstractRoundtripRecovery : ∀ o r h →
         interpretTransition o r (down .takeHome o r h)
-          ≡ h A.⋆ Functor.F-hom R.φ (advance ⟦ r ⟧)
+          ≡ h A.⋆ R.abstractTransition (advance ⟦ r ⟧)
       -- Interpret the concrete transition f first, then realize the result
       -- directly to T r. The same advance accounts for both recoveries.
       concreteRoundtripRecovery : ∀ o r f →
         down .takeHome o (T ⟅ r ⟆) (interpretTransition o r f)
-          ≡ f C.⋆ R.effect (advance ⟦ r ⟧)
+          ≡ f C.⋆ R.concreteTransition (advance ⟦ r ⟧)
 
   open AdjunctionUpToSimple
 
@@ -82,9 +81,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- Fix o and r. With T the identity and no advance, down and up
   -- land at the original endpoints and each undoes the other.
   exactTransposition : {P : Test A} {S : Test C} →
-    AdjunctionUpToSimple P S (𝟙⟨ R.O ⟩) (idTrans (𝟙⟨ R.O ⟩)) →
-    ∀ o r → Iso (A [ O.concrete o , R.φ ⟅ r ⟆ ])
-                (C [ O.φ ⟅ o ⟆ , R.concrete r ])
+    AdjunctionUpToSimple P S (𝟙⟨ R ⟩) (idTrans (𝟙⟨ R ⟩)) →
+    ∀ o r → Iso (A [ O.abstractState o , R.abstractState r ])
+                (C [ O.concreteState o , R.concreteState r ])
   exactTransposition adj o r = iso
     (adj .down .takeHome o r) (interpretTransition adj o r)
     (λ f → adj .concreteRoundtripRecovery o r f ∙

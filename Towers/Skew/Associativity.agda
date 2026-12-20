@@ -1,20 +1,19 @@
 {-
   Grouping three layers in either order gives the same answer to a
-  switch request, including the work at both interfaces. Inserting
-  an identity layer is also possible if its budget allows doing
-  nothing. Removing it is a separate problem.
+  switch request, including the work at both interfaces. We show
+  how to regroup the checkpoints, then the answers, and finally
+  that the switching procedures themselves agree.
 
   For example, group a compiler with a bytecode interpreter first,
   or group the interpreter with a machine emulator first. A debugger
   still has to account for the same bytecode and machine transitions.
   Changing the parentheses changes only where we store them.
 
-  Reassociation is an isomorphism of spans. Both unit maps here
-  insert a layer. In Szlachanyi2012, Definition 2.1, one inserts and
-  one removes. Baumann2025, §2.5, allows the endpoint to change by
-  the lag itself on removal. See Skew.Unitors for that comparison.
+  Reassociation is an isomorphism of spans. It acts in opposite
+  directions on observations and realizations since we compose the
+  layers in opposite orders. See Skew.Unitors for identity layers.
 -}
-module Towers.Skew.Laws where
+module Towers.Skew.Associativity where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism using (Iso)
@@ -22,7 +21,6 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Span.Base using (SpanIso; spanIso)
-open import Cubical.Categories.Span.Map using (SpanMap)
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Comma using (restrictedCommaCompose)
@@ -32,7 +30,6 @@ open import Towers.Skew.Forward
 open import Towers.Skew.Switch
 
 open Functor
-open SpanMap
 
 module _ {ℓ} {A M N C : Computation {ℓ}}
          (U : Implementation A M) (V : Implementation M N)
@@ -73,44 +70,12 @@ module _ {ℓ} {A M N C : Computation {ℓ}}
     (Functor≡ (λ _ → refl) (λ _ → refl))
     (Functor≡ (λ _ → refl) (λ _ → refl))
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
-  private
-    open View I
-    module A = Category A
-    module C = Category C
-
-  -- Pair x with its abstract state and an empty abstract prefix.
-  insertLeft : (P : Test A) → (∀ {x} → P (A.id {x})) →
-    SpanMap I (restrictedCommaCompose (idImpl A) I P)
-  insertLeft P ids .map .F-ob x = (((φ ⟅ x ⟆ , x) , A.id) , ids)
-  insertLeft P ids .map .F-hom f =
-    (φ .F-hom f , f) , A.⋆IdL _ ∙ sym (A.⋆IdR _)
-  insertLeft P ids .map .F-id = ΣPathP
-    (ΣPathP (φ .F-id , refl) , isProp→PathP (λ _ → A.isSetHom _ _) _ _)
-  insertLeft P ids .map .F-seq f g = ΣPathP
-    (ΣPathP (φ .F-seq f g , refl) , isProp→PathP (λ _ → A.isSetHom _ _) _ _)
-  insertLeft P ids .leg₁ = Functor≡ (λ _ → refl) (λ _ → refl)
-  insertLeft P ids .leg₂ = Functor≡ (λ _ → refl) (λ _ → refl)
-
-  -- Pair x with its concrete state and an empty concrete lag.
-  insertRight : (S : Test C) → (∀ {x} → S (C.id {x})) →
-    SpanMap I (restrictedCommaCompose I (idImpl C) S)
-  insertRight S ids .map .F-ob x = (((x , concrete x) , C.id) , ids)
-  insertRight S ids .map .F-hom f =
-    (f , effect f) , C.⋆IdL _ ∙ sym (C.⋆IdR _)
-  insertRight S ids .map .F-id = ΣPathP
-    (ΣPathP (refl , j .F-id) , isProp→PathP (λ _ → C.isSetHom _ _) _ _)
-  insertRight S ids .map .F-seq f g = ΣPathP
-    (ΣPathP (refl , j .F-seq f g) , isProp→PathP (λ _ → C.isSetHom _ _) _ _)
-  insertRight S ids .leg₁ = Functor≡ (λ _ → refl) (λ _ → refl)
-  insertRight S ids .leg₂ = Functor≡ (λ _ → refl) (λ _ → refl)
-
 -- The two spans associate in opposite orders. Each effect witness
 -- retains both intermediate transitions and all three layer proofs.
 open SkewImplementation
 open SpanIso using (forward; backward)
 
-module SwitchLaws {ℓ} {A M N C : Computation {ℓ}}
+module SwitchAssociativity {ℓ} {A M N C : Computation {ℓ}}
     (U : SkewImplementation A M) (V : SkewImplementation M N)
     (L : SkewImplementation N C) (upM downM : Test M) (upN downN : Test N)
     (u : TransitionCorrespondence U)
@@ -126,7 +91,7 @@ module SwitchLaws {ℓ} {A M N C : Computation {ℓ}}
     vl = compositeEffects V L upN downN v l
     x = compositeEffects UV.composite L upN downN uv l
     y = compositeEffects U VL.composite upM downM u vl
-    module R = View (realize X.composite)
+    open SkewView X.composite using (R)
 
   -- X groups U with V first, Y groups V with L first. On the way
   -- up we encounter L first, so observationAssoc goes from Y to X.
@@ -140,7 +105,7 @@ module SwitchLaws {ℓ} {A M N C : Computation {ℓ}}
   -- k, the report h, the intermediate transitions n and m, and the
   -- three explanations t, s and p.
   answerAssoc : (output : Test A) (recovery : Test C) →
-    (r : R.O.ob) {z : Category.ob C} (f : C [ R.concrete r , z ]) →
+    (r : R.ob) {z : Category.ob C} (f : C [ R.concreteState r , z ]) →
     Iso (SwitchAnswer X.composite x output recovery r f)
         (SwitchAnswer Y.composite y output recovery
           (realizationAssoc .forward ⟅ r ⟆) f)
@@ -170,8 +135,8 @@ module SwitchLaws {ℓ} {A M N C : Computation {ℓ}}
 
     -- first and second use the very same three switching procedures.
     -- After repacking the answer they compute identically, hence refl.
-    switchAssoc : (r : R.O.ob) {z : Category.ob C}
-      (f : C [ R.concrete r , z ]) (sf : input f) →
+    switchAssoc : (r : R.ob) {z : Category.ob C}
+      (f : C [ R.concreteState r , z ]) (sf : input f) →
       Iso.fun (answerAssoc output recovery r f) (first r f sf) ≡
       second (realizationAssoc .forward ⟅ r ⟆) f sf
     switchAssoc r f sf = refl

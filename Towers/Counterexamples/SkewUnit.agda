@@ -34,7 +34,7 @@ open import Towers.Skew.Budget
 open import Towers.Skew.Discrepancy
 open import Towers.Skew.Forward
 open import Towers.Skew.Switch
-open import Towers.Skew.Laws
+open import Towers.Skew.Unitors using (insertRight)
 
 open SpanMap
 open SkewImplementation
@@ -48,10 +48,12 @@ private
   layer = aligned flags
   effects = alignedEffects flags
   module B = Budgeted layer layer any any
+  -- The two identity layers use the same relation in either direction.
+  bothEffects = compositeEffects layer layer any any effects effects
 
   -- Start at abstract false and realize concrete true. The middle
   -- transition sets the flag before any further work is requested.
-  changed : View.O.ob (realize B.composite)
+  changed : SkewView.R.ob B.composite
   changed = (((false , true) , (λ ())) , tt)
 
 -- Each layer alone meets the idle budget. The composite must allow
@@ -61,8 +63,7 @@ idleLayer = alignedReturn flags idle idle refl refl
 
 -- An idle abstract report would have to leave false unchanged.
 -- The observation starts with a flag already set.
-idleFails : BoundedReturn B.composite
-  (compositeEffects layer layer any any effects effects) idle idle changed → ⊥
+idleFails : BoundedReturn B.composite bothEffects idle idle changed → ⊥
 idleFails ((((v , o) , u) , _) , d , _ , _ , p , _) =
   subst Label (sym p) (u (d tt))
 
@@ -73,24 +74,19 @@ private
   outer = budget idle any idle
   middle = budget any idle any
 
-  both : TwoWay B.composite
-    (compositeEffects layer layer any any effects effects)
-    (compositeEffects layer layer any any effects effects) outer outer
-  both = twoWayCompose layer layer effects effects effects effects
+  switchInside = switchId Bottom any any tt
+  switchOutside = switchId Bottom idle idle refl
+
+  both : TwoWaySwitch B.composite bothEffects bothEffects outer outer
+  both = twoWaySwitchCompose layer layer effects effects effects effects
     outer middle middle outer (λ _ _ _ _ → tt) (λ _ _ _ _ → tt)
-    (switchId Bottom any any tt , switchId Bottom idle idle refl)
-    (switchId Bottom idle idle refl , switchId Bottom any any tt)
+    (switchInside , switchOutside) (switchOutside , switchInside)
 
 allowChange :
-  (∀ r → BoundedReturn B.composite
-    (compositeEffects layer layer any any effects effects) any idle r) ×
-  (∀ o → BoundedReturn (reverseSkew B.composite)
-    (compositeEffects layer layer any any effects effects) any idle o)
-allowChange =
-  bothReturns B.composite
-    (compositeEffects layer layer any any effects effects)
-    (compositeEffects layer layer any any effects effects)
-    outer outer refl refl both
+  (∀ r → BoundedReturn B.composite bothEffects any idle r) ×
+  (∀ o → BoundedReturn (reverseSkew B.composite) bothEffects any idle o)
+allowChange = twoWayReturns B.composite bothEffects bothEffects
+  outer outer refl refl both
 
 -- A right unit J would have to reproduce the identity span. In
 -- particular, some witness would end at true. Its incoming lag can
@@ -121,7 +117,7 @@ private
 
   module F = Budgeted (aligned fixed) layer any any
 
-  escaped : View.O.ob (realize F.composite)
+  escaped : SkewView.R.ob F.composite
   escaped = (((false , true) , (λ ())) , tt)
 
 fixedReturns : ∀ r →
@@ -148,14 +144,14 @@ flagAdjunction = alignedAdjunction flags (λ _ _ → idEquiv _ .snd)
   idle idle (λ _ → refl) (λ _ → refl)
 
 private
-  module R = View (realize B.composite)
-  unset : R.O.ob
+  open SkewView B.composite using (R)
+  unset : R.ob
   unset = (((false , false) , (λ x → x)) , tt)
 
 -- Even a concrete identity needs an abstract explanation. Starting
 -- at true and ending at an unchanged false would reverse the flag.
-noIdleAdjunction : {S : Test Bottom} {T : Functor R.O R.O}
-  {δ : NatTrans (𝟙⟨ R.O ⟩) T} →
+noIdleAdjunction : {S : Test Bottom} {T : Functor R R}
+  {δ : NatTrans (𝟙⟨ R ⟩) T} →
   AdjunctionUpToSimple B.composite idle S T δ → ⊥
 noIdleAdjunction e =
   subst Label (sym (abstractSimple e unset))
@@ -171,7 +167,7 @@ flagsSound : isSkewSound layer
 flagsSound = skewSoundId Bottom
 
 private
-  setFlag : R.O.ob
+  setFlag : R.ob
   setFlag = (((true , true) , (λ x → x)) , tt)
 
 realizationAmbiguous : isSound (realize B.composite) → ⊥
@@ -188,7 +184,7 @@ open import Towers.Skew.EffectMeaning
 -- Fix the witnesses, including their lags. Every concrete transition now
 -- has exactly one abstract meaning despite both ambiguities above.
 flagMeaning : isEffectMeaningUnique B.composite
-  (compositeEffects layer layer any any effects effects)
+  bothEffects
 flagMeaning = uniqueMeaningCompose layer layer any any effects effects
   (alignedMeaning flags (flagsSound .fst .snd))
   (alignedMeaning flags (flagsSound .fst .snd))

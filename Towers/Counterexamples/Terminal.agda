@@ -99,8 +99,9 @@ open import Towers.Liveness.Base using (Liveness)
 
 -- The family containing every transition can always take another event.
 notLive : Liveness spin strict event → ⊥
-notLive live = live ((tt , tt) , true) (λ _ → Unit) tt
-  (λ _ _ → tt , false , tick , tt) .snd .snd .snd .snd
+notLive live with live ((tt , tt) , true) (λ _ → Unit) tt
+                     (λ _ _ → tt , false , tick , tt)
+... | _ , _ , _ , _ , progress = progress
 
 open import Cubical.Categories.Instances.FullSubcategory
   using (FullSubcategory; FullInclusion)

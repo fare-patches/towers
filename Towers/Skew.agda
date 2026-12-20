@@ -11,14 +11,14 @@
 
   A reading guide
 
-    Start with Switch.twoWayCompose for the overall guarantee.
+    Start with Switch.twoWaySwitchCompose for the overall guarantee.
     Each layer must accept what its neighbour reports together
     with the lag left by the previous switch.
 
     Base separates observation from realization. Towers.Comma and
     Composition connect adjacent layers through middle transitions.
-    Budget restricts the allowed lags. Laws shows what happens when
-    we regroup three layers. Unitors explains the identity layer.
+    Budget restricts the allowed lags. Associativity shows how
+    to regroup three layers. Unitors explains the identity layer.
 
     Totality and Prefix ask where we can switch. Resumption asks
     whether we can continue at the meaning just observed. Residual
@@ -60,5 +60,5 @@ open import Towers.Skew.Discrepancy public
 open import Towers.Skew.Residual public
 open import Towers.Skew.Alignment public
 open import Towers.Skew.Switch public
-open import Towers.Skew.Laws public
+open import Towers.Skew.Associativity public
 open import Towers.Skew.Unitors public

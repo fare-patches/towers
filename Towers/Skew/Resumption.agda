@@ -30,17 +30,14 @@ open import Towers.Structural using (SplitTotal)
 open SkewImplementation
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
-  private
-    module R = View (realize I)
-    module O = View (observe I)
+  open SkewView I
 
   -- o tells us where we stopped and what we saw. Choose r with the
   -- same abstract state and give the concrete transition f to reach it.
-  -- O.concrete names the right leg of observe, which here lands in A.
   Resumption : Test C → Type ℓ
-  Resumption small = (o : O.O.ob) →
-    Σ[ r ∈ R.O.ob ] (R.φ ⟅ r ⟆ ≡ O.concrete o) ×
-      (Σ[ f ∈ C [ O.φ ⟅ o ⟆ , R.concrete r ] ] small f)
+  Resumption small = (o : O.ob) →
+    Σ[ r ∈ R.ob ] (R.abstractState r ≡ O.abstractState o) ×
+      (Σ[ f ∈ C [ O.concreteState o , R.concreteState r ] ] small f)
 
   -- A realization prefix can change the abstract state. To resume
   -- at the exact meaning we ask for a representative of that state.
@@ -49,26 +46,26 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- that the resulting concrete work passes S.
   resumeByRealization : (E : ExcursionThroughAbstract I) (S : Test C) →
     SplitTotal (realize I) →
-    (∀ o r (p : R.φ ⟅ r ⟆ ≡ O.concrete o) →
+    (∀ o r (p : R.abstractState r ≡ O.abstractState o) →
       S (Excursion.takeHome E o r
-        (subst (λ a → A [ O.concrete o , a ]) (sym p) (Category.id A)))) →
+        (subst (λ a → A [ O.abstractState o , a ]) (sym p) (Category.id A)))) →
     Resumption S
-  resumeByRealization E S total small o with total (O.concrete o)
+  resumeByRealization E S total small o with total (O.abstractState o)
   ... | r , p = r , p , _ , small o r p
 
   -- First take d from observation o to realization r within budget S.
   -- The equality p lets us ask for h starting at the meaning of r.
   -- Weak realizability then supplies g, which implements h followed
   -- by a further abstract transition k.
-  resumePrefix : {S : Test C} → Resumption S →
-    WeakRealizability (realize I) → (o : O.O.ob) {z : Category.ob A} →
-    (h : A [ O.concrete o , z ]) →
-    Σ[ r ∈ R.O.ob ] Σ[ p ∈ R.φ ⟅ r ⟆ ≡ O.concrete o ]
-    Σ[ d ∈ C [ O.φ ⟅ o ⟆ , R.concrete r ] ] S d ×
-    (Σ[ y ∈ R.O.ob ] Σ[ g ∈ R.O [ r , y ] ] Σ[ k ∈ A [ z , R.φ ⟅ y ⟆ ] ]
-      Functor.F-hom R.φ g ≡
+  resumeThenRealizeWeakly : {S : Test C} → Resumption S →
+    WeakRealizability (realize I) → (o : O.ob) {z : Category.ob A} →
+    (h : A [ O.abstractState o , z ]) →
+    Σ[ r ∈ R.ob ] Σ[ p ∈ R.abstractState r ≡ O.abstractState o ]
+    Σ[ d ∈ C [ O.concreteState o , R.concreteState r ] ] S d ×
+    (Σ[ y ∈ R.ob ] Σ[ g ∈ R [ r , y ] ] Σ[ k ∈ A [ z , R.abstractState y ] ]
+      R.abstractTransition g ≡
         (subst (λ a → A [ a , z ]) (sym p) h ⋆⟨ A ⟩ k))
-  resumePrefix resume weaklyRealizable o {z} h with resume o
+  resumeThenRealizeWeakly resume weaklyRealizable o {z} h with resume o
   ... | r , p , d , sd = r , p , d , sd ,
     weaklyRealizable r (subst (λ a → A [ a , z ]) (sym p) h)
 

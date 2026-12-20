@@ -27,7 +27,7 @@ the examples and counterexamples. The shared fixtures can be read in place.
 19. [ ] [Counterexamples.SpanAdjunction](Towers/Counterexamples/SpanAdjunction.agda)
 20. [ ] [Skew.EffectMeaning](Towers/Skew/EffectMeaning.agda)
 21. [ ] [Skew.Switch](Towers/Skew/Switch.agda)
-22. [ ] [Skew.Laws](Towers/Skew/Laws.agda)
+22. [ ] [Skew.Associativity](Towers/Skew/Associativity.agda)
 23. [ ] [Skew.Unitors](Towers/Skew/Unitors.agda)
 24. [x] [Skew.Excursion.Properties](Towers/Skew/Excursion/Properties.agda)
 25. [ ] [Skew.Transposition](Towers/Skew/Transposition.agda)

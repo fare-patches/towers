@@ -34,24 +34,24 @@ open Functor
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   private
-    module O = View (observe I)
-    module R = View (realize I)
+    open SkewView I
     module A = Category A
     module C = Category C
 
   -- Only the fully faithful part of observation soundness is needed.
   -- The witnesses at both ends of the extended transition are already known.
-  module _ (ff : isFullyFaithful O.φ) (T : Functor R.O R.O)
-           (checkpoint : Functor R.O O.O)
-           (delay : NatTrans R.j (O.φ ∘F checkpoint))
-           (compare : NatTrans (O.j ∘F checkpoint) (R.φ ∘F T)) where
+  module _ (ff : isFullyFaithful O.j) (T : Functor R R)
+           (checkpoint : Functor R O)
+           (delay : NatTrans R.j (O.j ∘F checkpoint))
+           (compare : NatTrans (O.φ ∘F checkpoint) (R.φ ∘F T)) where
     private
       read = alignedRealization (observe I) ff
       -- Both endpoints are now observations. Full faithfulness of the
       -- leg into C lets read recover the change of observations and
       -- project it into A.
-      report : ∀ o r → C [ O.φ ⟅ o ⟆ , O.φ ⟅ checkpoint ⟅ r ⟆ ⟆ ] →
-        A [ O.concrete o , O.concrete (checkpoint ⟅ r ⟆) ]
+      report : ∀ o r →
+        C [ O.concreteState o , O.concreteState (checkpoint ⟅ r ⟆) ] →
+        A [ O.abstractState o , O.abstractState (checkpoint ⟅ r ⟆) ]
       report o r = read .takeHome o (checkpoint ⟅ r ⟆)
 
     -- Delay after f in C, report from o to checkpoint r, then follow
@@ -69,7 +69,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     interpretAfterObservation .after o {r} {r'} v f =
       let g = f C.⋆ delay ⟦ r ⟧
           h = report o r g
-          eq = C.⋆Assoc f (R.effect v) _ ∙
+          eq = C.⋆Assoc f (R.concreteTransition v) _ ∙
             cong (f C.⋆_) (N-hom delay v) ∙ sym (C.⋆Assoc f _ _)
       in cong (A._⋆ compare ⟦ r' ⟧)
            (cong (report o r') eq ∙ read .after o (F-hom checkpoint v) g) ∙

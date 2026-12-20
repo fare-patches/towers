@@ -28,16 +28,14 @@ open import Towers.Skew.Forward
 open SkewImplementation
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
-  private
-    module R = View (realize I)
-    module O = View (observe I)
+  open SkewView I
 
   -- Starting at r, reach observation o by concrete work d passing S.
   -- Its abstract explanation h must pass Q and correspond to d by rel.
-  BoundedReturn : TransitionCorrespondence I → Test A → Test C → R.O.ob → Type ℓ
+  BoundedReturn : TransitionCorrespondence I → Test A → Test C → R.ob → Type ℓ
   BoundedReturn rel Q S r =
-    Σ[ o ∈ O.O.ob ] Σ[ d ∈ C [ R.concrete r , O.φ ⟅ o ⟆ ] ] S d ×
-    (Σ[ h ∈ A [ R.φ ⟅ r ⟆ , O.concrete o ] ] Q h × rel r o h d)
+    Σ[ o ∈ O.ob ] Σ[ d ∈ C [ R.concreteState r , O.concreteState o ] ] S d ×
+    (Σ[ h ∈ A [ R.abstractState r , O.abstractState o ] ] Q h × rel r o h d)
 
   -- A bound on the recovery alone says nothing about its meaning.
   BoundsEffects : TransitionCorrespondence I → Test C → Test A → Type ℓ
@@ -55,14 +53,16 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 
   -- p moves the original abstract state a to the one realized by r.
   -- join must accept p followed by the reported change h under test T.
-  forwardTrip :
+  returnAfterPrefix :
     {rel : TransitionCorrespondence I} {P Q T : Test A} {S : Test C} →
     ComposableTests {C = A} P Q T →
     {a : Category.ob A} (start : DirectPrefix (realize I) P a) →
     (∀ r → BoundedReturn rel Q S r) →
     Σ[ result ∈ BoundedReturn rel Q S (start .fst) ]
-      T (start .snd .fst ⋆⟨ A ⟩ result .snd .snd .snd .fst)
-  forwardTrip join (r , p , sp) report with report r
+      let _ , p , _ = start
+          _ , _ , _ , h , _ = result
+      in T (p ⋆⟨ A ⟩ h)
+  returnAfterPrefix join (r , p , sp) report with report r
   ... | result@(_ , _ , _ , h , sh , _) = result , join p h sp sh
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
@@ -73,7 +73,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
     (∀ {a} → P (Category.id A {a})) → (∀ {c} → S (Category.id C {c})) →
     ∀ x → BoundedReturn (aligned I) (alignedEffects I) P S x
   alignedReturn P S idsA idsC x = x , Category.id C , idsC ,
-    Category.id A , idsA , V.O.id , Functor.F-id V.φ , Functor.F-id V.j
+    Category.id A , idsA , V.O.id , Functor.F-id V.j , Functor.F-id V.φ
 
 -- The middle effect includes both interface lags, even at zero work.
 module _ {ℓ} {A M C : Computation {ℓ}}
@@ -87,12 +87,13 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   -- below turns the bound on f into one on m. addWork prepends the
   -- realization lag d. addLag appends the observation lag u. Only now
   -- can upper bound the abstract change h.
-  boundsCompose : {S : Test C} {work subtotal overall : Test M} {Q : Test A} →
+  boundsEffectsCompose :
+    {S : Test C} {work subtotal overall : Test M} {Q : Test A} →
     ComposableTests {C = M} down work subtotal →
     ComposableTests {C = M} subtotal up overall →
     BoundsEffects U hi overall Q → BoundsEffects L lo S work →
     BoundsEffects B.composite (compositeEffects U L up down hi lo) S Q
-  boundsCompose addWork addLag upper below
+  boundsEffectsCompose addWork addLag upper below
     (((r , s) , d) , sd) (((v , o) , u) , su) h f (m , q , p) sf =
     upper r o h _ p (addLag (d ⋆⟨ M ⟩ m) u
       (addWork d m sd (below s v m f q sf)) su)

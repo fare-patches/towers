@@ -44,8 +44,7 @@ module _ {ℓ} (C : Computation {ℓ}) where
 -- For an abstract transition use the same square with the spans exchanged.
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   private
-    module R = View (realize I)
-    module O = View (observe I)
+    open SkewView I
     module C = Category C
 
   -- r is available where p ended. Observe g from there, appending k.
@@ -53,11 +52,11 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- extra work is q ⋆ k, so join must combine the Q and S budgets.
   continueAfterLag : {rel : TransitionCorrespondence I} {Q S T : Test C} →
     ComposableTests {C = C} Q S T → ForwardObservation I rel S →
-    (r : R.O.ob) {a b : C.ob} (p : C [ a , R.concrete r ]) (f : C [ a , b ]) →
+    (r : R.ob) {a b : C.ob} (p : C [ a , R.concreteState r ]) (f : C [ a , b ]) →
     Residual C Q p f →
-    Σ[ o ∈ O.O.ob ] Σ[ g ∈ C [ R.concrete r , O.φ ⟅ o ⟆ ] ]
-    Σ[ q ∈ C [ b , O.φ ⟅ o ⟆ ] ] T q × (p C.⋆ g ≡ f C.⋆ q) ×
-    (Σ[ h ∈ A [ R.φ ⟅ r ⟆ , O.concrete o ] ] rel r o h g)
+    Σ[ o ∈ O.ob ] Σ[ g ∈ C [ R.concreteState r , O.concreteState o ] ]
+    Σ[ q ∈ C [ b , O.concreteState o ] ] T q × (p C.⋆ g ≡ f C.⋆ q) ×
+    (Σ[ h ∈ A [ R.abstractState r , O.abstractState o ] ] rel r o h g)
   continueAfterLag join report r p f (_ , g , q , sq , e) with report r g
   ... | o , k , sk , h , match =
     o , g C.⋆ k , q C.⋆ k , join q k sq sk ,

@@ -74,7 +74,7 @@ immediate = alignedReturn partial idle idle refl refl
 
 -- Pay for the initial lag exactly once.
 tripBound : near b c
-tripBound = forwardTrip (aligned partial) {alignedEffects partial}
+tripBound = returnAfterPrefix (aligned partial) {alignedEffects partial}
   {small} {idle}
   {small} {idle} (λ {x} {y} {z} f g sf p →
     subst (near x) p sf)
@@ -84,23 +84,24 @@ private
   join : ComposableTests {C = M} idle small small
   join {x} {y} {z} f g p sg = subst (λ w → near w z) (sym p) sg
 
-  -- Take both transitions in the realization direction. The shared
-  -- witness can immediately serve as the next observation.
-  -- The first request starts exactly at a. Recovery contributes
-  -- the transition from b to c that the next request will ask for.
-  start = continueAfterLag (reverseSkew (aligned partial))
+  -- Reverse the aligned implementation to handle both requests in
+  -- the realization direction. The destination of the first request
+  -- can serve as the starting witness of the second.
+  continue = continueAfterLag (reverseSkew (aligned partial))
     {alignedEffects (S.converseSpan partial)} {idle} {small} {small}
-    join (alignedForward (S.converseSpan partial) {small} finish)
-    (a , tt) {a} {b} ≤-refl zero-≤
+    join (observability→forwardObservation
+      (S.converseSpan partial) {small} finish)
+
+  -- We request a → b. Recovery contributes b → c.
+  start = continue (a , tt) {a} {b} ≤-refl zero-≤
     (residualId M idle refl {a} {b} zero-≤)
 
   -- Reuse the destination and overshoot returned by start.
   -- Both paths already end at c, so both continuations can be empty.
-  result = continueAfterLag (reverseSkew (aligned partial))
-    {alignedEffects (S.converseSpan partial)} {idle} {small} {small}
-    join (alignedForward (S.converseSpan partial) {small} finish)
-    (start .fst) {b} {c} (start .snd .snd .fst) lag
-    (c , ≤-refl , ≤-refl , refl , isProp≤ _ _)
+  result =
+    let checkpoint , _ , overshoot , _ = start
+    in continue checkpoint {b} {c} overshoot lag
+         (c , ≤-refl , ≤-refl , refl , isProp≤ _ _)
 
 alreadyDone : result .snd .fst ≡ Category.id M {c}
 alreadyDone = isProp≤ _ _
@@ -114,7 +115,7 @@ private
   ids {c} = tt
 
   switches : ExactSwitches partial small small
-  switches = switchBoth partial small small (finish , finish)
+  switches = storeBothRecoveries partial small small (finish , finish)
 
   observed = switches .fst (((a , (a , tt)) , ≤-refl) , tt) {b} zero-≤
   resumed = returnAtPrefix (S.converseSpan partial) small small ids
@@ -123,5 +124,5 @@ private
 storedLag : observed .fst .fst .snd ≡ lag
 storedLag = refl
 
-resumedEffect : resumed .snd .snd .snd .fst ≡ lag
+resumedEffect : let _ , _ , _ , h , _ = resumed in h ≡ lag
 resumedEffect = refl

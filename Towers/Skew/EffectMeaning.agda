@@ -37,15 +37,14 @@ open SkewImplementation
 open Excursion using (takeHome)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
-  private
-    module R = View (realize I)
-    module O = View (observe I)
+  open SkewView I
 
   -- Fix realization r, observation o and concrete transition f before
   -- asking for the abstract h and evidence relating h to f.
   isEffectMeaningUnique : TransitionCorrespondence I → Type ℓ
-  isEffectMeaningUnique rel = ∀ r o (f : C [ R.concrete r , O.φ ⟅ o ⟆ ]) →
-    isContr (Σ[ h ∈ A [ R.φ ⟅ r ⟆ , O.concrete o ] ] rel r o h f)
+  isEffectMeaningUnique rel =
+    ∀ r o (f : C [ R.concreteState r , O.concreteState o ]) →
+    isContr (Σ[ h ∈ A [ R.abstractState r , O.abstractState o ] ] rel r o h f)
 
   -- For the graph of read, h must be exactly the answer of takeHome.
   observedMeaning : (read : ExcursionThroughConcrete I) →
@@ -56,8 +55,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- The entire prefix and suffix then determine the reported effect.
   recoverMeaning : {rel : TransitionCorrespondence I} {S : Test C} →
     isEffectMeaningUnique rel →
-    ((r : R.O.ob) {z : Category.ob C} → C [ R.concrete r , z ] →
-      Σ[ o ∈ O.O.ob ] Σ[ k ∈ C [ z , O.φ ⟅ o ⟆ ] ] S k) →
+    ((r : R.ob) {z : Category.ob C} → C [ R.concreteState r , z ] →
+      Σ[ o ∈ O.ob ] Σ[ k ∈ C [ z , O.concreteState o ] ] S k) →
     ForwardObservation I rel S
   recoverMeaning unique recover r f with recover r f
   ... | o , k , sk = o , k , sk , unique r o (f ⋆⟨ C ⟩ k) .fst
@@ -65,8 +64,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- The recovery must select a concrete transition. At its endpoint
   -- mere observability suffices because the witness is unique.
   recoverAtCheckpoint : {rel : TransitionCorrespondence I} {S : Test C} →
-    isEmbedding (Functor.F-ob O.φ) → isEffectMeaningUnique rel →
-    ((r : R.O.ob) {z : Category.ob C} → C [ R.concrete r , z ] →
+    isEmbedding O.concreteState → isEffectMeaningUnique rel →
+    ((r : R.ob) {z : Category.ob C} → C [ R.concreteState r , z ] →
       Σ[ c ∈ Category.ob C ] Σ[ k ∈ C [ z , c ] ] S k ×
         PT.∥ View.ObservationWitness (converseSpan (observe I)) c ∥₁) →
     ForwardObservation I rel S
@@ -75,6 +74,20 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
       let c , k , sk , exists = stop r f
           o , p = PT.rec (isEmbedding→hasPropFibers emb c) (λ w → w) exists
       in o , subst (λ b → Σ[ d ∈ C [ z , b ] ] S d) (sym p) (k , sk)
+
+private
+  -- We compute in two stages. First find the unique intermediate
+  -- answer m with evidence p, then the unique h with evidence q.
+  -- The correspondence exposes h first, keeping m as evidence.
+  uniqueInStages : ∀ {ℓ} {M H : Type ℓ} {P : M → Type ℓ}
+    {Q : M → H → Type ℓ} →
+    isContr (Σ[ m ∈ M ] P m) →
+    ((w : Σ[ m ∈ M ] P m) → isContr (Σ[ h ∈ H ] Q (w .fst) h)) →
+    isContr (Σ[ h ∈ H ] Σ[ m ∈ M ] P m × Q m h)
+  uniqueInStages first second =
+    isContrRetract (λ { (h , m , p , q) → (m , p) , h , q })
+      (λ { ((m , p) , h , q) → h , m , p , q }) (λ _ → refl)
+      (isContrΣ first second)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open View I
@@ -85,10 +98,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   alignedMeaning : Functor.isFullyFaithful j →
     isEffectMeaningUnique (aligned I) (alignedEffects I)
   alignedMeaning ff x y f =
-    isContrRetract (λ { (h , g , p , q) → (g , q) , h , p })
-      (λ { ((g , q) , h , p) → h , g , p , q }) (λ _ → refl)
-      (isContrΣ (ff x y .isEquiv.equiv-proof f)
-        (λ w → isContrSingl (Functor.F-hom φ (w .fst))))
+    uniqueInStages {Q = λ g h → Functor.F-hom φ g ≡ h}
+      (ff x y .isEquiv.equiv-proof f)
+      (λ w → isContrSingl (Functor.F-hom φ (w .fst)))
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)
@@ -105,10 +117,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       (compositeEffects U L up down hi lo)
   uniqueMeaningCompose upper below
       (((r , s) , d) , _) (((v , o) , u) , _) f =
-    isContrRetract (λ { (h , m , q , p) → (m , q) , h , p })
-      (λ { ((m , q) , h , p) → h , m , q , p }) (λ _ → refl)
-      (isContrΣ (below s v f)
-        (λ w → upper r o ((d ⋆⟨ M ⟩ w .fst) ⋆⟨ M ⟩ u)))
+    uniqueInStages {Q = λ m h → hi r o h ((d ⋆⟨ M ⟩ m) ⋆⟨ M ⟩ u)}
+      (below s v f) (λ w → upper r o ((d ⋆⟨ M ⟩ w .fst) ⋆⟨ M ⟩ u))
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)
@@ -116,8 +126,6 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          (lo : ExcursionThroughConcrete L) where
   private module B = Budgeted U L up down
 
-  -- Composing the two graphs retains a middle effect and its proof.
-  -- The lower observation determines that pair uniquely.
   -- Keep the intermediate answer m explicitly or call the composed
   -- excursion directly. The equivalence removes m and its evidence
   -- because lo has exactly one answer for these endpoints.

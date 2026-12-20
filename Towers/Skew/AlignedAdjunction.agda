@@ -110,6 +110,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
 -- Full faithfulness of the concrete leg recovers the whole transition.
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
          (ff : isFullyFaithful (View.j I)) where
+  -- Reverse the span once and reuse all three fields. Agda distinguishes
+  -- aligned (converseSpan I) from reverseSkew (aligned I), even though
+  -- their two spans agree. Projecting the fields exposes that agreement.
   private read = alignedRealization (converseSpan I) ff
 
   alignedObservation : ExcursionThroughConcrete (aligned I)

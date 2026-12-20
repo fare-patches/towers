@@ -126,9 +126,9 @@ private
 identityObserves : Observability upper anyLag
 identityObserves x {z} f = z , f , Category.id M , tt , sym (Category.⋆IdR M f)
 
-exactStarts : StrongRealizabilityFromObservations upper anyLag tt
-exactStarts =
-  observable→strongRealizabilityFromObservations upper anyLag tt identityObserves
+identityPrefixesLift : StrongRealizabilityAtIdentityPrefixes upper anyLag tt
+identityPrefixesLift =
+  liftFromObservation upper anyLag tt identityObserves
 
 private
   -- Neither terminal branch can reach the other. Even an unlimited
@@ -142,8 +142,8 @@ noResidual : Residual M anyLag {a} {b} {c}
   (zero-≤ , ≤-refl , ≤-refl) (≤-refl , zero-≤ , ≤-refl) → ⊥
 noResidual (y , g , k , _) = noJoin y g k
 
-arbitraryStartsFail : StrongRealizabilityForAllTransitions delayed → ⊥
-arbitraryStartsFail stronglyRealizable
+arbitraryPrefixesFail : StrongRealizabilityForAllTransitions delayed → ⊥
+arbitraryPrefixesFail stronglyRealizable
   with stronglyRealizable (((a , b) , (zero-≤ , ≤-refl , ≤-refl)) , tt)
             {c} (≤-refl , zero-≤ , ≤-refl) tt*
 ... | (((w , y) , k) , _) , ((_ , g) , _) , _ , p , _ =

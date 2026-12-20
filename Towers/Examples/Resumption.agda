@@ -78,17 +78,20 @@ private
   setFlag : DirectPrefix flags anyStep false
   setFlag = true , (λ _ → tt) , tt
 
-  report = alignedForward flags {anyStep} (observableId Bottom anyStep tt)
+  report = observability→forwardObservation flags {anyStep}
+    (observableId Bottom anyStep tt)
   check = boundedReturn (aligned flags) {alignedEffects flags} {anyStep}
     {anyStep} report (λ _ _ _ _ _ _ → tt)
 
-reportsSetFlag : View.concrete (observe (aligned flags))
+reportsSetFlag : SkewView.O.abstractState (aligned flags)
   (check (setFlag .fst) .fst) ≡ true
 reportsSetFlag = refl
 
 -- Resume at false and take the irreversible step to true.
 resumeSetsFlag :
-  resumePrefix (aligned flags) {anyStep} (alignedResumption flags anyStep tt)
-    (weaklyRealizableId Bottom) false {true} (λ _ → tt)
-    .snd .snd .snd .snd .fst ≡ true
+  let resumeHere = alignedResumption flags anyStep tt
+      _ , _ , _ , _ , destination , _ =
+        resumeThenRealizeWeakly (aligned flags) {anyStep} resumeHere
+          (weaklyRealizableId Bottom) false {true} (λ _ → tt)
+  in destination ≡ true
 resumeSetsFlag = refl
