@@ -26,7 +26,7 @@
   transition, allowing arbitrary starting lags can break the result
   (Towers.Counterexamples.BranchChoice).
 -}
-module Towers.Skew.Prefix where
+module Towers.Skew.LagAbsorption where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv
@@ -51,19 +51,19 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- a to the input of an original witness x and must pass S. It advances
   -- the abstract computation when we realize and the concrete computation
   -- when we instantiate I below with the observation span.
-  prefixed : Implementation A C
-  prefixed = restrictedCommaCompose (idImpl A) I S
+  absorbLag : Implementation A C
+  absorbLag = restrictedCommaCompose (idImpl A) I S
 
   -- A checkpoint we already have needs no advance. This is also
   -- how insertLeft in Skew.Unitors inserts an identity layer.
   withIdentityPrefix : (∀ {a} → S (Category.id A {a})) →
-    View.O.ob I → View.O.ob prefixed
+    View.O.ob I → View.O.ob absorbLag
   withIdentityPrefix ids x =
     (((View.φ I ⟅ x ⟆ , x) , Category.id A) , ids)
 
   private
     open View I
-    module P = View prefixed
+    module P = View absorbLag
     open Iso
 
     step : Category.ob A → Category.ob A → Type ℓ
@@ -84,26 +84,26 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
         in (((p (~ i) , x) , d .fst) , d .snd) , λ j → p (~ i ∨ j)
 
   -- TotalAfter asks how to advance and which witness to use next.
-  -- SplitTotal asks for a witness right here. In prefixed, that
+  -- SplitTotal asks for a witness right here. In absorbLag, that
   -- witness contains both answers. Repackaging them is reversible.
-  totalAfterEquiv : TotalAfter I S ≃ SplitTotal prefixed
+  totalAfterEquiv : TotalAfter I S ≃ SplitTotal absorbLag
   totalAfterEquiv = equivΠCod λ a →
     isoToEquiv (compIso (afterPrefixIso I S a) (invIso (source a)))
 
 -- Read both spans in the implementation direction A → C.
 -- Realization chooses a witness for each abstract input. Observation
 -- chooses one for each concrete input, hence surjectivity once we
--- turn the prefixed observation span around.
+-- turn the observation span around after absorbing the lag.
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation
 
   realizationEquiv : (S : Test A) →
-    TotalRealization I S ≃ SplitTotal (prefixed (realize I) S)
+    TotalRealization I S ≃ SplitTotal (absorbLag (realize I) S)
   realizationEquiv = totalAfterEquiv (realize I)
 
   observationEquiv : (S : Test C) →
     TotalObservation I S ≃
-    SplitSurjective (converseSpan (prefixed (observe I) S))
+    SplitSurjective (converseSpan (absorbLag (observe I) S))
   observationEquiv = totalAfterEquiv (observe I)
 
 -- What did the concrete computation do since our last observation?
@@ -130,7 +130,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
     -- Here P takes requests in C and answers in A. Its first projection
     -- records exactly the requested concrete transition f. The second
     -- records the change g of observations, including recovery.
-    P = prefixed (converseSpan I) S
+    P = absorbLag (converseSpan I) S
     module V = View I
     module C = Category C
 

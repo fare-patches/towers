@@ -118,7 +118,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     commaCompose (idImpl A) I
       ((a , x) , d) with d : a → φᴵ x.
       We start at a and advance to the input of witness x. This is
-      the prefix in Towers.Skew.Prefix.
+      the prefix in Towers.Skew.LagAbsorption.
 
     commaCompose (idImpl C) (converseSpan I)
       ((c , x) , d) with d : c → jᴵ x.

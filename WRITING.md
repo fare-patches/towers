@@ -12,7 +12,7 @@ why it matters for computations. If it solves a problem left open by
 another construction, say what gets stuck. Then give a small example
 in which the difficulty actually arises.
 
-For instance, here is one way to introduce [Prefix](Towers/Skew/Prefix.agda).
+For instance, here is one way to introduce [LagAbsorption](Towers/Skew/LagAbsorption.agda).
 
 > Can a debugger give an answer at every interruption if it can read
 > variables only at safe points? Yes, provided it can always reach one

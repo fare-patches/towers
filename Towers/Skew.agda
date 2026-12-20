@@ -20,9 +20,10 @@
     Budget restricts the allowed lags. Associativity shows how
     to regroup three layers. Unitors explains the identity layer.
 
-    Totality and Prefix ask where we can switch. Resumption asks
-    whether we can continue at the meaning just observed. Residual
-    asks what happens if we have already taken a different step.
+    Totality asks where we can switch. LagAbsorption shows how to
+    include the advance to a safe point in the answer. Resumption
+    asks whether we can continue at the meaning just observed.
+    Residual asks what happens if we already took a different step.
 
     Alignment shows how storing the lag makes switching exact.
     Soundness asks whether a concrete checkpoint determines its
@@ -43,7 +44,7 @@ open import Towers.Skew.Base public
 open import Towers.Skew.Soundness public
 open import Towers.Skew.Lag public
 open import Towers.Skew.Totality public
-open import Towers.Skew.Prefix public
+open import Towers.Skew.LagAbsorption public
 open import Towers.Skew.Resumption public
 open import Towers.Skew.Excursion public
 open import Towers.Skew.Excursion.Properties public
