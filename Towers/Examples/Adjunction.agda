@@ -1,7 +1,12 @@
 {-
-  The abstract state carries a flag that can be set but never cleared.
-  The concrete computation omits the flag. Both distinguish an event
-  from doing nothing, even when the endpoints agree.
+  A round trip can advance the state while preserving every event.
+  Erasing an event can make recovery impossible.
+
+  For example, a machine can omit a flag that the debugger always
+  reports as set. A separate event is still observable in the run.
+
+  The first example gives an adjunction up to a simple advance.
+  The second has a downward diagonal but no silent round trip.
 -}
 module Towers.Examples.Adjunction where
 
@@ -19,7 +24,7 @@ open import Towers.Implementation
 open import Towers.Skew.Graphs
 open import Towers.Skew.Diagonal
 open import Towers.Test
-open import Towers.Skew.Counit
+open import Towers.Skew.Diagonal.Properties
 open import Towers.Skew.Transposition
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Counterexamples.Fixtures.Effects using (Effects; Silent)
@@ -66,21 +71,21 @@ noExactInterpretation : TransitionInterpretation layer (𝟙⟨ A ⟩) → ⊥
 noExactInterpretation up =
   (up .realizeTransition tt (false , tt) true) .fst tt
 
--- A counit still exists. Realizing an event preserves it.
+-- The component at this request preserves the event.
 eventSurvives :
-  toCounit layer (delayed .down) ⟦ (tt , (true , tt)) ,
+  toNaturalTransformation layer (delayed .down) ⟦ (tt , (true , tt)) ,
     ((λ x → x) , false) ⟧ ≡ false
 eventSurvives = refl
 
 -- A Baumann-style unit would also have to supply a transition from
 -- some reported meaning to the unset state. No observation can do so.
-noUnitEndpoint : (c : Category.ob Effects) →
+noReportReachesUnset : (c : Category.ob Effects) →
   A [ report ⟅ c ⟆ , (false , tt) ] → ⊥
-noUnitEndpoint c h = h .fst tt
+noReportReachesUnset c h = h .fst tt
 
 -- The realization span is unsound. Its concrete leg identifies the event
--- with the identity, violating faithfulness. A normalized
--- counit exists, but no silent advance can restore the lost distinction.
+-- with the identity, violating faithfulness. The diagonal still translates runs,
+-- but no silent advance can restore the lost distinction.
 private
   lossy = graphs (Constant Silent Effects tt) (Constant Effects Silent tt)
 
@@ -89,8 +94,8 @@ private
   eraseEvent .before _ _ _ = refl
   eraseEvent .after _ _ _ = refl
 
-lossyCounit : NormalizedCounit lossy
-lossyCounit = toCounit lossy eraseEvent
+lossyTransformation : DiagonalNaturalTransformation lossy
+lossyTransformation = toNaturalTransformation lossy eraseEvent
 
 noSilentRoundTrip :
   (T : Functor Effects Effects) (δ : NatTrans (𝟙⟨ Effects ⟩) T) →

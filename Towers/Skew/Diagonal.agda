@@ -11,8 +11,8 @@
 
   Each diagonal is a map of profunctors. For the downward diagonal
   these are A(φ_O o, φ_R r) and C(j_O o, j_R r). The laws before and
-  after express naturality in o and r. Skew.Counit gives the equivalent
-  formulation on the comma composite.
+  after express naturality in o and r. Skew.Diagonal.Properties gives
+  the equivalent formulation on the comma composite.
 -}
 module Towers.Skew.Diagonal where
 
@@ -58,6 +58,19 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
       after : ∀ o {r r'} (g : R [ r , r' ]) h →
         realizeTransition o r' (h A.⋆ R.abstractTransition g) ≡
           realizeTransition o r h C.⋆ R.concreteTransition g
+
+    -- Move both endpoints at once. Starting at o, we can follow f
+    -- then k, or h then g, to reach the meaning of r'. If the two
+    -- abstract runs agree, the corresponding machine runs agree too.
+    translateSquare : ∀ {o o' r r'} (f : O [ o , o' ]) (g : R [ r , r' ])
+      (h : A [ O.abstractState o , R.abstractState r ])
+      (k : A [ O.abstractState o' , R.abstractState r' ]) →
+      O.abstractTransition f A.⋆ k ≡ h A.⋆ R.abstractTransition g →
+      O.concreteTransition f C.⋆ realizeTransition o' r' k ≡
+        realizeTransition o r h C.⋆ R.concreteTransition g
+    translateSquare {o} {o'} {r} {r'} f g h k square =
+      sym (before f r' k) ∙
+      cong (realizeTransition o r') square ∙ after o g h
 
   -- Skew.Composition uses before and after to account for the extra
   -- execution needed to reach the next layer's observation or

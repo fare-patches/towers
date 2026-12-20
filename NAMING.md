@@ -188,10 +188,11 @@ goes from the earlier meaning to the later one.
 
 ### Adjunctions and simple transitions
 
-* [`realizationCounitEquiv`](Towers/Skew/Counit.agda) identifies
-  `DownwardDiagonal` with a natural transformation between the outer
+* [`downwardDiagonalEquiv`](Towers/Skew/Diagonal/Properties.agda) identifies
+  a downward diagonal with a natural transformation between the outer
   legs of observation followed by realization, composed by comma.
-  This normalized lax counit stands on its own.
+  `upwardDiagonalEquiv` applies the same result to the reversed implementation.
+  Neither equivalence requires an adjunction.
 * [`AdjunctionUpToSimple`](Towers/Skew/Transposition.agda) is an optional
   law on transitions between specified representatives. Realization goes
   down. Interpretation goes up and may finish at a later representative.
@@ -222,8 +223,8 @@ goes from the earlier meaning to the later one.
   and simple identities we recover Cubical's ordinary O ⊣ R in both
   directions. [The flag example](Towers/Examples/Adjunction.agda)
   needs a genuine advance and distinguishes two effects at one state.
-  A second example erases that distinction. It admits a normalized
-  counit but cannot satisfy the round-trip laws with a silent lag.
+  A second example erases that distinction. It admits a downward
+  diagonal but cannot satisfy the round-trip laws with a silent lag.
 * [`leftAdjunction` and `rightAdjunction`](Towers/Skew/Unitors.agda)
   concern a different pair of operations. On the comma apexes,
   removing an identity layer is left adjoint to inserting it on the
@@ -286,9 +287,11 @@ Reserve public imports for re-export modules.
 
 ### Towers conventions
 
-* Start a module with the computational problem it addresses and how
-  the construction solves it. A concrete example can help readers see
-  why the problem arises. Explain which assumptions matter and why.
+* Start each module with a short statement of the computational problem
+  and what the construction does. Follow it with a short example, then
+  relate it to familiar categorical constructions when applicable.
+* Keep shared proofs with the objects they describe. Use the names unit
+  and counit where the corresponding adjunction is explicit.
 * Keep equations concise. Explain the roles of unfamiliar variables
   where they first appear, especially what each witness records and
   which state a result describes. See [Skew.Lag](Towers/Skew/Lag.agda).

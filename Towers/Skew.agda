@@ -1,3 +1,13 @@
+{-
+  A tower can run a program and report its behavior even when adjacent
+  layers reach their checkpoints at different times.
+
+  For example, a debugger may need the runtime to advance to a safe
+  point before it can inspect a source variable.
+
+  This module collects the two spans, their comma composition and the
+  properties of the translations between their witnesses.
+-}
 module Towers.Skew where
 
 open import Towers.Skew.Base public
@@ -7,7 +17,7 @@ open import Towers.Skew.Totality public
 open import Towers.Skew.Prefix public
 open import Towers.Skew.Resumption public
 open import Towers.Skew.Diagonal public
-open import Towers.Skew.Counit public
+open import Towers.Skew.Diagonal.Properties public
 open import Towers.Skew.Transposition public
 open import Towers.Skew.AlignedAdjunction public
 open import Towers.Skew.Interpretation public

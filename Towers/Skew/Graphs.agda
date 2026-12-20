@@ -1,6 +1,13 @@
 {-
-  For graph spans an ordinary adjunction O ⊣ R realizes transitions
-  by transposing a morphism O c → a to a transition c → R a.
+  When observation O and realization R are functors, we can translate
+  a transition and ask what survives the round trip.
+
+  For example, resuming a debugger and stopping it immediately may
+  set a flag. The advance δ records that change at the source level.
+
+  With identity advance the graph spans recover the adjunction O ⊣ R.
+  In general the unit η still goes from the identity to RO, while
+  the analogue of the counit ε goes from OR to the advance functor T.
 -}
 module Towers.Skew.Graphs where
 
@@ -71,21 +78,23 @@ module _ {ℓ} {A C : Computation {ℓ}}
       D = e .down
       U = e .up
 
+    -- Realize the identity at the observed state O c. For a machine
+    -- transition f, the two source routes both reduce to O f.
     η : NatTrans (𝟙⟨ C ⟩) (R ∘F O)
     η .N-ob c = D .realizeTransition c (O ⟅ c ⟆) A.id
     η .N-hom {x} {y} f =
-      sym (D .before f (O ⟅ y ⟆) A.id) ∙
-      cong (D .realizeTransition x (O ⟅ y ⟆))
-        (A.⋆IdR _ ∙ sym (A.⋆IdL _)) ∙
-      D .after x (Functor.F-hom O f) A.id
+      translateSquare D {x} {y} {O ⟅ x ⟆} {O ⟅ y ⟆}
+        f (Functor.F-hom O f) A.id A.id
+        (A.⋆IdR _ ∙ sym (A.⋆IdL _))
 
+    -- Interpret the identity at R a. Here both machine routes reduce
+    -- to R f, and the resulting source transition ends at T a.
     ε : NatTrans (O ∘F R) T
     ε .N-ob a = U .realizeTransition (R ⟅ a ⟆) a C.id
     ε .N-hom {x} {y} f =
-      sym (U .before (Functor.F-hom R f) y C.id) ∙
-      cong (U .realizeTransition (R ⟅ x ⟆) y)
-        (C.⋆IdR _ ∙ sym (C.⋆IdL _)) ∙
-      U .after (R ⟅ x ⟆) f C.id
+      translateSquare U {R ⟅ x ⟆} {R ⟅ y ⟆} {x} {y}
+        (Functor.F-hom R f) f C.id C.id
+        (C.⋆IdR _ ∙ sym (C.⋆IdL _))
 
     observeTriangle : ∀ c →
       Functor.F-hom O (η ⟦ c ⟧) A.⋆ ε ⟦ O ⟅ c ⟆ ⟧ ≡ δ ⟦ O ⟅ c ⟆ ⟧
