@@ -52,27 +52,26 @@ open import Towers.Skew.Base
 
 open SkewImplementation
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+module _ {ℓ} {Abroad Home : Computation {ℓ}} (I : SkewImplementation Abroad Home) where
   private
     open SkewView I
-    module A = Category A
-    module C = Category C
+    module Abroad = Category Abroad
+    module Home = Category Home
 
-  -- In Excursion I, C is home and A is the computation we visit.
-  -- We explain the record with the machine at home. Exchanging the
-  -- levels below gives the same operations with the source at home.
-  -- Observation o tells us where the source transition starts.
-  -- Realization r tells us where the machine run must end.
-  -- Read ⋆ from left to right.
+  -- We leave Home at o, make a transition in Abroad and return
+  -- Home at r. In SkewView the abstract leg leads to Abroad and
+  -- the concrete leg to Home. Read ⋆ from left to right.
+  --
+  -- For the example below, Home is the machine and Abroad the source
+  -- program. Reversing I exchanges their roles.
   record Excursion : Type ℓ where
     no-eta-equality
     field
-      -- At o we know what the machine state means. Given a source
-      -- transition h from that meaning to the meaning of r, produce
-      -- a machine transition ending at the exact state chosen by r.
+      -- Given a transition h abroad, takeHome returns the transition
+      -- at home between the states specified by o and r.
       takeHome : (o : O.ob) (r : R.ob) →
-        A [ O.abstractState o , R.abstractState r ] →
-        C [ O.concreteState o , R.concreteState r ]
+        Abroad [ O.abstractState o , R.abstractState r ] →
+        Home [ O.concreteState o , R.concreteState r ]
 
       -- The upward diagonal of f goes from the machine state at o
       -- to the source state at o'. We can observe at o and take
@@ -80,8 +79,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
       -- at o'. Continuing with h to r must give the same machine
       -- transition either way.
       before : ∀ {o o'} (f : O [ o , o' ]) r h →
-        takeHome o r (O.abstractTransition f A.⋆ h) ≡
-          O.concreteTransition f C.⋆ takeHome o' r h
+        takeHome o r (O.abstractTransition f Abroad.⋆ h) ≡
+          O.concreteTransition f Home.⋆ takeHome o' r h
 
       -- The downward diagonal of g goes from the source state at r
       -- to the machine state at r'. We can realize at r and run
@@ -89,19 +88,19 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
       -- at r'. After h from o, both choices must give the same
       -- machine transition.
       after : ∀ o {r r'} (g : R [ r , r' ]) h →
-        takeHome o r' (h A.⋆ R.abstractTransition g) ≡
-          takeHome o r h C.⋆ R.concreteTransition g
+        takeHome o r' (h Abroad.⋆ R.abstractTransition g) ≡
+          takeHome o r h Home.⋆ R.concreteTransition g
 
-    -- Move both boundaries. The source transitions h and k go
+    -- Move both boundaries. The transitions h and k abroad go
     -- from o to r and from o' to r', respectively. If taking f
-    -- then k agrees with taking h then g at the source level,
-    -- the corresponding machine runs agree too.
+    -- then k agrees with taking h then g abroad, the corresponding
+    -- runs at home agree too.
     commute : ∀ {o o' r r'} (f : O [ o , o' ]) (g : R [ r , r' ])
-      (h : A [ O.abstractState o , R.abstractState r ])
-      (k : A [ O.abstractState o' , R.abstractState r' ]) →
-      O.abstractTransition f A.⋆ k ≡ h A.⋆ R.abstractTransition g →
-      O.concreteTransition f C.⋆ takeHome o' r' k ≡
-        takeHome o r h C.⋆ R.concreteTransition g
+      (h : Abroad [ O.abstractState o , R.abstractState r ])
+      (k : Abroad [ O.abstractState o' , R.abstractState r' ]) →
+      O.abstractTransition f Abroad.⋆ k ≡ h Abroad.⋆ R.abstractTransition g →
+      O.concreteTransition f Home.⋆ takeHome o' r' k ≡
+        takeHome o r h Home.⋆ R.concreteTransition g
     commute {o} {o'} {r} {r'} f g h k square =
       sym (before f r' k) ∙
       cong (takeHome o r') square ∙ after o g h
