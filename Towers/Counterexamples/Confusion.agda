@@ -2,10 +2,13 @@
   Confusion of effects violates faithfulness. The concrete leg sends
   both the event and the identity to the same concrete transition.
   Vary the abstract leg to distinguish ambiguity from redundancy.
+  Conversely, erasing the event on the abstract side is sound.
+  Each concrete transition still determines exactly one lift.
 -}
 module Towers.Counterexamples.Confusion where
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Foundations.Equiv using (idEquiv)
 open import Cubical.Data.Bool using (true; false; true≢false)
 open import Cubical.Data.Unit using (tt)
 open import Cubical.Data.Empty using (⊥)
@@ -26,6 +29,13 @@ private
 
   -- The concrete leg even has chosen lifts, but φ distinguishes them.
   ambiguous = S.span Effects 𝟙⟨ Effects ⟩ erase
+
+-- The machine may handle an internal event without changing
+-- anything in the abstract computation.
+silentEvent = S.span Effects erase 𝟙⟨ Effects ⟩
+
+silentEventSound : isSound silentEvent
+silentEventSound _ _ = idEquiv _ .snd
 
 full : isFull ambiguous
 full = forgetChoice ambiguous (λ _ _ _ → true , refl)

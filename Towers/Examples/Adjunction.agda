@@ -174,19 +174,13 @@ observedEvent :
     ((λ _ → tt) , false) ≡ false
 observedEvent = refl
 
-import Towers.Skew.Soundness as Skew
 open import Towers.Skew.InterpretationViaObservation
-open import Towers.Soundness using (fullEmbeddingId)
 
 -- Realization keeps the flag, observation reports it set. Each
 -- interpretation is sound on its own. The delay actually sets the
 -- concrete flag, reconciling their meanings without erasing the event.
 private
   safePointLayer = fromFunctors finish (𝟙⟨ A ⟩)
-
-safePointSound : Skew.isSound safePointLayer
-safePointSound = fullEmbeddingId {A = A} , (λ _ _ → idEquiv _ .snd) ,
-  (λ _ _ → idEquiv _ .snd)
 
 -- Here the machine actually stores the flag. To interpret a
 -- transition, first set it at the destination. At that safe point
@@ -202,7 +196,7 @@ safePointAdjunction .down .before {o} {o′} f r h =
 safePointAdjunction .down .after o g h =
   sym (Category.⋆Assoc A (setFlag ⟦ o ⟧) h g)
 safePointAdjunction .up =
-  interpretViaObservation safePointLayer (safePointSound .snd .snd)
+  interpretViaObservation safePointLayer (λ _ _ → idEquiv _ .snd)
     finish finish
     (record { N-ob = NatTrans.N-ob setFlag
             ; N-hom = NatTrans.N-hom setFlag })

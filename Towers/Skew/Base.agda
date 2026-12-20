@@ -13,9 +13,9 @@
   each with its own apex, one for observation, the other for realization,
   each with its own witnesses and transition categories, that need not match.
   Neither direction has to be total.
-  For both observation and realization, soundness is the lower leg of the span
-  (left for observe, right for realize) being a full embedding.
-  Compatibility between the two spans is expressed by separate properties.
+  Skew.Soundness asks how to interpret the concrete transition
+  between a given realization and a given observation. The two spans
+  alone do not specify which abstract transitions account for it.
 
   The simple special case of an aligned implementation
   uses the same relation in both directions.
@@ -54,8 +54,7 @@ module WitnessView {ℓ} {A C : Computation {ℓ}} (J : Implementation A C) wher
 -- We store each span in the direction we use it. To name its legs
 -- as in an ordinary implementation, put A on the left in both views.
 -- Taking the converse exchanges the legs and leaves the transitions
--- alone. Thus j is always the leg that soundness requires to be a
--- full embedding, even when we use it backwards to observe C.
+-- alone. Thus j always points to the concrete computation.
 module SkewView {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   O : Computation {ℓ}
   O = View.O (observe I)
@@ -76,8 +75,8 @@ module _ {ℓ} {A C : Computation {ℓ}} where
 
 -- Exchange the roles of the computations and their spans.
 -- Transitions within each computation still go forward.
--- Soundness is a separate question. After reversal the other leg
--- of each span would have to be a full embedding.
+-- Soundness need not survive reversal. Several concrete transitions
+-- can have the same abstract interpretation.
 reverseSkew : ∀ {ℓ} {A C : Computation {ℓ}} →
   SkewImplementation A C → SkewImplementation C A
 reverseSkew I .realize = observe I

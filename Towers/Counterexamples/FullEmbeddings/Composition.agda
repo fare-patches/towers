@@ -1,5 +1,5 @@
 {-
-  When can we stack another layer on a sound implementation and
+  When can we stack another layer on a layer with full embeddings and
   still read each concrete safe point unambiguously? Check the
   interface in each direction. A lower witness may admit at most
   one extension by a lag and an upper witness. Between two such
@@ -16,7 +16,7 @@
   projection. Since the lower leg is a full embedding, the composite
   leg is a full embedding exactly when the projection is one.
 -}
-module Towers.Skew.Soundness.Composition where
+module Towers.Counterexamples.FullEmbeddings.Composition where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv using (compEquiv; lCancelIsEquiv)
@@ -28,7 +28,7 @@ open import Towers.Soundness.Base using (FullEmbedding)
 open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Budget using (module Budgeted)
-open import Towers.Skew.Soundness using (isSound)
+open import Towers.Counterexamples.FullEmbeddings using (hasFullEmbeddings)
 
 open Functor
 
@@ -68,15 +68,15 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
   -- Only combinations actually admitted at this interface matter.
   -- We need no assumption about upper states the lower layer never sees.
-  isSoundInterface : Type ℓ
-  isSoundInterface = FullEmbedding lowerRealization × FullEmbedding lowerObservation
+  interfaceEmbeddings : Type ℓ
+  interfaceEmbeddings = FullEmbedding lowerRealization × FullEmbedding lowerObservation
 
-  soundCompose : isSound L → isSoundInterface → isSound B.composite
-  soundCompose (r , o) (downOK , upOK) =
+  embeddingsCompose : hasFullEmbeddings L → interfaceEmbeddings → hasFullEmbeddings B.composite
+  embeddingsCompose (r , o) (downOK , upOK) =
     stack lowerRealization Lower.R.j downOK r ,
     stack lowerObservation Lower.O.j upOK o
 
-  soundInterfaceNecessary : isSound L → isSound B.composite → isSoundInterface
-  soundInterfaceNecessary (r , o) (bothR , bothO) =
+  interfaceEmbeddingsNecessary : hasFullEmbeddings L → hasFullEmbeddings B.composite → interfaceEmbeddings
+  interfaceEmbeddingsNecessary (r , o) (bothR , bothO) =
     cancel lowerRealization Lower.R.j r bothR ,
     cancel lowerObservation Lower.O.j o bothO

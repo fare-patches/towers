@@ -7,10 +7,10 @@
   Observing false can report false now or true after the lag.
   Realizing false or true can leave the same machine flag set.
 
-  Each spot trip knows the incoming lag. It can report that change
-  and leave the visited computation untouched. Soundness asks more.
-  It must be possible to read the concrete state unambiguously
-  without being told which lag was chosen.
+  Fix the realization and observation, including both lags, and
+  every intervening transition has a unique interpretation. Neither
+  concrete leg even lifts all identities between its own witnesses.
+  Thus soundness requires neither leg to be a full embedding.
 -}
 module Towers.Counterexamples.SkewSoundness where
 
@@ -46,13 +46,14 @@ private
   unset = (((false , false) , (λ x → x)) , tt)
   changed = (((false , true) , (λ ())) , tt)
 
-import Towers.Skew.Soundness as Skew
+open import Towers.Skew.Soundness
+import Towers.Counterexamples.FullEmbeddings as E
 import Towers.Soundness as Implementation
 
 -- Two sound layers. The same concrete true can realize false or true,
 -- depending on the lag. Dually, false can report either flag.
-flagsSound : Skew.isSound layer
-flagsSound = Skew.soundId Bottom
+flagsEmbedded : E.hasFullEmbeddings layer
+flagsEmbedded = E.embeddingsId Bottom
 
 private
   setFlag : R.ob
@@ -67,7 +68,7 @@ realizationAmbiguous agree = true≢false (agree setFlag changed refl)
 observationAmbiguous : Injectivity (S.converseSpan (observe B.composite)) → ⊥
 observationAmbiguous agree = true≢false (agree changed unset refl)
 
--- Nor can we repair soundness just by allowing ambiguous states.
+-- The failure goes beyond ambiguity of states.
 -- At concrete true, a change from setFlag to changed would have
 -- to clear the abstract flag. At concrete false, a change from
 -- changed to unset would do the same. Neither concrete identity lifts.
@@ -83,23 +84,17 @@ realizationNotSound ff = noRealizationLift (invEq (_ , ff setFlag changed) (Cate
 observationNotSound : Implementation.isSound (S.converseSpan (observe B.composite)) → ⊥
 observationNotSound ff = noObservationLift (invEq (_ , ff changed unset) (Category.id Bottom {false}))
 
-import Towers.Skew.Soundness.Composition as Interface
+import Towers.Counterexamples.FullEmbeddings.Composition as Interface
 
--- Both layers are sound. It is the interface that fails the test.
-unsoundInterface : Interface.isSoundInterface layer layer any any → ⊥
-unsoundInterface ok =
-  realizationNotSound (Interface.soundCompose layer layer any any flagsSound ok .fst .snd)
+-- Both layers have full embeddings. Their composite loses both.
+interfaceFails : Interface.interfaceEmbeddings layer layer any any → ⊥
+interfaceFails ok =
+  realizationNotSound (Interface.embeddingsCompose layer layer any any flagsEmbedded ok .fst .snd)
 
-open import Towers.Skew.UniqueExplanation
-
--- Fix the witnesses, including their lags. Every concrete transition now
--- has exactly one abstract meaning despite both ambiguities above.
-fixedEndpointsExplainUniquely : hasUniqueExplanation B.composite
-  flagEffects
-fixedEndpointsExplainUniquely =
-  uniqueExplanationCompose layer layer any any effects effects
-  (alignedExplanationUnique flags (flagsSound .fst .snd))
-  (alignedExplanationUnique flags (flagsSound .fst .snd))
+-- The same composite is sound for the composed correspondence.
+compositeSound : isSound B.composite flagEffects
+compositeSound = soundCompose layer layer any any effects effects
+  (soundId Bottom) (soundId Bottom)
 
 -- Return at y with no further lag. The work at home is exactly
 -- the incoming lag d, which may have set the flag.
@@ -115,9 +110,9 @@ resume = readBack
 -- The same composite becomes unambiguous in both directions if we
 -- keep the lower witness and its lag. From false, staying at false
 -- and setting the flag are now two distinct inputs to the debugger.
-open import Towers.Skew.Soundness.WithLag
+open import Towers.Counterexamples.FullEmbeddings.WithLag
 
-soundWithFlagLag :
+embeddingsWithFlagLag :
   Implementation.isFullEmbedding (realizationWithLag layer layer any any) ×
   Implementation.isFullEmbedding (observationWithLag layer layer any any)
-soundWithFlagLag = fullEmbeddingsWithLag layer layer any any flagsSound
+embeddingsWithFlagLag = fullEmbeddingsWithLag layer layer any any flagsEmbedded

@@ -53,8 +53,8 @@ For a special case, say what useful situation it excludes.
 
 Put the context in the module qualifier. Write `Implementation.isSound`
 and `Skew.isSound`. Explain the difference once, where it arises.
-An aligned implementation has one concrete leg to check. A skew
-implementation has two, one for observation and one for realization.
+The aligned span supplies its own transition correspondence.
+In the skew case we have to specify one.
 
 ## Make the most of the symmetry of spans
 
@@ -83,12 +83,11 @@ representation. To read a span as a partial functor from left to
 right, its left leg must be a full embedding. Turning the span around
 gives us no such guarantee for the other leg.
 
-Carry soundness separately. For an aligned implementation, fix the
-witnesses and ask whether each concrete transition lifts uniquely.
-Say explicitly when the concrete state must also determine its witness.
-The current [skew definition](Towers/Skew/Soundness.agda) requires both
-properties of each concrete leg, on the left for observation and on
-the right for realization.
+Carry [soundness](Towers/Skew/Soundness.agda) separately. Fix the
+realization and observation and ask whether every concrete transition
+in between has a unique witnessed abstract interpretation. Reversing
+the question would rule out many useful implementations. A machine
+can do internal work that the abstract computation never sees.
 
 ## Keep the relevant facts in view
 

@@ -10,6 +10,10 @@
   Coming down sets the second (10 → 11). Even if the abstract
   computation does nothing, both changes must be accounted for.
 
+  Both concrete legs of the lower layer are full embeddings. Yet
+  even doing nothing would require an abstract transition from 11
+  to 00, so no correspondence can make that layer sound.
+
   The comma composite stores these two lags separately. Compare
   Counterexamples.ExactComposition, where equality loses both.
   The last example uses two identity layers to check that reporting
@@ -38,8 +42,9 @@ open import Towers.Skew.Budget
 open import Towers.Skew.Totality
 open import Towers.Skew.Trip
 open import Towers.Skew.BoundedTrips using (tripCompose)
-import Towers.Skew.Soundness as Skew
-open import Towers.Skew.UniqueExplanation
+import Towers.Counterexamples.FullEmbeddings as E
+import Towers.Soundness as Aligned
+open import Towers.Skew.Soundness
 open import Towers.Skew.AlignedAdjunction using (alignedObservation)
 open import Towers.Observation.Properties using (observableId)
 
@@ -125,12 +130,15 @@ realizeAll = totalAfterCompose (realize upper) (realize lower) {silent} {down}
 
 -- Each side sees the entire concrete computation faithfully.
 -- They nevertheless disagree on the meaning of its sole state.
-lowerSound : Skew.isSound lower
-lowerSound = ((λ _ _ → idEquiv _ .snd) , (λ _ _ → idEquiv _ .snd)) ,
+lowerEmbedded : E.hasFullEmbeddings lower
+lowerEmbedded = ((λ _ _ → idEquiv _ .snd) , (λ _ _ → idEquiv _ .snd)) ,
   (λ _ _ → idEquiv _ .snd) , (λ _ _ → idEquiv _ .snd)
 
 -- Even with no work requested, reporting 00 after realizing 11
 -- would have to clear both flags.
+noSoundInterpretation : (rel : TransitionCorrespondence lower) → isSound lower rel → ⊥
+noSoundInterpretation rel sound = sound tt tt tt .fst .fst .fst tt
+
 noExcursionThroughConcrete : ExcursionThroughConcrete lower → ⊥
 noExcursionThroughConcrete read = read .takeHome tt tt tt .fst tt
 
@@ -148,13 +156,13 @@ private
   layer = aligned flags
   module F = Budgeted layer layer down up
 
-  read = alignedObservation flags (Skew.soundId M .fst .snd)
+  read = alignedObservation flags (Aligned.soundId {A = M})
   reports = observedEffects layer read
 
   setSecond : Trip layer reports down
   setSecond = observeAtSafePoint layer {reports} {down}
-    (Skew.soundId M .snd .fst)
-    (observationExplainsUniquely layer read)
+    (λ _ _ → idEquiv _ .snd)
+    (observedEffectsSound layer read)
     (λ r {z} f → (z .fst , true) , ((λ x → x) , (λ _ → tt)) , refl ,
       ∣ (z .fst , true) , refl ∣₁)
 

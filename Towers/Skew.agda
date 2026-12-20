@@ -37,17 +37,16 @@
     after an advance. In Examples.Residual it is already done.
     In Counterexamples.BranchChoice it has become impossible.
 
-    Soundness asks whether a concrete state determines its meaning
-    in each direction separately. Soundness.Composition tells us
-    exactly when stacking a layer on a sound one preserves this.
-    Soundness.WithLag shows what we regain by retaining the lag.
+    Soundness fixes how we realized the input and observed the
+    result. Every concrete transition in between must have exactly
+    one witnessed abstract interpretation. See alignedSoundness
+    for the aligned case and soundCompose for stacking layers.
+    Counterexamples.SkewSoundness shows why neither concrete leg
+    needs to embed states or even lift every transition.
+
     Trip asks how to reach a safe point and translate the work
     done so far in either direction.
     BoundedTrips also tests the input and output.
-    UniqueExplanation fixes the realization and observation
-    witnesses before asking whether the explanation is unique.
-    Counterexamples.SkewSoundness shows how this can hold even
-    when soundness fails.
 
     Excursion compares different choices of when to switch.
     RoundtripRecovery asks what survives translation there and back.
@@ -60,9 +59,6 @@
 module Towers.Skew where
 
 open import Towers.Skew.Base public
-open import Towers.Skew.Soundness public
-open import Towers.Skew.Soundness.Composition public
-open import Towers.Skew.Soundness.WithLag public
 open import Towers.Skew.Lag public
 open import Towers.Skew.Totality public
 open import Towers.Skew.Lagging.Span public
@@ -77,7 +73,7 @@ open import Towers.Skew.Budget public
 open import Towers.Skew.BoundedExcursions public
 open import Towers.Skew.AdjunctionComposition public
 open import Towers.Skew.Trip public
-open import Towers.Skew.UniqueExplanation public
+open import Towers.Skew.Soundness public
 open import Towers.Skew.Residual public
 open import Towers.Skew.Lagging.Implementation public
 open import Towers.Skew.BoundedTrips public

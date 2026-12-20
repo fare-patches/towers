@@ -17,9 +17,9 @@ the examples and counterexamples. The shared fixtures can be read in place.
 9. [ ] [Skew.BoundedExcursions](Towers/Skew/BoundedExcursions.agda)
 10. [ ] [Skew.Trip](Towers/Skew/Trip.agda)
 11. [ ] [Skew.Soundness](Towers/Skew/Soundness.agda)
-12. [ ] [Skew.Soundness.Composition](Towers/Skew/Soundness/Composition.agda)
-13. [ ] [Skew.Soundness.WithLag](Towers/Skew/Soundness/WithLag.agda)
-14. [ ] [Skew.UniqueExplanation](Towers/Skew/UniqueExplanation.agda)
+12. [ ] [Counterexamples.FullEmbeddings.Composition](Towers/Counterexamples/FullEmbeddings/Composition.agda)
+13. [ ] [Counterexamples.FullEmbeddings.WithLag](Towers/Counterexamples/FullEmbeddings/WithLag.agda)
+14. [ ] [Counterexamples.FullEmbeddings](Towers/Counterexamples/FullEmbeddings.agda)
 15. [ ] [Skew.BoundedTrips](Towers/Skew/BoundedTrips.agda)
 16. [ ] [Skew.SpotTrip](Towers/Skew/SpotTrip.agda)
 17. [ ] [Skew.BoundedSpotTrips](Towers/Skew/BoundedSpotTrips.agda)
@@ -75,6 +75,10 @@ the examples and counterexamples. The shared fixtures can be read in place.
   especially §2.5.
 
 ## Questions to revisit
+
+- [ ] When does the unique interpretation supplied by skew soundness respect
+  earlier observations? Relate moving either switch to the laws of
+  [Excursion](Towers/Skew/Excursion.agda), independently of liveness.
 
 - [ ] Which coherence laws hold for comma composition with one-way units?
 - [ ] Can agreement after the prescribed advance replace unique

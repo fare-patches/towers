@@ -8,8 +8,8 @@
   flag and a return may now have to report that change. If the only
   safe point was the unset state, we may have lost it forever.
 
-  This obstructs removal by a map of spans and can destroy soundness
-  of each direction. See Skew.Composition.Unitors for insertion and
+  This obstructs removal by a map of spans and can destroy full
+  faithfulness of both concrete legs. See Skew.Composition.Unitors and
   Counterexamples.SkewSoundness for the ambiguity of the flag.
 -}
 module Towers.Counterexamples.IdentityLayer where

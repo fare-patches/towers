@@ -1,8 +1,8 @@
 {-
   Requiring two layers to stop at exactly the same middle state
   can leave the composite with no observations or realizations.
-  Soundness survives even then. It constrains the witnesses we
-  have without promising that we have any.
+  Both concrete legs can still be full embeddings. Neither
+  embedding promises that any witnesses exist.
 
   Two flags can be set independently. The lower layer observes
   at 00 and realizes at 11. The upper layer uses 10 for both.
@@ -34,7 +34,7 @@ open import Towers.Soundness using (fullEmbeddingCompose)
 open import Towers.Skew.Base
 open import Towers.Skew.Lag using (After; bind)
 open import Towers.Skew.SpotTrip using (SameStateSpotTrip)
-import Towers.Skew.Soundness as Skew
+import Towers.Counterexamples.FullEmbeddings as E
 open import Towers.Skew.Totality using (TotalObservation)
 
 open SkewImplementation
@@ -47,9 +47,9 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   composeExact .realize = realize U I⋆ realize L
   composeExact .observe = observe L I⋆ observe U
 
-  skewSoundExact : Skew.isSound U → Skew.isSound L →
-    Skew.isSound composeExact
-  skewSoundExact (ur , uo) (lr , lo) =
+  embeddingsExact : E.hasFullEmbeddings U → E.hasFullEmbeddings L →
+    E.hasFullEmbeddings composeExact
+  embeddingsExact (ur , uo) (lr , lo) =
     fullEmbeddingCompose (realize U) (realize L) ur lr ,
     isEmbedding-∘ (lo .fst) (P.embedding₁ (uo .fst)) ,
     fullyFaithfulLeftCompose (observe L) (observe U) (lo .snd) (uo .snd)

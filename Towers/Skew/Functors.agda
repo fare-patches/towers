@@ -21,9 +21,8 @@
   admit identities, such an adjunction supplies the exact round trips.
   With an advance δ, the triangle laws below end at δ and R δ.
 
-  Observation is automatically sound because its concrete leg is
-  the identity. Soundness of realization additionally requires R
-  to be a full embedding. In the exact case this makes O ⊣ R a
+  The concrete leg of observation is the identity. If we also
+  require R to be fully faithful, the exact adjunction O ⊣ R is a
   reflection. Every c can then advance to R (O c), and every
   transition from c to any R a factors uniquely through that
   advance. Even two encodings of the same value that cannot be

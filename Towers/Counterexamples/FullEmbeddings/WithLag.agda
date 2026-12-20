@@ -1,7 +1,7 @@
 {-
   A machine state can have several source meanings if we allow the
   debugger to advance to different bytecode safe points. What if we
-  keep the chosen advance? A sound upper layer then gives at most
+  keep the chosen advance? Full embeddings above then give at most
   one meaning, and uniquely interprets transitions between these
   enriched states.
 
@@ -14,10 +14,10 @@
   For each direction use the lower witnesses with a lag as the new
   concrete computation. The composite projects into it by forgetting
   only the upper witness. This is a full embedding because the upper
-  concrete leg is one. Soundness of the lower layer is needed only
+  concrete leg is one. Full embeddings below are needed only
   to read its own witnesses unambiguously from bare machine states.
 -}
-module Towers.Skew.Soundness.WithLag where
+module Towers.Counterexamples.FullEmbeddings.WithLag where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv
@@ -32,7 +32,7 @@ open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Budget using (module Budgeted)
 open import Towers.Skew.Lagging.Span using (withLag; withOutputLag)
-open import Towers.Skew.Soundness using (isSound)
+open import Towers.Counterexamples.FullEmbeddings using (hasFullEmbeddings)
 
 open Functor
 open SkewImplementation
@@ -104,7 +104,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
   -- Recovering the upper witness from the enriched state also
   -- requires the upper concrete leg to embed states.
-  fullEmbeddingsWithLag : isSound U →
+  fullEmbeddingsWithLag : hasFullEmbeddings U →
     Implementation.isFullEmbedding realizationWithLag × Implementation.isFullEmbedding observationWithLag
   fullEmbeddingsWithLag (r , o) .fst .fst =
     let pair = ×Monotone↪ (Upper.R.concreteState , r .fst)

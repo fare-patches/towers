@@ -39,7 +39,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     module A = Category A
     module C = Category C
 
-  -- Only the fully faithful part of observation soundness is needed.
+  -- Only the concrete leg of observation needs to be fully faithful.
   -- The witnesses at both ends of the extended transition are already known.
   module _ (ff : isFullyFaithful O.j) (T : Functor R R)
            (observationAtSafePoint : Functor R O)

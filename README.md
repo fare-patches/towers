@@ -34,6 +34,12 @@ in $O$ must account for it. The witnesses themselves may carry an
 A full embedding additionally makes the witness unique whenever it exists.
 [Both properties compose](Towers/Soundness/Properties.agda).
 
+[Skew soundness](Towers/Skew/Soundness.agda) fixes a realization of the
+input and an observation of the result. Every concrete transition in
+between must have a unique witnessed abstract interpretation under the
+specified correspondence. This composes across layers and recovers
+aligned soundness for the shared span's own correspondence.
+
 ## Reading the proofs
 
 Start with [Implementation](Towers/Implementation.agda), then read the
