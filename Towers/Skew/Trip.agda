@@ -40,18 +40,18 @@ open Excursion using (takeHome)
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewView I
 
-  -- A correspondence can admit several explanations of a transition, or
-  -- none. A trip needs one explanation at the safe point it reaches.
-  -- r fixes the start and o the finish at both levels. The next
-  -- arguments are the proposed abstract explanation h and the
-  -- concrete transition f it explains.
+  -- rel r o h f says what counts as evidence that the concrete
+  -- transition f implements the abstract transition h, given the
+  -- initial realization r and the final observation o. A trip must
+  -- supply one such pair of h and evidence at the observation it
+  -- chooses. Soundness asks for exactly one pair for every r, o, f.
   TransitionCorrespondence : Type (ℓ-suc ℓ)
   TransitionCorrespondence = (r : R.ob) (o : O.ob) →
     A [ R.abstractState r , O.abstractState o ] →
     C [ R.concreteState r , O.concreteState o ] → Type ℓ
 
--- An excursion gives a correspondence by its graph. In either
--- direction the answer must equal the translation of the request.
+-- Given an excursion E, the concrete answer d must be exactly
+-- what E returns for the abstract request h between o and r.
 realizedEffects : ∀ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) →
   ExcursionThroughAbstract I →
   TransitionCorrespondence (reverseSkew I)
@@ -112,8 +112,11 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     module B = Budgeted U L up down
     open SkewView L
 
-  -- The upper layer sees the incoming realization lag, the reported
-  -- middle work, then its own observation lag. Only the lags are tested.
+  -- At realization the upper layer leaves us at r. The lag d
+  -- advances the middle computation to the state realized by s.
+  -- Below, lo accounts for f by a middle transition m from s to v.
+  -- The lag u takes us from what v reports to what o can observe.
+  -- Above, hi must account for all three parts together by h.
   compositeEffects : TransitionCorrespondence B.composite
   compositeEffects (((r , s) , d) , _) (((v , o) , u) , _) h f =
     Σ[ m ∈ M [ R.abstractState s , O.abstractState v ] ]

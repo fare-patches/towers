@@ -9,7 +9,7 @@ that uses it. Check off a follow-up once we have discussed it.
 ### Changes to revisit
 
 Checked against the recorded reviews at branch revision [5d9690c](https://github.com/fare-patches/towers/commit/5d9690cafbc60ac02bf9fc3b0dcdb5da5f1ba5f1).
-The bounds formerly in Budget now belong to the first review of
+The bounds formerly in Budget were reviewed in
 BoundedExcursions. The shared Home/Away excursion was already discussed.
 
 - [ ] With **Soundness**, revisit [Base](Towers/Skew/Base.agda#L16) and
@@ -36,7 +36,7 @@ Start with the first unchecked module. Dependencies come first.
 7. [x] [Skew.Budget](Towers/Skew/Budget.agda)
 8. [x] [Skew.Totality](Towers/Skew/Totality.agda)
 9. [x] [Skew.Lagging.Span](Towers/Skew/Lagging/Span.agda)
-10. [ ] [Skew.BoundedExcursions](Towers/Skew/BoundedExcursions.agda)
+10. [x] [Skew.BoundedExcursions](Towers/Skew/BoundedExcursions.agda)
 11. [ ] [Skew.Trip](Towers/Skew/Trip.agda)
 12. [ ] [Skew.Soundness](Towers/Skew/Soundness.agda)
 13. [ ] [Skew.BoundedTrips](Towers/Skew/BoundedTrips.agda)

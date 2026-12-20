@@ -12,6 +12,12 @@
   15 instructions within a millisecond, the whole step, including
   both switches, fits in that millisecond.
 
+  Add the two lags and the work between them in bytecode units.
+  Then translate that total into machine time. Charging separately
+  for the source step and the instructions that implement it would
+  count the same work twice. A shared consumable budget would charge
+  only distinct expenses measured in common units.
+
   In the other direction, the machine transition is given. Start
   where we realized, account for the machine work, and finish where
   we observe. The same two lags now occur in the opposite order.
