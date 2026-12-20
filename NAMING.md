@@ -3,8 +3,8 @@
 ## Entry points
 
 * [`Implementation A C`](Towers/Implementation.agda)
-  a simple notion of Implementation of an abstract computation `A` (above)
-  using a concrete computation `C` (below), encoded as a single span of functors
+  a simple notion of Implementation of an abstract computation `A` (notionally above)
+  using a concrete computation `C` (notionally below), encoded as a single span of functors
   for both observations (going up) and realizations (going down).
 * [`SkewImplementation A C`](Towers/Skew/Base.agda)
   a more elaborate notion of implementation uses separate spans for going up and down,
@@ -24,10 +24,6 @@ and [module guidelines](https://github.com/agda/cubical/blob/cd2edd6d92eab909f2d
   For lifts, use `Completeness` for choices and `isComplete` for existence.
 * Reserve `Strong` for a property that implies the ordinary one.
   Use `Preserving` when comparisons must respect chosen witnesses.
-* Write the upper layer first in `U I⋆ L`. Use `Upper`, `Lower`, `Composite`
-  for property modules and `VU`, `VL`, `VC` for their views.
-* Name combinations of properties `<Property>Category` or
-  `<Property>Bicategory`. Use unit and counit where the adjunction is explicit.
 * Keep shared proofs with their subject. Put theorems needing extra imports
   in `Properties`. Reserve public imports for re-export modules.
 * Explain the computational problem, give a short example, then relate it
@@ -46,7 +42,8 @@ and [module guidelines](https://github.com/agda/cubical/blob/cd2edd6d92eab909f2d
 * **Observability** here for implementations means being able to find an abstract state
   through which to prolong and recover the meaning of a concrete computation.
   In control theory, it concerns inferring the initial state from inputs and outputs over time.
-* **Liveness** concerns eventual progress.
+* **Liveness** here for implementations means they will show eventual progress.
   In compiler analysis it concerns future use of a value.
-* **Convertibility** changes representation while preserving meaning.
+* **Convertibility** her for implementations means you can change the way an abstract is realized
+  while preserving the meaning of the computation so far.
   In rewrite systems, β-convertibility allows reduction in either direction.
