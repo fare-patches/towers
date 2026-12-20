@@ -1,27 +1,26 @@
 {-
-  A one-way trip takes us from one computation to the other.
-  We know where we started and what we have done so far. Can we
-  reach a safe point within budget and account for everything
-  we did, including the work of getting there?
+  We have switched to another computation and taken some steps there.
+  Can we always get back? We may need to advance to a safe point
+  first. We must account for everything we did while away, including
+  that last advance.
 
   Suppose a debugger interrupts an output operation. Finishing it
   may emit the last byte. The debugger must include that byte in
-  its report. In the other direction we might ask the machine to
-  realize a source transition. If we advance the source computation
-  to reach a safe point, the machine must implement that advance too.
+  its report. In the other direction, if we advance the abstract
+  computation to reach a safe point where we can resume, the
+  concrete computation must implement that advance too.
 
-  Trip I starts in the concrete computation at a realization and
-  ends at an observation. Trip (reverseSkew I) starts in the abstract
-  computation at an observation and ends at a realization. In both
-  cases the caller supplies the transition and we choose where to
-  switch. An excursion fixes both safe points in advance.
+  A Trip answers one request. Returnability supplies a Trip for
+  every starting witness and every transition from there. After a
+  realization we return by observation (Observability). After an
+  observation we return by realization (Realizability). The starting
+  witness is given. We choose the return witness. An excursion fixes
+  both in advance.
 
-  Trip limits only the extra work to reach the safe point (recovery).
-  Skew.BoundedTrips adds input and output tests and proves composition
-  for both versions. For an aligned implementation, using transitions
-  of the shared span as the correspondence recovers Observability.
+  Only the extra work to reach a safe point must pass the recovery
+  test. BoundedTrips adds input and output tests and proves composition.
 -}
-module Towers.Skew.Trip where
+module Towers.Skew.Trips where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -29,7 +28,8 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Observation.Base using (Observability)
+import Towers.Observation.Base as Aligned
+open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Skew.Base
 open import Towers.Skew.Excursion
 open import Towers.Skew.Budget using (module Budgeted)
@@ -72,17 +72,25 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- Starting at r, the concrete transition f stops at z. Choose an
   -- observation o reachable by a recovery k passing S. Report h for
   -- the whole transition, including the work done to reach o.
-  TripAnswer : TransitionCorrespondence I → Test C →
+  Trip : TransitionCorrespondence I → Test C →
     (r : R.ob) {z : Category.ob C} → C [ R.concreteState r , z ] → Type ℓ
-  TripAnswer rel S r {z} f =
+  Trip rel S r {z} f =
     Σ[ o ∈ O.ob ] Σ[ k ∈ C [ z , O.concreteState o ] ] S k ×
     (Σ[ h ∈ A [ R.abstractState r , O.abstractState o ] ]
       rel r o h (f ⋆⟨ C ⟩ k))
 
-  Trip : TransitionCorrespondence I → Test C → Type ℓ
-  Trip rel S =
+  Returnability : TransitionCorrespondence I → Test C → Type ℓ
+  Returnability rel S =
     (r : R.ob) {z : Category.ob C} (f : C [ R.concreteState r , z ]) →
-    TripAnswer rel S r f
+    Trip rel S r f
+
+  -- The recovery test applies to the computation we are leaving.
+  Observability : TransitionCorrespondence I → Test C → Type ℓ
+  Observability = Returnability
+
+module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+  Realizability : TransitionCorrespondence (reverseSkew I) → Test A → Type ℓ
+  Realizability = Returnability (reverseSkew I)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   private module V = View I
@@ -92,15 +100,26 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   alignedEffects x y h f = Σ[ g ∈ V.O [ x , y ] ]
     (V.effect g ≡ f) × (Functor.F-hom V.φ g ≡ h)
 
-  observability→trip : {S : Test C} → Observability I S →
-    Trip (aligned I) alignedEffects S
-  observability→trip obs x f with obs x f
+  alignedObservability : {S : Test C} → Aligned.Observability I S →
+    Observability (aligned I) alignedEffects S
+  alignedObservability obs x f with obs x f
   ... | y , g , k , sk , p = y , k , sk , Functor.F-hom V.φ g , g , p , refl
 
-  trip→observability : {S : Test C} →
-    Trip (aligned I) alignedEffects S → Observability I S
-  trip→observability report x f with report x f
+  observabilityFromAligned : {S : Test C} →
+    Observability (aligned I) alignedEffects S → Aligned.Observability I S
+  observabilityFromAligned report x f with report x f
   ... | y , k , sk , _ , g , p , _ = y , g , k , sk , p
+
+module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
+  -- Exchange the legs of the shared span to reuse both proofs.
+  alignedRealizability : {P : Test A} → Aligned.Realizability I P →
+    Realizability (aligned I) (alignedEffects (converseSpan I)) P
+  alignedRealizability {P} = alignedObservability (converseSpan I) {P}
+
+  realizabilityFromAligned : {P : Test A} →
+    Realizability (aligned I) (alignedEffects (converseSpan I)) P →
+    Aligned.Realizability I P
+  realizabilityFromAligned {P} = observabilityFromAligned (converseSpan I) {P}
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)

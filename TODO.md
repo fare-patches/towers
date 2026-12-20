@@ -37,7 +37,7 @@ Start with the first unchecked module. Dependencies come first.
 8. [x] [Skew.Totality](Towers/Skew/Totality.agda)
 9. [x] [Skew.Lagging.Span](Towers/Skew/Lagging/Span.agda)
 10. [x] [Skew.BoundedExcursions](Towers/Skew/BoundedExcursions.agda)
-11. [ ] [Skew.Trip](Towers/Skew/Trip.agda)
+11. [x] [Skew.Trips](Towers/Skew/Trips.agda)
 12. [ ] [Skew.Soundness](Towers/Skew/Soundness.agda)
 13. [ ] [Skew.BoundedTrips](Towers/Skew/BoundedTrips.agda)
 14. [ ] [Skew.SpotTrip](Towers/Skew/SpotTrip.agda)

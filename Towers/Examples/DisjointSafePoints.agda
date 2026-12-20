@@ -40,8 +40,8 @@ open import Towers.Skew.Excursion
 open import Towers.Skew.BoundedExcursions
 open import Towers.Skew.Budget
 open import Towers.Skew.Totality
-open import Towers.Skew.Trip
-open import Towers.Skew.BoundedTrips using (tripCompose)
+open import Towers.Skew.Trips
+open import Towers.Skew.BoundedTrips using (returnabilityCompose)
 import Towers.Counterexamples.FullEmbeddings as E
 import Towers.Soundness as Aligned
 open import Towers.Skew.Soundness
@@ -142,10 +142,10 @@ noSoundInterpretation rel sound = sound tt tt tt .fst .fst .fst tt
 noExcursionThroughConcrete : ExcursionThroughConcrete lower → ⊥
 noExcursionThroughConcrete read = read .takeHome tt tt tt .fst tt
 
-noTrip :
+noObservability :
   (rel : TransitionCorrespondence lower) (S : Test Silent) →
-  Trip lower rel S → ⊥
-noTrip rel S report with report tt {tt} tt
+  Observability lower rel S → ⊥
+noObservability rel S report with report tt {tt} tt
 ... | _ , _ , _ , h , _ = h .fst tt
 
 -- Two identity layers on M. The realization lag sets the first
@@ -159,20 +159,20 @@ private
   read = alignedObservation flags (Aligned.soundId {A = M})
   reports = observedEffects layer read
 
-  setSecond : Trip layer reports down
+  setSecond : Observability layer reports down
   setSecond = observeAtSafePoint layer {reports} {down}
     (λ _ _ → idEquiv _ .snd)
     (observedEffectsSound layer read)
     (λ r {z} f → (z .fst , true) , ((λ x → x) , (λ _ → tt)) , refl ,
       ∣ (z .fst , true) , refl ∣₁)
 
-  bothFlags : Trip F.composite
+  bothFlags : Observability F.composite
     (compositeEffects layer layer down up
       reports (alignedEffects flags)) idle
-  bothFlags = tripCompose layer layer down up
+  bothFlags = returnabilityCompose layer layer down up
     reports (alignedEffects flags) {idle}
     setSecond
-    (observability→trip flags {idle} (observableId M idle refl))
+    (alignedObservability flags {idle} (observableId M idle refl))
 
   initial : SkewView.R.ob F.composite
   initial = ((((false , false) , mid) , first) , refl)

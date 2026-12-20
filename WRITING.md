@@ -67,10 +67,10 @@ direction by exchanging roles. Time still goes forward.
 Describe trips in terms of *home* and *away*. Either computation can
 be home. Say which is which in each example.
 
-* On a [one-way trip](Towers/Skew/Trip.agda) we switch from home to
-  away. With the concrete computation at home we observe. With the
-  abstract one at home we realize. In either case we must account
-  for any extra work needed to reach a safe point.
+* A [trip](Towers/Skew/Trips.agda) brings us home. The departure
+  witness is given. When away in the concrete computation we return
+  by observation. When away in the abstract computation we return by
+  realization. Account for any extra work to reach a safe point.
 * On an [excursion](Towers/Skew/Excursion.agda) we perform a given
   transition away. What transition at home accounts for the whole trip?
 * On a [spot trip](Towers/Skew/SpotTrip.agda) we ask to

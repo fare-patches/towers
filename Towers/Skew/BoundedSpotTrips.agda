@@ -23,9 +23,9 @@ open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
-open import Towers.Skew.BoundedTrips using (BoundedTrip; BoundedTrips; TripBudget; BoundsEffects)
+open import Towers.Skew.BoundedTrips using (BoundedReturnability; BoundedTrips; TripBudget; BoundsEffects)
 open import Towers.Skew.Totality
-open import Towers.Skew.Trip
+open import Towers.Skew.Trips
 open import Towers.Skew.SpotTrip
 open import Towers.Skew.Lag using (identityLag)
 
@@ -42,20 +42,20 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   BoundedSpotTrip rel Q S = SpotTrip I (withReportTest I rel Q) S
 
   -- An immediate request to switch back is the case f = identity.
-  spotTripFromBoundedTrip :
+  spotTripFromBoundedReturnability :
     {rel : TransitionCorrespondence I} {P S : Test C} {Q : Test A} →
-    (∀ {x} → P (Category.id C {x})) → BoundedTrip I rel P Q S →
+    (∀ {x} → P (Category.id C {x})) → BoundedReturnability I rel P Q S →
     BoundedSpotTrip rel Q S
-  spotTripFromBoundedTrip {rel} {S = S} {Q} ids travel r =
-    spotTripFromAnswer I {withReportTest I rel Q} {S} r (travel r (Category.id C) ids)
+  spotTripFromBoundedReturnability {rel} {S = S} {Q} ids travel r =
+    spotTripFromTrip I {withReportTest I rel Q} {S} r (travel r (Category.id C) ids)
 
   -- Ask report about the identity at r. The only concrete work left
   -- is recovery d, so bound applies directly after removing the identity.
   spotTripFromEffectBound : {rel : TransitionCorrespondence I} {Q : Test A} {S : Test C} →
-    Trip I rel S → BoundsEffects I rel S Q →
+    Returnability I rel S → BoundsEffects I rel S Q →
     BoundedSpotTrip rel Q S
   spotTripFromEffectBound {rel} {Q} {S} report bound r =
-    let o , d , sd , h , e = spotTripFromTrip I {rel} {S} report r
+    let o , d , sd , h , e = spotTripFromReturnability I {rel} {S} report r
     in o , d , sd , h , bound r o h d e sd , e
 
   -- p moves the original abstract state a to the one realized by r.
@@ -112,6 +112,6 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C)
     BoundedSpotTrips I up down
       (a .output) (c .recovery) (c .output) (a .recovery)
   trips→spotTrips idsA idsC (goUp , goDown) =
-    spotTripFromBoundedTrip I {up} {c .input} {c .recovery} {a .output} idsC goUp ,
-    spotTripFromBoundedTrip (reverseSkew I) {down} {a .input} {a .recovery}
+    spotTripFromBoundedReturnability I {up} {c .input} {c .recovery} {a .output} idsC goUp ,
+    spotTripFromBoundedReturnability (reverseSkew I) {down} {a .input} {a .recovery}
       {c .output} idsA goDown

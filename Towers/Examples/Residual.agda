@@ -23,10 +23,10 @@ open import Cubical.Categories.Instances.FullSubcategory
 import Cubical.Categories.Span.Base as S
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Observation.Base using (Observability)
+import Towers.Observation.Base as Aligned
 open import Towers.Skew.Lagging.Implementation
 open import Towers.Skew.Base
-open import Towers.Skew.Trip
+open import Towers.Skew.Trips
 open import Towers.Skew.BoundedSpotTrips
 open import Towers.Skew.Residual
 open import Towers.Examples.Fixtures.Chain
@@ -49,7 +49,7 @@ private
   idle {x} {y} _ = x ≡ y
   small {x} {y} _ = near x y
 
-  finish : Observability partial small
+  finish : Aligned.Observability partial small
   finish x {a} f = (a , tt) , f , ≤-refl , tt , isProp≤ _ _
   finish x {b} f =
     (c , tt) , ≤-trans f ≤-sucℕ , ≤-sucℕ , tt , isProp≤ _ _
@@ -88,7 +88,7 @@ private
   -- can serve as the starting witness of the second.
   continue = continueAfterLag (reverseSkew (aligned partial))
     {alignedEffects (S.converseSpan partial)} {idle} {small} {small}
-    join (observability→trip
+    join (alignedObservability
       (S.converseSpan partial) {small} finish)
 
   -- We request a → b. Recovery contributes b → c.

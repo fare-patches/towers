@@ -36,7 +36,7 @@ open import Towers.Implementation
 open import Towers.Skew.Base
 open import Towers.Skew.SpotTrip
 open import Towers.Skew.BoundedSpotTrips using (alignedStrongSpotTrip)
-open import Towers.Skew.Trip using (alignedEffects)
+open import Towers.Skew.Trips using (alignedEffects)
 open import Towers.Skew.Excursion using (module Excursion; ExcursionThroughAbstract)
 open import Towers.Soundness.Base
 open import Towers.Test

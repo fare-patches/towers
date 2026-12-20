@@ -44,8 +44,9 @@
     Counterexamples.SkewSoundness shows why neither concrete leg
     needs to embed states or even lift every transition.
 
-    Trip asks how to reach a safe point and translate the work
-    done so far in either direction.
+    Trips asks whether we can always reach a safe point and return.
+    Observability and Realizability are the two directions of
+    Returnability. A Trip answers one request.
     BoundedTrips also tests the input and output.
 
     Excursion compares different choices of when to switch.
@@ -72,7 +73,7 @@ open import Towers.Skew.Composition public
 open import Towers.Skew.Budget public
 open import Towers.Skew.BoundedExcursions public
 open import Towers.Skew.AdjunctionComposition public
-open import Towers.Skew.Trip public
+open import Towers.Skew.Trips public
 open import Towers.Skew.Soundness public
 open import Towers.Skew.Residual public
 open import Towers.Skew.Lagging.Implementation public

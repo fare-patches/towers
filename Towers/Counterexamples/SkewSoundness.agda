@@ -26,7 +26,7 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Budget
-open import Towers.Skew.Trip
+open import Towers.Skew.Trips
 open import Towers.Skew.SpotTrip
 open SkewImplementation
 

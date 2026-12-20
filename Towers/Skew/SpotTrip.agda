@@ -32,7 +32,7 @@ open import Towers.Test
 open import Towers.Realizability using (WeakRealizability)
 open import Towers.Skew.Base
 open import Towers.Skew.Lag using (identityLag)
-open import Towers.Skew.Trip
+open import Towers.Skew.Trips
 open import Towers.Skew.Excursion using (Excursion)
 open import Towers.Structural using (SplitTotal)
 
@@ -62,15 +62,15 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away
 
   -- A trip with no intervening work explains id ⋆ d. Remove the
   -- identity once, whether or not the report carries a budget.
-  spotTripFromAnswer : {rel : TransitionCorrespondence I} {S : Test Away}
-    (r : R.ob) → TripAnswer I rel S r (Category.id Away) → SpotTripAt rel S r
-  spotTripFromAnswer {rel} r (o , d , sd , h , e) =
+  spotTripFromTrip : {rel : TransitionCorrespondence I} {S : Test Away}
+    (r : R.ob) → Trip I rel S r (Category.id Away) → SpotTripAt rel S r
+  spotTripFromTrip {rel} r (o , d , sd , h , e) =
     o , d , sd , h , subst (rel r o h) (Category.⋆IdL Away d) e
 
-  spotTripFromTrip : {rel : TransitionCorrespondence I} {S : Test Away} →
-    Trip I rel S → SpotTrip rel S
-  spotTripFromTrip {rel} {S} travel r =
-    spotTripFromAnswer {rel} {S} r (travel r (Category.id Away))
+  spotTripFromReturnability : {rel : TransitionCorrespondence I} {S : Test Away} →
+    Returnability I rel S → SpotTrip rel S
+  spotTripFromReturnability {rel} {S} travel r =
+    spotTripFromTrip {rel} {S} r (travel r (Category.id Away))
 
   -- Weak checks the two budgets independently. Strong requires
   -- the work in Home to correspond to doing nothing in Away.

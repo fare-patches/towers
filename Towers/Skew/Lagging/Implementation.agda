@@ -24,11 +24,11 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Observation.Base
+import Towers.Observation.Base as Aligned
 open import Towers.Skew.Base
 open import Towers.Skew.Lag using (identityLag)
 import Towers.Skew.Lagging.Span as Span
-open import Towers.Skew.Trip
+open import Towers.Skew.Trips
 open import Towers.Skew.BoundedSpotTrips using (BoundedSpotTrip)
 
 open SkewImplementation
@@ -64,8 +64,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- obs supplies k after f. Put k inside the new observation at z.
   -- The extra transition required outside that observation is now
   -- the identity. The report still includes the incoming prefix p.
-  storeRecovery : Observability I S →
-    Trip withLags effectsWithLags (identityLag C)
+  storeRecovery : Aligned.Observability I S →
+    Observability withLags effectsWithLags (identityLag C)
   storeRecovery obs (((a , x) , p) , _) {z} f with obs x f
   ... | y , g , k , sk , eq =
     (((z , y) , k) , sk) , Category.id C , (refl , refl) ,
@@ -76,8 +76,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- is an identity up to the paths p and q. Use them to move the
   -- stored recovery k back to z, keeping its budget evidence.
   recoverObservation : (∀ {a} → P (Category.id A {a})) →
-    Trip withLags effectsWithLags (identityLag C) →
-    Observability I S
+    Observability withLags effectsWithLags (identityLag C) →
+    Aligned.Observability I S
   recoverObservation ids report x {z} f
     with report (Span.alreadySafe I P ids x) f
   ... | (((w , y) , k) , sk) , d , (p , q) , _ , g , _ , eq =
@@ -95,17 +95,17 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- The stored prefixes may still advance both computations.
   ExactTrips : Type ℓ
   ExactTrips =
-    Trip skew (effectsWithLags I P S) (identityLag C) ×
-    Trip (reverseSkew skew)
+    Observability skew (effectsWithLags I P S) (identityLag C) ×
+    Realizability skew
       (effectsWithLags (converseSpan I) S P) (identityLag A)
 
-  storeBothRecoveries : ObservabilityAndRealizability I P S → ExactTrips
+  storeBothRecoveries : Aligned.ObservabilityAndRealizability I P S → ExactTrips
   storeBothRecoveries (obs , real) =
     storeRecovery I P S obs , storeRecovery (converseSpan I) S P real
 
   recoverBothDirections : (∀ {a} → P (Category.id A {a})) →
     (∀ {c} → S (Category.id C {c})) →
-    ExactTrips → ObservabilityAndRealizability I P S
+    ExactTrips → Aligned.ObservabilityAndRealizability I P S
   recoverBothDirections idA idC (obs , real) =
     recoverObservation I P S idA obs ,
     recoverObservation (converseSpan I) S P idC real

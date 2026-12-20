@@ -27,7 +27,7 @@ open import Towers.Test
 open import Towers.Comma using (restrictedCommaCompose)
 open import Towers.Skew.Budget
 open import Towers.Skew.Base
-open import Towers.Skew.Trip
+open import Towers.Skew.Trips
 open import Towers.Skew.BoundedTrips
 
 open Functor
@@ -109,8 +109,8 @@ module BoundedTripAssociativity {ℓ} {A M N C : Computation {ℓ}}
   -- three explanations t, s and p.
   answerAssoc : (output : Test A) (recovery : Test C) →
     (r : R.ob) {z : Category.ob C} (f : C [ R.concreteState r , z ]) →
-    Iso (BoundedTripAnswer X.composite x output recovery r f)
-        (BoundedTripAnswer Y.composite y output recovery
+    Iso (BoundedTrip X.composite x output recovery r f)
+        (BoundedTrip Y.composite y output recovery
           (realizationAssoc .forward ⟅ r ⟆) f)
   answerAssoc _ _ _ _ .Iso.fun (o , k , sk , h , sh , n , t , m , s , p) =
     (observationAssoc .backward ⟅ o ⟆) , k , sk , h , sh , m , (n , t , s) , p
@@ -123,17 +123,17 @@ module BoundedTripAssociativity {ℓ} {A M N C : Computation {ℓ}}
            {workM middleM : Test M} {output : Test A}
            (addM : ComposableTests {C = M} downM workM middleM)
            (addN : ComposableTests {C = N} downN workN middleN)
-           (upper : BoundedTrip U u middleM output upM)
-           (center : BoundedTrip V v middleN workM upN)
-           (below : BoundedTrip L l input workN recovery) where
+           (upper : BoundedReturnability U u middleM output upM)
+           (center : BoundedReturnability V v middleN workM upN)
+           (below : BoundedReturnability L l input workN recovery) where
     private
-      top = boundedTripCompose U V upM downM u v
+      top = boundedReturnabilityCompose U V upM downM u v
         {middleN} {upN} {workM} {middleM} {output} addM upper center
-      bottom = boundedTripCompose V L upN downN v l
+      bottom = boundedReturnabilityCompose V L upN downN v l
         {input} {recovery} {workN} {middleN} {workM} addN center below
-      first = boundedTripCompose UV.composite L upN downN uv l
+      first = boundedReturnabilityCompose UV.composite L upN downN uv l
         {input} {recovery} {workN} {middleN} {output} addN top below
-      second = boundedTripCompose U VL.composite upM downM u vl
+      second = boundedReturnabilityCompose U VL.composite upM downM u vl
         {input} {recovery} {workM} {middleM} {output} addM upper bottom
 
     -- first and second use the very same three switching procedures.

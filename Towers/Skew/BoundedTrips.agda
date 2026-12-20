@@ -11,9 +11,9 @@
   prepared to explain twelve steps. Any further work it needs to
   reach a source safe point comes out of its own recovery budget.
 
-  boundedTripCompose proves this for one direction. For the other,
+  boundedReturnabilityCompose proves this for one direction. For the other,
   exchange the computations and reverse the order of the layers.
-  boundedTripsCompose uses both directions. tripCompose drops the
+  boundedTripsCompose uses both directions. returnabilityCompose drops the
   input and output restrictions while keeping the recovery budget.
 -}
 module Towers.Skew.BoundedTrips where
@@ -27,7 +27,7 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Budget using (module Budgeted)
-open import Towers.Skew.Trip
+open import Towers.Skew.Trips
 
 open SkewImplementation
 
@@ -36,16 +36,16 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 
   -- Of the reports h allowed by the correspondence, only the one
   -- we choose for this trip must pass the output test.
-  BoundedTripAnswer : TransitionCorrespondence I → Test A → Test C →
+  BoundedTrip : TransitionCorrespondence I → Test A → Test C →
     (r : R.ob) {z : Category.ob C} → C [ R.concreteState r , z ] → Type ℓ
-  BoundedTripAnswer rel output recovery =
-    TripAnswer I (withReportTest I rel output) recovery
+  BoundedTrip rel output recovery =
+    Trip I (withReportTest I rel output) recovery
 
   -- The input test applies to f alone. Every admitted f needs an answer.
-  BoundedTrip : TransitionCorrespondence I → Test C → Test A → Test C → Type ℓ
-  BoundedTrip rel input output recovery =
+  BoundedReturnability : TransitionCorrespondence I → Test C → Test A → Test C → Type ℓ
+  BoundedReturnability rel input output recovery =
     (r : R.ob) {z : Category.ob C} (f : C [ R.concreteState r , z ]) →
-    input f → BoundedTripAnswer rel output recovery r f
+    input f → BoundedTrip rel output recovery r f
 
   -- A bound on the recovery alone says nothing about its meaning.
   BoundsEffects : TransitionCorrespondence I → Test C → Test A → Type ℓ
@@ -53,18 +53,28 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 
   -- One sufficient condition bounds every explanation. Combine the
   -- input and recovery tests before applying that stronger hypothesis.
-  boundedTripFromEffectBound :
+  boundedReturnabilityFromEffectBound :
     {rel : TransitionCorrespondence I} {P S T : Test C} {Q : Test A} →
-    ComposableTests {C = C} P S T → Trip I rel S →
-    BoundsEffects rel T Q → BoundedTrip rel P Q S
-  boundedTripFromEffectBound add report bound r f sf with report r f
+    ComposableTests {C = C} P S T → Returnability I rel S →
+    BoundsEffects rel T Q → BoundedReturnability rel P Q S
+  boundedReturnabilityFromEffectBound add report bound r f sf with report r f
   ... | o , k , sk , h , e =
     o , k , sk , h , bound r o h _ e (add f k sf sk) , e
 
+-- The input and recovery are in the computation we are leaving.
+-- The output describes the whole trip in the one we return to.
+module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+  BoundedObservability : TransitionCorrespondence I → Test C → Test A → Test C → Type ℓ
+  BoundedObservability = BoundedReturnability I
+
+  BoundedRealizability : TransitionCorrespondence (reverseSkew I) →
+    Test A → Test C → Test A → Type ℓ
+  BoundedRealizability = BoundedReturnability (reverseSkew I)
+
 module _ {ℓ} (C : Computation {ℓ}) where
-  boundedTripId : (P S : Test C) → (∀ {x} → S (Category.id C {x})) →
-    BoundedTrip (aligned (idImpl C)) (alignedEffects (idImpl C)) P P S
-  boundedTripId P S ids x {y} f sf =
+  boundedReturnabilityId : (P S : Test C) → (∀ {x} → S (Category.id C {x})) →
+    BoundedReturnability (aligned (idImpl C)) (alignedEffects (idImpl C)) P P S
+  boundedReturnabilityId P S ids x {y} f sf =
     y , Category.id C , ids , f , sf , f , sym (Category.⋆IdR C f) , refl
 
 module _ {ℓ} {A M C : Computation {ℓ}}
@@ -78,14 +88,14 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   -- below explains f followed by k as m. Prepend the stored lag d
   -- before asking upper. It appends u and reports h. The answer keeps
   -- k as concrete recovery and stores u in the composite observation.
-  boundedTripCompose : {input recovery : Test C} {work middle : Test M}
+  boundedReturnabilityCompose : {input recovery : Test C} {work middle : Test M}
     {output : Test A} →
     ComposableTests {C = M} down work middle →
-    BoundedTrip U hi middle output up →
-    BoundedTrip L lo input work recovery →
-    BoundedTrip B.composite (compositeEffects U L up down hi lo)
+    BoundedReturnability U hi middle output up →
+    BoundedReturnability L lo input work recovery →
+    BoundedReturnability B.composite (compositeEffects U L up down hi lo)
       input output recovery
-  boundedTripCompose add upper below (((r , s) , d) , sd) f sf =
+  boundedReturnabilityCompose add upper below (((r , s) , d) , sd) f sf =
     let v , k , sk , m , sm , q = below s f sf
         o , u , su , h , sh , p = upper r (d ⋆⟨ M ⟩ m) (add d m sd sm)
     in (((v , o) , u) , su) , k , sk , h , sh , m , q , p
@@ -98,13 +108,13 @@ private
 
   module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C)
            (rel : TransitionCorrespondence I) (S : Test C) where
-    allowAll : Trip I rel S → BoundedTrip I rel (unrestricted C) (unrestricted A) S
+    allowAll : Returnability I rel S → BoundedReturnability I rel (unrestricted C) (unrestricted A) S
     allowAll travel r f _ =
       let o , k , sk , h , e = travel r f
       in o , k , sk , h , tt* , e
 
     forgetTrivialTests :
-      BoundedTrip I rel (unrestricted C) (unrestricted A) S → Trip I rel S
+      BoundedReturnability I rel (unrestricted C) (unrestricted A) S → Returnability I rel S
     forgetTrivialTests travel r f =
       let o , k , sk , h , _ , e = travel r f tt*
       in o , k , sk , h , e
@@ -116,12 +126,12 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          (lo : TransitionCorrespondence L) where
   private module B = Budgeted U L up down
 
-  tripCompose : {S : Test C} →
-    Trip U hi up → Trip L lo S →
-    Trip B.composite (compositeEffects U L up down hi lo) S
-  tripCompose {S} upper below =
+  returnabilityCompose : {S : Test C} →
+    Returnability U hi up → Returnability L lo S →
+    Returnability B.composite (compositeEffects U L up down hi lo) S
+  returnabilityCompose {S} upper below =
     forgetTrivialTests B.composite (compositeEffects U L up down hi lo) S
-      (boundedTripCompose U L up down hi lo
+      (boundedReturnabilityCompose U L up down hi lo
         {unrestricted C} {S} {unrestricted M} {unrestricted M} {unrestricted A}
         (λ _ _ _ _ → tt*) (allowAll U hi up upper) (allowAll L lo S below))
 
@@ -142,8 +152,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C)
   -- The two trips may use different correspondences. Neither is
   -- required to undo the other.
   BoundedTrips : Type ℓ
-  BoundedTrips = BoundedTrip I up (c .input) (a .output) (c .recovery) ×
-    BoundedTrip (reverseSkew I) down (a .input) (c .output) (a .recovery)
+  BoundedTrips = BoundedObservability I up (c .input) (a .output) (c .recovery) ×
+    BoundedRealizability I down (a .input) (c .output) (a .recovery)
 
 -- At the previous switch, the sender had to recover before it could
 -- continue. At this switch it reports what happened since. The receiver
@@ -179,10 +189,10 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       (compositeEffects (reverseSkew L) (reverseSkew U) down up lʳ uʳ) a c
   boundedTripsCompose addUp addDown
       (upperUp , upperDown) (lowerUp , lowerDown) =
-    boundedTripCompose U L up down u l
+    boundedReturnabilityCompose U L up down u l
       {c .input} {c .recovery} {n .output} {m .input} {a .output}
       addUp upperUp lowerUp ,
-    boundedTripCompose (reverseSkew L) (reverseSkew U) down up lʳ uʳ
+    boundedReturnabilityCompose (reverseSkew L) (reverseSkew U) down up lʳ uʳ
       {a .input} {a .recovery} {m .output} {n .input} {c .output}
       addDown lowerDown upperDown
 

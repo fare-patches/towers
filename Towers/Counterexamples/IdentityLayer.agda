@@ -31,7 +31,7 @@ open import Towers.Skew.Base
 open import Towers.Comma using (restrictedCommaCompose)
 open import Towers.Skew.Budget
 open import Towers.Skew.BoundedSpotTrips
-open import Towers.Skew.Trip
+open import Towers.Skew.Trips
 open import Towers.Skew.BoundedTrips
 open import Towers.Skew.Composition.Unitors using (insertRight)
 
@@ -73,8 +73,8 @@ private
   outer = budget idle any idle
   middle = budget any idle any
 
-  innerTrip = boundedTripId Bottom any any tt
-  outerTrip = boundedTripId Bottom idle idle refl
+  innerTrip = boundedReturnabilityId Bottom any any tt
+  outerTrip = boundedReturnabilityId Bottom idle idle refl
 
   both : BoundedTrips B.composite flagEffects flagEffects outer outer
   both = boundedTripsCompose layer layer effects effects effects effects
