@@ -1,24 +1,28 @@
 {-
-  If we must advance to a safe point before observing a concrete
-  state, we can record how to get there as part of the observation.
-  We prove that this preserves exactly the choices available to us.
-  The same holds for realizing an abstract state. For a whole run,
-  we can also recover Observability, provided we start at an actual
-  observation with no advance already chosen.
+  Can we absorb the lag into the implementation? Suppose that from
+  every concrete state we can advance a little and then observe
+  the abstract computation. We can make the advance
+  part of the answer. For each concrete state we now give a pair
+  comprising a way to reach a safe point and an observation there.
+  We prove that this preserves exactly the choices we had before.
+  The same trick works for realization.
 
-  Suppose a debugger stops one instruction short of a safe point.
-  That instruction is the last part of the run the debugger reports,
-  but the first thing it must do from the interrupted state. Thus
-  the same instruction is a suffix of the run and a prefix to the
-  observation. At a branch, choosing that instruction in advance
-  could prevent us from accounting for a run down the other branch.
+  Suppose a debugger can read local variables only between statements.
+  We interrupt the machine halfway through an assignment. Ask where
+  to find the new value of x. The answer might be “finish the store,
+  then read stack slot 3”. We have an answer for the point where we
+  stopped, even though we still have to do some work to get the value.
 
-  We attach the prefix by comma composition with the identity span.
-  Choosing a witness after an allowed prefix is equivalent to choosing
-  a witness of this enlarged span at the original state (split totality).
-  For transitions, Observability amounts to lifting every concrete run
-  from a witness whose stored prefix is the identity. We prove both
-  implications for this restricted form of Strong Realizability.
+  Why compose with the identity implementation? It lets us name the
+  point where we stopped. A pullback would require the debugger to
+  read the variables at that very point. A comma category lets us
+  supply a transition from there to a point where it can read them.
+  We keep that transition, the lag, and check it against the budget S.
+
+  For states this turns totality after a lag into ordinary split
+  totality. For runs it turns Observability into Strong Realizability
+  in the reverse direction, restricted to starts with identity lag.
+  The restriction matters even for the identity implementation.
 -}
 module Towers.Skew.Prefix where
 
@@ -73,7 +77,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
         let d = subst-filler (λ z → step z (φ ⟅ x ⟆)) p (f , sf) (~ i)
         in (((p (~ i) , x) , d .fst) , d .snd) , λ j → p (~ i ∨ j)
 
-  -- Convert both descriptions to direct at each input state.
+  -- TotalAfter asks how to advance and which witness to use next.
+  -- SplitTotal asks for a witness right here. In prefixed, that
+  -- witness contains both answers. Repackaging them is reversible.
   totalAfterEquiv : TotalAfter I S ≃ SplitTotal prefixed
   totalAfterEquiv = equivΠCod λ a →
     isoToEquiv (compIso (afterPrefixIso I S a) (invIso (source a)))
@@ -94,8 +100,24 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     SplitSurjective (converseSpan (prefixed (observe I) S))
   observationEquiv = totalAfterEquiv (observe I)
 
--- For effects, start at the actual observation. Starting with a
--- nonidentity lag could already commit us to a different branch.
+-- What did the concrete computation do since our last observation?
+--
+-- Turn I around. A concrete run f is now the request, and we must
+-- answer with an abstract transition. Suppose f stops halfway through
+-- the assignment. The debugger finishes the store (k) and reports the
+-- whole assignment (g records how the two observations are related).
+-- How can that answer match f exactly when we ran an extra instruction?
+--
+-- The destination in P represents the point where f stopped. It stores
+-- k as the prefix to the next observation. Thus the request is exactly
+-- f, while the concrete effect of g is f followed by k. The same k is
+-- a suffix of the execution and a prefix to the observation.
+--
+-- We must start with no branch already chosen. Suppose a can go to
+-- either b or c and the branches never meet. A witness at a that
+-- already promises to go to b cannot honor a request to go to c.
+-- See arbitraryStartsFail in Towers.Counterexamples.BranchChoice.
+
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
          (S : Test C) (ids : ∀ {c} → S (Category.id C {c})) where
   private
@@ -108,8 +130,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   exactPoint : V.O.ob → View.O.ob P
   exactPoint x = (((V.concrete x , x) , C.id) , ids)
 
-  -- Lift any run f ending at z. Its destination in P records how
-  -- to continue from z to an observation. S tests that continuation.
+  -- Start at exactPoint x, with identity lag. Lift any concrete run
+  -- f ending at z. Its destination in P records how to continue
+  -- from z to an observation. S tests that continuation.
   -- Unit* imposes no further test on the resulting abstract transition.
   StrongRealizabilityFromObservations : Type ℓ
   StrongRealizabilityFromObservations = (x : V.O.ob) {z : C.ob}
