@@ -27,14 +27,8 @@ and [module guidelines](https://github.com/agda/cubical/blob/cd2edd6d92eab909f2d
   Use `Preserving` when comparisons must respect chosen witnesses.
 * Keep shared proofs with their subject. Put theorems needing extra imports
   in `Properties`. Reserve public imports for re-export modules.
-* Open each file with a paragraph summarizing what it defines or proves
-  and what that means for computations. Assume the reader understands
-  computing and knows no category theory. Give a short example, then
-  relate the result to familiar mathematics and prior work where relevant.
-  When naming a categorical construction, say which computational
-  data and laws the reader already knows by other names.
-* Explain witnesses and variables where introduced.
-  Keep equations concise. Cite prior work by key from [towers.bib](towers.bib).
+
+See [Writing in Towers](WRITING.md) for how to explain a construction.
 
 ## Potential Homonymy Pitfalls
 
@@ -50,6 +44,6 @@ and [module guidelines](https://github.com/agda/cubical/blob/cd2edd6d92eab909f2d
   In control theory, it concerns inferring the initial state from inputs and outputs over time.
 * **Liveness** here for implementations means they will show eventual progress.
   In compiler analysis it concerns future use of a value.
-* **Convertibility** her for implementations means you can change the way an abstract is realized
+* **Convertibility** here means you can change how an abstract state is realized
   while preserving the meaning of the computation so far.
   In rewrite systems, β-convertibility allows reduction in either direction.

@@ -45,7 +45,8 @@ For example, `Towers.Realizability` re-exports
 The [annotated bibliography](towers.bib) connects the proofs to prior work
 and points out where the hypotheses differ.
 
-See [Naming in Towers](NAMING.md) for conventions and potential ambiguities.
+See [Naming in Towers](NAMING.md) for conventions and potential ambiguities
+and [Writing in Towers](WRITING.md) for how to explain the formalization.
 
 ## Papers and talks by François-René Rideau
 

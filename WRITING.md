@@ -1,0 +1,66 @@
+# Writing in Towers
+
+Write for a computer scientist who understands computation and may never
+have studied category theory. One such reader is the author returning
+six months later. Even a reader who understood the previous file yesterday
+may have forgotten which way a particular span goes.
+
+## Give the reader a reason to open the file
+
+Start with a short paragraph saying what the file defines or proves and
+why it matters for computations. If it solves a problem left open by
+another construction, say what gets stuck. Then give a small example
+in which the difficulty actually arises.
+
+For instance, here is one way to introduce [Prefix](Towers/Skew/Prefix.agda).
+
+> Can a debugger give an answer at every interruption if it can read
+> variables only at safe points? Yes, provided it can always reach one
+> within budget. Its answer must include how to get there.
+>
+> Interrupt an assignment just before the store. The answer for `x`
+> is “finish the store, then read stack slot 3”. The debugger can give
+> that instruction now. It can only give the new value after the store.
+
+Only then introduce the categorical construction. Explain which pieces
+of the example the mathematics names and what its laws require. Here
+the identity layer remembers where we stopped. The comma construction
+keeps the transition from there to the safe point. A pullback would
+require the two points to coincide.
+
+Cite relevant prior work by key from [towers.bib](towers.bib).
+Keep the explanation of a construction where it is defined.
+
+## Explain the choices in a theorem
+
+Say what the caller supplies, what the implementation gets to choose,
+and what must hold for every choice. A change in who chooses can be
+the whole point of a theorem.
+
+For example, suppose two stack frames represent the same abstract state.
+Can we resume in *some* suitable frame? Can we resume in *whichever*
+frame the caller specifies? Keeping the current frame may solve the
+first problem even when we cannot move it to the other address.
+
+Name the hypothesis that makes the conclusion possible. If dropping it
+breaks the result, say what goes wrong and link the counterexample.
+Distinguish what the proof needs from what we know to be necessary.
+For a special case, say what useful situation it excludes.
+
+## Keep the relevant facts in view
+
+* Explain variables and witnesses where introduced. A witness may record
+  a choice that matters later. Say what we would lose by forgetting it.
+* Refresh just the fact needed from an earlier file. “The realization
+  already advanced by `d`” may be all the reader needs to remember.
+* Keep equations short. Before a long proof, explain the decisive step
+  in computational terms. For example, if the lower layer reports `m`,
+  the upper layer must explain `d ⋆ m`. Otherwise the work done while
+  resuming disappears from the account.
+* Keep the vocabulary of [Naming in Towers](NAMING.md) stable across
+  files. When reversing a construction, say which roles exchange and
+  which guarantees still hold. Turning a span around is easy. Proving
+  soundness for its other leg is a separate obligation.
+
+Read the header again without looking at the imports. Could the reader
+now predict what the main theorem will ask for and what it will give back?
