@@ -1,15 +1,46 @@
 # Towers TODO
 
-## Review bookmark
+## Skew review order
 
-We finished [Skew.Lag](Towers/Skew/Lag.agda). **Resume with
-[Skew.Totality](Towers/Skew/Totality.agda)**, then
-[Skew.Prefix](Towers/Skew/Prefix.agda). Start by asking what a layer can
-supply after a simple transition and which effects it still has to explain.
+Start with the first unchecked file. Check it off when we finish discussing
+it. Each module follows its skew dependencies, including the ones used by
+the examples and counterexamples. The shared fixtures can be read in place.
 
-- [ ] Continue through [Towers.Skew](Towers/Skew.agda), following imports
-  as needed. Include the new soundness and effect interpretation proofs.
-  Move this bookmark as we go.
+1. [x] [Comma](Towers/Comma.agda)
+2. [x] [Skew.Base](Towers/Skew/Base.agda)
+3. [x] [Skew.Lag](Towers/Skew/Lag.agda)
+4. [ ] [Skew.Realization](Towers/Skew/Realization.agda)
+5. [ ] [Skew.Composition](Towers/Skew/Composition.agda)
+6. [ ] [Skew.Budget](Towers/Skew/Budget.agda)
+7. [ ] [Skew.Totality](Towers/Skew/Totality.agda)
+8. [ ] [Skew.Prefix](Towers/Skew/Prefix.agda)
+9. [ ] [Skew.Resumption](Towers/Skew/Resumption.agda)
+10. [ ] [Skew.Soundness](Towers/Skew/Soundness.agda)
+11. [ ] [Counterexamples.ExactComposition](Towers/Counterexamples/ExactComposition.agda)
+12. [ ] [Skew.Forward](Towers/Skew/Forward.agda)
+13. [ ] [Skew.Discrepancy](Towers/Skew/Discrepancy.agda)
+14. [ ] [Examples.Resumption](Towers/Examples/Resumption.agda)
+15. [ ] [Skew.Residual](Towers/Skew/Residual.agda)
+16. [ ] [Counterexamples.BranchChoice](Towers/Counterexamples/BranchChoice.agda)
+17. [ ] [Skew.Alignment](Towers/Skew/Alignment.agda)
+18. [ ] [Examples.Residual](Towers/Examples/Residual.agda)
+19. [ ] [Counterexamples.SpanAdjunction](Towers/Counterexamples/SpanAdjunction.agda)
+20. [ ] [Skew.EffectMeaning](Towers/Skew/EffectMeaning.agda)
+21. [ ] [Skew.Switch](Towers/Skew/Switch.agda)
+22. [ ] [Skew.Laws](Towers/Skew/Laws.agda)
+23. [ ] [Skew.Unitors](Towers/Skew/Unitors.agda)
+24. [ ] [Skew.Counit](Towers/Skew/Counit.agda)
+25. [ ] [Skew.Transposition](Towers/Skew/Transposition.agda)
+26. [ ] [Skew.AlignedAdjunction](Towers/Skew/AlignedAdjunction.agda)
+27. [ ] [Examples.Skew](Towers/Examples/Skew.agda)
+28. [ ] [Counterexamples.Terminal](Towers/Counterexamples/Terminal.agda)
+29. [ ] [Counterexamples.SkewUnit](Towers/Counterexamples/SkewUnit.agda)
+30. [ ] [Skew.Interpretation](Towers/Skew/Interpretation.agda)
+31. [ ] [Skew.Graphs](Towers/Skew/Graphs.agda)
+32. [ ] [Skew.AdjunctionComposition](Towers/Skew/AdjunctionComposition.agda)
+33. [ ] [Examples.Adjunction](Towers/Examples/Adjunction.agda)
+34. [ ] [Skew](Towers/Skew.agda)
+
 - [ ] Before merging [the skew work](https://github.com/fare/towers/issues/2),
   run `make check` and review the examples and counterexamples alongside
   the claims they support.
