@@ -21,7 +21,7 @@ open import Towers.Skew.Transposition
 open import Towers.Skew.AlignedAdjunction using (alignedRealization)
 
 open SkewImplementation
-open ExcursionThroughAbstract
+open Excursion
 open NatTrans
 open Functor
 

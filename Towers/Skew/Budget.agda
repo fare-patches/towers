@@ -20,7 +20,7 @@ open import Towers.Skew.Excursion
 open import Towers.Skew.Composition
 
 open SkewImplementation
-open ExcursionThroughAbstract
+open Excursion
 
 module _ {ℓ} {A C : Computation {ℓ}} {I : SkewImplementation A C} where
   private

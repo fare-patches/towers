@@ -30,7 +30,7 @@ open import Towers.Skew.Transposition
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Counterexamples.Fixtures.Effects using (Effects; Silent)
 
-open ExcursionThroughAbstract
+open Excursion
 
 -- Observation reports a set flag. Realization forgets the flag but
 -- retains a separate event. Returning may set the flag, never the event.

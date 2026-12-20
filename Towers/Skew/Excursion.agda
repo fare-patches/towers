@@ -58,11 +58,13 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     module A = Category A
     module C = Category C
 
-  -- I implements A in C. We go from C through A back to C.
+  -- In Excursion I, C is home and A is the computation we visit.
+  -- We explain the record with the machine at home. Exchanging the
+  -- levels below gives the same operations with the source at home.
   -- Observation o tells us where the source transition starts.
   -- Realization r tells us where the machine run must end.
   -- Read ⋆ from left to right.
-  record ExcursionThroughAbstract : Type ℓ where
+  record Excursion : Type ℓ where
     no-eta-equality
     field
       -- At o we know what the machine state means. Given a source
@@ -109,22 +111,18 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- realization point. Even a source identity may require work,
   -- e.g. restoring registers before resumption.
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
-  -- We go from A through C back to A. Start the machine at r and
-  -- inspect it later at o. Exchanging the two levels with reverseSkew
-  -- puts the downward diagonal at the start (before, between
-  -- realizations) and the upward diagonal at the end (after, between
-  -- observations). Time still runs forward.
-  ExcursionThroughConcrete : Type ℓ
-  ExcursionThroughConcrete = ExcursionThroughAbstract (reverseSkew I)
+module _ {ℓ} {A C : Computation {ℓ}} where
+  -- From observation to realization, take a source transition home
+  -- to the machine. We leave along the upward diagonal and return
+  -- along the downward one.
+  ExcursionThroughAbstract : SkewImplementation A C → Type ℓ
+  ExcursionThroughAbstract I = Excursion I
 
--- For a concrete excursion E, takeHome takes a realization r,
--- an observation o and the machine run from r to o. It brings back
--- the source transition. The same laws and proof of commute apply
--- with realizations at departure and observations at return.
-module ExcursionThroughConcrete {ℓ} {A C : Computation {ℓ}}
-    {I : SkewImplementation A C} (E : ExcursionThroughConcrete I) =
-  ExcursionThroughAbstract E
+  -- From realization to observation, take a machine run home to
+  -- the source program. The diagonals exchange roles. Time still
+  -- runs forward.
+  ExcursionThroughConcrete : SkewImplementation A C → Type ℓ
+  ExcursionThroughConcrete I = Excursion (reverseSkew I)
 
 module _ {ℓ} (C : Computation {ℓ}) where
   -- With C implementing itself by the identity span, both witnesses
@@ -133,7 +131,7 @@ module _ {ℓ} (C : Computation {ℓ}) where
   -- Pass the requested h down and the executed f up unchanged.
   -- Both sides of each law then compute to the same composite.
   private identity = aligned (idImpl C)
-  open ExcursionThroughAbstract
+  open Excursion
 
   realizationId : ExcursionThroughAbstract identity
   realizationId .takeHome _ _ h = h
@@ -161,9 +159,9 @@ module _ {ℓ} (C : Computation {ℓ}) where
   translation commutes with these extensions. In other words, the
   translations are natural transformations.
 
-    ExcursionThroughAbstract.takeHome
+    takeHome for ExcursionThroughAbstract
       AbstractTransitions[O,R] ⇒ ConcreteTransitions[O,R]
-    ExcursionThroughConcrete.takeHome
+    takeHome for ExcursionThroughConcrete
       ConcreteTransitions[R,O] ⇒ AbstractTransitions[R,O]
 
   Skew.Excursion.Properties gives the equivalent formulation on the

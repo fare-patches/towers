@@ -181,11 +181,11 @@ goes from the earlier meaning to the later one.
 * [`ExcursionThroughConcrete`](Towers/Skew/Excursion.agda) supplies
   `takeHome`. Given a starting realization, a final observation
   and a concrete transition, it computes the abstract effect naturally
-  in both endpoints. This is `ExcursionThroughAbstract` on `reverseSkew I`.
+  in both endpoints. This is `Excursion (reverseSkew I)`.
   For aligned implementations, full faithfulness of the concrete leg
   suffices. [`observedEffectsCompose`](Towers/Skew/EffectMeaning.agda)
   proves that taking the graph of this operation respects composition.
-* Both excursions use the same names. `takeHome` returns the transition
+* Both directions share the `Excursion` record. `takeHome` returns the transition
   at the home level. `before` and `after` move the departure and return
   boundaries. `commute` combines them to transport a commuting square.
 

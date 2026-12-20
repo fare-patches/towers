@@ -25,7 +25,7 @@ open import Towers.Test
 open import Towers.Skew.Transposition
 
 open SkewImplementation
-open ExcursionThroughAbstract
+open Excursion
 open NaturalBijection
 
 module _ {ℓ} {A C : Computation {ℓ}}

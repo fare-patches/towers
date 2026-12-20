@@ -23,7 +23,7 @@ open import Towers.Skew.Base
 open import Towers.Skew.Excursion
 
 open SkewImplementation
-open ExcursionThroughAbstract
+open Excursion
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   private

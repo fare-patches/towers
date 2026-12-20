@@ -18,7 +18,7 @@ open import Towers.Skew.Excursion
 open import Towers.Skew.Budget using (module Budgeted)
 
 open SkewImplementation
-open ExcursionThroughAbstract using (takeHome)
+open Excursion using (takeHome)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   private

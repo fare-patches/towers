@@ -31,7 +31,7 @@ open import Towers.Skew.AlignedAdjunction using (alignedObservation)
 open import Towers.Observation.Properties using (observableId)
 
 open SkewImplementation
-open ExcursionThroughAbstract
+open Excursion
 
 private
   E : ExcursionThroughAbstract upper

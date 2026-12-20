@@ -24,7 +24,7 @@ open import Cubical.Categories.Category using (Category)
 open import Towers.Implementation
 open import Towers.Skew.Base
 open import Towers.Skew.Resumption
-open import Towers.Skew.Excursion using (ExcursionThroughAbstract)
+open import Towers.Skew.Excursion using (module Excursion; ExcursionThroughAbstract)
 open import Towers.Soundness.Base
 open import Towers.Test
 open import Towers.Counterexamples.Fixtures.Effects using (Silent)
@@ -107,7 +107,7 @@ resume = alignedResumption encoding
 -- a conversion between the two isolated representations.
 noExcursionThroughAbstract : ExcursionThroughAbstract paired → ⊥
 noExcursionThroughAbstract E =
-  true≢false (ExcursionThroughAbstract.takeHome E true false tt)
+  true≢false (Excursion.takeHome E true false tt)
 
 open import Towers.Observation.Base using (ObservabilityAndRealizability)
 open import Towers.Progress.Base using (Progress; module Dynamics)
@@ -132,5 +132,5 @@ noCommaRealization : (P : Test Silent) (S : Test C) →
   P {tt} {tt} tt → S {true} {true} refl →
   ExcursionThroughAbstract (commaAligned encoding P S) → ⊥
 noCommaRealization P S p s E = true≢false
-  (ExcursionThroughAbstract.takeHome E
+  (Excursion.takeHome E
     (((true , true) , refl) , s) (((tt , false) , tt) , p) tt)

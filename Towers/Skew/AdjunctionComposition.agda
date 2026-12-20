@@ -21,7 +21,7 @@ open import Towers.Skew.Excursion
 open import Towers.Skew.Transposition
 
 open SkewImplementation
-open ExcursionThroughAbstract
+open Excursion
 open AdjunctionUpToSimple
 open Functor
 open NatTrans

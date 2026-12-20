@@ -19,7 +19,7 @@ open import Towers.Completeness.Properties using (prefixCompleteId)
 open import Towers.Observation.Properties using (observableId)
 open import Towers.Test using (Test)
 open import Towers.Skew.Resumption
-open import Towers.Skew.Excursion using (ExcursionThroughAbstract)
+open import Towers.Skew.Excursion using (module Excursion; ExcursionThroughAbstract)
 open import Towers.Skew.Totality
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Counterexamples.Fixtures.Effects using (Silent)
@@ -43,9 +43,9 @@ private
 
   -- Every realization sets the flag, regardless of the initial state.
   initialize : ExcursionThroughAbstract flag
-  initialize .ExcursionThroughAbstract.takeHome _ _ _ _ = tt
-  initialize .ExcursionThroughAbstract.before _ _ _ = refl
-  initialize .ExcursionThroughAbstract.after _ _ _ = refl
+  initialize .Excursion.takeHome _ _ _ _ = tt
+  initialize .Excursion.before _ _ _ = refl
+  initialize .Excursion.after _ _ _ = refl
 
 observeNow : TotalObservation flag (λ _ → Unit)
 observeNow c = c , (λ x → x) , tt , c , refl

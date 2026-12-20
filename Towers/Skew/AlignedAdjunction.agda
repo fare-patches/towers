@@ -19,7 +19,7 @@ open import Towers.Skew.Excursion
 open import Towers.Skew.Transposition
 
 open Functor
-open ExcursionThroughAbstract
+open Excursion
 open AdjunctionUpToSimple
 
 private
