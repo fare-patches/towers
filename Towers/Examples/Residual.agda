@@ -24,9 +24,9 @@ import Cubical.Categories.Span.Base as S
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Observation.Base using (Observability)
-open import Towers.Skew.ExactSwitching
+open import Towers.Skew.ExactTrips
 open import Towers.Skew.Base
-open import Towers.Skew.ForwardObservation
+open import Towers.Skew.Trip
 open import Towers.Skew.BoundedRoundtrips
 open import Towers.Skew.Residual
 open import Towers.Examples.Fixtures.Chain
@@ -88,7 +88,7 @@ private
   -- can serve as the starting witness of the second.
   continue = continueAfterLag (reverseSkew (aligned partial))
     {alignedEffects (S.converseSpan partial)} {idle} {small} {small}
-    join (observability→forwardObservation
+    join (observability→trip
       (S.converseSpan partial) {small} finish)
 
   -- We request a → b. Recovery contributes b → c.
@@ -113,10 +113,10 @@ private
   ids {b} = tt
   ids {c} = tt
 
-  switches : ExactSwitches partial small small
-  switches = storeBothRecoveries partial small small (finish , finish)
+  trips : ExactTrips partial small small
+  trips = storeBothRecoveries partial small small (finish , finish)
 
-  observed = switches .fst (((a , (a , tt)) , ≤-refl) , tt) {b} zero-≤
+  observed = trips .fst (((a , (a , tt)) , ≤-refl) , tt) {b} zero-≤
   resumed = reportIncomingLag (S.converseSpan partial) small small ids
     (observed .fst)
 

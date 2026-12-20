@@ -35,7 +35,7 @@ open import Cubical.Categories.Category using (Category)
 open import Towers.Implementation
 open import Towers.Skew.Base
 open import Towers.Skew.Resumption
-open import Towers.Skew.ForwardObservation using (alignedEffects)
+open import Towers.Skew.Trip using (alignedEffects)
 open import Towers.Skew.Excursion using (module Excursion; ExcursionThroughAbstract)
 open import Towers.Soundness.Base
 open import Towers.Test
@@ -127,7 +127,7 @@ noExcursionThroughAbstract E =
 
 open import Towers.Observation.Base using (ObservabilityAndRealizability)
 open import Towers.Progress.Base using (Progress; module Dynamics)
-open import Towers.Skew.ExactSwitching using (absorbBothLags)
+open import Towers.Skew.ExactTrips using (absorbBothLags)
 
 -- Both switches can keep the current representation. Neither gives
 -- permission to change it to a specified destination.

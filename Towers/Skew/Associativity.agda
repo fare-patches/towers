@@ -26,8 +26,8 @@ open import Towers.Test
 open import Towers.Comma using (restrictedCommaCompose)
 open import Towers.Skew.Budget
 open import Towers.Skew.Base
-open import Towers.Skew.ForwardObservation
-open import Towers.Skew.Switch
+open import Towers.Skew.Trip
+open import Towers.Skew.BoundedTrips
 
 open Functor
 
@@ -75,7 +75,7 @@ module _ {ℓ} {A M N C : Computation {ℓ}}
 open SkewImplementation
 open SpanIso using (forward; backward)
 
-module SwitchAssociativity {ℓ} {A M N C : Computation {ℓ}}
+module BoundedTripAssociativity {ℓ} {A M N C : Computation {ℓ}}
     (U : SkewImplementation A M) (V : SkewImplementation M N)
     (L : SkewImplementation N C) (upM downM : Test M) (upN downN : Test N)
     (u : TransitionCorrespondence U)
@@ -108,8 +108,8 @@ module SwitchAssociativity {ℓ} {A M N C : Computation {ℓ}}
   -- three explanations t, s and p.
   answerAssoc : (output : Test A) (recovery : Test C) →
     (r : R.ob) {z : Category.ob C} (f : C [ R.concreteState r , z ]) →
-    Iso (SwitchAnswer X.composite x output recovery r f)
-        (SwitchAnswer Y.composite y output recovery
+    Iso (BoundedTripAnswer X.composite x output recovery r f)
+        (BoundedTripAnswer Y.composite y output recovery
           (realizationAssoc .forward ⟅ r ⟆) f)
   answerAssoc _ _ _ _ .Iso.fun (o , k , sk , h , sh , n , t , m , s , p) =
     (observationAssoc .backward ⟅ o ⟆) , k , sk , h , sh , m , (n , t , s) , p
@@ -122,23 +122,23 @@ module SwitchAssociativity {ℓ} {A M N C : Computation {ℓ}}
            {workM middleM : Test M} {output : Test A}
            (addM : ComposableTests {C = M} downM workM middleM)
            (addN : ComposableTests {C = N} downN workN middleN)
-           (upper : BoundedSwitch U u middleM output upM)
-           (center : BoundedSwitch V v middleN workM upN)
-           (below : BoundedSwitch L l input workN recovery) where
+           (upper : BoundedTrip U u middleM output upM)
+           (center : BoundedTrip V v middleN workM upN)
+           (below : BoundedTrip L l input workN recovery) where
     private
-      top = switchCompose U V upM downM u v
+      top = boundedTripCompose U V upM downM u v
         {middleN} {upN} {workM} {middleM} {output} addM upper center
-      bottom = switchCompose V L upN downN v l
+      bottom = boundedTripCompose V L upN downN v l
         {input} {recovery} {workN} {middleN} {workM} addN center below
-      first = switchCompose UV.composite L upN downN uv l
+      first = boundedTripCompose UV.composite L upN downN uv l
         {input} {recovery} {workN} {middleN} {output} addN top below
-      second = switchCompose U VL.composite upM downM u vl
+      second = boundedTripCompose U VL.composite upM downM u vl
         {input} {recovery} {workM} {middleM} {output} addM upper bottom
 
     -- first and second use the very same three switching procedures.
     -- After repacking the answer they compute identically, hence refl.
-    switchAssoc : (r : R.ob) {z : Category.ob C}
+    boundedTripAssoc : (r : R.ob) {z : Category.ob C}
       (f : C [ R.concreteState r , z ]) (sf : input f) →
       Iso.fun (answerAssoc output recovery r f) (first r f sf) ≡
       second (realizationAssoc .forward ⟅ r ⟆) f sf
-    switchAssoc r f sf = refl
+    boundedTripAssoc r f sf = refl

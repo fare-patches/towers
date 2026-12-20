@@ -36,7 +36,8 @@ open import Towers.Skew.Excursion
 open import Towers.Skew.BoundedExcursions
 open import Towers.Skew.Budget
 open import Towers.Skew.Totality
-open import Towers.Skew.ForwardObservation
+open import Towers.Skew.Trip
+open import Towers.Skew.BoundedTrips using (tripCompose)
 open import Towers.Skew.Soundness
 open import Towers.Skew.UniqueExplanation
 open import Towers.Skew.AlignedAdjunction using (alignedObservation)
@@ -133,10 +134,10 @@ lowerSound = ((λ _ _ → idEquiv _ .snd) , (λ _ _ → idEquiv _ .snd)) ,
 noExcursionThroughConcrete : ExcursionThroughConcrete lower → ⊥
 noExcursionThroughConcrete read = read .takeHome tt tt tt .fst tt
 
-noForwardObservation :
+noTrip :
   (rel : TransitionCorrespondence lower) (S : Test Silent) →
-  ForwardObservation lower rel S → ⊥
-noForwardObservation rel S report with report tt {tt} tt
+  Trip lower rel S → ⊥
+noTrip rel S report with report tt {tt} tt
 ... | _ , _ , _ , h , _ = h .fst tt
 
 -- Two identity layers on M. The realization lag sets the first
@@ -150,20 +151,20 @@ private
   read = alignedObservation flags (skewSoundId M .fst .snd)
   reports = observedEffects layer read
 
-  setSecond : ForwardObservation layer reports down
+  setSecond : Trip layer reports down
   setSecond = observeAtSafePoint layer {reports} {down}
     (skewSoundId M .snd .fst)
     (observationExplainsUniquely layer read)
     (λ r {z} f → (z .fst , true) , ((λ x → x) , (λ _ → tt)) , refl ,
       ∣ (z .fst , true) , refl ∣₁)
 
-  bothFlags : ForwardObservation F.composite
+  bothFlags : Trip F.composite
     (compositeEffects layer layer down up
       reports (alignedEffects flags)) idle
-  bothFlags = forwardObservationCompose layer layer down up
+  bothFlags = tripCompose layer layer down up
     reports (alignedEffects flags) {idle}
     setSecond
-    (observability→forwardObservation flags {idle} (observableId M idle refl))
+    (observability→trip flags {idle} (observableId M idle refl))
 
   initial : SkewView.R.ob F.composite
   initial = ((((false , false) , mid) , first) , refl)

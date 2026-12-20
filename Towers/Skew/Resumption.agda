@@ -32,7 +32,7 @@ open import Towers.Test
 open import Towers.Realizability
 open import Towers.Skew.Base
 open import Towers.Skew.Lag using (identityLag)
-open import Towers.Skew.ForwardObservation
+open import Towers.Skew.Trip
 open import Towers.Skew.BoundedRoundtrips using (BoundedResumption; alignedBoundedObservation)
 open import Towers.Skew.Excursion using (module Excursion; ExcursionThroughAbstract)
 open import Towers.Structural using (SplitTotal)

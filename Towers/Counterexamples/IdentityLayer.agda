@@ -32,8 +32,8 @@ open import Towers.Skew.Base
 open import Towers.Comma using (restrictedCommaCompose)
 open import Towers.Skew.Budget
 open import Towers.Skew.BoundedRoundtrips
-open import Towers.Skew.ForwardObservation
-open import Towers.Skew.Switch
+open import Towers.Skew.Trip
+open import Towers.Skew.BoundedTrips
 open import Towers.Skew.Unitors using (insertRight)
 
 open SpanMap
@@ -70,22 +70,22 @@ compositeCannotStayIdle ((((v , o) , u) , _) , d , _ , _ , p , _) =
 -- Allow the incoming lag in the output budget and the same two
 -- layers work for every realization witness.
 private
-  outer middle : SwitchBudget Bottom
+  outer middle : TripBudget Bottom
   outer = budget idle any idle
   middle = budget any idle any
 
-  switchInside = switchId Bottom any any tt
-  switchOutside = switchId Bottom idle idle refl
+  innerTrip = boundedTripId Bottom any any tt
+  outerTrip = boundedTripId Bottom idle idle refl
 
-  both : TwoWaySwitch B.composite flagEffects flagEffects outer outer
-  both = twoWaySwitchCompose layer layer effects effects effects effects
+  both : BoundedTrips B.composite flagEffects flagEffects outer outer
+  both = boundedTripsCompose layer layer effects effects effects effects
     outer middle middle outer (λ _ _ _ _ → tt) (λ _ _ _ _ → tt)
-    (switchInside , switchOutside) (switchOutside , switchInside)
+    (innerTrip , outerTrip) (outerTrip , innerTrip)
 
 bothReturnsAllowFlagChange :
   BoundedRoundtrips B.composite flagEffects flagEffects any idle idle any
 bothReturnsAllowFlagChange =
-  switchRoundtrips B.composite flagEffects flagEffects
+  trips→roundtrips B.composite flagEffects flagEffects
   outer outer refl refl both
 
 -- A right unit J would have to reproduce the identity span. In

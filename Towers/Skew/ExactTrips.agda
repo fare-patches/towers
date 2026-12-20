@@ -14,7 +14,7 @@
   and stores its recovery in the outgoing witness. Continuing on
   the same side may instead require a residual (Skew.Residual).
 -}
-module Towers.Skew.ExactSwitching where
+module Towers.Skew.ExactTrips where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -27,7 +27,7 @@ open import Towers.Observation.Base
 open import Towers.Skew.Base
 open import Towers.Skew.Lag using (identityLag)
 open import Towers.Skew.LagAbsorption using (absorbLag; alreadySafe)
-open import Towers.Skew.ForwardObservation
+open import Towers.Skew.Trip
 open import Towers.Skew.BoundedRoundtrips using (BoundedObservation)
 
 open SkewImplementation
@@ -64,7 +64,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- The extra transition required outside that observation is now
   -- the identity. The report still includes the incoming prefix p.
   storeRecovery : Observability I S →
-    ForwardObservation absorbBothLags effectsWithLags (identityLag C)
+    Trip absorbBothLags effectsWithLags (identityLag C)
   storeRecovery obs (((a , x) , p) , _) {z} f with obs x f
   ... | y , g , k , sk , eq =
     (((z , y) , k) , sk) , Category.id C , (refl , refl) ,
@@ -75,7 +75,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- is an identity up to the paths p and q. Use them to move the
   -- stored recovery k back to z, keeping its budget evidence.
   recoverObservation : (∀ {a} → P (Category.id A {a})) →
-    ForwardObservation absorbBothLags effectsWithLags (identityLag C) →
+    Trip absorbBothLags effectsWithLags (identityLag C) →
     Observability I S
   recoverObservation ids report x {z} f
     with report (alreadySafe I P ids x) f
@@ -92,19 +92,19 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
 
   -- Exact here concerns the external recovery in either direction.
   -- The stored prefixes may still advance both computations.
-  ExactSwitches : Type ℓ
-  ExactSwitches =
-    ForwardObservation skew (effectsWithLags I P S) (identityLag C) ×
-    ForwardObservation (reverseSkew skew)
+  ExactTrips : Type ℓ
+  ExactTrips =
+    Trip skew (effectsWithLags I P S) (identityLag C) ×
+    Trip (reverseSkew skew)
       (effectsWithLags (converseSpan I) S P) (identityLag A)
 
-  storeBothRecoveries : ObservabilityAndRealizability I P S → ExactSwitches
+  storeBothRecoveries : ObservabilityAndRealizability I P S → ExactTrips
   storeBothRecoveries (obs , real) =
     storeRecovery I P S obs , storeRecovery (converseSpan I) S P real
 
   recoverBothDirections : (∀ {a} → P (Category.id A {a})) →
     (∀ {c} → S (Category.id C {c})) →
-    ExactSwitches → ObservabilityAndRealizability I P S
+    ExactTrips → ObservabilityAndRealizability I P S
   recoverBothDirections idA idC (obs , real) =
     recoverObservation I P S idA obs ,
     recoverObservation (converseSpan I) S P idC real

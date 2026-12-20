@@ -1,20 +1,27 @@
 {-
-  After starting from a realization, can we explain an arbitrary
-  concrete transition in abstract terms? We may advance a little to
-  reach an observation. The explanation must cover everything that
-  happened, including that advance. We prove how to combine the
-  explanations supplied by two layers.
+  A one-way trip takes us from one computation to the other.
+  We know where we started and what we have done so far. Can we
+  reach a safe point within budget and account for everything
+  we did, including the work of getting there?
 
-  Suppose a debugger interrupts an output operation. Finishing the
-  operation may emit the last byte. Reporting only the work done
-  before the interruption would lose that byte.
+  Suppose a debugger interrupts an output operation. Finishing it
+  may emit the last byte. The debugger must include that byte in
+  its report. In the other direction we might ask the machine to
+  realize a source transition. If we advance the source computation
+  to reach a safe point, the machine must implement that advance too.
 
-  Realizations and observations belong to separate spans. We supply
-  a relation saying which transitions across them correspond. For
-  an aligned implementation, using the two projections of a single
-  witness transition gives precisely ordinary Observability.
+  Trip I starts in the concrete computation at a realization and
+  ends at an observation. Trip (reverseSkew I) starts in the abstract
+  computation at an observation and ends at a realization. In both
+  cases the caller supplies the transition and we choose where to
+  switch. An excursion fixes both safe points in advance.
+
+  Trip limits only the extra work to reach the safe point (recovery).
+  Skew.BoundedTrips adds input and output tests and proves composition
+  for both versions. For an aligned implementation, using transitions
+  of the shared span as the correspondence recovers Observability.
 -}
-module Towers.Skew.ForwardObservation where
+module Towers.Skew.Trip where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -34,7 +41,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewView I
 
   -- A correspondence can admit several explanations of a transition, or
-  -- none. A switch needs one explanation at the safe point it reaches.
+  -- none. A trip needs one explanation at the safe point it reaches.
   -- r fixes the start and o the finish at both levels. The next
   -- arguments are the proposed abstract explanation h and the
   -- concrete transition f it explains.
@@ -60,17 +67,17 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- Starting at r, the concrete transition f stops at z. Choose an
   -- observation o reachable by a recovery k passing S. Report h for
   -- the whole transition, including the work done to reach o.
-  ObservationAnswer : TransitionCorrespondence I → Test C →
+  TripAnswer : TransitionCorrespondence I → Test C →
     (r : R.ob) {z : Category.ob C} → C [ R.concreteState r , z ] → Type ℓ
-  ObservationAnswer rel S r {z} f =
+  TripAnswer rel S r {z} f =
     Σ[ o ∈ O.ob ] Σ[ k ∈ C [ z , O.concreteState o ] ] S k ×
     (Σ[ h ∈ A [ R.abstractState r , O.abstractState o ] ]
       rel r o h (f ⋆⟨ C ⟩ k))
 
-  ForwardObservation : TransitionCorrespondence I → Test C → Type ℓ
-  ForwardObservation rel S =
+  Trip : TransitionCorrespondence I → Test C → Type ℓ
+  Trip rel S =
     (r : R.ob) {z : Category.ob C} (f : C [ R.concreteState r , z ]) →
-    ObservationAnswer rel S r f
+    TripAnswer rel S r f
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   private module V = View I
@@ -80,14 +87,14 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   alignedEffects x y h f = Σ[ g ∈ V.O [ x , y ] ]
     (V.effect g ≡ f) × (Functor.F-hom V.φ g ≡ h)
 
-  observability→forwardObservation : {S : Test C} → Observability I S →
-    ForwardObservation (aligned I) alignedEffects S
-  observability→forwardObservation obs x f with obs x f
+  observability→trip : {S : Test C} → Observability I S →
+    Trip (aligned I) alignedEffects S
+  observability→trip obs x f with obs x f
   ... | y , g , k , sk , p = y , k , sk , Functor.F-hom V.φ g , g , p , refl
 
-  forwardObservation→observability : {S : Test C} →
-    ForwardObservation (aligned I) alignedEffects S → Observability I S
-  forwardObservation→observability report x f with report x f
+  trip→observability : {S : Test C} →
+    Trip (aligned I) alignedEffects S → Observability I S
+  trip→observability report x f with report x f
   ... | y , k , sk , _ , g , p , _ = y , g , k , sk , p
 
 module _ {ℓ} {A M C : Computation {ℓ}}
@@ -106,14 +113,3 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   compositeEffects (((r , s) , d) , _) (((v , o) , u) , _) h f =
     Σ[ m ∈ M [ R.abstractState s , O.abstractState v ] ]
       lo s v m f × hi r o h ((d ⋆⟨ M ⟩ m) ⋆⟨ M ⟩ u)
-
-  -- Read the proof from the bottom layer upwards. below extends f
-  -- by k and reports m. The starting realization already carries d,
-  -- so upper must explain d ⋆ m. It appends u and reports h. The
-  -- composite stores u with its observation and returns k to the caller.
-  forwardObservationCompose : {S : Test C} →
-    ForwardObservation U hi up → ForwardObservation L lo S →
-    ForwardObservation B.composite compositeEffects S
-  forwardObservationCompose upper below (((r , s) , d) , _) f with below s f
-  ... | v , k , sk , m , q with upper r (d ⋆⟨ M ⟩ m)
-  ... | o , u , su , h , p = (((v , o) , u) , su) , k , sk , h , m , q , p

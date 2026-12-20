@@ -21,7 +21,7 @@ open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
-open import Towers.Skew.ForwardObservation
+open import Towers.Skew.Trip
 
 open SkewImplementation
 
@@ -51,7 +51,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- The observer explains g ⋆ k. From the requested endpoint the
   -- extra work is q ⋆ k, so join must combine the Q and S budgets.
   continueAfterLag : {rel : TransitionCorrespondence I} {Q S T : Test C} →
-    ComposableTests {C = C} Q S T → ForwardObservation I rel S →
+    ComposableTests {C = C} Q S T → Trip I rel S →
     (r : R.ob) {a b : C.ob} (p : C [ a , R.concreteState r ]) (f : C [ a , b ]) →
     Residual C Q p f →
     Σ[ o ∈ O.ob ] Σ[ g ∈ C [ R.concreteState r , O.concreteState o ] ]

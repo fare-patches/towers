@@ -30,7 +30,7 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Excursion
-open import Towers.Skew.ForwardObservation
+open import Towers.Skew.Trip
 open import Towers.Skew.Budget using (module Budgeted)
 
 open SkewImplementation
@@ -57,7 +57,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     hasUniqueExplanation rel →
     ((r : R.ob) {z : Category.ob C} → C [ R.concreteState r , z ] →
       Σ[ o ∈ O.ob ] Σ[ k ∈ C [ z , O.concreteState o ] ] S k) →
-    ForwardObservation I rel S
+    Trip I rel S
   observeFromRecovery unique recover r f with recover r f
   ... | o , k , sk = o , k , sk , unique r o (f ⋆⟨ C ⟩ k) .fst
 
@@ -68,7 +68,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     ((r : R.ob) {z : Category.ob C} → C [ R.concreteState r , z ] →
       Σ[ c ∈ Category.ob C ] Σ[ k ∈ C [ z , c ] ] S k ×
         PT.∥ View.ObservationWitness (converseSpan (observe I)) c ∥₁) →
-    ForwardObservation I rel S
+    Trip I rel S
   observeAtSafePoint {rel} {S} emb unique stop =
     observeFromRecovery {rel} {S} unique λ r {z} f →
       let c , k , sk , exists = stop r f

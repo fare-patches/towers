@@ -26,7 +26,7 @@ open import Cubical.Data.Unit using (Unit; tt)
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span.Base as S
 open import Towers.Skew.Base
-open import Towers.Skew.ForwardObservation
+open import Towers.Skew.Trip
 open import Towers.Skew.BoundedRoundtrips
 open import Towers.Implementation
 open import Towers.Realizability.Properties using (weaklyRealizableId)
@@ -82,7 +82,7 @@ private
   setFlag : DirectPrefix flags anyStep false
   setFlag = true , (λ _ → tt) , tt
 
-  report = observability→forwardObservation flags {anyStep}
+  report = observability→trip flags {anyStep}
     (observableId Bottom anyStep tt)
   check = observeFromEffectBound (aligned flags) {alignedEffects flags} {anyStep}
     {anyStep} report (λ _ _ _ _ _ _ → tt)

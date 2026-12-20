@@ -30,7 +30,7 @@ open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Budget using (module Budgeted)
 open import Towers.Skew.Totality
-open import Towers.Skew.ForwardObservation
+open import Towers.Skew.Trip
 
 open SkewImplementation
 
@@ -56,7 +56,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- Ask report about the identity at r. The only concrete work left
   -- is recovery d, so bound applies directly after removing the identity.
   observeFromEffectBound : {rel : TransitionCorrespondence I} {Q : Test A} {S : Test C} →
-    ForwardObservation I rel S → BoundsEffects rel S Q →
+    Trip I rel S → BoundsEffects rel S Q →
     BoundedObservation rel Q S
   observeFromEffectBound {rel} report bound r with report r (Category.id C)
   ... | o , d , sd , h , q =
