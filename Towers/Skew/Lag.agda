@@ -1,8 +1,7 @@
 {-
-  A result indexed by the state reached after a small transition.
-  Sequencing can change the budget. For a single composition-closed
-  test with propositional evidence, the Kleisli laws follow from the
-  category laws. States and results can have higher paths.
+  A debugger may have to run a little further to reach a safe point.
+  Its report describes the state it reaches. We keep the transition
+  so the caller can account for the effects of getting there.
 -}
 module Towers.Skew.Lag where
 
@@ -19,17 +18,30 @@ module _ {ℓ} (C : Computation {ℓ}) where
       P Q : C.ob → Type ℓ
       x : C.ob
 
+  -- In computation C, P y is the type of result wanted at state y.
+  -- Starting at x, we reach y by f, show that f passes the simplicity
+  -- test S, and supply a result at y. For a debugger, P y could be
+  -- the type of observation witnesses for y.
   After : Test C → (C.ob → Type ℓ) → C.ob → Type ℓ
   After S P x = Σ[ y ∈ C.ob ] Σ[ f ∈ C [ x , y ] ] S f × P y
 
+  -- If we already have p at x, ids lets us use the identity as the lag.
   now : (S : Test C) → (∀ {y} → S (C.id {y})) → P x → After S P x
   now S ids p = _ , C.id , ids , p
 
+  -- After f reaches y with result p, the continuation k takes y and p
+  -- and returns q of type Q z after a further transition g from y to z.
+  -- Given evidence sf that f passes S and tg that g passes T, join
+  -- shows that f ⋆ g passes U. The combined budget may be larger.
   bind : {S T U : Test C} → ComposableTests {C = C} S T U →
     After S P x → (∀ y → P y → After T Q y) → After U Q x
   bind join (y , f , sf , p) k with k y p
   ... | z , g , tg , q = z , f C.⋆ g , join f g sf tg , q
 
+-- The Kleisli laws specialize bind to a single test closed under
+-- composition. The assumption prop makes the evidence of simplicity
+-- irrelevant when comparing results. States and results may have
+-- higher paths.
 module Laws {ℓ} (X : SimpleComputation {ℓ})
             (prop : ∀ {x y} (f : SimpleComputation.base X [ x , y ]) →
               isProp (SimpleComputation.simple X f)) where
