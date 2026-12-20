@@ -17,7 +17,8 @@ Follow Cubical's [naming guide](https://github.com/agda/cubical/blob/cd2edd6d92e
 and [module guidelines](https://github.com/agda/cubical/blob/cd2edd6d92eab909f2dec4d5804044cc41b405cd/CONTRIBUTING.md).
 
 * When the domain or codomain of an implementation, call a category a **computation**,
-  its objects **states** and its morphisms **transitions**.
+  its objects **states** and its morphisms **transitions**. Use **transition**
+  even for a composite. Distinct sequences can have the same composite.
 * Use camelCase. CapitalizeTypes, start terms and lemmas with lowercase,
   and prefix propositional properties with `is`. For existence properties,
   distinguish mere existence (`isTotal`) from choices (`SplitTotal`).

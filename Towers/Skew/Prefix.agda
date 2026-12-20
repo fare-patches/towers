@@ -20,8 +20,9 @@
   We keep that transition, the lag, and check it against the budget S.
 
   For states this turns totality after a lag into ordinary split
-  totality. For runs it turns Observability into Strong Realizability
-  in the reverse direction, restricted to starts with identity lag.
+  totality. For transitions it turns Observability into Strong
+  Realizability in the reverse direction, restricted to starts with
+  identity lag.
   The restriction matters even for the identity implementation.
 -}
 module Towers.Skew.Prefix where
@@ -102,7 +103,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 
 -- What did the concrete computation do since our last observation?
 --
--- Turn I around. A concrete run f is now the request, and we must
+-- Turn I around. A concrete transition f is now the request, and we must
 -- answer with an abstract transition. Suppose f stops halfway through
 -- the assignment. The debugger finishes the store (k) and reports the
 -- whole assignment (g records how the two observations are related).
@@ -130,7 +131,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   exactPoint : V.O.ob → View.O.ob P
   exactPoint x = (((V.concrete x , x) , C.id) , ids)
 
-  -- Start at exactPoint x, with identity lag. Lift any concrete run
+  -- Start at exactPoint x, with identity lag. Lift any concrete transition
   -- f ending at z. Its destination in P records how to continue
   -- from z to an observation. S tests that continuation.
   -- Unit* imposes no further test on the resulting abstract transition.
@@ -151,10 +152,10 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
 
   -- The lift returns h ending at w, with paths p and q identifying
   -- w and h with z and f. Transport k, its test evidence and the
-  -- equation from the square together to recover the requested run.
+  -- equation from the square together to recover the requested transition.
   strongRealizabilityFromObservations→observable :
     StrongRealizabilityFromObservations → Observability I S
-  strongRealizabilityFromObservations→observable liftRun x {z} f with liftRun x f
+  strongRealizabilityFromObservations→observable liftTransition x {z} f with liftTransition x f
   ... | (((w , y) , k) , sk) , ((h , g) , square) , _ , p , q =
     y , g , subst (λ (a : Σ[ b ∈ C.ob ] C [ V.concrete x , b ]) →
       Σ[ d ∈ C [ a .fst , V.concrete y ] ]

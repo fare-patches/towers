@@ -1,5 +1,5 @@
 {-
-  A tower can run a program and report its behavior even when adjacent
+  A tower can execute a program and report its behavior even when adjacent
   layers reach their checkpoints at different times.
 
   For example, a debugger may need the runtime to advance to a safe

@@ -2,7 +2,7 @@
   A switch covers the input transitions admitted by its caller.
   It bounds both the recovery and the effect reported to the next
   layer. Only the chosen answers have to meet the output bound.
-  Exchange the spans to run the same construction downwards.
+  Exchange the spans to apply the same construction downwards.
 -}
 module Towers.Skew.Switch where
 
@@ -40,7 +40,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     {rel : TransitionCorrespondence I} {P S : Test C} {Q : Test A} →
     (∀ {x} → P (Category.id C {x})) → BoundedSwitch rel P Q S →
     ∀ r → BoundedReturn I rel Q S r
-  switchReturn {rel} ids run r with run r (Category.id C) ids
+  switchReturn {rel} ids switchAt r with switchAt r (Category.id C) ids
   ... | o , k , sk , h , sh , e =
     o , k , sk , h , sh , subst (rel r o h) (Category.⋆IdL C k) e
 

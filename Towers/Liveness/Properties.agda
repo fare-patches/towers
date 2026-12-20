@@ -30,7 +30,7 @@ module _ {ℓ} where
       module VU = View U
       module VL = View L
 
-      -- A run rooted at the lower interpretation may start at a state
+      -- A transition from the lower interpretation may start at a state
       -- only path-equal to the upper concrete source.
       module At (x : VU.O.ob) where
         Result : ∀ {m} → VU.concrete x ≡ m → AcceptableFuture M m → Type ℓ
@@ -117,7 +117,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     module VU = View U
     module VL = View L
 
-  -- The run proof for exact boundaries applies to states that already
+  -- The proof for exact boundaries applies to states that already
   -- include the lag. Reattach the middle residual at the matched target.
   liveCompose :
     Liveness U P Q → Liveness L Q R →

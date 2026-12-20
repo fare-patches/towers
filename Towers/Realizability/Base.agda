@@ -5,8 +5,8 @@
   Realizability (in Towers.Observation.Base) tests that continuation.
 
   A debugger might have to stop just after a requested assignment,
-  be allowed to run on to any later safe point, or have permission
-  to run on only while no further output is produced.
+  be allowed to continue to any later safe point, or have permission
+  to continue only while no further output is produced.
 
   For strong realizability the abstract test selects the requests
   and the concrete test constrains their lifts. Neither test permits
@@ -51,7 +51,7 @@ module ModalStrongRealizability (D : ModalFamily) {ℓ} {A C : Computation {ℓ}
   open Modality (ModalFamily.modalityAt D {ℓ}) using (◯)
 
   -- The abstract test selects requests. The concrete test constrains
-  -- the run that answers each request. The caller supplies the starting
+  -- the transition that answers each request. The caller supplies the starting
   -- representative x and the implementation chooses the destination.
   StrongRealizability : Test A → Test C → Type ℓ
   StrongRealizability isSimpleA isSimpleC = (x : O.ob) {z : Category.ob A}

@@ -89,7 +89,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
         cong (λ k → k ⋆⟨ C ⟩ effect (δ ⟦ y ⟧)) (secEq (J.hom x y) f)
 
 -- In the aligned case both endpoints already lie in the same apex.
--- Full faithfulness of the concrete leg recovers the whole run.
+-- Full faithfulness of the concrete leg recovers the whole transition.
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
          (ff : isFullyFaithful (View.j I)) where
   private read = alignedRealization (converseSpan I) ff

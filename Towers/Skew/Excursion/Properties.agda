@@ -5,9 +5,9 @@
   to checking the two switches separately, one on the way into the
   interpreter and one on the way back to the machine.
 
-  Suppose we run three iterations of a loop. We can run the first
+  Suppose we execute three iterations of a loop. We can execute the first
   on the machine and interpret the last two, or interpret the first
-  two and run the last on the machine. Why do these runs agree?
+  two and execute the last on the machine. Why do these transitions agree?
   By before, the first agrees with interpreting all three iterations.
   By after, so does the second.
 
@@ -58,7 +58,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     {((o , r) , h)} {((o' , r') , k)} ((f , g) , square) =
     commute E {o} {o'} {r} {r'} f g h k (sym square)
 
-  -- Conversely, read the component at a request as the machine run.
+  -- Conversely, read the component at a request as the concrete transition.
   -- To recover before, move the observation by f and hold r fixed.
   -- To recover after, move the realization by g and hold o fixed.
   fromNaturalTransformation : ExcursionNaturalTransformation → ExcursionThroughAbstract I
@@ -77,7 +77,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
          ((O.id , g) , sym (cong (λ u → u A.⋆ k)
            (Functor.F-id O.φ) ∙ A.⋆IdL k))
 
-  -- Both conversions keep the run itself. The remaining fields are
+  -- Both conversions keep the transition itself. The remaining fields are
   -- equalities of transitions, hence propositions because homs are sets.
   excursionThroughAbstractEquiv : ExcursionThroughAbstract I ≃ ExcursionNaturalTransformation
   excursionThroughAbstractEquiv =
@@ -99,8 +99,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
       (E .after o g h) i
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
-  -- Now the input is a machine run from a realization to an observation.
-  -- The two outer legs select its initial and final source states.
+  -- The input is a concrete transition from a realization to an
+  -- observation. The outer legs select its initial and final abstract states.
   excursionThroughConcreteEquiv :
     ExcursionThroughConcrete I ≃ ExcursionNaturalTransformation (reverseSkew I)
   excursionThroughConcreteEquiv = excursionThroughAbstractEquiv (reverseSkew I)

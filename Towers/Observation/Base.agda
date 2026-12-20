@@ -18,7 +18,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open View I
 
   -- Only the recovery suffix k must pass the test. The transition g
-  -- must account for the entire run, including the original prefix f.
+  -- must account for the entire transition, including the original prefix f.
   ObservabilityFrom : Test C → O.ob → Type ℓ
   ObservabilityFrom isSimple x =
     {z : Category.ob C} (f : C [ concrete x , z ]) →

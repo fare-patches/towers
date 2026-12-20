@@ -1,7 +1,7 @@
 {-
   The debugger knows how to interpret an effect between observations.
-  A run ending at a realization may have to continue to a checkpoint.
-  Choose that checkpoint once per destination, independently of the run.
+  A transition ending at a realization may have to continue to a checkpoint.
+  Choose that checkpoint once per destination, independently of the transition.
 
   The concrete delay reaches the checkpoint. The abstract comparison
   goes from its reported meaning to the advanced destination. Both
@@ -33,7 +33,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     module C = Category C
 
   -- Only the fully faithful part of observation soundness is needed.
-  -- The witnesses at both ends of the extended run are already known.
+  -- The witnesses at both ends of the extended transition are already known.
   module _ (ff : isFullyFaithful O.φ) (T : Functor R.O R.O)
            (checkpoint : Functor R.O O.O)
            (delay : NatTrans R.j (O.φ ∘F checkpoint))

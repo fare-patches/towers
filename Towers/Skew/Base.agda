@@ -75,7 +75,7 @@ module _ {ℓ} {A C : Computation {ℓ}} where
   realizeAligned I = refl
 
 -- Exchange the roles of the computations and their spans.
--- Transitions within each computation still run forward.
+-- Transitions within each computation still go forward.
 reverseSkew : ∀ {ℓ} {A C : Computation {ℓ}} →
   SkewImplementation A C → SkewImplementation C A
 reverseSkew I .realize = observe I

@@ -12,13 +12,13 @@
   The machine can stop after those five instructions or fewer.
   The interpreter does the remaining work while the machine waits.
 
-  In the comma composite, the bytecode run is the lag connecting
+  In the comma composite, the bytecode transition is the lag connecting
   the two observations. We prove that giving an observation in each
   layer in turn is equivalent to giving one composite observation
   with that lag. For realization the layers trade places.
 
   This tells us which states we can reach. Observability in
-  Towers.Observation also accounts for the effects of the run
+  Towers.Observation also accounts for the effects of the transition
   since a previous observation.
 -}
 module Towers.Skew.Totality where
@@ -106,8 +106,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       next : AfterPrefix U first a → Category.ob M
       next (_ , _ , _ , x , _) = VU.concrete x
 
-      -- Keep the first run f from a to z and its evidence sf.
-      -- Store the middle run d and its evidence sd with the two
+      -- Keep the first transition f from a to z and its evidence sf.
+      -- Store the middle transition d and its evidence sd with the two
       -- witnesses x and y. Unpacking recovers both choices verbatim.
       pack : Iso
         (Σ[ u ∈ AfterPrefix U first a ] DirectPrefix L middle (next u))
@@ -139,8 +139,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          (up down : Test M) where
   private module B = Budgeted U L up down
 
-  -- Observation starts below. S tests the concrete run, up the
-  -- middle run needed before the upper layer can read its state.
+  -- Observation starts below. S tests the concrete transition, up the
+  -- middle transition needed before the upper layer can read its state.
   totalObservationCompose : {S : Test C} →
     TotalObservation U up → TotalObservation L S →
     TotalObservation B.composite S
@@ -148,8 +148,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     totalAfterCompose (observe L) (observe U) {S} {up} lo
       (λ x → hi (View.concrete (observe L) x))
 
-  -- Realization starts above. S tests the abstract run, down the
-  -- middle run needed before the lower layer can resume.
+  -- Realization starts above. S tests the abstract transition, down the
+  -- middle transition needed before the lower layer can resume.
   totalRealizationCompose : {S : Test A} →
     TotalRealization U S → TotalRealization L down →
     TotalRealization B.composite S

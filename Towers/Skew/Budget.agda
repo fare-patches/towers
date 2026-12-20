@@ -7,7 +7,7 @@
   Suppose a source step takes at most 10 bytecode instructions.
   Allow 2 more to finish the current statement before observing
   the source state and 3 to reach a point where the machine can
-  resume. If the lower layer can realize any such run of at most
+  resume. If the lower layer can realize any such transition of at most
   15 instructions within a millisecond, the whole step, including
   both switches, fits in that millisecond.
 
@@ -52,7 +52,7 @@ module _ {ℓ} {A C : Computation {ℓ}} {I : SkewImplementation A C} where
     module R = View (realize I)
 
   -- For any starting observation o and final realization r, if the
-  -- source transition h passes abstractTest, the concrete run that
+  -- source transition h passes abstractTest, the concrete transition that
   -- E assigns to it must pass concreteTest.
   SimpleRealization : ExcursionThroughAbstract I → Test A → Test C → Type ℓ
   SimpleRealization E abstractTest concreteTest =
@@ -107,7 +107,7 @@ module Budgeted {ℓ} {A M C : Computation {ℓ}}
     -- The realization pair (r , w) supplies lag t with evidence pt.
     -- addWork checks s ⋆ k against subtotal, then addLag checks
     -- (s ⋆ k) ⋆ t against overall. Now lo gives the result guarantee
-    -- for the run D assigns to that whole transition from v to w.
+    -- for the concrete transition D supplies between v and w.
     simpleRealizationCompose :
       {input : Test A} {work subtotal overall : Test M} {result : Test C} →
       ComposableTests {C = M} observationLag work subtotal →

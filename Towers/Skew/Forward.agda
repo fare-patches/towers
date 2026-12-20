@@ -1,5 +1,6 @@
 {-
-  Start at a realization, run concretely, then advance to an observation.
+  Start at a realization, take a concrete transition, then advance
+  to an observation.
   Its meaning must be reachable from the realized meaning. The two
   apexes need not coincide, so the caller specifies which abstract and
   concrete effects correspond across them.
@@ -25,7 +26,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     module R = View (realize I)
     module O = View (observe I)
 
-  -- A correspondence can admit several explanations of a run, or
+  -- A correspondence can admit several explanations of a transition, or
   -- none. A switch needs one explanation at the checkpoint it reaches.
   TransitionCorrespondence : Type (ℓ-suc ℓ)
   TransitionCorrespondence = (r : R.O.ob) (o : O.O.ob) →

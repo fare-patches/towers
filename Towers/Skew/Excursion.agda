@@ -13,9 +13,9 @@
   during any of those iterations.
 
   An excursion through the concrete computation goes the other way.
-  We begin with a realization, let the machine run through the next
+  We begin with a realization, let the machine execute the next
   loop, and end with an observation. What source transition accounts
-  for that run? We need no source state at each machine instruction.
+  for that transition? We need no source state at each machine instruction.
 
   In this example A is the source program and C is the machine.
   Two further computations O and R keep track of how they correspond.
@@ -28,14 +28,14 @@
   the machine. Observing goes up and realizing goes down. A diagonal
   advances time and changes level. For example, can we switch to
   the interpreter just before a loop iteration or just after it
-  and get the same machine run?
+  and get the same machine transition?
 
   A transition in O relates two observations. It records both what
   changed in the source program and what changed in the machine
   between those observations. A transition in R does the same for
   two realizations. An excursion uses one endpoint of each kind.
 
-  Home is where we start and finish. Away is where we run the
+  Home is where we start and finish. Away is where we perform the
   intervening computation. We call the diagonal from Home to Away
   the going, and the one from Away to Home the coming.
 
@@ -43,8 +43,8 @@
   after does the same on the way home. The theorem commute combines
   both laws.
 
-    ExcursionThroughAbstract   O to R   source transition in, machine run out
-    ExcursionThroughConcrete   R to O   machine run in, source transition out
+    ExcursionThroughAbstract   O to R   abstract transition in, concrete transition out
+    ExcursionThroughConcrete   R to O   concrete transition in, abstract transition out
 -}
 module Towers.Skew.Excursion where
 
@@ -92,7 +92,7 @@ module _ {ℓ} {Away Home : Computation {ℓ}} (I : SkewImplementation Away Home
     -- Move both boundaries. The transitions h and k in Away go
     -- from o to r and from o' to r', respectively. If taking f
     -- then k agrees with taking h then g in Away, the corresponding
-    -- runs at home agree too.
+    -- transitions at home agree too.
     commute : ∀ {o o' r r'} (f : O [ o , o' ]) (g : R [ r , r' ])
       (h : Away [ O.abstractState o , R.abstractState r ])
       (k : Away [ O.abstractState o' , R.abstractState r' ]) →
@@ -114,8 +114,8 @@ module _ {ℓ} {A C : Computation {ℓ}} where
   ExcursionThroughAbstract : SkewImplementation A C → Type ℓ
   ExcursionThroughAbstract I = Excursion I
 
-  -- From realization to observation, take a machine run home to
-  -- the source program. Going is realization. Coming is observation.
+  -- From realization to observation, take a concrete transition home
+  -- to the abstract computation. Going is realization. Coming is observation.
   ExcursionThroughConcrete : SkewImplementation A C → Type ℓ
   ExcursionThroughConcrete I = Excursion (reverseSkew I)
 
@@ -143,14 +143,15 @@ module _ {ℓ} (C : Computation {ℓ}) where
 
   Take X and Y to be O and R in either order. For a witness x in X,
   φ_X x is its source state and j_X x its machine state. Applying the
-  same projections to y in Y gives two sets of possible runs.
+  same projections to y in Y gives two sets of possible transitions.
 
     AbstractTransitions[X,Y](x,y) = A(φ_X x, φ_Y y)
     ConcreteTransitions[X,Y](x,y) = C(j_X x, j_Y y)
 
-  A transition into x extends a run at the beginning. A transition
-  out of y extends it at the end. This makes each assignment a
-  profunctor Xᵒᵖ × Y → Set. The laws before and after say that
+  We extend these transitions at the beginning by precomposing
+  with a transition into x, and at the end by postcomposing with
+  a transition out of y. This makes each assignment a profunctor
+  Xᵒᵖ × Y → Set. The laws before and after say that
   translation commutes with these extensions. In other words, the
   translations are natural transformations.
 

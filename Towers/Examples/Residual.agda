@@ -75,7 +75,7 @@ private
   join : ComposableTests {C = M} idle small small
   join {x} {y} {z} f g p sg = subst (λ w → near w z) (sym p) sg
 
-  -- Run both transitions in the realization direction. The shared
+  -- Take both transitions in the realization direction. The shared
   -- witness can immediately serve as the next observation.
   start = continueAfterLag (reverseSkew (aligned partial))
     {alignedEffects (S.converseSpan partial)} {idle} {small} {small}
@@ -92,7 +92,7 @@ private
 alreadyDone : result .snd .fst ≡ Category.id M {c}
 alreadyDone = isProp≤ _ _
 
--- A concrete run to b stores b → c in the observation apex. The
+-- A concrete transition to b stores b → c in the observation apex. The
 -- opposite switch immediately realizes c and retains precisely this lag.
 private
   ids : ∀ {x} → small (Category.id M {x})

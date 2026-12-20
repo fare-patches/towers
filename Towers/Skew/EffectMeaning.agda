@@ -2,7 +2,7 @@
   Different choices of safe points can give a concrete state different
   meanings. Once the starting realization and final observation have
   been supplied, we can still ask for a unique interpretation of the
-  run, including its evidence. This property survives comma composition
+  transition, including its evidence. This property survives comma composition
   even when the composite no longer embeds checkpoints into states.
 -}
 module Towers.Skew.EffectMeaning where

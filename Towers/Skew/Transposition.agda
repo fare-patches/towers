@@ -3,7 +3,7 @@
   original transition followed by a prescribed advance. The advance
   depends on the destination representative r alone.
 
-  For example, resuming a program may set a flag. The recovered run
+  For example, resuming a program may set a flag. The recovered transition
   must still account for every event before that flag is set.
 
   This is the hom formulation of an adjunction up to a simple advance.
@@ -55,11 +55,11 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 
     field
       -- Realize the source transition h from observation o to
-      -- realization r, then interpret the run up to T r.
+      -- realization r, then interpret the transition up to T r.
       abstractRoundtripRecovery : ∀ o r h →
         interpretTransition o r (down .takeHome o r h)
           ≡ h A.⋆ Functor.F-hom R.φ (advance ⟦ r ⟧)
-      -- Interpret the machine run f first, then realize the result
+      -- Interpret the concrete transition f first, then realize the result
       -- directly to T r. The same advance accounts for both recoveries.
       concreteRoundtripRecovery : ∀ o r f →
         down .takeHome o (T ⟅ r ⟆) (interpretTransition o r f)

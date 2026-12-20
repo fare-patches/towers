@@ -3,7 +3,7 @@
   Erasing an event can make recovery impossible.
 
   For example, a machine can omit a flag that the debugger always
-  reports as set. A separate event is still observable in the run.
+  reports as set. A separate event is still observable in the transition.
 
   The first example gives an adjunction up to a simple advance.
   The second admits an excursion through the abstract level, but
@@ -85,7 +85,7 @@ noReportReachesUnset : (c : Category.ob Effects) →
 noReportReachesUnset c h = h .fst tt
 
 -- The realization span is unsound. Its concrete leg identifies the event
--- with the identity, violating faithfulness. The excursion still translates runs,
+-- with the identity, violating faithfulness. The excursion still translates transitions,
 -- but no silent advance can restore the lost distinction.
 private
   lossy = graphs (Constant Silent Effects tt) (Constant Effects Silent tt)

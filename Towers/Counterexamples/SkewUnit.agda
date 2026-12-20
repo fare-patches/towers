@@ -166,7 +166,7 @@ observationAmbiguous sound = true≢false
 
 open import Towers.Skew.EffectMeaning
 
--- Fix the witnesses, including their lags. Every concrete run now
+-- Fix the witnesses, including their lags. Every concrete transition now
 -- has exactly one abstract meaning despite both ambiguities above.
 flagMeaning : isEffectMeaningUnique B.composite
   (compositeEffects layer layer any any effects effects)

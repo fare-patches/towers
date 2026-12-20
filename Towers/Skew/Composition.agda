@@ -9,7 +9,7 @@
   on a machine. We pause the machine halfway through a source
   statement, at a bytecode boundary. In the bytecode interpreter
   we finish the statement. We then use the source interpreter to
-  run a loop. Back in bytecode, we advance to a point where the
+  execute a loop. Back in bytecode, we advance to a point where the
   machine can resume. To account for the whole pause, we must
   include both stretches of bytecode as well as the loop.
 
@@ -51,7 +51,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     -- to the state where o observes the start of h in A. At the end
     -- of h, r gives a state of M. The lag t takes us to the state
     -- that w realizes in C. E accounts for h in M, then D accounts
-    -- for the whole middle run in C. Read ⋆ from left to right.
+    -- for the composite transition in C. Read ⋆ from left to right.
     realizationCompose : ExcursionThroughAbstract composeSkew
     realizationCompose .takeHome ((v , o) , s) ((r , w) , t) h =
       D .takeHome v w ((s M.⋆ E .takeHome o r h) M.⋆ t)
@@ -59,7 +59,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     -- Move the going. The upper observation changes by f, the lower
     -- by g. In M, we can follow s by the upper change u, or the lower
     -- change p by the new lag s'. Either way we can continue with k,
-    -- the run E supplies from the new observation.
+    -- the transition E supplies from the new observation.
     realizationCompose .before {((v , o) , s)} {((v' , o') , s')}
       ((g , f) , square) ((r , w) , t) h =
       let k = E .takeHome o' r h
@@ -72,9 +72,9 @@ module _ {ℓ} {A M C : Computation {ℓ}}
            M.⋆Assoc p (s' M.⋆ k) t) ∙
          D .before g w ((s' M.⋆ k) M.⋆ t)
 
-    -- Move the coming. After the middle run k, we can follow the
+    -- Move the coming. After the middle transition k, we can follow the
     -- upper change u (from f) by the new lag t', or the old lag t
-    -- by the lower change p (from g). The square equates these runs.
+    -- by the lower change p (from g). The square equates these transitions.
     realizationCompose .after ((v , o) , s) {((r , w) , t)} {((r' , w') , t')}
       ((f , g) , square) h =
       let k = E .takeHome o r h
@@ -90,9 +90,9 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C) where
-  -- For a run in C, lo reports a transition in M. Now the realization
+  -- For a transition in C, lo reports a transition in M. Now the realization
   -- lag comes first and the observation lag comes last. We use hi to
-  -- report the whole run in A, reusing the proof with layers reversed.
+  -- report the whole transition in A, reusing the proof with layers reversed.
   module _ (hi : ExcursionThroughConcrete U) (lo : ExcursionThroughConcrete L) where
     private both = realizationCompose (reverseSkew L) (reverseSkew U) lo hi
 
