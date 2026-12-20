@@ -47,6 +47,36 @@ breaks the result, say what goes wrong and link the counterexample.
 Distinguish what the proof needs from what we know to be necessary.
 For a special case, say what useful situation it excludes.
 
+## Make the most of the symmetry of spans
+
+With spans we often get two properties for the price of one. Before
+defining a property for observation, ask what it says about realization
+when we exchange the two computations. Explain both readings. Wherever
+possible, give the definition and proof once and obtain the other
+direction by exchanging roles. Time still goes forward.
+
+Describe trips in terms of *home* and *away*. Either computation can
+be home. Say which is which in each example.
+
+* On a one-way trip we switch from home to away. With the concrete
+  computation at home we observe. With the abstract one at home we
+  realize.
+* On an [excursion](Towers/Skew/Excursion.agda) we perform a given
+  transition away. What transition at home accounts for the whole trip?
+* On a [round trip](Towers/Skew/BoundedRoundtrips.agda) we ask to
+  switch straight back. How much work can that take, and how much
+  can have changed at home?
+
+Starting with partial functors would build a direction into the
+representation. To read a span as a partial functor from left to
+right, its left leg must be a full embedding. Turning the span around
+gives us no such guarantee for the other leg.
+
+Carry [soundness](Towers/Skew/Soundness.agda) separately. We want
+a partial functor from concrete to abstract in both cases, so the
+leg into the concrete computation must be a full embedding. That
+leg is on the left for observation and on the right for realization.
+
 ## Keep the relevant facts in view
 
 * Explain variables and witnesses where introduced. A witness may record
@@ -58,9 +88,7 @@ For a special case, say what useful situation it excludes.
   the upper layer must explain `d ⋆ m`. Otherwise the work done while
   resuming disappears from the account.
 * Keep the vocabulary of [Naming in Towers](NAMING.md) stable across
-  files. When reversing a construction, say which roles exchange and
-  which guarantees still hold. Turning a span around is easy. Proving
-  soundness for its other leg is a separate obligation.
+  files.
 
 Read the header again without looking at the imports. Could the reader
 now predict what the main theorem will ask for and what it will give back?
