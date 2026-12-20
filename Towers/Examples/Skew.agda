@@ -21,7 +21,7 @@ open import Towers.Counterexamples.Fixtures.TwoFlags
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
-open import Towers.Skew.Realization
+open import Towers.Skew.Diagonal
 open import Towers.Skew.Budget
 open import Towers.Skew.Totality
 open import Towers.Skew.Forward
@@ -31,15 +31,15 @@ open import Towers.Skew.AlignedAdjunction using (alignedObservation)
 open import Towers.Observation.Properties using (observableId)
 
 open SkewImplementation
-open TransitionRealization
+open DownwardDiagonal
 
 private
-  E : TransitionRealization upper
+  E : DownwardDiagonal upper
   E .realizeTransition _ _ _ = Category.id M {mid}
   E .before _ _ _ = refl
   E .after _ _ _ = refl
 
-  D : TransitionRealization lower
+  D : DownwardDiagonal lower
   D .realizeTransition _ _ _ = tt
   D .before _ _ _ = refl
   D .after _ _ _ = refl
@@ -107,8 +107,8 @@ lowerSound = ((λ _ _ → idEquiv _ .snd) , (λ _ _ → idEquiv _ .snd)) ,
 
 -- Even with no work requested, reporting 00 after realizing 11
 -- would have to clear both flags.
-noTransitionObservation : TransitionObservation lower → ⊥
-noTransitionObservation read = observeTransition lower read tt tt tt .fst tt
+noUpwardDiagonal : UpwardDiagonal lower → ⊥
+noUpwardDiagonal read = observeTransition lower read tt tt tt .fst tt
 
 noForwardObservation :
   (rel : TransitionCorrespondence lower) (S : Test Silent) →

@@ -15,11 +15,11 @@ open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
-open import Towers.Skew.Realization
+open import Towers.Skew.Diagonal
 open import Towers.Skew.Transposition
 
 open Functor
-open TransitionRealization
+open DownwardDiagonal
 open AdjunctionUpToSimple
 
 private
@@ -46,7 +46,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   module _ (ff : isFullyFaithful φ) where
     private module L = HomLift φ ff
 
-    alignedRealization : TransitionRealization (aligned I)
+    alignedRealization : DownwardDiagonal (aligned I)
     alignedRealization .realizeTransition x y h =
       effect (invEq (L.hom x y) h)
     alignedRealization .before f z h =
@@ -94,7 +94,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
          (ff : isFullyFaithful (View.j I)) where
   private read = alignedRealization (converseSpan I) ff
 
-  alignedObservation : TransitionObservation (aligned I)
+  alignedObservation : UpwardDiagonal (aligned I)
   alignedObservation .realizeTransition = read .realizeTransition
   alignedObservation .before = read .before
   alignedObservation .after = read .after

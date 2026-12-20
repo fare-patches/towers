@@ -13,12 +13,12 @@ open import Cubical.Categories.Adjoint using (module NaturalBijection)
 import Cubical.Categories.Span.Base as S
 open import Towers.Implementation
 open import Towers.Skew.Base
-open import Towers.Skew.Realization
+open import Towers.Skew.Diagonal
 open import Towers.Test
 open import Towers.Skew.Transposition
 
 open SkewImplementation
-open TransitionRealization
+open DownwardDiagonal
 open NaturalBijection
 
 module _ {ℓ} {A C : Computation {ℓ}}

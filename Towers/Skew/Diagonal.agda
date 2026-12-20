@@ -1,14 +1,20 @@
 {-
-  From observation to realization, we translate abstract transitions
-  into concrete ones. From realization to observation, we translate
-  concrete transitions into abstract ones. Both translations are
-  natural in the two supplied endpoint witnesses.
+  A diagonal translates a transition between witnesses of different
+  kinds. The downward diagonal takes an abstract transition from an
+  observation to a realization and produces a concrete one. The upward
+  diagonal takes a concrete transition from a realization to an
+  observation and produces an abstract one. Both run forward.
 
   For example, a debugger implements a source step from a breakpoint
   to a chosen machine state ready to resume. It then reports
-  the source effect of the run from resumption to the next breakpoint.
+  the source transition from resumption to the next breakpoint.
+
+  Each diagonal is a map of profunctors. For the downward diagonal
+  these are A(φ_O o, φ_R r) and C(j_O o, j_R r). The laws before and
+  after express naturality in o and r. Skew.Counit gives the equivalent
+  formulation on the comma composite.
 -}
-module Towers.Skew.Realization where
+module Towers.Skew.Diagonal where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Categories.Category
@@ -26,7 +32,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- I implements A in C. An object o of O witnesses an observation,
   -- and an object r of R witnesses a realization. Each relates a
   -- source state in A to a machine state in C. Read ⋆ left to right.
-  record TransitionRealization : Type ℓ where
+  record DownwardDiagonal : Type ℓ where
     no-eta-equality
     field
       -- At o we know what the machine state means. Given a source
@@ -69,16 +75,16 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- In general we cannot feed the output of realizeTransition to
   -- observeTransition directly. Realization goes from o to r, while
   -- observation expects a run from a realization to an observation.
-  TransitionObservation : Type ℓ
-  TransitionObservation = TransitionRealization (reverseSkew I)
+  UpwardDiagonal : Type ℓ
+  UpwardDiagonal = DownwardDiagonal (reverseSkew I)
 
   -- Given the observation operation and the actual machine run
   -- f from r to o, report its source effect from the state we
   -- resumed to the state the debugger now displays.
-  observeTransition : TransitionObservation → (r : R.ob) (o : O.ob) →
+  observeTransition : UpwardDiagonal → (r : R.ob) (o : O.ob) →
     C [ R.concreteState r , O.concreteState o ] →
     A [ R.abstractState r , O.abstractState o ]
-  observeTransition = TransitionRealization.realizeTransition
+  observeTransition = DownwardDiagonal.realizeTransition
 
 module _ {ℓ} (C : Computation {ℓ}) where
   -- With C implementing itself by the identity span, both witnesses
@@ -87,14 +93,14 @@ module _ {ℓ} (C : Computation {ℓ}) where
   -- Pass the requested h down and the executed f up unchanged.
   -- Both sides of each law then compute to the same composite.
   private identity = aligned (idImpl C)
-  open TransitionRealization
+  open DownwardDiagonal
 
-  realizationId : TransitionRealization identity
+  realizationId : DownwardDiagonal identity
   realizationId .realizeTransition _ _ h = h
   realizationId .before _ _ _ = refl
   realizationId .after _ _ _ = refl
 
-  observationId : TransitionObservation identity
+  observationId : UpwardDiagonal identity
   observationId .realizeTransition _ _ f = f
   observationId .before _ _ _ = refl
   observationId .after _ _ _ = refl

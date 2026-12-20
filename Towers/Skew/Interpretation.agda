@@ -16,12 +16,12 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.NaturalTransformation.Base
 open import Towers.Implementation
 open import Towers.Skew.Base
-open import Towers.Skew.Realization
+open import Towers.Skew.Diagonal
 open import Towers.Skew.Transposition
 open import Towers.Skew.AlignedAdjunction using (alignedRealization)
 
 open SkewImplementation
-open TransitionRealization
+open DownwardDiagonal
 open NatTrans
 open Functor
 

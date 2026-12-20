@@ -12,10 +12,10 @@ open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Comma using (commaCompose)
 open import Towers.Skew.Base
-open import Towers.Skew.Realization
+open import Towers.Skew.Diagonal
 
 open SkewImplementation
-open TransitionRealization
+open DownwardDiagonal
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C) where
@@ -29,8 +29,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   composeSkew .realize = commaCompose (realize U) (realize L)
   composeSkew .observe = commaCompose (observe L) (observe U)
 
-  module _ (E : TransitionRealization U) (D : TransitionRealization L) where
-    realizationCompose : TransitionRealization composeSkew
+  module _ (E : DownwardDiagonal U) (D : DownwardDiagonal L) where
+    realizationCompose : DownwardDiagonal composeSkew
     realizationCompose .realizeTransition ((v , o) , s) ((r , w) , t) h =
       D .realizeTransition v w ((s M.⋆ E .realizeTransition o r h) M.⋆ t)
     realizationCompose .before {((v , o) , s)} {((v' , o') , s')}
@@ -61,10 +61,10 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C) where
   -- Observe below first. The realization lag precedes the reported
   -- middle effect and the observation lag follows it.
-  module _ (hi : TransitionObservation U) (lo : TransitionObservation L) where
+  module _ (hi : UpwardDiagonal U) (lo : UpwardDiagonal L) where
     private both = realizationCompose (reverseSkew L) (reverseSkew U) lo hi
 
-    observationCompose : TransitionObservation (composeSkew U L)
+    observationCompose : UpwardDiagonal (composeSkew U L)
     observationCompose .realizeTransition = both .realizeTransition
     observationCompose .before = both .before
     observationCompose .after = both .after

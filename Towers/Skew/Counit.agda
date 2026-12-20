@@ -21,10 +21,10 @@ open import Cubical.Categories.NaturalTransformation.Base
 open import Towers.Implementation
 open import Towers.Comma
 open import Towers.Skew.Base
-open import Towers.Skew.Realization
+open import Towers.Skew.Diagonal
 
 open SkewImplementation
-open TransitionRealization
+open DownwardDiagonal
 open NatTrans
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
@@ -38,13 +38,13 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   NormalizedCounit : Type ℓ
   NormalizedCounit = NatTrans Q.φ Q.j
 
-  toCounit : TransitionRealization I → NormalizedCounit
+  toCounit : DownwardDiagonal I → NormalizedCounit
   toCounit E .N-ob ((o , r) , h) = E .realizeTransition o r h
   toCounit E .N-hom {((o , r) , h)} {((o' , r') , k)} ((f , g) , square) =
     sym (E .before f r' k) ∙
     cong (E .realizeTransition o r') (sym square) ∙ E .after o g h
 
-  fromCounit : NormalizedCounit → TransitionRealization I
+  fromCounit : NormalizedCounit → DownwardDiagonal I
   fromCounit ε .realizeTransition o r h = ε ⟦ (o , r) , h ⟧
   fromCounit ε .before {o} {o'} f r h =
     let k = O.effect f A.⋆ h
@@ -60,7 +60,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
          ((O.O.id , g) , sym (cong (λ u → u A.⋆ k)
            (Functor.F-id O.j) ∙ A.⋆IdL k))
 
-  realizationCounitEquiv : TransitionRealization I ≃ NormalizedCounit
+  realizationCounitEquiv : DownwardDiagonal I ≃ NormalizedCounit
   realizationCounitEquiv = isoToEquiv (iso toCounit fromCounit sec ret)
     where
     sec : ∀ ε → toCounit (fromCounit ε) ≡ ε

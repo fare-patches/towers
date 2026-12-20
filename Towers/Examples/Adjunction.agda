@@ -17,14 +17,14 @@ open import Cubical.Categories.Functors.Constant
 open import Cubical.Categories.NaturalTransformation.Base
 open import Towers.Implementation
 open import Towers.Skew.Graphs
-open import Towers.Skew.Realization
+open import Towers.Skew.Diagonal
 open import Towers.Test
 open import Towers.Skew.Counit
 open import Towers.Skew.Transposition
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Counterexamples.Fixtures.Effects using (Effects; Silent)
 
-open TransitionRealization
+open DownwardDiagonal
 
 -- Observation reports a set flag. Realization forgets the flag but
 -- retains a separate event. Returning may set the flag, never the event.
@@ -84,7 +84,7 @@ noUnitEndpoint c h = h .fst tt
 private
   lossy = graphs (Constant Silent Effects tt) (Constant Effects Silent tt)
 
-  eraseEvent : TransitionRealization lossy
+  eraseEvent : DownwardDiagonal lossy
   eraseEvent .realizeTransition _ _ _ = tt
   eraseEvent .before _ _ _ = refl
   eraseEvent .after _ _ _ = refl

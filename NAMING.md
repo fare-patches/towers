@@ -173,15 +173,15 @@ goes from the earlier meaning to the later one.
 * [`Resumption`](Towers/Skew/Resumption.agda) reaches a realization of
   the exact observed meaning. `resumePrefix` then uses prefix completeness
   to realize an abstract transition with possible overshoot.
-* [`TransitionRealization`](Towers/Skew/Realization.agda) supplies
+* [`DownwardDiagonal`](Towers/Skew/Diagonal.agda) supplies
   `realizeTransition`. The caller specifies the starting observation,
   the destination representative and the abstract transition. The result
   is a concrete transition between those endpoints. `SimpleRealization`
   relates the abstract and concrete simplicity tests.
-* [`TransitionObservation`](Towers/Skew/Realization.agda) supplies
+* [`UpwardDiagonal`](Towers/Skew/Diagonal.agda) supplies
   `observeTransition`. Given a starting realization, a final observation
   and a concrete transition, it computes the abstract effect naturally
-  in both endpoints. This is `TransitionRealization` on `reverseSkew I`.
+  in both endpoints. This is `DownwardDiagonal` on `reverseSkew I`.
   For aligned implementations, full faithfulness of the concrete leg
   suffices. [`observedEffectsCompose`](Towers/Skew/EffectMeaning.agda)
   proves that taking the graph of this operation respects composition.
@@ -189,7 +189,7 @@ goes from the earlier meaning to the later one.
 ### Adjunctions and simple transitions
 
 * [`realizationCounitEquiv`](Towers/Skew/Counit.agda) identifies
-  `TransitionRealization` with a natural transformation between the outer
+  `DownwardDiagonal` with a natural transformation between the outer
   legs of observation followed by realization, composed by comma.
   This normalized lax counit stands on its own.
 * [`AdjunctionUpToSimple`](Towers/Skew/Transposition.agda) is an optional
