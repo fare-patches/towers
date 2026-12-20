@@ -163,6 +163,12 @@ module _ {ℓ} (C : Computation {ℓ}) where
     takeHome for ExcursionThroughConcrete
       ConcreteTransitions[R,O] ⇒ AbstractTransitions[R,O]
 
+  When both spans are graphs of functors, these two operations
+  correspond to the two forward units of Grandis2005, §2.1.
+  See Skew.Graphs for the correspondence. Here either excursion
+  can be given independently, even for spans with many possible
+  observations or realizations of a state.
+
   Skew.Excursion.Properties gives the equivalent formulation on the
   comma composite.
 -}

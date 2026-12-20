@@ -35,6 +35,19 @@ module _ {ℓ} {A C : Computation {ℓ}}
   graphs .observe = S.span C (𝟙⟨ C ⟩) O
   graphs .realize = S.span A (𝟙⟨ A ⟩) R
 
+  -- What happens if we switch levels and immediately switch back?
+  -- For graphs, applying takeHome to an identity gives a transition
+  -- from the starting state to the state reached on return.
+  --
+  -- An excursion through A gives η : Id_C ⇒ RO. An excursion through
+  -- C gives θ : Id_A ⇒ OR. By Yoneda each determines its excursion:
+  -- send h : O c → a to η c ⋆ R h, and f : R a → c to θ a ⋆ O f.
+  -- This is Grandis's future homotopy equivalence (Grandis2005, §2.1,
+  -- Grandis2009, §3.3.1). His future equivalence also requires
+  -- Oη = θO and ηR = Rθ. The two excursions alone impose neither.
+  --
+  -- The adjunction below pairs the first excursion with an
+  -- interpretation instead. Its ε goes from OR to T.
   open AdjunctionUpToSimple
 
   module _ (P : Test A) (S : Test C) where
