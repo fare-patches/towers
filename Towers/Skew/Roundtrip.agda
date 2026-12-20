@@ -8,10 +8,22 @@
   to a chosen machine state ready to resume. It then reports
   the source transition from resumption to the next breakpoint.
 
-  Each roundtrip is a map of profunctors. For a concrete roundtrip
-  these are A(φ_O o, φ_R r) and C(j_O o, j_R r). The laws before and
-  after express naturality in o and r. Skew.Roundtrip.Properties gives
-  the equivalent formulation on the comma composite.
+  For witness categories X and Y (O for observations, R for
+  realizations), the span legs give two ways to ask which transitions
+  connect x in X to y in Y. Project both witnesses to A or both to C.
+
+    AbstractTransitions[X,Y](x,y) = A(φ_X x, φ_Y y)
+    ConcreteTransitions[X,Y](x,y) = C(j_X x, j_Y y)
+
+  These are profunctors, i.e. functors Xᵒᵖ × Y → Set. Each roundtrip
+  supplies a natural transformation between them.
+
+    realizeTransition : AbstractTransitions[O,R] ⇒ ConcreteTransitions[O,R]
+    observeTransition : ConcreteTransitions[R,O] ⇒ AbstractTransitions[R,O]
+
+  The law before expresses naturality under precomposition at x,
+  and after under postcomposition at y. Skew.Roundtrip.Properties
+  gives the equivalent formulation on the comma composite.
 -}
 module Towers.Skew.Roundtrip where
 
