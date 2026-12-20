@@ -13,7 +13,7 @@ the examples and counterexamples. The shared fixtures can be read in place.
 5. [x] [Skew.Composition](Towers/Skew/Composition.agda)
 6. [x] [Skew.Budget](Towers/Skew/Budget.agda)
 7. [x] [Skew.Totality](Towers/Skew/Totality.agda)
-8. [ ] [Skew.LagAbsorption](Towers/Skew/LagAbsorption.agda)
+8. [x] [Skew.LagAbsorption](Towers/Skew/LagAbsorption.agda)
 9. [ ] [Skew.Resumption](Towers/Skew/Resumption.agda)
 10. [ ] [Skew.Soundness](Towers/Skew/Soundness.agda)
 11. [ ] [Counterexamples.ExactComposition](Towers/Counterexamples/ExactComposition.agda)
