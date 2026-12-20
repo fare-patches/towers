@@ -34,8 +34,8 @@ open import Cubical.Categories.Span.Inverse using (module Inverse)
 open import Cubical.Categories.Category using (Category)
 open import Towers.Implementation
 open import Towers.Skew.Base
-open import Towers.Skew.Roundtrip
-open import Towers.Skew.BoundedRoundtrips using (alignedStrongRoundtrip)
+open import Towers.Skew.SpotTrip
+open import Towers.Skew.BoundedSpotTrips using (alignedStrongSpotTrip)
 open import Towers.Skew.Trip using (alignedEffects)
 open import Towers.Skew.Excursion using (module Excursion; ExcursionThroughAbstract)
 open import Towers.Soundness.Base
@@ -117,8 +117,8 @@ noCounit : CounitCell paired → ⊥
 noCounit ε = true≢false (counitForcesSameState paired ε false true refl)
 
 resume : (S : Test C) → (∀ {x} → S {x} {x} refl) →
-  StrongRoundtrip (reverseSkew paired) (alignedEffects (S.converseSpan encoding)) S
-resume = alignedStrongRoundtrip (S.converseSpan encoding)
+  StrongSpotTrip (reverseSkew paired) (alignedEffects (S.converseSpan encoding)) S
+resume = alignedStrongSpotTrip (S.converseSpan encoding)
 
 -- Even in the forward direction, specifying the destination forces
 -- a conversion between the two isolated representations.

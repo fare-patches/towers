@@ -28,9 +28,9 @@
     does this in both directions. Each trip must account for the lag
     left by the previous trip.
 
-    Roundtrip asks what happens if we switch straight back.
-    StrongRoundtrip requires the identity in the computation we
-    visited. BoundedRoundtrips limits the work in both computations.
+    SpotTrip asks what a spot inspection can change.
+    StrongSpotTrip requires the identity in the computation we
+    visited. BoundedSpotTrips limits the work in both computations.
     Residual asks how much of the next request remains
     after an advance. In Examples.Residual it is already done.
     In Counterexamples.BranchChoice it has become impossible.
@@ -70,11 +70,11 @@ open import Towers.Skew.Budget public
 open import Towers.Skew.BoundedExcursions public
 open import Towers.Skew.AdjunctionComposition public
 open import Towers.Skew.Trip public
-open import Towers.Skew.Roundtrip public
 open import Towers.Skew.UniqueExplanation public
-open import Towers.Skew.BoundedRoundtrips public
 open import Towers.Skew.Residual public
 open import Towers.Skew.Lagging.Implementation public
 open import Towers.Skew.BoundedTrips public
+open import Towers.Skew.SpotTrip public
+open import Towers.Skew.BoundedSpotTrips public
 open import Towers.Skew.Associativity public
 open import Towers.Skew.Unitors public

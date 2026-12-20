@@ -31,7 +31,7 @@ open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Comma using (restrictedCommaCompose)
 open import Towers.Skew.Budget
-open import Towers.Skew.BoundedRoundtrips
+open import Towers.Skew.BoundedSpotTrips
 open import Towers.Skew.Trip
 open import Towers.Skew.BoundedTrips
 open import Towers.Skew.Unitors using (insertRight)
@@ -58,12 +58,12 @@ private
 
 -- Each layer alone meets the idle budget. The composite must allow
 -- the flag change already present in the realization witness.
-idleLayer : BoundedRoundtrip layer effects idle idle
-idleLayer = alignedBoundedRoundtrip flags idle idle refl refl
+idleLayer : BoundedSpotTrip layer effects idle idle
+idleLayer = alignedBoundedSpotTrip flags idle idle refl refl
 
 -- An idle abstract report would have to leave false unchanged.
 -- The observation starts with a flag already set.
-compositeCannotStayIdle : BoundedRoundtripAt B.composite flagEffects idle idle changed → ⊥
+compositeCannotStayIdle : BoundedSpotTripAt B.composite flagEffects idle idle changed → ⊥
 compositeCannotStayIdle ((((v , o) , u) , _) , d , _ , _ , p , _) =
   subst Label (sym p) (u (d tt))
 
@@ -83,9 +83,9 @@ private
     (innerTrip , outerTrip) (outerTrip , innerTrip)
 
 bothReturnsAllowFlagChange :
-  BoundedRoundtrips B.composite flagEffects flagEffects any idle any idle
+  BoundedSpotTrips B.composite flagEffects flagEffects any idle any idle
 bothReturnsAllowFlagChange =
-  trips→roundtrips B.composite flagEffects flagEffects
+  trips→spotTrips B.composite flagEffects flagEffects
   outer outer refl refl both
 
 -- A right unit J would have to reproduce the identity span. In
@@ -120,11 +120,11 @@ private
   escaped : SkewView.R.ob F.composite
   escaped = (((false , true) , (λ ())) , tt)
 
-fixedReturns : BoundedRoundtrip (aligned fixed) (alignedEffects fixed) any any
-fixedReturns = alignedBoundedRoundtrip fixed any any tt tt
+fixedReturns : BoundedSpotTrip (aligned fixed) (alignedEffects fixed) any any
+fixedReturns = alignedBoundedSpotTrip fixed any any tt tt
 
 noReturnAfterEscape : (rel : TransitionCorrespondence F.composite) →
-  BoundedRoundtripAt F.composite rel any any escaped → ⊥
+  BoundedSpotTripAt F.composite rel any any escaped → ⊥
 noReturnAfterEscape rel ((((v , o) , u) , _) , d , _) = u (d tt)
 
 open import Cubical.Categories.NaturalTransformation.Base

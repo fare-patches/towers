@@ -28,8 +28,6 @@ open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Budget using (module Budgeted)
 open import Towers.Skew.Trip
-open import Towers.Skew.Roundtrip using (returnFromIdleTrip)
-open import Towers.Skew.BoundedRoundtrips
 
 open SkewImplementation
 
@@ -49,20 +47,16 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     (r : R.ob) {z : Category.ob C} (f : C [ R.concreteState r , z ]) →
     input f → BoundedTripAnswer rel output recovery r f
 
-  -- An immediate request to switch back is the case f = identity.
-  roundtripFromBoundedTrip :
-    {rel : TransitionCorrespondence I} {P S : Test C} {Q : Test A} →
-    (∀ {x} → P (Category.id C {x})) → BoundedTrip rel P Q S →
-    BoundedRoundtrip I rel Q S
-  roundtripFromBoundedTrip {rel} {S = S} {Q} ids travel r =
-    returnFromIdleTrip I {withReportTest I rel Q} {S} r (travel r (Category.id C) ids)
+  -- A bound on the recovery alone says nothing about its meaning.
+  BoundsEffects : TransitionCorrespondence I → Test C → Test A → Type ℓ
+  BoundsEffects rel S Q = ∀ r o h d → rel r o h d → S d → Q h
 
   -- One sufficient condition bounds every explanation. Combine the
   -- input and recovery tests before applying that stronger hypothesis.
   boundedTripFromEffectBound :
     {rel : TransitionCorrespondence I} {P S T : Test C} {Q : Test A} →
     ComposableTests {C = C} P S T → Trip I rel S →
-    BoundsEffects I rel T Q → BoundedTrip rel P Q S
+    BoundsEffects rel T Q → BoundedTrip rel P Q S
   boundedTripFromEffectBound add report bound r f sf with report r f
   ... | o , k , sk , h , e =
     o , k , sk , h , bound r o h _ e (add f k sf sk) , e
@@ -151,17 +145,6 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C)
   BoundedTrips = BoundedTrip I up (c .input) (a .output) (c .recovery) ×
     BoundedTrip (reverseSkew I) down (a .input) (c .output) (a .recovery)
 
-  -- Switch straight back after realizing or observing. The second
-  -- return is precisely resumption, with the same two budgets.
-  trips→roundtrips : (∀ {x} → a .input (Category.id A {x})) →
-    (∀ {x} → c .input (Category.id C {x})) → BoundedTrips →
-    BoundedRoundtrips I up down
-      (a .output) (c .recovery) (c .output) (a .recovery)
-  trips→roundtrips idsA idsC (goUp , goDown) =
-    roundtripFromBoundedTrip I {up} {c .input} {c .recovery} {a .output} idsC goUp ,
-    roundtripFromBoundedTrip (reverseSkew I) {down} {a .input} {a .recovery}
-      {c .output} idsA goDown
-
 -- At the previous switch, the sender had to recover before it could
 -- continue. At this switch it reports what happened since. The receiver
 -- must accept the two transitions together, in that order.
@@ -202,3 +185,26 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     boundedTripCompose (reverseSkew L) (reverseSkew U) down up lʳ uʳ
       {a .input} {a .recovery} {m .output} {n .input} {c .output}
       addDown lowerDown upperDown
+
+-- The middle effect includes both interface lags, even at zero work.
+module _ {ℓ} {A M C : Computation {ℓ}}
+         (U : SkewImplementation A M) (L : SkewImplementation M C)
+         (up down : Test M)
+         (hi : TransitionCorrespondence U)
+         (lo : TransitionCorrespondence L)
+         where
+  private module B = Budgeted U L up down
+
+  -- below turns the bound on f into one on m. addWork prepends the
+  -- realization lag d. addLag appends the observation lag u. Only now
+  -- can upper bound the abstract change h.
+  boundsEffectsCompose :
+    {S : Test C} {work subtotal overall : Test M} {Q : Test A} →
+    ComposableTests {C = M} down work subtotal →
+    ComposableTests {C = M} subtotal up overall →
+    BoundsEffects U hi overall Q → BoundsEffects L lo S work →
+    BoundsEffects B.composite (compositeEffects U L up down hi lo) S Q
+  boundsEffectsCompose addWork addLag upper below
+    (((r , s) , d) , sd) (((v , o) , u) , su) h f (m , q , p) sf =
+    upper r o h _ p (addLag (d ⋆⟨ M ⟩ m) u
+      (addWork d m sd (below s v m f q sf)) su)

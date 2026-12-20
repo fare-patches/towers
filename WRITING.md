@@ -73,9 +73,10 @@ be home. Say which is which in each example.
   for any extra work needed to reach a safe point.
 * On an [excursion](Towers/Skew/Excursion.agda) we perform a given
   transition away. What transition at home accounts for the whole trip?
-* On a [round trip](Towers/Skew/Roundtrip.agda) we ask to
-  switch straight back. How much work can that take, and how much
-  can have changed at home?
+* On a [spot trip](Towers/Skew/SpotTrip.agda) we ask to
+  switch straight back. How much can a spot inspection change?
+* On a [round trip](Towers/Skew/RoundtripRecovery.agda) we translate
+  a transition there and back. How much of it do we recover?
 
 Starting with partial functors would build a direction into the
 representation. To read a span as a partial functor from left to
