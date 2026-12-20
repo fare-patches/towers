@@ -13,7 +13,9 @@
 
     Start with Switch.twoWaySwitchCompose for the overall guarantee.
     Each layer must accept what its neighbour reports together
-    with the lag left by the previous switch.
+    with the lag left by the previous switch. See the two flags
+    in Examples.DisjointSafePoints. Counterexamples.ExactComposition
+    shows what goes wrong for the same layers if we forbid the lag.
 
     Base separates observation from realization. Towers.Comma and
     Composition connect adjacent layers through middle transitions.
@@ -21,20 +23,28 @@
     to regroup three layers. Unitors explains the identity layer.
 
     Totality asks where we can switch. LagAbsorption shows how to
-    include the advance to a safe point in the answer. Resumption
-    asks whether we can continue at the meaning just observed.
-    Residual asks what happens if we already took a different step.
+    include the advance to a safe point in the answer. ExactSwitching
+    does this in both directions. Switching is now exact because
+    the next checkpoint records the work still to do.
 
-    Alignment shows how storing the lag makes switching exact.
-    Soundness asks whether a concrete checkpoint determines its
-    meaning within each direction separately.
+    Resumption asks whether we can continue at the meaning just
+    observed. Residual asks how much of the next request remains
+    after an advance. In Examples.Residual it is already done.
+    In Counterexamples.BranchChoice it has become impossible.
 
-    Forward and EffectMeaning ask what transition we can report
-    and whether that answer is unique. Discrepancy bounds how much
-    can happen even on an immediate return.
+    Soundness asks whether a concrete state determines its meaning
+    in each direction separately. ForwardObservation asks how to
+    explain a concrete transition. UniqueExplanation fixes both
+    checkpoints before asking whether the explanation is unique.
+    Counterexamples.IdentityLayer shows how this can hold even
+    when soundness fails. ReturnBounds limits how far we can
+    advance when we switch straight back.
 
     Excursion compares different choices of when to switch.
-    Transposition asks what survives a translation there and back.
+    RoundtripRecovery asks what survives translation there and back.
+    AlignedAdjunction gives sufficient conditions for an aligned
+    implementation. CheckpointInterpretation shows how to interpret
+    a transition that ends where we can resume but cannot yet observe.
     Functors relates exact round trips to ordinary adjunctions.
     AdjunctionComposition gives conditions for stacking these laws.
 -}
@@ -48,18 +58,18 @@ open import Towers.Skew.LagAbsorption public
 open import Towers.Skew.Resumption public
 open import Towers.Skew.Excursion public
 open import Towers.Skew.Excursion.Properties public
-open import Towers.Skew.Transposition public
+open import Towers.Skew.RoundtripRecovery public
 open import Towers.Skew.AlignedAdjunction public
-open import Towers.Skew.Interpretation public
+open import Towers.Skew.CheckpointInterpretation public
 open import Towers.Skew.Functors public
 open import Towers.Skew.Composition public
 open import Towers.Skew.Budget public
 open import Towers.Skew.AdjunctionComposition public
-open import Towers.Skew.Forward public
-open import Towers.Skew.EffectMeaning public
-open import Towers.Skew.Discrepancy public
+open import Towers.Skew.ForwardObservation public
+open import Towers.Skew.UniqueExplanation public
+open import Towers.Skew.ReturnBounds public
 open import Towers.Skew.Residual public
-open import Towers.Skew.Alignment public
+open import Towers.Skew.ExactSwitching public
 open import Towers.Skew.Switch public
 open import Towers.Skew.Associativity public
 open import Towers.Skew.Unitors public

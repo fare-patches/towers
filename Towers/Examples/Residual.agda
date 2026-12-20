@@ -24,10 +24,10 @@ import Cubical.Categories.Span.Base as S
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Observation.Base using (Observability)
-open import Towers.Skew.Alignment
+open import Towers.Skew.ExactSwitching
 open import Towers.Skew.Base
-open import Towers.Skew.Forward
-open import Towers.Skew.Discrepancy
+open import Towers.Skew.ForwardObservation
+open import Towers.Skew.ReturnBounds
 open import Towers.Skew.Residual
 open import Towers.Examples.Fixtures.Chain
 
@@ -103,8 +103,8 @@ private
     in continue checkpoint {b} {c} overshoot lag
          (c , ≤-refl , ≤-refl , refl , isProp≤ _ _)
 
-alreadyDone : result .snd .fst ≡ Category.id M {c}
-alreadyDone = isProp≤ _ _
+secondRequestNeedsNoWork : result .snd .fst ≡ Category.id M {c}
+secondRequestNeedsNoWork = isProp≤ _ _
 
 -- A concrete transition to b stores b → c in the observation apex. The
 -- opposite switch immediately realizes c and retains precisely this lag.
@@ -118,7 +118,7 @@ private
   switches = storeBothRecoveries partial small small (finish , finish)
 
   observed = switches .fst (((a , (a , tt)) , ≤-refl) , tt) {b} zero-≤
-  resumed = returnAtPrefix (S.converseSpan partial) small small ids
+  resumed = reportIncomingLag (S.converseSpan partial) small small ids
     (observed .fst)
 
 storedLag : observed .fst .fst .snd ≡ lag

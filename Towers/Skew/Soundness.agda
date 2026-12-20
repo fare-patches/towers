@@ -13,7 +13,7 @@
   Observation puts that leg on the left, so we exchange the legs
   before applying isSound. For aligned implementations the same
   proof works twice. Under comma composition even the choice of lag
-  can change the meaning (Towers.Counterexamples.SkewUnit).
+  can change the meaning (Towers.Counterexamples.IdentityLayer).
 -}
 module Towers.Skew.Soundness where
 

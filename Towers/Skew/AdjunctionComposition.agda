@@ -29,7 +29,7 @@ open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Budget
 open import Towers.Skew.Excursion
-open import Towers.Skew.Transposition
+open import Towers.Skew.RoundtripRecovery
 
 open SkewImplementation
 open Excursion
@@ -134,10 +134,10 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
       middle o r f = factor o r (interpretTransition lo (lowerO o) (lowerR r) f)
 
       -- Uniqueness forces the recovered effect to be natural at both ends.
-      pre : ∀ {o o'} (g : O [ o , o' ]) r f →
+      beforeMiddle : ∀ {o o'} (g : O [ o , o' ]) r f →
         middle o r (O.concreteTransition {o} {o'} g ⋆⟨ C ⟩ f) ≡
         OU.concreteTransition (g .fst .snd) M.⋆ middle o' r f
-      pre {o} {o'} g r f =
+      beforeMiddle {o} {o'} g r f =
         let u = OU.concreteTransition (g .fst .snd)
             v = OL.abstractTransition (g .fst .fst)
             k = middle o' r f
@@ -157,10 +157,10 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
       -- Moving the destination changes the lower advance from e to e′.
       -- nat moves the lower change v past e′, turning v into w. The
       -- lag square then lets us recognize the same wrapped transition.
-      post : ∀ o {r r'} (g : R [ r , r' ]) f →
+      afterMiddle : ∀ o {r r'} (g : R [ r , r' ]) f →
         middle o r' (f ⋆⟨ C ⟩ R.concreteTransition {r} {r'} g) ≡
         middle o r f M.⋆ RU.concreteTransition (g .fst .fst)
-      post o {r} {r'} g f =
+      afterMiddle o {r} {r'} g f =
         let u = RU.concreteTransition (g .fst .fst)
             v = RL.abstractTransition (g .fst .snd)
             w = RL.abstractTransition (F-hom V (g .fst .snd))
@@ -189,11 +189,11 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
       interpretTransition hi (upperO o) (upperR r) (middle o r f)
     adjunctionCompose .up .before {o} {o'} g r f =
       cong (interpretTransition hi (upperO o) (upperR r))
-        (pre {o} {o'} g r f) ∙
+        (beforeMiddle {o} {o'} g r f) ∙
       hi .up .before (g .fst .snd) (upperR r) (middle o' r f)
     adjunctionCompose .up .after o {r} {r'} g f =
       cong (interpretTransition hi (upperO o) (upperR r'))
-        (post o {r} {r'} g f) ∙
+        (afterMiddle o {r} {r'} g f) ∙
       hi .up .after (upperO o) (g .fst .fst) (middle o r f)
     adjunctionCompose .abstractSimple r = hi .abstractSimple (upperR r)
     adjunctionCompose .concreteSimple r = lo .concreteSimple (lowerR r)

@@ -17,7 +17,8 @@
   Both maps of spans here insert a layer. In Szlachanyi2012,
   Definition 2.1, one inserts and one removes. Baumann2025, §2.5,
   allows a lag on removal via lax maps of spans. Here the lag must
-  also pass a test. Strict removal can fail (see SkewUnit).
+  also pass a test. See Counterexamples.IdentityLayer for a case
+  where strict removal fails.
 -}
 module Towers.Skew.Unitors where
 

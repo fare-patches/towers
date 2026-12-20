@@ -104,8 +104,8 @@ lowerProgresses c {y} _ p = Cubical.Data.Empty.rec
 
 -- The abstract request enables progress at a. Any answer must
 -- reach b, but the lower guard forbids entering b from a.
-compositeFails : Composite.ProgressPreservation → ⊥
-compositeFails preserve
+compositeLosesProgress : Composite.ProgressPreservation → ⊥
+compositeLosesProgress preserve
   with preserve ((a , a) , refl) {b} (zero-≤ , ≤-refl , ≤-refl) ≤-refl
 ... | ((x , y) , e) , ((_ , g) , _) , _ , p =
   impossible y (subst (λ z → 1 ≤ atB z) e p) (g .snd .snd)

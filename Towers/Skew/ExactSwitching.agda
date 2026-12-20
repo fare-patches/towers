@@ -14,7 +14,7 @@
   and stores its recovery in the outgoing witness. Continuing on
   the same side may instead require a residual (Skew.Residual).
 -}
-module Towers.Skew.Alignment where
+module Towers.Skew.ExactSwitching where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -26,8 +26,8 @@ open import Towers.Test
 open import Towers.Observation.Base
 open import Towers.Skew.Base
 open import Towers.Skew.LagAbsorption using (absorbLag; withIdentityPrefix)
-open import Towers.Skew.Forward
-open import Towers.Skew.Discrepancy using (BoundedReturn)
+open import Towers.Skew.ForwardObservation
+open import Towers.Skew.ReturnBounds using (BoundedReturn)
 
 open SkewImplementation
 
@@ -44,23 +44,23 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
 
   -- P tests the advance in A on the way down. S tests the advance
   -- in C on the way up. Each remains attached to its own witness.
-  commaAligned : SkewImplementation A C
-  commaAligned .realize = absorbLag I P
-  commaAligned .observe = absorbLag (converseSpan I) S
+  absorbBothLags : SkewImplementation A C
+  absorbBothLags .realize = absorbLag I P
+  absorbBothLags .observe = absorbLag (converseSpan I) S
 
   -- Count the incoming abstract prefix and the outgoing concrete
   -- recovery exactly once, on opposite sides of the same morphism.
-  commaEffects : TransitionCorrespondence commaAligned
-  commaEffects (((a , x) , p) , _) (((c , y) , k) , _) h f =
+  effectsWithLags : TransitionCorrespondence absorbBothLags
+  effectsWithLags (((a , x) , p) , _) (((c , y) , k) , _) h f =
     Σ[ g ∈ V.O [ x , y ] ]
       (p ⋆⟨ A ⟩ Functor.F-hom V.φ g ≡ h) ×
       (V.effect g ≡ f ⋆⟨ C ⟩ k)
 
   -- No work between switches. Reuse x and its identity morphism.
   -- The abstract effect is exactly the incoming prefix p.
-  returnAtPrefix : (∀ {c} → S (Category.id C {c})) →
-    ∀ r → BoundedReturn commaAligned commaEffects P (identityLag C) r
-  returnAtPrefix ids (((a , x) , p) , sp) =
+  reportIncomingLag : (∀ {c} → S (Category.id C {c})) →
+    ∀ r → BoundedReturn absorbBothLags effectsWithLags P (identityLag C) r
+  reportIncomingLag ids (((a , x) , p) , sp) =
     withIdentityPrefix (converseSpan I) S ids x ,
     Category.id C , (refl , refl) , p , sp , V.O.id ,
     (cong (λ u → p ⋆⟨ A ⟩ u) (Functor.F-id V.φ) ∙ Category.⋆IdR A p) ,
@@ -70,7 +70,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- The extra transition required outside that observation is now
   -- the identity. The report still includes the incoming prefix p.
   storeRecovery : Observability I S →
-    ForwardObservation commaAligned commaEffects (identityLag C)
+    ForwardObservation absorbBothLags effectsWithLags (identityLag C)
   storeRecovery obs (((a , x) , p) , _) {z} f with obs x f
   ... | y , g , k , sk , eq =
     (((z , y) , k) , sk) , Category.id C , (refl , refl) ,
@@ -81,7 +81,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- is an identity up to the paths p and q. Use them to move the
   -- stored recovery k back to z, keeping its budget evidence.
   recoverObservation : (∀ {a} → P (Category.id A {a})) →
-    ForwardObservation commaAligned commaEffects (identityLag C) →
+    ForwardObservation absorbBothLags effectsWithLags (identityLag C) →
     Observability I S
   recoverObservation ids report x {z} f
     with report (withIdentityPrefix I P ids x) f
@@ -94,15 +94,15 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
          (P : Test A) (S : Test C) where
-  private skew = commaAligned I P S
+  private skew = absorbBothLags I P S
 
   -- Exact here concerns the external recovery in either direction.
   -- The stored prefixes may still advance both computations.
   ExactSwitches : Type ℓ
   ExactSwitches =
-    ForwardObservation skew (commaEffects I P S) (identityLag C) ×
+    ForwardObservation skew (effectsWithLags I P S) (identityLag C) ×
     ForwardObservation (reverseSkew skew)
-      (commaEffects (converseSpan I) S P) (identityLag A)
+      (effectsWithLags (converseSpan I) S P) (identityLag A)
 
   storeBothRecoveries : ObservabilityAndRealizability I P S → ExactSwitches
   storeBothRecoveries (obs , real) =

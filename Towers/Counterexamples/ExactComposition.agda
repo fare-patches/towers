@@ -7,7 +7,7 @@
   Two flags can be set independently. The lower layer observes
   at 00 and realizes at 11. The upper layer uses 10 for both.
   Neither pair matches, yet 00 → 10 and 10 → 11 are possible.
-  Towers.Examples.Skew uses those transitions to connect the layers.
+  Towers.Examples.DisjointSafePoints uses those transitions to connect the layers.
 
   Here the pullback requires equality. The positive results show
   how to reach a common state by doing extra concrete work below,

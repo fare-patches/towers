@@ -26,8 +26,8 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Budget using (module Budgeted)
-open import Towers.Skew.Forward
-open import Towers.Skew.Discrepancy
+open import Towers.Skew.ForwardObservation
+open import Towers.Skew.ReturnBounds
 
 open SkewImplementation
 

@@ -14,7 +14,7 @@
   to the observed concrete state. Together they force functionality
   on states before we even ask for the triangle laws. These are
   maps of spans under pullback composition, a different requirement
-  from translating transitions as in Skew.Transposition.
+  from translating transitions as in Skew.RoundtripRecovery.
 -}
 module Towers.Counterexamples.SpanAdjunction where
 
@@ -62,9 +62,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   unit→total η a = (η .map ⟅ a ⟆) .fst .fst , λ i → η .leg₁ i ⟅ a ⟆
 
   -- Every realization of the observed meaning has the same state.
-  returns : CounitCell → (o : O.ob) (r : R.ob) →
+  counitForcesSameState : CounitCell → (o : O.ob) (r : R.ob) →
     O.abstractState o ≡ R.abstractState r → R.concreteState r ≡ O.concreteState o
-  returns ε o r p =
+  counitForcesSameState ε o r p =
     let z = (o , r) , p
     in sym (λ i → ε .leg₂ i ⟅ z ⟆) ∙ (λ i → ε .leg₁ i ⟅ z ⟆)
 
@@ -73,7 +73,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     let a = R.abstractState x
         o = (η .map ⟅ a ⟆) .fst .snd
         q = λ i → η .leg₂ i ⟅ a ⟆
-    in returns ε o x q ∙ sym (returns ε o y (q ∙ p))
+    in counitForcesSameState ε o x q ∙ sym (counitForcesSameState ε o y (q ∙ p))
 
 module _ {ℓ} (C : Computation {ℓ}) where
   private
@@ -112,7 +112,7 @@ observable c = c , refl
 
 -- Observe false and choose true to realize the very same meaning.
 noCounit : CounitCell paired → ⊥
-noCounit ε = true≢false (returns paired ε false true refl)
+noCounit ε = true≢false (counitForcesSameState paired ε false true refl)
 
 resume : (S : Test C) → (∀ {x} → S {x} {x} refl) → Resumption paired S
 resume = alignedResumption encoding
@@ -125,7 +125,7 @@ noExcursionThroughAbstract E =
 
 open import Towers.Observation.Base using (ObservabilityAndRealizability)
 open import Towers.Progress.Base using (Progress; module Dynamics)
-open import Towers.Skew.Alignment using (commaAligned)
+open import Towers.Skew.ExactSwitching using (absorbBothLags)
 
 -- Both switches can keep the current representation. Neither gives
 -- permission to change it to a specified destination.
@@ -142,9 +142,9 @@ terminationSound DA DC x {z} f terminal =
   (z , refl) , λ { (tt , tt , p) → Progress.idIsNotProgress DA {tt} p }
 
 -- Allowing simple prefixes still includes the two zero-lag endpoints.
-noCommaRealization : (P : Test Silent) (S : Test C) →
+noExcursionAfterLagAbsorption : (P : Test Silent) (S : Test C) →
   P {tt} {tt} tt → S {true} {true} refl →
-  ExcursionThroughAbstract (commaAligned encoding P S) → ⊥
-noCommaRealization P S p s E = true≢false
+  ExcursionThroughAbstract (absorbBothLags encoding P S) → ⊥
+noExcursionAfterLagAbsorption P S p s E = true≢false
   (Excursion.takeHome E
     (((true , true) , refl) , s) (((tt , false) , tt) , p) tt)

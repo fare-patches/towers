@@ -12,7 +12,7 @@
   between transitions with these endpoints. For functors
   this is the hom formulation of an adjunction (Skew.Functors).
 -}
-module Towers.Skew.Transposition where
+module Towers.Skew.RoundtripRecovery where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism using (Iso; iso)
@@ -80,11 +80,11 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- Removing a zero lag uses only functoriality and the identity laws.
   -- Fix o and r. With T the identity and no advance, down and up
   -- land at the original endpoints and each undoes the other.
-  exactTransposition : {P : Test A} {S : Test C} →
+  exactRoundtripIso : {P : Test A} {S : Test C} →
     AdjunctionUpToSimple P S (𝟙⟨ R ⟩) (idTrans (𝟙⟨ R ⟩)) →
     ∀ o r → Iso (A [ O.abstractState o , R.abstractState r ])
                 (C [ O.concreteState o , R.concreteState r ])
-  exactTransposition adj o r = iso
+  exactRoundtripIso adj o r = iso
     (adj .down .takeHome o r) (interpretTransition adj o r)
     (λ f → adj .concreteRoundtripRecovery o r f ∙
       cong (C._⋆_ f) (Functor.F-id R.j) ∙ C.⋆IdR f)

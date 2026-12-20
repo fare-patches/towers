@@ -11,7 +11,7 @@
   The first example gives an adjunction up to a simple advance.
   The second can realize transitions but cannot recover the erased
   event by a silent advance. The last two constructions exercise
-  Skew.AdjunctionComposition and Skew.Interpretation respectively.
+  Skew.AdjunctionComposition and Skew.CheckpointInterpretation respectively.
 -}
 module Towers.Examples.Adjunction where
 
@@ -30,7 +30,7 @@ open import Towers.Skew.Functors
 open import Towers.Skew.Excursion
 open import Towers.Test
 open import Towers.Skew.Excursion.Properties
-open import Towers.Skew.Transposition
+open import Towers.Skew.RoundtripRecovery
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Counterexamples.Fixtures.Effects using (Effects; Silent)
 
@@ -141,16 +141,17 @@ private
   module K = StackAdjunctions top bottom simple simple hi lo
   open K.AdvanceLag
 
-  move : K.AdvanceLag
-  move .next r = Functor.F-hom finish (r .fst .snd)
-  move .admitted r = r .snd
-  move .square r = NatTrans.N-hom setFlag (r .fst .snd)
-  move .natural g = cong (Functor.F-hom finish) (g .snd)
+  advanceLag : K.AdvanceLag
+  advanceLag .next r = Functor.F-hom finish (r .fst .snd)
+  advanceLag .admitted r = r .snd
+  advanceLag .square r = NatTrans.N-hom setFlag (r .fst .snd)
+  advanceLag .natural g = cong (Functor.F-hom finish) (g .snd)
 
   -- Once the destination flag is set, only the event distinguishes
   -- transitions. Removing the two silent lags leaves precisely that event.
-  unique : ∀ o r → isEquiv (K.wrap o r)
-  unique o r = isoToIsEquiv (iso (K.wrap o r) (λ f → (λ _ → tt) , f .snd)
+  uniqueFactorization : ∀ o r → isEquiv (K.wrap o r)
+  uniqueFactorization o r = isoToIsEquiv
+    (iso (K.wrap o r) (λ f → (λ _ → tt) , f .snd)
     (λ f → ΣPathP (refl , clean (f .snd)))
     (λ k → ΣPathP (refl , clean (k .snd))))
     where
@@ -161,8 +162,8 @@ private
          Category.⋆IdR Effects (b ⋆ true) ∙ Category.⋆IdR Effects b
 
 stacked : AdjunctionUpToSimple B.composite idle simple
-  (K.shift move) (K.advance move)
-stacked = K.adjunctionCompose move unique
+  (K.shift advanceLag) (K.advance advanceLag)
+stacked = K.adjunctionCompose advanceLag uniqueFactorization
 
 -- Observe by setting the flag. A concrete event still comes back as
 -- an event, even though the incoming flag change cannot be undone.
@@ -174,7 +175,7 @@ observedEvent :
 observedEvent = refl
 
 open import Towers.Skew.Soundness
-open import Towers.Skew.Interpretation
+open import Towers.Skew.CheckpointInterpretation
 open import Towers.Soundness using (soundId)
 
 -- Realization keeps the flag, observation reports it set. Each
@@ -201,7 +202,7 @@ checkpointAdjunction .down .before {o} {o′} f r h =
 checkpointAdjunction .down .after o g h =
   sym (Category.⋆Assoc A (setFlag ⟦ o ⟧) h g)
 checkpointAdjunction .up =
-  interpretAfterObservation checkpointLayer (checkpointSound .snd .snd)
+  interpretViaCheckpoint checkpointLayer (checkpointSound .snd .snd)
     finish finish
     (record { N-ob = NatTrans.N-ob setFlag
             ; N-hom = NatTrans.N-hom setFlag })

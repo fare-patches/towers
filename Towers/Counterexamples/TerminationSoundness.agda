@@ -15,7 +15,7 @@
   cannot. The adjunction in Skew.AlignedAdjunction relates fixed
   endpoints. It cannot supply the missing destination.
 -}
-module Towers.Counterexamples.Terminal where
+module Towers.Counterexamples.TerminationSoundness where
 
 open import Cubical.Foundations.Prelude hiding (lower)
 open import Cubical.Data.Empty using (⊥)
@@ -51,8 +51,8 @@ deadEndFree _ (_ , _ , ())
 
 -- Termination soundness would have to supply an observation of
 -- the final concrete state true, which the composite lacks.
-fails : Composite.TerminationSoundness → ⊥
-fails sound = invisible (sound start {true} (λ _ → tt)
+unobservableStop : Composite.TerminationSoundness → ⊥
+unobservableStop sound = invisible (sound start {true} (λ _ → tt)
   (λ { (_ , _ , (n , _)) → n tt }) .fst)
 
 -- The concrete event is always enabled, so termination soundness holds
@@ -91,15 +91,16 @@ private
 terminationSound : Spin.TerminationSoundness
 terminationSound x f stop = Cubical.Data.Empty.rec (stop (tt , false , tick))
 
-noProgress : Spin.DeadEndFreedom → ⊥
-noProgress free with free tt (true , (λ ()) , (λ x → x) , tt) true
+spinViolatesDeadEndFreedom : Spin.DeadEndFreedom → ⊥
+spinViolatesDeadEndFreedom free
+  with free tt (true , (λ ()) , (λ x → x) , tt) true
 ... | _ , _ , _ , _ , _ , _ , impossible = impossible
 
 open import Towers.Liveness.Base using (Liveness)
 
 -- The family containing every transition can always take another event.
-notLive : Liveness spin strict event → ⊥
-notLive live with live ((tt , tt) , true) (λ _ → Unit) tt
+spinIsNotLive : Liveness spin strict event → ⊥
+spinIsNotLive live with live ((tt , tt) , true) (λ _ → Unit) tt
                      (λ _ _ → tt , false , tick , tt)
 ... | _ , _ , _ , _ , progress = progress
 
@@ -109,8 +110,8 @@ open import Cubical.Categories.NaturalTransformation.Base using (idTrans)
 open import Cubical.Foundations.Equiv using (idEquiv)
 open import Towers.Soundness.Base using (isSound)
 open import Towers.Skew.Base using (aligned)
-open import Towers.Skew.Alignment using (identityLag)
-open import Towers.Skew.Transposition using (AdjunctionUpToSimple)
+open import Towers.Skew.ExactSwitching using (identityLag)
+open import Towers.Skew.RoundtripRecovery using (AdjunctionUpToSimple)
 open import Towers.Skew.AlignedAdjunction using (alignedAdjunction)
 
 -- Only false is represented. All effects between represented states
@@ -135,9 +136,10 @@ stuckAdjunction = alignedAdjunction stuck (stuckSound .snd)
 -- At false the concrete computation has nowhere to go. The
 -- abstract computation can still set the flag, so its only
 -- possible interpretation cannot be terminal.
-stuckFails : (D : Progress stopped ℓ-zero) →
+stuckStopsTooSoon : (D : Progress stopped ℓ-zero) →
   Dynamics.TerminationSoundness stuck strict D → ⊥
-stuckFails D sound with sound (false , tt) (Category.id stopped) terminal
+stuckStopsTooSoon D sound
+  with sound (false , tt) (Category.id stopped) terminal
   where
   terminal : ComputationDynamics.Terminal stopped D (false , tt)
   terminal ((true , ()) , f , p)

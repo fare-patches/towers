@@ -11,9 +11,9 @@
   This obstructs removal by a map of spans and can destroy soundness
   of each direction. Yet once we fix the witnesses, including their
   lags, every concrete transition still has a unique abstract meaning.
-  Compare Skew.Unitors and Skew.EffectMeaning.
+  Compare Skew.Unitors and Skew.UniqueExplanation.
 -}
-module Towers.Counterexamples.SkewUnit where
+module Towers.Counterexamples.IdentityLayer where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -31,8 +31,8 @@ open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Comma using (restrictedCommaCompose)
 open import Towers.Skew.Budget
-open import Towers.Skew.Discrepancy
-open import Towers.Skew.Forward
+open import Towers.Skew.ReturnBounds
+open import Towers.Skew.ForwardObservation
 open import Towers.Skew.Switch
 open import Towers.Skew.Unitors using (insertRight)
 
@@ -49,7 +49,7 @@ private
   effects = alignedEffects flags
   module B = Budgeted layer layer any any
   -- The two identity layers use the same relation in either direction.
-  bothEffects = compositeEffects layer layer any any effects effects
+  flagEffects = compositeEffects layer layer any any effects effects
 
   -- Start at abstract false and realize concrete true. The middle
   -- transition sets the flag before any further work is requested.
@@ -63,8 +63,8 @@ idleLayer = alignedReturn flags idle idle refl refl
 
 -- An idle abstract report would have to leave false unchanged.
 -- The observation starts with a flag already set.
-idleFails : BoundedReturn B.composite bothEffects idle idle changed → ⊥
-idleFails ((((v , o) , u) , _) , d , _ , _ , p , _) =
+compositeCannotStayIdle : BoundedReturn B.composite flagEffects idle idle changed → ⊥
+compositeCannotStayIdle ((((v , o) , u) , _) , d , _ , _ , p , _) =
   subst Label (sym p) (u (d tt))
 
 -- Allow the incoming lag in the output budget and the same two
@@ -77,15 +77,16 @@ private
   switchInside = switchId Bottom any any tt
   switchOutside = switchId Bottom idle idle refl
 
-  both : TwoWaySwitch B.composite bothEffects bothEffects outer outer
+  both : TwoWaySwitch B.composite flagEffects flagEffects outer outer
   both = twoWaySwitchCompose layer layer effects effects effects effects
     outer middle middle outer (λ _ _ _ _ → tt) (λ _ _ _ _ → tt)
     (switchInside , switchOutside) (switchOutside , switchInside)
 
-allowChange :
-  (∀ r → BoundedReturn B.composite bothEffects any idle r) ×
-  (∀ o → BoundedReturn (reverseSkew B.composite) bothEffects any idle o)
-allowChange = twoWayReturns B.composite bothEffects bothEffects
+bothReturnsAllowFlagChange :
+  (∀ r → BoundedReturn B.composite flagEffects any idle r) ×
+  (∀ o → BoundedReturn (reverseSkew B.composite) flagEffects any idle o)
+bothReturnsAllowFlagChange =
+  twoWayReturns B.composite flagEffects flagEffects
   outer outer refl refl both
 
 -- A right unit J would have to reproduce the identity span. In
@@ -130,7 +131,7 @@ noReturnAfterEscape rel ((((v , o) , u) , _) , d , _) = u (d tt)
 
 open import Cubical.Categories.NaturalTransformation.Base
 open import Cubical.Foundations.Equiv using (idEquiv)
-open import Towers.Skew.Transposition
+open import Towers.Skew.RoundtripRecovery
 open import Towers.Skew.AlignedAdjunction
 
 -- Each identity layer translates exactly. In the composite we may
@@ -179,12 +180,13 @@ observationAmbiguous sound = true≢false
   (sound→injective (S.converseSpan (observe B.composite))
     sound changed unset refl)
 
-open import Towers.Skew.EffectMeaning
+open import Towers.Skew.UniqueExplanation
 
 -- Fix the witnesses, including their lags. Every concrete transition now
 -- has exactly one abstract meaning despite both ambiguities above.
-flagMeaning : isEffectMeaningUnique B.composite
-  bothEffects
-flagMeaning = uniqueMeaningCompose layer layer any any effects effects
-  (alignedMeaning flags (flagsSound .fst .snd))
-  (alignedMeaning flags (flagsSound .fst .snd))
+fixedEndpointsExplainUniquely : hasUniqueExplanation B.composite
+  flagEffects
+fixedEndpointsExplainUniquely =
+  uniqueExplanationCompose layer layer any any effects effects
+  (alignedExplanationUnique flags (flagsSound .fst .snd))
+  (alignedExplanationUnique flags (flagsSound .fst .snd))

@@ -42,7 +42,7 @@ open import Towers.Implementation
 open import Towers.Skew.Base
 open import Towers.Skew.Excursion
 open import Towers.Test
-open import Towers.Skew.Transposition
+open import Towers.Skew.RoundtripRecovery
 
 open SkewImplementation
 open Excursion
@@ -77,10 +77,10 @@ module _ {ℓ} {A C : Computation {ℓ}}
     ExactFunctorAdjunction =
       AdjunctionUpToSimple fromFunctors P S (𝟙⟨ A ⟩) (idTrans (𝟙⟨ A ⟩))
 
-    -- exactTransposition supplies the inverse translations. Moving the
+    -- exactRoundtripIso supplies the inverse translations. Moving the
     -- destination or the start gives the two required naturality laws.
     recoverAdjunction : ExactFunctorAdjunction → O ⊣ R
-    recoverAdjunction e ._⊣_.adjIso = exactTransposition fromFunctors e _ _
+    recoverAdjunction e ._⊣_.adjIso = exactRoundtripIso fromFunctors e _ _
     recoverAdjunction e ._⊣_.adjNatInD f k = e .down .after _ k f
     recoverAdjunction e ._⊣_.adjNatInC g h = e .up .before h _ g
 

@@ -15,7 +15,7 @@
   The last example uses two identity layers to check that reporting
   the effect of an immediate return includes both lags.
 -}
-module Towers.Examples.Skew where
+module Towers.Examples.DisjointSafePoints where
 
 open import Cubical.Foundations.Prelude hiding (lower)
 open import Cubical.Foundations.Equiv using (idEquiv)
@@ -35,9 +35,9 @@ open import Towers.Skew.Base
 open import Towers.Skew.Excursion
 open import Towers.Skew.Budget
 open import Towers.Skew.Totality
-open import Towers.Skew.Forward
+open import Towers.Skew.ForwardObservation
 open import Towers.Skew.Soundness
-open import Towers.Skew.EffectMeaning
+open import Towers.Skew.UniqueExplanation
 open import Towers.Skew.AlignedAdjunction using (alignedObservation)
 open import Towers.Observation.Properties using (observableId)
 
@@ -45,15 +45,15 @@ open SkewImplementation
 open Excursion
 
 private
-  E : ExcursionThroughAbstract upper
-  E .takeHome _ _ _ = Category.id M {mid}
-  E .before _ _ _ = refl
-  E .after _ _ _ = refl
+  realizeUpper : ExcursionThroughAbstract upper
+  realizeUpper .takeHome _ _ _ = Category.id M {mid}
+  realizeUpper .before _ _ _ = refl
+  realizeUpper .after _ _ _ = refl
 
-  D : ExcursionThroughAbstract lower
-  D .takeHome _ _ _ = tt
-  D .before _ _ _ = refl
-  D .after _ _ _ = refl
+  realizeLower : ExcursionThroughAbstract lower
+  realizeLower .takeHome _ _ _ = tt
+  realizeLower .before _ _ _ = refl
+  realizeLower .after _ _ _ = refl
 
 -- Observation can set only the first flag, realization only the second.
 -- The upper layer changes neither flag. The lower layer must
@@ -82,8 +82,10 @@ private
 
 -- The upper work is idle. Combining its allowance with up and
 -- then down permits the lower layer to set both flags.
-simple : SimpleRealization (B.realization E D) silent silent
-simple = B.simpleRealizationCompose E D {silent} {idle} {up} {twoFlags} {silent}
+compositeRealizationIsSimple :
+  SimpleRealization (B.realization realizeUpper realizeLower) silent silent
+compositeRealizationIsSimple = B.simpleRealizationCompose
+  realizeUpper realizeLower {silent} {idle} {up} {twoFlags} {silent}
   (λ _ _ p q → p ∙ cong snd q)
   (λ s t p q → _ , s , t , p , q , refl)
   (λ _ _ _ _ → refl) (λ _ _ _ _ → tt)
@@ -143,16 +145,16 @@ private
   reports = observedEffects layer read
 
   setSecond : ForwardObservation layer reports down
-  setSecond = recoverAtCheckpoint layer {reports} {down}
+  setSecond = observeAtCheckpoint layer {reports} {down}
     (skewSoundId M .snd .fst)
-    (observedMeaning layer read)
+    (observationExplainsUniquely layer read)
     (λ r {z} f → (z .fst , true) , ((λ x → x) , (λ _ → tt)) , refl ,
       ∣ (z .fst , true) , refl ∣₁)
 
   bothFlags : ForwardObservation F.composite
     (compositeEffects layer layer down up
       reports (alignedEffects flags)) idle
-  bothFlags = forwardCompose layer layer down up
+  bothFlags = forwardObservationCompose layer layer down up
     reports (alignedEffects flags) {idle}
     setSecond
     (observability→forwardObservation flags {idle} (observableId M idle refl))

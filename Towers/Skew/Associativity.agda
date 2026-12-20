@@ -26,7 +26,7 @@ open import Towers.Test
 open import Towers.Comma using (restrictedCommaCompose)
 open import Towers.Skew.Budget
 open import Towers.Skew.Base
-open import Towers.Skew.Forward
+open import Towers.Skew.ForwardObservation
 open import Towers.Skew.Switch
 
 open Functor
@@ -63,8 +63,8 @@ module _ {ℓ} {A M N C : Computation {ℓ}}
       (ΣPathP (ΣPathP (refl , Category.isSetHom M _ _ _ _) , refl) ,
        isProp→PathP (λ _ → Category.isSetHom N _ _) _ _)
 
-  lagAssoc : SpanIso left right
-  lagAssoc = spanIso reassociate undo
+  restrictedCommaAssoc : SpanIso left right
+  restrictedCommaAssoc = spanIso reassociate undo
     (Functor≡ (λ _ → refl) (λ _ → refl))
     (Functor≡ (λ _ → refl) (λ _ → refl))
     (Functor≡ (λ _ → refl) (λ _ → refl))
@@ -96,10 +96,12 @@ module SwitchAssociativity {ℓ} {A M N C : Computation {ℓ}}
   -- X groups U with V first, Y groups V with L first. On the way
   -- up we encounter L first, so observationAssoc goes from Y to X.
   realizationAssoc : SpanIso (realize X.composite) (realize Y.composite)
-  realizationAssoc = lagAssoc (realize U) (realize V) (realize L) downM downN
+  realizationAssoc =
+    restrictedCommaAssoc (realize U) (realize V) (realize L) downM downN
 
   observationAssoc : SpanIso (observe Y.composite) (observe X.composite)
-  observationAssoc = lagAssoc (observe L) (observe V) (observe U) upN upM
+  observationAssoc =
+    restrictedCommaAssoc (observe L) (observe V) (observe U) upN upM
 
   -- Repackage an answer without choosing new work. Keep the recovery
   -- k, the report h, the intermediate transitions n and m, and the

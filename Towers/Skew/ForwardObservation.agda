@@ -14,7 +14,7 @@
   an aligned implementation, using the two projections of a single
   witness transition gives precisely ordinary Observability.
 -}
-module Towers.Skew.Forward where
+module Towers.Skew.ForwardObservation where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -101,9 +101,9 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   -- by k and reports m. The starting realization already carries d,
   -- so upper must explain d ⋆ m. It appends u and reports h. The
   -- composite stores u with its observation and returns k to the caller.
-  forwardCompose : {S : Test C} →
+  forwardObservationCompose : {S : Test C} →
     ForwardObservation U hi up → ForwardObservation L lo S →
     ForwardObservation B.composite compositeEffects S
-  forwardCompose upper below (((r , s) , d) , _) f with below s f
+  forwardObservationCompose upper below (((r , s) , d) , _) f with below s f
   ... | v , k , sk , m , q with upper r (d ⋆⟨ M ⟩ m)
   ... | o , u , su , h , p = (((v , o) , u) , su) , k , sk , h , m , q , p

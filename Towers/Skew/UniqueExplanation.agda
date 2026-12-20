@@ -14,7 +14,7 @@
   every other pair with it. In the composite we first determine the
   middle transition, then interpret it together with both fixed lags.
 -}
-module Towers.Skew.EffectMeaning where
+module Towers.Skew.UniqueExplanation where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv using (_≃_; isEquiv; compEquiv; invEquiv)
@@ -30,7 +30,7 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Excursion
-open import Towers.Skew.Forward
+open import Towers.Skew.ForwardObservation
 open import Towers.Skew.Budget using (module Budgeted)
 
 open SkewImplementation
@@ -41,36 +41,36 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 
   -- Fix realization r, observation o and concrete transition f before
   -- asking for the abstract h and evidence relating h to f.
-  isEffectMeaningUnique : TransitionCorrespondence I → Type ℓ
-  isEffectMeaningUnique rel =
+  hasUniqueExplanation : TransitionCorrespondence I → Type ℓ
+  hasUniqueExplanation rel =
     ∀ r o (f : C [ R.concreteState r , O.concreteState o ]) →
     isContr (Σ[ h ∈ A [ R.abstractState r , O.abstractState o ] ] rel r o h f)
 
   -- For the graph of read, h must be exactly the answer of takeHome.
-  observedMeaning : (read : ExcursionThroughConcrete I) →
-    isEffectMeaningUnique (observedEffects I read)
-  observedMeaning read r o f = isContrSingl (read .takeHome r o f)
+  observationExplainsUniquely : (read : ExcursionThroughConcrete I) →
+    hasUniqueExplanation (observedEffects I read)
+  observationExplainsUniquely read r o f = isContrSingl (read .takeHome r o f)
 
   -- A recovery algorithm need only choose where and how to stop.
   -- The entire prefix and suffix then determine the reported effect.
-  recoverMeaning : {rel : TransitionCorrespondence I} {S : Test C} →
-    isEffectMeaningUnique rel →
+  observeFromRecovery : {rel : TransitionCorrespondence I} {S : Test C} →
+    hasUniqueExplanation rel →
     ((r : R.ob) {z : Category.ob C} → C [ R.concreteState r , z ] →
       Σ[ o ∈ O.ob ] Σ[ k ∈ C [ z , O.concreteState o ] ] S k) →
     ForwardObservation I rel S
-  recoverMeaning unique recover r f with recover r f
+  observeFromRecovery unique recover r f with recover r f
   ... | o , k , sk = o , k , sk , unique r o (f ⋆⟨ C ⟩ k) .fst
 
   -- The recovery must select a concrete transition. At its endpoint
   -- mere observability suffices because the witness is unique.
-  recoverAtCheckpoint : {rel : TransitionCorrespondence I} {S : Test C} →
-    isEmbedding O.concreteState → isEffectMeaningUnique rel →
+  observeAtCheckpoint : {rel : TransitionCorrespondence I} {S : Test C} →
+    isEmbedding O.concreteState → hasUniqueExplanation rel →
     ((r : R.ob) {z : Category.ob C} → C [ R.concreteState r , z ] →
       Σ[ c ∈ Category.ob C ] Σ[ k ∈ C [ z , c ] ] S k ×
         PT.∥ View.ObservationWitness (converseSpan (observe I)) c ∥₁) →
     ForwardObservation I rel S
-  recoverAtCheckpoint {rel} {S} emb unique stop =
-    recoverMeaning {rel} {S} unique λ r {z} f →
+  observeAtCheckpoint {rel} {S} emb unique stop =
+    observeFromRecovery {rel} {S} unique λ r {z} f →
       let c , k , sk , exists = stop r f
           o , p = PT.rec (isEmbedding→hasPropFibers emb c) (λ w → w) exists
       in o , subst (λ b → Σ[ d ∈ C [ z , b ] ] S d) (sym p) (k , sk)
@@ -95,9 +95,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   -- Full faithfulness of j gives a unique witness transition g over f.
   -- Projecting g through φ then determines h. No embedding of states
   -- is needed here because x and y are already fixed.
-  alignedMeaning : Functor.isFullyFaithful j →
-    isEffectMeaningUnique (aligned I) (alignedEffects I)
-  alignedMeaning ff x y f =
+  alignedExplanationUnique : Functor.isFullyFaithful j →
+    hasUniqueExplanation (aligned I) (alignedEffects I)
+  alignedExplanationUnique ff x y f =
     uniqueInStages {Q = λ g h → Functor.F-hom φ g ≡ h}
       (ff x y .isEquiv.equiv-proof f)
       (λ w → isContrSingl (Functor.F-hom φ (w .fst)))
@@ -112,10 +112,10 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
   -- First interpret below. The two stored lags then determine the
   -- whole middle transition to interpret above.
-  uniqueMeaningCompose : isEffectMeaningUnique U hi →
-    isEffectMeaningUnique L lo → isEffectMeaningUnique B.composite
+  uniqueExplanationCompose : hasUniqueExplanation U hi →
+    hasUniqueExplanation L lo → hasUniqueExplanation B.composite
       (compositeEffects U L up down hi lo)
-  uniqueMeaningCompose upper below
+  uniqueExplanationCompose upper below
       (((r , s) , d) , _) (((v , o) , u) , _) f =
     uniqueInStages {Q = λ m h → hi r o h ((d ⋆⟨ M ⟩ m) ⋆⟨ M ⟩ u)}
       (below s v f) (λ w → upper r o ((d ⋆⟨ M ⟩ w .fst) ⋆⟨ M ⟩ u))
@@ -136,4 +136,4 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     compEquiv (invEquiv Σ-assoc-≃)
       (Σ-contractFst
         {B = λ w → observedEffects U hi r o h ((d ⋆⟨ M ⟩ w .fst) ⋆⟨ M ⟩ u)}
-        (observedMeaning L lo s v f))
+        (observationExplainsUniquely L lo s v f))

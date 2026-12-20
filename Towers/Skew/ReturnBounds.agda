@@ -12,7 +12,7 @@
   pair of transitions. Across two layers the upper bound must cover
   the middle transition together with both interface lags.
 -}
-module Towers.Skew.Discrepancy where
+module Towers.Skew.ReturnBounds where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -23,7 +23,7 @@ open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Budget using (module Budgeted)
 open import Towers.Skew.Totality
-open import Towers.Skew.Forward
+open import Towers.Skew.ForwardObservation
 
 open SkewImplementation
 

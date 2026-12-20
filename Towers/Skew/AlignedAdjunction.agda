@@ -26,7 +26,7 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Excursion
-open import Towers.Skew.Transposition
+open import Towers.Skew.RoundtripRecovery
 
 open Functor
 open Excursion

@@ -15,7 +15,7 @@
   two naturality conditions used below. Recovery of the original
   transition and bounds on the extra work are separate obligations.
 -}
-module Towers.Skew.Interpretation where
+module Towers.Skew.CheckpointInterpretation where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Categories.Category
@@ -24,7 +24,7 @@ open import Cubical.Categories.NaturalTransformation.Base
 open import Towers.Implementation
 open import Towers.Skew.Base
 open import Towers.Skew.Excursion
-open import Towers.Skew.Transposition
+open import Towers.Skew.RoundtripRecovery
 open import Towers.Skew.AlignedAdjunction using (alignedRealization)
 
 open SkewImplementation
@@ -56,17 +56,17 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 
     -- Delay after f in C, report from o to checkpoint r, then follow
     -- compare in A to the meaning of T r. All three steps go forward.
-    interpretAfterObservation : TransitionInterpretation I T
-    interpretAfterObservation .takeHome o r f =
+    interpretViaCheckpoint : TransitionInterpretation I T
+    interpretViaCheckpoint .takeHome o r f =
       report o r (f C.⋆ delay ⟦ r ⟧) A.⋆ compare ⟦ r ⟧
-    interpretAfterObservation .before {o} {o'} u r f =
+    interpretViaCheckpoint .before {o} {o'} u r f =
       cong (A._⋆ compare ⟦ r ⟧)
         (cong (report o r) (C.⋆Assoc _ f _) ∙
          read .before u _ (f C.⋆ delay ⟦ r ⟧)) ∙ A.⋆Assoc _ _ _
     -- Changing r by v changes both the chosen checkpoint and T r.
     -- Move v past delay, use the switch law for read, then move the
     -- change of checkpoint past compare.
-    interpretAfterObservation .after o {r} {r'} v f =
+    interpretViaCheckpoint .after o {r} {r'} v f =
       let g = f C.⋆ delay ⟦ r ⟧
           h = report o r g
           eq = C.⋆Assoc f (R.concreteTransition v) _ ∙

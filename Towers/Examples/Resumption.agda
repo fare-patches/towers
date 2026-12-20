@@ -22,8 +22,8 @@ open import Cubical.Data.Unit using (Unit; tt)
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span.Base as S
 open import Towers.Skew.Base
-open import Towers.Skew.Forward
-open import Towers.Skew.Discrepancy
+open import Towers.Skew.ForwardObservation
+open import Towers.Skew.ReturnBounds
 open import Towers.Implementation
 open import Towers.Realizability.Properties using (weaklyRealizableId)
 open import Towers.Observation.Properties using (observableId)

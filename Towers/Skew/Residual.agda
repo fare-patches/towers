@@ -21,7 +21,7 @@ open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
-open import Towers.Skew.Forward
+open import Towers.Skew.ForwardObservation
 
 open SkewImplementation
 
