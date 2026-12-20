@@ -38,12 +38,14 @@
     In Counterexamples.BranchChoice it has become impossible.
 
     Soundness asks whether a concrete state determines its meaning
-    in each direction separately. Trip asks how to reach a safe
-    point and translate the work done so far in either direction.
+    in each direction separately. Soundness.Composition tells us
+    exactly when stacking a layer on a sound one preserves this.
+    Trip asks how to reach a safe point and translate the work
+    done so far in either direction.
     BoundedTrips also tests the input and output.
     UniqueExplanation fixes the realization and observation
     witnesses before asking whether the explanation is unique.
-    Counterexamples.IdentityLayer shows how this can hold even
+    Counterexamples.SkewSoundness shows how this can hold even
     when soundness fails.
 
     Excursion compares different choices of when to switch.
@@ -58,6 +60,7 @@ module Towers.Skew where
 
 open import Towers.Skew.Base public
 open import Towers.Skew.Soundness public
+open import Towers.Skew.Soundness.Composition public
 open import Towers.Skew.Lag public
 open import Towers.Skew.Totality public
 open import Towers.Skew.Lagging.Span public

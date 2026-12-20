@@ -13,7 +13,9 @@
   Observation puts that leg on the left, so we exchange the legs
   before applying Implementation.isSound. For aligned implementations
   the same proof works twice. Under comma composition even the
-  choice of lag can change the meaning (Towers.Counterexamples.IdentityLayer).
+  choice of lag can change the meaning. See Skew.Soundness.Composition
+  for the exact condition and Counterexamples.SkewSoundness for
+  failures on both states and transitions.
 -}
 module Towers.Skew.Soundness where
 

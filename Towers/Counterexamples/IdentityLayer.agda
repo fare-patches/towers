@@ -9,9 +9,8 @@
   safe point was the unset state, we may have lost it forever.
 
   This obstructs removal by a map of spans and can destroy soundness
-  of each direction. Yet once we fix the witnesses, including their
-  lags, every concrete transition still has a unique abstract meaning.
-  Compare Skew.Composition.Unitors and Skew.UniqueExplanation.
+  of each direction. See Skew.Composition.Unitors for insertion and
+  Counterexamples.SkewSoundness for the ambiguity of the flag.
 -}
 module Towers.Counterexamples.IdentityLayer where
 
@@ -156,35 +155,3 @@ noIdleAdjunction e =
   subst Label (sym (abstractSimple e unset))
     (interpretTransition e changed unset (λ x → x) tt)
   where open AdjunctionUpToSimple
-
-import Towers.Skew.Soundness as Skew
-import Towers.Soundness as Implementation
-
--- Two sound layers. The same concrete true can realize false or true,
--- depending on the lag. Dually, false can report either flag.
-flagsSound : Skew.isSound layer
-flagsSound = Skew.soundId Bottom
-
-private
-  setFlag : R.ob
-  setFlag = (((true , true) , (λ x → x)) , tt)
-
-realizationAmbiguous : Implementation.isSound (realize B.composite) → ⊥
-realizationAmbiguous sound = true≢false
-  (Implementation.sound→injective (realize B.composite) sound setFlag changed refl)
-
-observationAmbiguous : Implementation.isSound (S.converseSpan (observe B.composite)) → ⊥
-observationAmbiguous sound = true≢false
-  (Implementation.sound→injective (S.converseSpan (observe B.composite))
-    sound changed unset refl)
-
-open import Towers.Skew.UniqueExplanation
-
--- Fix the witnesses, including their lags. Every concrete transition now
--- has exactly one abstract meaning despite both ambiguities above.
-fixedEndpointsExplainUniquely : hasUniqueExplanation B.composite
-  flagEffects
-fixedEndpointsExplainUniquely =
-  uniqueExplanationCompose layer layer any any effects effects
-  (alignedExplanationUnique flags (flagsSound .fst .snd))
-  (alignedExplanationUnique flags (flagsSound .fst .snd))
