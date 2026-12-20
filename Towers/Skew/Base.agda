@@ -19,9 +19,6 @@
 
   The simple special case of an aligned implementation
   uses the same relation in both directions.
-  Exact composition requires matching middle states, and thus in general
-  yields too few combined observations and realizations—if any.
-  Comma composition relaxes this requirement in Skew.Composition.
 -}
 module Towers.Skew.Base where
 
@@ -45,13 +42,6 @@ module _ {ℓ} {A C : Computation {ℓ}} where
 
   realizeAligned : (I : Implementation A C) → realize (aligned I) ≡ I
   realizeAligned I = refl
-
-module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : SkewImplementation A M) (L : SkewImplementation M C) where
-  -- Both directions require an exact match in the middle.
-  composeExact : SkewImplementation A C
-  composeExact .realize = realize U I⋆ realize L
-  composeExact .observe = observe L I⋆ observe U
 
 -- Exchange the roles of the computations and their spans.
 -- Transitions within each computation still run forward.

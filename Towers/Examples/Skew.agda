@@ -24,6 +24,7 @@ open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
+open import Towers.Skew.Exact using (composeExact)
 open import Towers.Skew.Realization
 open import Towers.Skew.Budget
 open import Towers.Skew.Totality
@@ -50,6 +51,8 @@ private
     S.span Silent (𝟙⟨ Silent ⟩) (Constant Silent M (false , false))
   lower .realize = S.span Silent (Constant Silent M (true , true)) (𝟙⟨ Silent ⟩)
 
+  -- Exact composition requires matching middle states. Here the
+  -- upper safe point lies strictly between the two lower ones.
   exact = composeExact upper lower
 
 noExactObservation : View.O.ob (observe exact) → ⊥

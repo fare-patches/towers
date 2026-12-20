@@ -17,9 +17,8 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Completeness
 open import Towers.Skew.Base
-open import Towers.Skew.Lag using (After; now; bind)
+open import Towers.Skew.Lag using (After; now)
 open import Towers.Comma using (commaComposeWithLag)
 open import Towers.Skew.Budget using (module Budgeted)
 
@@ -120,30 +119,3 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   totalRealizationCompose {S} hi lo =
     totalAfterCompose (realize U) (realize L) {S} {down} hi
       (λ x → lo (View.concrete (realize U) x))
-
-module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : SkewImplementation A M) (L : SkewImplementation M C) where
-  private
-    below = converseSpan (observe L)
-    module VL = View below
-    module VC = View (converseSpan (observe (composeExact U L)))
-
-  -- The lift must start at the actual lower observation. A lift in
-  -- the realization span alone cannot be used here for a skew layer.
-  totalObservationExactCompose :
-    {middle : Test M} {first second combined : Test C} →
-    ComposableTests {C = C} first second combined →
-    Completeness (converseSpan (observe L)) middle second →
-    TotalObservation U middle → TotalObservation L first →
-    TotalObservation (composeExact U L) combined
-  totalObservationExactCompose {middle} {first} {second} {combined}
-    combine lifting hi lo c =
-    bind C {S = first} {T = second} {U = combined} combine (lo c) finish
-    where
-    finish : (z : Category.ob C) → VL.ObservationWitness z →
-      After C second VC.ObservationWitness z
-    finish z (v , p) with hi (VL.φ ⟅ v ⟆)
-    ... | m , d , sd , u , q with lifting v d sd
-    ... | w , g , sg , e , _ =
-      subst (After C second VC.ObservationWitness) p
-        (VL.concrete w , VL.effect g , sg , ((w , u) , e ∙ sym q) , refl)

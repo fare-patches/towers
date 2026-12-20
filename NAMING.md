@@ -118,8 +118,10 @@ goes from the earlier meaning to the later one.
 
 * [`isSkewSound`](Towers/Skew/Soundness.agda) requires both legs into C
   to be full embeddings, the right leg of realization and the left leg
-  of observation. Exact composition preserves this. The two spans can
-  still [disagree on a shared state](Towers/Examples/Skew.agda).
+  of observation. The two spans can still disagree on a shared state.
+* [`composeExact`](Towers/Skew/Exact.agda) matches middle states by a path
+  in each direction. It preserves skew soundness but may leave
+  [both apexes empty](Towers/Examples/Skew.agda).
 * [`isEffectMeaningUnique`](Towers/Skew/EffectMeaning.agda) says that
   every concrete run from a fixed realization to a fixed observation
   has exactly one abstract interpretation, including its evidence.
