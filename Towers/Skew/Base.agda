@@ -65,7 +65,7 @@ module SkewView {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) whe
   module O = WitnessView (converseSpan (observe I))
   module R = WitnessView (realize I)
 
--- An aligned implementation shares one apex in both directions.
+-- An aligned implementation shares the same span in both directions.
 module _ {ℓ} {A C : Computation {ℓ}} where
   aligned : Implementation A C → SkewImplementation A C
   aligned I .realize = I
