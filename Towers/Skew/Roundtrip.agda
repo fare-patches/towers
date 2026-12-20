@@ -1,12 +1,18 @@
 {-
-  A roundtrip translates a run between two ways of describing a
-  computation. We return to the same level, usually in a new state.
+  We name a roundtrip after the level we leave and return to.
+  The caller supplies a transition at the level we visit.
+  The result is a transition at the level we started from.
 
-  Suppose a debugger shows x = 3 because register 5 contains 3.
-  We ask it to execute x := x + 1 and resume with x in register 7.
-  Which machine instructions will get us there? That is the concrete
-  roundtrip. Later the machine stops again. What did the source
-  program do since we resumed it? That is the abstract roundtrip.
+  A concrete roundtrip starts and ends at the machine. Suppose we
+  stop with 3 in register 5. The debugger shows x = 3. We request
+  the source step x := x + 1 and specify that x must be in register 7
+  on resumption. The result is a machine run from the stopped state
+  to the chosen state with 4 in register 7.
+
+  An abstract roundtrip starts and ends at the source program. We
+  resume with x = 4, let the machine run and observe x = 9 at the
+  next stop. Given that machine run, the debugger reports the source
+  transition that took us from x = 4 to x = 9.
 
   We keep track of four computations. A is the source program and C
   is the machine. O and R each keep track of both levels at once.
@@ -22,10 +28,12 @@
   might relate two stops, recording both the change from x = 3 to
   x = 4 and the instructions that made the change.
 
-  A roundtrip uses one witness of each kind.
-  To implement a request we go from O to R. To explain what happened
-  after resuming we go from R to O. In either case the two witnesses
-  give us both endpoints at both levels.
+  Each roundtrip uses one witness of each kind. Together they give
+  both endpoints at both levels. Their order tells us which trip
+  we are making.
+
+    ConcreteRoundtrip   O to R   source transition in, machine run out
+    AbstractRoundtrip   R to O   machine run in, source transition out
 -}
 module Towers.Skew.Roundtrip where
 
@@ -42,8 +50,10 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     module A = Category A
     module C = Category C
 
-  -- I implements A in C. Here o records what we see at the stop
-  -- and r records how we want to resume. Read ⋆ from left to right.
+  -- I implements A in C. We go from C through A back to C.
+  -- Observation o tells us where the source transition starts.
+  -- Realization r tells us where the machine run must end.
+  -- Read ⋆ from left to right.
   record ConcreteRoundtrip : Type ℓ where
     no-eta-equality
     field
@@ -93,7 +103,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   private
     open SkewView I
 
-  -- Start the machine at r and inspect it later at o. Exchanging
+  -- We go from A through C back to A. Start the machine at r and
+  -- inspect it later at o. Exchanging
   -- the roles of source and machine with reverseSkew lets us reuse
   -- the same definition. Now before moves between two resumptions
   -- and after moves between two stops. Time still runs forward.
