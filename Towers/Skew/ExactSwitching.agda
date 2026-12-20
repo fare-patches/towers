@@ -25,18 +25,12 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Observation.Base
 open import Towers.Skew.Base
+open import Towers.Skew.Lag using (identityLag)
 open import Towers.Skew.LagAbsorption using (absorbLag; alreadySafe)
 open import Towers.Skew.ForwardObservation
 open import Towers.Skew.ReturnBounds using (BoundedReturn)
 
 open SkewImplementation
-
--- The endpoint path is part of the witness. When objects do not form
--- a set, distinct paths can identify f with the identity, so this test
--- need not be a proposition.
-identityLag : ∀ {ℓ} (C : Computation {ℓ}) → Test C
-identityLag C {x} {y} f =
-  Σ[ p ∈ y ≡ x ] PathP (λ i → C [ x , p i ]) f (Category.id C)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
          (P : Test A) (S : Test C) where

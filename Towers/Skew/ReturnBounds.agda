@@ -8,6 +8,10 @@
   of one instruction alone tells us little about how many abstract
   updates the observer may report.
 
+  For the other direction, Skew.Resumption applies BoundedReturn
+  to reverseSkew I. Both transitions still go forward. This exchange
+  of roles makes no assumption about soundness of the reversed spans.
+
   BoundsEffects supplies the missing implication for every related
   pair of transitions. Across two layers the upper bound must cover
   the middle transition together with both interface lags.

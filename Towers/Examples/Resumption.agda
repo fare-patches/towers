@@ -12,12 +12,16 @@
   choose a representation means that an immediate observation
   already reports true. To start at false, resume there first and
   ask for the transition to true afterwards.
+
+  Finally, a one-state computation can emit an event. Every
+  transition preserves the state, but only one does nothing.
 -}
 module Towers.Examples.Resumption where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
-open import Cubical.Data.Bool using (false; true)
+open import Cubical.Data.Bool using (false; true; true≢false)
+open import Cubical.Data.Empty using (⊥)
 open import Cubical.Data.Unit using (Unit; tt)
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span.Base as S
@@ -32,7 +36,7 @@ open import Towers.Skew.Resumption
 open import Towers.Skew.Excursion using (module Excursion; ExcursionThroughAbstract)
 open import Towers.Skew.Totality
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
-open import Towers.Counterexamples.Fixtures.Effects using (Silent)
+open import Towers.Counterexamples.Fixtures.Effects using (Silent; Effects)
 
 private
   open SkewImplementation
@@ -64,7 +68,7 @@ observeNow c = c , (λ x → x) , tt , c , refl
 
 -- There is only one abstract state to represent. initialize takes
 -- us to its chosen representation from either observation.
-resume : Resumption flag (λ _ → Unit)
+resume : StrongResumption flag (realizedEffects flag initialize) (λ _ → Unit)
 resume = resumeByRealization flag initialize (λ _ → Unit)
   (λ _ → tt , refl) (λ _ _ _ → tt)
 
@@ -89,9 +93,36 @@ reportsSetFlag = refl
 
 -- Resume at false and take the irreversible step to true.
 resumeSetsFlag :
-  let resumeHere = alignedResumption flags anyStep tt
+  let resumeHere = sameStateFromStrong (aligned flags)
+        {alignedEffects (S.converseSpan flags)} {anyStep}
+        (alignedResumption flags anyStep tt)
       _ , _ , _ , _ , destination , _ =
         resumeThenRealizeWeakly (aligned flags) {anyStep} resumeHere
           (weaklyRealizableId Bottom) false {true} (λ _ → tt)
   in destination ≡ true
 resumeSetsFlag = refl
+
+-- Suppose resuming must emit a notification. In Effects, false
+-- denotes the event and true the identity. Both end at tt.
+private
+  notifications = idImpl Effects
+  layer = aligned notifications
+  match = alignedEffects (S.converseSpan notifications)
+
+  notify : Test Effects
+  notify f = f ≡ false
+
+-- The state is unchanged. An ordinary return can faithfully report
+-- the notification if both budgets permit it.
+notifyAtSameState : SameStateResumption layer notify
+notifyAtSameState o = o , refl , false , refl
+
+notifyOnReturn : Resumption layer match notify notify
+notifyOnReturn o = o , false , refl , false , refl , false , refl , refl
+
+-- To resume strongly the same witness transition g would have to
+-- be both the abstract identity and the concrete notification.
+noSilentNotification : StrongResumption layer match notify → ⊥
+noSilentNotification resume with resume tt
+... | r , h , (p , q) , d , emitted , g , abstractEq , concreteEq =
+  true≢false (sym q ∙ sym abstractEq ∙ concreteEq ∙ emitted)

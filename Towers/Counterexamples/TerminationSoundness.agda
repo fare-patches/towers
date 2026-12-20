@@ -110,7 +110,7 @@ open import Cubical.Categories.NaturalTransformation.Base using (idTrans)
 open import Cubical.Foundations.Equiv using (idEquiv)
 open import Towers.Soundness.Base using (isSound)
 open import Towers.Skew.Base using (aligned)
-open import Towers.Skew.ExactSwitching using (identityLag)
+open import Towers.Skew.Lag using (identityLag)
 open import Towers.Skew.RoundtripRecovery using (AdjunctionUpToSimple)
 open import Towers.Skew.AlignedAdjunction using (alignedAdjunction)
 

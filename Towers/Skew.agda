@@ -27,8 +27,10 @@
     does this in both directions. Switching is now exact because
     the next witness records the work needed to reach a safe point.
 
-    Resumption asks whether we can continue at the meaning just
-    observed. Residual asks how much of the next request remains
+    Resumption is the return trip from observation to realization.
+    How far can we advance while resuming? StrongResumption allows
+    concrete work but requires it to implement the abstract identity.
+    Residual asks how much of the next request remains
     after an advance. In Examples.Residual it is already done.
     In Counterexamples.BranchChoice it has become impossible.
 

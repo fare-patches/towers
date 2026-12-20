@@ -35,6 +35,7 @@ open import Cubical.Categories.Category using (Category)
 open import Towers.Implementation
 open import Towers.Skew.Base
 open import Towers.Skew.Resumption
+open import Towers.Skew.ForwardObservation using (alignedEffects)
 open import Towers.Skew.Excursion using (module Excursion; ExcursionThroughAbstract)
 open import Towers.Soundness.Base
 open import Towers.Test
@@ -114,7 +115,8 @@ observable c = c , refl
 noCounit : CounitCell paired → ⊥
 noCounit ε = true≢false (counitForcesSameState paired ε false true refl)
 
-resume : (S : Test C) → (∀ {x} → S {x} {x} refl) → Resumption paired S
+resume : (S : Test C) → (∀ {x} → S {x} {x} refl) →
+  StrongResumption paired (alignedEffects (S.converseSpan encoding)) S
 resume = alignedResumption encoding
 
 -- Even in the forward direction, specifying the destination forces

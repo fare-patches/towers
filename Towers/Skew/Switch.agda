@@ -28,6 +28,7 @@ open import Towers.Skew.Base
 open import Towers.Skew.Budget using (module Budgeted)
 open import Towers.Skew.ForwardObservation
 open import Towers.Skew.ReturnBounds
+open import Towers.Skew.Resumption using (Resumption)
 
 open SkewImplementation
 
@@ -115,10 +116,12 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C)
   TwoWaySwitch = BoundedSwitch I up (c .input) (a .output) (c .recovery) ×
     BoundedSwitch (reverseSkew I) down (a .input) (c .output) (a .recovery)
 
+  -- Switch straight back after realizing or observing. The second
+  -- return is precisely resumption, with the same two budgets.
   twoWayReturns : (∀ {x} → a .input (Category.id A {x})) →
     (∀ {x} → c .input (Category.id C {x})) → TwoWaySwitch →
     (∀ r → BoundedReturn I up (a .output) (c .recovery) r) ×
-    (∀ o → BoundedReturn (reverseSkew I) down (c .output) (a .recovery) o)
+    Resumption I down (a .recovery) (c .output)
   twoWayReturns idsA idsC (goUp , goDown) =
     switchReturn I {up} {c .input} {c .recovery} {a .output} idsC goUp ,
     switchReturn (reverseSkew I) {down} {a .input} {a .recovery}

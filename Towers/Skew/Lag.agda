@@ -21,6 +21,15 @@ open import Cubical.Categories.Category
 open import Towers.Implementation
 open import Towers.Test
 
+-- No advance. Even when the two states agree, a transition
+-- between them might still emit an event. Require the identity.
+-- The endpoint path is part of the witness. When objects do not form
+-- a set, distinct paths can identify f with the identity, so this test
+-- need not be a proposition.
+identityLag : ∀ {ℓ} (C : Computation {ℓ}) → Test C
+identityLag C {x} {y} f =
+  Σ[ p ∈ y ≡ x ] PathP (λ i → C [ x , p i ]) f (Category.id C)
+
 module _ {ℓ} (C : Computation {ℓ}) where
   private
     module C = Category C

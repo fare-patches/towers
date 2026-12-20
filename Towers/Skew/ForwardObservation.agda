@@ -43,21 +43,31 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     A [ R.abstractState r , O.abstractState o ] →
     C [ R.concreteState r , O.concreteState o ] → Type ℓ
 
-  -- Every natural observation gives a correspondence by its graph.
-  observedEffects : ExcursionThroughConcrete I → TransitionCorrespondence
-  observedEffects read r o h f = read .takeHome r o f ≡ h
+-- An excursion gives a correspondence by its graph. In either
+-- direction the answer must equal the translation of the request.
+realizedEffects : ∀ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) →
+  ExcursionThroughAbstract I →
+  TransitionCorrespondence (reverseSkew I)
+realizedEffects I E o r d h = E .takeHome o r h ≡ d
+
+module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+  open SkewView I
+
+  -- Exchange the two computations to read a concrete transition.
+  observedEffects : ExcursionThroughConcrete I → TransitionCorrespondence I
+  observedEffects = realizedEffects (reverseSkew I)
 
   -- Starting at r, the concrete transition f stops at z. Choose an
   -- observation o reachable by a recovery k passing S. Report h for
   -- the whole transition, including the work done to reach o.
-  ObservationAnswer : TransitionCorrespondence → Test C →
+  ObservationAnswer : TransitionCorrespondence I → Test C →
     (r : R.ob) {z : Category.ob C} → C [ R.concreteState r , z ] → Type ℓ
   ObservationAnswer rel S r {z} f =
     Σ[ o ∈ O.ob ] Σ[ k ∈ C [ z , O.concreteState o ] ] S k ×
     (Σ[ h ∈ A [ R.abstractState r , O.abstractState o ] ]
       rel r o h (f ⋆⟨ C ⟩ k))
 
-  ForwardObservation : TransitionCorrespondence → Test C → Type ℓ
+  ForwardObservation : TransitionCorrespondence I → Test C → Type ℓ
   ForwardObservation rel S =
     (r : R.ob) {z : Category.ob C} (f : C [ R.concreteState r , z ]) →
     ObservationAnswer rel S r f
