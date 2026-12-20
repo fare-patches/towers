@@ -21,9 +21,10 @@
 
   For states this turns totality after a lag into ordinary split
   totality. For transitions it turns Observability into Strong
-  Realizability in the reverse direction, restricted to starts with
-  identity lag. S must admit identities. Even if S admits every
-  transition, allowing arbitrary starting lags can break the result
+  Realizability in the reverse direction when we start with an
+  observation at the current safe point. S must admit doing nothing.
+  Even if S admits every transition, committing to a later observation
+  before we know the request can break the result
   (Towers.Counterexamples.BranchChoice).
 -}
 module Towers.Skew.LagAbsorption where
@@ -56,9 +57,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
 
   -- If we are already at a safe point, we need no advance. This is
   -- how insertLeft in Skew.Unitors inserts an identity layer.
-  withIdentityPrefix : (∀ {a} → S (Category.id A {a})) →
+  alreadySafe : (∀ {a} → S (Category.id A {a})) →
     View.O.ob I → View.O.ob absorbLag
-  withIdentityPrefix ids x =
+  alreadySafe ids x =
     (((View.φ I ⟅ x ⟆ , x) , Category.id A) , ids)
 
   private
@@ -122,7 +123,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 -- We must start with no branch already chosen. Suppose a can go to
 -- either b or c and the branches never meet. A witness at a that
 -- already promises to go to b cannot honor a request to go to c.
--- See arbitraryPrefixesFail in Towers.Counterexamples.BranchChoice.
+-- See arbitraryStartsFail in Towers.Counterexamples.BranchChoice.
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
          (S : Test C) (ids : ∀ {c} → S (Category.id C {c})) where
@@ -134,21 +135,21 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
     module V = View I
     module C = Category C
 
-  -- Starting at x with no lag, lift any concrete transition f
-  -- ending at z. Its destination in P records how to continue
-  -- from z to an observation. S tests that continuation.
+  -- Use the observation x we have here. Only the start must be
+  -- a safe point. For any concrete transition f ending at z, its
+  -- lift in P records how to reach an observation from z within S.
   -- Unit* imposes no further test on the resulting abstract transition.
-  StrongRealizabilityAtIdentityPrefixes : Type ℓ
-  StrongRealizabilityAtIdentityPrefixes = (x : V.O.ob) {z : C.ob}
+  StrongRealizabilityFromSafePoints : Type ℓ
+  StrongRealizabilityFromSafePoints = (x : V.O.ob) {z : C.ob}
     (f : C [ V.concrete x , z ]) →
     Realization P (λ _ → Unit* {ℓ})
-      (withIdentityPrefix (converseSpan I) S ids x) f
+      (alreadySafe (converseSpan I) S ids x) f
 
   -- Recovery k reaches observation y and passes S by sk. The concrete
   -- effect of g is f followed by k. This equality eq supplies the
   -- commuting square from the identity prefix at x to k at z.
   liftFromObservation :
-    Observability I S → StrongRealizabilityAtIdentityPrefixes
+    Observability I S → StrongRealizabilityFromSafePoints
   liftFromObservation obs x {z} f with obs x f
   ... | y , g , k , sk , eq =
     (((z , y) , k) , sk) ,
@@ -158,7 +159,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- w and h with z and f. Transport k, its test evidence and the
   -- equation from the square together to recover the requested transition.
   observeFromLift :
-    StrongRealizabilityAtIdentityPrefixes → Observability I S
+    StrongRealizabilityFromSafePoints → Observability I S
   observeFromLift liftTransition x {z} f with liftTransition x f
   ... | (((w , y) , k) , sk) , ((h , g) , square) , _ , p , q =
     y , g , subst (λ (a : Σ[ b ∈ C.ob ] C [ V.concrete x , b ]) →

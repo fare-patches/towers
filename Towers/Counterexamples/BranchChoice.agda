@@ -115,8 +115,9 @@ compositeLosesProgress preserve
   impossible b _ h = ¬-<-zero h
   impossible c h _ = ¬-<-zero h
 
--- The identity can observe either branch. A comma object with lag
--- a → b has already committed to b and cannot lift a → c.
+-- The same state a admits both kinds of start. Observe a itself
+-- and we can follow either branch. Promise to observe b instead
+-- and we can no longer honor a request for a → c.
 private
   anyLag : Test M
   anyLag _ = Unit
@@ -126,8 +127,8 @@ private
 identityObserves : Observability upper anyLag
 identityObserves x {z} f = z , f , Category.id M , tt , sym (Category.⋆IdR M f)
 
-identityPrefixesLift : StrongRealizabilityAtIdentityPrefixes upper anyLag tt
-identityPrefixesLift =
+safePointsLift : StrongRealizabilityFromSafePoints upper anyLag tt
+safePointsLift =
   liftFromObservation upper anyLag tt identityObserves
 
 private
@@ -142,8 +143,8 @@ noResidual : Residual M anyLag {a} {b} {c}
   (zero-≤ , ≤-refl , ≤-refl) (≤-refl , zero-≤ , ≤-refl) → ⊥
 noResidual (y , g , k , _) = noJoin y g k
 
-arbitraryPrefixesFail : StrongRealizabilityForAllTransitions delayed → ⊥
-arbitraryPrefixesFail stronglyRealizable
+arbitraryStartsFail : StrongRealizabilityForAllTransitions delayed → ⊥
+arbitraryStartsFail stronglyRealizable
   with stronglyRealizable (((a , b) , (zero-≤ , ≤-refl , ≤-refl)) , tt)
             {c} (≤-refl , zero-≤ , ≤-refl) tt*
 ... | (((w , y) , k) , _) , ((_ , g) , _) , _ , p , _ =

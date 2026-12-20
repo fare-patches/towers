@@ -33,7 +33,7 @@ open import Cubical.Categories.Span.Map using (SpanMap)
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Comma
-open import Towers.Skew.LagAbsorption using (absorbLag; withIdentityPrefix)
+open import Towers.Skew.LagAbsorption using (absorbLag; alreadySafe)
 
 open Functor
 open NatTrans
@@ -51,7 +51,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   -- Pair x with its abstract state and an empty abstract prefix.
   insertLeft : (P : Test A) → (∀ {x} → P (A.id {x})) →
     SpanMap I (absorbLag I P)
-  insertLeft P ids .map .F-ob = withIdentityPrefix I P ids
+  insertLeft P ids .map .F-ob = alreadySafe I P ids
   insertLeft P ids .map .F-hom f =
     (φ .F-hom f , f) , A.⋆IdL _ ∙ sym (A.⋆IdR _)
   insertLeft P ids .map .F-id = ΣPathP

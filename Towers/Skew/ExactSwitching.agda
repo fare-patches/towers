@@ -25,7 +25,7 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Observation.Base
 open import Towers.Skew.Base
-open import Towers.Skew.LagAbsorption using (absorbLag; withIdentityPrefix)
+open import Towers.Skew.LagAbsorption using (absorbLag; alreadySafe)
 open import Towers.Skew.ForwardObservation
 open import Towers.Skew.ReturnBounds using (BoundedReturn)
 
@@ -61,7 +61,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   reportIncomingLag : (∀ {c} → S (Category.id C {c})) →
     ∀ r → BoundedReturn absorbBothLags effectsWithLags P (identityLag C) r
   reportIncomingLag ids (((a , x) , p) , sp) =
-    withIdentityPrefix (converseSpan I) S ids x ,
+    alreadySafe (converseSpan I) S ids x ,
     Category.id C , (refl , refl) , p , sp , V.O.id ,
     (cong (λ u → p ⋆⟨ A ⟩ u) (Functor.F-id V.φ) ∙ Category.⋆IdR A p) ,
     (Functor.F-id V.j ∙ sym (Category.⋆IdL C (Category.id C)))
@@ -84,7 +84,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
     ForwardObservation absorbBothLags effectsWithLags (identityLag C) →
     Observability I S
   recoverObservation ids report x {z} f
-    with report (withIdentityPrefix I P ids x) f
+    with report (alreadySafe I P ids x) f
   ... | (((w , y) , k) , sk) , d , (p , q) , _ , g , _ , eq =
     let t , st , e = subst (λ (u : Σ[ b ∈ Category.ob C ] C [ z , b ]) →
           Σ[ t ∈ C [ u .fst , V.concrete y ] ]
