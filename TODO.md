@@ -11,7 +11,7 @@ the examples and counterexamples. The shared fixtures can be read in place.
 3. [x] [Skew.Lag](Towers/Skew/Lag.agda)
 4. [x] [Skew.Excursion](Towers/Skew/Excursion.agda)
 5. [x] [Skew.Composition](Towers/Skew/Composition.agda)
-6. [ ] [Skew.Budget](Towers/Skew/Budget.agda)
+6. [x] [Skew.Budget](Towers/Skew/Budget.agda)
 7. [ ] [Skew.Totality](Towers/Skew/Totality.agda)
 8. [ ] [Skew.Prefix](Towers/Skew/Prefix.agda)
 9. [ ] [Skew.Resumption](Towers/Skew/Resumption.agda)

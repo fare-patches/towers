@@ -1,10 +1,24 @@
 {-
-  Totality after an admissible prefix is a property of a directed span.
-  Observation uses it upwards and realization downwards. The second
-  prefix supplies the comma witness. The first prefix is unchanged.
+  Can we observe the program from every machine state, or resume
+  on the machine from every program state, if we may first advance
+  within a given budget? We prove that each guarantee composes.
+  The first layer keeps its original budget. The second layer's
+  advance counts against a separate budget in the middle computation.
 
-  This covers states. Observability in Towers.Observation additionally
-  accounts for the effects since a previous observation.
+  Suppose a debugger can always reach a bytecode boundary within
+  five machine instructions. From there a bytecode interpreter can
+  always reach a source statement boundary within two bytecode steps.
+  The machine can stop after those five instructions or fewer.
+  The interpreter does the remaining work while the machine waits.
+
+  In the comma composite, the bytecode run is the lag connecting
+  the two observations. We prove that giving an observation in each
+  layer in turn is equivalent to giving one composite observation
+  with that lag. For realization the layers trade places.
+
+  This tells us which states we can reach. Observability in
+  Towers.Observation also accounts for the effects of the run
+  since a previous observation.
 -}
 module Towers.Skew.Totality where
 
@@ -25,6 +39,11 @@ open import Towers.Skew.Budget using (module Budgeted)
 open SkewImplementation
 
 module _ {ℓ} {A C : Computation {ℓ}} where
+  -- Read I from A to C in either direction of travel. Starting at a
+  -- in A, take a transition that passes S to a state related by I to
+  -- some state in C. TotalAfter supplies this choice for every a.
+  -- ObservationWitness takes a fiber on the right, so we reverse I
+  -- to ask for a witness at the endpoint in A.
   AfterPrefix : Implementation A C → Test A → Category.ob A → Type ℓ
   AfterPrefix I S = After A S (View.ObservationWitness (converseSpan I))
 
@@ -40,9 +59,10 @@ module _ {ℓ} {A C : Computation {ℓ}} where
       step : Category.ob A → Category.ob A → Type ℓ
       step b c = Σ[ f ∈ A [ b , c ] ] S f
 
-    -- Choose a representative x and a tested transition from a to
-    -- its meaning. The isomorphism below retains the endpoint path
-    -- information stored in AfterPrefix.
+    -- AfterPrefix names the endpoint b of f and records a path p
+    -- from the A-state of witness x to b. DirectPrefix uses that
+    -- A-state as the endpoint directly. Transport f together with
+    -- its evidence sf along the reverse of p to get the same choice.
     DirectPrefix : Type ℓ
     DirectPrefix = Σ[ x ∈ View.O.ob I ] step a (View.φ I ⟅ x ⟆)
 
@@ -55,6 +75,8 @@ module _ {ℓ} {A C : Computation {ℓ}} where
       let d = subst-filler (step a) (sym p) (f , sf) (~ i)
       in p i , d .fst , d .snd , x , λ j → p (i ∧ j)
 
+  -- On the way up we may advance the machine before reading it.
+  -- On the way down we may advance the program before realizing it.
   TotalObservation : SkewImplementation A C → Test C → Type ℓ
   TotalObservation I = TotalAfter (observe I)
 
@@ -62,6 +84,8 @@ module _ {ℓ} {A C : Computation {ℓ}} where
   TotalRealization I = TotalAfter (realize I)
 
 module _ {ℓ} (C : Computation {ℓ}) where
+  -- A computation represents its own state immediately if S allows
+  -- doing nothing.
   totalAfterId : (S : Test C) → (∀ {x} → S (Category.id C {x})) →
     TotalAfter (idImpl C) S
   totalAfterId S ids c = now C S ids (c , refl)
@@ -76,9 +100,14 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   -- Within one computation, bind instead composes the transitions.
   module _ (first : Test A) (middle : Test M) (a : Category.ob A) where
     private
+      -- The first choice u gives a witness x. Its M-state is where
+      -- we start the second search, even when travelling upwards.
       next : AfterPrefix U first a → Category.ob M
       next (_ , _ , _ , x , _) = VU.concrete x
 
+      -- Keep the first run f from a to z and its evidence sf.
+      -- Store the middle run d and its evidence sd with the two
+      -- witnesses x and y. Unpacking recovers both choices verbatim.
       pack : Iso
         (Σ[ u ∈ AfterPrefix U first a ] DirectPrefix L middle (next u))
         (AfterPrefix (commaComposeWithLag U L middle) first a)
@@ -109,6 +138,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          (up down : Test M) where
   private module B = Budgeted U L up down
 
+  -- Observation starts below. S tests the machine run, up the
+  -- middle run needed before the upper layer can read its state.
   totalObservationCompose : {S : Test C} →
     TotalObservation U up → TotalObservation L S →
     TotalObservation B.composite S
@@ -116,6 +147,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     totalAfterCompose (observe L) (observe U) {S} {up} lo
       (λ x → hi (View.concrete (observe L) x))
 
+  -- Realization starts above. S tests the source run, down the
+  -- middle run needed before the lower layer can resume.
   totalRealizationCompose : {S : Test A} →
     TotalRealization U S → TotalRealization L down →
     TotalRealization B.composite S
