@@ -1,37 +1,33 @@
 {-
-  An excursion goes through the level where the caller supplies a
-  transition. Through the abstract level, we use a source step to
-  produce a machine run. Through the concrete level, we use a machine
-  run to report a source transition.
+  An excursion through the abstract computation begins with an
+  observation and ends with a realization. In between, all the
+  changes take place in the abstract computation. What concrete
+  transition accounts for the whole excursion?
 
-  For an excursion through the abstract level, suppose we stop with
-  3 in register 5. The debugger shows x = 3. We request
-  the source step x := x + 1 and specify that x must be in register 7
-  on resumption. The result is a machine run from the stopped state
-  to the chosen state with 4 in register 7.
+  Suppose we pause a machine and read its registers and stack to
+  reconstruct the state of the source program. We use a source
+  interpreter to advance the program through a loop. The machine
+  stays paused. Only when we leave the interpreter do we put the
+  resulting state back into the machine, ready to resume. We never
+  had to decide where to keep the loop counter in the machine
+  during any of those iterations.
 
-  For an excursion through the concrete level, we
-  resume with x = 4, let the machine run and observe x = 9 at the
-  next stop. Given that machine run, the debugger reports the source
-  transition that took us from x = 4 to x = 9.
+  An excursion through the concrete computation goes the other way.
+  We begin with a realization, let the machine run through the next
+  loop, and end with an observation. What source transition accounts
+  for that run? We need no source state at each machine instruction.
 
-  We keep track of four computations. A is the source program and C
-  is the machine. O and R each keep track of both levels at once.
+  In this example A is the source program and C is the machine.
+  Two further computations O and R keep track of how they correspond.
+  A state o of O records how we read a source state from a machine
+  state. A state r of R records how we represent a source state in
+  the machine. We call o and r witnesses. Each relates two states
+  at the same instant. Neither advances the program.
 
-  A state of O records an observation, such as reading x from
-  register 5 at the first stop. A state of R records a realization,
-  such as keeping x in register 7 when we resume. We call these
-  records witnesses. Each tells us which source state goes with
-  which machine state, and how we know they go together.
-
-  A transition in O or R records a source transition and a machine
-  transition that go together. For example, a single transition in O
-  might relate two stops, recording both the change from x = 3 to
-  x = 4 and the instructions that made the change.
-
-  Each excursion uses one witness of each kind. Together they give
-  both endpoints at both levels. Their order tells us which trip
-  we are making.
+  A transition in O relates two observations. It records both what
+  changed in the source program and what changed in the machine
+  between those observations. A transition in R does the same for
+  two realizations. An excursion uses one endpoint of each kind.
 
     ExcursionThroughAbstract   O to R   source transition in, machine run out
     ExcursionThroughConcrete   R to O   machine run in, source transition out
@@ -105,10 +101,10 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     open SkewView I
 
   -- We go from A through C back to A. Start the machine at r and
-  -- inspect it later at o. Exchanging
-  -- the roles of source and machine with reverseSkew lets us reuse
-  -- the same definition. Now before moves between two resumptions
-  -- and after moves between two stops. Time still runs forward.
+  -- inspect it later at o. To reuse the definition, reverseSkew
+  -- exchanges the roles of source and machine. Now before moves
+  -- between two resumptions and after moves between two stops.
+  -- Time still runs forward.
   ExcursionThroughConcrete : Type ℓ
   ExcursionThroughConcrete = ExcursionThroughAbstract (reverseSkew I)
 
