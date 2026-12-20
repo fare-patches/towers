@@ -32,13 +32,10 @@ and [module guidelines](https://github.com/agda/cubical/blob/cd2edd6d92eab909f2d
 
 ## Pitfalls
 
-* **Direction.** In `SkewView`, φ points to the abstract computation
-  and j to the concrete one. Left and right swap between the two spans.
-* **Totality** means every abstract state is represented. It permits divergence.
-* **Soundness** concerns the concrete embedding. **Type soundness** concerns
-  whether well-typed programs can get stuck.
-* **Progress preservation** concerns observable progress at both levels.
-  **Subject reduction** concerns preservation of typing.
+* **Totality** means every abstract state has a representative. In
+  computability theory, a total computable function halts on every input.
+* **Soundness** requires the concrete leg to present a full subcategory.
+  In logic, soundness means that derivability implies semantic consequence.
 * **Completeness** concerns lifting transitions. Category theorists may expect
   existence of limits.
 * **Realizability** allows an abstract overshoot. In logic it concerns
