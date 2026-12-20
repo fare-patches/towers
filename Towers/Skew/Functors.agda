@@ -29,7 +29,7 @@
   advance. Even two encodings of the same value that cannot be
   converted into one another can defeat this requirement.
 -}
-module Towers.Skew.Graphs where
+module Towers.Skew.Functors where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism using (Iso)
@@ -53,12 +53,12 @@ module _ {ℓ} {A C : Computation {ℓ}}
 
   -- A state itself serves as the witness. The other endpoint is
   -- obtained by applying O on the way up and R on the way down.
-  graphs : SkewImplementation A C
-  graphs .observe = S.span C (𝟙⟨ C ⟩) O
-  graphs .realize = S.span A (𝟙⟨ A ⟩) R
+  fromFunctors : SkewImplementation A C
+  fromFunctors .observe = S.span C (𝟙⟨ C ⟩) O
+  fromFunctors .realize = S.span A (𝟙⟨ A ⟩) R
 
   -- What happens if we switch levels and immediately switch back?
-  -- For graphs, applying takeHome to an identity gives a transition
+  -- For functors, applying takeHome to an identity gives a transition
   -- from the starting state to the state reached on return.
   --
   -- An excursion through A gives η : Id_C ⇒ RO. An excursion through
@@ -73,14 +73,14 @@ module _ {ℓ} {A C : Computation {ℓ}}
   open AdjunctionUpToSimple
 
   module _ (P : Test A) (S : Test C) where
-    ExactGraphAdjunction : Type ℓ
-    ExactGraphAdjunction =
-      AdjunctionUpToSimple graphs P S (𝟙⟨ A ⟩) (idTrans (𝟙⟨ A ⟩))
+    ExactFunctorAdjunction : Type ℓ
+    ExactFunctorAdjunction =
+      AdjunctionUpToSimple fromFunctors P S (𝟙⟨ A ⟩) (idTrans (𝟙⟨ A ⟩))
 
     -- exactTransposition supplies the inverse translations. Moving the
     -- destination or the start gives the two required naturality laws.
-    recoverAdjunction : ExactGraphAdjunction → O ⊣ R
-    recoverAdjunction e ._⊣_.adjIso = exactTransposition graphs e _ _
+    recoverAdjunction : ExactFunctorAdjunction → O ⊣ R
+    recoverAdjunction e ._⊣_.adjIso = exactTransposition fromFunctors e _ _
     recoverAdjunction e ._⊣_.adjNatInD f k = e .down .after _ k f
     recoverAdjunction e ._⊣_.adjNatInC g h = e .up .before h _ g
 
@@ -90,26 +90,26 @@ module _ {ℓ} {A C : Computation {ℓ}}
 
       -- ♭ translates down and ♯ translates up. The inverse laws of the
       -- bijection give the round trips after we append identity steps.
-      graphAdjunction : ExactGraphAdjunction
-      graphAdjunction .down .takeHome c a f = f ♭
-      graphAdjunction .down .before h a f = sym (adjNatInC' f h)
-      graphAdjunction .down .after c k f = adjNatInD f k
-      graphAdjunction .up .takeHome c a g = g ♯
-      graphAdjunction .up .before h a g = adjNatInC g h
-      graphAdjunction .up .after c k g = sym (adjNatInD' g k)
-      graphAdjunction .abstractSimple a = idsA
-      graphAdjunction .concreteSimple a =
+      functorAdjunction : ExactFunctorAdjunction
+      functorAdjunction .down .takeHome c a f = f ♭
+      functorAdjunction .down .before h a f = sym (adjNatInC' f h)
+      functorAdjunction .down .after c k f = adjNatInD f k
+      functorAdjunction .up .takeHome c a g = g ♯
+      functorAdjunction .up .before h a g = adjNatInC g h
+      functorAdjunction .up .after c k g = sym (adjNatInD' g k)
+      functorAdjunction .abstractSimple a = idsA
+      functorAdjunction .concreteSimple a =
         subst S (sym (Functor.F-id R)) idsC
-      graphAdjunction .abstractRoundtripRecovery c a h =
+      functorAdjunction .abstractRoundtripRecovery c a h =
         Iso.ret adjIso h ∙ sym (Category.⋆IdR A h)
-      graphAdjunction .concreteRoundtripRecovery c a f =
+      functorAdjunction .concreteRoundtripRecovery c a f =
         Iso.sec adjIso f ∙ sym (Category.⋆IdR C f) ∙
         cong (λ g → f ⋆⟨ C ⟩ g) (sym (Functor.F-id R))
 
   -- The ordinary triangles now end at the specified advance. Both
   -- paths go forward. In particular ε a can land after a.
-  module GraphLaws {P : Test A} {S : Test C} {T : Functor A A}
-      {δ : NatTrans (𝟙⟨ A ⟩) T} (e : AdjunctionUpToSimple graphs P S T δ) where
+  module FunctorLaws {P : Test A} {S : Test C} {T : Functor A A}
+      {δ : NatTrans (𝟙⟨ A ⟩) T} (e : AdjunctionUpToSimple fromFunctors P S T δ) where
     open NatTrans
     private
       module A = Category A

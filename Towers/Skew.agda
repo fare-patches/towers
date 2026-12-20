@@ -34,7 +34,7 @@
 
     Excursion compares different choices of when to switch.
     Transposition asks what survives a translation there and back.
-    Graphs recovers ordinary adjunctions in the exact functor case.
+    Functors relates exact round trips to ordinary adjunctions.
     AdjunctionComposition gives conditions for stacking these laws.
 -}
 module Towers.Skew where
@@ -50,7 +50,7 @@ open import Towers.Skew.Excursion.Properties public
 open import Towers.Skew.Transposition public
 open import Towers.Skew.AlignedAdjunction public
 open import Towers.Skew.Interpretation public
-open import Towers.Skew.Graphs public
+open import Towers.Skew.Functors public
 open import Towers.Skew.Composition public
 open import Towers.Skew.Budget public
 open import Towers.Skew.AdjunctionComposition public

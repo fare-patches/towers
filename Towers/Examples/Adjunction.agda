@@ -26,7 +26,7 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Functors.Constant
 open import Cubical.Categories.NaturalTransformation.Base
 open import Towers.Implementation
-open import Towers.Skew.Graphs
+open import Towers.Skew.Functors
 open import Towers.Skew.Excursion
 open import Towers.Test
 open import Towers.Skew.Excursion.Properties
@@ -42,7 +42,7 @@ private
   A = Bottom ×C Effects
   report = Constant Effects Bottom true ,F 𝟙⟨ Effects ⟩
   erase = Snd Bottom Effects
-  layer = graphs report erase
+  layer = fromFunctors report erase
   finish = report ∘F erase
 
   setFlag : NatTrans (𝟙⟨ A ⟩) finish
@@ -95,7 +95,7 @@ noReportReachesUnset c h = h .fst tt
 -- with the identity, violating faithfulness. The excursion still translates transitions,
 -- but no silent advance can restore the lost distinction.
 private
-  lossy = graphs (Constant Silent Effects tt) (Constant Effects Silent tt)
+  lossy = fromFunctors (Constant Silent Effects tt) (Constant Effects Silent tt)
 
   eraseEvent : ExcursionThroughAbstract lossy
   eraseEvent .takeHome _ _ _ = tt
@@ -181,7 +181,7 @@ open import Towers.Soundness using (soundId)
 -- interpretation is sound on its own. The delay actually sets the
 -- concrete flag, reconciling their meanings without erasing the event.
 private
-  checkpointLayer = graphs finish (𝟙⟨ A ⟩)
+  checkpointLayer = fromFunctors finish (𝟙⟨ A ⟩)
 
 checkpointSound : isSkewSound checkpointLayer
 checkpointSound = soundId {A = A} , (λ _ _ → idEquiv _ .snd) ,

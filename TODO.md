@@ -36,7 +36,7 @@ the examples and counterexamples. The shared fixtures can be read in place.
 28. [ ] [Counterexamples.Terminal](Towers/Counterexamples/Terminal.agda)
 29. [ ] [Counterexamples.SkewUnit](Towers/Counterexamples/SkewUnit.agda)
 30. [ ] [Skew.Interpretation](Towers/Skew/Interpretation.agda)
-31. [ ] [Skew.Graphs](Towers/Skew/Graphs.agda)
+31. [ ] [Skew.Functors](Towers/Skew/Functors.agda)
 32. [ ] [Skew.AdjunctionComposition](Towers/Skew/AdjunctionComposition.agda)
 33. [ ] [Examples.Adjunction](Towers/Examples/Adjunction.agda)
 34. [ ] [Skew](Towers/Skew.agda)

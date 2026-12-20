@@ -9,8 +9,8 @@
   event before it. Both translations must agree on which update it is.
 
   With identity advance we prove that translation gives a bijection
-  between transitions with these endpoints. On graphs of functors
-  this is the hom formulation of an adjunction (Skew.Graphs).
+  between transitions with these endpoints. For functors
+  this is the hom formulation of an adjunction (Skew.Functors).
 -}
 module Towers.Skew.Transposition where
 
