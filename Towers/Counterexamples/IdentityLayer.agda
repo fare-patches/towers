@@ -58,12 +58,12 @@ private
 
 -- Each layer alone meets the idle budget. The composite must allow
 -- the flag change already present in the realization witness.
-idleLayer : BoundedObservation layer effects idle idle
-idleLayer = alignedBoundedObservation flags idle idle refl refl
+idleLayer : BoundedRoundtrip layer effects idle idle
+idleLayer = alignedBoundedRoundtrip flags idle idle refl refl
 
 -- An idle abstract report would have to leave false unchanged.
 -- The observation starts with a flag already set.
-compositeCannotStayIdle : BoundedObservationAt B.composite flagEffects idle idle changed → ⊥
+compositeCannotStayIdle : BoundedRoundtripAt B.composite flagEffects idle idle changed → ⊥
 compositeCannotStayIdle ((((v , o) , u) , _) , d , _ , _ , p , _) =
   subst Label (sym p) (u (d tt))
 
@@ -83,7 +83,7 @@ private
     (innerTrip , outerTrip) (outerTrip , innerTrip)
 
 bothReturnsAllowFlagChange :
-  BoundedRoundtrips B.composite flagEffects flagEffects any idle idle any
+  BoundedRoundtrips B.composite flagEffects flagEffects any idle any idle
 bothReturnsAllowFlagChange =
   trips→roundtrips B.composite flagEffects flagEffects
   outer outer refl refl both
@@ -120,11 +120,11 @@ private
   escaped : SkewView.R.ob F.composite
   escaped = (((false , true) , (λ ())) , tt)
 
-fixedReturns : BoundedObservation (aligned fixed) (alignedEffects fixed) any any
-fixedReturns = alignedBoundedObservation fixed any any tt tt
+fixedReturns : BoundedRoundtrip (aligned fixed) (alignedEffects fixed) any any
+fixedReturns = alignedBoundedRoundtrip fixed any any tt tt
 
 noReturnAfterEscape : (rel : TransitionCorrespondence F.composite) →
-  BoundedObservationAt F.composite rel any any escaped → ⊥
+  BoundedRoundtripAt F.composite rel any any escaped → ⊥
 noReturnAfterEscape rel ((((v , o) , u) , _) , d , _) = u (d tt)
 
 open import Cubical.Categories.NaturalTransformation.Base

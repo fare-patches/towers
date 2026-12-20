@@ -73,7 +73,7 @@ be home. Say which is which in each example.
   for any extra work needed to reach a safe point.
 * On an [excursion](Towers/Skew/Excursion.agda) we perform a given
   transition away. What transition at home accounts for the whole trip?
-* On a [round trip](Towers/Skew/BoundedRoundtrips.agda) we ask to
+* On a [round trip](Towers/Skew/Roundtrip.agda) we ask to
   switch straight back. How much work can that take, and how much
   can have changed at home?
 

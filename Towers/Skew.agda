@@ -28,9 +28,9 @@
     does this in both directions. Each trip must account for the lag
     left by the previous trip.
 
-    Resumption is the return trip from observation to realization.
-    How far can we advance while resuming? StrongResumption allows
-    concrete work but requires it to implement the abstract identity.
+    Roundtrip asks what happens if we switch straight back.
+    StrongRoundtrip requires the identity in the computation we
+    visited. BoundedRoundtrips limits the work in both computations.
     Residual asks how much of the next request remains
     after an advance. In Examples.Residual it is already done.
     In Counterexamples.BranchChoice it has become impossible.
@@ -42,8 +42,7 @@
     UniqueExplanation fixes the realization and observation
     witnesses before asking whether the explanation is unique.
     Counterexamples.IdentityLayer shows how this can hold even
-    when soundness fails. BoundedRoundtrips limits how far we can
-    advance when we switch straight back.
+    when soundness fails.
 
     Excursion compares different choices of when to switch.
     RoundtripRecovery asks what survives translation there and back.
@@ -60,7 +59,6 @@ open import Towers.Skew.Soundness public
 open import Towers.Skew.Lag public
 open import Towers.Skew.Totality public
 open import Towers.Skew.Lagging.Span public
-open import Towers.Skew.Resumption public
 open import Towers.Skew.Excursion public
 open import Towers.Skew.Excursion.Properties public
 open import Towers.Skew.RoundtripRecovery public
@@ -72,6 +70,7 @@ open import Towers.Skew.Budget public
 open import Towers.Skew.BoundedExcursions public
 open import Towers.Skew.AdjunctionComposition public
 open import Towers.Skew.Trip public
+open import Towers.Skew.Roundtrip public
 open import Towers.Skew.UniqueExplanation public
 open import Towers.Skew.BoundedRoundtrips public
 open import Towers.Skew.Residual public

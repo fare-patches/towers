@@ -68,12 +68,12 @@ unrealizable : View.ObservationWitness (S.converseSpan partial) b → ⊥
 unrealizable = unobservable
 
 -- Starting at the supplied representative costs nothing in either direction.
-immediate : BoundedObservation (aligned partial) (alignedEffects partial) idle idle
-immediate = alignedBoundedObservation partial idle idle refl refl
+immediate : BoundedRoundtrip (aligned partial) (alignedEffects partial) idle idle
+immediate = alignedBoundedRoundtrip partial idle idle refl refl
 
 -- Pay for the initial lag exactly once.
 tripBound : near b c
-tripBound = observeAfterPrefix (aligned partial) {alignedEffects partial}
+tripBound = roundtripAfterPrefix (aligned partial) {alignedEffects partial}
   {small} {idle}
   {small} {idle} (λ {x} {y} {z} f g sf p →
     subst (near x) p sf)

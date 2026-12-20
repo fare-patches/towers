@@ -1,23 +1,19 @@
 {-
-  How far can a computation advance if we switch levels and
-  immediately ask to switch back? We bound both the work needed
-  to get back and the change we see on return. The implementation
-  chooses a reachable safe point for the second switch.
+  If we ask to switch straight back, how much work can it take to
+  reach a safe point away, and how much can change at home? A small
+  recovery can have a large effect. We give each its own budget.
 
-  Realize a source state and ask the debugger to read it back.
-  Finishing one machine instruction may commit a whole transaction.
-  Conversely, observe the source state and ask to resume. Reloading
-  registers may take many instructions without any source change.
+  Load a source state and ask the debugger to read it back. Finishing
+  one machine instruction may commit a whole transaction. Conversely,
+  observe the source state and ask to resume. Reloading registers may
+  take many instructions without any source change.
 
-  BoundedObservation starts with a realization. BoundedResumption
-  starts with an observation. Exchanging the spans gives the second
-  from the first. Time still goes forward, and neither direction
-  assumes soundness. BoundedRoundtrips asks for both guarantees.
-
-  In Skew.BoundedExcursions the caller fixes both safe points
-  and supplies a transition between them. Here only the starting
-  witness is given. The work of reaching it is charged separately
-  by observeAfterPrefix.
+  BoundedRoundtrip adds a test on the report to Skew.Roundtrip.
+  BoundedRoundtrips asks for both directions independently.
+  roundtripAfterPrefix also charges the work of reaching the starting
+  witness. boundsEffectsCompose combines bounds on explanations across
+  layers. It does not guarantee a reachable safe point. See
+  Counterexamples.IdentityLayer and Skew.BoundedTrips.
 -}
 module Towers.Skew.BoundedRoundtrips where
 
@@ -31,23 +27,20 @@ open import Towers.Skew.Base
 open import Towers.Skew.Budget using (module Budgeted)
 open import Towers.Skew.Totality
 open import Towers.Skew.Trip
+open import Towers.Skew.Roundtrip
+open import Towers.Skew.Lag using (identityLag)
 
 open SkewImplementation
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewView I
 
-  -- Starting at r, reach observation o by concrete work d passing S.
-  -- Its abstract explanation h must pass Q and correspond to d by rel.
-  BoundedObservationAt : TransitionCorrespondence I → Test A → Test C → R.ob → Type ℓ
-  BoundedObservationAt rel Q S r =
-    Σ[ o ∈ O.ob ] Σ[ d ∈ C [ R.concreteState r , O.concreteState o ] ] S d ×
-    (Σ[ h ∈ A [ R.abstractState r , O.abstractState o ] ] Q h × rel r o h d)
+  -- Q limits the change at home in A. S limits recovery away in C.
+  BoundedRoundtripAt : TransitionCorrespondence I → Test A → Test C → R.ob → Type ℓ
+  BoundedRoundtripAt rel Q S = RoundtripAt I (withReportTest I rel Q) S
 
-  -- The caller can start from any realization r. Q limits the
-  -- abstract report and S the concrete work needed to observe.
-  BoundedObservation : TransitionCorrespondence I → Test A → Test C → Type ℓ
-  BoundedObservation rel Q S = ∀ r → BoundedObservationAt rel Q S r
+  BoundedRoundtrip : TransitionCorrespondence I → Test A → Test C → Type ℓ
+  BoundedRoundtrip rel Q S = Roundtrip I (withReportTest I rel Q) S
 
   -- A bound on the recovery alone says nothing about its meaning.
   BoundsEffects : TransitionCorrespondence I → Test C → Test A → Type ℓ
@@ -55,53 +48,52 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 
   -- Ask report about the identity at r. The only concrete work left
   -- is recovery d, so bound applies directly after removing the identity.
-  observeFromEffectBound : {rel : TransitionCorrespondence I} {Q : Test A} {S : Test C} →
+  roundtripFromEffectBound : {rel : TransitionCorrespondence I} {Q : Test A} {S : Test C} →
     Trip I rel S → BoundsEffects rel S Q →
-    BoundedObservation rel Q S
-  observeFromEffectBound {rel} report bound r with report r (Category.id C)
-  ... | o , d , sd , h , q =
-    let e = subst (rel r o h) (Category.⋆IdL C d) q
+    BoundedRoundtrip rel Q S
+  roundtripFromEffectBound {rel} {Q} {S} report bound r =
+    let o , d , sd , h , e = roundtripFromTrip I {rel} {S} report r
     in o , d , sd , h , bound r o h d e sd , e
 
   -- p moves the original abstract state a to the one realized by r.
   -- join must accept p followed by the reported change h under test T.
-  observeAfterPrefix :
+  roundtripAfterPrefix :
     {rel : TransitionCorrespondence I} {P Q T : Test A} {S : Test C} →
     ComposableTests {C = A} P Q T →
     {a : Category.ob A} (start : DirectPrefix (realize I) P a) →
-    BoundedObservation rel Q S →
-    Σ[ result ∈ BoundedObservationAt rel Q S (start .fst) ]
+    BoundedRoundtrip rel Q S →
+    Σ[ result ∈ BoundedRoundtripAt rel Q S (start .fst) ]
       let _ , p , _ = start
           _ , _ , _ , h , _ = result
       in T (p ⋆⟨ A ⟩ h)
-  observeAfterPrefix join (r , p , sp) report with report r
+  roundtripAfterPrefix join (r , p , sp) report with report r
   ... | result@(_ , _ , _ , h , sh , _) = result , join p h sp sh
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
-  -- Start from any observation o. P limits the advance in A and
-  -- T the work in C that implements it. Keep A before C in the API.
-  BoundedResumption : TransitionCorrespondence (reverseSkew I) →
-    Test A → Test C → Type ℓ
-  BoundedResumption down P T = BoundedObservation (reverseSkew I) down T P
-
-  -- Read each pair of tests in the order A, C. Going up reports
-  -- in A after recovery in C. Going down reverses those roles.
+  -- Each direction takes its home budget first. On the way back
+  -- up we recover in C and report in A. Down exchanges the roles.
   BoundedRoundtrips : TransitionCorrespondence I →
     TransitionCorrespondence (reverseSkew I) →
-    Test A → Test C → Test A → Test C → Type ℓ
-  BoundedRoundtrips up down reportA recoverC recoverA reportC =
-    BoundedObservation I up reportA recoverC ×
-    BoundedResumption down recoverA reportC
+    Test A → Test C → Test C → Test A → Type ℓ
+  BoundedRoundtrips up down reportA recoverC reportC recoverA =
+    BoundedRoundtrip I up reportA recoverC ×
+    BoundedRoundtrip (reverseSkew I) down reportC recoverA
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   private module V = View I
 
   -- Both directions can immediately reuse the given representative.
-  alignedBoundedObservation : (P : Test A) (S : Test C) →
+  alignedBoundedRoundtrip : (P : Test A) (S : Test C) →
     (∀ {a} → P (Category.id A {a})) → (∀ {c} → S (Category.id C {c})) →
-    BoundedObservation (aligned I) (alignedEffects I) P S
-  alignedBoundedObservation P S idsA idsC x = x , Category.id C , idsC ,
+    BoundedRoundtrip (aligned I) (alignedEffects I) P S
+  alignedBoundedRoundtrip P S idsA idsC x = x , Category.id C , idsC ,
     Category.id A , idsA , V.O.id , Functor.F-id V.j , Functor.F-id V.φ
+
+  -- An aligned implementation can also leave Away untouched.
+  alignedStrongRoundtrip : (Q : Test A) → (∀ {x} → Q (Category.id A {x})) →
+    StrongRoundtrip (aligned I) (alignedEffects I) Q
+  alignedStrongRoundtrip Q ids =
+    alignedBoundedRoundtrip Q (identityLag C) ids (refl , refl)
 
 -- The middle effect includes both interface lags, even at zero work.
 module _ {ℓ} {A M C : Computation {ℓ}}

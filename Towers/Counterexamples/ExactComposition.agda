@@ -33,7 +33,7 @@ open import Towers.Realizability using (StrongRealizability; liftAlong)
 open import Towers.Soundness using (soundCompose)
 open import Towers.Skew.Base
 open import Towers.Skew.Lag using (After; bind)
-open import Towers.Skew.Resumption using (SameStateResumption)
+open import Towers.Skew.Roundtrip using (SameStateRoundtrip)
 import Towers.Skew.Soundness as Skew
 open import Towers.Skew.Totality using (TotalObservation)
 
@@ -83,13 +83,13 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   -- First resume below. From that particular representative, lift the
   -- middle transition required to resume above. The resulting concrete
   -- budget may be larger than either input budget.
-  sameStateResumptionExactCompose :
+  sameStateRoundtripExactCompose :
     {middle : Test M} {first second combined : Test C} →
     ComposableTests {C = C} first second combined →
     StrongRealizability (realize L) middle second →
-    SameStateResumption U middle → SameStateResumption L first →
-    SameStateResumption composeExact combined
-  sameStateResumptionExactCompose {middle} {second = second}
+    SameStateRoundtrip (reverseSkew U) middle → SameStateRoundtrip (reverseSkew L) first →
+    SameStateRoundtrip (reverseSkew composeExact) combined
+  sameStateRoundtripExactCompose {middle} {second = second}
     combine liftMiddle hi lo
     ((v , u) , p) with hi u | lo v
   ... | r , e , d , sd | s , q , g , sg

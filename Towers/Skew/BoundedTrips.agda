@@ -28,6 +28,7 @@ open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Budget using (module Budgeted)
 open import Towers.Skew.Trip
+open import Towers.Skew.Roundtrip using (returnFromIdleTrip)
 open import Towers.Skew.BoundedRoundtrips
 
 open SkewImplementation
@@ -40,7 +41,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   BoundedTripAnswer : TransitionCorrespondence I → Test A → Test C →
     (r : R.ob) {z : Category.ob C} → C [ R.concreteState r , z ] → Type ℓ
   BoundedTripAnswer rel output recovery =
-    TripAnswer I (λ r o h f → output h × rel r o h f) recovery
+    TripAnswer I (withReportTest I rel output) recovery
 
   -- The input test applies to f alone. Every admitted f needs an answer.
   BoundedTrip : TransitionCorrespondence I → Test C → Test A → Test C → Type ℓ
@@ -49,13 +50,12 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     input f → BoundedTripAnswer rel output recovery r f
 
   -- An immediate request to switch back is the case f = identity.
-  observeFromTrip :
+  roundtripFromBoundedTrip :
     {rel : TransitionCorrespondence I} {P S : Test C} {Q : Test A} →
     (∀ {x} → P (Category.id C {x})) → BoundedTrip rel P Q S →
-    BoundedObservation I rel Q S
-  observeFromTrip {rel} ids travel r with travel r (Category.id C) ids
-  ... | o , k , sk , h , sh , e =
-    o , k , sk , h , sh , subst (rel r o h) (Category.⋆IdL C k) e
+    BoundedRoundtrip I rel Q S
+  roundtripFromBoundedTrip {rel} {S = S} {Q} ids travel r =
+    returnFromIdleTrip I {withReportTest I rel Q} {S} r (travel r (Category.id C) ids)
 
   -- One sufficient condition bounds every explanation. Combine the
   -- input and recovery tests before applying that stronger hypothesis.
@@ -156,10 +156,10 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C)
   trips→roundtrips : (∀ {x} → a .input (Category.id A {x})) →
     (∀ {x} → c .input (Category.id C {x})) → BoundedTrips →
     BoundedRoundtrips I up down
-      (a .output) (c .recovery) (a .recovery) (c .output)
+      (a .output) (c .recovery) (c .output) (a .recovery)
   trips→roundtrips idsA idsC (goUp , goDown) =
-    observeFromTrip I {up} {c .input} {c .recovery} {a .output} idsC goUp ,
-    observeFromTrip (reverseSkew I) {down} {a .input} {a .recovery}
+    roundtripFromBoundedTrip I {up} {c .input} {c .recovery} {a .output} idsC goUp ,
+    roundtripFromBoundedTrip (reverseSkew I) {down} {a .input} {a .recovery}
       {c .output} idsA goDown
 
 -- At the previous switch, the sender had to recover before it could

@@ -32,8 +32,8 @@ open import Towers.Implementation
 open import Towers.Realizability.Properties using (weaklyRealizableId)
 open import Towers.Observation.Properties using (observableId)
 open import Towers.Test using (Test)
-open import Towers.Skew.Resumption
-open import Towers.Skew.Excursion using (module Excursion; ExcursionThroughAbstract)
+open import Towers.Skew.Roundtrip
+open import Towers.Skew.Excursion using (module Excursion; ExcursionThroughAbstract; ExcursionThroughConcrete)
 open import Towers.Skew.Totality
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Counterexamples.Fixtures.Effects using (Silent; Effects)
@@ -68,9 +68,21 @@ observeNow c = c , (λ x → x) , tt , c , refl
 
 -- There is only one abstract state to represent. initialize takes
 -- us to its chosen representation from either observation.
-resume : StrongResumption flag (realizedEffects flag initialize) (λ _ → Unit)
-resume = resumeByRealization flag initialize (λ _ → Unit)
+resume : StrongRoundtrip (reverseSkew flag) (realizedEffects flag initialize) (λ _ → Unit)
+resume = strongRoundtripFromExcursion flag initialize (λ _ → Unit)
   (λ _ → tt , refl) (λ _ _ _ → tt)
+
+-- In the other direction we start with the flag already set. Reading
+-- it back requires no machine step. Both proofs use the same theorem.
+private
+  readFlag : ExcursionThroughConcrete flag
+  readFlag .Excursion.takeHome _ _ _ = tt
+  readFlag .Excursion.before _ _ _ = refl
+  readFlag .Excursion.after _ _ _ = refl
+
+readBack : StrongRoundtrip flag (observedEffects flag readFlag) (λ _ → Unit)
+readBack = strongRoundtripFromExcursion (reverseSkew flag) readFlag (λ _ → Unit)
+  (λ c → c , refl) (λ _ _ _ → tt)
 
 -- An irreversible abstract prefix. The realization sets the flag
 -- before reporting it. There is no suffix back to false.
@@ -84,7 +96,7 @@ private
 
   report = observability→trip flags {anyStep}
     (observableId Bottom anyStep tt)
-  check = observeFromEffectBound (aligned flags) {alignedEffects flags} {anyStep}
+  check = roundtripFromEffectBound (aligned flags) {alignedEffects flags} {anyStep}
     {anyStep} report (λ _ _ _ _ _ _ → tt)
 
 reportsSetFlag : SkewView.O.abstractState (aligned flags)
@@ -93,11 +105,11 @@ reportsSetFlag = refl
 
 -- Resume at false and take the irreversible step to true.
 resumeSetsFlag :
-  let resumeHere = sameStateFromStrong (aligned flags)
+  let resumeHere = sameStateFromStrong (reverseSkew (aligned flags))
         {alignedEffects (S.converseSpan flags)} {anyStep}
-        (alignedResumption flags anyStep tt)
+        (alignedStrongRoundtrip (S.converseSpan flags) anyStep tt)
       _ , _ , _ , _ , destination , _ =
-        resumeThenRealizeWeakly (aligned flags) {anyStep} resumeHere
+        roundtripThenWeakLift (reverseSkew (aligned flags)) {anyStep} resumeHere
           (weaklyRealizableId Bottom) false {true} (λ _ → tt)
   in destination ≡ true
 resumeSetsFlag = refl
@@ -114,15 +126,15 @@ private
 
 -- The state is unchanged. An ordinary return can faithfully report
 -- the notification if both budgets permit it.
-notifyAtSameState : SameStateResumption layer notify
+notifyAtSameState : SameStateRoundtrip (reverseSkew layer) notify
 notifyAtSameState o = o , refl , false , refl
 
-notifyOnReturn : BoundedResumption layer match notify notify
+notifyOnReturn : BoundedRoundtrip (reverseSkew layer) match notify notify
 notifyOnReturn o = o , false , refl , false , refl , false , refl , refl
 
 -- To resume strongly the same witness transition g would have to
 -- be both the abstract identity and the concrete notification.
-noSilentNotification : StrongResumption layer match notify → ⊥
+noSilentNotification : StrongRoundtrip (reverseSkew layer) match notify → ⊥
 noSilentNotification resume with resume tt
 ... | r , h , (p , q) , d , emitted , g , abstractEq , concreteEq =
   true≢false (sym q ∙ sym abstractEq ∙ concreteEq ∙ emitted)
