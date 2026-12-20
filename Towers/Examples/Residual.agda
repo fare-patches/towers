@@ -24,7 +24,7 @@ import Cubical.Categories.Span.Base as S
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Observation.Base using (Observability)
-open import Towers.Skew.ExactTrips
+open import Towers.Skew.Lagging.Implementation
 open import Towers.Skew.Base
 open import Towers.Skew.Trip
 open import Towers.Skew.BoundedRoundtrips

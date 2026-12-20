@@ -157,25 +157,25 @@ noIdleAdjunction e =
     (interpretTransition e changed unset (λ x → x) tt)
   where open AdjunctionUpToSimple
 
-open import Towers.Skew.Soundness
-open import Towers.Soundness using (isSound; sound→injective)
+import Towers.Skew.Soundness as Skew
+import Towers.Soundness as Implementation
 
 -- Two sound layers. The same concrete true can realize false or true,
 -- depending on the lag. Dually, false can report either flag.
-flagsSound : isSkewSound layer
-flagsSound = skewSoundId Bottom
+flagsSound : Skew.isSound layer
+flagsSound = Skew.soundId Bottom
 
 private
   setFlag : R.ob
   setFlag = (((true , true) , (λ x → x)) , tt)
 
-realizationAmbiguous : isSound (realize B.composite) → ⊥
+realizationAmbiguous : Implementation.isSound (realize B.composite) → ⊥
 realizationAmbiguous sound = true≢false
-  (sound→injective (realize B.composite) sound setFlag changed refl)
+  (Implementation.sound→injective (realize B.composite) sound setFlag changed refl)
 
-observationAmbiguous : isSound (S.converseSpan (observe B.composite)) → ⊥
+observationAmbiguous : Implementation.isSound (S.converseSpan (observe B.composite)) → ⊥
 observationAmbiguous sound = true≢false
-  (sound→injective (S.converseSpan (observe B.composite))
+  (Implementation.sound→injective (S.converseSpan (observe B.composite))
     sound changed unset refl)
 
 open import Towers.Skew.UniqueExplanation

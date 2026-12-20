@@ -38,7 +38,7 @@ open import Towers.Skew.Budget
 open import Towers.Skew.Totality
 open import Towers.Skew.Trip
 open import Towers.Skew.BoundedTrips using (tripCompose)
-open import Towers.Skew.Soundness
+import Towers.Skew.Soundness as Skew
 open import Towers.Skew.UniqueExplanation
 open import Towers.Skew.AlignedAdjunction using (alignedObservation)
 open import Towers.Observation.Properties using (observableId)
@@ -125,7 +125,7 @@ realizeAll = totalAfterCompose (realize upper) (realize lower) {silent} {down}
 
 -- Each side sees the entire concrete computation faithfully.
 -- They nevertheless disagree on the meaning of its sole state.
-lowerSound : isSkewSound lower
+lowerSound : Skew.isSound lower
 lowerSound = ((λ _ _ → idEquiv _ .snd) , (λ _ _ → idEquiv _ .snd)) ,
   (λ _ _ → idEquiv _ .snd) , (λ _ _ → idEquiv _ .snd)
 
@@ -148,12 +148,12 @@ private
   layer = aligned flags
   module F = Budgeted layer layer down up
 
-  read = alignedObservation flags (skewSoundId M .fst .snd)
+  read = alignedObservation flags (Skew.soundId M .fst .snd)
   reports = observedEffects layer read
 
   setSecond : Trip layer reports down
   setSecond = observeAtSafePoint layer {reports} {down}
-    (skewSoundId M .snd .fst)
+    (Skew.soundId M .snd .fst)
     (observationExplainsUniquely layer read)
     (λ r {z} f → (z .fst , true) , ((λ x → x) , (λ _ → tt)) , refl ,
       ∣ (z .fst , true) , refl ∣₁)

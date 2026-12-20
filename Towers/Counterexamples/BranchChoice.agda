@@ -10,7 +10,7 @@
   The same fork explains two other failures. After choosing b
   there is no way to catch up with a request for c (Skew.Residual).
   Even for the identity implementation, attaching that advance to
-  the starting observation breaks the lifting property of Skew.LagAbsorption.
+  the starting observation breaks the lifting property of Skew.Lagging.Span.
 -}
 module Towers.Counterexamples.BranchChoice where
 
@@ -28,7 +28,7 @@ open import Cubical.Data.Unit using (Unit; tt; tt*)
 open import Towers.Test using (Test)
 open import Towers.Realizability.Base using (StrongRealizabilityForAllTransitions)
 open import Towers.Observation.Base using (Observability)
-open import Towers.Skew.LagAbsorption
+open import Towers.Skew.Lagging.Span
 open import Towers.Skew.Residual
 open import Towers.Progress.Base
 open import Towers.Examples.Fixtures.Chain using (Point; a; b; c; rankProgress)
@@ -122,7 +122,7 @@ private
   anyLag : Test M
   anyLag _ = Unit
 
-  delayed = absorbLag (S.converseSpan upper) anyLag
+  delayed = withLag (S.converseSpan upper) anyLag
 
 identityObserves : Observability upper anyLag
 identityObserves x {z} f = z , f , Category.id M , tt , sym (Category.⋆IdR M f)

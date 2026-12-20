@@ -127,7 +127,7 @@ noExcursionThroughAbstract E =
 
 open import Towers.Observation.Base using (ObservabilityAndRealizability)
 open import Towers.Progress.Base using (Progress; module Dynamics)
-open import Towers.Skew.ExactTrips using (absorbBothLags)
+open import Towers.Skew.Lagging.Implementation using (withLags)
 
 -- Both switches can keep the current representation. Neither gives
 -- permission to change it to a specified destination.
@@ -144,9 +144,9 @@ terminationSound DA DC x {z} f terminal =
   (z , refl) , λ { (tt , tt , p) → Progress.idIsNotProgress DA {tt} p }
 
 -- Allowing simple prefixes still includes the two zero-lag endpoints.
-noExcursionAfterLagAbsorption : (P : Test Silent) (S : Test C) →
+noExcursionWithLags : (P : Test Silent) (S : Test C) →
   P {tt} {tt} tt → S {true} {true} refl →
-  ExcursionThroughAbstract (absorbBothLags encoding P S) → ⊥
-noExcursionAfterLagAbsorption P S p s E = true≢false
+  ExcursionThroughAbstract (withLags encoding P S) → ⊥
+noExcursionWithLags P S p s E = true≢false
   (Excursion.takeHome E
     (((true , true) , refl) , s) (((tt , false) , tt) , p) tt)

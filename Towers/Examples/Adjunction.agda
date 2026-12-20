@@ -174,7 +174,7 @@ observedEvent :
     ((λ _ → tt) , false) ≡ false
 observedEvent = refl
 
-open import Towers.Skew.Soundness
+import Towers.Skew.Soundness as Skew
 open import Towers.Skew.InterpretationViaObservation
 open import Towers.Soundness using (soundId)
 
@@ -184,7 +184,7 @@ open import Towers.Soundness using (soundId)
 private
   safePointLayer = fromFunctors finish (𝟙⟨ A ⟩)
 
-safePointSound : isSkewSound safePointLayer
+safePointSound : Skew.isSound safePointLayer
 safePointSound = soundId {A = A} , (λ _ _ → idEquiv _ .snd) ,
   (λ _ _ → idEquiv _ .snd)
 

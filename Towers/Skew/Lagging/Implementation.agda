@@ -1,20 +1,21 @@
 {-
-  Can we switch levels exactly even if we need extra work to reach
-  a safe point? Yes, if we record that work in the answer. We prove
-  this for observation and realization, and recover the original
-  guarantees when both budgets allow identity transitions.
+  How can we turn an aligned implementation into a skew one that
+  remembers how to reach a safe point in each direction? We attach
+  a lag to each span. If both budgets allow doing nothing, we can
+  recover the original observability and realizability guarantees.
 
-  A debugger can describe a machine stopped just before a store
-  by saying “finish the store, then read this slot”. The description
-  starts exactly where the machine stopped. Reading the value still
-  requires the store.
+  Suppose we advance the source computation past an assignment to
+  resume on the machine. Immediately ask the debugger what changed.
+  Even if the machine has taken no steps, the debugger must report
+  the assignment. reportIncomingLag proves just that.
 
-  We attach a prefix to each direction of one span by comma
-  composition. Each switch starts where the incoming prefix ended
-  and stores its recovery in the outgoing witness. Continuing on
-  the same side may instead require a residual (Skew.Residual).
+  Each trip accounts for the lag stored on arrival and records the
+  work needed to reach the next safe point in the outgoing witness.
+  ExactTrips means no further recovery is required outside the
+  witness. Continuing on the same side may instead require a
+  residual (Skew.Residual).
 -}
-module Towers.Skew.ExactTrips where
+module Towers.Skew.Lagging.Implementation where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -26,7 +27,7 @@ open import Towers.Test
 open import Towers.Observation.Base
 open import Towers.Skew.Base
 open import Towers.Skew.Lag using (identityLag)
-open import Towers.Skew.LagAbsorption using (absorbLag; alreadySafe)
+import Towers.Skew.Lagging.Span as Span
 open import Towers.Skew.Trip
 open import Towers.Skew.BoundedRoundtrips using (BoundedObservation)
 
@@ -38,13 +39,13 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
 
   -- P tests the advance in A on the way down. S tests the advance
   -- in C on the way up. Each remains attached to its own witness.
-  absorbBothLags : SkewImplementation A C
-  absorbBothLags .realize = absorbLag I P
-  absorbBothLags .observe = absorbLag (converseSpan I) S
+  withLags : SkewImplementation A C
+  withLags .realize = Span.withLag I P
+  withLags .observe = Span.withLag (converseSpan I) S
 
   -- Count the incoming abstract prefix and the outgoing concrete
   -- recovery exactly once, on opposite sides of the same morphism.
-  effectsWithLags : TransitionCorrespondence absorbBothLags
+  effectsWithLags : TransitionCorrespondence withLags
   effectsWithLags (((a , x) , p) , _) (((c , y) , k) , _) h f =
     Σ[ g ∈ V.O [ x , y ] ]
       (p ⋆⟨ A ⟩ Functor.F-hom V.φ g ≡ h) ×
@@ -53,9 +54,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- No work between switches. Reuse x and its identity morphism.
   -- The abstract effect is exactly the incoming prefix p.
   reportIncomingLag : (∀ {c} → S (Category.id C {c})) →
-    BoundedObservation absorbBothLags effectsWithLags P (identityLag C)
+    BoundedObservation withLags effectsWithLags P (identityLag C)
   reportIncomingLag ids (((a , x) , p) , sp) =
-    alreadySafe (converseSpan I) S ids x ,
+    Span.alreadySafe (converseSpan I) S ids x ,
     Category.id C , (refl , refl) , p , sp , V.O.id ,
     (cong (λ u → p ⋆⟨ A ⟩ u) (Functor.F-id V.φ) ∙ Category.⋆IdR A p) ,
     (Functor.F-id V.j ∙ sym (Category.⋆IdL C (Category.id C)))
@@ -64,7 +65,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- The extra transition required outside that observation is now
   -- the identity. The report still includes the incoming prefix p.
   storeRecovery : Observability I S →
-    Trip absorbBothLags effectsWithLags (identityLag C)
+    Trip withLags effectsWithLags (identityLag C)
   storeRecovery obs (((a , x) , p) , _) {z} f with obs x f
   ... | y , g , k , sk , eq =
     (((z , y) , k) , sk) , Category.id C , (refl , refl) ,
@@ -75,10 +76,10 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- is an identity up to the paths p and q. Use them to move the
   -- stored recovery k back to z, keeping its budget evidence.
   recoverObservation : (∀ {a} → P (Category.id A {a})) →
-    Trip absorbBothLags effectsWithLags (identityLag C) →
+    Trip withLags effectsWithLags (identityLag C) →
     Observability I S
   recoverObservation ids report x {z} f
-    with report (alreadySafe I P ids x) f
+    with report (Span.alreadySafe I P ids x) f
   ... | (((w , y) , k) , sk) , d , (p , q) , _ , g , _ , eq =
     let t , st , e = subst (λ (u : Σ[ b ∈ Category.ob C ] C [ z , b ]) →
           Σ[ t ∈ C [ u .fst , V.concrete y ] ]
@@ -88,7 +89,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
          (P : Test A) (S : Test C) where
-  private skew = absorbBothLags I P S
+  private skew = withLags I P S
 
   -- Exact here concerns the external recovery in either direction.
   -- The stored prefixes may still advance both computations.

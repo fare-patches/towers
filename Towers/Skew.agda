@@ -23,10 +23,10 @@
     both lags when translating a transition. Associativity shows how
     to regroup three layers. Unitors explains the identity layer.
 
-    Totality asks where we can switch. LagAbsorption shows how to
-    include the advance to a safe point in the answer. ExactTrips
-    does this in both directions. Switching is now exact because
-    the next witness records the work needed to reach a safe point.
+    Totality asks where we can switch. Lagging.Span records
+    the advance to a safe point in the witness. Lagging.Implementation
+    does this in both directions. Each trip must account for the lag
+    left by the previous trip.
 
     Resumption is the return trip from observation to realization.
     How far can we advance while resuming? StrongResumption allows
@@ -59,7 +59,7 @@ open import Towers.Skew.Base public
 open import Towers.Skew.Soundness public
 open import Towers.Skew.Lag public
 open import Towers.Skew.Totality public
-open import Towers.Skew.LagAbsorption public
+open import Towers.Skew.Lagging.Span public
 open import Towers.Skew.Resumption public
 open import Towers.Skew.Excursion public
 open import Towers.Skew.Excursion.Properties public
@@ -75,7 +75,7 @@ open import Towers.Skew.Trip public
 open import Towers.Skew.UniqueExplanation public
 open import Towers.Skew.BoundedRoundtrips public
 open import Towers.Skew.Residual public
-open import Towers.Skew.ExactTrips public
+open import Towers.Skew.Lagging.Implementation public
 open import Towers.Skew.BoundedTrips public
 open import Towers.Skew.Associativity public
 open import Towers.Skew.Unitors public

@@ -34,7 +34,7 @@ open import Towers.Soundness using (soundCompose)
 open import Towers.Skew.Base
 open import Towers.Skew.Lag using (After; bind)
 open import Towers.Skew.Resumption using (SameStateResumption)
-open import Towers.Skew.Soundness using (isSkewSound)
+import Towers.Skew.Soundness as Skew
 open import Towers.Skew.Totality using (TotalObservation)
 
 open SkewImplementation
@@ -47,8 +47,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   composeExact .realize = realize U I⋆ realize L
   composeExact .observe = observe L I⋆ observe U
 
-  skewSoundExact : isSkewSound U → isSkewSound L →
-    isSkewSound composeExact
+  skewSoundExact : Skew.isSound U → Skew.isSound L →
+    Skew.isSound composeExact
   skewSoundExact (ur , uo) (lr , lo) =
     soundCompose (realize U) (realize L) ur lr ,
     isEmbedding-∘ (lo .fst) (P.embedding₁ (uo .fst)) ,

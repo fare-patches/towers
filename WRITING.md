@@ -12,7 +12,7 @@ why it matters for computations. If it solves a problem left open by
 another construction, say what gets stuck. Then give a small example
 in which the difficulty actually arises.
 
-For instance, here is one way to introduce [LagAbsorption](Towers/Skew/LagAbsorption.agda).
+For instance, here is one way to introduce [Lagging.Span](Towers/Skew/Lagging/Span.agda).
 
 > Can a debugger give an answer at every interruption if it can read
 > variables only at safe points? Yes, provided it can always reach one
@@ -46,6 +46,13 @@ Name the hypothesis that makes the conclusion possible. If dropping it
 breaks the result, say what goes wrong and link the counterexample.
 Distinguish what the proof needs from what we know to be necessary.
 For a special case, say what useful situation it excludes.
+
+## Give the same concept the same name
+
+Put the context in the module qualifier. Write `Implementation.isSound`
+and `Skew.isSound`. Explain the difference once, where it arises.
+An aligned implementation has one concrete leg to check. A skew
+implementation has two, one for observation and one for realization.
 
 ## Make the most of the symmetry of spans
 

@@ -11,9 +11,9 @@
 
   Each leg into the concrete computation must be a full embedding.
   Observation puts that leg on the left, so we exchange the legs
-  before applying isSound. For aligned implementations the same
-  proof works twice. Under comma composition even the choice of lag
-  can change the meaning (Towers.Counterexamples.IdentityLayer).
+  before applying Implementation.isSound. For aligned implementations
+  the same proof works twice. Under comma composition even the
+  choice of lag can change the meaning (Towers.Counterexamples.IdentityLayer).
 -}
 module Towers.Skew.Soundness where
 
@@ -21,19 +21,22 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Implementation
-open import Towers.Soundness
+import Towers.Soundness as Implementation
 open import Towers.Skew.Base
 
 open SkewImplementation
 
 module _ {ℓ} {A C : Computation {ℓ}} where
-  -- isSound tests the right leg. Both tests below must concern C.
-  isSkewSound : SkewImplementation A C → Type ℓ
-  isSkewSound I = isSound (realize I) × isSound (converseSpan (observe I))
+  -- Implementation.isSound tests the right leg. Put C on the right
+  -- for both tests.
+  isSound : SkewImplementation A C → Type ℓ
+  isSound I =
+    Implementation.isSound (realize I) ×
+    Implementation.isSound (converseSpan (observe I))
 
-  alignedSound : (I : Implementation A C) → isSound I →
-    isSkewSound (aligned I)
+  alignedSound : (I : Implementation A C) → Implementation.isSound I →
+    isSound (aligned I)
   alignedSound I sound = sound , sound
 
-skewSoundId : ∀ {ℓ} (C : Computation {ℓ}) → isSkewSound (aligned (idImpl C))
-skewSoundId C = alignedSound (idImpl C) (soundId {A = C})
+soundId : ∀ {ℓ} (C : Computation {ℓ}) → isSound (aligned (idImpl C))
+soundId C = alignedSound (idImpl C) (Implementation.soundId {A = C})
