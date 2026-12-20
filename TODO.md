@@ -29,7 +29,7 @@ the examples and counterexamples. The shared fixtures can be read in place.
 21. [ ] [Skew.Switch](Towers/Skew/Switch.agda)
 22. [ ] [Skew.Laws](Towers/Skew/Laws.agda)
 23. [ ] [Skew.Unitors](Towers/Skew/Unitors.agda)
-24. [ ] [Skew.Excursion.Properties](Towers/Skew/Excursion/Properties.agda)
+24. [x] [Skew.Excursion.Properties](Towers/Skew/Excursion/Properties.agda)
 25. [ ] [Skew.Transposition](Towers/Skew/Transposition.agda)
 26. [ ] [Skew.AlignedAdjunction](Towers/Skew/AlignedAdjunction.agda)
 27. [ ] [Examples.Skew](Towers/Examples/Skew.agda)
