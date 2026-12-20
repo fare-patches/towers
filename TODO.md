@@ -2,48 +2,77 @@
 
 ## Skew review order
 
-Start with the first unchecked file. Check it off when we finish discussing
-it. Each module follows its skew dependencies, including the ones used by
-the examples and counterexamples. The shared fixtures can be read in place.
+A check records a completed discussion. Keep it when a file moves.
+For later changes, list just the part to revisit beside the module
+that uses it. Check off a follow-up once we have discussed it.
+
+### Changes to revisit
+
+Checked against the recorded reviews at branch revision [5d9690c](https://github.com/fare-patches/towers/commit/5d9690cafbc60ac02bf9fc3b0dcdb5da5f1ba5f1).
+The bounds formerly in Budget now belong to the first review of
+BoundedExcursions. The shared Home/Away excursion was already discussed.
+
+- [ ] With **Soundness**, revisit [Base](Towers/Skew/Base.agda#L16) and
+  [aligned soundness](Towers/Soundness/Base.agda). What determines the
+  interpretation once both witnesses are fixed? Check the
+  [composition proofs](Towers/Soundness/Properties.agda) and
+  [unused bit](Towers/Examples/ObservationWitnesses.agda) alongside it.
+- [ ] With **SpotTrip**, revisit [identityLag](Towers/Skew/Lag.agda#L29).
+  Returning to the same state can still emit an event.
+- [ ] With **Composition.Unitors**, revisit
+  [withOutputLag](Towers/Skew/Lagging/Span.agda#L54). Which end of
+  the transition does the original witness supply?
+
+### Core modules
+
+Start with the first unchecked module. Dependencies come first.
 
 1. [x] [Comma](Towers/Comma.agda)
 2. [x] [Skew.Base](Towers/Skew/Base.agda)
 3. [x] [Skew.Lag](Towers/Skew/Lag.agda)
 4. [x] [Skew.Excursion](Towers/Skew/Excursion.agda)
-5. [x] [Skew.Composition](Towers/Skew/Composition.agda)
-6. [x] [Skew.Budget](Towers/Skew/Budget.agda)
-7. [x] [Skew.Totality](Towers/Skew/Totality.agda)
-8. [x] [Skew.Lagging.Span](Towers/Skew/Lagging/Span.agda)
-9. [ ] [Skew.BoundedExcursions](Towers/Skew/BoundedExcursions.agda)
-10. [ ] [Skew.Trip](Towers/Skew/Trip.agda)
-11. [ ] [Skew.Soundness](Towers/Skew/Soundness.agda)
-12. [ ] [Counterexamples.FullEmbeddings.Composition](Towers/Counterexamples/FullEmbeddings/Composition.agda)
-13. [ ] [Counterexamples.FullEmbeddings.WithLag](Towers/Counterexamples/FullEmbeddings/WithLag.agda)
-14. [ ] [Counterexamples.FullEmbeddings](Towers/Counterexamples/FullEmbeddings.agda)
-15. [ ] [Skew.BoundedTrips](Towers/Skew/BoundedTrips.agda)
-16. [ ] [Skew.SpotTrip](Towers/Skew/SpotTrip.agda)
-17. [ ] [Skew.BoundedSpotTrips](Towers/Skew/BoundedSpotTrips.agda)
-18. [ ] [Counterexamples.SkewSoundness](Towers/Counterexamples/SkewSoundness.agda)
-19. [ ] [Counterexamples.ExactComposition](Towers/Counterexamples/ExactComposition.agda)
-20. [ ] [Examples.Resumption](Towers/Examples/Resumption.agda)
-21. [ ] [Skew.Residual](Towers/Skew/Residual.agda)
-22. [ ] [Counterexamples.BranchChoice](Towers/Counterexamples/BranchChoice.agda)
-23. [ ] [Skew.Lagging.Implementation](Towers/Skew/Lagging/Implementation.agda)
-24. [ ] [Examples.Residual](Towers/Examples/Residual.agda)
-25. [ ] [Counterexamples.SpanAdjunction](Towers/Counterexamples/SpanAdjunction.agda)
-26. [ ] [Skew.Composition.Associativity](Towers/Skew/Composition/Associativity.agda)
-27. [ ] [Skew.Composition.Unitors](Towers/Skew/Composition/Unitors.agda)
-28. [x] [Skew.Excursion.Properties](Towers/Skew/Excursion/Properties.agda)
-29. [ ] [Skew.RoundtripRecovery](Towers/Skew/RoundtripRecovery.agda)
-30. [ ] [Skew.AlignedAdjunction](Towers/Skew/AlignedAdjunction.agda)
-31. [ ] [Examples.DisjointSafePoints](Towers/Examples/DisjointSafePoints.agda)
-32. [ ] [Counterexamples.TerminationSoundness](Towers/Counterexamples/TerminationSoundness.agda)
-33. [ ] [Counterexamples.IdentityLayer](Towers/Counterexamples/IdentityLayer.agda)
-34. [ ] [Skew.InterpretationViaObservation](Towers/Skew/InterpretationViaObservation.agda)
-35. [ ] [Skew.Functors](Towers/Skew/Functors.agda)
-36. [ ] [Skew.AdjunctionComposition](Towers/Skew/AdjunctionComposition.agda)
-37. [ ] [Examples.Adjunction](Towers/Examples/Adjunction.agda)
-38. [ ] [Skew](Towers/Skew.agda)
+5. [x] [Skew.Excursion.Properties](Towers/Skew/Excursion/Properties.agda)
+6. [x] [Skew.Composition](Towers/Skew/Composition.agda)
+7. [x] [Skew.Budget](Towers/Skew/Budget.agda)
+8. [x] [Skew.Totality](Towers/Skew/Totality.agda)
+9. [x] [Skew.Lagging.Span](Towers/Skew/Lagging/Span.agda)
+10. [ ] [Skew.BoundedExcursions](Towers/Skew/BoundedExcursions.agda)
+11. [ ] [Skew.Trip](Towers/Skew/Trip.agda)
+12. [ ] [Skew.Soundness](Towers/Skew/Soundness.agda)
+13. [ ] [Skew.BoundedTrips](Towers/Skew/BoundedTrips.agda)
+14. [ ] [Skew.SpotTrip](Towers/Skew/SpotTrip.agda)
+15. [ ] [Skew.BoundedSpotTrips](Towers/Skew/BoundedSpotTrips.agda)
+16. [ ] [Skew.Residual](Towers/Skew/Residual.agda)
+17. [ ] [Skew.Lagging.Implementation](Towers/Skew/Lagging/Implementation.agda)
+18. [ ] [Skew.Composition.Associativity](Towers/Skew/Composition/Associativity.agda)
+19. [ ] [Skew.Composition.Unitors](Towers/Skew/Composition/Unitors.agda)
+20. [ ] [Skew.RoundtripRecovery](Towers/Skew/RoundtripRecovery.agda)
+21. [ ] [Skew.AlignedAdjunction](Towers/Skew/AlignedAdjunction.agda)
+22. [ ] [Skew.InterpretationViaObservation](Towers/Skew/InterpretationViaObservation.agda)
+23. [ ] [Skew.Functors](Towers/Skew/Functors.agda)
+24. [ ] [Skew.AdjunctionComposition](Towers/Skew/AdjunctionComposition.agda)
+25. [ ] [Skew](Towers/Skew.agda)
+
+### Examples and counterexamples
+
+Read these alongside the claims they test or after the core modules.
+Read shared fixtures where they are used.
+
+1. [ ] [Counterexamples.FullEmbeddings](Towers/Counterexamples/FullEmbeddings.agda)
+2. [ ] [Counterexamples.FullEmbeddings.Composition](Towers/Counterexamples/FullEmbeddings/Composition.agda)
+3. [ ] [Counterexamples.FullEmbeddings.WithLag](Towers/Counterexamples/FullEmbeddings/WithLag.agda)
+4. [ ] [Counterexamples.SkewSoundness](Towers/Counterexamples/SkewSoundness.agda)
+5. [ ] [Counterexamples.ExactComposition](Towers/Counterexamples/ExactComposition.agda)
+6. [ ] [Examples.Resumption](Towers/Examples/Resumption.agda)
+7. [ ] [Counterexamples.BranchChoice](Towers/Counterexamples/BranchChoice.agda)
+8. [ ] [Examples.Residual](Towers/Examples/Residual.agda)
+9. [ ] [Counterexamples.SpanAdjunction](Towers/Counterexamples/SpanAdjunction.agda)
+10. [ ] [Examples.DisjointSafePoints](Towers/Examples/DisjointSafePoints.agda)
+11. [ ] [Counterexamples.TerminationSoundness](Towers/Counterexamples/TerminationSoundness.agda)
+12. [ ] [Counterexamples.IdentityLayer](Towers/Counterexamples/IdentityLayer.agda)
+13. [ ] [Examples.Adjunction](Towers/Examples/Adjunction.agda)
+
+### Before merging
 
 - [ ] Before merging [the skew work](https://github.com/fare/towers/issues/2),
   run `make check` and review the examples and counterexamples alongside
@@ -66,7 +95,7 @@ the examples and counterexamples. The shared fixtures can be read in place.
   contributions with a reader who missed the design discussions in mind.
   Explain the problem, give an example, then explain what each witness
   records and where each hypothesis matters. Follow the
-  [comment conventions](NAMING.md#principles). Keep Cubical
+  [comment conventions](WRITING.md). Keep Cubical
   examples independent of Towers.
 - [ ] **After merging `skew-implementation`**, email Roland Baumann.
   Link the merged work and ask how his lax maps for removing identity
