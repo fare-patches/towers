@@ -13,6 +13,25 @@
   Ordinary span composition U I⋆ L asks for equality of the middle
   states. Comma composition asks for a transition in the specified
   direction. See Baumann2025, §§2.3 and 4.2, in towers.bib.
+
+  What does “a natural transformation from F π₁ to G π₂” mean here?
+  Pick one composite witness w = ((x , y) , d). We can read two
+  bytecode states from it. For observation, the first is where the
+  machine stopped and the second is where we can read the variables.
+
+      π₁ picks x. Apply F (View.j U) to get the first middle state.
+      π₂ picks y. Apply G (View.φ L) to get the second middle state.
+
+  What takes us from the first state to the second? We already
+  have it. It is d, the lag stored in w.
+
+  Now let both layers advance. Catching up before the advance or
+  catching up afterwards must give the same middle transition.
+  That is the agreement we require of every change of witness.
+
+  The lags, one per witness, are the components of the natural
+  transformation. The agreement is its naturality law. Both are
+  already there in the definition of the comma category.
 -}
 module Towers.Comma where
 

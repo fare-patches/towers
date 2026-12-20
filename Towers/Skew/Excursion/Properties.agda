@@ -15,11 +15,21 @@
   after. Here we recover each law by holding the other switch fixed.
   The same argument works with machine and interpreter interchanged.
 
-  Categorically, commute is naturality for the transformation from
-  the functor selecting the initial machine state to the one selecting
-  the final machine state. These are the outer legs of the comma
-  composite of observe and realize (Baumann2025, §4.2). The components
-  are exactly the machine transitions returned by takeHome.
+  For an excursion through the abstract computation, a request
+  records an observation, a realization and a source transition
+  between their source states. These requests are the objects of
+  the comma composite of observe and realize (Baumann2025, §4.2).
+
+  The request also gives us two machine states. What machine
+  transition connects them? This time we have to supply an answer.
+  That is what takeHome does. When we change where we switch,
+  commute says the answers agree after accounting for the work
+  we shifted onto or off the machine.
+
+  Thus we have two natural transformations. The one built into the
+  comma category has the source transitions as components. The one
+  between its outer legs has the machine transitions returned by
+  takeHome as components. Its naturality law is precisely commute.
 -}
 module Towers.Skew.Excursion.Properties where
 

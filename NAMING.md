@@ -31,6 +31,8 @@ and [module guidelines](https://github.com/agda/cubical/blob/cd2edd6d92eab909f2d
   and what that means for computations. Assume the reader understands
   computing and knows no category theory. Give a short example, then
   relate the result to familiar mathematics and prior work where relevant.
+  When naming a categorical construction, say which computational
+  data and laws the reader already knows by other names.
 * Explain witnesses and variables where introduced.
   Keep equations concise. Cite prior work by key from [towers.bib](towers.bib).
 
