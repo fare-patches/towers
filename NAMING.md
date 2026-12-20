@@ -119,9 +119,6 @@ goes from the earlier meaning to the later one.
 * [`isSkewSound`](Towers/Skew/Soundness.agda) requires both legs into C
   to be full embeddings, the right leg of realization and the left leg
   of observation. The two spans can still disagree on a shared state.
-* [`composeExact`](Towers/Skew/Exact.agda) matches middle states by a path
-  in each direction. It preserves skew soundness but may leave
-  [both apexes empty](Towers/Examples/Skew.agda).
 * [`isEffectMeaningUnique`](Towers/Skew/EffectMeaning.agda) says that
   every concrete run from a fixed realization to a fixed observation
   has exactly one abstract interpretation, including its evidence.
@@ -173,10 +170,6 @@ goes from the earlier meaning to the later one.
   same effect as the transition followed by the allowed final lag.
   [The chain example](Towers/Examples/Residual.agda) skips a state
   that has no representative in either direction.
-* [`UnitCell` and `CounitCell`](Towers/Skew/Adjunction.agda) are span maps
-  from the abstract identity to realization followed by observation,
-  and from observation followed by realization to the concrete identity.
-  These use exact span composition.
 * [`Resumption`](Towers/Skew/Resumption.agda) reaches a realization of
   the exact observed meaning. `resumePrefix` then uses prefix completeness
   to realize an abstract transition with possible overshoot.
@@ -236,6 +229,15 @@ goes from the earlier meaning to the later one.
   removing an identity layer is left adjoint to inserting it on the
   left, and right adjoint to inserting it on the right. The lag
   compares the displaced endpoints and retains its simplicity witness.
+
+### Counterexamples
+
+* [`composeExact`](Towers/Counterexamples/ExactComposition.agda) matches
+  middle states by a path. Both apexes can be empty even when
+  [comma composition succeeds](Towers/Examples/Skew.agda).
+* [`UnitCell` and `CounitCell`](Towers/Counterexamples/SpanAdjunction.agda)
+  use ordinary span composition. Together they force all realizations
+  of one abstract state to agree on the concrete state.
 
 ## Homonyms
 

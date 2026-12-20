@@ -2,12 +2,10 @@ module Towers.Skew where
 
 open import Towers.Skew.Base public
 open import Towers.Skew.Soundness public
-open import Towers.Skew.Adjunction public
 open import Towers.Skew.Lag public
 open import Towers.Skew.Totality public
 open import Towers.Skew.Prefix public
 open import Towers.Skew.Resumption public
-open import Towers.Skew.Exact public
 open import Towers.Skew.Realization public
 open import Towers.Skew.Counit public
 open import Towers.Skew.Transposition public

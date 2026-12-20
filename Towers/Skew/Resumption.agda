@@ -1,8 +1,8 @@
 {-
   Resuming a particular observation calls for one compatible realization.
   The concrete transition moves forward from the observed state to the
-  selected representative. The ordinary span counit in Skew.Adjunction
-  identifies all matching representatives.
+  selected representative. A runtime can choose a representation
+  it can reach, even when other representations are inaccessible.
   TransitionRealization allows the caller to specify the destination.
 -}
 module Towers.Skew.Resumption where

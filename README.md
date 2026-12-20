@@ -17,6 +17,9 @@ make check
 `Towers/` and typechecks it with warnings treated as errors. If Agda 2.8.0
 is installed as `agda-2.8`, run `make check AGDA=agda-2.8`.
 
+The full check includes examples and counterexamples. Import
+`Towers.Skew` to use the skew implementation theory without loading either.
+
 [cubical]: https://github.com/fare-patches/cubical/tree/6e060dc0af1a7357a760f9117f2c9bd4f8dc58ef
 
 ## Implementations

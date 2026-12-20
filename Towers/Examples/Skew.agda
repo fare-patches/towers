@@ -1,8 +1,8 @@
 {-
   Two flags can be set independently and never cleared. The upper layer
   uses 10 in both directions. The lower layer observes at 00 and realizes
-  at 11. Neither exact composite has a single witness. The comma composite
-  retains 00 → 10 on the way up and 10 → 11 on the way down.
+  at 11. The comma composite retains 00 → 10 on the way up and
+  10 → 11 on the way down.
 -}
 module Towers.Examples.Skew where
 
@@ -16,15 +16,11 @@ open import Cubical.Data.Empty using (⊥)
 open import Cubical.Data.Unit using (Unit; tt)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
-open import Cubical.Categories.Functors.Constant
-open import Cubical.Categories.Instances.BinProduct
-import Cubical.Categories.Span.Base as S
 open import Towers.Counterexamples.Fixtures.Effects using (Silent)
-open import Towers.Counterexamples.Fixtures.Return using (Bottom)
+open import Towers.Counterexamples.Fixtures.TwoFlags
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
-open import Towers.Skew.Exact using (composeExact)
 open import Towers.Skew.Realization
 open import Towers.Skew.Budget
 open import Towers.Skew.Totality
@@ -36,32 +32,6 @@ open import Towers.Observation.Properties using (observableId)
 
 open SkewImplementation
 open TransitionRealization
-
-private
-  M = Bottom ×C Bottom
-
-  mid : Category.ob M
-  mid = true , false
-
-  upper : SkewImplementation Silent M
-  upper = aligned (S.span Silent (𝟙⟨ Silent ⟩) (Constant Silent M mid))
-
-  lower : SkewImplementation M Silent
-  lower .observe =
-    S.span Silent (𝟙⟨ Silent ⟩) (Constant Silent M (false , false))
-  lower .realize = S.span Silent (Constant Silent M (true , true)) (𝟙⟨ Silent ⟩)
-
-  -- Exact composition requires matching middle states. Here the
-  -- upper safe point lies strictly between the two lower ones.
-  exact = composeExact upper lower
-
-noExactObservation : View.O.ob (observe exact) → ⊥
-noExactObservation z =
-  true≢false (sym (cong (λ (x : Category.ob M) → x .fst) (z .snd)))
-
-noExactRealization : View.O.ob (realize exact) → ⊥
-noExactRealization z =
-  true≢false (sym (cong (λ (x : Category.ob M) → x .snd) (z .snd)))
 
 private
   E : TransitionRealization upper

@@ -1,16 +1,19 @@
 {-
-  When adjacent layers share safe points, we can compose their spans
-  by path pullback in each direction. Exact matching preserves both
-  full embeddings. Observation and resumption may require the lower
-  layer to realize a middle transition to reach a shared safe point.
+  Exact composition requires matching middle states. With independently
+  chosen safe points it can lose every observation and realization.
+  The two flags below admit a forward transition through 10, yet
+  neither 00 nor 11 equals 10. Towers.Examples.Skew checks that comma
+  composition can use both transitions.
 
-  Independently chosen safe points may never coincide. Towers.Examples.Skew
-  exhibits two layers with no exact matches in either direction.
-  Towers.Skew.Composition allows a forward transition between them.
+  Exact matching preserves soundness even in this empty case. The
+  positive results for observation and resumption require the lower
+  layer to realize the transition needed to reach a shared safe point.
 -}
-module Towers.Skew.Exact where
+module Towers.Counterexamples.ExactComposition where
 
-open import Cubical.Foundations.Prelude
+open import Cubical.Foundations.Prelude hiding (lower)
+open import Cubical.Data.Bool using (true≢false)
+open import Cubical.Data.Empty using (⊥)
 open import Cubical.Data.Sigma
 open import Cubical.Functions.Embedding using (isEmbedding-∘)
 open import Cubical.Categories.Category
@@ -85,3 +88,15 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   ... | w , k , sk , match , _ =
     ((r , w) , sym match) , e , (g ⋆⟨ C ⟩ View.effect (realize L) k) ,
     combine g _ sg sk
+
+private
+  open import Towers.Counterexamples.Fixtures.TwoFlags
+  exact = composeExact upper lower
+
+noExactObservation : View.O.ob (observe exact) → ⊥
+noExactObservation z =
+  true≢false (sym (cong (λ (x : Category.ob M) → x .fst) (z .snd)))
+
+noExactRealization : View.O.ob (realize exact) → ⊥
+noExactRealization z =
+  true≢false (sym (cong (λ (x : Category.ob M) → x .snd) (z .snd)))
