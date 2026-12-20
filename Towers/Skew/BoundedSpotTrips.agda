@@ -36,10 +36,10 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 
   -- Q limits the change at home in A. S limits recovery away in C.
   BoundedSpotTripAt : TransitionCorrespondence I → Test A → Test C → R.ob → Type ℓ
-  BoundedSpotTripAt rel Q S = SpotTripAt I (withReportTest I rel Q) S
+  BoundedSpotTripAt rel Q S = SpotTripAt I (withShortTranslation I rel Q) S
 
   BoundedSpotTrip : TransitionCorrespondence I → Test A → Test C → Type ℓ
-  BoundedSpotTrip rel Q S = SpotTrip I (withReportTest I rel Q) S
+  BoundedSpotTrip rel Q S = SpotTrip I (withShortTranslation I rel Q) S
 
   -- An immediate request to switch back is the case f = identity.
   spotTripFromBoundedReturnability :
@@ -47,7 +47,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     (∀ {x} → P (Category.id C {x})) → BoundedReturnability I rel P Q S →
     BoundedSpotTrip rel Q S
   spotTripFromBoundedReturnability {rel} {S = S} {Q} ids travel r =
-    spotTripFromTrip I {withReportTest I rel Q} {S} r (travel r (Category.id C) ids)
+    spotTripFromTrip I {withShortTranslation I rel Q} {S} r (travel r (Category.id C) ids)
 
   -- Ask report about the identity at r. The only concrete work left
   -- is recovery d, so bound applies directly after removing the identity.

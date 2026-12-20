@@ -64,10 +64,11 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   observedEffects : ExcursionThroughConcrete I → TransitionCorrespondence I
   observedEffects = realizedEffects (reverseSkew I)
 
-  -- Impose a budget on the chosen report h. Other explanations of
-  -- the same transition may still exceed that budget.
-  withReportTest : TransitionCorrespondence I → Test A → TransitionCorrespondence I
-  withReportTest rel Q r o h d = Q h × rel r o h d
+  -- Q says how short the chosen transition h at home must be.
+  -- It applies to the translation of the entire transition d away,
+  -- including recovery. Other translations of d may exceed the budget.
+  withShortTranslation : TransitionCorrespondence I → Test A → TransitionCorrespondence I
+  withShortTranslation rel Q r o h d = Q h × rel r o h d
 
   -- Starting at r, the concrete transition f stops at z. Choose an
   -- observation o reachable by a recovery k passing S. Report h for

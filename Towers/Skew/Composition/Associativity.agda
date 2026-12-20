@@ -12,7 +12,7 @@
   Reassociation is an isomorphism of spans. It acts in opposite
   directions on observations and realizations because we compose
   the layers in opposite orders. After regrouping the witnesses
-  and answers, boundedTripAssoc proves agreement by reflexivity.
+  and answers, shortTripAssoc proves agreement by reflexivity.
 -}
 module Towers.Skew.Composition.Associativity where
 
@@ -76,7 +76,7 @@ module _ {ℓ} {A M N C : Computation {ℓ}}
 open SkewImplementation
 open SpanIso using (forward; backward)
 
-module BoundedTripAssociativity {ℓ} {A M N C : Computation {ℓ}}
+module ShortTripAssociativity {ℓ} {A M N C : Computation {ℓ}}
     (U : SkewImplementation A M) (V : SkewImplementation M N)
     (L : SkewImplementation N C) (upM downM : Test M) (upN downN : Test N)
     (u : TransitionCorrespondence U)
@@ -109,8 +109,8 @@ module BoundedTripAssociativity {ℓ} {A M N C : Computation {ℓ}}
   -- three explanations t, s and p.
   answerAssoc : (output : Test A) (recovery : Test C) →
     (r : R.ob) {z : Category.ob C} (f : C [ R.concreteState r , z ]) →
-    Iso (BoundedTrip X.composite x output recovery r f)
-        (BoundedTrip Y.composite y output recovery
+    Iso (ShortTrip X.composite x output recovery r f)
+        (ShortTrip Y.composite y output recovery
           (realizationAssoc .forward ⟅ r ⟆) f)
   answerAssoc _ _ _ _ .Iso.fun (o , k , sk , h , sh , n , t , m , s , p) =
     (observationAssoc .backward ⟅ o ⟆) , k , sk , h , sh , m , (n , t , s) , p
@@ -138,8 +138,8 @@ module BoundedTripAssociativity {ℓ} {A M N C : Computation {ℓ}}
 
     -- first and second use the very same three switching procedures.
     -- After repacking the answer they compute identically, hence refl.
-    boundedTripAssoc : (r : R.ob) {z : Category.ob C}
+    shortTripAssoc : (r : R.ob) {z : Category.ob C}
       (f : C [ R.concreteState r , z ]) (sf : input f) →
       Iso.fun (answerAssoc output recovery r f) (first r f sf) ≡
       second (realizationAssoc .forward ⟅ r ⟆) f sf
-    boundedTripAssoc r f sf = refl
+    shortTripAssoc r f sf = refl

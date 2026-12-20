@@ -78,7 +78,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away
   WeakSpotTrip Q S = SpotTrip (λ _ _ h _ → Q h) S
 
   StrongSpotTrip : TransitionCorrespondence I → Test Home → Type ℓ
-  StrongSpotTrip rel Q = SpotTrip (withReportTest I rel Q) (identityLag Away)
+  StrongSpotTrip rel Q = SpotTrip (withShortTranslation I rel Q) (identityLag Away)
 
   -- A pending request needs the same starting state in Away. This
   -- alone says nothing about which effects occurred on the way back.

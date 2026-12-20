@@ -1,9 +1,9 @@
 {-
-  How much work can we hand off to another computation? A bounded
-  trip specifies which transitions we accept as input, how far we
-  may advance to reach a safe point, and what we may report as
-  output. To stack two layers we must account for the work left
-  over from the previous trip.
+  How much work can we hand off to another computation? A ShortTrip
+  brings home a short translation of everything we did while away.
+  The work needed to reach a safe point has its own recovery budget.
+  BoundedReturnability guarantees a ShortTrip for every request
+  within the input budget.
 
   Suppose a debugger reports at most ten bytecode steps. Resuming
   on the machine may previously have required two bytecode steps
@@ -34,18 +34,18 @@ open SkewImplementation
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewView I
 
-  -- Of the reports h allowed by the correspondence, only the one
-  -- we choose for this trip must pass the output test.
-  BoundedTrip : TransitionCorrespondence I → Test A → Test C →
+  -- For a request f, recovery bounds the extra work k while away.
+  -- The output test bounds the transition h we bring home for f ⋆ k.
+  ShortTrip : TransitionCorrespondence I → Test A → Test C →
     (r : R.ob) {z : Category.ob C} → C [ R.concreteState r , z ] → Type ℓ
-  BoundedTrip rel output recovery =
-    Trip I (withReportTest I rel output) recovery
+  ShortTrip rel output recovery =
+    Trip I (withShortTranslation I rel output) recovery
 
   -- The input test applies to f alone. Every admitted f needs an answer.
   BoundedReturnability : TransitionCorrespondence I → Test C → Test A → Test C → Type ℓ
   BoundedReturnability rel input output recovery =
     (r : R.ob) {z : Category.ob C} (f : C [ R.concreteState r , z ]) →
-    input f → BoundedTrip rel output recovery r f
+    input f → ShortTrip rel output recovery r f
 
   -- A bound on the recovery alone says nothing about its meaning.
   BoundsEffects : TransitionCorrespondence I → Test C → Test A → Type ℓ
