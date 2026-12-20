@@ -20,9 +20,10 @@
     Base separates observation from realization. Towers.Comma and
     Composition connect adjacent layers through middle transitions.
     Budget restricts the allowed lags. BoundedExcursions counts
-    both lags when translating a transition. Composition.Properties
-    shows why regrouping layers preserves the answer and what
-    removing an identity layer can lose.
+    both lags when translating a transition. Composition.Associativity
+    shows why regrouping layers preserves the answer.
+    Composition.Unitors explains what removing an identity layer
+    can lose.
 
     Totality asks where we can switch. Lagging.Span records
     the advance to a safe point in the witness. Lagging.Implementation
@@ -77,4 +78,5 @@ open import Towers.Skew.Lagging.Implementation public
 open import Towers.Skew.BoundedTrips public
 open import Towers.Skew.SpotTrip public
 open import Towers.Skew.BoundedSpotTrips public
-open import Towers.Skew.Composition.Properties public
+open import Towers.Skew.Composition.Associativity public
+open import Towers.Skew.Composition.Unitors public
