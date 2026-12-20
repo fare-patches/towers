@@ -63,13 +63,13 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 
   -- The recovery must select a concrete transition. At its endpoint
   -- mere observability suffices because the witness is unique.
-  observeAtCheckpoint : {rel : TransitionCorrespondence I} {S : Test C} →
+  observeAtSafePoint : {rel : TransitionCorrespondence I} {S : Test C} →
     isEmbedding O.concreteState → hasUniqueExplanation rel →
     ((r : R.ob) {z : Category.ob C} → C [ R.concreteState r , z ] →
       Σ[ c ∈ Category.ob C ] Σ[ k ∈ C [ z , c ] ] S k ×
         PT.∥ View.ObservationWitness (converseSpan (observe I)) c ∥₁) →
     ForwardObservation I rel S
-  observeAtCheckpoint {rel} {S} emb unique stop =
+  observeAtSafePoint {rel} {S} emb unique stop =
     observeFromRecovery {rel} {S} unique λ r {z} f →
       let c , k , sk , exists = stop r f
           o , p = PT.rec (isEmbedding→hasPropFibers emb c) (λ w → w) exists

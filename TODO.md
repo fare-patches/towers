@@ -35,7 +35,7 @@ the examples and counterexamples. The shared fixtures can be read in place.
 27. [ ] [Examples.DisjointSafePoints](Towers/Examples/DisjointSafePoints.agda)
 28. [ ] [Counterexamples.TerminationSoundness](Towers/Counterexamples/TerminationSoundness.agda)
 29. [ ] [Counterexamples.IdentityLayer](Towers/Counterexamples/IdentityLayer.agda)
-30. [ ] [Skew.CheckpointInterpretation](Towers/Skew/CheckpointInterpretation.agda)
+30. [ ] [Skew.InterpretationViaObservation](Towers/Skew/InterpretationViaObservation.agda)
 31. [ ] [Skew.Functors](Towers/Skew/Functors.agda)
 32. [ ] [Skew.AdjunctionComposition](Towers/Skew/AdjunctionComposition.agda)
 33. [ ] [Examples.Adjunction](Towers/Examples/Adjunction.agda)

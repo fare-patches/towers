@@ -54,7 +54,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   absorbLag : Implementation A C
   absorbLag = restrictedCommaCompose (idImpl A) I S
 
-  -- A checkpoint we already have needs no advance. This is also
+  -- If we are already at a safe point, we need no advance. This is
   -- how insertLeft in Skew.Unitors inserts an identity layer.
   withIdentityPrefix : (∀ {a} → S (Category.id A {a})) →
     View.O.ob I → View.O.ob absorbLag

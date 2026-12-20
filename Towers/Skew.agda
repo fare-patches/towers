@@ -25,7 +25,7 @@
     Totality asks where we can switch. LagAbsorption shows how to
     include the advance to a safe point in the answer. ExactSwitching
     does this in both directions. Switching is now exact because
-    the next checkpoint records the work still to do.
+    the next witness records the work needed to reach a safe point.
 
     Resumption asks whether we can continue at the meaning just
     observed. Residual asks how much of the next request remains
@@ -34,8 +34,9 @@
 
     Soundness asks whether a concrete state determines its meaning
     in each direction separately. ForwardObservation asks how to
-    explain a concrete transition. UniqueExplanation fixes both
-    checkpoints before asking whether the explanation is unique.
+    explain a concrete transition. UniqueExplanation fixes the
+    realization and observation witnesses before asking whether
+    the explanation is unique.
     Counterexamples.IdentityLayer shows how this can hold even
     when soundness fails. ReturnBounds limits how far we can
     advance when we switch straight back.
@@ -43,7 +44,7 @@
     Excursion compares different choices of when to switch.
     RoundtripRecovery asks what survives translation there and back.
     AlignedAdjunction gives sufficient conditions for an aligned
-    implementation. CheckpointInterpretation shows how to interpret
+    implementation. InterpretationViaObservation shows how to interpret
     a transition that ends where we can resume but cannot yet observe.
     Functors relates exact round trips to ordinary adjunctions.
     AdjunctionComposition gives conditions for stacking these laws.
@@ -60,7 +61,7 @@ open import Towers.Skew.Excursion public
 open import Towers.Skew.Excursion.Properties public
 open import Towers.Skew.RoundtripRecovery public
 open import Towers.Skew.AlignedAdjunction public
-open import Towers.Skew.CheckpointInterpretation public
+open import Towers.Skew.InterpretationViaObservation public
 open import Towers.Skew.Functors public
 open import Towers.Skew.Composition public
 open import Towers.Skew.Budget public

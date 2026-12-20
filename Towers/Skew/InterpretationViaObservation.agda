@@ -7,15 +7,16 @@
 
   A debugger might find a result in a register on resumption but
   only read it after a store. Arrange to finish the store, interpret
-  the entire transition up to that checkpoint, then account for any
+  the entire transition up to that safe point, then account for any
   remaining abstract work.
 
-  checkpoint chooses the observation. The concrete delay and abstract
-  comparison must agree with changes of destination. These are the
-  two naturality conditions used below. Recovery of the original
-  transition and bounds on the extra work are separate obligations.
+  observationAtSafePoint chooses a witness for each realization.
+  The concrete delay and abstract comparison must agree with changes
+  of destination. These are the two naturality conditions used below.
+  Recovering the original transition and bounding the extra work
+  are separate obligations.
 -}
-module Towers.Skew.CheckpointInterpretation where
+module Towers.Skew.InterpretationViaObservation where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Categories.Category
@@ -41,37 +42,37 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- Only the fully faithful part of observation soundness is needed.
   -- The witnesses at both ends of the extended transition are already known.
   module _ (ff : isFullyFaithful O.j) (T : Functor R R)
-           (checkpoint : Functor R O)
-           (delay : NatTrans R.j (O.j ∘F checkpoint))
-           (compare : NatTrans (O.φ ∘F checkpoint) (R.φ ∘F T)) where
+           (observationAtSafePoint : Functor R O)
+           (delay : NatTrans R.j (O.j ∘F observationAtSafePoint))
+           (compare : NatTrans (O.φ ∘F observationAtSafePoint) (R.φ ∘F T)) where
     private
       read = alignedRealization (observe I) ff
       -- Both endpoints are now observations. Full faithfulness of the
       -- leg into C lets read recover the change of observations and
       -- project it into A.
       report : ∀ o r →
-        C [ O.concreteState o , O.concreteState (checkpoint ⟅ r ⟆) ] →
-        A [ O.abstractState o , O.abstractState (checkpoint ⟅ r ⟆) ]
-      report o r = read .takeHome o (checkpoint ⟅ r ⟆)
+        C [ O.concreteState o , O.concreteState (observationAtSafePoint ⟅ r ⟆) ] →
+        A [ O.abstractState o , O.abstractState (observationAtSafePoint ⟅ r ⟆) ]
+      report o r = read .takeHome o (observationAtSafePoint ⟅ r ⟆)
 
-    -- Delay after f in C, report from o to checkpoint r, then follow
-    -- compare in A to the meaning of T r. All three steps go forward.
-    interpretViaCheckpoint : TransitionInterpretation I T
-    interpretViaCheckpoint .takeHome o r f =
+    -- After f in C, take delay to the safe point and observe there.
+    -- Then follow compare in A to the meaning of T r.
+    interpretViaObservation : TransitionInterpretation I T
+    interpretViaObservation .takeHome o r f =
       report o r (f C.⋆ delay ⟦ r ⟧) A.⋆ compare ⟦ r ⟧
-    interpretViaCheckpoint .before {o} {o'} u r f =
+    interpretViaObservation .before {o} {o'} u r f =
       cong (A._⋆ compare ⟦ r ⟧)
         (cong (report o r) (C.⋆Assoc _ f _) ∙
          read .before u _ (f C.⋆ delay ⟦ r ⟧)) ∙ A.⋆Assoc _ _ _
-    -- Changing r by v changes both the chosen checkpoint and T r.
+    -- Changing r by v changes both the chosen safe point and T r.
     -- Move v past delay, use the switch law for read, then move the
-    -- change of checkpoint past compare.
-    interpretViaCheckpoint .after o {r} {r'} v f =
+    -- change of safe point past compare.
+    interpretViaObservation .after o {r} {r'} v f =
       let g = f C.⋆ delay ⟦ r ⟧
           h = report o r g
           eq = C.⋆Assoc f (R.concreteTransition v) _ ∙
             cong (f C.⋆_) (N-hom delay v) ∙ sym (C.⋆Assoc f _ _)
       in cong (A._⋆ compare ⟦ r' ⟧)
-           (cong (report o r') eq ∙ read .after o (F-hom checkpoint v) g) ∙
+           (cong (report o r') eq ∙ read .after o (F-hom observationAtSafePoint v) g) ∙
          A.⋆Assoc h _ _ ∙ cong (h A.⋆_) (N-hom compare v) ∙
          sym (A.⋆Assoc h _ _)

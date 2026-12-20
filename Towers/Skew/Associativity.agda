@@ -1,7 +1,7 @@
 {-
   Grouping three layers in either order gives the same answer to a
   switch request, including the work at both interfaces. We show
-  how to regroup the checkpoints, then the answers, and finally
+  how to regroup the witnesses, then the answers, and finally
   that the switching procedures themselves agree.
 
   For example, group a compiler with a bytecode interpreter first,

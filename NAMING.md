@@ -19,6 +19,9 @@ and [module guidelines](https://github.com/agda/cubical/blob/cd2edd6d92eab909f2d
 * When the domain or codomain of an implementation, call a category a **computation**,
   its objects **states** and its morphisms **transitions**. Use **transition**
   even for a composite. Distinct sequences can have the same composite.
+* Call a state where we can switch levels a **safe point**. Specify
+  **safe point for observation** or **safe point for realization** when
+  the distinction matters. A witness relates states at the two levels.
 * Use camelCase. CapitalizeTypes, start terms and lemmas with lowercase,
   and prefix propositional properties with `is`. For existence properties,
   distinguish mere existence (`isTotal`) from choices (`SplitTotal`).

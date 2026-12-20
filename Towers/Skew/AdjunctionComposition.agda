@@ -53,7 +53,7 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
     open SkewView L renaming (R to RL; O to OL)
     open SkewView B.composite
     module M = Category M
-    -- Both witnesses contain one checkpoint per layer. The order
+    -- Each composite witness includes one witness per layer. The order
     -- follows the direction of travel, down for r and up for o.
     upperR : R.ob → RU.ob
     upperR (((r , _) , _) , _) = r

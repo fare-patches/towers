@@ -11,7 +11,7 @@
   The first example gives an adjunction up to a simple advance.
   The second can realize transitions but cannot recover the erased
   event by a silent advance. The last two constructions exercise
-  Skew.AdjunctionComposition and Skew.CheckpointInterpretation respectively.
+  Skew.AdjunctionComposition and Skew.InterpretationViaObservation respectively.
 -}
 module Towers.Examples.Adjunction where
 
@@ -175,42 +175,42 @@ observedEvent :
 observedEvent = refl
 
 open import Towers.Skew.Soundness
-open import Towers.Skew.CheckpointInterpretation
+open import Towers.Skew.InterpretationViaObservation
 open import Towers.Soundness using (soundId)
 
 -- Realization keeps the flag, observation reports it set. Each
 -- interpretation is sound on its own. The delay actually sets the
 -- concrete flag, reconciling their meanings without erasing the event.
 private
-  checkpointLayer = fromFunctors finish (𝟙⟨ A ⟩)
+  safePointLayer = fromFunctors finish (𝟙⟨ A ⟩)
 
-checkpointSound : isSkewSound checkpointLayer
-checkpointSound = soundId {A = A} , (λ _ _ → idEquiv _ .snd) ,
+safePointSound : isSkewSound safePointLayer
+safePointSound = soundId {A = A} , (λ _ _ → idEquiv _ .snd) ,
   (λ _ _ → idEquiv _ .snd)
 
 -- Here the machine actually stores the flag. To interpret a
--- transition, first set it at the destination. The resulting
--- checkpoint reports the required meaning without further change.
-checkpointAdjunction : AdjunctionUpToSimple checkpointLayer simple simple
+-- transition, first set it at the destination. At that safe point
+-- we can observe the required meaning without further change.
+safePointAdjunction : AdjunctionUpToSimple safePointLayer simple simple
   finish setFlag
-checkpointAdjunction .down .takeHome o r h =
+safePointAdjunction .down .takeHome o r h =
   setFlag ⟦ o ⟧ ⋆⟨ A ⟩ h
-checkpointAdjunction .down .before {o} {o′} f r h =
+safePointAdjunction .down .before {o} {o′} f r h =
   sym (Category.⋆Assoc A (setFlag ⟦ o ⟧) (Functor.F-hom finish f) h) ∙
   cong (λ k → k ⋆⟨ A ⟩ h) (sym (NatTrans.N-hom setFlag f)) ∙
   Category.⋆Assoc A f (setFlag ⟦ o′ ⟧) h
-checkpointAdjunction .down .after o g h =
+safePointAdjunction .down .after o g h =
   sym (Category.⋆Assoc A (setFlag ⟦ o ⟧) h g)
-checkpointAdjunction .up =
-  interpretViaCheckpoint checkpointLayer (checkpointSound .snd .snd)
+safePointAdjunction .up =
+  interpretViaObservation safePointLayer (safePointSound .snd .snd)
     finish finish
     (record { N-ob = NatTrans.N-ob setFlag
             ; N-hom = NatTrans.N-hom setFlag })
     (record { N-ob = NatTrans.N-ob (idTrans finish)
             ; N-hom = NatTrans.N-hom (idTrans finish) })
-checkpointAdjunction .abstractSimple _ = refl
-checkpointAdjunction .concreteSimple _ = refl
-checkpointAdjunction .abstractRoundtripRecovery _ _ h =
+safePointAdjunction .abstractSimple _ = refl
+safePointAdjunction .concreteSimple _ = refl
+safePointAdjunction .abstractRoundtripRecovery _ _ h =
   ΣPathP (refl , Category.⋆IdR Effects _)
-checkpointAdjunction .concreteRoundtripRecovery _ _ f =
+safePointAdjunction .concreteRoundtripRecovery _ _ f =
   ΣPathP (refl , Category.⋆IdR Effects _)

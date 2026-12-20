@@ -99,8 +99,8 @@ private
   -- Reuse the destination and overshoot returned by start.
   -- Both paths already end at c, so both continuations can be empty.
   result =
-    let checkpoint , _ , overshoot , _ = start
-    in continue checkpoint {b} {c} overshoot lag
+    let nextWitness , _ , overshoot , _ = start
+    in continue nextWitness {b} {c} overshoot lag
          (c , ≤-refl , ≤-refl , refl , isProp≤ _ _)
 
 secondRequestNeedsNoWork : result .snd .fst ≡ Category.id M {c}

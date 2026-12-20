@@ -1,5 +1,5 @@
 {-
-  Can we read a concrete checkpoint unambiguously? We ask this
+  Can we read a concrete safe point unambiguously? We ask this
   separately for observation and realization. On either side, a
   concrete state has at most one witness, and a concrete transition
   between witnessed states has exactly one corresponding transition

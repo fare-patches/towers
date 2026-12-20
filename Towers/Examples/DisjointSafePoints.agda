@@ -145,7 +145,7 @@ private
   reports = observedEffects layer read
 
   setSecond : ForwardObservation layer reports down
-  setSecond = observeAtCheckpoint layer {reports} {down}
+  setSecond = observeAtSafePoint layer {reports} {down}
     (skewSoundId M .snd .fst)
     (observationExplainsUniquely layer read)
     (λ r {z} f → (z .fst , true) , ((λ x → x) , (λ _ → tt)) , refl ,
@@ -167,7 +167,7 @@ bothFlagsReported :
   in h ≡ (first ⋆⟨ M ⟩ second)
 bothFlagsReported = refl
 
--- Supply both checkpoints directly. No concrete work occurs between
+-- Supply both witnesses directly. No concrete work occurs between
 -- them, but the composed observation must still report both lags.
 bothLagsObserved :
   F.observation (observationId M) (observationId M) .takeHome

@@ -7,9 +7,9 @@
 
   Suppose a debugger reports at most ten bytecode steps. Resuming
   on the machine may previously have required two bytecode steps
-  after the last source checkpoint. The source debugger must be
+  after the last source safe point. The source debugger must be
   prepared to explain twelve steps. Any further work it needs to
-  reach a source checkpoint comes out of its own recovery budget.
+  reach a source safe point comes out of its own recovery budget.
 
   Start with switchCompose for one direction. twoWaySwitchCompose applies
   it twice with the layers in opposite orders. The tests may express

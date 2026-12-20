@@ -1,6 +1,7 @@
 {-
   Two flags can be set independently and never cleared. The upper
-  safe point 10 lies between the lower checkpoints 00 and 11.
+  layer uses 10 in both directions. The lower layer uses 00 as its
+  safe point for observation and 11 as its safe point for realization.
 -}
 module Towers.Counterexamples.Fixtures.TwoFlags where
 

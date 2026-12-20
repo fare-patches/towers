@@ -34,7 +34,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewView I
 
   -- A correspondence can admit several explanations of a transition, or
-  -- none. A switch needs one explanation at the checkpoint it reaches.
+  -- none. A switch needs one explanation at the safe point it reaches.
   -- r fixes the start and o the finish at both levels. The next
   -- arguments are the proposed abstract explanation h and the
   -- concrete transition f it explains.
