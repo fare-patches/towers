@@ -4,10 +4,17 @@
   when each layer knows only its immediate neighbours? The modules
   below give conditions under which switching works through a tower.
 
-  A debugger may read bytecode halfway through a source statement.
-  An interpreter can finish it to report the source state. Resuming
-  on the machine may require a different bytecode boundary. We keep
-  both advances, even when the layers share no safe point.
+  Suppose the machine stops halfway through x := x + 1. We can
+  reconstruct the bytecode state. The sum is on the stack, but
+  x still holds its old value. The source debugger can only stop
+  between statements. With the machine paused, we interpret the
+  bytecode store and report the new value of x.
+
+  To resume, we translate that source state back to bytecode.
+  Suppose the machine can restart only after the first load of
+  the next statement. We interpret that load, install the resulting
+  state on the machine and resume there. The store is the slack
+  on observation. The load is the slack on realization.
 
   Read the imports below in order, starting with the spans in
   Towers.Implementation. The two plain imports point to definitions
