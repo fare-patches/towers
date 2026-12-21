@@ -41,6 +41,11 @@ the identity layer remembers where we stopped. The comma construction
 keeps the transition from there to the safe point. A pullback would
 require the two points to coincide.
 
+Name public operations for what they do in a computation. Give the
+categorical name in a comment beside the construction. Introduce the
+general abstraction into the proof when it makes the proof easier to
+follow or lets several results share an argument.
+
 Cite relevant prior work by key from [towers.bib](towers.bib).
 Keep the explanation of a construction where it is defined.
 

@@ -1,16 +1,27 @@
 {-
-  Translate a transition to the other computation and back. What
-  must survive? We require the original transition followed by a
-  prescribed advance. The destination determines that advance,
-  independently of how we got there.
+  Fix an observation o at the start and a realization r at the
+  finish. Each gives us both an abstract and a concrete state.
+  We pair two translations of transitions between those states.
+  Going down implements an abstract transition. Going up interprets
+  a concrete transition and may advance the destination.
 
-  Resuming a program may set a flag. Translating a transition there
-  and back may add the flag update, but must still account for every
-  event before it. Both translations must agree on which update it is.
+  What can a round trip change? We require the original transition
+  followed by a prescribed advance. We choose that advance once
+  for each r, independently of the starting observation, the
+  transition and which way we translate first.
 
-  With identity advance we prove that translation gives a bijection
-  between transitions with these endpoints. For functors
-  this is the hom formulation of an adjunction (Skew.Functors).
+  In Examples.Adjunction the concrete computation omits a flag.
+  Observation always reports it set, even when we chose a realization
+  with the flag unset. We cannot go from set to unset. Advancing
+  the destination to set the flag makes interpretation possible.
+  The advance is silent in the concrete computation, so a separate
+  event must survive the round trip.
+
+  AdjunctionUpToSimple requires both recovery laws and checks
+  the same advance against the budgets on both sides. If the
+  advance is the identity, exactRoundtripIso proves that the two
+  translations are inverse for every o and r. When both crossings
+  come from functors, this gives an adjunction (Skew.Functors).
 -}
 module Towers.Skew.RoundtripRecovery where
 
@@ -34,22 +45,23 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     module A = Category A
     module C = Category C
 
-    -- Keep the same witnesses. Exchange abstract and concrete transitions.
+    -- An ordinary excursion through C starts at a realization and
+    -- ends at an observation. Here we need the same o and r as on
+    -- the way down. Exchange the computations while keeping o first
+    -- and r last. Only the abstract destination moves, to that of T r.
     interpreting : Functor R R → SkewImplementation C A
     interpreting T .observe = S.converseSpan (observe I)
     interpreting T .realize = S.span R R.concreteLeg (R.abstractLeg ∘F T)
 
-  -- Keep the original observation o and realization r as endpoints.
-  -- Read the concrete transition ending at r as an abstract transition
-  -- ending at the meaning of T r. This is why interpreting changes
-  -- the abstract leg of realization while retaining its concrete leg.
+  -- Reuse the excursion laws so moving either switch still commutes
+  -- with translation. Here the work between switches is concrete.
   TransitionInterpretation : Functor R R → Type ℓ
   TransitionInterpretation T = ExcursionThroughAbstract (interpreting T)
 
-  -- advance assigns each r a transition to T r. Naturality says that
-  -- advancing before a change of representation agrees with advancing
-  -- after it, using T on the change. P and S test the abstract and
-  -- concrete projections of that same transition.
+  -- T chooses the new realization. advance says how to reach it.
+  -- For a change g from r to s, we can take g then advance at s,
+  -- or advance at r then take T g. Naturality says these agree.
+  -- P tests the abstract part of the advance, S the concrete part.
   record AdjunctionUpToSimple (P : Test A) (S : Test C)
       (T : Functor R R) (advance : NatTrans (𝟙⟨ R ⟩) T) : Type ℓ where
     no-eta-equality
