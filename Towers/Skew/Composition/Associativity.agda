@@ -1,18 +1,25 @@
 {-
-  Does it matter which two layers we compose first? For three layers
-  that meet the trip budgets at both interfaces, either grouping
-  gives the same answer to a trip request. Only the packaging of
-  the intermediate transitions and their lags changes.
+  We regroup three implementation layers from (U V) L to U (V L)
+  by moving the parentheses around the same three witnesses and
+  the same two lags. We can therefore build a tower in either
+  order without changing which trips are possible.
 
-  Group a compiler with a bytecode interpreter first, or group the
-  interpreter with a machine emulator first. The debugger reports
-  the same source transition and needs the same machine work to
-  reach a safe point.
+  Interrupt a computation halfway through a store. To report what
+  happened at source level, a debugger consults an emulator, an
+  interpreter and a compiler. Whether we package the interpreter
+  with the emulator or with the compiler, the emulator still decides
+  first how much machine work to finish before reporting back.
 
-  Reassociation is an isomorphism of spans. It acts in opposite
-  directions on observations and realizations because we compose
-  the layers in opposite orders. After regrouping the witnesses
-  and answers, shortTripAssoc proves agreement by reflexivity.
+  restrictedCommaAssoc gives an isomorphism of spans. For a given
+  departure and request, answerAssoc pairs up all possible answers,
+  even if some requests have none.
+
+  shortTripAssoc says more. Fix a procedure for choosing a return
+  in each layer. At each interface the next layer must accept the
+  departure lag followed by the transition it receives. Under these
+  budget conditions, both groupings choose the very same answer,
+  including all intermediate work. Once we regroup the witnesses,
+  Agda proves this by reflexivity.
 -}
 module Towers.Skew.Composition.Associativity where
 
@@ -39,9 +46,11 @@ module _ {ℓ} {A M N C : Computation {ℓ}}
     left = restrictedCommaCompose (restrictedCommaCompose U V P) L Q
     right = restrictedCommaCompose U (restrictedCommaCompose V L Q) P
 
-    -- x, y, z are the three layer witnesses. Keep d in M with its
-    -- evidence p and e in N with q. Move the two agreements s and t
-    -- with their respective interfaces when regrouping f, g and h.
+    -- x, y, z witness crossings of U, V, L. The lags d in M and
+    -- e in N travel with proofs p and q that they fit their budgets.
+    -- When the crossings advance by f, g, h, the commuting squares
+    -- s and t say the two layers at each interface agree on the
+    -- transition there, including the lag.
     reassociate : Functor (View.W left) (View.W right)
     reassociate .F-ob ((((((x , y) , d) , p) , z) , e) , q) =
       (((x , (((y , z) , e) , q)) , d) , p)
@@ -104,9 +113,10 @@ module ShortTripAssociativity {ℓ} {A M N C : Computation {ℓ}}
   observationAssoc =
     restrictedCommaAssoc (observe L) (observe V) (observe U) upN upM
 
-  -- Repackage an answer without choosing new work. Keep the recovery
-  -- k, the report h, the intermediate transitions n and m, and the
-  -- three explanations t, s and p.
+  -- Fix how we left (r) and what we did away (f). Repackage the
+  -- return o, keeping recovery k and translation h with their
+  -- budget proofs sk and sh. L, V, U translate in turn to n, m, h.
+  -- Their proofs t, s, p move with the transitions they explain.
   answerAssoc : (output : Test A) (recovery : Test C) →
     (r : Going.ob) {z : Category.ob C} (f : C [ Going.awayState r , z ]) →
     Iso (ShortTrip X.composite x output recovery r f)
@@ -119,6 +129,10 @@ module ShortTripAssociativity {ℓ} {A M N C : Computation {ℓ}}
   answerAssoc _ _ _ _ .Iso.sec _ = refl
   answerAssoc _ _ _ _ .Iso.ret _ = refl
 
+  -- below, center and upper choose returns for L, V and U.
+  -- At N, addN shows that the stored lag (downN) followed by
+  -- the translation from L (workN) fits what V accepts (middleN).
+  -- At M, addM does the same for V and U.
   module _ {input recovery : Test C} {workN middleN : Test N}
            {workM middleM : Test M} {output : Test A}
            (addM : ComposableTests {C = M} downM workM middleM)
