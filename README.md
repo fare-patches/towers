@@ -138,8 +138,8 @@ the work needed to reach that safe point. The [omitted event](Towers/Counterexam
 shows why the first guarantee alone cannot supply the second.
 
 For skew implementations, start with the two crossings in
-[Skew.Base](Towers/Skew/Base.agda). The [reading guide](Towers/Skew.agda)
-follows them through interpretation, return trips, composition and bounds.
+[Skew.Base](Towers/Skew/Base.agda). The [imports in Towers.Skew](Towers/Skew.agda)
+double as a reading guide, with prerequisites first.
 Import `Towers.Skew` for the core theory or individual modules as needed.
 
 Some aligned modules re-export their definitions and proofs together.
