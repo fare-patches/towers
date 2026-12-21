@@ -14,7 +14,13 @@
   destination if it respects changes of witness and both budgets.
   Neither result requires unique lifts or coverage of every state.
 
-  This constructs AdjunctionUpToSimple. The crucial link to the
+  Given weak interpretability, ordinary interpretability amounts
+  to having an excursion that preserves identities. Check only
+  what happens when we switch straight back at the same witness.
+  Excursion.before then fixes the answer on every lift.
+
+  This constructs AdjunctionUpToSimple when we have both directions
+  and the prescribed advance. The crucial link to the
   span is computes in Towers.Interpretation. On every witness
   transition, translating one projection gives the other.
 -}
@@ -30,7 +36,7 @@ open import Cubical.Categories.NaturalTransformation.Base
 open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Interpretability using (Interpretability; StrongInterpretability; strong→ordinary)
+open import Towers.Interpretability using (WeakInterpretability; Interpretability; StrongInterpretability; strong→ordinary)
 open import Towers.Interpretation using (module Meaning)
 open import Towers.Skew.Base
 open import Towers.Skew.Excursion
@@ -43,6 +49,31 @@ open AdjunctionUpToSimple
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open DirectionalView I
   private module A = Category A
+
+  -- How much must we check for an independently supplied excursion?
+  -- At each witness x, switching straight back through that very
+  -- witness must translate doing nothing to doing nothing.
+  PreservesIdentities : ExcursionThroughConcrete (aligned I) → Type ℓ
+  PreservesIdentities E = ∀ x → E .takeHome x x (Category.id C) ≡ A.id
+
+  -- Move the switch past g using Excursion.before. All that remains
+  -- to translate is the identity at the destination.
+  respectsSpanFromIdentities : (E : ExcursionThroughConcrete (aligned I)) →
+    PreservesIdentities E → ∀ {x y} (g : W [ x , y ]) →
+    E .takeHome x y (concreteTransition g) ≡ abstractTransition g
+  respectsSpanFromIdentities E ids {x} {y} g =
+    cong (E .takeHome x y) (sym (Category.⋆IdR C _)) ∙
+    E .before g y (Category.id C) ∙
+    cong (A._⋆_ (abstractTransition g)) (ids y) ∙ A.⋆IdR _
+
+  -- Conversely, weak interpretability supplies existence. Since E
+  -- respects each lift, any two lifts over the same input agree.
+  interpretabilityFromExcursion : WeakInterpretability I →
+    (E : ExcursionThroughConcrete (aligned I)) → PreservesIdentities E →
+    Interpretability I
+  interpretabilityFromExcursion full E ids =
+    full , Meaning.necessary I (λ {x} {y} → E .takeHome x y)
+      (respectsSpanFromIdentities E ids)
 
   module _ (read : Interpretability I) where
     private module U = Meaning.Descent I (read .fst) (read .snd)
@@ -73,6 +104,17 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
       ((g : W [ x , y ]) → translate (concreteTransition g) ≡ abstractTransition g) →
       translate ≡ observationFromInterpretability .takeHome x y
     uniqueTranslation x y = U.unique {x} {y}
+
+    preservesIdentities : PreservesIdentities observationFromInterpretability
+    preservesIdentities x = F-id U.meaning {x}
+
+    -- Thus checking only these immediate returns suffices to rule
+    -- out any alternative translation of longer transitions.
+    uniqueFromIdentities : (E : ExcursionThroughConcrete (aligned I)) →
+      PreservesIdentities E → ∀ x y →
+      E .takeHome x y ≡ observationFromInterpretability .takeHome x y
+    uniqueFromIdentities E ids x y =
+      uniqueTranslation x y (E .takeHome x y) (respectsSpanFromIdentities E ids)
 
     -- To prove an equality we may use any lift g of f. Translating
     -- back reads the other projection of that very same g.
