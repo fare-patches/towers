@@ -21,7 +21,7 @@ that uses it. Check off a follow-up once we have discussed it.
   [composition proofs](Towers/Interpretability/Properties.agda) and
   [unused bit on a state](Towers/Examples/ObservationWitnesses.agda) alongside
   the [unused bit on a lift](Towers/Counterexamples/Confusion.agda).
-- [ ] With **SpotTrip**, revisit [identityLag](Towers/Skew/Lag.agda#L29).
+- [x] With **SpotTrip**, revisit [identityLag](Towers/Skew/Lag.agda#L29).
   Returning to the same state can still emit an event.
 - [ ] With **Composition.Unitors**, revisit
   [withOutputLag](Towers/Skew/Lagging/Span.agda#L54). Which end of
@@ -47,7 +47,7 @@ Start with the first unchecked module. Dependencies come first.
 14. [x] [Skew.Interpretability.Aligned](Towers/Skew/Interpretability/Aligned.agda)
 15. [x] [Skew.Interpretability.Composition](Towers/Skew/Interpretability/Composition.agda)
 16. [x] [Skew.BoundedTrips](Towers/Skew/BoundedTrips.agda)
-17. [ ] [Skew.SpotTrip](Towers/Skew/SpotTrip.agda)
+17. [x] [Skew.SpotTrip](Towers/Skew/SpotTrip.agda)
 18. [ ] [Skew.BoundedSpotTrips](Towers/Skew/BoundedSpotTrips.agda)
 19. [ ] [Skew.Residual](Towers/Skew/Residual.agda)
 20. [ ] [Skew.Lagging.Implementation](Towers/Skew/Lagging/Implementation.agda)
