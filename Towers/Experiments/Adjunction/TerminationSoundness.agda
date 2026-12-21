@@ -19,7 +19,7 @@ open import Towers.Counterexamples.TerminationSoundness using (module StoppedMac
 open StoppedMachine
 open import Towers.Skew.Base using (aligned)
 open import Towers.Skew.Slack using (identitySlack)
-open import Towers.Experiments.Adjunction.RoundtripRecovery using (AdjunctionUpToSimple)
+open import Towers.Experiments.Adjunction.Base using (AdjunctionUpToSimple)
 open import Towers.Experiments.Adjunction.AlignedAdjunction using (alignedAdjunction)
 
 stuckAdjunction : AdjunctionUpToSimple (aligned stuck)

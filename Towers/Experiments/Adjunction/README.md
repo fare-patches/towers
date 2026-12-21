@@ -12,7 +12,7 @@ matching transition and related destination. Which hypotheses bridge
 that gap? Which transitions, including slack, count as observable?
 
 The general [roundtrip law](../../Skew/Excursion.agda) stays in the core.
-[RoundtripRecovery](RoundtripRecovery.agda) asks for recovery in both
+[AdjunctionUpToSimple](Base.agda) asks for recovery in both
 directions, allowing a prescribed advance.
 [AlignedAdjunction](AlignedAdjunction.agda) derives the laws from
 interpretability in both directions for a shared span.

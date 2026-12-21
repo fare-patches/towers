@@ -45,7 +45,7 @@ open import Towers.Implementation
 open import Towers.Skew.Base
 open import Towers.Skew.Excursion
 open import Towers.Test
-open import Towers.Experiments.Adjunction.RoundtripRecovery
+open import Towers.Experiments.Adjunction.Base
 
 open SkewImplementation
 open Excursion
@@ -110,9 +110,9 @@ module _ {ℓ} {A C : Computation {ℓ}}
       functorAdjunction .abstractSimple a = idsA
       functorAdjunction .concreteSimple a =
         subst S (sym (Functor.F-id R)) idsC
-      functorAdjunction .abstractRoundtripRecovery c a h =
+      functorAdjunction .abstractRoundtrip c a h =
         Iso.ret adjIso h ∙ sym (Category.⋆IdR A h)
-      functorAdjunction .concreteRoundtripRecovery c a f =
+      functorAdjunction .concreteRoundtrip c a f =
         Iso.sec adjIso f ∙ sym (Category.⋆IdR C f) ∙
         cong (λ g → f ⋆⟨ C ⟩ g) (sym (Functor.F-id R))
 
@@ -152,7 +152,7 @@ module _ {ℓ} {A C : Computation {ℓ}}
     observeTriangle c =
       sym (U .before (η ⟦ c ⟧) (O ⟅ c ⟆) C.id) ∙
       cong (U .takeHome c (O ⟅ c ⟆)) (C.⋆IdR _) ∙
-      e .abstractRoundtripRecovery c (O ⟅ c ⟆) A.id ∙ A.⋆IdL _
+      e .abstractRoundtrip c (O ⟅ c ⟆) A.id ∙ A.⋆IdL _
 
     -- Start instead at R a. Follow η there by the realization of ε.
     -- This must implement exactly the advance at a.
@@ -162,4 +162,4 @@ module _ {ℓ} {A C : Computation {ℓ}}
     realizeTriangle a =
       sym (D .after (R ⟅ a ⟆) (ε ⟦ a ⟧) A.id) ∙
       cong (D .takeHome (R ⟅ a ⟆) (T ⟅ a ⟆)) (A.⋆IdL _) ∙
-      e .concreteRoundtripRecovery (R ⟅ a ⟆) a C.id ∙ C.⋆IdL _
+      e .concreteRoundtrip (R ⟅ a ⟆) a C.id ∙ C.⋆IdL _

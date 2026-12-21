@@ -45,7 +45,7 @@ open import Towers.Interpretability using (WeakInterpretability; Interpretabilit
 open import Towers.Interpretation using (module Meaning)
 open import Towers.Skew.Base
 open import Towers.Skew.Excursion
-open import Towers.Experiments.Adjunction.RoundtripRecovery
+open import Towers.Experiments.Adjunction.Base
 
 open Functor
 open Excursion
@@ -195,9 +195,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
       adjunctionFromInterpretability .up = interpretationWithAdvance
       adjunctionFromInterpretability .abstractSimple = p
       adjunctionFromInterpretability .concreteSimple = s
-      adjunctionFromInterpretability .abstractRoundtripRecovery x y h =
+      adjunctionFromInterpretability .abstractRoundtrip x y h =
         cong (A._⋆ step y) (recoverConcrete (converseSpan I) write read x y h)
-      adjunctionFromInterpretability .concreteRoundtripRecovery x y f =
+      adjunctionFromInterpretability .concreteRoundtrip x y f =
         realizeHere .after x (δ ⟦ y ⟧) (obs .takeHome x y f) ∙
         cong (λ k → k ⋆⟨ C ⟩ concreteTransition (δ ⟦ y ⟧)) (recoverConcrete I read write x y f)
 

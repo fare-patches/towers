@@ -29,7 +29,7 @@ open import Cubical.Categories.NaturalTransformation.Base
 open import Towers.Implementation
 open import Towers.Skew.Base
 open import Towers.Skew.Excursion
-open import Towers.Experiments.Adjunction.RoundtripRecovery
+open import Towers.Experiments.Adjunction.Base
 open import Towers.Experiments.Adjunction.AlignedAdjunction using (alignedRealization)
 
 open SkewImplementation

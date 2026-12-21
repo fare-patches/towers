@@ -22,7 +22,7 @@ open import Towers.Counterexamples.IdentityLayer using (module FlagLayer)
 open FlagLayer
 open import Cubical.Categories.NaturalTransformation.Base
 open import Cubical.Foundations.Equiv using (idEquiv)
-open import Towers.Experiments.Adjunction.RoundtripRecovery
+open import Towers.Experiments.Adjunction.Base
 open import Towers.Experiments.Adjunction.AlignedAdjunction
 
 -- Each identity layer translates exactly. In the composite we may

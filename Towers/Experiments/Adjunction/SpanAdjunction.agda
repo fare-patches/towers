@@ -19,7 +19,7 @@
   to the observed concrete state. Together they force functionality
   on states before we even ask for the triangle laws. These are
   maps of spans under pullback composition, a different requirement
-  from translating transitions as in Experiments.Adjunction.RoundtripRecovery.
+  from translating transitions as in Experiments.Adjunction.Base.
 -}
 module Towers.Experiments.Adjunction.SpanAdjunction where
 

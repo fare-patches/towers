@@ -35,7 +35,7 @@ open import Towers.Experiments.Adjunction.Functors
 open import Towers.Skew.Excursion
 open import Towers.Test
 open import Towers.Skew.Excursion.Properties
-open import Towers.Experiments.Adjunction.RoundtripRecovery
+open import Towers.Experiments.Adjunction.Base
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Counterexamples.Fixtures.Events using (Events; Silent)
 
@@ -75,9 +75,9 @@ delayed .up .before _ _ _ = refl
 delayed .up .after _ _ _ = refl
 delayed .abstractSimple _ = refl
 delayed .concreteSimple _ = refl
-delayed .abstractRoundtripRecovery _ _ h =
+delayed .abstractRoundtrip _ _ h =
   ΣPathP (refl , sym (Category.⋆IdR Events (h .snd)))
-delayed .concreteRoundtripRecovery _ _ f = sym (Category.⋆IdR Events f)
+delayed .concreteRoundtrip _ _ f = sym (Category.⋆IdR Events f)
 
 -- From true there is no transition to false, even silently.
 noExactInterpretation : TransitionInterpretation layer (𝟙⟨ A ⟩) → ⊥
@@ -120,12 +120,12 @@ noSilentReturn : (there : Events [ tt , tt ] → Silent [ tt , tt ])
 noSilentReturn there back advance silent recover =
   true≢false (sym silent ∙ sym (recover true) ∙ recover false)
 
-noSilentRoundtripRecovery :
+noSilentRoundtrip :
   (T : Functor Events Events) (δ : NatTrans (𝟙⟨ Events ⟩) T) →
   AdjunctionUpToSimple lossy idle (λ _ → Unit) T δ → ⊥
-noSilentRoundtripRecovery T δ e =
+noSilentRoundtrip T δ e =
   noSilentReturn (e .down .takeHome tt tt) (interpretTransition e tt tt)
-    (δ ⟦ tt ⟧) (e .abstractSimple tt) (e .abstractRoundtripRecovery tt tt)
+    (δ ⟦ tt ⟧) (e .abstractSimple tt) (e .abstractRoundtrip tt tt)
 
 open import Cubical.Foundations.Equiv using (idEquiv; isEquiv)
 open import Cubical.Foundations.Isomorphism using (iso; isoToIsEquiv)
@@ -216,7 +216,7 @@ safePointAdjunction .up =
             ; N-hom = NatTrans.N-hom (idTrans finish) })
 safePointAdjunction .abstractSimple _ = refl
 safePointAdjunction .concreteSimple _ = refl
-safePointAdjunction .abstractRoundtripRecovery _ _ h =
+safePointAdjunction .abstractRoundtrip _ _ h =
   ΣPathP (refl , Category.⋆IdR Events _)
-safePointAdjunction .concreteRoundtripRecovery _ _ f =
+safePointAdjunction .concreteRoundtrip _ _ f =
   ΣPathP (refl , Category.⋆IdR Events _)

@@ -28,7 +28,7 @@
   are inverse for each o and r. When observation and realization come
   from functors, Experiments.Adjunction.Functors turns this into an ordinary adjunction.
 -}
-module Towers.Experiments.Adjunction.RoundtripRecovery where
+module Towers.Experiments.Adjunction.Base where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism using (Iso; iso)
@@ -83,13 +83,13 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     field
       -- Realize the source transition h from observation o to
       -- realization r, then interpret the transition up to T r.
-      abstractRoundtripRecovery : ∀ o r →
+      abstractRoundtrip : ∀ o r →
         Roundtrip A C (down .takeHome o r) (interpretTransition o r)
           (R.abstractTransition (advance ⟦ r ⟧))
 
       -- Starting in C, interpretation already ends at T r. Realize
       -- there. The concrete part of the same advance must suffice.
-      concreteRoundtripRecovery : ∀ o r →
+      concreteRoundtrip : ∀ o r →
         Roundtrip C A (interpretTransition o r) (down .takeHome o (T ⟅ r ⟆))
           (R.concreteTransition (advance ⟦ r ⟧))
 
@@ -111,7 +111,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
                 (C [ O.concreteState o , R.concreteState r ])
   exactRoundtripIso adj o r = iso
     (adj .down .takeHome o r) (interpretTransition adj o r)
-    (λ f → adj .concreteRoundtripRecovery o r f ∙
+    (λ f → adj .concreteRoundtrip o r f ∙
       cong (C._⋆_ f) (Functor.F-id R.concreteLeg) ∙ C.⋆IdR f)
-    (λ h → adj .abstractRoundtripRecovery o r h ∙
+    (λ h → adj .abstractRoundtrip o r h ∙
       cong (A._⋆_ h) (Functor.F-id R.abstractLeg) ∙ A.⋆IdR h)

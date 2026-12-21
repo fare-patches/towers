@@ -33,7 +33,7 @@ open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Budget
 open import Towers.Skew.Excursion
-open import Towers.Experiments.Adjunction.RoundtripRecovery
+open import Towers.Experiments.Adjunction.Base
 
 open SkewImplementation
 open Excursion
@@ -203,17 +203,17 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
     adjunctionCompose .concreteSimple r = lo .concreteSimple (lowerR r)
     -- Starting in A, the lower round trip yields wrap o r k. Factoring
     -- recovers k, leaving just the upper round trip to account for.
-    adjunctionCompose .abstractRoundtripRecovery o r h =
+    adjunctionCompose .abstractRoundtrip o r h =
       let k = hi .down .takeHome (upperO o) (upperR r) h
       in cong (interpretTransition hi (upperO o) (upperR r))
-           (cong (factor o r) (lo .abstractRoundtripRecovery (lowerO o) (lowerR r)
+           (cong (factor o r) (lo .abstractRoundtrip (lowerO o) (lowerR r)
              ((upSlack o M.⋆ k) M.⋆ downSlack r)) ∙
             retEq (wrap o r , unique o r) k) ∙
-         hi .abstractRoundtripRecovery (upperO o) (upperR r) h
+         hi .abstractRoundtrip (upperO o) (upperR r) h
     -- Starting in C, the upper round trip appends d. The square
     -- exchanges d followed by next r for the old slack followed by e.
     -- This restores the whole lower interpretation for its round trip.
-    adjunctionCompose .concreteRoundtripRecovery o r f =
+    adjunctionCompose .concreteRoundtrip o r f =
       let k = middle o r f
           s = upSlack o
           d = RU.concreteTransition (δ ⟦ upperR r ⟧)
@@ -221,9 +221,9 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
       in cong (lo .down .takeHome (lowerO o) (V ⟅ lowerR r ⟆))
            (cong (M._⋆ next r)
              (cong (s M.⋆_)
-                (hi .concreteRoundtripRecovery (upperO o) (upperR r) k)
+                (hi .concreteRoundtrip (upperO o) (upperR r) k)
               ∙ sym (M.⋆Assoc s k d)) ∙
             M.⋆Assoc _ d _ ∙ cong ((s M.⋆ k) M.⋆_) (sym (square r)) ∙
             sym (M.⋆Assoc _ _ e) ∙ secEq (wrap o r , unique o r)
               (interpretTransition lo (lowerO o) (lowerR r) f)) ∙
-         lo .concreteRoundtripRecovery (lowerO o) (lowerR r) f
+         lo .concreteRoundtrip (lowerO o) (lowerR r) f

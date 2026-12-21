@@ -183,7 +183,7 @@ module _ {ℓ} (C : Computation {ℓ}) where
       ConcreteTransitions[R,O] ⇒ AbstractTransitions[R,O]
 
   Notice the swapped endpoints. These two translations do not
-  compose directly. Experiments.Adjunction.RoundtripRecovery pairs the first with
+  compose directly. Experiments.Adjunction.Base pairs the first with
   an interpretation that keeps O and R in the same order.
 
   When observation and realization are functors, these two operations
