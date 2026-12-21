@@ -1,9 +1,9 @@
 {-
   We add lags to a skew implementation by extending each
   observation and realization witness with a short transition
-  from the current state to the safe point of the original
-  witness. We include all such extensions, leaving both
-  computations unchanged.
+  from the starting state to the safe point of the original
+  witness. We include all such extensions.
+  Remarkably, the two computations themselves are unchanged.
 
   This lets us make every concrete state observable, every
   abstract state realizable, or both, provided we can always
