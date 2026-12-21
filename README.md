@@ -70,17 +70,25 @@ Strong interpretability also makes the evidence unique.
 and [recover their aligned definitions](Towers/Skew/Interpretability/Aligned.agda)
 for a shared span with its own correspondence.
 
-With [canonical interpretability](Towers/Skew/Canonical/Base.agda), the
-concrete transition between safe points at the bottom determines the
-abstract transition at the top. We need no extra bookkeeping to identify
-the realization at the start or the observation at the end. A final
-snapshot alone can still leave the history ambiguous.
+**Why recover the witnesses?** Ordinary interpretability tells us what
+the computation did, given the endpoint witnesses. A reflective computation
+may use those witnesses and the transition witness as data when changing
+the implementation at runtime. For instance, to migrate a running program,
+we might consult a witness that records where the compiler put the live
+variables of an inlined call.
 
-**When is canonicality worth requiring?** For ordinary use we want to
-know what the computation did. Once we fix the endpoint witnesses,
-ordinary interpretability already tells us that. Canonicality lets us
-reconstruct the witnesses themselves without saving them separately.
-Whether we need to do so depends on what those witnesses record.
+Given the concrete transition and both endpoint witnesses,
+**StrongInterpretability** lets us reconstruct the transition witness.
+[CanonicalInterpretability](Towers/Skew/Canonical/Base.agda) also lets us
+recover the endpoint witnesses at safe points. Neither property recovers
+a past transition from a final snapshot or proves a migration correct.
+
+We can therefore trade storage for reconstruction. Keeping the concrete
+representation rich enough for reflection may cost time and space
+throughout execution. When we reflect, reconstructing a witness may cost
+more than reading a saved copy. Neither property bounds these costs.
+
+What would we lose by discarding a witness we cannot reconstruct?
 
 * An [unused bit](Towers/Examples/ObservationWitnesses.agda) gives us
   different witnesses for the same abstract answer.

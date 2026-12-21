@@ -5,10 +5,13 @@
   transition, both endpoint witnesses and the evidence relating
   the transitions. No separate record of those choices is needed.
 
-  Usually we only want the abstract transition. Once we fix the
-  realization and observation, ordinary interpretability gives us
-  that. Ruling out an unused bit in either witness buys us nothing
-  unless we want to reconstruct the witnesses themselves.
+  A reflective computation migrating a running program might use
+  an observation witness to locate live variables in registers.
+  Strong interpretability takes that witness as input. Canonical
+  interpretability lets us dispense with saving it separately.
+  We may pay for that saving twice, by maintaining a suitable
+  representation as we compute and by reconstructing the witness
+  when we reflect.
 
   A choice of lag, however, can change the answer.
   Suppose a debugger can read a variable now or after the next

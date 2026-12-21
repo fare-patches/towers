@@ -13,15 +13,20 @@
   faithfulness of the concrete leg j. All three fix the endpoint
   witnesses in advance.
 
-  If we only want the number of copies printed, ordinary
-  Interpretability suffices. An unused bit on a safe point witness
-  or on a lift makes the bookkeeping ambiguous even when everyone
-  agrees on the number of copies.
+  Ordinary Interpretability suffices to count copies. A reflective
+  computation replacing the print service at runtime might also use
+  the lift to see which print jobs correspond to which device commands.
+  StrongInterpretability lets it reconstruct that lift from the
+  concrete transition and the two safe point witnesses.
 
   CanonicalInterpretability also makes the witness at each concrete
   safe point unique. This is a full embedding of the concrete leg.
   It does not tell us whether a given state is a safe point. We
   can read the span directly as a partial functor.
+
+  Saving fewer witnesses may cost us more work maintaining the
+  representation during execution and reconstructing witnesses
+  when we reflect.
 -}
 module Towers.Interpretability.Base where
 

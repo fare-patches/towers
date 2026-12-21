@@ -12,8 +12,12 @@
   WeakInterpretability requires at least one answer accepted by rel.
   Interpretability requires all answers to agree on the abstract
   transition. StrongInterpretability also determines the evidence.
-  These questions concern fixed witnesses. Finding an observation
-  and comparing successive observations are separate questions.
+  For reflection, that evidence can itself be useful data. Suppose
+  it relates each abstract send to the concrete writes that carried
+  it. A metaprogram changing the service at runtime could inspect
+  that grouping. StrongInterpretability lets us reconstruct it from
+  the concrete transition, the realization and the observation.
+  We still need those inputs, including any lags they record.
 -}
 module Towers.Skew.Interpretability where
 
