@@ -104,18 +104,23 @@ What would we lose by discarding a witness we cannot reconstruct?
   Either fixed policy gives strong interpretability.
   If we allow either, we must remember which observation we made.
 
-Two strongly interpretable layers can [lose that uniqueness](Towers/Counterexamples/SkewInterpretability.agda)
-if a lower witness admits several choices of intermediate slack.
-[StrongComposition](Towers/Skew/Interpretability/StrongComposition.agda) characterizes when we
-can forget the slack.
+**[Strong interpretability composes](Towers/Skew/Interpretability/StrongComposition.agda).**
+Aligned composition matches safe points directly. Skew composition records
+a transition between them. To recover the whole witness we must therefore
+recover that transition too, even when both layers happen to be aligned.
 
-**Strong interpretability with [deterministic slack](Towers/Skew/Interpretability/DeterministicSlack.agda) composes.**
-From each concrete state, allow at most one way forward to an observation
-and at most one way back to a realization. Each choice includes the safe
-point witness, the transition and its budget evidence. Use the upper
-layer's tests at the interface. The stack inherits the lower layer's
-tests and the same uniqueness guarantee. If both layers always admit
-both choices, so does the stack.
+For skew implementations, strong interpretability includes
+[UniqueSlack](Towers/Skew/Interpretability/UniqueSlack.agda).
+From each concrete state there is at most one admissible way forward
+to an observation and at most one admissible way back to a realization.
+Each choice includes the safe point witness, transition and budget evidence.
+Use the upper layer's tests at the interface. The stack inherits the
+lower layer's tests. With identity slack, unique endpoint witnesses
+already guarantee unique slack, so we recover the aligned definition.
+
+Existence is independent. `TotalSlack` supplies both choices at every
+state. It too composes. [Two identity layers](Towers/Counterexamples/SkewInterpretability.agda)
+illustrate why allowing arbitrary slack can defeat uniqueness.
 
 [WithSlack](Towers/Skew/Interpretability/WithSlack.agda) shows
 when keeping the lower witness, slack and budget evidence suffices to

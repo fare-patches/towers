@@ -8,6 +8,10 @@ that uses it. Check off a follow-up once we have discussed it.
 
 ### Changes to revisit
 
+- [ ] With **UniqueSlack**, revisit only the identity slack proof in
+  [Strong](Towers/Skew/Interpretability/Strong.agda) and the new hypotheses of
+  [strongInterpretabilityCompose](Towers/Skew/Interpretability/StrongComposition.agda).
+
 - [x] With **Interpretability**, check the orientation once in
   [View](Towers/Implementation.agda) and [Crossings](Towers/Implementation.agda).
   Revisit the shared [reachability lemmas](Towers/Trips.agda) alongside
@@ -52,9 +56,9 @@ Start with the first unchecked module. Dependencies come first.
 19. [x] [Skew.Slack.Implementation](Towers/Skew/Slack/Implementation.agda)
 20. [x] [Skew.Associativity](Towers/Skew/Associativity.agda)
 21. [x] [Skew.Slack.Properties](Towers/Skew/Slack/Properties.agda)
-22. [x] [Skew.Interpretability.Strong](Towers/Skew/Interpretability/Strong.agda)
-23. [ ] [Skew.Interpretability.StrongComposition](Towers/Skew/Interpretability/StrongComposition.agda)
-24. [ ] [Skew.Interpretability.DeterministicSlack](Towers/Skew/Interpretability/DeterministicSlack.agda)
+22. [ ] [Skew.Interpretability.UniqueSlack](Towers/Skew/Interpretability/UniqueSlack.agda)
+23. [x] [Skew.Interpretability.Strong](Towers/Skew/Interpretability/Strong.agda)
+24. [x] [Skew.Interpretability.StrongComposition](Towers/Skew/Interpretability/StrongComposition.agda)
 25. [ ] [Skew.Interpretability.WithSlack](Towers/Skew/Interpretability/WithSlack.agda)
 26. [ ] [Skew.RoundtripRecovery](Towers/Skew/RoundtripRecovery.agda)
 27. [ ] [Skew.AlignedAdjunction](Towers/Skew/AlignedAdjunction.agda)
@@ -113,8 +117,8 @@ Read shared fixtures where they are used.
 
 ## Questions to revisit
 
-- [ ] Which slack restrictions let concrete states determine the endpoint
-  witnesses after skew composition? Compare [the flag](Towers/Counterexamples/SkewInterpretability.agda)
+- [x] [Unique slack](Towers/Skew/Interpretability/UniqueSlack.agda) suffices to recover
+  endpoint witnesses across layers. Compare [the flag](Towers/Counterexamples/SkewInterpretability.agda)
   and [three observation policies](Towers/Examples/ObservationPolicies.agda)
   with [retaining the slack](Towers/Skew/Interpretability/WithSlack.agda).
 - [ ] When does the unique interpretation supplied by skew interpretability respect

@@ -13,32 +13,34 @@
   representation as we compute and by reconstructing the witness
   when we reflect.
 
-  A choice of slack, however, can change the answer.
-  Suppose a debugger can read a variable now or after the next
-  store. If both observations start at the same machine state,
-  saving that state alone cannot tell us which one we used.
-  Examples.ObservationPolicies compares three policies for the same store.
-  Interpretability.WithSlack shows what to retain when the policy permits
-  both choices.
+  Why require unique slack? Aligned composition matches safe
+  points directly. Skew composition records a transition between
+  them. Even two identity layers can lose the ability to recover
+  their witnesses if a debugger can either read now or finish a
+  store first. See Examples.ObservationPolicies.
 
-  Faithful interpretability makes the evidence unique for fixed
-  witnesses. Strong interpretability also requires each concrete
-  state to admit at most one realization and at most one observation.
-  This says neither that every state is safe nor
-  that a final snapshot tells us which transition led to it.
+  Fix the tests for observation and realization. From each concrete
+  state there must be at most one admissible way forward to an
+  observation and at most one way back to a realization. Neither
+  need exist. This lets us stack layers using the upper layer's
+  tests and retain the same guarantee with the lower layer's tests.
 
-  For an aligned implementation this is equivalent to full embedding
-  of the concrete leg. For a skew implementation, checking both legs
-  separately misses the transition between the two kinds of witness.
+  With identity slack, endpoint uniqueness already implies slack
+  uniqueness. For an aligned implementation this leaves precisely
+  full embedding of the concrete leg.
 -}
 module Towers.Skew.Interpretability.Strong where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
-open import Cubical.Foundations.HLevels using (isProp×)
-open import Cubical.Functions.Embedding using (isEmbedding; isPropIsEmbedding)
+open import Cubical.Foundations.HLevels using (isProp×; isPropΠ; isPropRetract; isPropΣ)
+open import Cubical.Functions.Embedding using (isEmbedding; isPropIsEmbedding; isEmbedding→hasPropFibers)
 open import Cubical.Foundations.Equiv using (_≃_; propBiimpl→Equiv; equivFun)
 open import Cubical.Categories.Span.Base using (converseSpan)
+open import Cubical.Categories.Category
+open import Towers.Test
+open import Towers.Skew.Slack using (identitySlack)
+open import Towers.Skew.Interpretability.UniqueSlack
 open import Towers.Implementation
 import Towers.Interpretability as Implementation
 open import Towers.Skew.Base
@@ -56,17 +58,17 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   UniqueEndpoints : Type ℓ
   UniqueEndpoints = isEmbedding R.concreteState × isEmbedding O.concreteState
 
-  -- Given those endpoints, rel must determine the abstract transition
-  -- and the evidence that it accounts for the concrete transition.
-  StrongInterpretability : TransitionCorrespondence I → Type ℓ
-  StrongInterpretability rel = UniqueEndpoints × FaithfulInterpretability I rel
+  -- up tests slack before observation, down after realization.
+  StrongInterpretability : TransitionCorrespondence I → Test C → Test C → Type ℓ
+  StrongInterpretability rel up down =
+    (UniqueEndpoints × UniqueSlack I up down) × FaithfulInterpretability I rel
 
-  strong→faithful : {rel : TransitionCorrespondence I} →
-    StrongInterpretability rel → FaithfulInterpretability I rel
+  strong→faithful : {rel : TransitionCorrespondence I} {up down : Test C} →
+    StrongInterpretability rel up down → FaithfulInterpretability I rel
   strong→faithful = snd
 
-  -- A separate question used in Composition and WithSlack. Can we
-  -- recover transitions between two realizations or two observations?
+  -- StrongComposition and WithSlack also ask whether we can recover
+  -- transitions between two realizations or two observations.
   -- Neither test covers a transition from realization to observation.
   -- See Examples.DisjointSafePoints.
   BothLegsFullEmbeddings : Type ℓ
@@ -74,13 +76,41 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     Implementation.StrongInterpretability (realize I) ×
     Implementation.StrongInterpretability (converseSpan (observe I))
 
+module _ {ℓ} {A C : Computation {ℓ}} (S : SkewImplementation A C) where
+  open DirectionalSkewView S
+  -- With identity slack, keep only the safe point witness and
+  -- the path identifying its concrete state with c. The identity
+  -- transported along that path determines the transition and
+  -- its evidence together, even if state equality has many proofs.
+  private
+    idle : ∀ {x y} (p : y ≡ x) → Type ℓ
+    idle {x} p = singlP (λ i → C [ x , p (~ i) ]) (Category.id C)
+    obs : ∀ c → Type ℓ
+    obs c = Σ[ w ∈ (Σ[ o ∈ O.ob ] O.concreteState o ≡ c) ] idle (w .snd)
+    real : ∀ c → Type ℓ
+    real c = Σ[ w ∈ (Σ[ r ∈ R.ob ] R.concreteState r ≡ c) ] idle (sym (w .snd))
+
+  uniqueIdentitySlack : UniqueEndpoints S → UniqueSlack S (identitySlack C) (identitySlack C)
+  uniqueIdentitySlack (er , eo) .fst c = isPropRetract
+    {A = NextObservation S (identitySlack C) c} {B = obs c}
+    (λ (o , f , p , q) → ((o , p) , f , λ i → q (~ i)))
+    (λ ((o , p) , f , q) → o , f , p , λ i → q (~ i))
+    (λ _ → refl) (isPropΣ (isEmbedding→hasPropFibers eo c) (λ _ → isPropSinglP))
+  uniqueIdentitySlack (er , eo) .snd c = isPropRetract
+    {A = PreviousRealization S (identitySlack C) c} {B = real c}
+    (λ (r , f , p , q) → ((r , sym p) , f , λ i → q (~ i)))
+    (λ ((r , p) , f , q) → r , f , sym p , λ i → q (~ i))
+    (λ _ → refl) (isPropΣ (isEmbedding→hasPropFibers er c) (λ _ → isPropSinglP))
+
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   -- Both endpoint tests now check the same concrete projection.
   alignedStrongInterpretability : Implementation.StrongInterpretability I ≃
-    StrongInterpretability (aligned I) (alignedCorrespondence I)
+    StrongInterpretability (aligned I) (alignedCorrespondence I) (identitySlack C) (identitySlack C)
   alignedStrongInterpretability = ≃-×
     (propBiimpl→Equiv isPropIsEmbedding
-      (isProp× isPropIsEmbedding isPropIsEmbedding) (λ e → e , e) fst)
+      (isProp× (isProp× isPropIsEmbedding isPropIsEmbedding)
+        (isProp× (isPropΠ λ _ → isPropIsProp) (isPropΠ λ _ → isPropIsProp)))
+      (λ e → (e , e) , uniqueIdentitySlack (aligned I) (e , e)) (λ h → h .fst .fst))
     (alignedFaithfulInterpretability I)
 
   alignedEmbeddings : Implementation.StrongInterpretability I →
@@ -89,6 +119,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
 
 strongInterpretabilityId : ∀ {ℓ} (C : Computation {ℓ}) →
   StrongInterpretability (aligned (idImpl C)) (alignedCorrespondence (idImpl C))
+    (identitySlack C) (identitySlack C)
 strongInterpretabilityId C = equivFun (alignedStrongInterpretability (idImpl C))
   (Implementation.strongInterpretabilityId {A = C})
 

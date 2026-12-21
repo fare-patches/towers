@@ -1,9 +1,8 @@
 {-
-  Strong interpretability composes if each layer can recover its
-  slack. From a concrete state, look forward to an observation or
-  back to a realization. In either direction allow at most one
-  choice of safe point witness, transition and budget evidence.
-  The stack inherits the bottom layer's tests on concrete transitions.
+  From a concrete state, look forward to an observation or back
+  to a realization. Can we always do this? Is the choice unique?
+  We prove that both guarantees compose independently. The stack
+  keeps the bottom layer's tests on concrete transitions.
 
   Suppose the machine can finish a store before we inspect it.
   Its policy determines where to stop and how to read the bytecode
@@ -13,20 +12,21 @@
   Neither search requires us to undo any computation.
 
   “I'm slacking because I *have* to, exactly this way.”
-  UniqueSlack guarantees exactly one admissible choice, which
-  can be the identity. DeterministicSlack allows none.
+  UniqueSlack means at most one admissible choice. TotalSlack
+  supplies a choice. Together they say exactly one, possibly
+  the identity.
 
-  StrongComposition needs uniqueness only where the layers meet.
+  To recover a composite witness, uniqueness at the interface suffices.
   Here we check each layer independently at every concrete state.
   This gives the same guarantee for the stack, ready for the next
   layer. If both searches always succeed, that too is preserved.
 -}
-module Towers.Skew.Interpretability.DeterministicSlack where
+module Towers.Skew.Interpretability.UniqueSlack where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
 open import Cubical.Foundations.Isomorphism
-open import Cubical.Functions.Embedding using (EmbeddingΣProp; iso→isEmbedding; isEmbedding-∘)
+open import Cubical.Functions.Embedding using (isEmbedding; EmbeddingΣProp; iso→isEmbedding; isEmbedding-∘)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Towers.Implementation
@@ -34,9 +34,6 @@ open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Budget using (module Budgeted)
 open import Towers.Skew.Totality using (DirectPrefix)
-open import Towers.Skew.Trips using (TransitionCorrespondence; compositeCorrespondence)
-open import Towers.Skew.Interpretability.Strong
-open import Towers.Skew.Interpretability.StrongComposition
 
 open SkewImplementation
 
@@ -53,22 +50,17 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   PreviousRealization down c =
     Σ[ r ∈ R.ob ] Σ[ f ∈ C [ R.concreteState r , c ] ] down f
 
-  DeterministicSlack : Test C → Test C → Type ℓ
-  DeterministicSlack up down =
+  UniqueSlack : Test C → Test C → Type ℓ
+  UniqueSlack up down =
     (∀ c → isProp (NextObservation up c)) ×
     (∀ c → isProp (PreviousRealization down c))
 
-  -- If a return must always be possible, require exactly one choice.
-  UniqueSlack : Test C → Test C → Type ℓ
-  UniqueSlack up down =
-    (∀ c → isContr (NextObservation up c)) ×
-    (∀ c → isContr (PreviousRealization down c))
+  TotalSlack : Test C → Test C → Type ℓ
+  TotalSlack up down =
+    (∀ c → NextObservation up c) × (∀ c → PreviousRealization down c)
 
-  -- Strong interpretability covers the safe points themselves.
-  -- The two tests govern how we get to and from them.
-  StrongWithDeterministicSlack : TransitionCorrespondence I → Test C → Test C → Type ℓ
-  StrongWithDeterministicSlack rel up down =
-    StrongInterpretability I rel × DeterministicSlack up down
+  TotalUniqueSlack : Test C → Test C → Type ℓ
+  TotalUniqueSlack up down = TotalSlack up down × UniqueSlack up down
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)
@@ -93,8 +85,12 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     realizations .Iso.sec _ = refl
     realizations .Iso.ret _ = refl
 
-  deterministicExtensions : DeterministicSlack U up down → UniqueExtensions U L up down
-  deterministicExtensions (next , prev) =
+  -- Dropping the upper witness and the middle slack loses no
+  -- information when that choice is unique at the upper layer.
+  uniqueSlack→extensions : UniqueSlack U up down →
+    isEmbedding (λ (w : Both.R.ob) → w .fst .fst .snd) ×
+    isEmbedding (λ (w : Both.O.ob) → w .fst .fst .fst)
+  uniqueSlack→extensions (next , prev) =
     isEmbedding-∘ (EmbeddingΣProp (λ r → prev (Lower.R.abstractState r)) .snd)
       (iso→isEmbedding realizations) ,
     isEmbedding-∘ (EmbeddingΣProp (λ o → next (Lower.O.abstractState o)) .snd)
@@ -120,49 +116,26 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       prevInStages c .Iso.sec _ = refl
       prevInStages c .Iso.ret _ = refl
 
-      -- Both searches have the same proof. A choice in the stack
-      -- is a lower choice followed by an upper choice. Use level 1
-      -- for at most one choice, level 0 for exactly one.
-      inStages : {X Y : Type ℓ} {Z : Y → Type ℓ} (n : HLevel) →
-        Iso X (Σ Y Z) → isOfHLevel n Y → (∀ y → isOfHLevel n (Z y)) →
-        isOfHLevel n X
-      inStages n split lower upper =
-        isOfHLevelRetractFromIso n split (isOfHLevelΣ n lower upper)
-
-    deterministicSlackCompose : DeterministicSlack U up down →
-      DeterministicSlack L outerUp outerDown →
-      DeterministicSlack B.composite outerUp outerDown
-    deterministicSlackCompose (nu , pu) (nl , pl) =
-      (λ c → inStages 1 (nextInStages c) (nl c) λ x → nu (Lower.O.abstractState (x .fst))) ,
-      (λ c → inStages 1 (prevInStages c) (pl c) λ x → pu (Lower.R.abstractState (x .fst)))
-
     uniqueSlackCompose : UniqueSlack U up down →
       UniqueSlack L outerUp outerDown →
       UniqueSlack B.composite outerUp outerDown
     uniqueSlackCompose (nu , pu) (nl , pl) =
-      (λ c → inStages 0 (nextInStages c) (nl c) λ x → nu (Lower.O.abstractState (x .fst))) ,
-      (λ c → inStages 0 (prevInStages c) (pl c) λ x → pu (Lower.R.abstractState (x .fst)))
+      (λ c → isOfHLevelRetractFromIso 1 (nextInStages c)
+        (isPropΣ (nl c) λ x → nu (Lower.O.abstractState (x .fst)))) ,
+      (λ c → isOfHLevelRetractFromIso 1 (prevInStages c)
+        (isPropΣ (pl c) λ x → pu (Lower.R.abstractState (x .fst))))
 
-    strongWithDeterministicSlackCompose :
-      (hi : TransitionCorrespondence U) (lo : TransitionCorrespondence L) →
-      StrongWithDeterministicSlack U hi up down →
-      StrongWithDeterministicSlack L lo outerUp outerDown →
-      StrongWithDeterministicSlack B.composite
-        (compositeCorrespondence U L up down hi lo) outerUp outerDown
-    strongWithDeterministicSlackCompose hi lo (upper , middle) (lower , outer) =
-      strongInterpretabilityCompose U L up down hi lo (upper .snd) lower
-        (deterministicExtensions middle) ,
-      deterministicSlackCompose middle outer
+    -- Existence composes independently. Supply the lower choice
+    -- first, then use its abstract state to obtain the upper one.
+    totalSlackCompose : TotalSlack U up down →
+      TotalSlack L outerUp outerDown →
+      TotalSlack B.composite outerUp outerDown
+    totalSlackCompose (nu , pu) (nl , pl) =
+      (λ c → Iso.inv (nextInStages c) (nl c , nu (Lower.O.abstractState (nl c .fst)))) ,
+      (λ c → Iso.inv (prevInStages c) (pl c , pu (Lower.R.abstractState (pl c .fst))))
 
-    -- The same closure result if every state must admit both searches.
-    strongWithUniqueSlackCompose :
-      (hi : TransitionCorrespondence U) (lo : TransitionCorrespondence L) →
-      StrongInterpretability U hi × UniqueSlack U up down →
-      StrongInterpretability L lo × UniqueSlack L outerUp outerDown →
-      StrongInterpretability B.composite (compositeCorrespondence U L up down hi lo) ×
-      UniqueSlack B.composite outerUp outerDown
-    strongWithUniqueSlackCompose hi lo (upper , middle) (lower , outer) =
-      strongInterpretabilityCompose U L up down hi lo (upper .snd) lower
-        (deterministicExtensions
-          ((λ m → isContr→isProp (middle .fst m)) , (λ m → isContr→isProp (middle .snd m)))) ,
-      uniqueSlackCompose middle outer
+    totalUniqueSlackCompose : TotalUniqueSlack U up down →
+      TotalUniqueSlack L outerUp outerDown →
+      TotalUniqueSlack B.composite outerUp outerDown
+    totalUniqueSlackCompose (tu , uu) (tl , ul) =
+      totalSlackCompose tu tl , uniqueSlackCompose uu ul

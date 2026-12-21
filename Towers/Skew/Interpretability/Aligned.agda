@@ -3,7 +3,7 @@
   the same span in opposite directions. Use that span to decide
   which answers are correct. Weak, ordinary and faithful interpretability
   then agree with their aligned definitions. Interpretability.Strong
-  proves the same for strong interpretability.
+  proves the same for strong interpretability with identity slack.
 
   Suppose two explanations of a write agree on every byte the user
   received but differ by an unused bit. If they give the same abstract

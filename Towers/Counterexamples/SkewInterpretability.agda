@@ -50,6 +50,7 @@ open import Towers.Skew.Interpretability
 open import Towers.Skew.Interpretability.Composition
 open import Towers.Skew.Interpretability.Aligned
 import Towers.Skew.Interpretability.Strong as E
+open import Towers.Skew.Slack using (identitySlack)
 open import Cubical.Functions.Embedding using (isEmbedding→Inj)
 import Towers.Interpretability as Implementation
 
@@ -71,14 +72,15 @@ realizationAmbiguous agree = true≢false (agree setFlag changed refl)
 observationAmbiguous : Injectivity (S.converseSpan (observe B.composite)) → ⊥
 observationAmbiguous agree = true≢false (agree changed unset refl)
 
--- Each identity layer is strongly interpretable. Even a different transition
--- correspondence cannot restore the missing choice of starting slack.
-strongLayer : E.StrongInterpretability layer rel
+-- Identity slack gives strong interpretability. Composing with
+-- unrestricted slack changes the policy. No choice of correspondence
+-- or outer tests can recover the lost starting witness.
+strongLayer : E.StrongInterpretability layer rel (identitySlack Bottom) (identitySlack Bottom)
 strongLayer = E.strongInterpretabilityId Bottom
 
 notStrong : (corr : TransitionCorrespondence B.composite) →
-  E.StrongInterpretability B.composite corr → ⊥
-notStrong corr ((r , _) , _) =
+  ∀ {up down : Test Bottom} → E.StrongInterpretability B.composite corr up down → ⊥
+notStrong corr (((r , _) , _) , _) =
   realizationAmbiguous (λ x y p → cong R.abstractState (isEmbedding→Inj r x y p))
 
 -- The failure goes beyond ambiguity of states.

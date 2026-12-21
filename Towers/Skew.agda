@@ -42,12 +42,12 @@
     Counterexamples.SkewInterpretability shows why neither concrete leg
     needs to embed states or even lift every transition.
 
-    Interpretability.Strong asks when the concrete transition suffices
-    to interpret it without separately recording the endpoint
-    witnesses. Interpretability.StrongComposition tests when we can forget
-    the slack. Interpretability.DeterministicSlack proves that strong
-    interpretability with deterministic slack composes.
-    Interpretability.WithSlack describes what we retain otherwise.
+    Interpretability.UniqueSlack asks whether we can recover how
+    we reached a safe point. Interpretability.Strong combines this
+    with recovery of the endpoint and transition witnesses.
+    Interpretability.StrongComposition proves that the stack
+    inherits all three guarantees. Interpretability.WithSlack
+    describes what we can retain when the choice is ambiguous.
 
     Trips asks whether we can always reach a safe point and return.
     Observability and Realizability are the two directions of
@@ -69,9 +69,9 @@ open import Towers.Skew.Slack public
 open import Towers.Skew.Totality public
 open import Towers.Skew.Slack.Span public renaming (withSlack to spanWithSlack)
 open import Towers.Skew.Slack.Properties public
+open import Towers.Skew.Interpretability.UniqueSlack public
 open import Towers.Skew.Interpretability.Strong public
 open import Towers.Skew.Interpretability.StrongComposition public
-open import Towers.Skew.Interpretability.DeterministicSlack public
 open import Towers.Skew.Interpretability.WithSlack public
 open import Towers.Skew.Excursion public
 open import Towers.Skew.Excursion.Properties public

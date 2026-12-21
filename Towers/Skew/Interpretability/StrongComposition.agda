@@ -1,25 +1,19 @@
 {-
-  When can we discard the intermediate slack? Fix a lower witness.
-  Can we extend it in two ways by choosing slack and an upper
-  witness? If so, we may need to remember which choice we made.
+  Strong interpretability composes. At the interface we use the
+  upper layer's slack tests. The stack keeps the lower layer's tests.
 
-  Suppose the lower debugger reports a bytecode address. Can the
-  source debugger read it now and also after finishing a store?
-  Even two identity layers can admit both choices. See
-  Counterexamples.SkewInterpretability.
+  A machine state determines a bytecode observation whenever one
+  exists. Unique slack in the bytecode layer then determines how to
+  reach a source observation. For realization we follow the same
+  reasoning backwards through the slack. Faithful interpretability
+  accounts for the transition between those two crossings.
 
-  Assume strong interpretability below and faithful interpretability
-  above. The stack is strongly interpretable exactly when each lower
-  witness has at most one extension in its direction. Evidence that
-  the slack meets its budget counts as part of the choice.
-
-  DeterministicSlack gives a condition we can check on each layer
-  separately and proves that the stack inherits it.
-
-  We also test full embeddings of the two concrete legs separately.
-  These compose when the middle states must coincide. With slack,
-  InterfaceEmbeddings requires unique extensions of transitions
-  as well as of states wherever the endpoints have been supplied.
+  Aligned composition has no middle transition to choose. Skew
+  composition needs uniqueness even when both inputs are aligned.
+  UniqueExtensions isolates the minimum needed at the interface
+  to recover the endpoint witnesses. UniqueSlack supplies it.
+  We also test full embeddings of the concrete legs separately.
+  Those concern changes between two witnesses of the same kind.
 -}
 module Towers.Skew.Interpretability.StrongComposition where
 
@@ -36,6 +30,7 @@ open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Budget using (module Budgeted)
 open import Towers.Skew.Interpretability.Strong
+open import Towers.Skew.Interpretability.UniqueSlack
 open import Towers.Skew.Trips using (TransitionCorrespondence; compositeCorrespondence)
 open import Towers.Skew.Interpretability using (FaithfulInterpretability)
 open import Towers.Skew.Interpretability.Composition using (faithfulInterpretabilityCompose)
@@ -113,20 +108,23 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   UniqueExtensions : Type ℓ
   UniqueExtensions = isEmbedding (F-ob lowerRealization) × isEmbedding (F-ob lowerObservation)
 
-  module _ (hi : TransitionCorrespondence U) (lo : TransitionCorrespondence L) where
-    private rel = compositeCorrespondence U L up down hi lo
+  uniqueEndpointsCompose : UniqueEndpoints L → UniqueExtensions → UniqueEndpoints B.composite
+  uniqueEndpointsCompose (r , o) (dr , uo) =
+    isEmbedding-∘ r dr , isEmbedding-∘ o uo
 
-    -- Faithful interpretability already handles transitions. Only
-    -- the choice of endpoints at the interface remains to be checked.
-    strongInterpretabilityCompose : FaithfulInterpretability U hi →
-      StrongInterpretability L lo → UniqueExtensions →
-      StrongInterpretability B.composite rel
-    strongInterpretabilityCompose upper ((r , o) , lower) (dr , uo) =
-      (isEmbedding-∘ r dr , isEmbedding-∘ o uo) ,
-      faithfulInterpretabilityCompose U L up down hi lo upper lower
+  uniqueExtensionsNecessary : UniqueEndpoints L → UniqueEndpoints B.composite → UniqueExtensions
+  uniqueExtensionsNecessary (r , o) (cr , co) =
+    cancel-isEmbedding (F-ob lowerRealization) Lower.R.concreteState r cr ,
+    cancel-isEmbedding (F-ob lowerObservation) Lower.O.concreteState o co
 
-    uniqueExtensionsNecessary : UniqueEndpoints L →
-      StrongInterpretability B.composite rel → UniqueExtensions
-    uniqueExtensionsNecessary (r , o) ((cr , co) , _) =
-      cancel-isEmbedding (F-ob lowerRealization) Lower.R.concreteState r cr ,
-      cancel-isEmbedding (F-ob lowerObservation) Lower.O.concreteState o co
+  strongInterpretabilityCompose : (outerUp outerDown : Test C)
+    (hi : TransitionCorrespondence U) (lo : TransitionCorrespondence L) →
+    StrongInterpretability U hi up down →
+    StrongInterpretability L lo outerUp outerDown →
+    StrongInterpretability B.composite (compositeCorrespondence U L up down hi lo)
+      outerUp outerDown
+  strongInterpretabilityCompose outerUp outerDown hi lo
+    ((_ , middle) , upper) ((points , outer) , lower) =
+    (uniqueEndpointsCompose points (uniqueSlack→extensions U L up down middle) ,
+     uniqueSlackCompose U L up down outerUp outerDown middle outer) ,
+    faithfulInterpretabilityCompose U L up down hi lo upper lower
