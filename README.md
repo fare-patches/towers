@@ -5,6 +5,30 @@ preserved by comparisons in Agda. It builds on [Cubical with spans and comma cat
 
 ## Checking the proofs
 
+### From a fresh checkout
+
+On x86-64 Linux, run this from the repository root with Bash, curl,
+GNU tar, xz, gzip, GNU coreutils, find, sed, cmp and make available.
+
+```sh
+./check-pinned.sh
+```
+
+The [script](check-pinned.sh) downloads the Agda 2.8.0 Linux binary and
+the pinned Cubical sources, checks both archives against SHA-256 digests,
+and runs `make check` with a temporary library registry. It caches the
+compiler and Cubical under the ignored `env/` directory. Subsequent runs
+can use the cache offline. No root access or edits to `~/.agda` are needed.
+
+On ARM Linux, or to use an existing compiler, supply the executable name
+or path. The script checks its version and still sets up Cubical.
+
+```sh
+AGDA=agda-2.8 ./check-pinned.sh
+```
+
+### With an existing Agda library registry
+
 Use Agda 2.8.0. Register `cubical.agda-lib` from the
 [pinned Cubical revision](https://github.com/fare-patches/cubical/tree/ce507a768571710fbf382e5ffc3da6863a4bbb2d) in your Agda libraries file.
 Cubical is the only dependency. From the repository root, run
