@@ -16,7 +16,7 @@
   Returnability alone cannot supply the square. See Examples.Residual
   and Counterexamples.BranchChoice.
 -}
-module Towers.Skew.Residual where
+module Towers.Examples.Fixtures.Residual where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma

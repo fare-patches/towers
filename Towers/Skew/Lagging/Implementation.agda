@@ -12,8 +12,8 @@
   Each trip accounts for the lag stored on arrival and records the
   work needed to reach the next safe point in the outgoing witness.
   ExactTrips means no further recovery is required outside the
-  witness. Continuing on the same side may instead require a
-  residual (Skew.Residual).
+  witness. This says nothing about requests issued from a state
+  we have already passed. See Examples.Residual.
 -}
 module Towers.Skew.Lagging.Implementation where
 

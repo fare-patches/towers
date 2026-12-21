@@ -49,16 +49,15 @@ Start with the first unchecked module. Dependencies come first.
 16. [x] [Skew.BoundedTrips](Towers/Skew/BoundedTrips.agda)
 17. [x] [Skew.SpotTrip](Towers/Skew/SpotTrip.agda)
 18. [x] [Skew.BoundedSpotTrips](Towers/Skew/BoundedSpotTrips.agda)
-19. [ ] [Skew.Residual](Towers/Skew/Residual.agda)
-20. [ ] [Skew.Lagging.Implementation](Towers/Skew/Lagging/Implementation.agda)
-21. [ ] [Skew.Composition.Associativity](Towers/Skew/Composition/Associativity.agda)
-22. [ ] [Skew.Composition.Unitors](Towers/Skew/Composition/Unitors.agda)
-23. [ ] [Skew.RoundtripRecovery](Towers/Skew/RoundtripRecovery.agda)
-24. [ ] [Skew.AlignedAdjunction](Towers/Skew/AlignedAdjunction.agda)
-25. [ ] [Skew.InterpretationViaObservation](Towers/Skew/InterpretationViaObservation.agda)
-26. [ ] [Skew.Functors](Towers/Skew/Functors.agda)
-27. [ ] [Skew.AdjunctionComposition](Towers/Skew/AdjunctionComposition.agda)
-28. [ ] [Skew](Towers/Skew.agda)
+19. [ ] [Skew.Lagging.Implementation](Towers/Skew/Lagging/Implementation.agda)
+20. [ ] [Skew.Composition.Associativity](Towers/Skew/Composition/Associativity.agda)
+21. [ ] [Skew.Composition.Unitors](Towers/Skew/Composition/Unitors.agda)
+22. [ ] [Skew.RoundtripRecovery](Towers/Skew/RoundtripRecovery.agda)
+23. [ ] [Skew.AlignedAdjunction](Towers/Skew/AlignedAdjunction.agda)
+24. [ ] [Skew.InterpretationViaObservation](Towers/Skew/InterpretationViaObservation.agda)
+25. [ ] [Skew.Functors](Towers/Skew/Functors.agda)
+26. [ ] [Skew.AdjunctionComposition](Towers/Skew/AdjunctionComposition.agda)
+27. [ ] [Skew](Towers/Skew.agda)
 
 ### Examples and counterexamples
 
@@ -71,8 +70,8 @@ Read shared fixtures where they are used.
 4. [ ] [Counterexamples.SkewInterpretability](Towers/Counterexamples/SkewInterpretability.agda)
 5. [ ] [Counterexamples.ExactComposition](Towers/Counterexamples/ExactComposition.agda)
 6. [ ] [Examples.Resumption](Towers/Examples/Resumption.agda)
-7. [ ] [Counterexamples.BranchChoice](Towers/Counterexamples/BranchChoice.agda)
-8. [ ] [Examples.Residual](Towers/Examples/Residual.agda)
+7. [ ] [Examples.Residual](Towers/Examples/Residual.agda)
+8. [ ] [Counterexamples.BranchChoice](Towers/Counterexamples/BranchChoice.agda)
 9. [ ] [Counterexamples.SpanAdjunction](Towers/Counterexamples/SpanAdjunction.agda)
 10. [ ] [Examples.DisjointSafePoints](Towers/Examples/DisjointSafePoints.agda)
 11. [ ] [Counterexamples.TerminationSoundness](Towers/Counterexamples/TerminationSoundness.agda)
@@ -122,9 +121,12 @@ Read shared fixtures where they are used.
 - [ ] Which coherence laws hold for comma composition with one-way units?
 - [ ] Can agreement after the prescribed advance replace unique
   factorization in [adjunction composition](Towers/Skew/AdjunctionComposition.agda)?
-- [ ] For a forward compiler, when can we choose
-  [residuals](Towers/Skew/Residual.agda) coherently for every abstract
-  transition?
+- [ ] Investigate confluence for short advances only if a protocol needs to
+  honor requests from a state already passed. Given a short advance `p`
+  and a request `f` from the same state, when can we find remaining work
+  `g` and a short overshoot `q` such that `p ⋆ g ≡ f ⋆ q`, including
+  observable side effects? Can a forward compiler choose these
+  [residuals](Towers/Examples/Fixtures/Residual.agda) coherently?
 
 ## Bibliography
 

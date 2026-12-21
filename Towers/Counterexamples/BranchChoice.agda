@@ -8,7 +8,7 @@
   All three states have representatives, including b.
 
   The same fork explains two other failures. After choosing b
-  there is no way to catch up with a request for c (Skew.Residual).
+  there is no way to catch up with a request for c (Examples.Fixtures.Residual).
   Even for the identity implementation, attaching that advance to
   the starting observation breaks the lifting property of Skew.Lagging.Span.
 -}
@@ -29,7 +29,7 @@ open import Towers.Test using (Test)
 open import Towers.Realizability.Base using (StrongRealizabilityForAllTransitions)
 open import Towers.Observation.Base using (Observability)
 open import Towers.Skew.Lagging.Span
-open import Towers.Skew.Residual
+open import Towers.Examples.Fixtures.Residual
 open import Towers.Progress.Base
 open import Towers.Examples.Fixtures.Chain using (Point; a; b; c; rankProgress)
 

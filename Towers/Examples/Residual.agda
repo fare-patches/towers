@@ -28,7 +28,7 @@ open import Towers.Skew.Lagging.Implementation
 open import Towers.Skew.Base
 open import Towers.Skew.Trips
 open import Towers.Skew.BoundedSpotTrips
-open import Towers.Skew.Residual
+open import Towers.Examples.Fixtures.Residual
 open import Towers.Examples.Fixtures.Chain
 
 private

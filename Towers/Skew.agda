@@ -33,9 +33,6 @@
     SpotTrip asks what a spot inspection can change.
     StrongSpotTrip requires the identity in the computation we
     visited. BoundedSpotTrips limits the work in both computations.
-    Residual asks how much of the next request remains
-    after an advance. In Examples.Residual it is already done.
-    In Counterexamples.BranchChoice it has become impossible.
 
     Interpretability fixes how we realized the input and observed the
     result. Every concrete transition in between must have exactly
@@ -79,7 +76,6 @@ open import Towers.Skew.Trips public
 open import Towers.Skew.Interpretability public
 open import Towers.Skew.Interpretability.Composition public
 open import Towers.Skew.Interpretability.Aligned public
-open import Towers.Skew.Residual public
 open import Towers.Skew.Lagging.Implementation public
 open import Towers.Skew.BoundedTrips public
 open import Towers.Skew.SpotTrip public
