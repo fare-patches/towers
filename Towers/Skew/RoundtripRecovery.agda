@@ -80,6 +80,13 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- Removing a zero lag uses only functoriality and the identity laws.
   -- Fix o and r. With T the identity and no advance, down and up
   -- land at the original endpoints and each undoes the other.
+  --
+  -- In the notation of Skew.Excursion we get a natural isomorphism
+  --   AbstractTransitions[O,R] ≅ ConcreteTransitions[O,R].
+  -- Both translations start at observation o and end at realization
+  -- r. The before and after laws give naturality in o and r.
+  -- The inverse is up, not an excursion through the concrete
+  -- computation, which would start at R and end at O.
   exactRoundtripIso : {P : Test A} {S : Test C} →
     AdjunctionUpToSimple P S (𝟙⟨ R ⟩) (idTrans (𝟙⟨ R ⟩)) →
     ∀ o r → Iso (A [ O.abstractState o , R.abstractState r ])

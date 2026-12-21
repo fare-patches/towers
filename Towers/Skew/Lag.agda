@@ -52,6 +52,12 @@ module _ {ℓ} (C : Computation {ℓ}) where
   -- and returns q of type Q z after a further transition g from y to z.
   -- Given evidence sf that f passes S and tg that g passes T, join
   -- shows that f ⋆ g passes U. The combined budget may be larger.
+  --
+  -- For a state-indexed family of crossing witnesses, this is
+  -- how we could flatten two successive input lags into one.
+  -- Lagging.Span.totalAfterEquiv relates the witnesses at each
+  -- state. Lifting bind and its laws to transitions between those
+  -- witnesses would require a separate proof.
   bind : {S T U : Test C} → ComposableTests {C = C} S T U →
     After S P x → (∀ y → P y → After T Q y) → After U Q x
   bind join (y , f , sf , p) k with k y p

@@ -52,6 +52,10 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   -- (((x , c) , d) , sd) records how we got from that state to c.
   -- For a lower observation this is the advance from the bytecode
   -- state it reports to one the upper debugger may be able to read.
+  -- If we can stop at c, we can also record a later stop by
+  -- appending the transition from c, provided the longer lag fits.
+  -- With unrestricted lags the output leg is the free opfibration
+  -- on the original output leg, dual to withLag below.
   withOutputLag : Test C → Implementation A C
   withOutputLag T = restrictedCommaCompose I (idImpl C) T
 
@@ -68,6 +72,17 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- a to the input of an original witness x and must pass S. It advances
   -- the abstract computation when we realize and the concrete computation
   -- when we instantiate I below with the observation span.
+  --
+  -- Suppose we know how to reach a safe point from b. Given a
+  -- transition from a to b, prepend it to get a plan from a to
+  -- the same safe point. With a budget, the longer plan may fail
+  -- the test even when both pieces separately pass it.
+  --
+  -- With unrestricted lags (one trivial proof per transition),
+  -- the input leg is the free fibration on the original input leg
+  -- (Buckley2014, §1.1). The commuting square above records how
+  -- the new plan relates to the old one. We do not assume this
+  -- universal property for restricted lags.
   withLag : Implementation A C
   withLag = restrictedCommaCompose (idImpl A) I S
 
@@ -103,6 +118,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- TotalAfter asks how to advance and which witness to use next.
   -- SplitTotal asks for a witness right here. In withLag, that
   -- witness contains both answers. Repackaging them is reversible.
+  -- At each input, source and afterPrefixIso identify the stored
+  -- plan with Skew.Lag.After applied to the original witnesses.
+  -- Thus alreadySafe corresponds to now. See Skew.Lag for bind.
   totalAfterEquiv : TotalAfter I S ≃ SplitTotal withLag
   totalAfterEquiv = equivΠCod λ a →
     isoToEquiv (compIso (afterPrefixIso I S a) (invIso (source a)))

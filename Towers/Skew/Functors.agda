@@ -60,6 +60,13 @@ module _ {ℓ} {A C : Computation {ℓ}}
   -- For functors, applying takeHome to an identity gives a transition
   -- from the starting state to the state reached on return.
   --
+  -- Why do immediate switches tell us about arbitrary work here?
+  -- After observing c, first realize O c without doing any abstract
+  -- work. We can then realize any h starting at O c by applying R.
+  -- The after law says this gives exactly the same concrete transition
+  -- as realizing h in one go. An arbitrary span need not even let
+  -- us realize O c. A bound on spot trips alone gives no such rule.
+  --
   -- An excursion through A gives η : Id_C ⇒ RO. An excursion through
   -- C gives θ : Id_A ⇒ OR. By Yoneda each determines its excursion:
   -- send h : O c → a to η c ⋆ R h, and f : R a → c to θ a ⋆ O f.

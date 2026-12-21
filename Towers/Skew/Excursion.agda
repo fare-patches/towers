@@ -167,6 +167,10 @@ module _ {ℓ} (C : Computation {ℓ}) where
     takeHome for ExcursionThroughConcrete
       ConcreteTransitions[R,O] ⇒ AbstractTransitions[R,O]
 
+  Notice the swapped endpoints. These two translations do not
+  compose directly. Skew.RoundtripRecovery pairs the first with
+  an interpretation that keeps O and R in the same order.
+
   When observation and realization are functors, these two operations
   correspond to the two forward units of Grandis2005, §2.1.
   See Skew.Functors for the correspondence. Here either excursion

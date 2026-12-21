@@ -21,6 +21,13 @@
   crossing has empty lag, append the final lag to the transition
   away. Each gives the unique extension to the specified crossings.
 
+  Why isn't the identity neutral here? The very same freedom to
+  stop before a safe point that makes withLag useful also prevents
+  us from simply erasing an identity layer. Inserting an empty lag
+  and then forgetting it recovers the crossing. Forgetting a lag
+  and then inserting an empty one need not recover the starting
+  state (or, for withOutputLag, the final state).
+
   These comparisons with the identity are called unitors. Insertion
   gives a map of spans on either side. On the categories of witnesses,
   removal is left adjoint to insertion on the left and right adjoint
