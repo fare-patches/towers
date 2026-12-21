@@ -1,23 +1,21 @@
 {-
-  Retain the lower crossing witness, the chosen middle transition
-  and the evidence that it meets its budget. Together they form
-  the state from which we read the upper crossing. If the upper
-  crossings are canonical, so are both crossings of the stack
-  relative to these enriched computations.
+  If the machine state leaves the choice of lag open, keep the
+  lower witness, the lag and its budget evidence. The lag tells
+  us which middle state the upper layer used. If that state
+  determines the upper witness, we need no further bookkeeping.
 
-  Suppose the lower debugger reports the address just before a store.
-  Staying there and finishing the store are distinct choices. A change
-  between such choices includes the middle transition between the
-  chosen addresses. The commuting square checks its effects. We never
-  have to infer it by cancelling the store.
+  Suppose a debugger can read a variable before or after a store.
+  Keeping the chosen bytecode advance distinguishes those two
+  observations. When the observation changes, we also keep the
+  transition between the chosen bytecode states.
 
-  For each direction use the lower witnesses with a lag as the new
-  concrete computation. The composite projects into it by forgetting
-  only the upper witness. This is a full embedding because the upper
-  concrete leg is one. Full embeddings below are needed only
-  to read its own witnesses unambiguously from bare machine states.
+  uniqueEndpointsWithLag requires only unique upper endpoints.
+  The lower layer need not be canonical because we retain its
+  witness. If the two upper concrete legs are full embeddings,
+  canonicalWithLag also recovers the transitions within each
+  kind of witness. The two enriched computations can differ.
 -}
-module Towers.Skew.CanonicalCrossings.WithLag where
+module Towers.Skew.Canonical.WithLag where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv
@@ -32,7 +30,7 @@ open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Budget using (module Budgeted)
 open import Towers.Skew.Lagging.Span using (withLag; withOutputLag)
-open import Towers.Skew.CanonicalCrossings using (CanonicalCrossings)
+open import Towers.Skew.Canonical.Base using (BothLegsFullEmbeddings; UniqueEndpoints)
 
 open Functor
 open SkewImplementation
@@ -102,20 +100,27 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       {B = λ w → (d ⋆⟨ M ⟩ w .snd) ≡ (Lower.O.abstractTransition (w .fst) ⋆⟨ M ⟩ e)}
       (≃-× (idEquiv (Lower.O [ x , x' ])) (_ , o y y')) .snd
 
-  -- Recovering the upper witness from the enriched state also
-  -- requires the upper concrete leg to embed states.
-  canonicalWithLag : CanonicalCrossings U →
-    Implementation.CanonicalInterpretability realizationWithLag ×
-    Implementation.CanonicalInterpretability observationWithLag
-  canonicalWithLag (r , o) .fst .fst =
-    let pair = ×Monotone↪ (Upper.R.concreteState , r .fst)
+  -- Once we retain the lower witness and the lag, only the upper
+  -- witness is missing. Its concrete state is supplied by the lag.
+  uniqueEndpointsWithLag : UniqueEndpoints U →
+    isEmbedding (F-ob retainDown) × isEmbedding (F-ob retainUp)
+  uniqueEndpointsWithLag (r , o) .fst =
+    let pair = ×Monotone↪ (Upper.R.concreteState , r)
                  ((λ x → x) , λ _ _ → idEquiv _ .snd)
         lag = λ (w : Category.ob M × Lower.R.ob) → M [ w .fst , Lower.R.abstractState (w .snd) ]
     in keep _ (λ (w : Σ _ lag) → down (w .snd)) (keep _ lag (pair .snd))
-  canonicalWithLag (r , o) .snd .fst =
+  uniqueEndpointsWithLag (r , o) .snd =
     let pair = ×Monotone↪ ((λ x → x) , λ _ _ → idEquiv _ .snd)
-                 (Upper.O.concreteState , o .fst)
+                 (Upper.O.concreteState , o)
         lag = λ (w : Lower.O.ob × Category.ob M) → M [ Lower.O.abstractState (w .fst) , w .snd ]
     in keep _ (λ (w : Σ _ lag) → up (w .snd)) (keep _ lag (pair .snd))
+
+  -- If we also want to lift transitions within each kind of witness,
+  -- require full faithfulness of each upper concrete leg as well.
+  canonicalWithLag : BothLegsFullEmbeddings U →
+    Implementation.CanonicalInterpretability realizationWithLag ×
+    Implementation.CanonicalInterpretability observationWithLag
+  canonicalWithLag (r , o) .fst .fst = uniqueEndpointsWithLag (r .fst , o .fst) .fst
+  canonicalWithLag (r , o) .snd .fst = uniqueEndpointsWithLag (r .fst , o .fst) .snd
   canonicalWithLag (r , o) .fst .snd = fullyFaithfulWithLag (r .snd) (o .snd) .fst
   canonicalWithLag (r , o) .snd .snd = fullyFaithfulWithLag (r .snd) (o .snd) .snd

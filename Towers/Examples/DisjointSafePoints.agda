@@ -43,7 +43,7 @@ open import Towers.Skew.Budget
 open import Towers.Skew.Totality
 open import Towers.Skew.Trips
 open import Towers.Skew.BoundedTrips using (returnabilityCompose)
-import Towers.Skew.CanonicalCrossings as E
+import Towers.Skew.Canonical.Base as E
 import Towers.Interpretability as Aligned
 open import Towers.Skew.Interpretability
 open import Towers.Skew.Interpretability.Composition
@@ -132,7 +132,7 @@ realizeAll = totalAfterCompose (realize upper) (realize lower) {silent} {down}
 
 -- Each side sees the entire concrete computation faithfully.
 -- They nevertheless disagree on the meaning of its sole state.
-lowerEmbedded : E.CanonicalCrossings lower
+lowerEmbedded : E.BothLegsFullEmbeddings lower
 lowerEmbedded = ((λ _ _ → idEquiv _ .snd) , (λ _ _ → idEquiv _ .snd)) ,
   (λ _ _ → idEquiv _ .snd) , (λ _ _ → idEquiv _ .snd)
 

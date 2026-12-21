@@ -70,13 +70,18 @@ Strong interpretability also makes the evidence unique.
 and [recover their aligned definitions](Towers/Skew/Interpretability/Aligned.agda)
 for a shared span with its own correspondence.
 
-[Canonical crossings](Towers/Skew/CanonicalCrossings.agda) test each direction
-separately. Two canonical layers may [lose that uniqueness](Towers/Counterexamples/SkewInterpretability.agda)
-when the same machine state admits different intermediate lags.
-[Composition](Towers/Skew/CanonicalCrossings/Composition.agda) characterizes
-when bare machine states suffice. [WithLag](Towers/Skew/CanonicalCrossings/WithLag.agda)
-shows that retaining the lower witness and the chosen lag with its budget
-evidence suffices whenever the upper crossings are canonical.
+With [canonical interpretability](Towers/Skew/Canonical/Base.agda), the
+concrete transition between safe points at the bottom determines the
+abstract transition at the top. We need no extra bookkeeping to identify
+the realization at the start or the observation at the end. A final
+snapshot alone can still leave the history ambiguous.
+
+Two canonical layers can [lose that uniqueness](Towers/Counterexamples/SkewInterpretability.agda)
+if a lower witness admits different intermediate lags.
+[Composition](Towers/Skew/Canonical/Composition.agda) characterizes when we
+can forget the lag. [WithLag](Towers/Skew/Canonical/WithLag.agda) shows
+when keeping the lower witness, lag and budget evidence suffices to
+determine the upper witness.
 
 ## Reading the proofs
 

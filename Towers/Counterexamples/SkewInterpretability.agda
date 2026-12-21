@@ -49,13 +49,14 @@ private
 open import Towers.Skew.Interpretability
 open import Towers.Skew.Interpretability.Composition
 open import Towers.Skew.Interpretability.Aligned
-import Towers.Skew.CanonicalCrossings as E
+import Towers.Skew.Canonical.Base as E
+open import Cubical.Functions.Embedding using (isEmbedding→Inj)
 import Towers.Interpretability as Implementation
 
 -- Two identity layers. The same concrete true can realize false or true,
 -- depending on the lag. Dually, false can report either flag.
-flagsEmbedded : E.CanonicalCrossings layer
-flagsEmbedded = E.canonicalCrossingsId Bottom
+flagsEmbedded : E.BothLegsFullEmbeddings layer
+flagsEmbedded = E.embeddingsId Bottom
 
 private
   setFlag : R.ob
@@ -69,6 +70,16 @@ realizationAmbiguous agree = true≢false (agree setFlag changed refl)
 
 observationAmbiguous : Injectivity (S.converseSpan (observe B.composite)) → ⊥
 observationAmbiguous agree = true≢false (agree changed unset refl)
+
+-- Each identity layer is canonical. Even a different transition
+-- correspondence cannot restore the missing choice of starting lag.
+canonicalLayer : E.CanonicalInterpretability layer rel
+canonicalLayer = E.canonicalInterpretabilityId Bottom
+
+notCanonical : (corr : TransitionCorrespondence B.composite) →
+  E.CanonicalInterpretability B.composite corr → ⊥
+notCanonical corr ((r , _) , _) =
+  realizationAmbiguous (λ x y p → cong R.abstractState (isEmbedding→Inj r x y p))
 
 -- The failure goes beyond ambiguity of states.
 -- At concrete true, a change from setFlag to changed would have
@@ -86,12 +97,12 @@ realizationNotFullyFaithful ff = noRealizationLift (invEq (_ , ff setFlag change
 observationNotFullyFaithful : Implementation.isFullyFaithful (S.converseSpan (observe B.composite)) → ⊥
 observationNotFullyFaithful ff = noObservationLift (invEq (_ , ff changed unset) (Category.id Bottom {false}))
 
-import Towers.Skew.CanonicalCrossings.Composition as Interface
+import Towers.Skew.Canonical.Composition as Interface
 
 -- Both layers have full embeddings. Their composite loses both.
-interfaceFails : Interface.CanonicalInterface layer layer any any → ⊥
+interfaceFails : Interface.InterfaceEmbeddings layer layer any any → ⊥
 interfaceFails ok =
-  realizationNotFullyFaithful (Interface.canonicalCrossingsCompose layer layer any any flagsEmbedded ok .fst .snd)
+  realizationNotFullyFaithful (Interface.embeddingsCompose layer layer any any flagsEmbedded ok .fst .snd)
 
 -- Each identity layer even determines the endpoint witnesses.
 -- The stack loses that property but retains strong interpretability.
@@ -121,7 +132,7 @@ resume = readBack
 -- The same composite becomes unambiguous in both directions if we
 -- keep the lower witness and its lag. From false, staying at false
 -- and setting the flag are now two distinct inputs to the debugger.
-open import Towers.Skew.CanonicalCrossings.WithLag
+open import Towers.Skew.Canonical.WithLag
 
 embeddingsWithFlagLag :
   Implementation.CanonicalInterpretability (realizationWithLag layer layer any any) ×

@@ -1,22 +1,24 @@
 {-
-  When two layers meet at exactly the same middle state, canonical
-  crossings compose. When they can advance in between, check the
-  interface in each direction. A lower witness may admit at most
-  one extension by a lag and an upper witness. Between two such
-  extensions every lower transition must extend in exactly one way.
+  When can we discard the intermediate lag? Fix a lower witness.
+  Can we extend it in two ways by choosing a lag and an upper
+  witness? If so, we may need to remember which choice we made.
 
   Suppose the lower debugger reports a bytecode address. Can the
   source debugger read it now and also after finishing a store?
-  If both choices are allowed they can give different source states.
-  Even two identity layers can fail this test. See
+  Even two identity layers can admit both choices. See
   Counterexamples.SkewInterpretability.
 
-  Forgetting the lag and the upper witness projects the composite
-  onto the lower witnesses. Each concrete leg factors through this
-  projection. Since the lower leg is a full embedding, the composite
-  leg is a full embedding exactly when the projection is one.
+  Suppose the lower layer is canonical and the upper layer strongly
+  interpretable. The stack is canonical exactly when each lower
+  witness has at most one extension in each direction. We count
+  the evidence that the lag meets its budget as part of the choice.
+
+  We also test full embeddings of the two concrete legs separately.
+  These compose when the middle states must coincide. With lag,
+  InterfaceEmbeddings requires unique extensions of transitions
+  as well as of states wherever the endpoints have been supplied.
 -}
-module Towers.Skew.CanonicalCrossings.Composition where
+module Towers.Skew.Canonical.Composition where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv using (compEquiv; lCancelIsEquiv)
@@ -26,11 +28,14 @@ open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Cubical.Categories.Instances.PathPullback using (module PathPullback)
 open import Cubical.Categories.Span.Relation using (fullyFaithfulLeftCompose)
-open import Towers.Interpretability using (FullEmbedding; canonicalInterpretabilityCompose)
+open import Towers.Interpretability using (FullEmbedding) renaming (canonicalInterpretabilityCompose to alignedCompose)
 open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Budget using (module Budgeted)
-open import Towers.Skew.CanonicalCrossings using (CanonicalCrossings)
+open import Towers.Skew.Canonical.Base
+open import Towers.Skew.Trips using (TransitionCorrespondence; compositeCorrespondence)
+open import Towers.Skew.Interpretability using (StrongInterpretability)
+open import Towers.Skew.Interpretability.Composition using (strongInterpretabilityCompose)
 
 open Functor
 open SkewImplementation
@@ -43,10 +48,10 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   composeExact .realize = realize U I⋆ realize L
   composeExact .observe = observe L I⋆ observe U
 
-  canonicalCrossingsExact : CanonicalCrossings U → CanonicalCrossings L →
-    CanonicalCrossings composeExact
-  canonicalCrossingsExact (ur , uo) (lr , lo) =
-    canonicalInterpretabilityCompose (realize U) (realize L) ur lr ,
+  embeddingsExact : BothLegsFullEmbeddings U → BothLegsFullEmbeddings L →
+    BothLegsFullEmbeddings composeExact
+  embeddingsExact (ur , uo) (lr , lo) =
+    alignedCompose (realize U) (realize L) ur lr ,
     isEmbedding-∘ (lo .fst) (P.embedding₁ (uo .fst)) ,
     fullyFaithfulLeftCompose (observe L) (observe U) (lo .snd) (uo .snd)
     where module P = PathPullback (View.awayLeg (observe L)) (View.homeLeg (observe U))
@@ -87,15 +92,38 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
   -- Only combinations actually admitted at this interface matter.
   -- We need no assumption about upper states the lower layer never sees.
-  CanonicalInterface : Type ℓ
-  CanonicalInterface = FullEmbedding lowerRealization × FullEmbedding lowerObservation
+  InterfaceEmbeddings : Type ℓ
+  InterfaceEmbeddings = FullEmbedding lowerRealization × FullEmbedding lowerObservation
 
-  canonicalCrossingsCompose : CanonicalCrossings L → CanonicalInterface → CanonicalCrossings B.composite
-  canonicalCrossingsCompose (r , o) (downOK , upOK) =
+  embeddingsCompose : BothLegsFullEmbeddings L → InterfaceEmbeddings → BothLegsFullEmbeddings B.composite
+  embeddingsCompose (r , o) (downOK , upOK) =
     stack lowerRealization Lower.R.concreteLeg downOK r ,
     stack lowerObservation Lower.O.concreteLeg upOK o
 
-  canonicalInterfaceNecessary : CanonicalCrossings L → CanonicalCrossings B.composite → CanonicalInterface
-  canonicalInterfaceNecessary (r , o) (bothR , bothO) =
+  interfaceEmbeddingsNecessary : BothLegsFullEmbeddings L → BothLegsFullEmbeddings B.composite → InterfaceEmbeddings
+  interfaceEmbeddingsNecessary (r , o) (bothR , bothO) =
     cancel lowerRealization Lower.R.concreteLeg r bothR ,
     cancel lowerObservation Lower.O.concreteLeg o bothO
+
+  -- Once the lower witness is known, is there at most one choice
+  -- of lag, its budget evidence and the matching upper witness?
+  UniqueExtensions : Type ℓ
+  UniqueExtensions = isEmbedding (F-ob lowerRealization) × isEmbedding (F-ob lowerObservation)
+
+  module _ (hi : TransitionCorrespondence U) (lo : TransitionCorrespondence L) where
+    private rel = compositeCorrespondence U L up down hi lo
+
+    -- Strong interpretability already handles transitions. Only
+    -- the choice of endpoints at the interface remains to be checked.
+    canonicalInterpretabilityCompose : StrongInterpretability U hi →
+      CanonicalInterpretability L lo → UniqueExtensions →
+      CanonicalInterpretability B.composite rel
+    canonicalInterpretabilityCompose upper ((r , o) , lower) (dr , uo) =
+      (isEmbedding-∘ r dr , isEmbedding-∘ o uo) ,
+      strongInterpretabilityCompose U L up down hi lo upper lower
+
+    uniqueExtensionsNecessary : UniqueEndpoints L →
+      CanonicalInterpretability B.composite rel → UniqueExtensions
+    uniqueExtensionsNecessary (r , o) ((cr , co) , _) =
+      cancel-isEmbedding (F-ob lowerRealization) Lower.R.concreteState r cr ,
+      cancel-isEmbedding (F-ob lowerObservation) Lower.O.concreteState o co
