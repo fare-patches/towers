@@ -1,19 +1,20 @@
 {-
-  How can we turn an aligned implementation into a skew one that
-  remembers how to reach a safe point in each direction? We attach
-  a lag to each span. If both budgets allow doing nothing, we can
-  recover the original observability and realizability guarantees.
+  An aligned implementation may need a short advance to reach a
+  safe point before it can observe or realize a transition. We can
+  give the answer at the state where we stopped by including that
+  advance in the answer. If both budgets allow doing nothing, we
+  can also recover the original guarantees from these answers.
 
-  Suppose we advance the source computation past an assignment to
-  resume on the machine. Immediately ask the debugger what changed.
-  Even if the machine has taken no steps, the debugger must report
-  the assignment. reportIncomingLag proves just that.
+  Interrupt an assignment just before the store. The observation
+  “finish the store, then read slot 3” includes the last instruction.
+  The abstract transition we report therefore includes the assignment,
+  even though the concrete transition we were given stops short of it.
 
-  Each trip accounts for the lag stored on arrival and records the
-  work needed to reach the next safe point in the outgoing witness.
-  ExactTrips means no further recovery is required outside the
-  witness. This says nothing about requests issued from a state
-  we have already passed. See Examples.Residual.
+  withLags makes a skew implementation by storing the abstract
+  advance in each realization and the concrete advance in each
+  observation. ExactTrips asks for both kinds of answer with no
+  extra advance outside the answer. The two proofs use the same
+  construction with the computations exchanged.
 -}
 module Towers.Skew.Lagging.Implementation where
 
@@ -43,16 +44,20 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   withLags .realize = Span.withLag I P
   withLags .observe = Span.withLag (converseSpan I) S
 
-  -- Count the incoming abstract prefix and the outgoing concrete
-  -- recovery exactly once, on opposite sides of the same morphism.
+  -- We started by advancing the abstract computation by p to safe
+  -- point x. After concrete transition f we propose to advance by k
+  -- to safe point y. What abstract transition h accounts for it all?
+  -- Find one aligned transition g from x to y. Its concrete part
+  -- must cover f followed by k. Prepend p to its abstract part.
   correspondenceWithLags : TransitionCorrespondence withLags
   correspondenceWithLags (((a , x) , p) , _) (((c , y) , k) , _) h f =
     Σ[ g ∈ V.W [ x , y ] ]
       (p ⋆⟨ A ⟩ V.homeTransition g ≡ h) ×
       (V.awayTransition g ≡ f ⋆⟨ C ⟩ k)
 
-  -- No work between switches. Reuse x and its identity morphism.
-  -- The abstract transition is exactly the incoming prefix p.
+  -- Realize and immediately observe. If S allows us to stay at x,
+  -- we can report exactly the abstract advance p made on departure.
+  -- Reuse x and take g to be its identity. Other reports may exist.
   reportIncomingLag : (∀ {c} → S (Category.id C {c})) →
     BoundedSpotTrip withLags correspondenceWithLags P (identityLag C)
   reportIncomingLag ids (((a , x) , p) , sp) =
@@ -72,9 +77,10 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
     (p ⋆⟨ A ⟩ V.homeTransition g) , g , refl ,
     eq ∙ cong (λ u → u ⋆⟨ C ⟩ k) (sym (Category.⋆IdR C f))
 
-  -- Start with an empty abstract prefix. The external recovery d
-  -- is an identity up to the paths p and q. Use them to move the
-  -- stored recovery k back to z, keeping its budget evidence.
+  -- P must allow us to start at x without advancing.
+  -- The paths p and q identify the extra recovery d with doing
+  -- nothing at z. Use them to make k start at z, keeping the
+  -- proof that k meets its budget.
   recoverObservation : (∀ {a} → P (Category.id A {a})) →
     Observability withLags correspondenceWithLags (identityLag C) →
     Aligned.Observability I S
