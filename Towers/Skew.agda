@@ -42,6 +42,11 @@
     Counterexamples.SkewInterpretability shows why neither concrete leg
     needs to embed states or even lift every transition.
 
+    CanonicalCrossings asks whether a concrete safe point determines
+    its witness in each direction. Composition tests when we can
+    forget the middle lag. WithLag shows what we gain by keeping it
+    together with the lower witness.
+
     Trips asks whether we can always reach a safe point and return.
     Observability and Realizability are the two directions of
     Returnability. A Trip answers one request.
@@ -62,6 +67,9 @@ open import Towers.Skew.Lag public
 open import Towers.Skew.Totality public
 open import Towers.Skew.Lagging.Span public
 open import Towers.Skew.Lagging.Properties public
+open import Towers.Skew.CanonicalCrossings public
+open import Towers.Skew.CanonicalCrossings.Composition public
+open import Towers.Skew.CanonicalCrossings.WithLag public
 open import Towers.Skew.Excursion public
 open import Towers.Skew.Excursion.Properties public
 open import Towers.Skew.RoundtripRecovery public

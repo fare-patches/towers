@@ -68,9 +68,15 @@ correspondence and agreement on the abstract transition.
 Strong interpretability also makes the evidence unique.
 [Both compose](Towers/Skew/Interpretability/Composition.agda)
 and [recover their aligned definitions](Towers/Skew/Interpretability/Aligned.agda)
-for a shared span with its own correspondence. Requiring full embeddings
-of both concrete legs [fails even for two identity layers](Towers/Counterexamples/SkewInterpretability.agda)
-when a lag may set a flag.
+for a shared span with its own correspondence.
+
+[Canonical crossings](Towers/Skew/CanonicalCrossings.agda) test each direction
+separately. Two canonical layers may [lose that uniqueness](Towers/Counterexamples/SkewInterpretability.agda)
+when the same machine state admits different intermediate lags.
+[Composition](Towers/Skew/CanonicalCrossings/Composition.agda) characterizes
+when bare machine states suffice. [WithLag](Towers/Skew/CanonicalCrossings/WithLag.agda)
+shows that retaining the lower witness and the chosen lag with its budget
+evidence suffices whenever the upper crossings are canonical.
 
 ## Reading the proofs
 

@@ -52,31 +52,31 @@ Start with the first unchecked module. Dependencies come first.
 19. [x] [Skew.Lagging.Implementation](Towers/Skew/Lagging/Implementation.agda)
 20. [x] [Skew.Associativity](Towers/Skew/Associativity.agda)
 21. [x] [Skew.Lagging.Properties](Towers/Skew/Lagging/Properties.agda)
-22. [ ] [Skew.RoundtripRecovery](Towers/Skew/RoundtripRecovery.agda)
-23. [ ] [Skew.AlignedAdjunction](Towers/Skew/AlignedAdjunction.agda)
-24. [ ] [Skew.InterpretationViaObservation](Towers/Skew/InterpretationViaObservation.agda)
-25. [ ] [Skew.Functors](Towers/Skew/Functors.agda)
-26. [ ] [Skew.AdjunctionComposition](Towers/Skew/AdjunctionComposition.agda)
-27. [ ] [Skew](Towers/Skew.agda)
+22. [ ] [Skew.CanonicalCrossings](Towers/Skew/CanonicalCrossings.agda)
+23. [ ] [Skew.CanonicalCrossings.Composition](Towers/Skew/CanonicalCrossings/Composition.agda)
+24. [ ] [Skew.CanonicalCrossings.WithLag](Towers/Skew/CanonicalCrossings/WithLag.agda)
+25. [ ] [Skew.RoundtripRecovery](Towers/Skew/RoundtripRecovery.agda)
+26. [ ] [Skew.AlignedAdjunction](Towers/Skew/AlignedAdjunction.agda)
+27. [ ] [Skew.InterpretationViaObservation](Towers/Skew/InterpretationViaObservation.agda)
+28. [ ] [Skew.Functors](Towers/Skew/Functors.agda)
+29. [ ] [Skew.AdjunctionComposition](Towers/Skew/AdjunctionComposition.agda)
+30. [ ] [Skew](Towers/Skew.agda)
 
 ### Examples and counterexamples
 
 Read these alongside the claims they test or after the core modules.
 Read shared fixtures where they are used.
 
-1. [ ] [Counterexamples.FullEmbeddings](Towers/Counterexamples/FullEmbeddings.agda)
-2. [ ] [Counterexamples.FullEmbeddings.Composition](Towers/Counterexamples/FullEmbeddings/Composition.agda)
-3. [ ] [Counterexamples.FullEmbeddings.WithLag](Towers/Counterexamples/FullEmbeddings/WithLag.agda)
-4. [ ] [Counterexamples.SkewInterpretability](Towers/Counterexamples/SkewInterpretability.agda)
-5. [ ] [Counterexamples.ExactComposition](Towers/Counterexamples/ExactComposition.agda)
-6. [ ] [Examples.Resumption](Towers/Examples/Resumption.agda)
-7. [ ] [Examples.Residual](Towers/Examples/Residual.agda)
-8. [ ] [Counterexamples.BranchChoice](Towers/Counterexamples/BranchChoice.agda)
-9. [ ] [Counterexamples.SpanAdjunction](Towers/Counterexamples/SpanAdjunction.agda)
-10. [ ] [Examples.DisjointSafePoints](Towers/Examples/DisjointSafePoints.agda)
-11. [ ] [Counterexamples.TerminationSoundness](Towers/Counterexamples/TerminationSoundness.agda)
-12. [ ] [Counterexamples.IdentityLayer](Towers/Counterexamples/IdentityLayer.agda)
-13. [ ] [Examples.Adjunction](Towers/Examples/Adjunction.agda)
+1. [ ] [Counterexamples.SkewInterpretability](Towers/Counterexamples/SkewInterpretability.agda)
+2. [ ] [Counterexamples.ExactComposition](Towers/Counterexamples/ExactComposition.agda)
+3. [ ] [Examples.Resumption](Towers/Examples/Resumption.agda)
+4. [ ] [Examples.Residual](Towers/Examples/Residual.agda)
+5. [ ] [Counterexamples.BranchChoice](Towers/Counterexamples/BranchChoice.agda)
+6. [ ] [Counterexamples.SpanAdjunction](Towers/Counterexamples/SpanAdjunction.agda)
+7. [ ] [Examples.DisjointSafePoints](Towers/Examples/DisjointSafePoints.agda)
+8. [ ] [Counterexamples.TerminationSoundness](Towers/Counterexamples/TerminationSoundness.agda)
+9. [ ] [Counterexamples.IdentityLayer](Towers/Counterexamples/IdentityLayer.agda)
+10. [ ] [Examples.Adjunction](Towers/Examples/Adjunction.agda)
 
 ### Before merging
 
@@ -113,7 +113,7 @@ Read shared fixtures where they are used.
 
 - [ ] Which lag restrictions let concrete states determine the endpoint
   witnesses after skew composition? Compare [the flag](Towers/Counterexamples/SkewInterpretability.agda)
-  with [retaining the lag](Towers/Counterexamples/FullEmbeddings/WithLag.agda).
+  with [retaining the lag](Towers/Skew/CanonicalCrossings/WithLag.agda).
 - [ ] When does the unique interpretation supplied by skew interpretability respect
   earlier observations? Relate moving either switch to the laws of
   [Excursion](Towers/Skew/Excursion.agda), independently of liveness.

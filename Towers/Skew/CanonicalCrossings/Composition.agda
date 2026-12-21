@@ -1,6 +1,6 @@
 {-
-  When can we stack another layer on a layer with full embeddings and
-  still read each concrete safe point unambiguously? Check the
+  When two layers meet at exactly the same middle state, canonical
+  crossings compose. When they can advance in between, check the
   interface in each direction. A lower witness may admit at most
   one extension by a lag and an upper witness. Between two such
   extensions every lower transition must extend in exactly one way.
@@ -16,7 +16,7 @@
   projection. Since the lower leg is a full embedding, the composite
   leg is a full embedding exactly when the projection is one.
 -}
-module Towers.Counterexamples.FullEmbeddings.Composition where
+module Towers.Skew.CanonicalCrossings.Composition where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv using (compEquiv; lCancelIsEquiv)
@@ -24,13 +24,32 @@ open import Cubical.Functions.Embedding using (isEmbedding; isEmbedding-∘; can
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
-open import Towers.Interpretability.Base using (FullEmbedding)
+open import Cubical.Categories.Instances.PathPullback using (module PathPullback)
+open import Cubical.Categories.Span.Relation using (fullyFaithfulLeftCompose)
+open import Towers.Interpretability using (FullEmbedding; canonicalInterpretabilityCompose)
 open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Budget using (module Budgeted)
-open import Towers.Counterexamples.FullEmbeddings using (hasFullEmbeddings)
+open import Towers.Skew.CanonicalCrossings using (CanonicalCrossings)
 
 open Functor
+open SkewImplementation
+
+module _ {ℓ} {A M C : Computation {ℓ}}
+         (U : SkewImplementation A M) (L : SkewImplementation M C) where
+  -- Match realizations from U to L and observations from L to U.
+  -- Neither match records an intervening middle transition.
+  composeExact : SkewImplementation A C
+  composeExact .realize = realize U I⋆ realize L
+  composeExact .observe = observe L I⋆ observe U
+
+  canonicalCrossingsExact : CanonicalCrossings U → CanonicalCrossings L →
+    CanonicalCrossings composeExact
+  canonicalCrossingsExact (ur , uo) (lr , lo) =
+    canonicalInterpretabilityCompose (realize U) (realize L) ur lr ,
+    isEmbedding-∘ (lo .fst) (P.embedding₁ (uo .fst)) ,
+    fullyFaithfulLeftCompose (observe L) (observe U) (lo .snd) (uo .snd)
+    where module P = PathPullback (View.awayLeg (observe L)) (View.homeLeg (observe U))
 
 private
   module _ {ℓ} {X Y Z : Computation {ℓ}} (F : Functor X Y) (G : Functor Y Z) where
@@ -68,15 +87,15 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
   -- Only combinations actually admitted at this interface matter.
   -- We need no assumption about upper states the lower layer never sees.
-  interfaceEmbeddings : Type ℓ
-  interfaceEmbeddings = FullEmbedding lowerRealization × FullEmbedding lowerObservation
+  CanonicalInterface : Type ℓ
+  CanonicalInterface = FullEmbedding lowerRealization × FullEmbedding lowerObservation
 
-  embeddingsCompose : hasFullEmbeddings L → interfaceEmbeddings → hasFullEmbeddings B.composite
-  embeddingsCompose (r , o) (downOK , upOK) =
+  canonicalCrossingsCompose : CanonicalCrossings L → CanonicalInterface → CanonicalCrossings B.composite
+  canonicalCrossingsCompose (r , o) (downOK , upOK) =
     stack lowerRealization Lower.R.concreteLeg downOK r ,
     stack lowerObservation Lower.O.concreteLeg upOK o
 
-  interfaceEmbeddingsNecessary : hasFullEmbeddings L → hasFullEmbeddings B.composite → interfaceEmbeddings
-  interfaceEmbeddingsNecessary (r , o) (bothR , bothO) =
+  canonicalInterfaceNecessary : CanonicalCrossings L → CanonicalCrossings B.composite → CanonicalInterface
+  canonicalInterfaceNecessary (r , o) (bothR , bothO) =
     cancel lowerRealization Lower.R.concreteLeg r bothR ,
     cancel lowerObservation Lower.O.concreteLeg o bothO

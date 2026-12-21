@@ -20,40 +20,23 @@ open import Cubical.Foundations.Prelude hiding (lower)
 open import Cubical.Data.Bool using (true≢false)
 open import Cubical.Data.Empty using (⊥)
 open import Cubical.Data.Sigma
-open import Cubical.Functions.Embedding using (isEmbedding-∘)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
-open import Cubical.Categories.Instances.PathPullback
-  using (module PathPullback)
 open import Cubical.Categories.Span.Base using (converseSpan)
-open import Cubical.Categories.Span.Relation using (fullyFaithfulLeftCompose)
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Realizability using (StrongRealizability; liftAlong)
-open import Towers.Interpretability using (fullEmbeddingCompose)
 open import Towers.Skew.Base
 open import Towers.Skew.Lag using (After; bind)
 open import Towers.Skew.SpotTrip using (SameStateSpotTrip)
-import Towers.Counterexamples.FullEmbeddings as E
+import Towers.Skew.CanonicalCrossings.Composition as Exact
 open import Towers.Skew.Totality using (TotalObservation)
 
 open SkewImplementation
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C) where
-  -- Match realizations from U to L and observations from L to U.
-  -- Neither match records an intervening middle transition.
-  composeExact : SkewImplementation A C
-  composeExact .realize = realize U I⋆ realize L
-  composeExact .observe = observe L I⋆ observe U
-
-  embeddingsExact : E.hasFullEmbeddings U → E.hasFullEmbeddings L →
-    E.hasFullEmbeddings composeExact
-  embeddingsExact (ur , uo) (lr , lo) =
-    fullEmbeddingCompose (realize U) (realize L) ur lr ,
-    isEmbedding-∘ (lo .fst) (P.embedding₁ (uo .fst)) ,
-    fullyFaithfulLeftCompose (observe L) (observe U) (lo .snd) (uo .snd)
-    where module P = PathPullback (View.awayLeg (observe L)) (View.homeLeg (observe U))
+  private composeExact = Exact.composeExact U L
 
   private
     below = converseSpan (observe L)
@@ -100,7 +83,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
 private
   open import Towers.Counterexamples.Fixtures.TwoFlags
-  exact = composeExact upper lower
+  exact = Exact.composeExact upper lower
 
 -- The last component would identify the middle states 00 and 10.
 noExactObservation : SkewView.Coming.ob exact → ⊥
