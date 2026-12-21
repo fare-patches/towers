@@ -9,8 +9,9 @@ that uses it. Check off a follow-up once we have discussed it.
 ### Changes to revisit
 
 - [ ] With **Interpretability**, check the orientation once in
-  [View](Towers/Implementation.agda) and [Crossings](Towers/Skew/Base.agda).
-  Compare [aligned](Towers/Observation/Base.agda) and
+  [View](Towers/Implementation.agda) and [Crossings](Towers/Implementation.agda).
+  Revisit the shared [reachability lemmas](Towers/Trips.agda) alongside
+  [Omission](Towers/Counterexamples/Omission.agda). Compare [aligned](Towers/Observation/Base.agda) and
   [skew](Towers/Skew/Trips.agda) returnability. Both take Home first.
 - [ ] With **BoundedTrips**, follow one pair of lags through
   [excursionCompose](Towers/Skew/Composition.agda) and
@@ -40,11 +41,11 @@ Start with the first unchecked module. Dependencies come first.
 8. [x] [Skew.Totality](Towers/Skew/Totality.agda)
 9. [x] [Skew.Lagging.Span](Towers/Skew/Lagging/Span.agda)
 10. [x] [Skew.BoundedExcursions](Towers/Skew/BoundedExcursions.agda)
-11. [x] [Skew.Trips](Towers/Skew/Trips.agda)
-12. [ ] [Skew.Interpretability.Base](Towers/Skew/Interpretability/Base.agda)
-13. [ ] [Skew.Interpretability.Aligned](Towers/Skew/Interpretability/Aligned.agda)
-14. [ ] [Skew.Interpretability.Composition](Towers/Skew/Interpretability/Composition.agda)
-15. [ ] [Skew.Interpretability](Towers/Skew/Interpretability.agda)
+11. [ ] [Trips](Towers/Trips.agda)
+12. [x] [Skew.Trips](Towers/Skew/Trips.agda)
+13. [ ] [Skew.Interpretability](Towers/Skew/Interpretability.agda)
+14. [ ] [Skew.Interpretability.Aligned](Towers/Skew/Interpretability/Aligned.agda)
+15. [ ] [Skew.Interpretability.Composition](Towers/Skew/Interpretability/Composition.agda)
 16. [ ] [Skew.BoundedTrips](Towers/Skew/BoundedTrips.agda)
 17. [ ] [Skew.SpotTrip](Towers/Skew/SpotTrip.agda)
 18. [ ] [Skew.BoundedSpotTrips](Towers/Skew/BoundedSpotTrips.agda)

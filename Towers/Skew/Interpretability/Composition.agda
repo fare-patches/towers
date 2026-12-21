@@ -22,7 +22,7 @@ open import Towers.Test
 open import Cubical.Foundations.Equiv using (_≃_; compEquiv; invEquiv)
 open import Towers.Skew.Excursion
 open import Towers.Skew.Budget using (module Budgeted)
-open import Towers.Skew.Interpretability.Base
+open import Towers.Skew.Interpretability
 
 open Excursion using (takeHome)
 

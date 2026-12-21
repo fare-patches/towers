@@ -77,6 +77,8 @@ open import Towers.Skew.BoundedExcursions public
 open import Towers.Skew.AdjunctionComposition public
 open import Towers.Skew.Trips public
 open import Towers.Skew.Interpretability public
+open import Towers.Skew.Interpretability.Composition public
+open import Towers.Skew.Interpretability.Aligned public
 open import Towers.Skew.Residual public
 open import Towers.Skew.Lagging.Implementation public
 open import Towers.Skew.BoundedTrips public

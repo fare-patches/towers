@@ -74,6 +74,23 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       ((λ i → VL.homeTransition {y} {z} g ⋆⟨ M ⟩ b (~ i)) ▷
         sym (VL.homeLeg .F-seq {y} {z} {v} g k))
 
+-- Apply the shared trip laws with the same span in both directions.
+-- A chosen lift supplies the whole answer, including its evidence.
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : Implementation Home Away)
+         {S : Test Away} where
+  open View I
+  private module T = Shared I
+
+  returnability→safePointReachability : Returnability I S → SafePointReachability I S
+  returnability→safePointReachability travel =
+    T.returnability→safePointReachability {alignedCorrespondence I} {S} (toShared I {S} travel)
+
+  safePointReachability→returnability :
+    SplitFull I → SafePointReachability I S → Returnability I S
+  safePointReachability→returnability chooseLift reach =
+    fromShared I {S} (T.safePointReachability→returnability {alignedCorrespondence I} {S}
+      (λ x y f → let g , p = chooseLift x y f in homeTransition g , g , p , refl) reach)
+
 module _ {ℓ} where
 
   module RecoveryLaws {A C : Computation {ℓ}} (I : Implementation A C) where
@@ -83,16 +100,9 @@ module _ {ℓ} where
     module _ (isSimple : Test C) where
       open RecoveryConditions.AtTest I isSimple
 
-      forgetLift : Observability I isSimple → EndpointRecovery
-      forgetLift obs x f with obs x f
-      ... | y , _ , g , sg , _ = y , g , sg
-
-      -- Endpoint recovery suffices when concrete transitions between
-      -- representatives can be lifted to the apex.
-      liftRecovery : SplitFull I → EndpointRecovery → Observability I isSimple
-      liftRecovery full obs x f with obs x f
-      ... | y , g , sg with full x y (f ⋆⟨ C ⟩ g)
-      ... | h , e = y , h , g , sg , e
+      private
+        reach : Observability I isSimple → SafePointReachability I isSimple
+        reach = returnability→safePointReachability I {isSimple}
 
       restrict : Observability I isSimple → (valid : Category.ob A → Type ℓ) →
         RestrictedObservability valid
@@ -104,19 +114,19 @@ module _ {ℓ} where
       ... | y , h , g , (sg , _) , e = y , h , g , sg , e
 
       extend : Observability I isSimple → Reachable → Category.ob A
-      extend obs (_ , x , f) = meaning (forgetLift obs x f)
+      extend obs (_ , x , f) = meaning (reach obs x f)
 
       independent : ∀ {E} (deterministic : DeterministicObservability E)
         {z} (x y : W.ob) (f : C [ awayState x , z ]) (g : C [ awayState y , z ]) →
         E (extend (deterministic .fst) (z , x , f)) (extend (deterministic .fst) (z , y , g))
       independent (obs , unique) x y f g =
-        unique x f (forgetLift obs x f) (forgetLift obs y g)
+        unique x f (reach obs x f) (reach obs y g)
 
       agrees : ∀ {E} (deterministic : DeterministicObservability E)
         (idSimple : ∀ {z} → isSimple (Category.id C {z})) (x : W.ob) →
         E (extend (deterministic .fst) (awayState x , x , Category.id C)) (homeState x)
       agrees (obs , unique) idSimple x =
-        unique x (Category.id C) (forgetLift obs x (Category.id C))
+        unique x (Category.id C) (reach obs x (Category.id C))
           (x , Category.id C , idSimple)
 
   module _ (X : Computation {ℓ}) (simple : Test X)

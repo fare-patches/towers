@@ -60,7 +60,7 @@ Full faithfulness determines the lift but still allows an
 A full embedding additionally determines the endpoint witnesses from
 the concrete states.
 
-For a [skew implementation](Towers/Skew/Interpretability/Base.agda),
+For a [skew implementation](Towers/Skew/Interpretability.agda),
 fix the realization of the input and the observation of the result.
 Weak interpretability requires an answer under the specified correspondence.
 Ordinary interpretability requires all answers to agree on the abstract
@@ -75,7 +75,15 @@ when a lag may set a flag.
 
 Start with [Implementation](Towers/Implementation.agda), then read the
 [structural properties](Towers/Structural.agda).
-For topics split into submodules, import the parent module for both.
+[Trips](Towers/Trips.agda) gives the common rules for aligned and skew
+implementations. SafePointReachability gets us to a return safe point.
+Returnability also accounts for the whole transition away, including
+the work needed to reach that safe point. The [omitted event](Towers/Counterexamples/Omission.agda)
+shows why the first guarantee alone cannot supply the second.
+
+For skew interpretability, import the [definitions](Towers/Skew/Interpretability.agda)
+and the theorem modules above separately, or import `Towers.Skew` for all three.
+Some aligned modules re-export their definitions and proofs together.
 For example, `Towers.Realizability` re-exports
 [weak and strong realizability](Towers/Realizability/Base.agda),
 [realizability with a tested suffix](Towers/Observation/Base.agda) and

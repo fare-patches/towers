@@ -28,7 +28,7 @@ open import Cubical.Foundations.Equiv using (_≃_; isEquiv; isPropIsEquiv; prop
 open import Cubical.Foundations.HLevels
   using (isContrRetract; isPropΠ2; isPropΠ3; isPropΠ5; isPropImplicitΠ2)
 import Towers.Interpretability as Implementation
-open import Towers.Skew.Interpretability.Base
+open import Towers.Skew.Interpretability
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open DirectionalView I

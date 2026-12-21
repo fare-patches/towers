@@ -46,6 +46,7 @@ open import Towers.Skew.BoundedTrips using (returnabilityCompose)
 import Towers.Counterexamples.FullEmbeddings as E
 import Towers.Interpretability as Aligned
 open import Towers.Skew.Interpretability
+open import Towers.Skew.Interpretability.Composition
 open import Towers.Skew.AlignedAdjunction using (alignedObservation)
 open import Towers.Observation.Properties using (observableId)
 
@@ -161,7 +162,7 @@ private
   reports = observedCorrespondence layer read
 
   setSecond : Observability layer reports down
-  setSecond = observeAtSafePoint layer {reports} {down}
+  setSecond = returnAtSafePoint layer {reports} {down}
     (λ _ _ → idEquiv _ .snd)
     (λ r o f → observedStrongInterpretability layer read r o f .fst)
     (λ r {z} f → (z .fst , true) , ((λ x → x) , (λ _ → tt)) , refl ,

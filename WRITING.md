@@ -86,7 +86,7 @@ Make the exchange explicit when starting from the concrete side.
 The first span goes from Home (left) to Away (right).
 Home is the point of departure. Name every state and transition
 relative to that choice, including those on the return span. In
-[Crossings](Towers/Skew/Base.agda) the return span points back, so
+[Crossings](Towers/Implementation.agda) the return span points back, so
 `Coming.homeState` uses its right leg. Time still goes forward.
 
 Write the common construction first, then specialize it.
@@ -100,7 +100,7 @@ Use `converseSpan` to exchange roles for an aligned implementation and
 `reverseSkew` for a skew one. The latter exchanges two independent spans.
 In either case state any additional hypotheses in the chosen direction.
 
-* A [trip](Towers/Skew/Trips.agda) brings us home. The departure
+* A [trip](Towers/Trips.agda) brings us home. The departure
   witness is given. When away in the concrete computation we return
   by observation. When away in the abstract computation we return by
   realization. Account for any extra work to reach a safe point.
@@ -116,7 +116,7 @@ representation. To read a span as a partial functor from left to
 right, its left leg must be a full embedding. Turning the span around
 gives us no such guarantee for the other leg.
 
-Carry [interpretability](Towers/Skew/Interpretability/Base.agda) separately. Fix the
+Carry [interpretability](Towers/Skew/Interpretability.agda) separately. Fix the
 realization and observation and ask whether every concrete transition
 in between has a unique abstract interpretation. Reversing
 the question would rule out many useful implementations. A machine

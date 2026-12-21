@@ -15,7 +15,7 @@ import Cubical.Categories.Span as S
 open import Towers.Implementation using (Implementation)
 open import Towers.Interpretability using (isFullyFaithful)
 open import Towers.Structural
-open import Towers.Observation using (module RecoveryConditions; Observability)
+open import Towers.Observation using (SafePointReachability; Observability)
 open import Towers.Counterexamples.Fixtures.Events
 
 private
@@ -39,9 +39,9 @@ notFullyFaithful h = missing (forgetChoice silentOnly
   (fullyFaithful→splitFull silentOnly h))
 
 -- No continuation can undo the missing event.
-endpointRecovery : RecoveryConditions.EndpointRecovery silentOnly (λ _ → Unit)
-endpointRecovery x f = tt , true , tt
+safePointReachable : SafePointReachability silentOnly (λ _ → Unit)
+safePointReachable x f = tt , true , tt
 
-noRecovery : Observability silentOnly (λ _ → Unit) → ⊥
-noRecovery recover with recover tt {tt} false
+noObservability : Observability silentOnly (λ _ → Unit) → ⊥
+noObservability recover with recover tt {tt} false
 ... | _ , _ , _ , _ , eq = true≢false eq

@@ -21,6 +21,7 @@ open import Cubical.Foundations.Equiv using (fiber)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
+open import Cubical.Categories.Span.Base using (converseSpan)
 
 module _ {ℓ} where
   -- Use one level so that stacking any two layers stays in Computation.
@@ -74,3 +75,22 @@ module _ {ℓ} where
       ; homeState to abstractState; awayState to concreteState
       ; homeTransition to abstractTransition; awayTransition to concreteTransition
       ; HomeWitness to AbstractWitness; AwayWitness to ConcreteWitness )
+
+-- Both views name states and transitions from the same traveller's
+-- perspective. The return span points back, so swap its legs once.
+-- This changes no transition and makes no inverse assumption.
+private
+  module Crossing {ℓ} {Home Away : Computation {ℓ}} (J : Implementation Home Away) where
+    open Category (View.W J) public
+    open View J public using (homeLeg; awayLeg; homeState; awayState;
+      homeTransition; awayTransition; HomeWitness; AwayWitness)
+
+module Crossings {ℓ} {Home Away : Computation {ℓ}}
+                 (out : Implementation Home Away) (back : Implementation Away Home) where
+  Going : Computation {ℓ}
+  Going = View.W out
+  Coming : Computation {ℓ}
+  Coming = View.W back
+
+  module Going = Crossing out
+  module Coming = Crossing (converseSpan back)

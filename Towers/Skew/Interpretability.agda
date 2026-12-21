@@ -1,61 +1,76 @@
 {-
-  Users can see what a computation does long before it returns.
-  To observe a result at a safe point, we must account for the whole
-  transition, including any work needed to reach that point.
+  Fix how we realized the input and observed the result. Can we
+  interpret everything the concrete computation did in between?
+  The abstract transition should account for visible side effects,
+  even when those effects leave no trace in the final state.
 
-  Suppose a service streams a reply to a client. By the time we ask
-  for the result, the client has received the first chunk. Reaching
-  a safe point flushes the second. The abstract transition must
-  account for both chunks, in order, even if the output buffer is
-  empty at both ends.
+  A service returns to idle after sending a receipt. Sending it twice
+  also leaves the service idle. The recipient can tell the difference.
+  To express that distinction, the abstract computation must distinguish
+  the two transitions and the correspondence rel must account for sends.
 
-  The recovery lemmas below build Observability from two ingredients.
-  We need a way to reach an observation within the recovery budget
-  and a way to supply a witnessed interpretation of the whole transition.
-  Ordinary interpretability determines the abstract transition but
-  leaves open which evidence to supply.
+  WeakInterpretability requires at least one answer accepted by rel.
+  Interpretability requires all answers to agree on the abstract
+  transition. StrongInterpretability also determines the evidence.
+  These questions concern fixed witnesses. Finding an observation
+  and comparing successive observations are separate questions.
 -}
 module Towers.Skew.Interpretability where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
+open import Cubical.Foundations.HLevels using (isContrΣ; isContrRetract)
 import Cubical.HITs.PropositionalTruncation as PT
 open import Cubical.Categories.Category
 open import Towers.Implementation
 open import Towers.Skew.Base
 open import Towers.Skew.Trips
-open import Towers.Test
-open import Cubical.Functions.Embedding using (isEmbedding; isEmbedding→hasPropFibers)
-open import Towers.Skew.Interpretability.Base public
-open import Towers.Skew.Interpretability.Aligned public
-open import Towers.Skew.Interpretability.Composition public
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C)
+         (rel : TransitionCorrespondence I) where
   open DirectionalSkewView I
 
-  -- Given a way to interpret transitions with evidence, choose
-  -- an observation o and an allowed recovery k to reach it. We interpret
-  -- the entire transition f followed by k, including any effects of k.
-  observeFromRecovery : {rel : TransitionCorrespondence I} {S : Test C} →
-    (∀ r o f → Answer I rel r o f) →
-    ((r : R.ob) {z : Category.ob C} → C [ R.concreteState r , z ] →
-      Σ[ o ∈ O.ob ] Σ[ k ∈ C [ z , O.concreteState o ] ] S k) →
-    Observability I rel S
-  observeFromRecovery choose recover r f with recover r f
-  ... | o , k , sk = o , k , sk , choose r o (f ⋆⟨ C ⟩ k)
+  WeakInterpretability : Type ℓ
+  WeakInterpretability = ∀ r o f → PT.∥ Answer I rel r o f ∥₁
 
-  -- What if we have k and know that its destination c
-  -- is observable, but lack o? Here we additionally assume
-  -- that c determines o. This lets us recover o from mere existence.
-  -- Unique interpretation alone allows several witnesses at c.
-  observeAtSafePoint : {rel : TransitionCorrespondence I} {S : Test C} →
-    isEmbedding O.concreteState → (∀ r o f → Answer I rel r o f) →
-    ((r : R.ob) {z : Category.ob C} → C [ R.concreteState r , z ] →
-      Σ[ c ∈ Category.ob C ] Σ[ k ∈ C [ z , c ] ] S k ×
-        PT.∥ O.ConcreteWitness c ∥₁) →
-    Observability I rel S
-  observeAtSafePoint {rel} {S} emb choose stop =
-    observeFromRecovery {rel} {S} choose λ r {z} f →
-      let c , k , sk , exists = stop r f
-          o , p = PT.rec (isEmbedding→hasPropFibers emb c) (λ w → w) exists
-      in o , subst (λ b → Σ[ d ∈ C [ z , b ] ] S d) (sym p) (k , sk)
+  Agreement : Type ℓ
+  Agreement = ∀ r o f (p q : Answer I rel r o f) → p .fst ≡ q .fst
+
+  Interpretability : Type ℓ
+  Interpretability = WeakInterpretability × Agreement
+
+  interpret : Interpretability → ∀ r o
+    (f : C [ R.concreteState r , O.concreteState o ]) →
+    A [ R.abstractState r , O.abstractState o ]
+  interpret (exists , agree) r o f =
+    PT.rec→Set (Category.isSetHom A) fst (agree r o f) (exists r o f)
+
+  -- Every witnessed answer agrees with the transition we computed.
+  interpretAgrees : (ok : Interpretability) → ∀ r o f (w : Answer I rel r o f) →
+    interpret ok r o f ≡ w .fst
+  interpretAgrees (exists , agree) r o f w = cong
+    (PT.rec→Set (Category.isSetHom A) fst (agree r o f))
+    (PT.squash₁ (exists r o f) PT.∣ w ∣₁)
+
+  -- Now the evidence itself is determined. We still supply r and o.
+  -- A concrete state alone need not tell us which witness to use.
+  StrongInterpretability : Type ℓ
+  StrongInterpretability = ∀ r o f → isContr (Answer I rel r o f)
+
+  strong→ordinary : StrongInterpretability → Interpretability
+  strong→ordinary unique =
+    (λ r o f → PT.∣ unique r o f .fst ∣₁) ,
+    (λ r o f p q → cong fst (isContr→isProp (unique r o f) p q))
+
+-- We compute in two stages. First find the unique intermediate
+-- answer m with evidence p, then the unique h with evidence q.
+-- The correspondence exposes h first, keeping m as evidence.
+uniqueInStages : ∀ {ℓ} {M H : Type ℓ} {P : M → Type ℓ}
+  {Q : M → H → Type ℓ} →
+  isContr (Σ[ m ∈ M ] P m) →
+  ((w : Σ[ m ∈ M ] P m) → isContr (Σ[ h ∈ H ] Q (w .fst) h)) →
+  isContr (Σ[ h ∈ H ] Σ[ m ∈ M ] P m × Q m h)
+uniqueInStages first second =
+  isContrRetract (λ { (h , m , p , q) → (m , p) , h , q })
+    (λ { ((m , p) , h , q) → h , m , p , q }) (λ _ → refl)
+    (isContrΣ first second)

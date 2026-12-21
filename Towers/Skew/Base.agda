@@ -38,25 +38,6 @@ record SkewImplementation {ℓ} (Home Away : Computation {ℓ}) : Type (ℓ-suc 
 
 open SkewImplementation
 
--- Both views name states and transitions from the same traveller's
--- perspective. The return span points back, so swap its legs once.
--- This changes no transition and makes no inverse assumption.
-private
-  module Crossing {ℓ} {Home Away : Computation {ℓ}} (J : Implementation Home Away) where
-    open Category (View.W J) public
-    open View J public using (homeLeg; awayLeg; homeState; awayState;
-      homeTransition; awayTransition; HomeWitness; AwayWitness)
-
-module Crossings {ℓ} {Home Away : Computation {ℓ}}
-                 (out : Implementation Home Away) (back : Implementation Away Home) where
-  Going : Computation {ℓ}
-  Going = View.W out
-  Coming : Computation {ℓ}
-  Coming = View.W back
-
-  module Going = Crossing out
-  module Coming = Crossing (converseSpan back)
-
 module SkewView {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away) =
   Crossings (going I) (coming I)
 

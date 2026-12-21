@@ -47,6 +47,8 @@ private
   changed = (((false , true) , (λ ())) , tt)
 
 open import Towers.Skew.Interpretability
+open import Towers.Skew.Interpretability.Composition
+open import Towers.Skew.Interpretability.Aligned
 import Towers.Counterexamples.FullEmbeddings as E
 import Towers.Interpretability as Implementation
 
