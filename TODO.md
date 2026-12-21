@@ -50,7 +50,7 @@ Start with the first unchecked module. Dependencies come first.
 17. [x] [Skew.SpotTrip](Towers/Skew/SpotTrip.agda)
 18. [x] [Skew.BoundedSpotTrips](Towers/Skew/BoundedSpotTrips.agda)
 19. [x] [Skew.Lagging.Implementation](Towers/Skew/Lagging/Implementation.agda)
-20. [ ] [Skew.Composition.Associativity](Towers/Skew/Composition/Associativity.agda)
+20. [x] [Skew.Composition.Associativity](Towers/Skew/Composition/Associativity.agda)
 21. [ ] [Skew.Composition.Unitors](Towers/Skew/Composition/Unitors.agda)
 22. [ ] [Skew.RoundtripRecovery](Towers/Skew/RoundtripRecovery.agda)
 23. [ ] [Skew.AlignedAdjunction](Towers/Skew/AlignedAdjunction.agda)
