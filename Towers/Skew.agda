@@ -1,20 +1,30 @@
 {-
-  Can we interrupt the concrete computation, find out what the
-  abstract computation has done, then resume? Can we still do this
-  when each layer knows only its immediate neighbours? The modules
-  below give conditions under which switching works through a tower.
+  How can we pause a machine, inspect the source computation and
+  resume when adjacent implementations have different safe points?
+  We can bridge the gap by advancing the middle computation.
 
-  Suppose the machine stops halfway through x := x + 1. We can
-  reconstruct the bytecode state. The sum is on the stack, but
-  x still holds its old value. The source debugger can only stop
-  between statements. With the machine paused, we interpret the
-  bytecode store and report the new value of x.
+  Consider three computations and two implementations.
+  The upper layer implements source statements A in bytecode M.
+  The lower layer implements that bytecode M in machine code C.
 
-  To resume, we translate that source state back to bytecode.
-  Suppose the machine can restart only after the first load of
-  the next statement. We interpret that load, install the resulting
-  state on the machine and resume there. The store is the slack
-  on observation. The load is the slack on realization.
+  Suppose the source says x := x + 1 followed by y := x + 2.
+  The first statement ends with STORE x and the second starts
+  with LOAD x. The upper layer exposes the source state between
+  those instructions. The lower layer compiles them into one
+  block with safe points only at its entry and exit.
+
+  Observe. Pause the machine at block entry. The lower layer
+  recovers the bytecode state just before STORE x. Execute STORE x
+  in the bytecode interpreter. Now the upper layer can report the
+  source state between statements, with x updated and y unchanged.
+
+  Resume. The upper layer realizes that source state as a bytecode
+  state just before LOAD x. Execute LOAD x in the interpreter.
+  Now the lower layer can install the resulting machine state
+  at block exit and resume there.
+
+  The machine skipped the block. The interpreter did its work.
+  STORE x was the observation slack and LOAD x the realization slack.
 
   Read the imports below in order, starting with the spans in
   Towers.Implementation. The two plain imports point to definitions
