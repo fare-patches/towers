@@ -123,9 +123,13 @@ other answers possible. Conversely, agreement on the effect lets us
 
 **Can we stand by a choice?** Suppose two overlapping writes store 1 and 2
 in a register. Both finish before anyone reads. Either order can explain
-that prefix, but a subsequent read of 1 with no intervening write rules
-out the order that left 2 in the register. Recording that order cannot
-make it extendible. In [the common history](Towers/Skew/Base.agda),
+that prefix. Suppose the debugger reports “write 1, then write 2”.
+If the next read returns 1 before anyone writes again, the debugger
+has to retract its report. Saving the report lets us repeat it.
+To stand by it, we need a guarantee that later observations will
+remain consistent with it.
+
+In [the common history](Towers/Skew/Base.agda),
 arrows compose when their witness endpoints match. After an observation,
 continuing may require an observation-to-observation arrow or a bridge
 to a new realization.
@@ -222,22 +226,12 @@ and [Writing in Towers](WRITING.md) for how to explain the formalization.
 
 ### The four kinds of transition
 
-[Skew.Base](Towers/Skew/Base.agda) takes a history $A ← W → C$.
-Tag each selected point by its role. A witness usable for both roles
-gets a copy for each. Between any two tagged points, keep every arrow
-of $W$ between their underlying witnesses. This gives $R → R$, $O → O$,
-$R → O$ and $O → R$. [Stitching](Towers/Skew/Coherence/Stitching.agda)
-checks the eight possible triples of roles when we stack layers.
+In [Skew.Base](Towers/Skew/Base.agda), $R → R$, $O → O$, $R → O$ and
+$O → R$ are all transitions of the same history $W$.[^history]
 
-For sets of points, each of the four collections of arrows is itself
-a span of sets via source and target. Take the index category to have
-two objects and exactly one arrow between each ordered pair.
-[Niefield (2010)](https://tac.mta.ca/tac/volumes/24/12/24-12abs.html)
-relates such lax diagrams of spans to categories over the index.
-[Bénabou (2000), §7](https://ncatlab.org/nlab/files/Benabou-DistributorsAtWork.pdf#page=24)
-uses distributors. [Niefield’s slides, p. 4](https://www-lmpa.univ-littoral.fr/CT08/slides/Niefield.pdf#page=4)
-compare the two. In Towers we also keep both projections to $A$ and $C$,
-and the types of points need not be sets.
+[^history]: See [Stitching](Towers/Skew/Coherence/Stitching.agda) and the notes on
+    Bénabou (2000), El Kaoutit (2008), Niefield (2010) and Lack (2014)
+    in the [annotated bibliography](towers.bib).
 
 ## Papers and talks by François-René Rideau
 

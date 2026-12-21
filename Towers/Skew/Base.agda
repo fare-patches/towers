@@ -1,34 +1,17 @@
 {-
-  Keep observations and realizations in one computation of witnesses.
-  Every transition records what happened on both sides. We can now
-  stitch transitions even when the intermediate safe point is of the
-  other kind. Both accounts of the work survive the stitch.
+  A debugger can stop the machine where it knows how to read the
+  source variables. To resume after an edit, it may need a different
+  point where it knows how to put those variables back in registers.
 
-  Observe a counter, increment it in the abstract computation, realize
-  the result, then let the concrete computation increment it again and
-  observe. The two increments belong to a single change of observation.
-  Stitching a longer history in pieces gives the same witness however
-  we group the pieces. We only compose transitions we already have.
+  Think of W as one log of possible runs. Each entry pairs a source
+  state with a machine state. Mark the entries we can read (O) and
+  those we can resume from (R). An entry can have both marks or neither.
+  A run from R to O records what the machine did and what that meant
+  for the source program. We need no entry for every instruction.
 
-  An aligned layer uses the same points for both purposes. In general
-  we select two families of points in a span. Restricting to each
-  family gives the two original kinds of transition. Keeping both
-  endpoints free gives the mixed transitions as well.
-
-  Given the history span A ← W → C, supply only the two families of
-  safe points and their maps into W. For either kind of endpoint we
-  read the transitions directly from W. No comparison proofs are needed.
-
-  Tag each selected point by its kind, even if one witness serves
-  both purposes. For sets of points, each pair of kinds gives a span
-  of sets of points with transitions as apex. This is the two-object
-  case of Niefield2010. Compare Benabou2000 §7 for distributors.
-  See ../../README.md#the-four-kinds-of-transition and ../../towers.bib.
-
-  This packages the two pairings of ElKaoutit2008 (1.1) as composition
-  in one category, with both projections functorial. See Lack2014.
-  The pairings act between the witness categories. No quotient of
-  crossings or choice of interpretation is needed.
+  SkewImplementation takes this history and the two families of marks.
+  It derives both crossings and both mixed correspondences below.
+  For related work see ../../README.md#the-four-kinds-of-transition.
 -}
 module Towers.Skew.Base where
 
@@ -53,8 +36,10 @@ record SkewImplementation {ℓ} (A C : Computation {ℓ}) : Type (ℓ-suc ℓ) w
     Point : Kind → Type ℓ
     atPoint : (k : Kind) → Point k → W.ob
 
-  -- Different names for a point are harmless. We retain every
-  -- transition between the selected points, including its evidence.
+  -- Two ways to resume can name the same entry but carry different
+  -- evidence, such as two proofs that the slack fits the budget.
+  -- UniqueEndpoints requires names of the same kind over one concrete
+  -- state to agree. Here we keep every transition between the entries.
   module At (k : Kind) where
     open Category
     open Functor
