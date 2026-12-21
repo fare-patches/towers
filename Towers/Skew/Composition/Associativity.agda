@@ -1,8 +1,9 @@
 {-
   We regroup three implementation layers from (U V) L to U (V L)
   by moving the parentheses around the same three witnesses and
-  the same two lags. We can therefore build a tower in either
-  order without changing which trips are possible.
+  the same two lags. This preserves the possible trips. Whether
+  both groupings choose the same trip also depends on how each
+  layer chooses a return.
 
   Interrupt a computation halfway through a store. To report what
   happened at source level, a debugger consults an emulator, an
@@ -10,16 +11,20 @@
   with the emulator or with the compiler, the emulator still decides
   first how much machine work to finish before reporting back.
 
-  restrictedCommaAssoc gives an isomorphism of spans. For a given
-  departure and request, answerAssoc pairs up all possible answers,
-  even if some requests have none.
+  restrictedCommaAssoc needs only the three spans and the two
+  lag tests. It gives an isomorphism between the composite spans.
 
-  shortTripAssoc says more. Fix a procedure for choosing a return
-  in each layer. At each interface the next layer must accept the
-  departure lag followed by the transition it receives. Under these
-  budget conditions, both groupings choose the very same answer,
-  including all intermediate work. Once we regroup the witnesses,
-  Agda proves this by reflexivity.
+  Given each layer's rule for which transitions correspond,
+  answerAssoc pairs up the possible answers to a given request
+  from a given departure. Neither grouping need have an answer.
+
+  shortTripAssoc requires two further hypotheses. Each layer must
+  supply a procedure that chooses a return within budget for every
+  admitted request. At each interface the receiving layer must
+  accept the departure lag followed by the incoming translation.
+  Then composing the same three procedures either way gives the
+  same answer, including all intermediate work. After regrouping
+  the witnesses, Agda proves this by reflexivity.
 -}
 module Towers.Skew.Composition.Associativity where
 
