@@ -34,15 +34,18 @@ module Towers.Skew.Interpretability.Strong where
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Foundations.HLevels using (isProp×; isPropΠ; isPropRetract; isPropΣ)
-open import Cubical.Functions.Embedding using (isEmbedding; isPropIsEmbedding; isEmbedding→hasPropFibers)
-open import Cubical.Foundations.Equiv using (_≃_; propBiimpl→Equiv; equivFun)
+open import Cubical.Functions.Embedding using
+  (isEmbedding; isPropIsEmbedding; isEmbedding→hasPropFibers; isEmbedding→Inj; injEmbedding)
+open import Cubical.Foundations.Equiv using (_≃_; propBiimpl→Equiv; equivFun; idEquiv)
 open import Cubical.Categories.Span.Base using (converseSpan)
 open import Cubical.Categories.Category
+open import Cubical.Categories.Functor.Base using (Functor)
 open import Towers.Test
 open import Towers.Skew.Slack using (identitySlack)
 open import Towers.Skew.Interpretability.UniqueSlack
 open import Towers.Implementation
 import Towers.Interpretability as Implementation
+import Towers.Skew.Base as Skew
 open import Towers.Skew.Pair
 open import Towers.Skew.Trips using (TransitionCorrespondence; alignedCorrespondence)
 open import Towers.Skew.Interpretability.ForPair using (FaithfulInterpretability)
@@ -131,3 +134,41 @@ strongInterpretabilityId C = equivFun (alignedStrongInterpretability (idImpl C))
 
 embeddingsId : ∀ {ℓ} (C : Computation {ℓ}) → BothLegsFullEmbeddings (aligned (idImpl C))
 embeddingsId C = alignedEmbeddings (idImpl C) (Implementation.strongInterpretabilityId {A = C})
+
+-- The cospan O → W ← R. Both inclusions keep every history transition
+-- between their points. Can two points of the same kind name the same
+-- history witness? They would name the same concrete state, so unique
+-- endpoints already identify them. A witness can still serve both roles.
+module _ {ℓ} {A C : Computation {ℓ}} (I : Skew.SkewImplementation A C) where
+  private
+    module H = Skew.SkewImplementation I
+
+  includePointFullyFaithful : (k : Skew.Kind) →
+    Functor.isFullyFaithful (H.At.includePoint k)
+  includePointFullyFaithful k x y = idEquiv _ .snd
+
+  private
+    endpointEmbedding : UniqueEndpoints H.crossings → (k : Skew.Kind) →
+      isEmbedding (λ (x : H.Point k) → H.concreteState (H.atPoint k x))
+    endpointEmbedding endpoints Skew.realization = endpoints .fst
+    endpointEmbedding endpoints Skew.observation = endpoints .snd
+
+  atPointInjective : UniqueEndpoints H.crossings → (k : Skew.Kind) →
+    {x y : H.Point k} → H.atPoint k x ≡ H.atPoint k y → x ≡ y
+  atPointInjective endpoints k {x} {y} p =
+    isEmbedding→Inj {f = λ z → H.concreteState (H.atPoint k z)}
+      (endpointEmbedding endpoints k) x y (cong H.concreteState p)
+
+  -- Injectivity recovers an equality. An embedding must also recover
+  -- the particular path in W. When W.ob is a set all such paths agree.
+  uniqueEndpoints→fullEmbedding : UniqueEndpoints H.crossings → isSet H.W.ob →
+    (k : Skew.Kind) → Implementation.FullEmbedding (H.At.includePoint k)
+  uniqueEndpoints→fullEmbedding endpoints setW k =
+    injEmbedding {f = H.atPoint k} setW (atPointInjective endpoints k) ,
+    includePointFullyFaithful k
+
+  strong→includePointFullEmbedding : {up down : Test C} →
+    StrongInterpretability H.crossings H.correspondence up down → isSet H.W.ob →
+    (k : Skew.Kind) → Implementation.FullEmbedding (H.At.includePoint k)
+  strong→includePointFullEmbedding strong =
+    uniqueEndpoints→fullEmbedding (strong .fst .fst)

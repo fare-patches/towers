@@ -113,6 +113,13 @@ What would we lose by discarding a witness we cannot reconstruct?
   Either fixed policy gives strong interpretability.
   If we allow either, we must remember which observation we made.
 
+The two inclusions $O → W ← R$ are always fully faithful. With unique
+endpoints, two points of the same kind naming the same witness must agree.
+If the witnesses of $W$ form a set, both inclusions are therefore
+[full embeddings](Towers/Skew/Interpretability/Strong.agda)
+by `strong→includePointFullEmbedding`. This still allows a witness
+to serve both purposes.
+
 **[Strong interpretability composes](Towers/Skew/Coherence/Interpretation.agda).**
 Aligned composition matches safe points directly. Skew composition records
 a transition between them. To recover the whole witness we must therefore

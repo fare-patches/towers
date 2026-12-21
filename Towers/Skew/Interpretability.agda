@@ -27,6 +27,9 @@ import Towers.Interpretability as Aligned
 import Towers.Skew.Interpretability.ForPair as Pair
 import Towers.Skew.Interpretability.Aligned as Compare
 import Towers.Skew.Interpretability.Strong as Strong
+open Strong public using
+  (includePointFullyFaithful; atPointInjective
+  ; uniqueEndpoints→fullEmbedding; strong→includePointFullEmbedding)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   WeakInterpretability = Pair.WeakInterpretability (crossings I) (correspondence I)
