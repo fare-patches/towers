@@ -1,20 +1,20 @@
 {-
-  How much work can we hand off to another computation? A ShortTrip
-  brings home a short translation of everything we did while away.
-  The work needed to reach a safe point has its own recovery budget.
-  BoundedReturnability guarantees a ShortTrip for every request
-  within the input budget.
+  How much work can we accept, how much more may we do to reach
+  a safe point, and how large a transition must we bring home?
+  BoundedReturnability promises a trip within the last two bounds
+  for every request within the first. We get to choose the return.
 
-  Suppose a debugger reports at most ten bytecode steps. Resuming
-  on the machine may previously have required two bytecode steps
-  after the last source safe point. The source debugger must be
-  prepared to explain twelve steps. Any further work it needs to
-  reach a source safe point comes out of its own recovery budget.
+  Suppose resuming on the machine took two bytecode steps after
+  the last source safe point. The lower layer now accounts for the
+  machine work, including its final flush, in at most ten bytecode
+  steps. The upper layer must accept up to twelve. Any extra steps
+  it takes to reach a source safe point come out of its own budget.
 
-  boundedReturnabilityCompose proves this for one direction. For the other,
-  exchange the computations and reverse the order of the layers.
-  boundedTripsCompose uses both directions. returnabilityCompose drops the
-  input and output restrictions while keeping the recovery budget.
+  When stacking layers, the receiver must accept the sender's
+  previous lag followed by its current translation. Exchange the
+  layers to go the other way. The two directions can have different
+  bounds. A bound here is a test on a transition, so the argument
+  works for more than numerical costs.
 -}
 module Towers.Skew.BoundedTrips where
 
@@ -47,7 +47,9 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away
     (r : Going.ob) {z : Category.ob Away} (f : Away [ Going.awayState r , z ]) →
     input f → ShortTrip rel output recovery r f
 
-  -- A bound on the recovery alone says nothing about its meaning.
+  -- A ShortTrip needs one translation that fits. BoundsTranslations
+  -- requires every translation h of an admitted transition d to fit,
+  -- with both crossings fixed. It says nothing about existence.
   BoundsTranslations : TransitionCorrespondence I → Test Away → Test Home → Type ℓ
   BoundsTranslations rel S Q = ∀ r o h d → rel r o h d → S d → Q h
 
@@ -85,9 +87,11 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          where
   private module B = Budgeted U L up down
 
-  -- below explains f followed by k as m. Prepend the stored lag d
-  -- before asking upper. It appends u and reports h. The answer keeps
-  -- k as concrete recovery and stores u in the composite observation.
+  -- The lower layer translates f followed by the extra work k as m.
+  -- The upper layer receives d ⋆ m, where d is the realization lag.
+  -- It chooses an observation lag u and accounts for d ⋆ m ⋆ u by h.
+  -- Only k is extra machine work. We store u in the observation
+  -- witness so we need no further machine work to realize u.
   boundedReturnabilityCompose : {input recovery : Test C} {work middle : Test M}
     {output : Test A} →
     ComposableTests {C = M} down work middle →
@@ -126,6 +130,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          (lo : TransitionCorrespondence L) where
   private module B = Budgeted U L up down
 
+  -- With no input or output bounds the upper layer accepts d ⋆ m
+  -- automatically. Its extra work must still pass the lag test up.
   returnabilityCompose : {S : Test C} →
     Returnability U hi up → Returnability L lo S →
     Returnability B.composite (compositeCorrespondence U L up down hi lo) S
@@ -205,6 +211,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          where
   private module B = Budgeted U L up down
 
+  -- Here both lags are given. Unlike boundedReturnabilityCompose,
+  -- we must cover every allowed u, even one we would never choose.
   -- below turns the bound on f into one on m. addWork prepends the
   -- realization lag d. addLag appends the observation lag u. Only now
   -- can upper bound the abstract change h.
