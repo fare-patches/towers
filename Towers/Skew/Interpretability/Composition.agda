@@ -1,14 +1,13 @@
 {-
   Stacking two implementations preserves each grade of interpretability.
-  Fix how we realized the input and observed the result. Those choices
-  fix both lags, so agreement on the intermediate transition suffices
-  for agreement on the abstract answer.
+  The realization and observation witnesses fix both lags. To interpret
+  the whole computation, include the work done during both lags.
 
-  For example, two debugger logs may differ yet report the same
-  bytecode transition for the machine work. Prepend the bytecode work
-  done during realization and append the work done during observation.
-  In both cases the upper layer interprets the same complete
-  bytecode transition as a source transition.
+  Suppose a service sends a header while realizing the request,
+  the body during machine execution, and a trailer while reaching
+  the observation point. The lower layer accounts for the body in
+  bytecode. The upper layer interprets the entire bytecode transition,
+  including the header and trailer, as one source transition.
 -}
 module Towers.Skew.Interpretability.Composition where
 
@@ -40,7 +39,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     rel = compositeCorrespondence U L up down hi lo
 
   -- The lower answer m and its evidence become part of the
-  -- evidence for the source answer h. No choice of log is needed.
+  -- evidence for the source answer h. We only need existence here.
   weakInterpretabilityCompose : WeakInterpretability U hi →
     WeakInterpretability L lo → WeakInterpretability stack rel
   weakInterpretabilityCompose upper lower

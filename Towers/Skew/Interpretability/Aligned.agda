@@ -4,16 +4,16 @@
   interpretability then coincide with their aligned counterparts
   when we use the span itself to decide which answers are correct.
 
-  For example, a debugger may record an extra bit on each transition.
-  If either bit gives the same abstract answer, we have ordinary
-  interpretability. If both bits are possible, strong interpretability
-  fails. See Counterexamples.Confusion.
+  Suppose two explanations of a write agree on every byte the user
+  received but differ by an unused bit. If they give the same abstract
+  transition, that bit is harmless for ordinary interpretability.
+  It defeats strong interpretability. See Counterexamples.Confusion.
 
   A lift is a transition between the two given witnesses that projects
-  to the given concrete transition. Weak interpretability requires
-  a lift to exist.
-  Ordinary interpretability also requires all lifts to agree on the
-  abstract transition. Strong interpretability makes the lift unique.
+  to the given concrete transition. Weak interpretability requires a
+  lift to exist. Ordinary interpretability also requires all lifts to
+  agree on the abstract transition. Strong interpretability makes
+  the lift unique.
 -}
 module Towers.Skew.Interpretability.Aligned where
 

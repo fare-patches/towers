@@ -1,17 +1,19 @@
 {-
   Fix how we realized the input and observed the result. Can we
-  interpret every concrete transition in between? WeakInterpretability
-  asks for at least one answer. Interpretability requires all answers
-  to agree on the abstract transition. StrongInterpretability also
-  requires them to agree on the evidence.
+  interpret everything the concrete computation did in between?
+  The abstract transition should account for visible side effects,
+  even when those effects leave no trace in the final state.
 
-  Two debugger logs may disagree on an internal flag. They must
-  agree on whether the computation paid an invoice. We can extract
-  that answer without choosing a log.
+  A service returns to idle after sending a receipt. Sending it twice
+  also leaves the service idle. The recipient can tell the difference.
+  To express that distinction, the abstract computation must distinguish
+  the two transitions and the correspondence rel must account for sends.
 
-  The correspondence rel specifies which answers count. This addresses
-  one part of soundness. It does not compare different observations
-  or guarantee that a safe point can be reached.
+  WeakInterpretability requires at least one answer accepted by rel.
+  Interpretability requires all answers to agree on the abstract
+  transition. StrongInterpretability also determines the evidence.
+  These questions concern fixed witnesses. Finding an observation
+  and comparing successive observations are separate questions.
 -}
 module Towers.Skew.Interpretability.Base where
 
@@ -48,14 +50,14 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C)
   interpret (exists , agree) r o f =
     PT.rec→Set (Category.isSetHom A) fst (agree r o f) (exists r o f)
 
-  -- Any log, even one supplied later, gives the answer we computed.
+  -- Every witnessed answer agrees with the transition we computed.
   interpretAgrees : (ok : Interpretability) → ∀ r o f (w : Answer r o f) →
     interpret ok r o f ≡ w .fst
   interpretAgrees (exists , agree) r o f w = cong
     (PT.rec→Set (Category.isSetHom A) fst (agree r o f))
     (PT.squash₁ (exists r o f) PT.∣ w ∣₁)
 
-  -- Now the log itself is determined. We still supply r and o.
+  -- Now the evidence itself is determined. We still supply r and o.
   -- A concrete state alone need not tell us which witness to use.
   StrongInterpretability : Type ℓ
   StrongInterpretability = ∀ r o f → isContr (Answer r o f)

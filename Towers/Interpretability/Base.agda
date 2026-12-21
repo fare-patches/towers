@@ -1,11 +1,11 @@
 {-
-  Fix two safe point witnesses. Can we tell what a concrete
-  transition between them did in the abstract computation?
-  This is the part of implementation soundness we study here.
+  Fix two safe point witnesses. Can we tell what a concrete transition
+  between them did in the abstract computation? Users can observe
+  side effects even when the computation returns to its starting state.
 
-  A debugger might record an extra bit on every transition. If both
-  values give the same abstract transition, we can interpret the
-  computation without reconstructing the bit. See Counterexamples.Confusion.
+  A print service can return to idle after printing one copy or two.
+  If the abstract transitions record the copies printed, interpreting
+  the concrete transition tells us which happened.
 
   WeakInterpretability requires a lift to exist. Interpretability also
   requires all lifts to agree on the abstract transition.

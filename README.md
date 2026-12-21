@@ -41,7 +41,10 @@ state we start from and `O.concreteState o` the one we observe.
 The observation witnesses at $c$ form the fiber of $j$ over $c$.
 Fix a witness at each end of a concrete transition. Can we tell what it
 did in the abstract computation? [Interpretability](Towers/Interpretability/Base.agda)
-addresses this part of implementation soundness.
+addresses this part of implementation soundness. A service can send a
+receipt once or twice and end up in the same state. The recipient can
+tell the difference. To capture that difference, the semantics must
+distinguish the transitions and account for the sends.
 
 | Aligned property | What we can recover | Condition on the span |
 | --- | --- | --- |
