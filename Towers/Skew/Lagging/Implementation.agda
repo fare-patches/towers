@@ -1,24 +1,27 @@
 {-
-  We can make every state a safe point. Suppose that from any
-  abstract or concrete state we can reach a safe point of an
-  aligned implementation within budget. We build a skew implementation
-  that can realize any abstract state and observe any concrete state
-  by including the advance to the safe point in each answer.
+  We can make every concrete state observable, every abstract state
+  realizable, or both. Each direction has its own requirement.
+  From every state on that side we must be able to reach a safe
+  point of the aligned implementation within budget. The skew
+  implementation includes that advance in the answer.
 
-  Interrupt an assignment just before the store. We can already
-  give the observation “finish the store, then read slot 3”.
-  We still have to execute the store to get the new value.
+  A debugger may need to observe everywhere even if it can resume
+  only at selected source states. Interrupt an assignment just before
+  the store. We can already give the observation “finish the store,
+  then read slot 3”. We still have to execute the store to get the
+  new value.
 
-  For states, Skew.Lagging.Span.totalAfterEquiv gives us a total
-  span in each direction. What happens to transitions? The report
-  must account for the whole assignment, including the store.
+  Skew.Lagging.Span.totalAfterEquiv gives us a total span in each
+  direction that meets its requirement. Here we account for transitions.
+  In the example, the report must include the whole assignment,
+  including the store.
 
-  Here we prove that aligned observability and realizability within
-  budget give us both kinds of trip with no advance outside the
-  answer (ExactTrips). If both budgets allow doing nothing, we can
-  recover the original guarantees. These proofs start from a given
-  witness, so they also apply when only some states can reach a
-  safe point.
+  storeRecovery turns aligned observability within budget into
+  observation with no extra advance outside the answer. Exchange
+  the computations to get the same result for realization. ExactTrips
+  combines both. If both budgets allow doing nothing, we can recover
+  both original guarantees. These proofs start from a given witness
+  and need no global totality.
 -}
 module Towers.Skew.Lagging.Implementation where
 
