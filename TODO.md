@@ -52,9 +52,9 @@ Start with the first unchecked module. Dependencies come first.
 19. [x] [Skew.Lagging.Implementation](Towers/Skew/Lagging/Implementation.agda)
 20. [x] [Skew.Associativity](Towers/Skew/Associativity.agda)
 21. [x] [Skew.Lagging.Properties](Towers/Skew/Lagging/Properties.agda)
-22. [ ] [Skew.Canonical.Base](Towers/Skew/Canonical/Base.agda)
-23. [ ] [Skew.Canonical.Composition](Towers/Skew/Canonical/Composition.agda)
-24. [ ] [Skew.Canonical.WithLag](Towers/Skew/Canonical/WithLag.agda)
+22. [ ] [Skew.Interpretability.Strong](Towers/Skew/Interpretability/Strong.agda)
+23. [ ] [Skew.Interpretability.StrongComposition](Towers/Skew/Interpretability/StrongComposition.agda)
+24. [ ] [Skew.Interpretability.WithLag](Towers/Skew/Interpretability/WithLag.agda)
 25. [ ] [Skew.RoundtripRecovery](Towers/Skew/RoundtripRecovery.agda)
 26. [ ] [Skew.AlignedAdjunction](Towers/Skew/AlignedAdjunction.agda)
 27. [ ] [Skew.InterpretationViaObservation](Towers/Skew/InterpretationViaObservation.agda)
@@ -67,7 +67,7 @@ Start with the first unchecked module. Dependencies come first.
 Read these alongside the claims they test or after the core modules.
 Read shared fixtures where they are used.
 
-1. [ ] [Examples.Canonical](Towers/Examples/Canonical.agda)
+1. [ ] [Examples.ObservationPolicies](Towers/Examples/ObservationPolicies.agda)
 2. [ ] [Counterexamples.SkewInterpretability](Towers/Counterexamples/SkewInterpretability.agda)
 3. [ ] [Counterexamples.ExactComposition](Towers/Counterexamples/ExactComposition.agda)
 4. [ ] [Examples.Resumption](Towers/Examples/Resumption.agda)
@@ -114,8 +114,8 @@ Read shared fixtures where they are used.
 
 - [ ] Which lag restrictions let concrete states determine the endpoint
   witnesses after skew composition? Compare [the flag](Towers/Counterexamples/SkewInterpretability.agda)
-  and [three observation policies](Towers/Examples/Canonical.agda)
-  with [retaining the lag](Towers/Skew/Canonical/WithLag.agda).
+  and [three observation policies](Towers/Examples/ObservationPolicies.agda)
+  with [retaining the lag](Towers/Skew/Interpretability/WithLag.agda).
 - [ ] When does the unique interpretation supplied by skew interpretability respect
   earlier observations? Relate moving either switch to the laws of
   [Excursion](Towers/Skew/Excursion.agda), independently of liveness.

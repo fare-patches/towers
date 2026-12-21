@@ -43,7 +43,7 @@ open import Towers.Skew.Budget
 open import Towers.Skew.Totality
 open import Towers.Skew.Trips
 open import Towers.Skew.BoundedTrips using (returnabilityCompose)
-import Towers.Skew.Canonical.Base as E
+import Towers.Skew.Interpretability.Strong as E
 import Towers.Interpretability as Aligned
 open import Towers.Skew.Interpretability
 open import Towers.Skew.Interpretability.Composition
@@ -164,7 +164,7 @@ private
   setSecond : Observability layer reports down
   setSecond = returnAtSafePoint layer {reports} {down}
     (λ _ _ → idEquiv _ .snd)
-    (λ r o f → observedStrongInterpretability layer read r o f .fst)
+    (λ r o f → observedFaithfulInterpretability layer read r o f .fst)
     (λ r {z} f → (z .fst , true) , ((λ x → x) , (λ _ → tt)) , refl ,
       ∣ (z .fst , true) , refl ∣₁)
 

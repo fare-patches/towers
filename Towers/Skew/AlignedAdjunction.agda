@@ -36,7 +36,7 @@ open import Cubical.Categories.NaturalTransformation.Base
 open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Interpretability using (WeakInterpretability; Interpretability; StrongInterpretability; strong→ordinary)
+open import Towers.Interpretability using (WeakInterpretability; Interpretability; FaithfulInterpretability; faithful→ordinary)
 open import Towers.Interpretation using (module Meaning)
 open import Towers.Skew.Base
 open import Towers.Skew.Excursion
@@ -197,14 +197,14 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
         cong (λ k → k ⋆⟨ C ⟩ concreteTransition (δ ⟦ y ⟧)) (recoverConcrete I read write x y f)
 
   -- Existing callers with unique lifts get the same guarantees.
-  alignedRealization = λ (ff : StrongInterpretability (converseSpan I)) →
-    realizationFromInterpretability (strong→ordinary (converseSpan I) ff)
-  alignedObservation = λ (fj : StrongInterpretability I) →
-    observationFromInterpretability I (strong→ordinary I fj)
-  alignedInterpretation = λ (fj : StrongInterpretability I) →
-    interpretationWithAdvance (strong→ordinary I fj)
-  alignedAdjunction = λ (fj : StrongInterpretability I) (T : Functor W W)
+  alignedRealization = λ (ff : FaithfulInterpretability (converseSpan I)) →
+    realizationFromInterpretability (faithful→ordinary (converseSpan I) ff)
+  alignedObservation = λ (fj : FaithfulInterpretability I) →
+    observationFromInterpretability I (faithful→ordinary I fj)
+  alignedInterpretation = λ (fj : FaithfulInterpretability I) →
+    interpretationWithAdvance (faithful→ordinary I fj)
+  alignedAdjunction = λ (fj : FaithfulInterpretability I) (T : Functor W W)
                         (δ : NatTrans (𝟙⟨ W ⟩) T)
-                        (ff : StrongInterpretability (converseSpan I)) →
-    adjunctionFromInterpretability (strong→ordinary I fj) T δ
-      (strong→ordinary (converseSpan I) ff)
+                        (ff : FaithfulInterpretability (converseSpan I)) →
+    adjunctionFromInterpretability (faithful→ordinary I fj) T δ
+      (faithful→ordinary (converseSpan I) ff)

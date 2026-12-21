@@ -49,23 +49,25 @@ distinguish the transitions and account for the sends.
 | Aligned property | What we can recover | Condition on the span |
 | --- | --- | --- |
 | Interpretability | The abstract transition | Fullness of $j$ and local injectivity |
-| StrongInterpretability | The lift itself | Full faithfulness of $j$ |
-| CanonicalInterpretability | The lift and both endpoint witnesses | Full embedding of $j$ |
+| StrongInterpretability | The lift and both endpoint witnesses | Full embedding of $j$ |
 
-[All three compose](Towers/Interpretability/Properties.agda).
+[Both compose](Towers/Interpretability/Properties.agda).
+The proof separates recovery of the lift for fixed witnesses
+(`FaithfulInterpretability`, full faithfulness of $j$) from recovery
+of the endpoint witnesses themselves.
 Fullness alone guarantees a lift exists, but [two lifts may disagree](Towers/Counterexamples/Confusion.agda).
 An [unused bit on a lift](Towers/Counterexamples/Confusion.agda)
 can prevent faithfulness without changing the abstract answer.
 Full faithfulness determines the lift but still allows an
 [unused bit on a state](Towers/Examples/ObservationWitnesses.agda).
-Canonical interpretability determines the witnesses at safe points.
+Strong interpretability determines the witnesses at safe points.
 It does not require every concrete state to be a safe point.
 
 For a [skew implementation](Towers/Skew/Interpretability.agda),
 fix the realization of the input and the observation of the result.
 Ordinary interpretability requires an answer under the specified
 correspondence and agreement on the abstract transition.
-Strong interpretability also makes the evidence unique.
+Faithful interpretability also makes the evidence unique.
 [Both compose](Towers/Skew/Interpretability/Composition.agda)
 and [recover their aligned definitions](Towers/Skew/Interpretability/Aligned.agda)
 for a shared span with its own correspondence.
@@ -78,8 +80,8 @@ we might consult a witness that records where the compiler put the live
 variables of an inlined call.
 
 Given the concrete transition and both endpoint witnesses,
-**StrongInterpretability** lets us reconstruct the transition witness.
-[CanonicalInterpretability](Towers/Skew/Canonical/Base.agda) also lets us
+`FaithfulInterpretability` lets us reconstruct the transition witness.
+[StrongInterpretability](Towers/Skew/Interpretability/Strong.agda) also lets us
 recover the endpoint witnesses at safe points. Neither property recovers
 a past transition from a final snapshot or proves a migration correct.
 
@@ -92,15 +94,15 @@ What would we lose by discarding a witness we cannot reconstruct?
 
 * An [unused bit](Towers/Examples/ObservationWitnesses.agda) gives us
   different witnesses for the same abstract answer.
-* In [a debugger with a pending store](Towers/Examples/Canonical.agda),
+* In [a debugger with a pending store](Towers/Examples/ObservationPolicies.agda),
   the same machine transition can give different abstract answers.
-  Always reading now and always finishing the store are both canonical.
+  Either fixed policy gives strong interpretability.
   If we allow either, we must remember which observation we made.
 
-Two canonical layers can [lose that uniqueness](Towers/Counterexamples/SkewInterpretability.agda)
+Two strongly interpretable layers can [lose that uniqueness](Towers/Counterexamples/SkewInterpretability.agda)
 if a lower witness admits different intermediate lags.
-[Composition](Towers/Skew/Canonical/Composition.agda) characterizes when we
-can forget the lag. [WithLag](Towers/Skew/Canonical/WithLag.agda) shows
+[StrongComposition](Towers/Skew/Interpretability/StrongComposition.agda) characterizes when we
+can forget the lag. [WithLag](Towers/Skew/Interpretability/WithLag.agda) shows
 when keeping the lower witness, lag and budget evidence suffices to
 determine the upper witness.
 

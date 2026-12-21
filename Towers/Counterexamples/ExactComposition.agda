@@ -29,7 +29,7 @@ open import Towers.Realizability using (StrongRealizability; liftAlong)
 open import Towers.Skew.Base
 open import Towers.Skew.Lag using (After; bind)
 open import Towers.Skew.SpotTrip using (SameStateSpotTrip)
-import Towers.Skew.Canonical.Composition as Exact
+import Towers.Skew.Interpretability.StrongComposition as Exact
 open import Towers.Skew.Totality using (TotalObservation)
 
 open SkewImplementation

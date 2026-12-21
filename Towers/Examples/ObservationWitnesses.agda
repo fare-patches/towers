@@ -1,10 +1,10 @@
 {-
   Give every observation an extra bit. Both witnesses report the
   same state. Fix either bit at each end and the transition itself
-  is the unique lift. Interpretability is strong, but the unused
-  bit prevents it from being canonical. Unlike the choice of lag
-  in Examples.Canonical, forgetting this bit never changes the
-  abstract state or transition.
+  is the unique lift. This gives faithful interpretability. The bit
+  defeats strong interpretability because the state cannot tell us
+  which bit we used. Unlike the lag in Examples.ObservationPolicies,
+  this bit never changes the abstract state or transition.
 -}
 module Towers.Examples.ObservationWitnesses where
 
@@ -18,7 +18,7 @@ open import Cubical.Data.Sigma
 import Cubical.Categories.Span as S
 open import Towers.Implementation using (Implementation; Computation)
 open import Towers.Structural using (Injectivity)
-open import Towers.Interpretability using (StrongInterpretability; CanonicalInterpretability; observationUnique)
+open import Towers.Interpretability using (FaithfulInterpretability; StrongInterpretability; observationUnique)
 
 module _ {ℓ} (X : Computation {ℓ}) where
   observe : Type ℓ → Implementation X X
@@ -26,13 +26,13 @@ module _ {ℓ} (X : Computation {ℓ}) where
     (FullInclusion X _) (FullInclusion X _)
 
 module _ (X : Computation {ℓ-zero}) (x : Category.ob X) where
-  strong : StrongInterpretability (observe X Bool)
-  strong _ _ = idEquiv _ .snd
+  faithful : FaithfulInterpretability (observe X Bool)
+  faithful _ _ = idEquiv _ .snd
 
   agrees : Injectivity (observe X Bool)
   agrees _ _ p = p
 
-  notCanonical : CanonicalInterpretability (observe X Bool) → ⊥
-  notCanonical h = true≢false
+  notStrong : StrongInterpretability (observe X Bool) → ⊥
+  notStrong h = true≢false
     (λ i → observationUnique (observe X Bool) (h .fst) x
       ((x , true) , refl) ((x , false) , refl) i .fst .snd)

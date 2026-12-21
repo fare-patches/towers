@@ -3,7 +3,7 @@
   Each layer may have several lifts. Agreement below fixes the
   bytecode transition, so agreement above fixes the source transition.
 
-  Canonical interpretability also composes. A concrete safe point
+  Strong interpretability also composes. A concrete safe point
   determines the lower witness, hence the middle state. That state
   in turn determines the upper witness.
 -}
@@ -48,9 +48,9 @@ module _ {ℓ} where
   interpretabilityCompose U L (u , a) (l , b) =
     fullCompose U L u l , locallyInjectiveCompose U L a b
 
-  strong→ordinary : (I : Implementation A C) →
-    StrongInterpretability I → Interpretability I
-  strong→ordinary I ff =
+  faithful→ordinary : (I : Implementation A C) →
+    FaithfulInterpretability I → Interpretability I
+  faithful→ordinary I ff =
     forgetChoice I (fullyFaithful→splitFull I ff) ,
     Meaning.faithful→locallyInjective I (fullyFaithful→faithful I ff)
 
@@ -65,24 +65,24 @@ module _ {ℓ} where
     fullyFaithfulCompose U L (hi .snd) (lo .snd)
     where module P = PathPullback (DirectionalView.concreteLeg U) (DirectionalView.abstractLeg L)
 
-  canonical→strong : (I : Implementation A C) →
-    CanonicalInterpretability I → StrongInterpretability I
-  canonical→strong I = snd
-
-  canonicalInterpretabilityId : CanonicalInterpretability (idImpl A)
-  canonicalInterpretabilityId {A = A} = fullEmbeddingId {A = A}
-
-  canonicalInterpretabilityCompose : (U : Implementation A M) (L : Implementation M C) →
-    CanonicalInterpretability U → CanonicalInterpretability L →
-    CanonicalInterpretability (U I⋆ L)
-  canonicalInterpretabilityCompose = fullEmbeddingCompose
+  strong→faithful : (I : Implementation A C) →
+    StrongInterpretability I → FaithfulInterpretability I
+  strong→faithful I = snd
 
   strongInterpretabilityId : StrongInterpretability (idImpl A)
-  strongInterpretabilityId {A = A} = fullyFaithfulId {A = A}
+  strongInterpretabilityId {A = A} = fullEmbeddingId {A = A}
 
   strongInterpretabilityCompose : (U : Implementation A M) (L : Implementation M C) →
-    StrongInterpretability U → StrongInterpretability L → StrongInterpretability (U I⋆ L)
-  strongInterpretabilityCompose = fullyFaithfulCompose
+    StrongInterpretability U → StrongInterpretability L →
+    StrongInterpretability (U I⋆ L)
+  strongInterpretabilityCompose = fullEmbeddingCompose
+
+  faithfulInterpretabilityId : FaithfulInterpretability (idImpl A)
+  faithfulInterpretabilityId {A = A} = fullyFaithfulId {A = A}
+
+  faithfulInterpretabilityCompose : (U : Implementation A M) (L : Implementation M C) →
+    FaithfulInterpretability U → FaithfulInterpretability L → FaithfulInterpretability (U I⋆ L)
+  faithfulInterpretabilityCompose = fullyFaithfulCompose
 
   observationUnique : (I : Implementation A C) → isEmbedding (DirectionalView.concreteState I) →
     (c : Category.ob C) → isProp (DirectionalView.ConcreteWitness I c)

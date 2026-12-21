@@ -8,17 +8,17 @@
   Even two identity layers can admit both choices. See
   Counterexamples.SkewInterpretability.
 
-  Suppose the lower layer is canonical and the upper layer strongly
-  interpretable. The stack is canonical exactly when each lower
-  witness has at most one extension in each direction. We count
-  the evidence that the lag meets its budget as part of the choice.
+  Assume strong interpretability below and faithful interpretability
+  above. The stack is strongly interpretable exactly when each lower
+  witness has at most one extension in its direction. Evidence that
+  the lag meets its budget counts as part of the choice.
 
   We also test full embeddings of the two concrete legs separately.
   These compose when the middle states must coincide. With lag,
   InterfaceEmbeddings requires unique extensions of transitions
   as well as of states wherever the endpoints have been supplied.
 -}
-module Towers.Skew.Canonical.Composition where
+module Towers.Skew.Interpretability.StrongComposition where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv using (compEquiv; lCancelIsEquiv)
@@ -28,14 +28,14 @@ open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Cubical.Categories.Instances.PathPullback using (module PathPullback)
 open import Cubical.Categories.Span.Relation using (fullyFaithfulLeftCompose)
-open import Towers.Interpretability using (FullEmbedding) renaming (canonicalInterpretabilityCompose to alignedCompose)
+open import Towers.Interpretability using (FullEmbedding) renaming (strongInterpretabilityCompose to alignedCompose)
 open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Budget using (module Budgeted)
-open import Towers.Skew.Canonical.Base
+open import Towers.Skew.Interpretability.Strong
 open import Towers.Skew.Trips using (TransitionCorrespondence; compositeCorrespondence)
-open import Towers.Skew.Interpretability using (StrongInterpretability)
-open import Towers.Skew.Interpretability.Composition using (strongInterpretabilityCompose)
+open import Towers.Skew.Interpretability using (FaithfulInterpretability)
+open import Towers.Skew.Interpretability.Composition using (faithfulInterpretabilityCompose)
 
 open Functor
 open SkewImplementation
@@ -113,17 +113,17 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   module _ (hi : TransitionCorrespondence U) (lo : TransitionCorrespondence L) where
     private rel = compositeCorrespondence U L up down hi lo
 
-    -- Strong interpretability already handles transitions. Only
+    -- Faithful interpretability already handles transitions. Only
     -- the choice of endpoints at the interface remains to be checked.
-    canonicalInterpretabilityCompose : StrongInterpretability U hi →
-      CanonicalInterpretability L lo → UniqueExtensions →
-      CanonicalInterpretability B.composite rel
-    canonicalInterpretabilityCompose upper ((r , o) , lower) (dr , uo) =
+    strongInterpretabilityCompose : FaithfulInterpretability U hi →
+      StrongInterpretability L lo → UniqueExtensions →
+      StrongInterpretability B.composite rel
+    strongInterpretabilityCompose upper ((r , o) , lower) (dr , uo) =
       (isEmbedding-∘ r dr , isEmbedding-∘ o uo) ,
-      strongInterpretabilityCompose U L up down hi lo upper lower
+      faithfulInterpretabilityCompose U L up down hi lo upper lower
 
     uniqueExtensionsNecessary : UniqueEndpoints L →
-      CanonicalInterpretability B.composite rel → UniqueExtensions
+      StrongInterpretability B.composite rel → UniqueExtensions
     uniqueExtensionsNecessary (r , o) ((cr , co) , _) =
       cancel-isEmbedding (F-ob lowerRealization) Lower.R.concreteState r cr ,
       cancel-isEmbedding (F-ob lowerObservation) Lower.O.concreteState o co

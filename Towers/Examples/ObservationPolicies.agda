@@ -2,8 +2,8 @@
   Stack two identity layers for a flag that can be set but never
   cleared. Keep realization immediate. Change only when we observe.
   Reading the flag now and always finishing the store before reading
-  it are both canonical policies. Allowing either choice loses
-  canonicality, although each choice still gives a unique answer.
+  it are both strongly interpretable policies. Allowing either choice loses
+  strong interpretability, although each choice still gives a unique answer.
 
   Start with the flag unset. The machine does nothing. Reading now
   reports false. Finishing the store in the middle computation reports
@@ -13,7 +13,7 @@
   Contrast Examples.ObservationWitnesses. There the extra bit changes
   only the witness. Here the choice changes the abstract result.
 -}
-module Towers.Examples.Canonical where
+module Towers.Examples.ObservationPolicies where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
@@ -32,8 +32,8 @@ open import Towers.Skew.Trips
 open import Towers.Skew.Interpretability
 open import Towers.Skew.Interpretability.Aligned
 open import Towers.Skew.Interpretability.Composition
-open import Towers.Skew.Canonical.Base
-open import Towers.Skew.Canonical.Composition
+open import Towers.Skew.Interpretability.Strong
+open import Towers.Skew.Interpretability.StrongComposition
 
 private
   layer = aligned (idImpl Bottom)
@@ -78,13 +78,13 @@ private
   flagProp true = isPropUnit
 
   -- The policy determines the upper state from the lower one.
-  -- A policy may ask for an unreachable state. Canonicality alone
+  -- A policy may ask for an unreachable state. Strong interpretability alone
   -- does not imply totality. Both policies below admit a return.
   fixedPolicy : (choose : Bool → Bool) →
-    CanonicalInterpretability (Stack.composite (policy choose))
+    StrongInterpretability (Stack.composite (policy choose))
       (Stack.correspondence (policy choose))
-  fixedPolicy choose = canonicalInterpretabilityCompose layer layer (policy choose) now rel rel
-    (strongInterpretabilityId Bottom) (canonicalInterpretabilityId Bottom)
+  fixedPolicy choose = strongInterpretabilityCompose layer layer (policy choose) now rel rel
+    (faithfulInterpretabilityId Bottom) (strongInterpretabilityId Bottom)
     (injEmbedding isSetBool (λ {w} {v} p →
        same {λ x → x} {w} {v} (w .snd ∙ p ∙ sym (v .snd)) p) ,
      injEmbedding isSetBool (λ {w} {v} p →
@@ -99,16 +99,16 @@ private
 
 module ReadNow where
   open Stack now
-  canonical : CanonicalInterpretability composite correspondence
-  canonical = fixedPolicy (λ x → x)
+  strong : StrongInterpretability composite correspondence
+  strong = fixedPolicy (λ x → x)
 
   reportsFalse : correspondence start (stop {false} idle refl) idle idle
   reportsFalse = report {false} idle refl
 
 module FinishStore where
   open Stack finish
-  canonical : CanonicalInterpretability composite correspondence
-  canonical = fixedPolicy (λ _ → true)
+  strong : StrongInterpretability composite correspondence
+  strong = fixedPolicy (λ _ → true)
 
   reportsTrue : correspondence start (stop {true} setFlag refl) setFlag idle
   reportsTrue = report {true} setFlag refl
@@ -116,9 +116,9 @@ module FinishStore where
 module AllowEither where
   open Stack either
 
-  strong : StrongInterpretability composite correspondence
-  strong = strongInterpretabilityCompose layer layer either now rel rel
-    (strongInterpretabilityId Bottom) (strongInterpretabilityId Bottom)
+  faithful : FaithfulInterpretability composite correspondence
+  faithful = faithfulInterpretabilityCompose layer layer either now rel rel
+    (faithfulInterpretabilityId Bottom) (faithfulInterpretabilityId Bottom)
 
   readNow finishStore : O.ob
   readNow = stop {false} idle tt
@@ -130,6 +130,6 @@ module AllowEither where
   reportsTrue : correspondence start finishStore setFlag idle
   reportsTrue = report {true} setFlag tt
 
-  notCanonical : CanonicalInterpretability composite correspondence → ⊥
-  notCanonical ((_ , unique) , _) =
+  notStrong : StrongInterpretability composite correspondence → ⊥
+  notStrong ((_ , unique) , _) =
     true≢false (cong O.abstractState (isEmbedding→Inj unique finishStore readNow refl))

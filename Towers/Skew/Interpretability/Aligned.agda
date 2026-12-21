@@ -1,18 +1,19 @@
 {-
   In an aligned implementation, realization and observation use
-  the same span in opposite directions. All three grades of skew
-  interpretability then coincide with their aligned counterparts
-  when we use the span itself to decide which answers are correct.
+  the same span in opposite directions. Use that span to decide
+  which answers are correct. Weak, ordinary and faithful interpretability
+  then agree with their aligned definitions. Interpretability.Strong
+  proves the same for strong interpretability.
 
   Suppose two explanations of a write agree on every byte the user
   received but differ by an unused bit. If they give the same abstract
   transition, that bit is harmless for ordinary interpretability.
-  It defeats strong interpretability. See Counterexamples.Confusion.
+  It defeats faithful interpretability. See Counterexamples.Confusion.
 
   A lift is a transition between the two given witnesses that projects
   to the given concrete transition. Weak interpretability requires a
   lift to exist. Ordinary interpretability also requires all lifts to
-  agree on the abstract transition. Strong interpretability makes
+  agree on the abstract transition. Faithful interpretability makes
   the lift unique.
 -}
 module Towers.Skew.Interpretability.Aligned where
@@ -60,38 +61,38 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   -- Full faithfulness of concreteLeg gives a unique witness transition g over f.
   -- Projecting g through abstractLeg then determines h. No embedding of states
   -- is needed here because x and y are already fixed.
-  alignedStrong : Implementation.StrongInterpretability I →
-    StrongInterpretability (aligned I) (alignedCorrespondence I)
-  alignedStrong ff x y f =
+  alignedFaithful : Implementation.FaithfulInterpretability I →
+    FaithfulInterpretability (aligned I) (alignedCorrespondence I)
+  alignedFaithful ff x y f =
     ∃!-compose {Q = λ g h → abstractTransition g ≡ h}
       (ff x y .isEquiv.equiv-proof f)
       (λ w → isContrSingl (abstractTransition (w .fst)))
 
   -- Conversely, forget the abstract answer h. We can reconstruct
   -- it from the lift g, so the lift itself is unique.
-  strongAligned : StrongInterpretability (aligned I) (alignedCorrespondence I) →
-    Implementation.StrongInterpretability I
-  strongAligned unique x y .isEquiv.equiv-proof f =
+  faithfulAligned : FaithfulInterpretability (aligned I) (alignedCorrespondence I) →
+    Implementation.FaithfulInterpretability I
+  faithfulAligned unique x y .isEquiv.equiv-proof f =
     isContrRetract (λ { (g , p) → abstractTransition g , g , p , refl })
       (λ { (_ , g , p , _) → g , p }) (λ _ → refl) (unique x y f)
 
   -- In the aligned case the evidence contains the lift itself.
   -- Even two lifts with the same abstract transition would violate uniqueness.
-  alignedStrongInterpretability : Implementation.StrongInterpretability I ≃
-    StrongInterpretability shared rel
-  alignedStrongInterpretability = propBiimpl→Equiv
+  alignedFaithfulInterpretability : Implementation.FaithfulInterpretability I ≃
+    FaithfulInterpretability shared rel
+  alignedFaithfulInterpretability = propBiimpl→Equiv
     (isPropΠ2 λ _ _ → isPropIsEquiv _)
     (isPropΠ3 λ _ _ _ → isPropIsContr)
-    alignedStrong strongAligned
+    alignedFaithful faithfulAligned
 
-strongInterpretabilityId : ∀ {ℓ} (C : Computation {ℓ}) →
-  StrongInterpretability (aligned (idImpl C)) (alignedCorrespondence (idImpl C))
-strongInterpretabilityId C = alignedStrong (idImpl C) (Implementation.strongInterpretabilityId {A = C})
+faithfulInterpretabilityId : ∀ {ℓ} (C : Computation {ℓ}) →
+  FaithfulInterpretability (aligned (idImpl C)) (alignedCorrespondence (idImpl C))
+faithfulInterpretabilityId C = alignedFaithful (idImpl C) (Implementation.faithfulInterpretabilityId {A = C})
 
 interpretabilityId : ∀ {ℓ} (C : Computation {ℓ}) →
   Interpretability (aligned (idImpl C)) (alignedCorrespondence (idImpl C))
-interpretabilityId C = strong→ordinary (aligned (idImpl C))
-  (alignedCorrespondence (idImpl C)) (strongInterpretabilityId C)
+interpretabilityId C = faithful→ordinary (aligned (idImpl C))
+  (alignedCorrespondence (idImpl C)) (faithfulInterpretabilityId C)
 
 weakInterpretabilityId : ∀ {ℓ} (C : Computation {ℓ}) →
   WeakInterpretability (aligned (idImpl C)) (alignedCorrespondence (idImpl C))

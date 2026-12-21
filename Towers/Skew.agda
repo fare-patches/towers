@@ -35,17 +35,17 @@
 
     Interpretability fixes how we realized the input and observed the
     result. Every concrete transition in between must have exactly
-    one abstract answer. StrongInterpretability also determines
+    one abstract answer. FaithfulInterpretability also determines
     the evidence. Both take the endpoint witnesses as inputs.
     See alignedInterpretability
     for the aligned case and interpretabilityCompose for stacking layers.
     Counterexamples.SkewInterpretability shows why neither concrete leg
     needs to embed states or even lift every transition.
 
-    Canonical.Base asks when the concrete transition suffices
+    Interpretability.Strong asks when the concrete transition suffices
     to interpret it without separately recording the endpoint
-    witnesses. Canonical.Composition tests when we can forget
-    the lag. Canonical.WithLag describes what we retain otherwise.
+    witnesses. Interpretability.StrongComposition tests when we can forget
+    the lag. Interpretability.WithLag describes what we retain otherwise.
 
     Trips asks whether we can always reach a safe point and return.
     Observability and Realizability are the two directions of
@@ -67,9 +67,9 @@ open import Towers.Skew.Lag public
 open import Towers.Skew.Totality public
 open import Towers.Skew.Lagging.Span public
 open import Towers.Skew.Lagging.Properties public
-open import Towers.Skew.Canonical.Base public
-open import Towers.Skew.Canonical.Composition public
-open import Towers.Skew.Canonical.WithLag public
+open import Towers.Skew.Interpretability.Strong public
+open import Towers.Skew.Interpretability.StrongComposition public
+open import Towers.Skew.Interpretability.WithLag public
 open import Towers.Skew.Excursion public
 open import Towers.Skew.Excursion.Properties public
 open import Towers.Skew.RoundtripRecovery public

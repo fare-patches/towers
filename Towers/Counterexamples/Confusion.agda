@@ -16,7 +16,7 @@ open import Cubical.Data.Empty using (⊥)
 open import Cubical.Data.Sigma using (_,_)
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
-open import Towers.Interpretability using (Interpretability; StrongInterpretability; WeakInterpretability)
+open import Towers.Interpretability using (Interpretability; FaithfulInterpretability; WeakInterpretability)
 open import Towers.Structural
 open import Towers.Interpretation using (module Meaning)
 open import Towers.Counterexamples.Fixtures.Events
@@ -67,9 +67,9 @@ weakOnly = full
 ambiguousNotInterpretable : Interpretability ambiguous → ⊥
 ambiguousNotInterpretable (_ , agree) = ambiguousMeaning agree
 
--- Agreement allows the unused bit. Strong interpretability forbids it.
+-- Agreement allows the unused bit. Faithful interpretability forbids it.
 interpretable : Interpretability agreed
 interpretable = full , locallyInjective
 
-notStrong : StrongInterpretability agreed → ⊥
-notStrong = notFullyFaithful
+notFaithful : FaithfulInterpretability agreed → ⊥
+notFaithful = notFullyFaithful

@@ -1,5 +1,7 @@
 {-
-  Stacking two implementations preserves each grade of interpretability.
+  Weak, ordinary and faithful interpretability survive stacking.
+  StrongComposition considers when the stack also determines the
+  endpoint witnesses.
   The realization and observation witnesses fix both lags. To interpret
   the whole computation, include the work done during both lags.
 
@@ -68,10 +70,10 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   -- the realization lag d, then m, then the observation lag u as
   -- one transition. Both lags are already fixed by the witnesses.
   -- ∃!-compose puts the source answer h first and keeps m as evidence.
-  strongInterpretabilityCompose : StrongInterpretability U hi →
-    StrongInterpretability L lo → StrongInterpretability B.composite
+  faithfulInterpretabilityCompose : FaithfulInterpretability U hi →
+    FaithfulInterpretability L lo → FaithfulInterpretability B.composite
       (compositeCorrespondence U L up down hi lo)
-  strongInterpretabilityCompose upper below
+  faithfulInterpretabilityCompose upper below
       (((r , s) , d) , _) (((v , o) , u) , _) f =
     ∃!-compose {Q = λ m h → hi r o h ((d ⋆⟨ M ⟩ m) ⋆⟨ M ⟩ u)}
       (below s v f) (λ w → upper r o ((d ⋆⟨ M ⟩ w .fst) ⋆⟨ M ⟩ u))
@@ -79,9 +81,9 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- If the observer defines correctness, its own answer is correct
   -- by construction. An independent specification needs its own proof.
-  observedStrongInterpretability : (read : ExcursionThroughConcrete I) →
-    StrongInterpretability I (observedCorrespondence I read)
-  observedStrongInterpretability read r o f = isContrSingl (read .takeHome r o f)
+  observedFaithfulInterpretability : (read : ExcursionThroughConcrete I) →
+    FaithfulInterpretability I (observedCorrespondence I read)
+  observedFaithfulInterpretability read r o f = isContrSingl (read .takeHome r o f)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)
@@ -99,4 +101,4 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     compEquiv (invEquiv Σ-assoc-≃)
       (Σ-contractFst
         {B = λ w → observedCorrespondence U hi r o h ((d ⋆⟨ M ⟩ w .fst) ⋆⟨ M ⟩ u)}
-        (observedStrongInterpretability L lo s v f))
+        (observedFaithfulInterpretability L lo s v f))

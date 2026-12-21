@@ -10,12 +10,12 @@
   transition between the chosen bytecode states.
 
   uniqueEndpointsWithLag requires only unique upper endpoints.
-  The lower layer need not be canonical because we retain its
+  The lower layer need not be strongly interpretable because we retain its
   witness. If the two upper concrete legs are full embeddings,
-  canonicalWithLag also recovers the transitions within each
+  strongWithLag also recovers the transitions within each
   kind of witness. The two enriched computations can differ.
 -}
-module Towers.Skew.Canonical.WithLag where
+module Towers.Skew.Interpretability.WithLag where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv
@@ -30,7 +30,7 @@ open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Budget using (module Budgeted)
 open import Towers.Skew.Lagging.Span using (withLag; withOutputLag)
-open import Towers.Skew.Canonical.Base using (BothLegsFullEmbeddings; UniqueEndpoints)
+open import Towers.Skew.Interpretability.Strong using (BothLegsFullEmbeddings; UniqueEndpoints)
 
 open Functor
 open SkewImplementation
@@ -117,10 +117,10 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
   -- If we also want to lift transitions within each kind of witness,
   -- require full faithfulness of each upper concrete leg as well.
-  canonicalWithLag : BothLegsFullEmbeddings U →
-    Implementation.CanonicalInterpretability realizationWithLag ×
-    Implementation.CanonicalInterpretability observationWithLag
-  canonicalWithLag (r , o) .fst .fst = uniqueEndpointsWithLag (r .fst , o .fst) .fst
-  canonicalWithLag (r , o) .snd .fst = uniqueEndpointsWithLag (r .fst , o .fst) .snd
-  canonicalWithLag (r , o) .fst .snd = fullyFaithfulWithLag (r .snd) (o .snd) .fst
-  canonicalWithLag (r , o) .snd .snd = fullyFaithfulWithLag (r .snd) (o .snd) .snd
+  strongWithLag : BothLegsFullEmbeddings U →
+    Implementation.StrongInterpretability realizationWithLag ×
+    Implementation.StrongInterpretability observationWithLag
+  strongWithLag (r , o) .fst .fst = uniqueEndpointsWithLag (r .fst , o .fst) .fst
+  strongWithLag (r , o) .snd .fst = uniqueEndpointsWithLag (r .fst , o .fst) .snd
+  strongWithLag (r , o) .fst .snd = fullyFaithfulWithLag (r .snd) (o .snd) .fst
+  strongWithLag (r , o) .snd .snd = fullyFaithfulWithLag (r .snd) (o .snd) .snd

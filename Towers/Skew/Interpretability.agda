@@ -11,11 +11,11 @@
 
   WeakInterpretability requires at least one answer accepted by rel.
   Interpretability requires all answers to agree on the abstract
-  transition. StrongInterpretability also determines the evidence.
+  transition. FaithfulInterpretability also determines the evidence.
   For reflection, that evidence can itself be useful data. Suppose
   it relates each abstract send to the concrete writes that carried
   it. A metaprogram changing the service at runtime could inspect
-  that grouping. StrongInterpretability lets us reconstruct it from
+  that grouping. FaithfulInterpretability lets us reconstruct it from
   the concrete transition, the realization and the observation.
   We still need those inputs, including any lags they record.
 -}
@@ -57,10 +57,10 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C)
 
   -- Now the evidence itself is determined. We still supply r and o.
   -- A concrete state alone need not tell us which witness to use.
-  StrongInterpretability : Type ℓ
-  StrongInterpretability = ∀ r o f → isContr (Answer I rel r o f)
+  FaithfulInterpretability : Type ℓ
+  FaithfulInterpretability = ∀ r o f → isContr (Answer I rel r o f)
 
-  strong→ordinary : StrongInterpretability → Interpretability
-  strong→ordinary unique =
+  faithful→ordinary : FaithfulInterpretability → Interpretability
+  faithful→ordinary unique =
     (λ r o f → PT.∣ unique r o f .fst ∣₁) ,
     (λ r o f p q → cong fst (isContr→isProp (unique r o f) p q))

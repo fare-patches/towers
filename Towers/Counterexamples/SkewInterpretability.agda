@@ -49,7 +49,7 @@ private
 open import Towers.Skew.Interpretability
 open import Towers.Skew.Interpretability.Composition
 open import Towers.Skew.Interpretability.Aligned
-import Towers.Skew.Canonical.Base as E
+import Towers.Skew.Interpretability.Strong as E
 open import Cubical.Functions.Embedding using (isEmbedding→Inj)
 import Towers.Interpretability as Implementation
 
@@ -71,14 +71,14 @@ realizationAmbiguous agree = true≢false (agree setFlag changed refl)
 observationAmbiguous : Injectivity (S.converseSpan (observe B.composite)) → ⊥
 observationAmbiguous agree = true≢false (agree changed unset refl)
 
--- Each identity layer is canonical. Even a different transition
+-- Each identity layer is strongly interpretable. Even a different transition
 -- correspondence cannot restore the missing choice of starting lag.
-canonicalLayer : E.CanonicalInterpretability layer rel
-canonicalLayer = E.canonicalInterpretabilityId Bottom
+strongLayer : E.StrongInterpretability layer rel
+strongLayer = E.strongInterpretabilityId Bottom
 
-notCanonical : (corr : TransitionCorrespondence B.composite) →
-  E.CanonicalInterpretability B.composite corr → ⊥
-notCanonical corr ((r , _) , _) =
+notStrong : (corr : TransitionCorrespondence B.composite) →
+  E.StrongInterpretability B.composite corr → ⊥
+notStrong corr ((r , _) , _) =
   realizationAmbiguous (λ x y p → cong R.abstractState (isEmbedding→Inj r x y p))
 
 -- The failure goes beyond ambiguity of states.
@@ -97,7 +97,7 @@ realizationNotFullyFaithful ff = noRealizationLift (invEq (_ , ff setFlag change
 observationNotFullyFaithful : Implementation.isFullyFaithful (S.converseSpan (observe B.composite)) → ⊥
 observationNotFullyFaithful ff = noObservationLift (invEq (_ , ff changed unset) (Category.id Bottom {false}))
 
-import Towers.Skew.Canonical.Composition as Interface
+import Towers.Skew.Interpretability.StrongComposition as Interface
 
 -- Both layers have full embeddings. Their composite loses both.
 interfaceFails : Interface.InterfaceEmbeddings layer layer any any → ⊥
@@ -105,18 +105,18 @@ interfaceFails ok =
   realizationNotFullyFaithful (Interface.embeddingsCompose layer layer any any flagsEmbedded ok .fst .snd)
 
 -- Each identity layer even determines the endpoint witnesses.
--- The stack loses that property but retains strong interpretability.
+-- The stack loses that property but retains faithful interpretability.
 -- Fix the witnesses, including the lags, and even the evidence is unique.
-strongLayer : Implementation.StrongInterpretability flags
-strongLayer = Implementation.strongInterpretabilityId {A = Bottom}
+faithfulLayer : Implementation.FaithfulInterpretability flags
+faithfulLayer = Implementation.faithfulInterpretabilityId {A = Bottom}
 
 compositeInterpretable : Interpretability B.composite flagCorrespondence
 compositeInterpretable = interpretabilityCompose layer layer any any rel rel
   (interpretabilityId Bottom) (interpretabilityId Bottom)
 
-compositeStrong : StrongInterpretability B.composite flagCorrespondence
-compositeStrong = strongInterpretabilityCompose layer layer any any rel rel
-  (strongInterpretabilityId Bottom) (strongInterpretabilityId Bottom)
+compositeFaithful : FaithfulInterpretability B.composite flagCorrespondence
+compositeFaithful = faithfulInterpretabilityCompose layer layer any any rel rel
+  (faithfulInterpretabilityId Bottom) (faithfulInterpretabilityId Bottom)
 
 -- Return at y with no further lag. The work at home is exactly
 -- the incoming lag d, which may have set the flag.
@@ -132,9 +132,9 @@ resume = readBack
 -- The same composite becomes unambiguous in both directions if we
 -- keep the lower witness and its lag. From false, staying at false
 -- and setting the flag are now two distinct inputs to the debugger.
-open import Towers.Skew.Canonical.WithLag
+open import Towers.Skew.Interpretability.WithLag
 
 embeddingsWithFlagLag :
-  Implementation.CanonicalInterpretability (realizationWithLag layer layer any any) ×
-  Implementation.CanonicalInterpretability (observationWithLag layer layer any any)
-embeddingsWithFlagLag = canonicalWithLag layer layer any any flagsEmbedded
+  Implementation.StrongInterpretability (realizationWithLag layer layer any any) ×
+  Implementation.StrongInterpretability (observationWithLag layer layer any any)
+embeddingsWithFlagLag = strongWithLag layer layer any any flagsEmbedded

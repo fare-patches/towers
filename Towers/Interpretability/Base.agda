@@ -9,17 +9,17 @@
 
   WeakInterpretability requires a lift to exist. Interpretability also
   requires all lifts to agree on the abstract transition.
-  StrongInterpretability makes the lift itself unique. This is full
+  FaithfulInterpretability makes the lift itself unique. This is full
   faithfulness of the concrete leg j. All three fix the endpoint
   witnesses in advance.
 
   Ordinary Interpretability suffices to count copies. A reflective
   computation replacing the print service at runtime might also use
   the lift to see which print jobs correspond to which device commands.
-  StrongInterpretability lets it reconstruct that lift from the
+  FaithfulInterpretability lets it reconstruct that lift from the
   concrete transition and the two safe point witnesses.
 
-  CanonicalInterpretability also makes the witness at each concrete
+  StrongInterpretability also makes the witness at each concrete
   safe point unique. This is a full embedding of the concrete leg.
   It does not tell us whether a given state is a safe point. We
   can read the span directly as a partial functor.
@@ -48,8 +48,8 @@ module _ {ℓ} where
   Interpretability : Implementation A C → Type ℓ
   Interpretability I = WeakInterpretability I × isLocallyInjective I
 
-  StrongInterpretability : Implementation A C → Type ℓ
-  StrongInterpretability = isFullyFaithful
+  FaithfulInterpretability : Implementation A C → Type ℓ
+  FaithfulInterpretability = isFullyFaithful
 
   FullEmbedding : Functor A C → Type ℓ
   FullEmbedding F = isEmbedding (Functor.F-ob F) × Functor.isFullyFaithful F
@@ -60,5 +60,5 @@ module _ {ℓ} where
   -- In an aligned implementation the two crossings use the same
   -- witnesses. For skew stacks, the choice of lag may distinguish
   -- witnesses over one state (Counterexamples.SkewInterpretability).
-  CanonicalInterpretability : Implementation A C → Type ℓ
-  CanonicalInterpretability = isFullEmbedding
+  StrongInterpretability : Implementation A C → Type ℓ
+  StrongInterpretability = isFullEmbedding
