@@ -1,25 +1,25 @@
 {-
-  We compose a crossing with an identity layer either before or
-  after it. The identity layer leaves the computation unchanged,
-  but the interface admits a lag. We can use that lag to record
-  where we started before the crossing or where we stopped after it.
+  We add an empty lag to a crossing or forget a lag already there.
+  This lets us use an ordinary crossing wherever a lag is allowed.
+  Going back, we recover the original crossing but may lose the
+  state from which we started or at which we stopped.
 
-  A debugger observes the machine just after a store. An identity
-  layer before observation lets us record that we interrupted just
-  before the store and had to finish it. Remove that layer and we
-  still have the observation, but we lose the interruption point.
+  Suppose a debugger can read a variable just after a store.
+  An input lag records how to get there from the interruption
+  point. Forget it and we still have the observation, but we
+  lose the record of where we interrupted the computation.
 
-  If the budget allows doing nothing, we can insert the layer
-  with an empty lag and preserve both states. Removing the layer
-  always recovers the underlying crossing. For a nonempty lag,
-  the state on that side may change. The stored transition tells
-  us exactly how, and still meets the budget.
+  Lagging.Span defines withLag by composing with the identity
+  before the crossing and withOutputLag by composing with it
+  afterwards. Inserting either identity layer preserves both
+  states if its budget allows doing nothing. On removal, the
+  stored lag relates the old and new states on the affected side.
 
-  How do transitions between crossings change? With the identity
-  first, prepend the starting lag to reach a crossing with empty
-  lag. With the identity last, append the final lag when leaving
-  a crossing with empty lag. In each case the original transition
-  uniquely determines the extended one.
+  Fix a transition between the original crossings. For withLag,
+  if the final crossing has empty lag, prepend the initial lag
+  to the transition at home. For withOutputLag, if the initial
+  crossing has empty lag, append the final lag to the transition
+  away. Each gives the unique extension to the specified crossings.
 
   These comparisons with the identity are called unitors. Insertion
   gives a map of spans on either side. On the categories of witnesses,
@@ -32,7 +32,7 @@
   See Counterexamples.IdentityLayer for a case
   where strict removal fails.
 -}
-module Towers.Skew.Composition.Unitors where
+module Towers.Skew.Lagging.Properties where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism using (Iso)

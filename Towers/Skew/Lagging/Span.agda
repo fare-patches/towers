@@ -47,7 +47,8 @@ open import Towers.Comma using (restrictedCommaCompose)
 open import Towers.Skew.Totality
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
-  -- On the output side, x has already supplied a state in C.
+  -- Compose with the identity after I. The original witness x
+  -- supplies the starting state of the lag in C.
   -- (((x , c) , d) , sd) records how we got from that state to c.
   -- For a lower observation this is the advance from the bytecode
   -- state it reports to one the upper debugger may be able to read.
@@ -63,7 +64,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- old lag before advancing must agree with following the new lag
   -- afterwards. The restricted comma supplies this commuting square.
   --
-  -- The identity layer remembers the input a. The prefix goes from
+  -- Compose with the identity before I to remember the input a. The prefix goes from
   -- a to the input of an original witness x and must pass S. It advances
   -- the abstract computation when we realize and the concrete computation
   -- when we instantiate I below with the observation span.
@@ -71,7 +72,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   withLag = restrictedCommaCompose (idImpl A) I S
 
   -- If we are already at a safe point, we need no advance. This is
-  -- how insertLeft in Skew.Composition.Unitors inserts an identity layer.
+  -- how insertLeft in Skew.Lagging.Properties inserts an identity layer.
   alreadySafe : (∀ {a} → S (Category.id A {a})) →
     View.W.ob I → View.W.ob withLag
   alreadySafe ids x =

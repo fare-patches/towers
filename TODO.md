@@ -23,9 +23,9 @@ that uses it. Check off a follow-up once we have discussed it.
   the [unused bit on a lift](Towers/Counterexamples/Confusion.agda).
 - [x] With **SpotTrip**, revisit [identityLag](Towers/Skew/Lag.agda#L29).
   Returning to the same state can still emit an event.
-- [ ] With **Composition.Unitors**, revisit
-  [withOutputLag](Towers/Skew/Lagging/Span.agda#L54). Which end of
-  the transition does the original witness supply?
+- [x] With **Lagging.Properties**, revisit
+  [withOutputLag](Towers/Skew/Lagging/Span.agda#L55). The original witness
+  supplies the starting state of the output lag.
 
 ### Core modules
 
@@ -51,7 +51,7 @@ Start with the first unchecked module. Dependencies come first.
 18. [x] [Skew.BoundedSpotTrips](Towers/Skew/BoundedSpotTrips.agda)
 19. [x] [Skew.Lagging.Implementation](Towers/Skew/Lagging/Implementation.agda)
 20. [x] [Skew.Composition.Associativity](Towers/Skew/Composition/Associativity.agda)
-21. [ ] [Skew.Composition.Unitors](Towers/Skew/Composition/Unitors.agda)
+21. [x] [Skew.Lagging.Properties](Towers/Skew/Lagging/Properties.agda)
 22. [ ] [Skew.RoundtripRecovery](Towers/Skew/RoundtripRecovery.agda)
 23. [ ] [Skew.AlignedAdjunction](Towers/Skew/AlignedAdjunction.agda)
 24. [ ] [Skew.InterpretationViaObservation](Towers/Skew/InterpretationViaObservation.agda)

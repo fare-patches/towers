@@ -9,7 +9,7 @@
   safe point was the unset state, we may have lost it forever.
 
   This obstructs removal by a map of spans and can destroy full
-  faithfulness of both concrete legs. See Skew.Composition.Unitors and
+  faithfulness of both concrete legs. See Skew.Lagging.Properties and
   Counterexamples.SkewInterpretability for the ambiguity of the flag.
 -}
 module Towers.Counterexamples.IdentityLayer where
@@ -33,7 +33,7 @@ open import Towers.Skew.Budget
 open import Towers.Skew.BoundedSpotTrips
 open import Towers.Skew.Trips
 open import Towers.Skew.BoundedTrips
-open import Towers.Skew.Composition.Unitors using (insertRight)
+open import Towers.Skew.Lagging.Properties using (insertRight)
 
 open SpanMap
 open SkewImplementation

@@ -22,13 +22,12 @@
     Budget restricts the allowed lags. BoundedExcursions counts
     both lags when translating a transition. Composition.Associativity
     shows why regrouping layers preserves the answer.
-    Composition.Unitors explains what removing an identity layer
-    can lose.
 
     Totality asks where we can switch. Lagging.Span records
-    the advance to a safe point in the witness. Lagging.Implementation
-    does this in both directions. Each trip must account for the lag
-    left by the previous trip.
+    the advance to a safe point in the witness. Lagging.Properties
+    explains what we lose when we forget the lag.
+    Lagging.Implementation adds lags to both crossings. Each trip
+    must account for the lag left by the previous trip.
 
     SpotTrip asks what a spot inspection can change.
     StrongSpotTrip requires the identity in the computation we
@@ -62,6 +61,7 @@ open import Towers.Skew.Base public
 open import Towers.Skew.Lag public
 open import Towers.Skew.Totality public
 open import Towers.Skew.Lagging.Span public
+open import Towers.Skew.Lagging.Properties public
 open import Towers.Skew.Excursion public
 open import Towers.Skew.Excursion.Properties public
 open import Towers.Skew.RoundtripRecovery public
@@ -81,4 +81,3 @@ open import Towers.Skew.BoundedTrips public
 open import Towers.Skew.SpotTrip public
 open import Towers.Skew.BoundedSpotTrips public
 open import Towers.Skew.Composition.Associativity public
-open import Towers.Skew.Composition.Unitors public
