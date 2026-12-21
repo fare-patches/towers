@@ -8,7 +8,7 @@ that uses it. Check off a follow-up once we have discussed it.
 
 ### Changes to revisit
 
-- [ ] With **UniqueSlack**, revisit only the identity slack proof in
+- [x] With **UniqueSlack**, revisit only the identity slack proof in
   [Strong](Towers/Skew/Interpretability/Strong.agda) and the new hypotheses of
   [strongInterpretabilityCompose](Towers/Skew/Interpretability/StrongComposition.agda).
 
@@ -56,7 +56,7 @@ Start with the first unchecked module. Dependencies come first.
 19. [x] [Skew.Slack.Implementation](Towers/Skew/Slack/Implementation.agda)
 20. [x] [Skew.Associativity](Towers/Skew/Associativity.agda)
 21. [x] [Skew.Slack.Properties](Towers/Skew/Slack/Properties.agda)
-22. [ ] [Skew.Interpretability.UniqueSlack](Towers/Skew/Interpretability/UniqueSlack.agda)
+22. [x] [Skew.Interpretability.UniqueSlack](Towers/Skew/Interpretability/UniqueSlack.agda)
 23. [x] [Skew.Interpretability.Strong](Towers/Skew/Interpretability/Strong.agda)
 24. [x] [Skew.Interpretability.StrongComposition](Towers/Skew/Interpretability/StrongComposition.agda)
 25. [ ] [Skew.Interpretability.WithSlack](Towers/Skew/Interpretability/WithSlack.agda)

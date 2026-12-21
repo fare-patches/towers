@@ -1,19 +1,25 @@
 {-
-  If the machine state leaves the choice of slack open, keep the
-  lower witness, the slack and its budget evidence. The slack tells
-  us which middle state the upper layer used. If that state
-  determines the upper witness, we need no further bookkeeping.
+  When a machine state leaves several ways to switch layers,
+  what must we save to recover the choice we made? We keep the
+  lower witness, the slack transition and its budget evidence.
+  If the upper layer has unique endpoints, this suffices to
+  reconstruct the whole crossing, even when slack is ambiguous.
 
-  Suppose a debugger can read a variable before or after a store.
-  Keeping the chosen bytecode advance distinguishes those two
-  observations. When the observation changes, we also keep the
-  transition between the chosen bytecode states.
+  Suppose a source debugger can read a variable before or after
+  a bytecode store. Keep the machine debugger's report and record
+  whether we stopped there or finished the store. The end of
+  that transition tells us where we read the source variable.
+  For realization we use the start of the transition instead.
 
-  uniqueEndpointsWithSlack requires only unique upper endpoints.
-  The lower layer need not be strongly interpretable because we retain its
-  witness. If the two upper concrete legs are full embeddings,
-  strongWithSlack also recovers the transitions within each
-  kind of witness. The two enriched computations can differ.
+  uniqueEndpointsWithSlack proves this for states. To recover
+  changes between two observations or between two realizations,
+  fullyFaithfulWithSlack keeps the lower change and the commuting
+  square and requires full faithfulness above.
+
+  strongWithSlack combines these results for two separate aligned
+  implementations. It says nothing about a transition from a
+  realization to an observation. The two records we keep can
+  even belong to different computations.
 -}
 module Towers.Skew.Interpretability.WithSlack where
 
@@ -62,6 +68,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     module Both = DirectionalSkewView B.composite
     module Upper = DirectionalSkewView U
     module Lower = DirectionalSkewView L
+    -- Keep the lower realization s. Replace the upper realization r
+    -- by the middle state where slack d begins. sd justifies d.
     retainDown : Functor Both.R (RealizationContext L down)
     retainDown .F-ob (((r , s) , d) , sd) = (((Upper.R.concreteState r , s) , d) , sd)
     retainDown .F-hom ((f , g) , sq) = ((Upper.R.concreteTransition f , g) , sq)
@@ -71,6 +79,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       ΣPathP (ΣPathP (Upper.R.concreteLeg .F-seq f g , refl) ,
         isProp→PathP (λ _ → Category.isSetHom M _ _) _ _)
 
+    -- Keep the lower observation v. Replace the upper observation o
+    -- by the middle state where slack d ends. sd justifies d.
     retainUp : Functor Both.O (ObservationContext L up)
     retainUp .F-ob (((v , o) , d) , sd) = (((v , Upper.O.concreteState o) , d) , sd)
     retainUp .F-hom ((f , g) , sq) = ((f , Upper.O.concreteTransition g) , sq)

@@ -39,26 +39,32 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 
   -- We interrupt the concrete computation at state c.
   -- Read each answer as a triple (witness, slack, budget evidence).
-  -- “Next” and “previous” allow zero slack and imply no minimality.
+  -- isShort tests whether the slack fits the supplied budget.
+  -- “Next” and “previous” need not mean nearest. The test decides
+  -- whether even the identity is allowed.
 
   -- Where can we observe? Start at c and advance to the safe
   -- point where o tells us how to read the abstract state.
   -- This spells out DirectPrefix (observe I) from Skew.Totality.
   NextObservation : Test C → Category.ob C → Type ℓ
-  NextObservation up c =
+  NextObservation isShort c =
     Σ[ o ∈ O.ob ]
     Σ[ slack ∈ C [ c , O.concreteState o ] ]
-    up slack
+    isShort slack
 
   -- How could we have reached c? The realization r tells us
   -- where the abstract computation resumed in the concrete one.
   -- The slack takes us from that safe point forward to c.
   PreviousRealization : Test C → Category.ob C → Type ℓ
-  PreviousRealization down c =
+  PreviousRealization isShort c =
     Σ[ r ∈ R.ob ]
     Σ[ slack ∈ C [ R.concreteState r , c ] ]
-    down slack
+    isShort slack
 
+  -- isProp says that any two answers agree on the whole triple.
+  -- There might be none. Given mere existence, uniqueness lets
+  -- us recover the answer by eliminating propositional truncation.
+  -- up and down may use different tests for shortness.
   UniqueSlack : Test C → Test C → Type ℓ
   UniqueSlack up down =
     (∀ c → isProp (NextObservation up c)) ×
