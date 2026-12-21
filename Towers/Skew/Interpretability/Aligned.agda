@@ -1,12 +1,19 @@
 {-
-  When realization and observation share a span, interpreting a
-  concrete transition amounts to lifting it between the two given
-  witnesses and reading the abstract transition off that lift.
+  In an aligned implementation, realization and observation use
+  the same span in opposite directions. All three grades of skew
+  interpretability then coincide with their aligned counterparts
+  when we use the span itself to decide which answers are correct.
 
-  For example, the log bit in Counterexamples.Confusion gives two
-  lifts but one abstract answer. The three equivalences below
-  separate existence, agreement on the answer, and uniqueness of
-  the lift. None requires unique witnesses for states.
+  For example, a debugger may record an extra bit on each transition.
+  If either bit gives the same abstract answer, we have ordinary
+  interpretability. If both bits are possible, strong interpretability
+  fails. See Counterexamples.Confusion.
+
+  A lift is a transition between the two given witnesses that projects
+  to the given concrete transition. Weak interpretability requires
+  a lift to exist.
+  Ordinary interpretability also requires all lifts to agree on the
+  abstract transition. Strong interpretability makes the lift unique.
 -}
 module Towers.Skew.Interpretability.Aligned where
 

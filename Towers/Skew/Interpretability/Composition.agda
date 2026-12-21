@@ -1,11 +1,14 @@
 {-
-  To interpret machine work as source, first interpret it as bytecode.
-  Include the bytecode work done while realizing the input and
-  observing the result. Interpret all three transitions together.
+  Stacking two implementations preserves each grade of interpretability.
+  Fix how we realized the input and observed the result. Those choices
+  fix both lags, so agreement on the intermediate transition suffices
+  for agreement on the abstract answer.
 
-  Two logs may disagree about internal steps. If they agree on the
-  bytecode transition, the upper layer receives the same input in
-  both cases. The two lags d and u are fixed by the endpoint witnesses.
+  For example, two debugger logs may differ yet report the same
+  bytecode transition for the machine work. Prepend the bytecode work
+  done during realization and append the work done during observation.
+  In both cases the upper layer interprets the same complete
+  bytecode transition as a source transition.
 -}
 module Towers.Skew.Interpretability.Composition where
 
