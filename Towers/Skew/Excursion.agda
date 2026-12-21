@@ -115,7 +115,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}}
 -- transition handed from one to the other.
 --
 -- This is an extra condition. before and after allow a translation
--- to erase an event (Examples.Adjunction.noSilentReturn).
+-- to erase an event (Experiments.Adjunction.Examples.noSilentReturn).
 Roundtrip : ∀ {ℓ} (Home Away : Computation {ℓ})
   {x y z : Category.ob Home} {u v : Category.ob Away} →
   (Home [ x , y ] → Away [ u , v ]) →
@@ -183,12 +183,12 @@ module _ {ℓ} (C : Computation {ℓ}) where
       ConcreteTransitions[R,O] ⇒ AbstractTransitions[R,O]
 
   Notice the swapped endpoints. These two translations do not
-  compose directly. Skew.RoundtripRecovery pairs the first with
+  compose directly. Experiments.Adjunction.RoundtripRecovery pairs the first with
   an interpretation that keeps O and R in the same order.
 
   When observation and realization are functors, these two operations
   correspond to the two forward units of Grandis2005, §2.1.
-  See Skew.Functors for the correspondence. Here either excursion
+  See Experiments.Adjunction.Functors for the correspondence. Here either excursion
   can be given independently, even for spans with many possible
   observations or realizations of a state.
 

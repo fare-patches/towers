@@ -4,7 +4,7 @@
   by a prescribed advance at the destination. The same advance
   must account for both round trips, whichever side we start on.
 
-  In Examples.Adjunction the machine omits a flag that the debugger
+  In Experiments.Adjunction.Examples the machine omits a flag that the debugger
   always reports as set. A round trip may set the flag, but it must
   preserve an independent event. Setting the flag on return cannot
   make up for losing that event.
@@ -21,9 +21,9 @@
 
   With identity advance, exactRoundtripIso proves that the translations
   are inverse for each o and r. When observation and realization come
-  from functors, Skew.Functors turns this into an ordinary adjunction.
+  from functors, Experiments.Adjunction.Functors turns this into an ordinary adjunction.
 -}
-module Towers.Skew.RoundtripRecovery where
+module Towers.Experiments.Adjunction.RoundtripRecovery where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism using (Iso; iso)

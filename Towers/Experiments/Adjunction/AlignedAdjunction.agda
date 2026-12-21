@@ -24,7 +24,7 @@
   span is computes in Towers.Interpretation. On every witness
   transition, translating one projection gives the other.
 -}
-module Towers.Skew.AlignedAdjunction where
+module Towers.Experiments.Adjunction.AlignedAdjunction where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism using (Iso; iso)
@@ -40,7 +40,7 @@ open import Towers.Interpretability using (WeakInterpretability; Interpretabilit
 open import Towers.Interpretation using (module Meaning)
 open import Towers.Skew.Base
 open import Towers.Skew.Excursion
-open import Towers.Skew.RoundtripRecovery
+open import Towers.Experiments.Adjunction.RoundtripRecovery
 
 open Functor
 open Excursion

@@ -44,10 +44,8 @@ open import Towers.Skew.Totality
 open import Towers.Skew.Trips
 open import Towers.Skew.BoundedTrips using (returnabilityCompose)
 import Towers.Skew.Interpretability.Strong as E
-import Towers.Interpretability as Aligned
 open import Towers.Skew.Interpretability
 open import Towers.Skew.Interpretability.Composition
-open import Towers.Skew.AlignedAdjunction using (alignedObservation)
 open import Towers.Observation.Properties using (observableId)
 
 open SkewImplementation
@@ -158,7 +156,11 @@ private
   layer = aligned flags
   module F = Budgeted layer layer down up
 
-  read = alignedObservation flags (Aligned.fullyFaithfulId {A = M})
+  -- The identity layer reports exactly the two flag changes it sees.
+  read : ExcursionThroughConcrete layer
+  read .takeHome _ _ f = f
+  read .before _ _ _ = refl
+  read .after _ _ _ = refl
   reports = observedCorrespondence layer read
 
   setSecond : Observability layer reports down

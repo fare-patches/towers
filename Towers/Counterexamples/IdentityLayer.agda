@@ -38,7 +38,7 @@ open import Towers.Skew.Slack.Properties using (insertRight)
 open SpanMap
 open SkewImplementation
 
-private
+module FlagLayer where
   any idle : Test Bottom
   any _ = Unit
   idle {x} {y} _ = x ≡ y
@@ -54,6 +54,8 @@ private
   -- transition sets the flag before any further work is requested.
   changed : DirectionalSkewView.R.ob B.composite
   changed = (((false , true) , (λ ())) , tt)
+
+open FlagLayer
 
 -- Each layer alone meets the idle budget. The composite must allow
 -- the flag change already present in the realization witness.
@@ -143,33 +145,3 @@ fixedReturns = alignedBoundedSpotTrip fixed any any tt tt
 noReturnAfterEscape : (rel : TransitionCorrespondence F.composite) →
   BoundedSpotTripAt F.composite rel any any escaped → ⊥
 noReturnAfterEscape rel ((((v , o) , u) , _) , d , _) = u (d tt)
-
-open import Cubical.Categories.NaturalTransformation.Base
-open import Cubical.Foundations.Equiv using (idEquiv)
-open import Towers.Skew.RoundtripRecovery
-open import Towers.Skew.AlignedAdjunction
-
--- Each identity layer translates exactly. In the composite we may
--- observe true from false, yet choose false as the destination.
--- Interpreting the concrete identity would have to clear the flag
--- unless the abstract advance itself is allowed to set it.
-flagAdjunction : AdjunctionUpToSimple layer idle idle
-  (𝟙⟨ Bottom ⟩) (idTrans (𝟙⟨ Bottom ⟩))
-flagAdjunction = alignedAdjunction flags (λ _ _ → idEquiv _ .snd)
-  (𝟙⟨ Bottom ⟩) (idTrans (𝟙⟨ Bottom ⟩)) (λ _ _ → idEquiv _ .snd)
-  idle idle (λ _ → refl) (λ _ → refl)
-
-private
-  open DirectionalSkewView B.composite using (R)
-  unset : R.ob
-  unset = (((false , false) , (λ x → x)) , tt)
-
--- Even a concrete identity needs an abstract explanation. Starting
--- at true and ending at an unchanged false would reverse the flag.
-noIdleAdjunction : {S : Test Bottom} {T : Functor R R}
-  {δ : NatTrans (𝟙⟨ R ⟩) T} →
-  AdjunctionUpToSimple B.composite idle S T δ → ⊥
-noIdleAdjunction e =
-  subst Label (sym (abstractSimple e unset))
-    (interpretTransition e changed unset (λ x → x) tt)
-  where open AdjunctionUpToSimple

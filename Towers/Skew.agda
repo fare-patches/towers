@@ -55,12 +55,8 @@
     BoundedTrips also tests the input and output.
 
     Excursion compares different choices of when to switch.
-    RoundtripRecovery asks what survives translation there and back.
-    AlignedAdjunction gives sufficient conditions for an aligned
-    implementation. InterpretationViaObservation shows how to interpret
-    a transition that ends where we can resume but cannot yet observe.
-    Functors relates exact round trips to ordinary adjunctions.
-    AdjunctionComposition gives conditions for stacking these laws.
+    Its Roundtrip law describes what survives translation there
+    and back. The optional adjunction experiments are separate.
 -}
 module Towers.Skew where
 
@@ -75,14 +71,9 @@ open import Towers.Skew.Interpretability.StrongComposition public
 open import Towers.Skew.Interpretability.WithSlack public
 open import Towers.Skew.Excursion public
 open import Towers.Skew.Excursion.Properties public
-open import Towers.Skew.RoundtripRecovery public
-open import Towers.Skew.AlignedAdjunction public
-open import Towers.Skew.InterpretationViaObservation public
-open import Towers.Skew.Functors public
 open import Towers.Skew.Composition public
 open import Towers.Skew.Budget public
 open import Towers.Skew.BoundedExcursions public
-open import Towers.Skew.AdjunctionComposition public
 open import Towers.Skew.Trips public
 open import Towers.Skew.Interpretability public
 open import Towers.Skew.Interpretability.Composition public

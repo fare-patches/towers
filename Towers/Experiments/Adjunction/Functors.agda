@@ -28,7 +28,7 @@
   advance. Even two encodings of the same value that cannot be
   converted into one another can defeat this requirement.
 -}
-module Towers.Skew.Functors where
+module Towers.Experiments.Adjunction.Functors where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism using (Iso)
@@ -41,7 +41,7 @@ open import Towers.Implementation
 open import Towers.Skew.Base
 open import Towers.Skew.Excursion
 open import Towers.Test
-open import Towers.Skew.RoundtripRecovery
+open import Towers.Experiments.Adjunction.RoundtripRecovery
 
 open SkewImplementation
 open Excursion

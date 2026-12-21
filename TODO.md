@@ -60,12 +60,7 @@ Start with the first unchecked module. Dependencies come first.
 23. [x] [Skew.Interpretability.Strong](Towers/Skew/Interpretability/Strong.agda)
 24. [x] [Skew.Interpretability.StrongComposition](Towers/Skew/Interpretability/StrongComposition.agda)
 25. [x] [Skew.Interpretability.WithSlack](Towers/Skew/Interpretability/WithSlack.agda)
-26. [ ] [Skew.RoundtripRecovery](Towers/Skew/RoundtripRecovery.agda)
-27. [ ] [Skew.AlignedAdjunction](Towers/Skew/AlignedAdjunction.agda)
-28. [ ] [Skew.InterpretationViaObservation](Towers/Skew/InterpretationViaObservation.agda)
-29. [ ] [Skew.Functors](Towers/Skew/Functors.agda)
-30. [ ] [Skew.AdjunctionComposition](Towers/Skew/AdjunctionComposition.agda)
-31. [ ] [Skew](Towers/Skew.agda)
+26. [ ] [Skew](Towers/Skew.agda)
 
 ### Examples and counterexamples
 
@@ -78,11 +73,14 @@ Read shared fixtures where they are used.
 4. [ ] [Examples.Resumption](Towers/Examples/Resumption.agda)
 5. [ ] [Examples.Residual](Towers/Examples/Residual.agda)
 6. [ ] [Counterexamples.BranchChoice](Towers/Counterexamples/BranchChoice.agda)
-7. [ ] [Counterexamples.SpanAdjunction](Towers/Counterexamples/SpanAdjunction.agda)
-8. [ ] [Examples.DisjointSafePoints](Towers/Examples/DisjointSafePoints.agda)
-9. [ ] [Counterexamples.TerminationSoundness](Towers/Counterexamples/TerminationSoundness.agda)
-10. [ ] [Counterexamples.IdentityLayer](Towers/Counterexamples/IdentityLayer.agda)
-11. [ ] [Examples.Adjunction](Towers/Examples/Adjunction.agda)
+7. [ ] [Examples.DisjointSafePoints](Towers/Examples/DisjointSafePoints.agda)
+8. [ ] [Counterexamples.TerminationSoundness](Towers/Counterexamples/TerminationSoundness.agda)
+9. [ ] [Counterexamples.IdentityLayer](Towers/Counterexamples/IdentityLayer.agda)
+
+### Deferred experiments
+
+[Adjunctions](Towers/Experiments/Adjunction/README.md) remain checked by Agda.
+They are outside this review and the merge checklist.
 
 ### Before merging
 
@@ -126,8 +124,6 @@ Read shared fixtures where they are used.
   [Excursion](Towers/Skew/Excursion.agda), independently of liveness.
 
 - [ ] Which coherence laws hold for comma composition with one-way units?
-- [ ] Can agreement after the prescribed advance replace unique
-  factorization in [adjunction composition](Towers/Skew/AdjunctionComposition.agda)?
 - [ ] Investigate confluence for short advances only if a protocol needs to
   honor requests from a state already passed. Given a short advance `p`
   and a request `f` from the same state, when can we find remaining work

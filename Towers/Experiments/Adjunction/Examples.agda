@@ -11,9 +11,9 @@
   The first example gives an adjunction up to a simple advance.
   The second can realize transitions but cannot recover the erased
   event by a silent advance. The last two constructions exercise
-  Skew.AdjunctionComposition and Skew.InterpretationViaObservation respectively.
+  Experiments.Adjunction.AdjunctionComposition and Experiments.Adjunction.InterpretationViaObservation respectively.
 -}
-module Towers.Examples.Adjunction where
+module Towers.Experiments.Adjunction.Examples where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -27,11 +27,11 @@ open import Cubical.Categories.Functors.Constant
 open import Cubical.Categories.NaturalTransformation.Base
 open import Towers.Implementation
 open import Towers.Skew.Base
-open import Towers.Skew.Functors
+open import Towers.Experiments.Adjunction.Functors
 open import Towers.Skew.Excursion
 open import Towers.Test
 open import Towers.Skew.Excursion.Properties
-open import Towers.Skew.RoundtripRecovery
+open import Towers.Experiments.Adjunction.RoundtripRecovery
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Counterexamples.Fixtures.Events using (Events; Silent)
 
@@ -127,8 +127,8 @@ open import Cubical.Foundations.Equiv using (idEquiv; isEquiv)
 open import Cubical.Foundations.Isomorphism using (iso; isoToIsEquiv)
 open import Cubical.Categories.Span.Base using (span)
 open import Towers.Skew.Budget
-open import Towers.Skew.AlignedAdjunction
-open import Towers.Skew.AdjunctionComposition
+open import Towers.Experiments.Adjunction.AlignedAdjunction
+open import Towers.Experiments.Adjunction.AdjunctionComposition
 
 -- The upper layer represents only set flags. The lower identity
 -- layer may set the flag on return. Neither slack transition may consume the event.
@@ -182,7 +182,7 @@ observedEvent :
     ((λ _ → tt) , false) ≡ false
 observedEvent = refl
 
-open import Towers.Skew.InterpretationViaObservation
+open import Towers.Experiments.Adjunction.InterpretationViaObservation
 
 -- Realization keeps the flag, observation reports it set. Each
 -- interpretation is sound on its own. The delay actually sets the

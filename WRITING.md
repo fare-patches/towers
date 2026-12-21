@@ -124,7 +124,7 @@ In either case state any additional hypotheses in the chosen direction.
   transition away. What transition at home accounts for the whole trip?
 * On a [spot trip](Towers/Skew/SpotTrip.agda) we ask to
   switch straight back. How much can a spot inspection change?
-* On a [round trip](Towers/Skew/RoundtripRecovery.agda) we translate
+* On a [round trip](Towers/Skew/Excursion.agda) we translate
   a transition there and back. How much of it do we recover?
 
 Starting with partial functors would build a direction into the

@@ -16,7 +16,7 @@
   Recovering the original transition and bounding the extra work
   are separate obligations.
 -}
-module Towers.Skew.InterpretationViaObservation where
+module Towers.Experiments.Adjunction.InterpretationViaObservation where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Categories.Category
@@ -25,8 +25,8 @@ open import Cubical.Categories.NaturalTransformation.Base
 open import Towers.Implementation
 open import Towers.Skew.Base
 open import Towers.Skew.Excursion
-open import Towers.Skew.RoundtripRecovery
-open import Towers.Skew.AlignedAdjunction using (alignedRealization)
+open import Towers.Experiments.Adjunction.RoundtripRecovery
+open import Towers.Experiments.Adjunction.AlignedAdjunction using (alignedRealization)
 
 open SkewImplementation
 open Excursion

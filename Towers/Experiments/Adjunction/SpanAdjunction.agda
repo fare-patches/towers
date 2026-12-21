@@ -14,9 +14,9 @@
   to the observed concrete state. Together they force functionality
   on states before we even ask for the triangle laws. These are
   maps of spans under pullback composition, a different requirement
-  from translating transitions as in Skew.RoundtripRecovery.
+  from translating transitions as in Experiments.Adjunction.RoundtripRecovery.
 -}
-module Towers.Counterexamples.SpanAdjunction where
+module Towers.Experiments.Adjunction.SpanAdjunction where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv using (idEquiv)

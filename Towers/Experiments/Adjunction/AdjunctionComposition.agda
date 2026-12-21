@@ -16,7 +16,7 @@
   of endpoints. Under these hypotheses adjunctionCompose constructs
   both translations and proves both round-trip laws.
 -}
-module Towers.Skew.AdjunctionComposition where
+module Towers.Experiments.Adjunction.AdjunctionComposition where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv
@@ -29,7 +29,7 @@ open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Budget
 open import Towers.Skew.Excursion
-open import Towers.Skew.RoundtripRecovery
+open import Towers.Experiments.Adjunction.RoundtripRecovery
 
 open SkewImplementation
 open Excursion

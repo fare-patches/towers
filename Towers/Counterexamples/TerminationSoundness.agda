@@ -12,8 +12,8 @@
   Finally a machine represents only an unset flag. Every transition
   between represented states translates exactly in both directions,
   yet the abstract computation can set the flag and the machine
-  cannot. The adjunction in Skew.AlignedAdjunction relates fixed
-  endpoints. It cannot supply the missing destination.
+  cannot. Translating between fixed endpoints cannot supply the
+  missing destination.
 -}
 module Towers.Counterexamples.TerminationSoundness where
 
@@ -106,31 +106,21 @@ spinIsNotLive live with live ((tt , tt) , true) (λ _ → Unit) tt
 
 open import Cubical.Categories.Instances.FullSubcategory
   using (FullSubcategory; FullInclusion)
-open import Cubical.Categories.NaturalTransformation.Base using (idTrans)
 open import Cubical.Foundations.Equiv using (idEquiv)
 open import Towers.Interpretability.Base using (isFullyFaithful)
-open import Towers.Skew.Base using (aligned)
-open import Towers.Skew.Slack using (identitySlack)
-open import Towers.Skew.RoundtripRecovery using (AdjunctionUpToSimple)
-open import Towers.Skew.AlignedAdjunction using (alignedAdjunction)
 
 -- Only false is represented. All transitions between represented states
 -- translate exactly, but the abstract step to true has nowhere to go.
-private
+module StoppedMachine where
   stopped = FullSubcategory Bottom Visible
 
   stuck : Implementation Bottom stopped
   stuck = S.span stopped (FullInclusion _ _) (𝟙⟨ stopped ⟩)
 
+open StoppedMachine
+
 stuckFullyFaithful : isFullyFaithful stuck
 stuckFullyFaithful _ _ = idEquiv _ .snd
-
-stuckAdjunction : AdjunctionUpToSimple (aligned stuck)
-  (identitySlack Bottom) (λ {x} {y} → identitySlack stopped {x} {y})
-  (𝟙⟨ stopped ⟩) (idTrans (𝟙⟨ stopped ⟩))
-stuckAdjunction = alignedAdjunction stuck stuckFullyFaithful
-  (𝟙⟨ stopped ⟩) (idTrans (𝟙⟨ stopped ⟩))
-  (λ _ _ → idEquiv _ .snd) _ _ (λ _ → refl , refl) (λ _ → refl , refl)
 
 -- At false the concrete computation has nowhere to go. The
 -- abstract computation can still set the flag, so its only
