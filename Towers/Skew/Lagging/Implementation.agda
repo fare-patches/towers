@@ -50,65 +50,68 @@ open import Towers.Skew.BoundedSpotTrips using (BoundedSpotTrip)
 
 open SkewImplementation
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
-         (P : Test A) (S : Test C) where
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : Implementation Home Away)
+         (P : Test Home) (S : Test Away) where
   private module V = View I
 
-  -- P tests the advance in A on the way down. S tests the advance
-  -- in C on the way up. Each remains attached to its own witness.
-  withLags : SkewImplementation A C
-  withLags .realize = Span.withLag I P
-  withLags .observe = Span.withLag (converseSpan I) S
+  -- Going away, we store a short advance at home (tested by P).
+  -- Coming home, we store a short advance away (tested by S).
+  withLags : SkewImplementation Home Away
+  withLags .going = Span.withLag I P
+  withLags .coming = Span.withLag (converseSpan I) S
 
-  -- We started by advancing the abstract computation by p to safe
-  -- point x. After concrete transition f we propose to advance by k
-  -- to safe point y. What abstract transition h accounts for it all?
-  -- Find one aligned transition g from x to y. Its concrete part
-  -- must cover f followed by k. Prepend p to its abstract part.
+  -- We advanced by p at home to leave from x. After f away,
+  -- we propose to advance by k to return from y. Which transition
+  -- h at home accounts for the whole trip? Find a single aligned
+  -- transition g from x to y. At home, prefix its projection with
+  -- p to get h. Away, its projection must be f followed by k.
   correspondenceWithLags : TransitionCorrespondence withLags
-  correspondenceWithLags (((a , x) , p) , _) (((c , y) , k) , _) h f =
+  correspondenceWithLags (((_ , x) , p) , _) (((_ , y) , k) , _) h f =
     Σ[ g ∈ V.W [ x , y ] ]
-      (p ⋆⟨ A ⟩ V.homeTransition g ≡ h) ×
-      (V.awayTransition g ≡ f ⋆⟨ C ⟩ k)
+      (p ⋆⟨ Home ⟩ V.homeTransition g ≡ h) ×
+      (V.awayTransition g ≡ f ⋆⟨ Away ⟩ k)
 
-  -- Realize and immediately observe. If S allows us to stay at x,
-  -- we can report exactly the abstract advance p made on departure.
-  -- Reuse x and take g to be its identity. Other reports may exist.
-  reportIncomingLag : (∀ {c} → S (Category.id C {c})) →
-    BoundedSpotTrip withLags correspondenceWithLags P (identityLag C)
-  reportIncomingLag ids (((a , x) , p) , sp) =
+  -- Switch straight back. If S allows doing nothing away, we can
+  -- reuse x and take g to be its identity. Then the transition at
+  -- home is exactly the advance p we made on departure.
+  spotTrip : (∀ {z} → S (Category.id Away {z})) →
+    BoundedSpotTrip withLags correspondenceWithLags P (identityLag Away)
+  spotTrip ids (((_ , x) , p) , sp) =
     Span.alreadySafe (converseSpan I) S ids x ,
-    Category.id C , (refl , refl) , p , sp , V.W.id ,
-    (cong (λ u → p ⋆⟨ A ⟩ u) (Functor.F-id V.homeLeg) ∙ Category.⋆IdR A p) ,
-    (Functor.F-id V.awayLeg ∙ sym (Category.⋆IdL C (Category.id C)))
+    Category.id Away , (refl , refl) , p , sp , V.W.id ,
+    (cong (λ u → p ⋆⟨ Home ⟩ u) (Functor.F-id V.homeLeg) ∙ Category.⋆IdR Home p) ,
+    (Functor.F-id V.awayLeg ∙ sym (Category.⋆IdL Away (Category.id Away)))
 
-  -- obs supplies k after f. Put k inside the new observation at z.
-  -- The extra transition required outside that observation is now
-  -- the identity. The report still includes the incoming prefix p.
-  storeRecovery : Aligned.Observability I S →
-    Observability withLags correspondenceWithLags (identityLag C)
-  storeRecovery obs (((a , x) , p) , _) {z} f with obs x f
+  -- The aligned trip supplies k after f. Store k in the return
+  -- witness at z, where f ended. No further advance is needed
+  -- away. The transition at home still includes p.
+  storeRecovery : Aligned.Returnability I S →
+    Returnability withLags correspondenceWithLags (identityLag Away)
+  storeRecovery travel (((_ , x) , p) , _) {z} f with travel x f
   ... | y , g , k , sk , eq =
-    (((z , y) , k) , sk) , Category.id C , (refl , refl) ,
-    (p ⋆⟨ A ⟩ V.homeTransition g) , g , refl ,
-    eq ∙ cong (λ u → u ⋆⟨ C ⟩ k) (sym (Category.⋆IdR C f))
+    (((z , y) , k) , sk) , Category.id Away , (refl , refl) ,
+    (p ⋆⟨ Home ⟩ V.homeTransition g) , g , refl ,
+    eq ∙ cong (λ u → u ⋆⟨ Away ⟩ k) (sym (Category.⋆IdR Away f))
 
   -- P must allow us to start at x without advancing.
   -- The paths p and q identify the extra recovery d with doing
   -- nothing at z. Use them to make k start at z, keeping the
   -- proof that k meets its budget.
-  recoverObservation : (∀ {a} → P (Category.id A {a})) →
-    Observability withLags correspondenceWithLags (identityLag C) →
-    Aligned.Observability I S
-  recoverObservation ids report x {z} f
-    with report (Span.alreadySafe I P ids x) f
+  recoverReturnability : (∀ {z} → P (Category.id Home {z})) →
+    Returnability withLags correspondenceWithLags (identityLag Away) →
+    Aligned.Returnability I S
+  recoverReturnability ids travel x {z} f
+    with travel (Span.alreadySafe I P ids x) f
   ... | (((w , y) , k) , sk) , d , (p , q) , _ , g , _ , eq =
-    let t , st , e = subst (λ (u : Σ[ b ∈ Category.ob C ] C [ z , b ]) →
-          Σ[ t ∈ C [ u .fst , V.awayState y ] ]
-            S t × (V.awayTransition g ≡ ((f ⋆⟨ C ⟩ u .snd) ⋆⟨ C ⟩ t)))
+    let t , st , e = subst (λ (u : Σ[ b ∈ Category.ob Away ] Away [ z , b ]) →
+          Σ[ t ∈ Away [ u .fst , V.awayState y ] ]
+            S t × (V.awayTransition g ≡ ((f ⋆⟨ Away ⟩ u .snd) ⋆⟨ Away ⟩ t)))
           (λ i → p i , q i) (k , sk , eq)
-    in y , g , t , st , e ∙ cong (λ u → u ⋆⟨ C ⟩ t) (Category.⋆IdR C f)
+    in y , g , t , st , e ∙ cong (λ u → u ⋆⟨ Away ⟩ t) (Category.⋆IdR Away f)
 
+-- With the abstract computation at home, we return by observation.
+-- With the concrete computation at home, we return by realization.
+-- Reversing the span exchanges the budgets P and S as well.
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
          (P : Test A) (S : Test C) where
   private skew = withLags I P S
@@ -129,5 +132,5 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
     (∀ {c} → S (Category.id C {c})) →
     ExactTrips → Aligned.ObservabilityAndRealizability I P S
   recoverBothDirections idA idC (obs , real) =
-    recoverObservation I P S idA obs ,
-    recoverObservation (converseSpan I) S P idC real
+    recoverReturnability I P S idA obs ,
+    recoverReturnability (converseSpan I) S P idC real

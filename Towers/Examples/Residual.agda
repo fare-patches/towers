@@ -117,7 +117,7 @@ private
   trips = storeBothRecoveries partial small small (finish , finish)
 
   observed = trips .fst (((a , (a , tt)) , ≤-refl) , tt) {b} zero-≤
-  resumed = reportIncomingLag (S.converseSpan partial) small small ids
+  resumed = spotTrip (S.converseSpan partial) small small ids
     (observed .fst)
 
 storedLag : observed .fst .fst .snd ≡ lag
