@@ -137,8 +137,11 @@ Returnability also accounts for the whole transition away, including
 the work needed to reach that safe point. The [omitted event](Towers/Counterexamples/Omission.agda)
 shows why the first guarantee alone cannot supply the second.
 
-For skew interpretability, import the [definitions](Towers/Skew/Interpretability.agda)
-and the theorem modules above separately, or import `Towers.Skew` for all three.
+For skew implementations, start with the two crossings in
+[Skew.Base](Towers/Skew/Base.agda). The [reading guide](Towers/Skew.agda)
+follows them through interpretation, return trips, composition and bounds.
+Import `Towers.Skew` for the core theory or individual modules as needed.
+
 Some aligned modules re-export their definitions and proofs together.
 For example, `Towers.Realizability` re-exports
 [weak and strong realizability](Towers/Realizability/Base.agda),

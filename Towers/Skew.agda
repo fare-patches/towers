@@ -11,52 +11,61 @@
 
   A reading guide
 
-    Start with BoundedTrips.boundedTripsCompose for the overall guarantee.
-    Each layer must accept what its neighbour reports together
-    with the slack left by the previous switch. See the two flags
-    in Examples.DisjointSafePoints. Counterexamples.ExactComposition
-    shows what goes wrong for the same layers if we forbid the slack.
+  1. How do we switch computations?
 
-    Base separates observation from realization. Towers.Comma and
-    Composition connect adjacent layers through middle transitions.
-    Budget restricts the allowed slack. BoundedExcursions counts
-    both slack transitions when translating a transition. Associativity
-    shows why regrouping layers preserves the answer.
+    Start with Towers.Implementation. A span records which states
+    correspond and how they can change together. In Skew.Base,
+    realization takes us from abstract to concrete and observation
+    brings us back. An aligned implementation uses the same span
+    in both directions. A skew implementation allows two independent
+    spans, so we may resume and observe at different safe points.
 
-    Totality asks where we can switch. Slack.Span records
-    the advance to a safe point in the witness. Slack.Properties
-    explains what we lose when we forget the slack.
-    Slack.Implementation adds slack to both crossings. Each trip
-    must account for the slack left by the previous trip.
+  2. What happened, and can we get back?
 
-    SpotTrip asks what a spot inspection can change.
-    StrongSpotTrip requires the identity in the computation we
-    visited. BoundedSpotTrips limits the work in both computations.
+    Suppose we have realized an input and the concrete computation
+    has advanced. Towers.Trips defines what counts as an Answer
+    and what a Trip must supply. Skew.Trips applies these definitions
+    to our two spans.
 
-    Interpretability fixes how we realized the input and observed the
-    result. Every concrete transition in between must have exactly
-    one abstract answer. FaithfulInterpretability also determines
-    the evidence. Both take the endpoint witnesses as inputs.
-    See alignedInterpretability
-    for the aligned case and interpretabilityCompose for stacking layers.
-    Counterexamples.SkewInterpretability shows why neither concrete leg
-    needs to embed states or even lift every transition.
+    Interpretability asks what happened. Fix an observation of the
+    result. There must be exactly one abstract transition accounting
+    for the concrete work between those two crossings.
+    FaithfulInterpretability also determines the evidence.
 
-    Interpretability.UniqueSlack asks whether we can recover how
-    we reached a safe point. Interpretability.Strong combines this
-    with recovery of the endpoint and transition witnesses.
-    Interpretability.StrongComposition proves that the stack
-    inherits all three guarantees. Interpretability.WithSlack
-    describes what we can retain when the choice is ambiguous.
+    Returnability asks whether we can reach a safe point and give
+    an answer. We choose the return and account for any extra work
+    needed to get there. Returning by observation gives Observability.
+    Exchange the computations and we get Realizability.
 
-    Trips asks whether we can always reach a safe point and return.
-    Observability and Realizability are the two directions of
-    Returnability. A Trip answers one request.
-    BoundedTrips also tests the input and output.
+    Excursion asks how the translation changes if we switch earlier
+    or later. Roundtrip is an extra law about translating back.
 
-    Excursion compares different choices of when to switch.
-    Its Roundtrip law describes what survives translation there
-    and back. The optional adjunction experiments are separate.
+  3. How do layers fit together?
+
+    Towers.Comma records the middle transition between safe points.
+    Composition includes that work in the translation. Slack names
+    the extra work and Budget tests which transitions we allow.
+    Associativity shows what survives regrouping the layers.
+
+    Interpretability.Composition proves that interpretability
+    survives stacking. For reflection we may also want the witnesses
+    themselves. In the Interpretability directory, read UniqueSlack,
+    Strong and StrongComposition to see when we can reconstruct them.
+    Interpretability.WithSlack shows what we can save instead
+    when the choice is ambiguous.
+
+  4. How much work may a switch require?
+
+    Totality asks where we can reach a safe point. Slack.Span and
+    Slack.Implementation record the advance in the witness itself.
+    Slack.Properties explains what we lose by forgetting that advance.
+    SpotTrip asks what can change even if we request no work.
+
+    BoundedExcursions, BoundedSpotTrips and BoundedTrips put limits
+    on the work. In BoundedTrips.boundedTripsCompose each layer
+    must accept what its neighbour reports together with the slack
+    left by the previous switch. Compare Examples.DisjointSafePoints
+    with Counterexamples.ExactComposition to see why that slack matters.
 -}
 module Towers.Skew where
 
