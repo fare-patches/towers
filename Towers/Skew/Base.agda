@@ -40,6 +40,10 @@ record SkewImplementation {ℓ} (A C : Computation {ℓ}) : Type (ℓ-suc ℓ) w
   -- evidence, such as two proofs that the slack fits the budget.
   -- UniqueEndpoints requires names of the same kind over one concrete
   -- state to agree. Here we keep every transition between the entries.
+  -- Write I for the whole skew implementation. Its witness category W
+  -- is its waist, the common apex of A ← W → C and O → W ← R.
+  -- Both includePoint functors keep the runs of W unchanged, so the
+  -- same projections φ and j explain runs between any two marks.
   module At (k : Kind) where
     open Category
     open Functor
