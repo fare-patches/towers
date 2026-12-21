@@ -1,17 +1,19 @@
 {-
-  After doing some work away from home, can we reach a safe point
-  and bring home an account of everything we did? The return may
-  use the departure span in reverse or a different span altogether.
+  Given how we left home and what we did while away, can we
+  return? We choose a safe point within the budget for extra work.
+  The transition we bring home must account for the whole trip.
 
-  A service streams a reply. Reaching a safe point flushes the last
-  chunk. The client received that chunk too, so the answer must cover
-  both the original work and the flush. In the other direction, if
-  the abstract computation advances before we can resume, the
-  concrete computation must implement that advance too.
+  A service streams a reply. Reaching a safe point flushes the
+  last chunk. Only the flush has to fit the budget, but the client
+  received the whole reply. Our observation must include every chunk.
 
-  Returnability lets us choose where to return. SafePointReachability
-  asks only for a way to get there. Neither asks us to translate
-  transitions to every possible return witness.
+  By default we leave the abstract computation by realization and
+  return by observation. Start on the concrete side instead and we
+  return by realization. Any extra abstract work needed to reach
+  a safe point must then be realized too.
+
+  The spans out and back may be independent (skew) or the same
+  span in opposite directions (aligned).
 -}
 module Towers.Trips where
 
@@ -47,6 +49,8 @@ module Along {ℓ} {Home Away : Computation {ℓ}}
   Recovery : Test Away → Category.ob Away → Type ℓ
   Recovery S z = Σ[ y ∈ Coming.ob ] Σ[ k ∈ Away [ z , Coming.awayState y ] ] S k
 
+  -- The caller supplies the departure x and the transition f to z.
+  -- A Trip chooses the return y and the extra work k to get there.
   -- Only k must pass S. The answer accounts for f followed by k.
   Trip : TransitionCorrespondence → Test Away →
     (x : Going.ob) {z : Category.ob Away} → Away [ Going.awayState x , z ] → Type ℓ
@@ -54,6 +58,8 @@ module Along {ℓ} {Home Away : Computation {ℓ}}
     Σ[ y ∈ Coming.ob ] Σ[ k ∈ Away [ z , Coming.awayState y ] ] S k ×
     Answer rel x y (f ⋆⟨ Away ⟩ k)
 
+  -- We must be able to complete every request. We need an answer
+  -- only for the return we choose, even if several are possible.
   Returnability : TransitionCorrespondence → Test Away → Type ℓ
   Returnability rel S =
     (x : Going.ob) {z : Category.ob Away} (f : Away [ Going.awayState x , z ]) →
@@ -66,12 +72,15 @@ module Along {ℓ} {Home Away : Computation {ℓ}}
     Away [ Going.awayState x , z ] → Recovery S z
 
   module _ {rel : TransitionCorrespondence} {S : Test Away} where
+    -- A trip already tells us how to reach a safe point. Keep y, k
+    -- and the proof sk that k fits the budget. Drop the answer.
     returnability→safePointReachability : Returnability rel S → SafePointReachability S
     returnability→safePointReachability travel x f with travel x f
     ... | y , k , sk , _ = y , k , sk
 
-    -- Conversely, if we can translate between any fixed crossings,
-    -- use that ability just once, at the return witness we reached.
+    -- For the converse, translate must supply an answer with evidence
+    -- for any given pair of crossings. Apply it to the chosen return.
+    -- We need no uniqueness of answers.
     safePointReachability→returnability :
       (∀ x y f → Answer rel x y f) → SafePointReachability S → Returnability rel S
     safePointReachability→returnability translate reach x f with reach x f
