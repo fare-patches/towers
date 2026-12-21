@@ -13,8 +13,10 @@
   faithfulness of the concrete leg j. All three fix the endpoint
   witnesses in advance.
 
-  A full embedding also determines each witness from its concrete
-  state. Then we can read the span directly as a partial functor.
+  CanonicalInterpretability also makes the witness at each concrete
+  safe point unique. This is a full embedding of the concrete leg.
+  It does not tell us whether a given state is a safe point. We
+  can read the span directly as a partial functor.
 -}
 module Towers.Interpretability.Base where
 
@@ -44,3 +46,9 @@ module _ {ℓ} where
 
   isFullEmbedding : Implementation A C → Type ℓ
   isFullEmbedding I = FullEmbedding (DirectionalView.concreteLeg I)
+
+  -- In an aligned implementation the two crossings use the same
+  -- witnesses. For skew stacks, the choice of lag may distinguish
+  -- witnesses over one state (Counterexamples.SkewInterpretability).
+  CanonicalInterpretability : Implementation A C → Type ℓ
+  CanonicalInterpretability = isFullEmbedding

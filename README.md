@@ -48,24 +48,25 @@ distinguish the transitions and account for the sends.
 
 | Aligned property | What we can recover | Condition on the span |
 | --- | --- | --- |
-| WeakInterpretability | A lift exists | Fullness of $j$ |
 | Interpretability | The abstract transition | Fullness of $j$ and local injectivity |
 | StrongInterpretability | The lift itself | Full faithfulness of $j$ |
+| CanonicalInterpretability | The lift and both endpoint witnesses | Full embedding of $j$ |
 
 [All three compose](Towers/Interpretability/Properties.agda).
+Fullness alone guarantees a lift exists, but [two lifts may disagree](Towers/Counterexamples/Confusion.agda).
 An [unused bit on a lift](Towers/Counterexamples/Confusion.agda)
 can prevent faithfulness without changing the abstract answer.
 Full faithfulness determines the lift but still allows an
 [unused bit on a state](Towers/Examples/ObservationWitnesses.agda).
-A full embedding additionally determines the endpoint witnesses from
-the concrete states.
+Canonical interpretability determines the witnesses at safe points.
+It does not require every concrete state to be a safe point.
 
 For a [skew implementation](Towers/Skew/Interpretability.agda),
 fix the realization of the input and the observation of the result.
-Weak interpretability requires an answer under the specified correspondence.
-Ordinary interpretability requires all answers to agree on the abstract
-transition. Strong interpretability also makes the evidence unique.
-[All three compose](Towers/Skew/Interpretability/Composition.agda)
+Ordinary interpretability requires an answer under the specified
+correspondence and agreement on the abstract transition.
+Strong interpretability also makes the evidence unique.
+[Both compose](Towers/Skew/Interpretability/Composition.agda)
 and [recover their aligned definitions](Towers/Skew/Interpretability/Aligned.agda)
 for a shared span with its own correspondence. Requiring full embeddings
 of both concrete legs [fails even for two identity layers](Towers/Counterexamples/SkewInterpretability.agda)

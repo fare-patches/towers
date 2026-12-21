@@ -3,9 +3,9 @@
   Each layer may have several lifts. Agreement below fixes the
   bytecode transition, so agreement above fixes the source transition.
 
-  All three grades compose. If each layer also determines its
-  endpoint witnesses from concrete states, the aligned stack does
-  too. We prove that separate property in fullEmbeddingCompose.
+  Canonical interpretability also composes. A concrete safe point
+  determines the lower witness, hence the middle state. That state
+  in turn determines the upper witness.
 -}
 module Towers.Interpretability.Properties where
 
@@ -64,6 +64,18 @@ module _ {ℓ} where
     isEmbedding-∘ (lo .fst) (P.embedding₂ (hi .fst)) ,
     fullyFaithfulCompose U L (hi .snd) (lo .snd)
     where module P = PathPullback (DirectionalView.concreteLeg U) (DirectionalView.abstractLeg L)
+
+  canonical→strong : (I : Implementation A C) →
+    CanonicalInterpretability I → StrongInterpretability I
+  canonical→strong I = snd
+
+  canonicalInterpretabilityId : CanonicalInterpretability (idImpl A)
+  canonicalInterpretabilityId {A = A} = fullEmbeddingId {A = A}
+
+  canonicalInterpretabilityCompose : (U : Implementation A M) (L : Implementation M C) →
+    CanonicalInterpretability U → CanonicalInterpretability L →
+    CanonicalInterpretability (U I⋆ L)
+  canonicalInterpretabilityCompose = fullEmbeddingCompose
 
   strongInterpretabilityId : StrongInterpretability (idImpl A)
   strongInterpretabilityId {A = A} = fullyFaithfulId {A = A}

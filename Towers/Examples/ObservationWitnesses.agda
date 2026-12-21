@@ -1,8 +1,8 @@
 {-
   Give every observation an extra bit. Both witnesses report the
   same state. Fix either bit at each end and the transition itself
-  is the unique lift. Strong interpretability holds even though
-  the concrete state cannot tell us which bit we chose.
+  is the unique lift. Interpretability is strong, but the unused
+  bit prevents it from being canonical.
 -}
 module Towers.Examples.ObservationWitnesses where
 
@@ -16,7 +16,7 @@ open import Cubical.Data.Sigma
 import Cubical.Categories.Span as S
 open import Towers.Implementation using (Implementation; Computation)
 open import Towers.Structural using (Injectivity)
-open import Towers.Interpretability using (StrongInterpretability; isFullEmbedding; observationUnique)
+open import Towers.Interpretability using (StrongInterpretability; CanonicalInterpretability; observationUnique)
 
 module _ {ℓ} (X : Computation {ℓ}) where
   observe : Type ℓ → Implementation X X
@@ -30,7 +30,7 @@ module _ (X : Computation {ℓ-zero}) (x : Category.ob X) where
   agrees : Injectivity (observe X Bool)
   agrees _ _ p = p
 
-  notFullEmbedding : isFullEmbedding (observe X Bool) → ⊥
-  notFullEmbedding h = true≢false
+  notCanonical : CanonicalInterpretability (observe X Bool) → ⊥
+  notCanonical h = true≢false
     (λ i → observationUnique (observe X Bool) (h .fst) x
       ((x , true) , refl) ((x , false) , refl) i .fst .snd)
