@@ -1,29 +1,37 @@
 {-
-  Fix two states already represented in both computations. If each
-  transition between them at either level comes from exactly one
-  change of witnesses, we can translate it across and back. We can
-  also account for a prescribed advance at the destination.
+  For an aligned implementation, derive both translations from
+  the span. Fix two safe point witnesses. Ordinary interpretability
+  lets us read every concrete transition between them as an abstract
+  one. Interpretability of the reversed span lets us go back.
 
-  For example, consider two lossless encodings of an event log.
-  Between represented snapshots we can decode a sequence of events
-  and encode it again. This says nothing about whether an arbitrary
-  new snapshot has an encoding.
+  Suppose two changes of witnesses differ by a bookkeeping bit
+  that neither computation sees. We need never choose the bit.
+  Either change gives the same translation in both directions.
+  See Counterexamples.Confusion.
 
-  Full faithfulness of a leg is exactly what lets us recover the
-  witness transition from its projection. We use the abstract leg
-  for realization and the concrete leg for interpretation. With both,
-  the two round trips retain just the prescribed extra work.
+  We prove that translating there and back recovers the original
+  transition. We can also append a prescribed advance at the
+  destination if it respects changes of witness and both budgets.
+  Neither result requires unique lifts or coverage of every state.
+
+  This constructs AdjunctionUpToSimple. The crucial link to the
+  span is computes in Towers.Interpretation. On every witness
+  transition, translating one projection gives the other.
 -}
 module Towers.Skew.AlignedAdjunction where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Foundations.Equiv
+open import Cubical.Foundations.Isomorphism using (Iso; iso)
+open import Cubical.Data.Sigma
+import Cubical.HITs.PropositionalTruncation as PT
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.NaturalTransformation.Base
 open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Implementation
 open import Towers.Test
+open import Towers.Interpretability using (Interpretability; StrongInterpretability; strong→ordinary)
+open import Towers.Interpretation using (module Meaning)
 open import Towers.Skew.Base
 open import Towers.Skew.Excursion
 open import Towers.Skew.RoundtripRecovery
@@ -32,90 +40,129 @@ open Functor
 open Excursion
 open AdjunctionUpToSimple
 
-private
-  module HomLift {ℓ} {W X : Computation {ℓ}} (F : Functor W X)
-              (ff : isFullyFaithful F) where
-    -- invEq (hom x y) recovers a transition between witnesses x and y.
-    -- pre and post let us recover it before or after extending it at
-    -- either endpoint. These are the two switch laws for an excursion.
-    hom : ∀ x y → W [ x , y ] ≃ X [ F ⟅ x ⟆ , F ⟅ y ⟆ ]
-    hom x y = F-hom F , ff x y
+module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
+  open DirectionalView I
+  private module A = Category A
 
-    pre : ∀ {x y} (f : W [ x , y ]) z h →
-      invEq (hom x z) (F-hom F f ⋆⟨ X ⟩ h) ≡ f ⋆⟨ W ⟩ invEq (hom y z) h
-    pre f z h = sym (cong (invEq (hom _ z))
-      (F-seq F f _ ∙ cong (Category._⋆_ X (F-hom F f)) (secEq (hom _ z) h)))
-      ∙ retEq (hom _ z) _
+  module _ (read : Interpretability I) where
+    private module U = Meaning.Descent I (read .fst) (read .snd)
 
-    post : ∀ x {y z} (g : W [ y , z ]) h →
-      invEq (hom x z) (h ⋆⟨ X ⟩ F-hom F g) ≡ invEq (hom x y) h ⋆⟨ W ⟩ g
-    post x g h = sym (cong (invEq (hom x _))
-      (F-seq F _ g ∙ cong (λ k → k ⋆⟨ X ⟩ F-hom F g) (secEq (hom x _) h)))
-      ∙ retEq (hom x _) _
+    -- Moving a switch appends or prepends a known witness transition.
+    -- Interpret the composite in pieces, then use computes on that piece.
+    observationFromInterpretability : ExcursionThroughConcrete (aligned I)
+    observationFromInterpretability .takeHome x y = U.interpret {x} {y}
+    observationFromInterpretability .before {x} {y} g z f =
+      F-seq U.meaning {x} {y} {z} (concreteTransition g) f ∙
+      cong (A._⋆ U.interpret {y} {z} f) (U.computes g)
+    observationFromInterpretability .after x {y} {z} g f =
+      F-seq U.meaning {x} {y} {z} f (concreteTransition g) ∙
+      cong (U.interpret {x} {y} f A.⋆_) (U.computes g)
+
+    -- A round trip alone could hide two compensating errors.
+    -- This one-way check ties the translation to the span itself.
+    -- Apply it to the reversed span to check realization.
+    respectsSpan : ∀ {x y} (g : W [ x , y ]) →
+      observationFromInterpretability .takeHome x y (concreteTransition g)
+        ≡ abstractTransition g
+    respectsSpan = U.computes
+
+    -- Every translation that passes this check gives the same answer.
+    uniqueTranslation : ∀ x y
+      (translate : C [ concreteState x , concreteState y ] →
+                   A [ abstractState x , abstractState y ]) →
+      ((g : W [ x , y ]) → translate (concreteTransition g) ≡ abstractTransition g) →
+      translate ≡ observationFromInterpretability .takeHome x y
+    uniqueTranslation x y = U.unique {x} {y}
+
+    -- To prove an equality we may use any lift g of f. Translating
+    -- back reads the other projection of that very same g.
+    recoverConcrete : (write : Interpretability (converseSpan I)) →
+      ∀ x y (f : C [ concreteState x , concreteState y ]) →
+      Meaning.Descent.interpret (converseSpan I) (write .fst) (write .snd)
+        {x} {y} (U.interpret {x} {y} f) ≡ f
+    recoverConcrete write x y f =
+      PT.rec (Category.isSetHom C _ _)
+        (λ { (g , p) → cong (D.interpret {x} {y})
+          (cong (U.interpret {x} {y}) (sym p) ∙ U.computes g) ∙ D.computes g ∙ p })
+        (read .fst x y f)
+      where module D = Meaning.Descent (converseSpan I) (write .fst) (write .snd)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open DirectionalView I
+  private module A = Category A
 
-  module _ (ff : isFullyFaithful abstractLeg) where
-    private module L = HomLift abstractLeg ff
+  -- At fixed safe points the two computations distinguish exactly
+  -- the same transitions. No choice of lifts or lag budgets here.
+  interpretedTransitionsIso : Interpretability I → Interpretability (converseSpan I) →
+    ∀ x y → Iso (A [ abstractState x , abstractState y ])
+                (C [ concreteState x , concreteState y ])
+  interpretedTransitionsIso read write x y = iso
+    (observationFromInterpretability (converseSpan I) write .takeHome x y)
+    (observationFromInterpretability I read .takeHome x y)
+    (recoverConcrete I read write x y)
+    (recoverConcrete (converseSpan I) write read x y)
 
-    alignedRealization : ExcursionThroughAbstract (aligned I)
-    alignedRealization .takeHome x y h =
-      concreteTransition (invEq (L.hom x y) h)
-    alignedRealization .before f z h =
-      cong concreteTransition (L.pre f z h) ∙ F-seq concreteLeg f _
-    alignedRealization .after x g h =
-      cong concreteTransition (L.post x g h) ∙ F-seq concreteLeg _ g
+  -- Exchange the legs. The same switches now realize a transition.
+  realizationFromInterpretability : Interpretability (converseSpan I) →
+    ExcursionThroughAbstract (aligned I)
+  realizationFromInterpretability write .takeHome =
+    observationFromInterpretability (converseSpan I) write .takeHome
+  realizationFromInterpretability write .before =
+    observationFromInterpretability (converseSpan I) write .before
+  realizationFromInterpretability write .after =
+    observationFromInterpretability (converseSpan I) write .after
 
-  module _ (fj : isFullyFaithful concreteLeg)
+  module _ (read : Interpretability I)
            (T : Functor W W) (δ : NatTrans (𝟙⟨ W ⟩) T) where
-    private module J = HomLift concreteLeg fj
+    private
+      obs = observationFromInterpretability I read
+      step : ∀ y → A [ abstractState y , abstractState (T ⟅ y ⟆) ]
+      step y = abstractTransition (δ ⟦ y ⟧)
 
-    -- Full faithfulness supplies this half even when φ loses information.
-    alignedInterpretation : TransitionInterpretation (aligned I) T
-    alignedInterpretation .takeHome x y f =
-      abstractTransition (invEq (J.hom x y) f W.⋆ δ ⟦ y ⟧)
-    alignedInterpretation .before u z f =
-      cong (abstractTransition) (cong (λ v → v W.⋆ δ ⟦ z ⟧) (J.pre u z f)
-        ∙ W.⋆Assoc u _ _) ∙ F-seq abstractLeg u _
-    -- The advance δ at y must commute with the change v from y to z.
-    -- That is the use of naturality below.
-    alignedInterpretation .after x {y} {z} v f =
-      let u = invEq (J.hom x y) f
-      in cong (abstractTransition) (cong (λ w → w W.⋆ δ ⟦ z ⟧) (J.post x v f)
-        ∙ W.⋆Assoc u v _ ∙ cong (W._⋆_ u) (NatTrans.N-hom δ v)
-        ∙ sym (W.⋆Assoc u _ _)) ∙ F-seq abstractLeg _ _
+    -- Interpret the actual work, then append the prescribed advance.
+    interpretationWithAdvance : TransitionInterpretation (aligned I) T
+    interpretationWithAdvance .takeHome x y f = obs .takeHome x y f A.⋆ step y
+    interpretationWithAdvance .before g z f =
+      cong (A._⋆ step z) (obs .before g z f) ∙ A.⋆Assoc _ _ _
+    interpretationWithAdvance .after x {y} {z} g f =
+      cong (A._⋆ step z) (obs .after x g f) ∙ A.⋆Assoc _ _ _ ∙
+      cong (A._⋆_ (obs .takeHome x y f))
+        (sym (F-seq abstractLeg g _) ∙ cong abstractTransition (δ .NatTrans.N-hom g)
+         ∙ F-seq abstractLeg _ _) ∙ sym (A.⋆Assoc _ _ _)
 
-    module _ (ff : isFullyFaithful abstractLeg) (P : Test A) (S : Test C)
+    -- The only extra work that the derived interpretation can
+    -- report is the specified advance at the destination.
+    respectsSpanWithAdvance : ∀ {x y} (g : W [ x , y ]) →
+      interpretationWithAdvance .takeHome x y (concreteTransition g)
+        ≡ abstractTransition g A.⋆ step y
+    respectsSpanWithAdvance {y = y} g =
+      cong (A._⋆ step y) (respectsSpan I read g)
+
+    module _ (write : Interpretability (converseSpan I)) (P : Test A) (S : Test C)
              (p : ∀ r → P (abstractTransition (δ ⟦ r ⟧)))
              (s : ∀ r → S (concreteTransition (δ ⟦ r ⟧))) where
-      private module L = HomLift abstractLeg ff
+      private realizeHere = realizationFromInterpretability write
 
-      -- p and s check the same advance δ against the two budgets.
-      -- In either round trip, recovering the witness transition cancels
-      -- the preceding projection, leaving that advance at the end.
-      alignedAdjunction : AdjunctionUpToSimple (aligned I) P S T δ
-      alignedAdjunction .down = alignedRealization ff
-      alignedAdjunction .up = alignedInterpretation
-      alignedAdjunction .abstractSimple = p
-      alignedAdjunction .concreteSimple = s
-      alignedAdjunction .abstractRoundtripRecovery x y h =
-        F-seq abstractLeg _ _ ∙ cong (λ k → k ⋆⟨ A ⟩ abstractTransition (δ ⟦ y ⟧))
-          (cong (abstractTransition) (retEq (J.hom x y) _) ∙ secEq (L.hom x y) h)
-      alignedAdjunction .concreteRoundtripRecovery x y f =
-        cong concreteTransition (retEq (L.hom x (T ⟅ y ⟆)) _) ∙ F-seq concreteLeg _ _ ∙
-        cong (λ k → k ⋆⟨ C ⟩ concreteTransition (δ ⟦ y ⟧)) (secEq (J.hom x y) f)
+      adjunctionFromInterpretability : AdjunctionUpToSimple (aligned I) P S T δ
+      adjunctionFromInterpretability .down = realizeHere
+      adjunctionFromInterpretability .up = interpretationWithAdvance
+      adjunctionFromInterpretability .abstractSimple = p
+      adjunctionFromInterpretability .concreteSimple = s
+      adjunctionFromInterpretability .abstractRoundtripRecovery x y h =
+        cong (A._⋆ step y) (recoverConcrete (converseSpan I) write read x y h)
+      adjunctionFromInterpretability .concreteRoundtripRecovery x y f =
+        realizeHere .after x (δ ⟦ y ⟧) (obs .takeHome x y f) ∙
+        cong (λ k → k ⋆⟨ C ⟩ concreteTransition (δ ⟦ y ⟧)) (recoverConcrete I read write x y f)
 
--- In the aligned case both endpoints already lie in the same apex.
--- Full faithfulness of the concrete leg recovers the whole transition.
-module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
-         (ff : isFullyFaithful (DirectionalView.concreteLeg I)) where
-  -- Reverse the span once and reuse all three fields. Agda distinguishes
-  -- aligned (converseSpan I) from reverseSkew (aligned I), even though
-  -- their two spans agree. Projecting the fields exposes that agreement.
-  private read = alignedRealization (converseSpan I) ff
-
-  alignedObservation : ExcursionThroughConcrete (aligned I)
-  alignedObservation .takeHome = read .takeHome
-  alignedObservation .before = read .before
-  alignedObservation .after = read .after
+  -- Existing callers with unique lifts get the same guarantees.
+  alignedRealization = λ (ff : StrongInterpretability (converseSpan I)) →
+    realizationFromInterpretability (strong→ordinary (converseSpan I) ff)
+  alignedObservation = λ (fj : StrongInterpretability I) →
+    observationFromInterpretability I (strong→ordinary I fj)
+  alignedInterpretation = λ (fj : StrongInterpretability I) →
+    interpretationWithAdvance (strong→ordinary I fj)
+  alignedAdjunction = λ (fj : StrongInterpretability I) (T : Functor W W)
+                        (δ : NatTrans (𝟙⟨ W ⟩) T)
+                        (ff : StrongInterpretability (converseSpan I)) →
+    adjunctionFromInterpretability (strong→ordinary I fj) T δ
+      (strong→ordinary (converseSpan I) ff)
