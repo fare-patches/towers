@@ -7,6 +7,9 @@ preserved by comparisons in Agda. It builds on [Cubical with spans and comma cat
 
 ### From a fresh checkout
 
+If you lack a checkout or Git cannot clone the repository, see the
+[archive fallback and setup details](INSTALL.md).
+
 On x86-64 Linux, run this from the repository root with Bash, curl,
 GNU tar, xz, gzip, GNU coreutils, find, sed, cmp and make available.
 
