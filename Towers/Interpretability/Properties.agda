@@ -3,8 +3,9 @@
   Each layer may have several lifts. Agreement below fixes the
   bytecode transition, so agreement above fixes the source transition.
 
-  All three grades compose for aligned implementations. Only the
-  strongest requires the concrete state to determine its witness.
+  All three grades compose. If each layer also determines its
+  endpoint witnesses from concrete states, the aligned stack does
+  too. We prove that separate property in fullEmbeddingCompose.
 -}
 module Towers.Interpretability.Properties where
 
@@ -47,15 +48,11 @@ module _ {ℓ} where
   interpretabilityCompose U L (u , a) (l , b) =
     fullCompose U L u l , locallyInjectiveCompose U L a b
 
-  fullyFaithful→interpretable : (I : Implementation A C) →
-    isFullyFaithful I → Interpretability I
-  fullyFaithful→interpretable I ff =
-    forgetChoice I (fullyFaithful→splitFull I ff) ,
-    Meaning.faithful→locallyInjective I (fullyFaithful→faithful I ff)
-
   strong→ordinary : (I : Implementation A C) →
     StrongInterpretability I → Interpretability I
-  strong→ordinary I emb = fullyFaithful→interpretable I (emb .snd)
+  strong→ordinary I ff =
+    forgetChoice I (fullyFaithful→splitFull I ff) ,
+    Meaning.faithful→locallyInjective I (fullyFaithful→faithful I ff)
 
   fullEmbeddingId : isFullEmbedding (idImpl A)
   fullEmbeddingId .fst x y = idEquiv _ .snd
@@ -69,11 +66,11 @@ module _ {ℓ} where
     where module P = PathPullback (DirectionalView.concreteLeg U) (DirectionalView.abstractLeg L)
 
   strongInterpretabilityId : StrongInterpretability (idImpl A)
-  strongInterpretabilityId {A = A} = fullEmbeddingId {A = A}
+  strongInterpretabilityId {A = A} = fullyFaithfulId {A = A}
 
   strongInterpretabilityCompose : (U : Implementation A M) (L : Implementation M C) →
     StrongInterpretability U → StrongInterpretability L → StrongInterpretability (U I⋆ L)
-  strongInterpretabilityCompose = fullEmbeddingCompose
+  strongInterpretabilityCompose = fullyFaithfulCompose
 
   observationUnique : (I : Implementation A C) → isEmbedding (DirectionalView.concreteState I) →
     (c : Category.ob C) → isProp (DirectionalView.ConcreteWitness I c)

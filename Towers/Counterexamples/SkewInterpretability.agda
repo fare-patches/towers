@@ -91,8 +91,9 @@ interfaceFails : Interface.interfaceEmbeddings layer layer any any → ⊥
 interfaceFails ok =
   realizationNotFullyFaithful (Interface.embeddingsCompose layer layer any any flagsEmbedded ok .fst .snd)
 
--- Both layers satisfy the strongest aligned condition. Even though
--- the stack loses state uniqueness, its abstract answer stays unique.
+-- Each identity layer even determines the endpoint witnesses.
+-- The stack loses that property but retains strong interpretability.
+-- Fix the witnesses, including the lags, and even the evidence is unique.
 strongLayer : Implementation.StrongInterpretability flags
 strongLayer = Implementation.strongInterpretabilityId {A = Bottom}
 
@@ -100,9 +101,9 @@ compositeInterpretable : Interpretability B.composite flagCorrespondence
 compositeInterpretable = interpretabilityCompose layer layer any any rel rel
   (interpretabilityId Bottom) (interpretabilityId Bottom)
 
-evenUniqueEvidence : UniqueWitnessedInterpretation B.composite flagCorrespondence
-evenUniqueEvidence = uniqueWitnessCompose layer layer any any rel rel
-  (uniqueWitnessId Bottom) (uniqueWitnessId Bottom)
+compositeStrong : StrongInterpretability B.composite flagCorrespondence
+compositeStrong = strongInterpretabilityCompose layer layer any any rel rel
+  (strongInterpretabilityId Bottom) (strongInterpretabilityId Bottom)
 
 -- Return at y with no further lag. The work at home is exactly
 -- the incoming lag d, which may have set the flag.

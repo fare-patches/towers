@@ -39,8 +39,9 @@
 
     Interpretability fixes how we realized the input and observed the
     result. Every concrete transition in between must have exactly
-    one abstract answer, possibly with several witnesses. See
-    alignedInterpretability
+    one abstract answer. StrongInterpretability also determines
+    the evidence. Both take the endpoint witnesses as inputs.
+    See alignedInterpretability
     for the aligned case and interpretabilityCompose for stacking layers.
     Counterexamples.SkewInterpretability shows why neither concrete leg
     needs to embed states or even lift every transition.

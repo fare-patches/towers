@@ -64,10 +64,10 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   -- with evidence. Above, r and o fix the source states. Interpret
   -- the realization lag d, then m, then the observation lag u as
   -- one transition. Both lags are already fixed by the witnesses.
-  uniqueWitnessCompose : UniqueWitnessedInterpretation U hi →
-    UniqueWitnessedInterpretation L lo → UniqueWitnessedInterpretation B.composite
+  strongInterpretabilityCompose : StrongInterpretability U hi →
+    StrongInterpretability L lo → StrongInterpretability B.composite
       (compositeCorrespondence U L up down hi lo)
-  uniqueWitnessCompose upper below
+  strongInterpretabilityCompose upper below
       (((r , s) , d) , _) (((v , o) , u) , _) f =
     uniqueInStages {Q = λ m h → hi r o h ((d ⋆⟨ M ⟩ m) ⋆⟨ M ⟩ u)}
       (below s v f) (λ w → upper r o ((d ⋆⟨ M ⟩ w .fst) ⋆⟨ M ⟩ u))
@@ -75,9 +75,9 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- If the observer defines correctness, its own answer is correct
   -- by construction. An independent specification needs its own proof.
-  observedUnique : (read : ExcursionThroughConcrete I) →
-    UniqueWitnessedInterpretation I (observedCorrespondence I read)
-  observedUnique read r o f = isContrSingl (read .takeHome r o f)
+  observedStrongInterpretability : (read : ExcursionThroughConcrete I) →
+    StrongInterpretability I (observedCorrespondence I read)
+  observedStrongInterpretability read r o f = isContrSingl (read .takeHome r o f)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)
@@ -95,4 +95,4 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     compEquiv (invEquiv Σ-assoc-≃)
       (Σ-contractFst
         {B = λ w → observedCorrespondence U hi r o h ((d ⋆⟨ M ⟩ w .fst) ⋆⟨ M ⟩ u)}
-        (observedUnique L lo s v f))
+        (observedStrongInterpretability L lo s v f))

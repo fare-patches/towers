@@ -53,38 +53,38 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   -- Full faithfulness of concreteLeg gives a unique witness transition g over f.
   -- Projecting g through abstractLeg then determines h. No embedding of states
   -- is needed here because x and y are already fixed.
-  fullyFaithful→unique : Implementation.isFullyFaithful I →
-    UniqueWitnessedInterpretation (aligned I) (alignedCorrespondence I)
-  fullyFaithful→unique ff x y f =
+  alignedStrong : Implementation.StrongInterpretability I →
+    StrongInterpretability (aligned I) (alignedCorrespondence I)
+  alignedStrong ff x y f =
     uniqueInStages {Q = λ g h → abstractTransition g ≡ h}
       (ff x y .isEquiv.equiv-proof f)
       (λ w → isContrSingl (abstractTransition (w .fst)))
 
   -- Conversely, forget the abstract answer h. We can reconstruct
   -- it from the lift g, so the lift itself is unique.
-  unique→fullyFaithful : UniqueWitnessedInterpretation (aligned I) (alignedCorrespondence I) →
-    Implementation.isFullyFaithful I
-  unique→fullyFaithful unique x y .isEquiv.equiv-proof f =
+  strongAligned : StrongInterpretability (aligned I) (alignedCorrespondence I) →
+    Implementation.StrongInterpretability I
+  strongAligned unique x y .isEquiv.equiv-proof f =
     isContrRetract (λ { (g , p) → abstractTransition g , g , p , refl })
       (λ { (_ , g , p , _) → g , p }) (λ _ → refl) (unique x y f)
 
   -- In the aligned case the evidence contains the lift itself.
   -- Even two lifts with the same abstract transition would violate uniqueness.
-  alignedUniqueWitness : Implementation.isFullyFaithful I ≃
-    UniqueWitnessedInterpretation shared rel
-  alignedUniqueWitness = propBiimpl→Equiv
+  alignedStrongInterpretability : Implementation.StrongInterpretability I ≃
+    StrongInterpretability shared rel
+  alignedStrongInterpretability = propBiimpl→Equiv
     (isPropΠ2 λ _ _ → isPropIsEquiv _)
     (isPropΠ3 λ _ _ _ → isPropIsContr)
-    fullyFaithful→unique unique→fullyFaithful
+    alignedStrong strongAligned
 
-uniqueWitnessId : ∀ {ℓ} (C : Computation {ℓ}) →
-  UniqueWitnessedInterpretation (aligned (idImpl C)) (alignedCorrespondence (idImpl C))
-uniqueWitnessId C = fullyFaithful→unique (idImpl C) (Implementation.fullyFaithfulId {A = C})
+strongInterpretabilityId : ∀ {ℓ} (C : Computation {ℓ}) →
+  StrongInterpretability (aligned (idImpl C)) (alignedCorrespondence (idImpl C))
+strongInterpretabilityId C = alignedStrong (idImpl C) (Implementation.strongInterpretabilityId {A = C})
 
 interpretabilityId : ∀ {ℓ} (C : Computation {ℓ}) →
   Interpretability (aligned (idImpl C)) (alignedCorrespondence (idImpl C))
-interpretabilityId C = unique→interpretable (aligned (idImpl C))
-  (alignedCorrespondence (idImpl C)) (uniqueWitnessId C)
+interpretabilityId C = strong→ordinary (aligned (idImpl C))
+  (alignedCorrespondence (idImpl C)) (strongInterpretabilityId C)
 
 weakInterpretabilityId : ∀ {ℓ} (C : Computation {ℓ}) →
   WeakInterpretability (aligned (idImpl C)) (alignedCorrespondence (idImpl C))

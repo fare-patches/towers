@@ -2,7 +2,8 @@
   Fix how we realized the input and observed the result. Can we
   interpret every concrete transition in between? WeakInterpretability
   asks for at least one answer. Interpretability requires all answers
-  to agree on the abstract transition.
+  to agree on the abstract transition. StrongInterpretability also
+  requires them to agree on the evidence.
 
   Two debugger logs may disagree on an internal flag. They must
   agree on whether the computation paid an invoice. We can extract
@@ -54,13 +55,13 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C)
     (PT.rec→Set (Category.isSetHom A) fst (agree r o f))
     (PT.squash₁ (exists r o f) PT.∣ w ∣₁)
 
-  -- Sometimes we need the log itself. This intermediate condition
-  -- fixes the evidence too, but still takes r and o as inputs.
-  UniqueWitnessedInterpretation : Type ℓ
-  UniqueWitnessedInterpretation = ∀ r o f → isContr (Answer r o f)
+  -- Now the log itself is determined. We still supply r and o.
+  -- A concrete state alone need not tell us which witness to use.
+  StrongInterpretability : Type ℓ
+  StrongInterpretability = ∀ r o f → isContr (Answer r o f)
 
-  unique→interpretable : UniqueWitnessedInterpretation → Interpretability
-  unique→interpretable unique =
+  strong→ordinary : StrongInterpretability → Interpretability
+  strong→ordinary unique =
     (λ r o f → PT.∣ unique r o f .fst ∣₁) ,
     (λ r o f p q → cong fst (isContr→isProp (unique r o f) p q))
 

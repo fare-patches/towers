@@ -47,19 +47,22 @@ addresses this part of implementation soundness.
 | --- | --- | --- |
 | WeakInterpretability | A lift exists | Fullness of $j$ |
 | Interpretability | The abstract transition | Fullness of $j$ and local injectivity |
-| StrongInterpretability | Also the lift and the witnesses at observable states | Full embedding of $j$ |
+| StrongInterpretability | The lift itself | Full faithfulness of $j$ |
 
 [All three compose](Towers/Interpretability/Properties.agda).
 An [unused bit on a lift](Towers/Counterexamples/Confusion.agda)
 can prevent faithfulness without changing the abstract answer.
 Full faithfulness determines the lift but still allows an
 [unused bit on a state](Towers/Examples/ObservationWitnesses.agda).
+A full embedding additionally determines the endpoint witnesses from
+the concrete states.
 
 For a [skew implementation](Towers/Skew/Interpretability/Base.agda),
 fix the realization of the input and the observation of the result.
 Weak interpretability requires an answer under the specified correspondence.
 Ordinary interpretability requires all answers to agree on the abstract
-transition. [Both compose](Towers/Skew/Interpretability/Composition.agda)
+transition. Strong interpretability also makes the evidence unique.
+[All three compose](Towers/Skew/Interpretability/Composition.agda)
 and [recover their aligned definitions](Towers/Skew/Interpretability/Aligned.agda)
 for a shared span with its own correspondence. Requiring full embeddings
 of both concrete legs [fails even for two identity layers](Towers/Counterexamples/SkewInterpretability.agda)

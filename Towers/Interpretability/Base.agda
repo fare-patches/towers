@@ -8,10 +8,13 @@
   computation without reconstructing the bit. See Counterexamples.Confusion.
 
   WeakInterpretability requires a lift to exist. Interpretability also
-  requires all lifts to agree on the abstract transition. Full faithfulness
-  of the concrete leg j makes even the lift unique. StrongInterpretability
-  further requires each concrete state to have at most one witness.
-  Then we can read the span directly as a partial functor.
+  requires all lifts to agree on the abstract transition.
+  StrongInterpretability makes the lift itself unique. This is full
+  faithfulness of the concrete leg j. All three fix the endpoint
+  witnesses in advance.
+
+  A full embedding also determines each witness from its concrete
+  state. Then we can read the span directly as a partial functor.
 -}
 module Towers.Interpretability.Base where
 
@@ -33,11 +36,11 @@ module _ {ℓ} where
   Interpretability : Implementation A C → Type ℓ
   Interpretability I = WeakInterpretability I × isLocallyInjective I
 
+  StrongInterpretability : Implementation A C → Type ℓ
+  StrongInterpretability = isFullyFaithful
+
   FullEmbedding : Functor A C → Type ℓ
   FullEmbedding F = isEmbedding (Functor.F-ob F) × Functor.isFullyFaithful F
 
   isFullEmbedding : Implementation A C → Type ℓ
   isFullEmbedding I = FullEmbedding (DirectionalView.concreteLeg I)
-
-  StrongInterpretability : Implementation A C → Type ℓ
-  StrongInterpretability = isFullEmbedding

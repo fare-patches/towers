@@ -163,7 +163,7 @@ private
   setSecond : Observability layer reports down
   setSecond = observeAtSafePoint layer {reports} {down}
     (λ _ _ → idEquiv _ .snd)
-    (λ r o f → observedUnique layer read r o f .fst)
+    (λ r o f → observedStrongInterpretability layer read r o f .fst)
     (λ r {z} f → (z .fst , true) , ((λ x → x) , (λ _ → tt)) , refl ,
       ∣ (z .fst , true) , refl ∣₁)
 

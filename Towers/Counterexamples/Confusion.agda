@@ -67,9 +67,9 @@ weakOnly = full
 ambiguousNotInterpretable : Interpretability ambiguous → ⊥
 ambiguousNotInterpretable (_ , agree) = ambiguousMeaning agree
 
--- Agreement allows the unused bit. A full embedding forbids it.
+-- Agreement allows the unused bit. Strong interpretability forbids it.
 interpretable : Interpretability agreed
 interpretable = full , locallyInjective
 
 notStrong : StrongInterpretability agreed → ⊥
-notStrong (_ , ff) = notFullyFaithful ff
+notStrong = notFullyFaithful

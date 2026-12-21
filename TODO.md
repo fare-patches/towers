@@ -111,8 +111,8 @@ Read shared fixtures where they are used.
 
 ## Questions to revisit
 
-- [ ] Can a skew analogue of strong interpretability compose with restricted
-  lags? Compare [the flag](Towers/Counterexamples/SkewInterpretability.agda)
+- [ ] Which lag restrictions let concrete states determine the endpoint
+  witnesses after skew composition? Compare [the flag](Towers/Counterexamples/SkewInterpretability.agda)
   with [retaining the lag](Towers/Counterexamples/FullEmbeddings/WithLag.agda).
 - [ ] When does the unique interpretation supplied by skew interpretability respect
   earlier observations? Relate moving either switch to the laws of
