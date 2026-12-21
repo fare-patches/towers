@@ -1,5 +1,17 @@
 # Adjunction experiments
 
+I asked GPT 6.3 Astra to think about what Adjunction means
+for aligned and skew Implementations, and that's what it came up with.
+There's a lot of redundant, trivial, overly strong or trivial slop in there,
+but maybe there's also something interesting that is hidden in the slop
+that I can't see. So I'm leaving it here for now.
+My guess is that some of it might be useful if refactored and explained
+properly, to describe implementation layers that are
+isomorphisms or bisimulations.
+—Faré
+
+GPT:
+
 When would an implementation need to recover the original concrete
 transition after translating it to the abstract computation and back?
 We have proofs about this requirement, but no compelling use case yet.
