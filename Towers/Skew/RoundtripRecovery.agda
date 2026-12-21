@@ -1,27 +1,27 @@
 {-
-  Fix an observation o at the start and a realization r at the
-  finish. Each gives us both an abstract and a concrete state.
-  We pair two translations of transitions between those states.
-  Going down implements an abstract transition. Going up interprets
-  a concrete transition and may advance the destination.
+  Translate a transition to the other computation and back.
+  How much may change? We require the original transition followed
+  by a prescribed advance at the destination. The same advance
+  must account for both round trips, whichever side we start on.
 
-  What can a round trip change? We require the original transition
-  followed by a prescribed advance. We choose that advance once
-  for each r, independently of the starting observation, the
-  transition and which way we translate first.
+  In Examples.Adjunction the machine omits a flag that the debugger
+  always reports as set. A round trip may set the flag, but it must
+  preserve an independent event. Setting the flag on return cannot
+  make up for losing that event.
 
-  In Examples.Adjunction the concrete computation omits a flag.
-  Observation always reports it set, even when we chose a realization
-  with the flag unset. We cannot go from set to unset. Advancing
-  the destination to set the flag makes interpretation possible.
-  The advance is silent in the concrete computation, so a separate
-  event must survive the round trip.
+  Fix an observation o at the start and a realization r at the end.
+  Both translations use those same witnesses. This is why up differs
+  from an ordinary excursion through the concrete computation, which
+  starts at a realization and ends at an observation.
 
-  AdjunctionUpToSimple requires both recovery laws and checks
-  the same advance against the budgets on both sides. If the
-  advance is the identity, exactRoundtripIso proves that the two
-  translations are inverse for every o and r. When both crossings
-  come from functors, this gives an adjunction (Skew.Functors).
+  The advance takes r to T r. We choose it once per r, independently
+  of o and the transition. Its abstract and concrete parts must each
+  fit their budget. AdjunctionUpToSimple takes both recovery laws as
+  hypotheses. Ordinary interpretability alone gives us neither law.
+
+  With identity advance, exactRoundtripIso proves that the translations
+  are inverse for each o and r. When observation and realization come
+  from functors, Skew.Functors turns this into an ordinary adjunction.
 -}
 module Towers.Skew.RoundtripRecovery where
 

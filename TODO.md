@@ -59,7 +59,7 @@ Start with the first unchecked module. Dependencies come first.
 22. [x] [Skew.Interpretability.UniqueSlack](Towers/Skew/Interpretability/UniqueSlack.agda)
 23. [x] [Skew.Interpretability.Strong](Towers/Skew/Interpretability/Strong.agda)
 24. [x] [Skew.Interpretability.StrongComposition](Towers/Skew/Interpretability/StrongComposition.agda)
-25. [ ] [Skew.Interpretability.WithSlack](Towers/Skew/Interpretability/WithSlack.agda)
+25. [x] [Skew.Interpretability.WithSlack](Towers/Skew/Interpretability/WithSlack.agda)
 26. [ ] [Skew.RoundtripRecovery](Towers/Skew/RoundtripRecovery.agda)
 27. [ ] [Skew.AlignedAdjunction](Towers/Skew/AlignedAdjunction.agda)
 28. [ ] [Skew.InterpretationViaObservation](Towers/Skew/InterpretationViaObservation.agda)

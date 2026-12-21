@@ -11,6 +11,13 @@
   that transition tells us where we read the source variable.
   For realization we use the start of the transition instead.
 
+  We use the same identity layer as the unitors in Slack.Properties.
+  Those maps insert zero slack or forget the slack we had. Here we
+  keep it. Slack.Span.withSlack puts the identity before the lower
+  realization and withOutputSlack puts it after the lower observation.
+  In each case the identity names the bytecode state used by the
+  upper layer, so we can forget the upper witness instead.
+
   uniqueEndpointsWithSlack proves this for states. To recover
   changes between two observations or between two realizations,
   fullyFaithfulWithSlack keeps the lower change and the commuting
