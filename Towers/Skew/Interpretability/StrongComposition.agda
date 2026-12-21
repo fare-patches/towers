@@ -1,6 +1,6 @@
 {-
-  When can we discard the intermediate lag? Fix a lower witness.
-  Can we extend it in two ways by choosing a lag and an upper
+  When can we discard the intermediate slack? Fix a lower witness.
+  Can we extend it in two ways by choosing slack and an upper
   witness? If so, we may need to remember which choice we made.
 
   Suppose the lower debugger reports a bytecode address. Can the
@@ -11,13 +11,13 @@
   Assume strong interpretability below and faithful interpretability
   above. The stack is strongly interpretable exactly when each lower
   witness has at most one extension in its direction. Evidence that
-  the lag meets its budget counts as part of the choice.
+  the slack meets its budget counts as part of the choice.
 
-  DeterministicLags gives a condition we can check on each layer
+  DeterministicSlack gives a condition we can check on each layer
   separately and proves that the stack inherits it.
 
   We also test full embeddings of the two concrete legs separately.
-  These compose when the middle states must coincide. With lag,
+  These compose when the middle states must coincide. With slack,
   InterfaceEmbeddings requires unique extensions of transitions
   as well as of states wherever the endpoints have been supplied.
 -}
@@ -109,7 +109,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     cancel lowerObservation Lower.O.concreteLeg o bothO
 
   -- Once the lower witness is known, is there at most one choice
-  -- of lag, its budget evidence and the matching upper witness?
+  -- of slack, its budget evidence and the matching upper witness?
   UniqueExtensions : Type ℓ
   UniqueExtensions = isEmbedding (F-ob lowerRealization) × isEmbedding (F-ob lowerObservation)
 

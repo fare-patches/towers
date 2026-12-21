@@ -13,19 +13,19 @@ that uses it. Check off a follow-up once we have discussed it.
   Revisit the shared [reachability lemmas](Towers/Trips.agda) alongside
   [Omission](Towers/Counterexamples/Omission.agda). Compare [aligned](Towers/Observation/Base.agda) and
   [skew](Towers/Skew/Trips.agda) returnability. Both take Home first.
-- [x] With **BoundedTrips**, follow one pair of lags through
+- [x] With **BoundedTrips**, follow both slack transitions through
   [excursionCompose](Towers/Skew/Composition.agda) and
-  [WithLags](Towers/Skew/Budget.agda). The same proof handles both directions.
+  [WithSlack](Towers/Skew/Budget.agda). The same proof handles both directions.
   Check the two specializations of [excursionEquiv](Towers/Skew/Excursion/Properties.agda).
 - [x] With **Interpretability**, revisit [aligned interpretability](Towers/Interpretability/Base.agda). Which bits can we forget on states and transitions? Check the
   [composition proofs](Towers/Interpretability/Properties.agda) and
   [unused bit on a state](Towers/Examples/ObservationWitnesses.agda) alongside
   the [unused bit on a lift](Towers/Counterexamples/Confusion.agda).
-- [x] With **SpotTrip**, revisit [identityLag](Towers/Skew/Lag.agda#L29).
+- [x] With **SpotTrip**, revisit [identitySlack](Towers/Skew/Slack.agda#L30).
   Returning to the same state can still emit an event.
-- [x] With **Lagging.Properties**, revisit
-  [withOutputLag](Towers/Skew/Lagging/Span.agda#L55). The original witness
-  supplies the starting state of the output lag.
+- [x] With **Slack.Properties**, revisit
+  [withOutputSlack](Towers/Skew/Slack/Span.agda#L59). The original witness
+  supplies the starting state of the output slack.
 
 ### Core modules
 
@@ -33,13 +33,13 @@ Start with the first unchecked module. Dependencies come first.
 
 1. [x] [Comma](Towers/Comma.agda)
 2. [x] [Skew.Base](Towers/Skew/Base.agda)
-3. [x] [Skew.Lag](Towers/Skew/Lag.agda)
+3. [x] [Skew.Slack](Towers/Skew/Slack.agda)
 4. [x] [Skew.Excursion](Towers/Skew/Excursion.agda)
 5. [x] [Skew.Excursion.Properties](Towers/Skew/Excursion/Properties.agda)
 6. [x] [Skew.Composition](Towers/Skew/Composition.agda)
 7. [x] [Skew.Budget](Towers/Skew/Budget.agda)
 8. [x] [Skew.Totality](Towers/Skew/Totality.agda)
-9. [x] [Skew.Lagging.Span](Towers/Skew/Lagging/Span.agda)
+9. [x] [Skew.Slack.Span](Towers/Skew/Slack/Span.agda)
 10. [x] [Skew.BoundedExcursions](Towers/Skew/BoundedExcursions.agda)
 11. [x] [Trips](Towers/Trips.agda)
 12. [x] [Skew.Trips](Towers/Skew/Trips.agda)
@@ -49,13 +49,13 @@ Start with the first unchecked module. Dependencies come first.
 16. [x] [Skew.BoundedTrips](Towers/Skew/BoundedTrips.agda)
 17. [x] [Skew.SpotTrip](Towers/Skew/SpotTrip.agda)
 18. [x] [Skew.BoundedSpotTrips](Towers/Skew/BoundedSpotTrips.agda)
-19. [x] [Skew.Lagging.Implementation](Towers/Skew/Lagging/Implementation.agda)
+19. [x] [Skew.Slack.Implementation](Towers/Skew/Slack/Implementation.agda)
 20. [x] [Skew.Associativity](Towers/Skew/Associativity.agda)
-21. [x] [Skew.Lagging.Properties](Towers/Skew/Lagging/Properties.agda)
+21. [x] [Skew.Slack.Properties](Towers/Skew/Slack/Properties.agda)
 22. [x] [Skew.Interpretability.Strong](Towers/Skew/Interpretability/Strong.agda)
 23. [ ] [Skew.Interpretability.StrongComposition](Towers/Skew/Interpretability/StrongComposition.agda)
-24. [ ] [Skew.Interpretability.DeterministicLags](Towers/Skew/Interpretability/DeterministicLags.agda)
-25. [ ] [Skew.Interpretability.WithLag](Towers/Skew/Interpretability/WithLag.agda)
+24. [ ] [Skew.Interpretability.DeterministicSlack](Towers/Skew/Interpretability/DeterministicSlack.agda)
+25. [ ] [Skew.Interpretability.WithSlack](Towers/Skew/Interpretability/WithSlack.agda)
 26. [ ] [Skew.RoundtripRecovery](Towers/Skew/RoundtripRecovery.agda)
 27. [ ] [Skew.AlignedAdjunction](Towers/Skew/AlignedAdjunction.agda)
 28. [ ] [Skew.InterpretationViaObservation](Towers/Skew/InterpretationViaObservation.agda)
@@ -107,16 +107,16 @@ Read shared fixtures where they are used.
   examples independent of Towers.
 - [ ] **After merging `skew-implementation`**, email Roland Baumann.
   Link the merged work and ask how his lax maps for removing identity
-  layers interact with our tests on admissible lags. See
+  layers interact with our tests on admissible slack. See
   [his dissertation](https://rave.ohiolink.edu/etdc/view?acc_num=case1743530918038708),
   especially §2.5.
 
 ## Questions to revisit
 
-- [ ] Which lag restrictions let concrete states determine the endpoint
+- [ ] Which slack restrictions let concrete states determine the endpoint
   witnesses after skew composition? Compare [the flag](Towers/Counterexamples/SkewInterpretability.agda)
   and [three observation policies](Towers/Examples/ObservationPolicies.agda)
-  with [retaining the lag](Towers/Skew/Interpretability/WithLag.agda).
+  with [retaining the slack](Towers/Skew/Interpretability/WithSlack.agda).
 - [ ] When does the unique interpretation supplied by skew interpretability respect
   earlier observations? Relate moving either switch to the laws of
   [Excursion](Towers/Skew/Excursion.agda), independently of liveness.

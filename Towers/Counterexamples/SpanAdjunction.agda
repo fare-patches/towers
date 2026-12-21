@@ -127,7 +127,7 @@ noExcursionThroughAbstract E =
 
 open import Towers.Observation.Base using (ObservabilityAndRealizability)
 open import Towers.Progress.Base using (Progress; module Dynamics)
-open import Towers.Skew.Lagging.Implementation using (withLags)
+open import Towers.Skew.Slack.Implementation using (withSlack)
 
 -- Both switches can keep the current representation. Neither gives
 -- permission to change it to a specified destination.
@@ -143,10 +143,10 @@ terminationSound : (DA : Progress Silent ℓ-zero) (DC : Progress C ℓ-zero) �
 terminationSound DA DC x {z} f terminal =
   (z , refl) , λ { (tt , tt , p) → Progress.idIsNotProgress DA {tt} p }
 
--- Allowing simple prefixes still includes the two zero-lag endpoints.
-noExcursionWithLags : (P : Test Silent) (S : Test C) →
+-- Allowing simple prefixes still includes the two zero-slack endpoints.
+noExcursionWithSlack : (P : Test Silent) (S : Test C) →
   P {tt} {tt} tt → S {true} {true} refl →
-  ExcursionThroughAbstract (withLags paired P S) → ⊥
-noExcursionWithLags P S p s E = true≢false
+  ExcursionThroughAbstract (withSlack paired P S) → ⊥
+noExcursionWithSlack P S p s E = true≢false
   (Excursion.takeHome E
     (((true , true) , refl) , s) (((tt , false) , tt) , p) tt)

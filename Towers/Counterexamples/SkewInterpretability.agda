@@ -4,10 +4,10 @@
 
   Stack two copies of the identity implementation of a flag that
   can be set but never cleared. Allow the interface to set the flag.
-  Observing false can report false now or true after the lag.
+  Observing false can report false now or true after the slack.
   Realizing false or true can leave the same machine flag set.
 
-  Fix the realization and observation, including both lags, and
+  Fix the realization and observation, including both slack transitions, and
   every intervening transition has a unique interpretation. Neither
   concrete leg even lifts all identities between its own witnesses.
   Thus interpretability requires neither leg to be a full embedding.
@@ -54,7 +54,7 @@ open import Cubical.Functions.Embedding using (isEmbedding→Inj)
 import Towers.Interpretability as Implementation
 
 -- Two identity layers. The same concrete true can realize false or true,
--- depending on the lag. Dually, false can report either flag.
+-- depending on the slack. Dually, false can report either flag.
 flagsEmbedded : E.BothLegsFullEmbeddings layer
 flagsEmbedded = E.embeddingsId Bottom
 
@@ -72,7 +72,7 @@ observationAmbiguous : Injectivity (S.converseSpan (observe B.composite)) → �
 observationAmbiguous agree = true≢false (agree changed unset refl)
 
 -- Each identity layer is strongly interpretable. Even a different transition
--- correspondence cannot restore the missing choice of starting lag.
+-- correspondence cannot restore the missing choice of starting slack.
 strongLayer : E.StrongInterpretability layer rel
 strongLayer = E.strongInterpretabilityId Bottom
 
@@ -106,7 +106,7 @@ interfaceFails ok =
 
 -- Each identity layer even determines the endpoint witnesses.
 -- The stack loses that property but retains faithful interpretability.
--- Fix the witnesses, including the lags, and even the evidence is unique.
+-- Fix the witnesses, including the slack, and even the evidence is unique.
 faithfulLayer : Implementation.FaithfulInterpretability flags
 faithfulLayer = Implementation.faithfulInterpretabilityId {A = Bottom}
 
@@ -118,8 +118,8 @@ compositeFaithful : FaithfulInterpretability B.composite flagCorrespondence
 compositeFaithful = faithfulInterpretabilityCompose layer layer any any rel rel
   (faithfulInterpretabilityId Bottom) (faithfulInterpretabilityId Bottom)
 
--- Return at y with no further lag. The work at home is exactly
--- the incoming lag d, which may have set the flag.
+-- Return at y with no further slack. The work at home is exactly
+-- the incoming slack d, which may have set the flag.
 readBack : StrongSpotTrip B.composite flagCorrespondence any
 readBack (((x , y) , d) , _) =
   (((y , y) , id) , tt) , id , (refl , refl) , d , tt ,
@@ -130,11 +130,11 @@ resume : StrongSpotTrip (reverseSkew B.composite) flagCorrespondence any
 resume = readBack
 
 -- The same composite becomes unambiguous in both directions if we
--- keep the lower witness and its lag. From false, staying at false
+-- keep the lower witness and its slack. From false, staying at false
 -- and setting the flag are now two distinct inputs to the debugger.
-open import Towers.Skew.Interpretability.WithLag
+open import Towers.Skew.Interpretability.WithSlack
 
-embeddingsWithFlagLag :
-  Implementation.StrongInterpretability (realizationWithLag layer layer any any) ×
-  Implementation.StrongInterpretability (observationWithLag layer layer any any)
-embeddingsWithFlagLag = strongWithLag layer layer any any flagsEmbedded
+embeddingsWithFlagSlack :
+  Implementation.StrongInterpretability (realizationWithSlack layer layer any any) ×
+  Implementation.StrongInterpretability (observationWithSlack layer layer any any)
+embeddingsWithFlagSlack = strongWithSlack layer layer any any flagsEmbedded

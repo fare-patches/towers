@@ -1,14 +1,14 @@
 {-
   A request can already have been fulfilled by the extra work we
-  did for a previous request. Keeping the lag tells us when to skip
+  did for a previous request. Keeping the slack tells us when to skip
   that work the second time.
 
   In the chain a → b → c only a and c have representatives.
   To implement a → b we go on to c. If the next request is b → c,
   we can stay at c. The remaining transition is the identity.
 
-  We compute this answer with continueAfterLag. We then switch
-  directions with the lag stored in the observation and check that
+  We compute this answer with continueAfterSlack. We then switch
+  directions with the slack stored in the observation and check that
   the reported transition still accounts for b → c.
 -}
 module Towers.Examples.Residual where
@@ -24,7 +24,7 @@ import Cubical.Categories.Span.Base as S
 open import Towers.Implementation
 open import Towers.Test
 import Towers.Observation.Base as Aligned
-open import Towers.Skew.Lagging.Implementation
+open import Towers.Skew.Slack.Implementation
 open import Towers.Skew.Base
 open import Towers.Skew.Trips
 open import Towers.Skew.BoundedSpotTrips
@@ -55,8 +55,8 @@ private
     (c , tt) , ≤-trans f ≤-sucℕ , ≤-sucℕ , tt , isProp≤ _ _
   finish x {c} f = (c , tt) , f , ≤-refl , tt , isProp≤ _ _
 
-  lag : M [ b , c ]
-  lag = ≤-sucℕ
+  slack : M [ b , c ]
+  slack = ≤-sucℕ
 
   atEnd : View.W.ob partial
   atEnd = (c , tt)
@@ -71,13 +71,13 @@ unrealizable = unobservable
 immediate : BoundedSpotTrip (aligned partial) (alignedCorrespondence partial) idle idle
 immediate = alignedBoundedSpotTrip partial idle idle refl refl
 
--- Pay for the initial lag exactly once.
+-- Pay for the initial slack exactly once.
 tripBound : near b c
 tripBound = spotTripAfterPrefix (aligned partial) {alignedCorrespondence partial}
   {small} {idle}
   {small} {idle} (λ {x} {y} {z} f g sf p →
     subst (near x) p sf)
-  {b} (atEnd , lag , tt) immediate .snd
+  {b} (atEnd , slack , tt) immediate .snd
 
 private
   join : ComposableTests {C = M} idle small small
@@ -86,7 +86,7 @@ private
   -- Reverse the aligned implementation to handle both requests in
   -- the realization direction. The destination of the first request
   -- can serve as the starting witness of the second.
-  continue = continueAfterLag (reverseSkew (aligned partial))
+  continue = continueAfterSlack (reverseSkew (aligned partial))
     {alignedCorrespondence (S.converseSpan partial)} {idle} {small} {small}
     join (alignedObservability
       (S.converseSpan partial) {small} finish)
@@ -99,14 +99,14 @@ private
   -- Both paths already end at c, so both continuations can be empty.
   result =
     let nextWitness , _ , overshoot , _ = start
-    in continue nextWitness {b} {c} overshoot lag
+    in continue nextWitness {b} {c} overshoot slack
          (c , ≤-refl , ≤-refl , refl , isProp≤ _ _)
 
 secondRequestNeedsNoWork : result .snd .fst ≡ Category.id M {c}
 secondRequestNeedsNoWork = isProp≤ _ _
 
 -- A concrete transition to b stores b → c in the observation apex. The
--- opposite switch immediately realizes c and retains precisely this lag.
+-- opposite switch immediately realizes c and retains precisely this slack.
 private
   ids : ∀ {x} → small (Category.id M {x})
   ids {a} = tt
@@ -121,11 +121,11 @@ private
     (alignedObservability partial {small} finish , alignedRealizability partial {small} finish)
 
   observed = trips .fst (((a , (a , tt)) , ≤-refl) , tt) {b} zero-≤
-  resumed = alignedSpotTripWithLags (S.converseSpan partial) small small ids
+  resumed = alignedSpotTripWithSlack (S.converseSpan partial) small small ids
     (observed .fst)
 
-storedLag : observed .fst .fst .snd ≡ lag
-storedLag = refl
+storedSlack : observed .fst .fst .snd ≡ slack
+storedSlack = refl
 
-resumedTransition : let _ , _ , _ , h , _ = resumed in h ≡ lag
+resumedTransition : let _ , _ , _ , h , _ = resumed in h ≡ slack
 resumedTransition = refl

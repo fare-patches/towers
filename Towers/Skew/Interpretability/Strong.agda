@@ -13,12 +13,12 @@
   representation as we compute and by reconstructing the witness
   when we reflect.
 
-  A choice of lag, however, can change the answer.
+  A choice of slack, however, can change the answer.
   Suppose a debugger can read a variable now or after the next
   store. If both observations start at the same machine state,
   saving that state alone cannot tell us which one we used.
   Examples.ObservationPolicies compares three policies for the same store.
-  Interpretability.WithLag shows what to retain when the policy permits
+  Interpretability.WithSlack shows what to retain when the policy permits
   both choices.
 
   Faithful interpretability makes the evidence unique for fixed
@@ -65,7 +65,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     StrongInterpretability rel → FaithfulInterpretability I rel
   strong→faithful = snd
 
-  -- A separate question used in Composition and WithLag. Can we
+  -- A separate question used in Composition and WithSlack. Can we
   -- recover transitions between two realizations or two observations?
   -- Neither test covers a transition from realization to observation.
   -- See Examples.DisjointSafePoints.

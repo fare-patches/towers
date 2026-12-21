@@ -8,15 +8,15 @@
   where the machine can resume. Skew.BoundedExcursions shows how
   both allowances enter the cost of translating a transition.
 
-  Two observations and the transition between them (the lag)
-  form an object of the comma category. Testing the lag tells us
+  Two observations and the transition between them (the slack)
+  form an object of the comma category. Testing the slack tells us
   which objects to keep. We keep all morphisms between those
   objects, so we get a full subcategory. Likewise for realizations.
 
-  We compose the commuting squares, not their lags. Each square
+  We compose the commuting squares, not their slack. Each square
   describes how both observations advance from one pair of safe
-  points to the next. When we compose two squares, the shared lag
-  becomes an internal edge. The initial and final lags still meet
+  points to the next. When we compose two squares, the shared slack
+  becomes an internal edge. The initial and final slack transitions still meet
   their budgets, even though two instructions followed by two more
   could exceed a budget of two.
 -}
@@ -36,8 +36,8 @@ open SkewImplementation
 open Excursion
 
 -- N is the near layer, F the far one. At the interface we test
--- the lag on the way out and the lag on the way home separately.
-module WithLags {ℓ} {Home M Away : Computation {ℓ}}
+-- the slack on the way out and the slack on the way home separately.
+module WithSlack {ℓ} {Home M Away : Computation {ℓ}}
                 (N : SkewImplementation Home M) (F : SkewImplementation M Away)
                 (out back : Test M) where
   composite : SkewImplementation Home Away
@@ -45,7 +45,7 @@ module WithLags {ℓ} {Home M Away : Computation {ℓ}}
   composite .coming = restrictedCommaCompose (coming F) (coming N) back
 
   -- Each crossing pairs the original witness with evidence for its
-  -- lag. Forget that evidence to reuse the unrestricted excursion.
+  -- slack. Forget that evidence to reuse the unrestricted excursion.
   module _ (near : Excursion N) (far : Excursion F) where
     private both = excursionCompose N F near far
 
@@ -60,10 +60,10 @@ module WithLags {ℓ} {Home M Away : Computation {ℓ}}
 -- by observation. Keep the public budgets in observation, realization order.
 module Budgeted {ℓ} {A M C : Computation {ℓ}}
                 (U : SkewImplementation A M) (L : SkewImplementation M C)
-                (observationLag realizationLag : Test M) where
+                (observationSlack realizationSlack : Test M) where
   private
-    module FromA = WithLags U L realizationLag observationLag
-    module FromC = WithLags (reverseSkew L) (reverseSkew U) observationLag realizationLag
+    module FromA = WithSlack U L realizationSlack observationSlack
+    module FromC = WithSlack (reverseSkew L) (reverseSkew U) observationSlack realizationSlack
 
   open FromA public using (composite)
 

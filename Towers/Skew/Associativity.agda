@@ -1,7 +1,7 @@
 {-
   We regroup three implementation layers from (U V) L to U (V L)
   by moving the parentheses around the same three witnesses and
-  the same two lags. This preserves the possible trips. Whether
+  the same two slack transitions. This preserves the possible trips. Whether
   both groupings choose the same trip also depends on how each
   layer chooses a return.
 
@@ -12,7 +12,7 @@
   first how much machine work to finish before reporting back.
 
   restrictedCommaAssoc needs only the three spans and the two
-  lag tests. It gives an isomorphism between the composite spans.
+  slack tests. It gives an isomorphism between the composite spans.
 
   Given each layer's rule for which transitions correspond,
   answerAssoc pairs up the possible answers to a given request
@@ -21,7 +21,7 @@
   shortTripAssoc requires two further hypotheses. Each layer must
   supply a procedure that chooses a return within budget for every
   admitted request. At each interface the receiving layer must
-  accept the departure lag followed by the incoming translation.
+  accept the departure slack followed by the incoming translation.
   Then composing the same three procedures either way gives the
   same answer, including all intermediate work. After regrouping
   the witnesses, Agda proves this by reflexivity.
@@ -51,11 +51,11 @@ module _ {ℓ} {A M N C : Computation {ℓ}}
     left = restrictedCommaCompose (restrictedCommaCompose U V P) L Q
     right = restrictedCommaCompose U (restrictedCommaCompose V L Q) P
 
-    -- x, y, z witness crossings of U, V, L. The lags d in M and
+    -- x, y, z witness crossings of U, V, L. The slack transitions d in M and
     -- e in N travel with proofs p and q that they fit their budgets.
     -- When the crossings advance by f, g, h, the commuting squares
     -- s and t say the two layers at each interface agree on the
-    -- transition there, including the lag.
+    -- transition there, including the slack.
     reassociate : Functor (View.W left) (View.W right)
     reassociate .F-ob ((((((x , y) , d) , p) , z) , e) , q) =
       (((x , (((y , z) , e) , q)) , d) , p)
@@ -135,7 +135,7 @@ module ShortTripAssociativity {ℓ} {A M N C : Computation {ℓ}}
   answerAssoc _ _ _ _ .Iso.ret _ = refl
 
   -- below, center and upper choose returns for L, V and U.
-  -- At N, addN shows that the stored lag (downN) followed by
+  -- At N, addN shows that the stored slack (downN) followed by
   -- the translation from L (workN) fits what V accepts (middleN).
   -- At M, addM does the same for V and U.
   module _ {input recovery : Test C} {workN middleN : Test N}

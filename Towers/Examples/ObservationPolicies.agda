@@ -40,7 +40,7 @@ private
   rel = alignedCorrespondence (idImpl Bottom)
 
   -- Here a transition is determined by its endpoints. Thus we can
-  -- specify a lag by saying where the flag must end up.
+  -- specify slack by saying where the flag must end up.
   policy : (Bool → Bool) → Test Bottom
   policy choose {x} {y} _ = choose x ≡ y
 
@@ -63,14 +63,14 @@ private
     start : R.ob
     start = (((false , false) , idle) , refl)
 
-    stop : ∀ {b} (lag : Bottom [ false , b ]) → up {false} {b} lag → O.ob
-    stop {b} lag ok = (((false , b) , lag) , ok)
+    stop : ∀ {b} (slack : Bottom [ false , b ]) → up {false} {b} slack → O.ob
+    stop {b} slack ok = (((false , b) , slack) , ok)
 
     -- The lower layer reports the identity. The upper layer
-    -- accounts for that identity followed by the chosen lag.
-    report : ∀ {b} (lag : Bottom [ false , b ]) (ok : up {false} {b} lag) →
-      correspondence start (stop {b} lag ok) lag idle
-    report lag ok = idle , (idle , refl , refl) , (lag , refl , refl)
+    -- accounts for that identity followed by the chosen slack.
+    report : ∀ {b} (slack : Bottom [ false , b ]) (ok : up {false} {b} slack) →
+      correspondence start (stop {b} slack ok) slack idle
+    report slack ok = idle , (idle , refl , refl) , (slack , refl , refl)
 
   -- All flag transitions with the same endpoints agree.
   flagProp : ∀ b → isProp (Label b)
@@ -90,7 +90,7 @@ private
      injEmbedding isSetBool (λ {w} {v} p →
        same {choose} {w} {v} p (sym (w .snd) ∙ cong choose p ∙ v .snd)))
     where
-    -- Once both flag values agree, the lag and its proof agree too.
+    -- Once both flag values agree, the slack and its proof agree too.
     same : ∀ {f : Bool → Bool} {x y : Stack.O.ob (policy f)} →
       x .fst .fst .fst ≡ y .fst .fst .fst →
       x .fst .fst .snd ≡ y .fst .fst .snd → x ≡ y

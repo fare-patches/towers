@@ -1,6 +1,6 @@
 {-
   Strong interpretability composes if each layer can recover its
-  lags. From a concrete state, look forward to an observation or
+  slack. From a concrete state, look forward to an observation or
   back to a realization. In either direction allow at most one
   choice of safe point witness, transition and budget evidence.
   The stack inherits the bottom layer's tests on concrete transitions.
@@ -9,15 +9,19 @@
   Its policy determines where to stop and how to read the bytecode
   state there. The bytecode policy then determines where to stop
   to read the source state. For realization we reconstruct the same
-  two choices from the bottom up, tracing each lag backwards.
+  two choices from the bottom up, tracing each slack transition backwards.
   Neither search requires us to undo any computation.
+
+  “I'm slacking because I *have* to, exactly this way.”
+  UniqueSlack guarantees exactly one admissible choice, which
+  can be the identity. DeterministicSlack allows none.
 
   StrongComposition needs uniqueness only where the layers meet.
   Here we check each layer independently at every concrete state.
   This gives the same guarantee for the stack, ready for the next
   layer. If both searches always succeed, that too is preserved.
 -}
-module Towers.Skew.Interpretability.DeterministicLags where
+module Towers.Skew.Interpretability.DeterministicSlack where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels
@@ -49,22 +53,22 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   PreviousRealization down c =
     Σ[ r ∈ R.ob ] Σ[ f ∈ C [ R.concreteState r , c ] ] down f
 
-  DeterministicLags : Test C → Test C → Type ℓ
-  DeterministicLags up down =
+  DeterministicSlack : Test C → Test C → Type ℓ
+  DeterministicSlack up down =
     (∀ c → isProp (NextObservation up c)) ×
     (∀ c → isProp (PreviousRealization down c))
 
   -- If a return must always be possible, require exactly one choice.
-  UniqueLags : Test C → Test C → Type ℓ
-  UniqueLags up down =
+  UniqueSlack : Test C → Test C → Type ℓ
+  UniqueSlack up down =
     (∀ c → isContr (NextObservation up c)) ×
     (∀ c → isContr (PreviousRealization down c))
 
   -- Strong interpretability covers the safe points themselves.
   -- The two tests govern how we get to and from them.
-  StrongWithDeterministicLags : TransitionCorrespondence I → Test C → Test C → Type ℓ
-  StrongWithDeterministicLags rel up down =
-    StrongInterpretability I rel × DeterministicLags up down
+  StrongWithDeterministicSlack : TransitionCorrespondence I → Test C → Test C → Type ℓ
+  StrongWithDeterministicSlack rel up down =
+    StrongInterpretability I rel × DeterministicSlack up down
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)
@@ -89,7 +93,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     realizations .Iso.sec _ = refl
     realizations .Iso.ret _ = refl
 
-  deterministicExtensions : DeterministicLags U up down → UniqueExtensions U L up down
+  deterministicExtensions : DeterministicSlack U up down → UniqueExtensions U L up down
   deterministicExtensions (next , prev) =
     isEmbedding-∘ (EmbeddingΣProp (λ r → prev (Lower.R.abstractState r)) .snd)
       (iso→isEmbedding realizations) ,
@@ -98,7 +102,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
   module _ (outerUp outerDown : Test C) where
     private
-      -- Keep the machine lag outside. The middle lag becomes part
+      -- Keep the machine slack outside. The middle slack becomes part
       -- of the composite safe point witness. Nothing is discarded.
       nextInStages : ∀ c → Iso (NextObservation B.composite outerUp c)
         (Σ[ x ∈ NextObservation L outerUp c ]
@@ -125,40 +129,40 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       inStages n split lower upper =
         isOfHLevelRetractFromIso n split (isOfHLevelΣ n lower upper)
 
-    deterministicLagsCompose : DeterministicLags U up down →
-      DeterministicLags L outerUp outerDown →
-      DeterministicLags B.composite outerUp outerDown
-    deterministicLagsCompose (nu , pu) (nl , pl) =
+    deterministicSlackCompose : DeterministicSlack U up down →
+      DeterministicSlack L outerUp outerDown →
+      DeterministicSlack B.composite outerUp outerDown
+    deterministicSlackCompose (nu , pu) (nl , pl) =
       (λ c → inStages 1 (nextInStages c) (nl c) λ x → nu (Lower.O.abstractState (x .fst))) ,
       (λ c → inStages 1 (prevInStages c) (pl c) λ x → pu (Lower.R.abstractState (x .fst)))
 
-    uniqueLagsCompose : UniqueLags U up down →
-      UniqueLags L outerUp outerDown →
-      UniqueLags B.composite outerUp outerDown
-    uniqueLagsCompose (nu , pu) (nl , pl) =
+    uniqueSlackCompose : UniqueSlack U up down →
+      UniqueSlack L outerUp outerDown →
+      UniqueSlack B.composite outerUp outerDown
+    uniqueSlackCompose (nu , pu) (nl , pl) =
       (λ c → inStages 0 (nextInStages c) (nl c) λ x → nu (Lower.O.abstractState (x .fst))) ,
       (λ c → inStages 0 (prevInStages c) (pl c) λ x → pu (Lower.R.abstractState (x .fst)))
 
-    strongWithDeterministicLagsCompose :
+    strongWithDeterministicSlackCompose :
       (hi : TransitionCorrespondence U) (lo : TransitionCorrespondence L) →
-      StrongWithDeterministicLags U hi up down →
-      StrongWithDeterministicLags L lo outerUp outerDown →
-      StrongWithDeterministicLags B.composite
+      StrongWithDeterministicSlack U hi up down →
+      StrongWithDeterministicSlack L lo outerUp outerDown →
+      StrongWithDeterministicSlack B.composite
         (compositeCorrespondence U L up down hi lo) outerUp outerDown
-    strongWithDeterministicLagsCompose hi lo (upper , middle) (lower , outer) =
+    strongWithDeterministicSlackCompose hi lo (upper , middle) (lower , outer) =
       strongInterpretabilityCompose U L up down hi lo (upper .snd) lower
         (deterministicExtensions middle) ,
-      deterministicLagsCompose middle outer
+      deterministicSlackCompose middle outer
 
     -- The same closure result if every state must admit both searches.
-    strongWithUniqueLagsCompose :
+    strongWithUniqueSlackCompose :
       (hi : TransitionCorrespondence U) (lo : TransitionCorrespondence L) →
-      StrongInterpretability U hi × UniqueLags U up down →
-      StrongInterpretability L lo × UniqueLags L outerUp outerDown →
+      StrongInterpretability U hi × UniqueSlack U up down →
+      StrongInterpretability L lo × UniqueSlack L outerUp outerDown →
       StrongInterpretability B.composite (compositeCorrespondence U L up down hi lo) ×
-      UniqueLags B.composite outerUp outerDown
-    strongWithUniqueLagsCompose hi lo (upper , middle) (lower , outer) =
+      UniqueSlack B.composite outerUp outerDown
+    strongWithUniqueSlackCompose hi lo (upper , middle) (lower , outer) =
       strongInterpretabilityCompose U L up down hi lo (upper .snd) lower
         (deterministicExtensions
           ((λ m → isContr→isProp (middle .fst m)) , (λ m → isContr→isProp (middle .snd m)))) ,
-      uniqueLagsCompose middle outer
+      uniqueSlackCompose middle outer

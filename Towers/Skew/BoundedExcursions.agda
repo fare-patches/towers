@@ -12,7 +12,7 @@
   15 instructions within a millisecond, the whole step, including
   both switches, fits in that millisecond.
 
-  Add the two lags and the work between them in bytecode units.
+  Add the two slack transitions and the work between them in bytecode units.
   Then translate that total into machine time. Charging separately
   for the source step and the instructions that implement it would
   count the same work twice. A shared consumable budget would charge
@@ -20,7 +20,7 @@
 
   In the other direction, the machine transition is given. Start
   where we realized, account for the machine work, and finish where
-  we observe. The same two lags now occur in the opposite order.
+  we observe. The same two slack transitions now occur in the opposite order.
 
   Exchanging the spans and reversing the order of the layers gives
   both composition laws from one proof. No interpretability assumption is required.
@@ -74,49 +74,49 @@ module _ {ℓ} (C : Computation {ℓ}) (S : Test C) where
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)
-         (observationLag realizationLag : Test M) where
+         (observationSlack realizationSlack : Test M) where
   private
-    module B = Budgeted U L observationLag realizationLag
+    module B = Budgeted U L observationSlack realizationSlack
     module M = Category M
 
   module _ (E : ExcursionThroughAbstract U) (D : ExcursionThroughAbstract L) where
     -- The upper layer E turns h into the middle transition k.
     -- Given ph that h passes input, hi shows that k passes work.
-    -- The observation pair (v , o) supplies lag s with evidence ps.
-    -- The realization pair (r , w) supplies lag t with evidence pt.
-    -- addWork checks s ⋆ k against subtotal, then addLag checks
+    -- The observation pair (v , o) supplies slack s with evidence ps.
+    -- The realization pair (r , w) supplies slack t with evidence pt.
+    -- addWork checks s ⋆ k against subtotal, then addSlack checks
     -- (s ⋆ k) ⋆ t against overall. Now lo gives the result guarantee
     -- for the concrete transition D supplies between v and w.
     simpleRealizationCompose :
       {input : Test A} {work subtotal overall : Test M} {result : Test C} →
-      ComposableTests {C = M} observationLag work subtotal →
-      ComposableTests {C = M} subtotal realizationLag overall →
+      ComposableTests {C = M} observationSlack work subtotal →
+      ComposableTests {C = M} subtotal realizationSlack overall →
       SimpleRealization {I = U} E input work → SimpleRealization {I = L} D overall result →
       SimpleRealization {I = B.composite} (B.realization E D) input result
-    simpleRealizationCompose addWork addLag hi lo
+    simpleRealizationCompose addWork addSlack hi lo
       (((v , o) , s) , ps) (((r , w) , t) , pt) h ph =
       let k = E .takeHome o r h
       in lo v w ((s M.⋆ k) M.⋆ t)
-           (addLag (s M.⋆ k) t (addWork s k ps (hi o r h ph)) pt)
+           (addSlack (s M.⋆ k) t (addWork s k ps (hi o r h ph)) pt)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)
-         (observationLag realizationLag : Test M) where
+         (observationSlack realizationSlack : Test M) where
   private
-    module B = Budgeted U L observationLag realizationLag
+    module B = Budgeted U L observationSlack realizationSlack
 
   -- The lower layer reports the work in M. Prepend the realization
-  -- lag and append the observation lag before asking the upper layer
+  -- slack and append the observation slack before asking the upper layer
   -- to explain the whole transition.
   simpleObservationCompose :
     (hi : ExcursionThroughConcrete U) (lo : ExcursionThroughConcrete L)
     {input : Test C} {work subtotal overall : Test M} {result : Test A} →
-    ComposableTests {C = M} realizationLag work subtotal →
-    ComposableTests {C = M} subtotal observationLag overall →
+    ComposableTests {C = M} realizationSlack work subtotal →
+    ComposableTests {C = M} subtotal observationSlack overall →
     SimpleObservation {I = L} lo input work → SimpleObservation {I = U} hi overall result →
     SimpleObservation {I = B.composite} (B.observation hi lo) input result
   simpleObservationCompose hi lo {input} {work} {subtotal} {overall} {result} =
-    simpleRealizationCompose (reverseSkew L) (reverseSkew U) realizationLag observationLag
+    simpleRealizationCompose (reverseSkew L) (reverseSkew U) realizationSlack observationSlack
       lo hi {input} {work} {subtotal} {overall} {result}
 
 module _ {ℓ} {A M C : Computation {ℓ}}

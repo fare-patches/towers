@@ -13,21 +13,21 @@
 
     Start with BoundedTrips.boundedTripsCompose for the overall guarantee.
     Each layer must accept what its neighbour reports together
-    with the lag left by the previous switch. See the two flags
+    with the slack left by the previous switch. See the two flags
     in Examples.DisjointSafePoints. Counterexamples.ExactComposition
-    shows what goes wrong for the same layers if we forbid the lag.
+    shows what goes wrong for the same layers if we forbid the slack.
 
     Base separates observation from realization. Towers.Comma and
     Composition connect adjacent layers through middle transitions.
-    Budget restricts the allowed lags. BoundedExcursions counts
-    both lags when translating a transition. Associativity
+    Budget restricts the allowed slack. BoundedExcursions counts
+    both slack transitions when translating a transition. Associativity
     shows why regrouping layers preserves the answer.
 
-    Totality asks where we can switch. Lagging.Span records
-    the advance to a safe point in the witness. Lagging.Properties
-    explains what we lose when we forget the lag.
-    Lagging.Implementation adds lags to both crossings. Each trip
-    must account for the lag left by the previous trip.
+    Totality asks where we can switch. Slack.Span records
+    the advance to a safe point in the witness. Slack.Properties
+    explains what we lose when we forget the slack.
+    Slack.Implementation adds slack to both crossings. Each trip
+    must account for the slack left by the previous trip.
 
     SpotTrip asks what a spot inspection can change.
     StrongSpotTrip requires the identity in the computation we
@@ -45,9 +45,9 @@
     Interpretability.Strong asks when the concrete transition suffices
     to interpret it without separately recording the endpoint
     witnesses. Interpretability.StrongComposition tests when we can forget
-    the lag. Interpretability.DeterministicLags proves that strong
-    interpretability with deterministic lags composes.
-    Interpretability.WithLag describes what we retain otherwise.
+    the slack. Interpretability.DeterministicSlack proves that strong
+    interpretability with deterministic slack composes.
+    Interpretability.WithSlack describes what we retain otherwise.
 
     Trips asks whether we can always reach a safe point and return.
     Observability and Realizability are the two directions of
@@ -65,14 +65,14 @@
 module Towers.Skew where
 
 open import Towers.Skew.Base public
-open import Towers.Skew.Lag public
+open import Towers.Skew.Slack public
 open import Towers.Skew.Totality public
-open import Towers.Skew.Lagging.Span public
-open import Towers.Skew.Lagging.Properties public
+open import Towers.Skew.Slack.Span public renaming (withSlack to spanWithSlack)
+open import Towers.Skew.Slack.Properties public
 open import Towers.Skew.Interpretability.Strong public
 open import Towers.Skew.Interpretability.StrongComposition public
-open import Towers.Skew.Interpretability.DeterministicLags public
-open import Towers.Skew.Interpretability.WithLag public
+open import Towers.Skew.Interpretability.DeterministicSlack public
+open import Towers.Skew.Interpretability.WithSlack public
 open import Towers.Skew.Excursion public
 open import Towers.Skew.Excursion.Properties public
 open import Towers.Skew.RoundtripRecovery public
@@ -87,7 +87,7 @@ open import Towers.Skew.Trips public
 open import Towers.Skew.Interpretability public
 open import Towers.Skew.Interpretability.Composition public
 open import Towers.Skew.Interpretability.Aligned public
-open import Towers.Skew.Lagging.Implementation public
+open import Towers.Skew.Slack.Implementation public
 open import Towers.Skew.BoundedTrips public
 open import Towers.Skew.SpotTrip public
 open import Towers.Skew.BoundedSpotTrips public

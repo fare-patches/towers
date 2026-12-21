@@ -33,6 +33,11 @@ $\phi$ is `homeLeg`, $j$ is `awayLeg`, and $O$ is `W`, the computation of witnes
 [Skew implementations](Towers/Skew/Base.agda) supply a separate span for
 the return. Both crossings use the departure's choice of Home.
 
+When two layers switch at different safe points, the transition between
+those points is **slack**. For example, the bytecode interpreter may
+finish a store before the source debugger can read the result.
+The store is the slack. The budget says whether we can afford it.
+
 When the roles are fixed, `DirectionalView` calls $\phi$ `abstractLeg`
 and $j$ `concreteLeg`. In `DirectionalSkewView`, `R` names realizations
 and `O` observations. For instance, `R.concreteState r` is the concrete
@@ -100,11 +105,11 @@ What would we lose by discarding a witness we cannot reconstruct?
   If we allow either, we must remember which observation we made.
 
 Two strongly interpretable layers can [lose that uniqueness](Towers/Counterexamples/SkewInterpretability.agda)
-if a lower witness admits different intermediate lags.
+if a lower witness admits several choices of intermediate slack.
 [StrongComposition](Towers/Skew/Interpretability/StrongComposition.agda) characterizes when we
-can forget the lag.
+can forget the slack.
 
-**Strong interpretability with [deterministic lags](Towers/Skew/Interpretability/DeterministicLags.agda) composes.**
+**Strong interpretability with [deterministic slack](Towers/Skew/Interpretability/DeterministicSlack.agda) composes.**
 From each concrete state, allow at most one way forward to an observation
 and at most one way back to a realization. Each choice includes the safe
 point witness, the transition and its budget evidence. Use the upper
@@ -112,8 +117,8 @@ layer's tests at the interface. The stack inherits the lower layer's
 tests and the same uniqueness guarantee. If both layers always admit
 both choices, so does the stack.
 
-[WithLag](Towers/Skew/Interpretability/WithLag.agda) shows
-when keeping the lower witness, lag and budget evidence suffices to
+[WithSlack](Towers/Skew/Interpretability/WithSlack.agda) shows
+when keeping the lower witness, slack and budget evidence suffices to
 determine the upper witness.
 
 ## Reading the proofs

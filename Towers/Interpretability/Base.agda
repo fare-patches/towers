@@ -58,7 +58,7 @@ module _ {ℓ} where
   isFullEmbedding I = FullEmbedding (DirectionalView.concreteLeg I)
 
   -- In an aligned implementation the two crossings use the same
-  -- witnesses. For skew stacks, the choice of lag may distinguish
+  -- witnesses. For skew stacks, the choice of slack may distinguish
   -- witnesses over one state (Counterexamples.SkewInterpretability).
   StrongInterpretability : Implementation A C → Type ℓ
   StrongInterpretability = isFullEmbedding

@@ -16,7 +16,7 @@
   the departure witness when both bounds admit doing nothing.
 
   Stacking two layers can break the same bounds. Even an immediate
-  return must account for the lag already stored at departure.
+  return must account for the slack already stored at departure.
   See Counterexamples.IdentityLayer for two identity layers.
 -}
 module Towers.Skew.BoundedSpotTrips where
@@ -32,7 +32,7 @@ open import Towers.Skew.BoundedTrips using (BoundedReturnability; BoundedTrips; 
 open import Towers.Skew.Totality
 open import Towers.Skew.Trips
 open import Towers.Skew.SpotTrip
-open import Towers.Skew.Lag using (identityLag)
+open import Towers.Skew.Slack using (identitySlack)
 
 open SkewImplementation
 
@@ -104,7 +104,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   alignedStrongSpotTrip : (Q : Test A) → (∀ {x} → Q (Category.id A {x})) →
     StrongSpotTrip (aligned I) (alignedCorrespondence I) Q
   alignedStrongSpotTrip Q ids =
-    alignedBoundedSpotTrip Q (identityLag C) ids (refl , refl)
+    alignedBoundedSpotTrip Q (identitySlack C) ids (refl , refl)
 
 open TripBudget
 

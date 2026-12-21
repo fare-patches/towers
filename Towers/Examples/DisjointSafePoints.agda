@@ -14,10 +14,10 @@
   even doing nothing would require an abstract transition from 11
   to 00. Even weak interpretability fails for every correspondence.
 
-  The comma composite stores these two lags separately. Compare
+  The comma composite stores these two slack transitions separately. Compare
   Counterexamples.ExactComposition, where equality loses both.
   The last example uses two identity layers to check that reporting
-  the effect of an immediate return includes both lags.
+  the effect of an immediate return includes both slack transitions.
 -}
 module Towers.Examples.DisjointSafePoints where
 
@@ -150,7 +150,7 @@ noObservability :
 noObservability rel S report with report tt {tt} tt
 ... | _ , _ , _ , h , _ = h .fst tt
 
--- Two identity layers on M. The realization lag sets the first
+-- Two identity layers on M. The realization slack sets the first
 -- flag. After no concrete work, observation sets the second flag.
 -- The abstract effect must include both changes.
 private
@@ -185,18 +185,18 @@ bothFlagsReported :
 bothFlagsReported = refl
 
 -- Supply both witnesses directly. No concrete work occurs between
--- them, but the composed observation must still report both lags.
-bothLagsObserved :
+-- them, but the composed observation must still report both slack transitions.
+bothSlackTransitionsObserved :
   F.observation (observationId M) (observationId M) .takeHome
     initial (((mid , (true , true)) , second) , refl) (Category.id M) ≡
     (first ⋆⟨ M ⟩ second)
-bothLagsObserved = refl
+bothSlackTransitionsObserved = refl
 
--- In F the realization lag sets the first flag and the observation
--- lag the second. The same allowance covers every idle transition.
-bothLagsBounded :
+-- In F the realization slack sets the first flag and the observation
+-- slack the second. The same allowance covers every idle transition.
+bothSlackTransitionsBounded :
   SimpleObservation {I = F.composite}
     (F.observation (observationId M) (observationId M)) idle twoFlags
-bothLagsBounded = simpleObservationCompose layer layer down up
+bothSlackTransitionsBounded = simpleObservationCompose layer layer down up
   (observationId M) (observationId M) {idle} {idle} {up} {twoFlags} {twoFlags}
   addIdle allowBoth (simpleObservationId M idle) (simpleObservationId M twoFlags)

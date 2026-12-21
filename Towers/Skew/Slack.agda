@@ -1,7 +1,8 @@
 {-
   A computation may have to advance before it can supply a result.
-  For instance, a debugger may need to reach a safe point before
-  reporting the state of a running program.
+  We call that extra transition slack. A budget limits which
+  transitions we allow. For instance, a debugger may need to
+  finish a store before it can report the value of a variable.
 
   After packages the result together with the transition required
   to obtain it and evidence that this transition is simple enough.
@@ -13,7 +14,7 @@
   families. We prove the Kleisli laws without assuming that states
   or results form sets.
 -}
-module Towers.Skew.Lag where
+module Towers.Skew.Slack where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -26,8 +27,8 @@ open import Towers.Test
 -- The endpoint path is part of the witness. When objects do not form
 -- a set, distinct paths can identify f with the identity, so this test
 -- need not be a proposition.
-identityLag : ∀ {ℓ} (C : Computation {ℓ}) → Test C
-identityLag C {x} {y} f =
+identitySlack : ∀ {ℓ} (C : Computation {ℓ}) → Test C
+identitySlack C {x} {y} f =
   Σ[ p ∈ y ≡ x ] PathP (λ i → C [ x , p i ]) f (Category.id C)
 
 module _ {ℓ} (C : Computation {ℓ}) where
@@ -44,7 +45,7 @@ module _ {ℓ} (C : Computation {ℓ}) where
   After : Test C → (C.ob → Type ℓ) → C.ob → Type ℓ
   After S P x = Σ[ y ∈ C.ob ] Σ[ f ∈ C [ x , y ] ] S f × P y
 
-  -- If we already have p at x, ids lets us use the identity as the lag.
+  -- If we already have p at x, ids lets us use the identity as the slack.
   now : (S : Test C) → (∀ {y} → S (C.id {y})) → P x → After S P x
   now S ids p = _ , C.id , ids , p
 
@@ -54,8 +55,8 @@ module _ {ℓ} (C : Computation {ℓ}) where
   -- shows that f ⋆ g passes U. The combined budget may be larger.
   --
   -- For a state-indexed family of crossing witnesses, this is
-  -- how we could flatten two successive input lags into one.
-  -- Lagging.Span.totalAfterEquiv relates the witnesses at each
+  -- how we could flatten two successive input slack transitions into one.
+  -- Slack.Span.totalAfterEquiv relates the witnesses at each
   -- state. Lifting bind and its laws to transitions between those
   -- witnesses would require a separate proof.
   bind : {S T U : Test C} → ComposableTests {C = C} S T U →

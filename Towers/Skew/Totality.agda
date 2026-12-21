@@ -12,10 +12,10 @@
   The machine can stop after those five instructions or fewer.
   The interpreter does the remaining work while the machine waits.
 
-  In the comma composite, the bytecode transition is the lag connecting
+  In the comma composite, the bytecode transition is the slack connecting
   the two observations. We prove that giving an observation in each
   layer in turn is equivalent to giving one composite observation
-  with that lag. For realization the layers trade places.
+  with that slack. For realization the layers trade places.
 
   This tells us which states we can reach. Observability in
   Towers.Observation also accounts for the effects of the transition
@@ -33,7 +33,7 @@ open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
-open import Towers.Skew.Lag using (After; now)
+open import Towers.Skew.Slack using (After; now)
 open import Towers.Comma using (restrictedCommaCompose)
 open import Towers.Skew.Budget using (module Budgeted)
 
@@ -97,7 +97,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     module VU = View U
 
   -- The two After witnesses live in different computations. The
-  -- second transition becomes the comma lag, with its test evidence.
+  -- second transition becomes the slack in the comma, with its test evidence.
   -- Within one computation, bind instead composes the transitions.
   module _ (first : Test A) (middle : Test M) (a : Category.ob A) where
     private

@@ -131,7 +131,7 @@ open import Towers.Skew.AlignedAdjunction
 open import Towers.Skew.AdjunctionComposition
 
 -- The upper layer represents only set flags. The lower identity
--- layer may set the flag on return. Neither lag may consume the event.
+-- layer may set the flag on return. Neither slack transition may consume the event.
 private
   atSet = span Events (𝟙⟨ Events ⟩) report
   top = aligned atSet
@@ -147,16 +147,16 @@ private
 
   module B = Budgeted top bottom simple simple
   module K = StackAdjunctions top bottom simple simple hi lo
-  open K.AdvanceLag
+  open K.AdvanceSlack
 
-  advanceLag : K.AdvanceLag
-  advanceLag .next r = Functor.F-hom finish (r .fst .snd)
-  advanceLag .admitted r = r .snd
-  advanceLag .square r = NatTrans.N-hom setFlag (r .fst .snd)
-  advanceLag .natural g = cong (Functor.F-hom finish) (g .snd)
+  advanceSlack : K.AdvanceSlack
+  advanceSlack .next r = Functor.F-hom finish (r .fst .snd)
+  advanceSlack .admitted r = r .snd
+  advanceSlack .square r = NatTrans.N-hom setFlag (r .fst .snd)
+  advanceSlack .natural g = cong (Functor.F-hom finish) (g .snd)
 
   -- Once the destination flag is set, only the event distinguishes
-  -- transitions. Removing the two silent lags leaves precisely that event.
+  -- transitions. Removing the two silent slack transitions leaves precisely that event.
   uniqueFactorization : ∀ o r → isEquiv (K.wrap o r)
   uniqueFactorization o r = isoToIsEquiv
     (iso (K.wrap o r) (λ f → (λ _ → tt) , f .snd)
@@ -170,8 +170,8 @@ private
          Category.⋆IdR Events (b ⋆ true) ∙ Category.⋆IdR Events b
 
 stacked : AdjunctionUpToSimple B.composite idle simple
-  (K.shift advanceLag) (K.advance advanceLag)
-stacked = K.adjunctionCompose advanceLag uniqueFactorization
+  (K.shift advanceSlack) (K.advance advanceSlack)
+stacked = K.adjunctionCompose advanceSlack uniqueFactorization
 
 -- Observe by setting the flag. A concrete event still comes back as
 -- an event, even though the incoming flag change cannot be undone.

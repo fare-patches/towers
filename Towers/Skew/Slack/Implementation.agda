@@ -1,5 +1,5 @@
 {-
-  We add lags to a skew implementation by extending each
+  We add slack to a skew implementation by extending each
   observation and realization witness with a short transition
   from the starting state to the safe point of the original
   witness. We include all such extensions.
@@ -11,22 +11,22 @@
 
   Suppose we can read the new value only after a store.
   Interrupt the assignment just before that store.
-  With the lag we can already give the observation
+  With the slack we can already give the observation
   “finish the store, then read slot 3”.
 
-  For states, Skew.Lagging.Span.totalAfterEquiv establishes
+  For states, Skew.Slack.Span.totalAfterEquiv establishes
   totality independently in each direction.
 
   For transitions, we prove here that observability and
   realizability within budget become observability and
-  realizability without additional lag outside the witnesses.
+  realizability without additional slack outside the witnesses.
   We use the original transition correspondence in each direction
   to account for the work stored in both witnesses. If both
   budgets admit doing nothing, we recover the original guarantees.
 
   Being able to interrupt anywhere does not guarantee we can
   resume exactly where we stopped. Observation and resumption
-  can each incur their own lag. To resume at the interrupted
+  can each incur their own slack. To resume at the interrupted
   instruction, a debugger can simulate the advances while leaving
   the concrete computation untouched. Even then, which parts of
   the predicted transition and resulting state are already
@@ -34,7 +34,7 @@
   user, the debugger must distinguish predictions from commitments.
   The theorems here give no such distinction.
 -}
-module Towers.Skew.Lagging.Implementation where
+module Towers.Skew.Slack.Implementation where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -42,8 +42,8 @@ open import Cubical.Categories.Category
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
-open import Towers.Skew.Lag using (identityLag)
-import Towers.Skew.Lagging.Span as Span
+open import Towers.Skew.Slack using (identitySlack)
+import Towers.Skew.Slack.Span as Span
 open import Towers.Skew.Trips
 open import Towers.Skew.BoundedSpotTrips using (BoundedSpotTrip; spotTripAfterPrefix; alignedBoundedSpotTrip)
 
@@ -53,21 +53,21 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away
          (P : Test Home) (S : Test Away) where
   -- Going away, we store a short advance at home (tested by P).
   -- Coming home, we store a short advance away (tested by S).
-  withLags : SkewImplementation Home Away
-  withLags .going = Span.withLag (going I) P
-  withLags .coming = Span.withLag (coming I) S
+  withSlack : SkewImplementation Home Away
+  withSlack .going = Span.withSlack (going I) P
+  withSlack .coming = Span.withSlack (coming I) S
 
 module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away)
          (P : Test Home) (S : Test Away) (rel : TransitionCorrespondence I) where
-  private lagged = withLags I P S
+  private enriched = withSlack I P S
 
   -- We advanced by p at home to leave via x. After f away we
   -- advance by k to return via y. Ask the original correspondence
   -- for a transition h accounting for f followed by k. The whole
   -- trip at home is p followed by h. We keep h explicitly because
   -- we cannot in general undo p to recover h from the whole trip.
-  correspondenceWithLags : TransitionCorrespondence lagged
-  correspondenceWithLags (((_ , x) , p) , _) (((_ , y) , k) , _) whole f =
+  correspondenceWithSlack : TransitionCorrespondence enriched
+  correspondenceWithSlack (((_ , x) , p) , _) (((_ , y) , k) , _) whole f =
     Σ[ answer ∈ Answer I rel x y (f ⋆⟨ Away ⟩ k) ]
       (p ⋆⟨ Home ⟩ answer .fst ≡ whole)
 
@@ -75,7 +75,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away
   -- The external recovery is now the identity. The original answer
   -- still covers f followed by k.
   storeRecovery : Returnability I rel S →
-    Returnability lagged correspondenceWithLags (identityLag Away)
+    Returnability enriched correspondenceWithSlack (identitySlack Away)
   storeRecovery travel (((_ , x) , p) , _) {z} f with travel x f
   ... | y , k , sk , h , e =
     (((z , y) , k) , sk) , Category.id Away , (refl , refl) ,
@@ -86,7 +86,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away
   -- external recovery d with doing nothing at z. Move the stored
   -- recovery k and its answer back to z together.
   recoverReturnability : (∀ {z} → P (Category.id Home {z})) →
-    Returnability lagged correspondenceWithLags (identityLag Away) →
+    Returnability enriched correspondenceWithSlack (identitySlack Away) →
     Returnability I rel S
   recoverReturnability ids travel x {z} f
     with travel (Span.alreadySafe (going I) P ids x) f
@@ -99,11 +99,11 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away
                            (Category.⋆IdR Away f) a
 
   -- Switching straight back may already have cost h at home before
-  -- we added lags. Budget for p followed by h, even if p is empty.
-  -- See Counterexamples.IdentityLayer.laggedCannotStayIdle.
+  -- we added slack. Budget for p followed by h, even if p is empty.
+  -- See Counterexamples.IdentityLayer.slackCannotStayIdle.
   spotTrip : {Q T : Test Home} → ComposableTests {C = Home} P Q T →
     BoundedSpotTrip I rel Q S →
-    BoundedSpotTrip lagged correspondenceWithLags T (identityLag Away)
+    BoundedSpotTrip enriched correspondenceWithSlack T (identitySlack Away)
   spotTrip {Q} {T} join back (((_ , x) , p) , sp)
     with spotTripAfterPrefix I {rel} {P} {Q} {T} {S} join (x , p , sp) back
   ... | (y , k , sk , h , _ , e) , short =
@@ -116,12 +116,12 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C)
          (P : Test A) (S : Test C) (up : TransitionCorrespondence I)
          (down : TransitionCorrespondence (reverseSkew I)) where
-  private skew = withLags I P S
+  private skew = withSlack I P S
 
   ExactTrips : Type ℓ
   ExactTrips =
-    Observability skew (correspondenceWithLags I P S up) (identityLag C) ×
-    Realizability skew (correspondenceWithLags (reverseSkew I) S P down) (identityLag A)
+    Observability skew (correspondenceWithSlack I P S up) (identitySlack C) ×
+    Realizability skew (correspondenceWithSlack (reverseSkew I) S P down) (identitySlack A)
 
   storeBothRecoveries : Observability I up S × Realizability I down P → ExactTrips
   storeBothRecoveries (obs , real) =
@@ -138,14 +138,14 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C)
 -- Its original spot trip costs nothing, so P alone suffices.
 module _ {ℓ} {Home Away : Computation {ℓ}} (I : Implementation Home Away)
          (P : Test Home) (S : Test Away) where
-  alignedSpotTripWithLags : (∀ {z} → S (Category.id Away {z})) →
-    BoundedSpotTrip (withLags (aligned I) P S)
-      (correspondenceWithLags (aligned I) P S (alignedCorrespondence I)) P (identityLag Away)
-  alignedSpotTripWithLags ids =
-    spotTrip (aligned I) P S (alignedCorrespondence I) {identityLag Home} {P}
-      join (alignedBoundedSpotTrip I (identityLag Home) S (refl , refl) ids)
+  alignedSpotTripWithSlack : (∀ {z} → S (Category.id Away {z})) →
+    BoundedSpotTrip (withSlack (aligned I) P S)
+      (correspondenceWithSlack (aligned I) P S (alignedCorrespondence I)) P (identitySlack Away)
+  alignedSpotTripWithSlack ids =
+    spotTrip (aligned I) P S (alignedCorrespondence I) {identitySlack Home} {P}
+      join (alignedBoundedSpotTrip I (identitySlack Home) S (refl , refl) ids)
     where
-    join : ComposableTests {C = Home} P (identityLag Home) P
+    join : ComposableTests {C = Home} P (identitySlack Home) P
     join {y = y} p h sp (e , q) =
       subst (λ (u : Σ[ b ∈ Category.ob Home ] Home [ y , b ]) →
         P (p ⋆⟨ Home ⟩ u .snd)) (λ i → e (~ i) , q (~ i))

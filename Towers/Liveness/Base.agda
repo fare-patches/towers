@@ -2,7 +2,7 @@
   An acceptable future is a family indexed by composite transitions.
   Witnesses can distinguish repeated occurrences of the same composite transition.
   Strong liveness requires the observed concrete transition itself to be
-  acceptable. Ordinary liveness allows an initial lag and a residual.
+  acceptable. Ordinary liveness allows initial slack and a residual.
 -}
 module Towers.Liveness.Base where
 
@@ -45,9 +45,9 @@ module _ {ℓ} where
       Productive C _ concreteProgress acceptableFuture →
       Hit abstractProgress x acceptableFuture
 
-  -- The initial lag goes from the last observation to the current
-  -- state. This lag followed by some acceptable transition must factor into
-  -- an observation of abstract progress followed by a new lag.
+  -- The initial slack goes from the last observation to the current
+  -- state. This slack followed by some acceptable transition must factor into
+  -- an observation of abstract progress followed by new slack.
   Liveness : {A C : Computation {ℓ}} → Implementation A C →
     Progress A ℓ → Progress C ℓ → Type (ℓ-suc ℓ)
   Liveness {C = C} I = StrongLiveness (commaCompose I (idImpl C))

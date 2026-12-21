@@ -1,13 +1,12 @@
 {-
-  In an implementation achieved by composing multiple layers,
-  especially written by different teams, we cannot expect
-  the existence of through-observable states that map from
-  the lowest to the highest computations. Instead, when trying to
-  observe the lower computation or realize an upper computation,
-  there may each time be a lag—and always forward, because
-  in general you cannot undo transitions, only move forward.
-  Thus observing may go forward a bit, and so may realizing,
-  and in general the two will not quite be inverses.
+  Adjacent layers may have no safe point in common. To observe
+  a machine state at source level, we may have to advance the
+  bytecode computation from a point the machine can report to
+  one the source debugger can read. We call this transition slack.
+
+  Resuming may require more slack to reach a point the machine
+  can realize. Both transitions go forward, so the two crossings
+  need not undo each other.
 
   A skew implementation therefore has two independent spans,
   each with its own apex, one for observation, the other for realization,

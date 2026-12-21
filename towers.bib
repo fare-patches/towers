@@ -116,8 +116,8 @@
   url={https://arxiv.org/abs/1212.6283},
   note={
     Section 1.1 recalls the ordinary free fibration on a functor.
-    In Towers.Skew.Lagging.Span, take that functor to be the input
-    leg of the span and allow every lag. The dual construction
+    In Towers.Skew.Slack.Span, take that functor to be the input
+    leg of the span and allow any transition as slack. The dual construction
     applies to the output leg.}}
 
 @Article{Grandis2005,
@@ -142,7 +142,7 @@
     left leg followed by left Kan extension along the right leg.
     Passing to the opposite functor categories gives the orientation
     of the two forward units. Towers keeps the witnesses explicitly
-    so that later switches can use them and test their lags.}}
+    so that later switches can use them and test their slack.}}
 
 @Book{Grandis2009,
   author={Marco Grandis},
@@ -198,7 +198,7 @@
   url={https://arxiv.org/abs/1201.4981},
   note={
     Definition 2.1 allows directed unit constraints. One inserts a unit
-    and the other removes one. Both maps in Towers.Skew.Lagging.Properties insert a
+    and the other removes one. Both maps in Towers.Skew.Slack.Properties insert a
     layer. The analogy stops there. See Baumann2025 for the role of the
     comparison maps in removing a layer.}}
 
@@ -267,7 +267,7 @@
     its use at runtime. Towers.Observation.Composition makes one
     dependency explicit. When the upper layer needs a further transition
     to reach a safe point, the lower layer must be able to realize it.
-    Towers.Liveness also accounts for the lag between observations at
+    Towers.Liveness also accounts for the slack between observations at
     the beginning and end of a period of progress.}}
 
 @Unpublished{Rideau2018Thesis,
@@ -322,11 +322,11 @@
     Sections 2.3 and 4.2 describe the comma composition used in
     Towers.Comma. The middle morphism records how far the lower layer
     has advanced since the upper observation. Towers can restrict this
-    lag by a test. Section 2.5 pairs identity insertion with removal by
-    a lax map of spans. The lag itself compares the displaced endpoints.
+    slack by a test. Section 2.5 pairs identity insertion with removal by
+    a lax map of spans. The slack itself compares the displaced endpoints.
     The flag counterexample in Towers.Counterexamples.IdentityLayer rules out
     such a removal with strict endpoint agreement. For future work on
-    lax comparisons, check whether the new lag, including both endpoint
+    lax comparisons, check whether the new slack, including both endpoint
     adjustments, still fits the budget. The adjunctions in Section 2.5
     concern identity layers and leave open the relation between
     observation and realization.
@@ -336,7 +336,7 @@
     The coend identifies ways of shifting the crossing along a transition
     in the apex. Compare the before and after laws in Towers.Skew.Excursion.
     Theorem 6.1.4 proves lax functoriality for quantales. It does not
-    establish that a choice of crossing satisfying a given lag budget
+    establish that a choice of crossing satisfying a given slack budget
     can be recovered from the profunctor.}}
 
 @Misc{Rideau2026Creators,

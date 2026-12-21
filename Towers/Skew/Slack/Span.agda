@@ -1,5 +1,5 @@
 {-
-  Can we absorb the lag into the implementation? Suppose that from
+  Can we absorb the slack into the implementation? Suppose that from
   every concrete state we can advance a little and then observe
   the abstract computation. We can include the advance in the
   answer. Each concrete state gets a pair consisting of a transition
@@ -17,9 +17,9 @@
   point where we stopped. A pullback would require the debugger to
   read the variables at that very point. A comma category lets us
   supply a transition from there to a point where it can read them.
-  We keep that transition, the lag, and check it against the budget S.
+  We keep that transition, the slack, and check it against the budget S.
 
-  For states this turns totality after a lag into ordinary split
+  For states this turns totality after slack into ordinary split
   totality. For transitions it turns Observability into Strong
   Realizability in the reverse direction when we start with an
   observation at the current safe point. S must admit doing nothing.
@@ -27,7 +27,7 @@
   before we know the request can break the result
   (Towers.Counterexamples.BranchChoice).
 -}
-module Towers.Skew.Lagging.Span where
+module Towers.Skew.Slack.Span where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv
@@ -48,24 +48,24 @@ open import Towers.Skew.Totality
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   -- Compose with the identity after I. The original witness x
-  -- supplies the starting state of the lag in C.
+  -- supplies the starting state of the slack in C.
   -- (((x , c) , d) , sd) records how we got from that state to c.
   -- For a lower observation this is the advance from the bytecode
   -- state it reports to one the upper debugger may be able to read.
   -- If we can stop at c, we can also record a later stop by
-  -- appending the transition from c, provided the longer lag fits.
-  -- With unrestricted lags the output leg is the free opfibration
-  -- on the original output leg, dual to withLag below.
-  withOutputLag : Test C → Implementation A C
-  withOutputLag T = restrictedCommaCompose I (idImpl C) T
+  -- appending the transition from c, provided the longer slack fits.
+  -- With unrestricted slack transitions the output leg is the free opfibration
+  -- on the original output leg, dual to withSlack below.
+  withOutputSlack : Test C → Implementation A C
+  withOutputSlack T = restrictedCommaCompose I (idImpl C) T
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
          (S : Test A) where
   -- Read (((a , x) , p) , sp) as a record. The left state is a.
-  -- The original witness x supplies the right state. The lag p goes
+  -- The original witness x supplies the right state. The slack p goes
   -- from a to the left state of x, and sp shows that p passes S.
   -- A change of witness advances a and x together. Following the
-  -- old lag before advancing must agree with following the new lag
+  -- old slack before advancing must agree with following the new slack
   -- afterwards. The restricted comma supplies this commuting square.
   --
   -- Compose with the identity before I to remember the input a. The prefix goes from
@@ -78,24 +78,24 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- the same safe point. With a budget, the longer plan may fail
   -- the test even when both pieces separately pass it.
   --
-  -- With unrestricted lags (one trivial proof per transition),
+  -- With unrestricted slack transitions (one trivial proof per transition),
   -- the input leg is the free fibration on the original input leg
   -- (Buckley2014, §1.1). The commuting square above records how
   -- the new plan relates to the old one. We do not assume this
-  -- universal property for restricted lags.
-  withLag : Implementation A C
-  withLag = restrictedCommaCompose (idImpl A) I S
+  -- universal property for restricted slack transitions.
+  withSlack : Implementation A C
+  withSlack = restrictedCommaCompose (idImpl A) I S
 
   -- If we are already at a safe point, we need no advance. This is
-  -- how insertLeft in Skew.Lagging.Properties inserts an identity layer.
+  -- how insertLeft in Skew.Slack.Properties inserts an identity layer.
   alreadySafe : (∀ {a} → S (Category.id A {a})) →
-    View.W.ob I → View.W.ob withLag
+    View.W.ob I → View.W.ob withSlack
   alreadySafe ids x =
     (((View.homeState I x , x) , Category.id A) , ids)
 
   private
     open View I
-    module P = View withLag
+    module P = View withSlack
     open Iso
 
     step : Category.ob A → Category.ob A → Type ℓ
@@ -116,29 +116,29 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
         in (((p (~ i) , x) , d .fst) , d .snd) , λ j → p (~ i ∨ j)
 
   -- TotalAfter asks how to advance and which witness to use next.
-  -- SplitTotal asks for a witness right here. In withLag, that
+  -- SplitTotal asks for a witness right here. In withSlack, that
   -- witness contains both answers. Repackaging them is reversible.
   -- At each input, source and afterPrefixIso identify the stored
-  -- plan with Skew.Lag.After applied to the original witnesses.
-  -- Thus alreadySafe corresponds to now. See Skew.Lag for bind.
-  totalAfterEquiv : TotalAfter I S ≃ SplitTotal withLag
+  -- plan with Skew.Slack.After applied to the original witnesses.
+  -- Thus alreadySafe corresponds to now. See Skew.Slack for bind.
+  totalAfterEquiv : TotalAfter I S ≃ SplitTotal withSlack
   totalAfterEquiv = equivΠCod λ a →
     isoToEquiv (compIso (afterPrefixIso I S a) (invIso (source a)))
 
 -- Read both spans in the implementation direction A → C.
 -- Realization chooses a witness for each abstract input. Observation
 -- chooses one for each concrete input, hence surjectivity once we
--- turn the observation span around after absorbing the lag.
+-- turn the observation span around after absorbing the slack.
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation
 
   realizationEquiv : (S : Test A) →
-    TotalRealization I S ≃ SplitTotal (withLag (realize I) S)
+    TotalRealization I S ≃ SplitTotal (withSlack (realize I) S)
   realizationEquiv = totalAfterEquiv (realize I)
 
   observationEquiv : (S : Test C) →
     TotalObservation I S ≃
-    SplitSurjective (converseSpan (withLag (observe I) S))
+    SplitSurjective (converseSpan (withSlack (observe I) S))
   observationEquiv = totalAfterEquiv (observe I)
 
 -- What did the concrete computation do since our last observation?
@@ -165,7 +165,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
     -- Here P takes requests in C and answers in A. Its first projection
     -- records exactly the requested concrete transition f. The second
     -- records the change g of observations, including recovery.
-    P = withLag (converseSpan I) S
+    P = withSlack (converseSpan I) S
     module V = View I
     module C = Category C
 

@@ -110,7 +110,7 @@ open import Cubical.Categories.NaturalTransformation.Base using (idTrans)
 open import Cubical.Foundations.Equiv using (idEquiv)
 open import Towers.Interpretability.Base using (isFullyFaithful)
 open import Towers.Skew.Base using (aligned)
-open import Towers.Skew.Lag using (identityLag)
+open import Towers.Skew.Slack using (identitySlack)
 open import Towers.Skew.RoundtripRecovery using (AdjunctionUpToSimple)
 open import Towers.Skew.AlignedAdjunction using (alignedAdjunction)
 
@@ -126,7 +126,7 @@ stuckFullyFaithful : isFullyFaithful stuck
 stuckFullyFaithful _ _ = idEquiv _ .snd
 
 stuckAdjunction : AdjunctionUpToSimple (aligned stuck)
-  (identityLag Bottom) (λ {x} {y} → identityLag stopped {x} {y})
+  (identitySlack Bottom) (λ {x} {y} → identitySlack stopped {x} {y})
   (𝟙⟨ stopped ⟩) (idTrans (𝟙⟨ stopped ⟩))
 stuckAdjunction = alignedAdjunction stuck stuckFullyFaithful
   (𝟙⟨ stopped ⟩) (idTrans (𝟙⟨ stopped ⟩))

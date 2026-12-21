@@ -2,8 +2,8 @@
   Weak, ordinary and faithful interpretability survive stacking.
   StrongComposition considers when the stack also determines the
   endpoint witnesses.
-  The realization and observation witnesses fix both lags. To interpret
-  the whole computation, include the work done during both lags.
+  The realization and observation witnesses fix both slack transitions. To interpret
+  the whole computation, include the work done during both slack transitions.
 
   Suppose a service sends a header while realizing the request,
   the body during machine execution, and a trailer while reaching
@@ -67,8 +67,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   -- Below, s and v fix how we entered and left the machine.
   -- Its transition f determines a unique bytecode transition m
   -- with evidence. Above, r and o fix the source states. Interpret
-  -- the realization lag d, then m, then the observation lag u as
-  -- one transition. Both lags are already fixed by the witnesses.
+  -- the realization slack d, then m, then the observation slack u as
+  -- one transition. Both slack transitions are already fixed by the witnesses.
   -- ∃!-compose puts the source answer h first and keeps m as evidence.
   faithfulInterpretabilityCompose : FaithfulInterpretability U hi →
     FaithfulInterpretability L lo → FaithfulInterpretability B.composite

@@ -87,10 +87,10 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     module B = Budgeted U L up down
     open SkewView L
 
-  -- At realization the upper layer leaves us at r. The lag d
+  -- At realization the upper layer leaves us at r. The slack d
   -- advances the middle computation to the state realized by s.
   -- Below, lo accounts for f by a middle transition m from s to v.
-  -- The lag u takes us from what v reports to what o can observe.
+  -- The slack u takes us from what v reports to what o can observe.
   -- Above, hi must account for all three parts together by h.
   compositeCorrespondence : TransitionCorrespondence B.composite
   compositeCorrespondence (((r , s) , d) , _) (((v , o) , u) , _) h f =

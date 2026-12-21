@@ -1,5 +1,5 @@
 {-
-  Bounded liveness tests fresh work and carries the lag forward.
+  Bounded liveness tests fresh work and carries the slack forward.
   Each threshold in a uniform family is a progress criterion.
   Segment counts start at zero. A positive bound uses the successor
   of its index, just as in atomicProgress.
@@ -46,7 +46,7 @@ module _ {ℓ} where
     open DirectionalView I
 
     -- Only fresh work f counts toward the concrete threshold.
-    -- Account for the initial lag d and carry the remaining lag e
+    -- Account for the initial slack d and carry the remaining slack e
     -- forward after observing abstract progress.
     BoundedLiveness : Progress A ℓ → Progress C ℓ → Type ℓ
     BoundedLiveness P Q = (x : W.ob) {c z : Category.ob C}

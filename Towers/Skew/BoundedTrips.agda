@@ -11,7 +11,7 @@
   it takes to reach a source safe point come out of its own budget.
 
   When stacking layers, the receiver must accept the sender's
-  previous lag followed by its current translation. Exchange the
+  previous slack followed by its current translation. Exchange the
   layers to go the other way. The two directions can have different
   bounds. A bound here is a test on a transition, so the argument
   works for more than numerical costs.
@@ -88,8 +88,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   private module B = Budgeted U L up down
 
   -- The lower layer translates f followed by the extra work k as m.
-  -- The upper layer receives d ⋆ m, where d is the realization lag.
-  -- It chooses an observation lag u and accounts for d ⋆ m ⋆ u by h.
+  -- The upper layer receives d ⋆ m, where d is the realization slack.
+  -- It chooses observation slack u and accounts for d ⋆ m ⋆ u by h.
   -- Only k is extra machine work. We store u in the observation
   -- witness so we need no further machine work to realize u.
   boundedReturnabilityCompose : {input recovery : Test C} {work middle : Test M}
@@ -131,7 +131,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   private module B = Budgeted U L up down
 
   -- With no input or output bounds the upper layer accepts d ⋆ m
-  -- automatically. Its extra work must still pass the lag test up.
+  -- automatically. Its extra work must still pass the slack test up.
   returnabilityCompose : {S : Test C} →
     Returnability U hi up → Returnability L lo S →
     Returnability B.composite (compositeCorrespondence U L up down hi lo) S
@@ -170,7 +170,7 @@ AcceptsReportAfterRecovery {M = M} receiver sender =
   ComposableTests {C = M} (sender .recovery) (sender .output) (receiver .input)
 
 -- Each layer sets its own middle budget. Neither test has to be
--- closed under composition. The two directions spend different lags.
+-- closed under composition. The two directions spend different slack.
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)
          (u : TransitionCorrespondence U)
@@ -202,7 +202,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       {a .input} {a .recovery} {m .output} {n .input} {c .output}
       addDown lowerDown upperDown
 
--- The middle transition includes both interface lags, even at zero work.
+-- The middle transition includes both interface slack transitions, even at zero work.
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)
          (up down : Test M)
@@ -211,10 +211,10 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          where
   private module B = Budgeted U L up down
 
-  -- Here both lags are given. Unlike boundedReturnabilityCompose,
+  -- Here both slack transitions are given. Unlike boundedReturnabilityCompose,
   -- we must cover every allowed u, even one we would never choose.
   -- below turns the bound on f into one on m. addWork prepends the
-  -- realization lag d. addLag appends the observation lag u. Only now
+  -- realization slack d. addSlack appends the observation slack u. Only now
   -- can upper bound the abstract change h.
   boundsTranslationsCompose :
     {S : Test C} {work subtotal overall : Test M} {Q : Test A} →
@@ -222,7 +222,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     ComposableTests {C = M} subtotal up overall →
     BoundsTranslations U hi overall Q → BoundsTranslations L lo S work →
     BoundsTranslations B.composite (compositeCorrespondence U L up down hi lo) S Q
-  boundsTranslationsCompose addWork addLag upper below
+  boundsTranslationsCompose addWork addSlack upper below
     (((r , s) , d) , sd) (((v , o) , u) , su) h f (m , q , p) sf =
-    upper r o h _ p (addLag (d ⋆⟨ M ⟩ m) u
+    upper r o h _ p (addSlack (d ⋆⟨ M ⟩ m) u
       (addWork d m sd (below s v m f q sf)) su)

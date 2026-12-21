@@ -10,7 +10,7 @@
   The same fork explains two other failures. After choosing b
   there is no way to catch up with a request for c (Examples.Fixtures.Residual).
   Even for the identity implementation, attaching that advance to
-  the starting observation breaks the lifting property of Skew.Lagging.Span.
+  the starting observation breaks the lifting property of Skew.Slack.Span.
 -}
 module Towers.Counterexamples.BranchChoice where
 
@@ -28,7 +28,7 @@ open import Cubical.Data.Unit using (Unit; tt; tt*)
 open import Towers.Test using (Test)
 open import Towers.Realizability.Base using (StrongRealizabilityForAllTransitions)
 open import Towers.Observation.Base using (Observability)
-open import Towers.Skew.Lagging.Span
+open import Towers.Skew.Slack.Span
 open import Towers.Examples.Fixtures.Residual
 open import Towers.Progress.Base
 open import Towers.Examples.Fixtures.Chain using (Point; a; b; c; rankProgress)
@@ -119,17 +119,17 @@ compositeLosesProgress preserve
 -- and we can follow either branch. Promise to observe b instead
 -- and we can no longer honor a request for a → c.
 private
-  anyLag : Test M
-  anyLag _ = Unit
+  anySlack : Test M
+  anySlack _ = Unit
 
-  delayed = withLag (S.converseSpan upper) anyLag
+  delayed = withSlack (S.converseSpan upper) anySlack
 
-identityObserves : Observability upper anyLag
+identityObserves : Observability upper anySlack
 identityObserves x {z} f = z , f , Category.id M , tt , sym (Category.⋆IdR M f)
 
-safePointsLift : StrongRealizabilityFromSafePoints upper anyLag tt
+safePointsLift : StrongRealizabilityFromSafePoints upper anySlack tt
 safePointsLift =
-  liftFromObservation upper anyLag tt identityObserves
+  liftFromObservation upper anySlack tt identityObserves
 
 private
   -- Neither terminal branch can reach the other. Even an unlimited
@@ -139,7 +139,7 @@ private
   noJoin b _ h = ¬-<-zero (h .snd .fst)
   noJoin c f _ = ¬-<-zero (f .fst)
 
-noResidual : Residual M anyLag {a} {b} {c}
+noResidual : Residual M anySlack {a} {b} {c}
   (zero-≤ , ≤-refl , ≤-refl) (≤-refl , zero-≤ , ≤-refl) → ⊥
 noResidual (y , g , k , _) = noJoin y g k
 

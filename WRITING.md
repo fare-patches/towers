@@ -19,9 +19,9 @@ construction file's header.
 4. **Theorems.** State the guarantees and the hypotheses they need.
    Flag any stronger conclusion a reader might reasonably expect.
 
-For instance, here is one way to introduce [Lagging.Span](Towers/Skew/Lagging/Span.agda).
+For instance, here is one way to introduce [Slack.Span](Towers/Skew/Slack/Span.agda).
 
-> We add a lag to an observation by pairing the observation at a safe
+> We add slack to an observation by pairing the observation at a safe
 > point with a transition from where we stopped to that safe point.
 >
 > A debugger can now answer at every interruption if it can always

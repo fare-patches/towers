@@ -90,7 +90,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 
   open AdjunctionUpToSimple
 
-  -- Removing a zero lag uses only functoriality and the identity laws.
+  -- Removing zero slack uses only functoriality and the identity laws.
   -- Fix o and r. With T the identity and no advance, down and up
   -- land at the original endpoints and each undoes the other.
   --

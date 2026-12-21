@@ -134,7 +134,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   private module A = Category A
 
   -- At fixed safe points the two computations distinguish exactly
-  -- the same transitions. No choice of lifts or lag budgets here.
+  -- the same transitions. No choice of lifts or slack budgets here.
   interpretedTransitionsIso : Interpretability I → Interpretability (converseSpan I) →
     ∀ x y → Iso (A [ abstractState x , abstractState y ])
                 (C [ concreteState x , concreteState y ])

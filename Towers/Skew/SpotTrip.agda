@@ -28,7 +28,7 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Realizability using (WeakRealizability)
 open import Towers.Skew.Base
-open import Towers.Skew.Lag using (identityLag)
+open import Towers.Skew.Slack using (identitySlack)
 open import Towers.Skew.Trips
 open import Towers.Skew.Excursion using (Excursion)
 open import Towers.Structural using (SplitTotal)
@@ -76,7 +76,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away
   WeakSpotTrip Q S = SpotTrip (λ _ _ h _ → Q h) S
 
   StrongSpotTrip : TransitionCorrespondence I → Test Home → Type ℓ
-  StrongSpotTrip rel Q = SpotTrip (withShortTranslation I rel Q) (identityLag Away)
+  StrongSpotTrip rel Q = SpotTrip (withShortTranslation I rel Q) (identitySlack Away)
 
   -- A pending request needs the same starting state in Away. This
   -- alone says nothing about which effects occurred on the way back.
@@ -94,16 +94,16 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away
   -- If we drop the correspondence, we can always supply the identity
   -- at equal states. This tells us nothing about what h implements.
   sameStateEquiv : (Q : Test Home) →
-    SameStateSpotTrip Q ≃ WeakSpotTrip Q (identityLag Away)
+    SameStateSpotTrip Q ≃ WeakSpotTrip Q (identitySlack Away)
   sameStateEquiv Q = isoToEquiv (iso add forget restore (λ _ → refl))
     where
-    add : SameStateSpotTrip Q → WeakSpotTrip Q (identityLag Away)
+    add : SameStateSpotTrip Q → WeakSpotTrip Q (identitySlack Away)
     add back x =
       let y , p , h , qh = back x
           d , q = identityAlong Away p .fst
       in y , d , (p , (λ i → q (~ i))) , h , qh
 
-    forget : WeakSpotTrip Q (identityLag Away) → SameStateSpotTrip Q
+    forget : WeakSpotTrip Q (identitySlack Away) → SameStateSpotTrip Q
     forget back x =
       let y , _ , (p , _) , h , qh = back x
       in y , p , h , qh

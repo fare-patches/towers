@@ -118,7 +118,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     module VL = DirectionalView L
 
   -- The proof for exact boundaries applies to states that already
-  -- include the lag. Reattach the middle residual at the matched target.
+  -- include the slack. Reattach the middle residual at the matched target.
   liveCompose :
     Liveness U P Q → Liveness L Q R →
     Liveness (commaCompose U L) P R

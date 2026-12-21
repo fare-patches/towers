@@ -17,7 +17,7 @@
   it. A metaprogram changing the service at runtime could inspect
   that grouping. FaithfulInterpretability lets us reconstruct it from
   the concrete transition, the realization and the observation.
-  We still need those inputs, including any lags they record.
+  We still need those inputs, including any slack they record.
 -}
 module Towers.Skew.Interpretability where
 

@@ -9,7 +9,7 @@
   safe point was the unset state, we may have lost it forever.
 
   This obstructs removal by a map of spans and can destroy full
-  faithfulness of both concrete legs. See Skew.Lagging.Properties and
+  faithfulness of both concrete legs. See Skew.Slack.Properties and
   Counterexamples.SkewInterpretability for the ambiguity of the flag.
 -}
 module Towers.Counterexamples.IdentityLayer where
@@ -33,7 +33,7 @@ open import Towers.Skew.Budget
 open import Towers.Skew.BoundedSpotTrips
 open import Towers.Skew.Trips
 open import Towers.Skew.BoundedTrips
-open import Towers.Skew.Lagging.Properties using (insertRight)
+open import Towers.Skew.Slack.Properties using (insertRight)
 
 open SpanMap
 open SkewImplementation
@@ -66,25 +66,25 @@ compositeCannotStayIdle : BoundedSpotTripAt B.composite flagCorrespondence idle 
 compositeCannotStayIdle ((((v , o) , u) , _) , d , _ , _ , p , _) =
   subst Label (sym p) (u (d tt))
 
-open import Towers.Skew.Lag using (identityLag)
-open import Towers.Skew.Lagging.Implementation using (withLags; correspondenceWithLags)
+open import Towers.Skew.Slack using (identitySlack)
+open import Towers.Skew.Slack.Implementation using (withSlack; correspondenceWithSlack)
 
--- Add no new lag to either crossing. Can we now promise that an
--- immediate return reports only the new departure lag, as we can
+-- Add no new slack to either crossing. Can we now promise that an
+-- immediate return reports only the new departure slack, as we can
 -- for aligned inputs? No. The original departure changed the flag.
 -- Every return still sees true.
 private
-  lagged = withLags B.composite idle idle
-  stillChanged : SkewView.Going.ob lagged
+  enriched = withSlack B.composite idle idle
+  stillChanged : SkewView.Going.ob enriched
   stillChanged = (((false , changed) , Category.id Bottom) , refl)
 
-laggedCannotStayIdle : BoundedSpotTripAt lagged
-  (correspondenceWithLags B.composite idle idle flagCorrespondence)
-  idle (identityLag Bottom) stillChanged → ⊥
-laggedCannotStayIdle ((((_ , (((v , o) , u) , _)) , k) , _) , d , _ , _ , p , _) =
+slackCannotStayIdle : BoundedSpotTripAt enriched
+  (correspondenceWithSlack B.composite idle idle flagCorrespondence)
+  idle (identitySlack Bottom) stillChanged → ⊥
+slackCannotStayIdle ((((_ , (((v , o) , u) , _)) , k) , _) , d , _ , _ , p , _) =
   subst Label (sym p) (u (k (d tt)))
 
--- Allow the incoming lag in the output budget and the same two
+-- Allow the incoming slack in the output budget and the same two
 -- layers work for every realization witness.
 private
   outer middle : TripBudget Bottom
@@ -106,7 +106,7 @@ bothReturnsAllowFlagChange =
   outer outer refl refl both
 
 -- A right unit J would have to reproduce the identity span. In
--- particular, some witness would end at true. Its incoming lag can
+-- particular, some witness would end at true. Its incoming slack can
 -- always be replaced by a transition from false, keeping that target.
 noRightUnit : (J : Implementation Bottom Bottom) →
   SpanMap flags (restrictedCommaCompose flags J any) →
@@ -127,7 +127,7 @@ noRemoval : SpanMap (restrictedCommaCompose flags flags any) flags → ⊥
 noRemoval = noRightUnit flags (insertRight flags any tt)
 
 -- With just one upper safe point, even an unlimited output budget
--- cannot fix the problem. The middle lag leaves that point forever.
+-- cannot fix the problem. The middle slack leaves that point forever.
 private
   fixed : Implementation Bottom Bottom
   fixed = S.span Bottom (𝟙⟨ Bottom ⟩) (Constant Bottom Bottom false)

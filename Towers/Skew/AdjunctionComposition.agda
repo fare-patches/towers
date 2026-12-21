@@ -10,7 +10,7 @@
   body, we can recover the body for the source debugger. We need
   no way to execute the prologue or epilogue backwards.
 
-  AdvanceLag says how the realization lag changes when we advance
+  AdvanceSlack says how the realization slack changes when we advance
   both endpoints. The equivalence required of wrap below gives
   existence as well as uniqueness of the body, for each fixed pair
   of endpoints. Under these hypotheses adjunctionCompose constructs
@@ -39,7 +39,7 @@ open NatTrans
 
 module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
     (U : SkewImplementation A M) (L : SkewImplementation M C)
-    (obsLag realLag : Test M)
+    (obsSlack realSlack : Test M)
     {P : Test A} {Q Q' : Test M} {S : Test C}
     {T : Functor (DirectionalSkewView.R U) (DirectionalSkewView.R U)}
     {V : Functor (DirectionalSkewView.R L) (DirectionalSkewView.R L)}
@@ -48,7 +48,7 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
     (lo : AdjunctionUpToSimple L Q' S V ε) where
 
   private
-    module B = Budgeted U L obsLag realLag
+    module B = Budgeted U L obsSlack realSlack
     open DirectionalSkewView U renaming (R to RU; O to OU)
     open DirectionalSkewView L renaming (R to RL; O to OL)
     open DirectionalSkewView B.composite
@@ -59,48 +59,48 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
     upperR (((r , _) , _) , _) = r
     lowerR : R.ob → RL.ob
     lowerR (((_ , r) , _) , _) = r
-    downLag : (r : R.ob) →
+    downSlack : (r : R.ob) →
       M [ RU.concreteState (upperR r) , RL.abstractState (lowerR r) ]
-    downLag ((_ , d) , _) = d
+    downSlack ((_ , d) , _) = d
 
     lowerO : O.ob → OL.ob
     lowerO (((o , _) , _) , _) = o
     upperO : O.ob → OU.ob
     upperO (((_ , o) , _) , _) = o
-    upLag : (o : O.ob) →
+    upSlack : (o : O.ob) →
       M [ OL.abstractState (lowerO o) , OU.concreteState (upperO o) ]
-    upLag ((_ , u) , _) = u
+    upSlack ((_ , u) , _) = u
 
   -- δ moves the upper realization by T and ε the lower one by V.
   -- next joins the new endpoints and admitted checks its budget.
   -- square equates two ways to advance across the interface.
-  -- natural says the new lags still agree when r changes by g.
-  record AdvanceLag : Type ℓ where
+  -- natural says the new slack transitions still agree when r changes by g.
+  record AdvanceSlack : Type ℓ where
     no-eta-equality
     field
       next : (r : R.ob) →
         M [ RU.concreteState (T ⟅ upperR r ⟆) , RL.abstractState (V ⟅ lowerR r ⟆) ]
-      admitted : ∀ r → realLag (next r)
-      square : ∀ r → downLag r M.⋆ RL.abstractTransition (ε ⟦ lowerR r ⟧) ≡
+      admitted : ∀ r → realSlack (next r)
+      square : ∀ r → downSlack r M.⋆ RL.abstractTransition (ε ⟦ lowerR r ⟧) ≡
         RU.concreteTransition (δ ⟦ upperR r ⟧) M.⋆ next r
       natural : ∀ {r r'} (g : R [ r , r' ]) →
         next r M.⋆ RL.abstractTransition (F-hom V (g .fst .snd)) ≡
         RU.concreteTransition (F-hom T (g .fst .fst)) M.⋆ next r'
 
   -- To ask the lower layer for the middle transition k, include the
-  -- travel to its start (upLag), the travel from its end (downLag)
+  -- travel to its start (upSlack), the travel from its end (downSlack)
   -- and the advance ε that the lower round trip adds at the end.
   wrap : (o : O.ob) (r : R.ob) →
     M [ OU.concreteState (upperO o) , RU.concreteState (upperR r) ] →
     M [ OL.abstractState (lowerO o) , RL.abstractState (V ⟅ lowerR r ⟆) ]
   wrap o r k =
-    ((upLag o M.⋆ k) M.⋆ downLag r) M.⋆ RL.abstractTransition (ε ⟦ lowerR r ⟧)
+    ((upSlack o M.⋆ k) M.⋆ downSlack r) M.⋆ RL.abstractTransition (ε ⟦ lowerR r ⟧)
 
-  module _ (a : AdvanceLag) where
-    open AdvanceLag a
+  module _ (a : AdvanceSlack) where
+    open AdvanceSlack a
 
     -- Shift a composite realization by moving both witnesses and
-    -- replacing the old lag with next. The square for each r makes
+    -- replacing the old slack with next. The square for each r makes
     -- the two advances one transition of the composite.
     shift : Functor R R
     shift .F-ob r = ((T ⟅ upperR r ⟆ , V ⟅ lowerR r ⟆) , next r) , admitted r
@@ -116,8 +116,8 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
     advance .N-hom g = ΣPathP (ΣPathP (N-hom δ _ , N-hom ε _) ,
       isProp→PathP (λ _ → M.isSetHom _ _) _ _)
 
-  module _ (a : AdvanceLag) (unique : ∀ o r → isEquiv (wrap o r)) where
-    open AdvanceLag a
+  module _ (a : AdvanceSlack) (unique : ∀ o r → isEquiv (wrap o r)) where
+    open AdvanceSlack a
 
     private
       -- factor inverts the operation of surrounding k with extra work.
@@ -141,8 +141,8 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
         let u = OU.concreteTransition (g .fst .snd)
             v = OL.abstractTransition (g .fst .fst)
             k = middle o' r f
-            s = upLag o
-            t = downLag r
+            s = upSlack o
+            t = downSlack r
             e = RL.abstractTransition (ε ⟦ lowerR r ⟧)
             eq = sym (M.⋆Assoc s u k) ∙ cong (M._⋆ k) (g .snd) ∙
               M.⋆Assoc v _ _
@@ -156,7 +156,7 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
 
       -- Moving the destination changes the lower advance from e to e′.
       -- nat moves the lower change v past e′, turning v into w. The
-      -- lag square then lets us recognize the same wrapped transition.
+      -- slack square then lets us recognize the same wrapped transition.
       afterMiddle : ∀ o {r r'} (g : R [ r , r' ]) f →
         middle o r' (f ⋆⟨ C ⟩ R.concreteTransition {r} {r'} g) ≡
         middle o r f M.⋆ RU.concreteTransition (g .fst .fst)
@@ -165,16 +165,16 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
             v = RL.abstractTransition (g .fst .snd)
             w = RL.abstractTransition (F-hom V (g .fst .snd))
             k = middle o r f
-            s = upLag o
+            s = upSlack o
             e = RL.abstractTransition (ε ⟦ lowerR r ⟧)
             e' = RL.abstractTransition (ε ⟦ lowerR r' ⟧)
             nat = sym (F-seq RL.abstractLeg _ _) ∙ cong (RL.abstractTransition)
               (N-hom ε (g .fst .snd)) ∙ F-seq RL.abstractLeg _ _
-            eq = cong (M._⋆ downLag r') (sym (M.⋆Assoc s k u)) ∙
+            eq = cong (M._⋆ downSlack r') (sym (M.⋆Assoc s k u)) ∙
               M.⋆Assoc _ u _ ∙ cong ((s M.⋆ k) M.⋆_) (sym (g .snd)) ∙
               sym (M.⋆Assoc _ _ v)
             path = cong (M._⋆ e') eq ∙ M.⋆Assoc _ v e' ∙
-              cong (((s M.⋆ k) M.⋆ downLag r) M.⋆_) nat ∙
+              cong (((s M.⋆ k) M.⋆ downSlack r) M.⋆_) nat ∙
               sym (M.⋆Assoc _ e w) ∙ cong (M._⋆ w)
                 (secEq (wrap o r , unique o r)
                   (interpretTransition lo (lowerO o) (lowerR r) f))
@@ -203,15 +203,15 @@ module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
       let k = hi .down .takeHome (upperO o) (upperR r) h
       in cong (interpretTransition hi (upperO o) (upperR r))
            (cong (factor o r) (lo .abstractRoundtripRecovery (lowerO o) (lowerR r)
-             ((upLag o M.⋆ k) M.⋆ downLag r)) ∙
+             ((upSlack o M.⋆ k) M.⋆ downSlack r)) ∙
             retEq (wrap o r , unique o r) k) ∙
          hi .abstractRoundtripRecovery (upperO o) (upperR r) h
     -- Starting in C, the upper round trip appends d. The square
-    -- exchanges d followed by next r for the old lag followed by e.
+    -- exchanges d followed by next r for the old slack followed by e.
     -- This restores the whole lower interpretation for its round trip.
     adjunctionCompose .concreteRoundtripRecovery o r f =
       let k = middle o r f
-          s = upLag o
+          s = upSlack o
           d = RU.concreteTransition (δ ⟦ upperR r ⟧)
           e = RL.abstractTransition (ε ⟦ lowerR r ⟧)
       in cong (lo .down .takeHome (lowerO o) (V ⟅ lowerR r ⟆))

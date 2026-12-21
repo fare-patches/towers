@@ -11,7 +11,7 @@
 
   The two ways forward must give the same transition, including
   observable side effects. This is a commuting square. Given such
-  a square, continueAfterLag uses Returnability to reach a return
+  a square, continueAfterSlack uses Returnability to reach a return
   safe point and translate the work done since the previous advance.
   Returnability alone cannot supply the square. See Examples.Residual
   and Counterexamples.BranchChoice.
@@ -58,14 +58,14 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away
   -- We bring home an answer for g ⋆ k, since p was already done.
   -- Relative to the request f, the extra work is q ⋆ k. The proof
   -- join combines the overshoot budget Q and recovery budget S into T.
-  continueAfterLag : {rel : TransitionCorrespondence I} {Q S T : Test Away} →
+  continueAfterSlack : {rel : TransitionCorrespondence I} {Q S T : Test Away} →
     ComposableTests {C = Away} Q S T → Returnability I rel S →
     (x : Going.ob) {a b : Away.ob} (p : Away [ a , Going.awayState x ]) (f : Away [ a , b ]) →
     Residual Away Q p f →
     Σ[ y ∈ Coming.ob ] Σ[ work ∈ Away [ Going.awayState x , Coming.awayState y ] ]
     Σ[ extra ∈ Away [ b , Coming.awayState y ] ] T extra ×
       (p Away.⋆ work ≡ f Away.⋆ extra) × Answer I rel x y work
-  continueAfterLag join travel x p f (_ , g , q , sq , e) with travel x g
+  continueAfterSlack join travel x p f (_ , g , q , sq , e) with travel x g
   ... | y , k , sk , answer =
     y , g Away.⋆ k , q Away.⋆ k , join q k sq sk ,
     (sym (Away.⋆Assoc p g k) ∙ cong (Away._⋆ k) e ∙ Away.⋆Assoc f q k) , answer

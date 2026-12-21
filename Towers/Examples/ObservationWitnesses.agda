@@ -3,7 +3,7 @@
   same state. Fix either bit at each end and the transition itself
   is the unique lift. This gives faithful interpretability. The bit
   defeats strong interpretability because the state cannot tell us
-  which bit we used. Unlike the lag in Examples.ObservationPolicies,
+  which bit we used. Unlike the slack in Examples.ObservationPolicies,
   this bit never changes the abstract state or transition.
 -}
 module Towers.Examples.ObservationWitnesses where

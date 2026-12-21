@@ -45,9 +45,9 @@ module _ {ℓ} {Home M Away : Computation {ℓ}}
   composeSkew .coming = commaCompose (coming L) (coming U)
 
   module _ (D : Excursion U) (E : Excursion L) where
-    -- Cross the near layer at v. The lag s in M takes us to o,
+    -- Cross the near layer at v. The slack s in M takes us to o,
     -- where we cross the far layer. E translates h back to M,
-    -- ending at r. The lag t takes us to w for the last crossing.
+    -- ending at r. The slack t takes us to w for the last crossing.
     -- D translates all three parts together. Read ⋆ left to right.
     excursionCompose : Excursion composeSkew
     excursionCompose .takeHome ((v , o) , s) ((r , w) , t) h =
@@ -55,7 +55,7 @@ module _ {ℓ} {Home M Away : Computation {ℓ}}
 
     -- Move the going. The far departure changes by f, the near
     -- by g. In M, we can follow s by the far change u, or the near
-    -- change p by the new lag s'. Either way we can continue with k,
+    -- change p by the new slack s'. Either way we can continue with k,
     -- the transition E supplies from the new departure.
     excursionCompose .before {((v , o) , s)} {((v' , o') , s')}
       ((g , f) , square) ((r , w) , t) h =
@@ -70,7 +70,7 @@ module _ {ℓ} {Home M Away : Computation {ℓ}}
          D .before g w ((s' M.⋆ k) M.⋆ t)
 
     -- Move the coming. After the middle transition k, we can follow the
-    -- far change u (from f) by the new lag t', or the old lag t
+    -- far change u (from f) by the new slack t', or the old slack t
     -- by the near change p (from g). The square equates these transitions.
     excursionCompose .after ((v , o) , s) {((r , w) , t)} {((r' , w') , t')}
       ((f , g) , square) h =
