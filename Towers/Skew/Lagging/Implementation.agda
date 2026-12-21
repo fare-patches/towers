@@ -1,27 +1,36 @@
 {-
-  We can make every concrete state observable, every abstract state
-  realizable, or both. Each direction has its own requirement.
-  From every state on that side we must be able to reach a safe
-  point of the aligned implementation within budget. The skew
-  implementation includes that advance in the answer.
+  We turn an aligned implementation into a skew implementation
+  by incorporating the lag into the witnesses of observation
+  and realization. Each witness records a transition from the
+  current state to a safe point of the aligned implementation,
+  together with the original witness at that safe point.
 
-  A debugger may need to observe everywhere even if it can resume
-  only at selected source states. Interrupt an assignment just before
-  the store. We can already give the observation “finish the store,
-  then read slot 3”. We still have to execute the store to get the
-  new value.
+  This lets us make every concrete state observable, every
+  abstract state realizable, or both, provided we can always
+  reach a safe point within the corresponding budget.
 
-  Skew.Lagging.Span.totalAfterEquiv gives us a total span in each
-  direction that meets its requirement. Here we account for transitions.
-  In the example, the report must include the whole assignment,
-  including the store.
+  Suppose we interrupt an assignment just before the store.
+  The aligned implementation can observe only after the store.
+  The skew implementation can already give the observation
+  “finish the store, then read slot 3”.
 
-  storeRecovery turns aligned observability within budget into
-  observation with no extra advance outside the answer. Exchange
-  the computations to get the same result for realization. ExactTrips
-  combines both. If both budgets allow doing nothing, we can recover
-  both original guarantees. These proofs start from a given witness
-  and need no global totality.
+  For states, Skew.Lagging.Span.totalAfterEquiv establishes
+  totality independently in each direction.
+
+  For transitions, we prove here that observability and
+  realizability within budget become observability and
+  realizability without additional lag. Conversely, if both
+  budgets admit doing nothing, we recover the original guarantees.
+
+  Being able to interrupt anywhere does not guarantee we can
+  resume exactly where we stopped. Observation and resumption
+  can each incur their own lag. To resume at the interrupted
+  instruction, a debugger can simulate the advances while leaving
+  the concrete computation untouched. Even then, which parts of
+  the predicted transition and resulting state are already
+  committed? Unless the remaining choices are immaterial to the
+  user, the debugger must distinguish predictions from commitments.
+  The theorems here give no such distinction.
 -}
 module Towers.Skew.Lagging.Implementation where
 

@@ -9,20 +9,31 @@ may have forgotten which way a particular span goes.
 
 ## Give the reader a reason to open the file
 
-Start with a short paragraph saying what the file defines or proves and
-why it matters for computations. If it solves a problem left open by
-another construction, say what gets stuck. Then give a small example
-in which the difficulty actually arises.
+**Construction, payoff, example, theorems.** Use that order in a
+construction file's header.
+
+1. **Construction.** Say what we start with, what we build and how.
+   The goal alone rarely tells the reader which solution we chose.
+2. **Payoff.** What can we now do, and under what conditions?
+3. **Example.** Show the construction at work where the difficulty arises.
+4. **Theorems.** State the guarantees and the hypotheses they need.
+   Flag any stronger conclusion a reader might reasonably expect.
 
 For instance, here is one way to introduce [Lagging.Span](Towers/Skew/Lagging/Span.agda).
 
-> Can a debugger give an answer at every interruption if it can read
-> variables only at safe points? Yes, provided it can always reach one
-> within budget. Its answer must include how to get there.
+> We add a lag to an observation by pairing the observation at a safe
+> point with a transition from where we stopped to that safe point.
+>
+> A debugger can now answer at every interruption if it can always
+> reach a safe point within budget.
 >
 > Interrupt an assignment just before the store. The answer for `x`
 > is “finish the store, then read stack slot 3”. The debugger can give
-> that instruction now. It can only give the new value after the store.
+> that instruction now. It can only read the new value after the store.
+>
+> Choosing such an answer at every state is equivalent to choosing
+> a permitted advance and an observation at its destination for
+> every state. We can recover either choice from the other.
 
 Only then introduce the categorical construction. Explain which pieces
 of the example the mathematics names and what its laws require. Here
