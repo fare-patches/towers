@@ -8,7 +8,7 @@ that uses it. Check off a follow-up once we have discussed it.
 
 ### Changes to revisit
 
-- [ ] With **Soundness**, check the orientation once in
+- [ ] With **Interpretability**, check the orientation once in
   [View](Towers/Implementation.agda) and [Crossings](Towers/Skew/Base.agda).
   Compare [aligned](Towers/Observation/Base.agda) and
   [skew](Towers/Skew/Trips.agda) returnability. Both take Home first.
@@ -16,10 +16,10 @@ that uses it. Check off a follow-up once we have discussed it.
   [excursionCompose](Towers/Skew/Composition.agda) and
   [WithLags](Towers/Skew/Budget.agda). The same proof handles both directions.
   Check the two specializations of [excursionEquiv](Towers/Skew/Excursion/Properties.agda).
-- [ ] With **Soundness**, revisit [aligned soundness](Towers/Soundness/Base.agda). What determines the
-  interpretation once both witnesses are fixed? Check the
-  [composition proofs](Towers/Soundness/Properties.agda) and
-  [unused bit](Towers/Examples/ObservationWitnesses.agda) alongside it.
+- [ ] With **Interpretability**, revisit [aligned interpretability](Towers/Interpretability/Base.agda). Which bits can we forget on states and transitions? Check the
+  [composition proofs](Towers/Interpretability/Properties.agda) and
+  [unused bit on a state](Towers/Examples/ObservationWitnesses.agda) alongside
+  the [unused bit on a lift](Towers/Counterexamples/Confusion.agda).
 - [ ] With **SpotTrip**, revisit [identityLag](Towers/Skew/Lag.agda#L29).
   Returning to the same state can still emit an event.
 - [ ] With **Composition.Unitors**, revisit
@@ -41,20 +41,23 @@ Start with the first unchecked module. Dependencies come first.
 9. [x] [Skew.Lagging.Span](Towers/Skew/Lagging/Span.agda)
 10. [x] [Skew.BoundedExcursions](Towers/Skew/BoundedExcursions.agda)
 11. [x] [Skew.Trips](Towers/Skew/Trips.agda)
-12. [ ] [Skew.Soundness](Towers/Skew/Soundness.agda)
-13. [ ] [Skew.BoundedTrips](Towers/Skew/BoundedTrips.agda)
-14. [ ] [Skew.SpotTrip](Towers/Skew/SpotTrip.agda)
-15. [ ] [Skew.BoundedSpotTrips](Towers/Skew/BoundedSpotTrips.agda)
-16. [ ] [Skew.Residual](Towers/Skew/Residual.agda)
-17. [ ] [Skew.Lagging.Implementation](Towers/Skew/Lagging/Implementation.agda)
-18. [ ] [Skew.Composition.Associativity](Towers/Skew/Composition/Associativity.agda)
-19. [ ] [Skew.Composition.Unitors](Towers/Skew/Composition/Unitors.agda)
-20. [ ] [Skew.RoundtripRecovery](Towers/Skew/RoundtripRecovery.agda)
-21. [ ] [Skew.AlignedAdjunction](Towers/Skew/AlignedAdjunction.agda)
-22. [ ] [Skew.InterpretationViaObservation](Towers/Skew/InterpretationViaObservation.agda)
-23. [ ] [Skew.Functors](Towers/Skew/Functors.agda)
-24. [ ] [Skew.AdjunctionComposition](Towers/Skew/AdjunctionComposition.agda)
-25. [ ] [Skew](Towers/Skew.agda)
+12. [ ] [Skew.Interpretability.Base](Towers/Skew/Interpretability/Base.agda)
+13. [ ] [Skew.Interpretability.Aligned](Towers/Skew/Interpretability/Aligned.agda)
+14. [ ] [Skew.Interpretability.Composition](Towers/Skew/Interpretability/Composition.agda)
+15. [ ] [Skew.Interpretability](Towers/Skew/Interpretability.agda)
+16. [ ] [Skew.BoundedTrips](Towers/Skew/BoundedTrips.agda)
+17. [ ] [Skew.SpotTrip](Towers/Skew/SpotTrip.agda)
+18. [ ] [Skew.BoundedSpotTrips](Towers/Skew/BoundedSpotTrips.agda)
+19. [ ] [Skew.Residual](Towers/Skew/Residual.agda)
+20. [ ] [Skew.Lagging.Implementation](Towers/Skew/Lagging/Implementation.agda)
+21. [ ] [Skew.Composition.Associativity](Towers/Skew/Composition/Associativity.agda)
+22. [ ] [Skew.Composition.Unitors](Towers/Skew/Composition/Unitors.agda)
+23. [ ] [Skew.RoundtripRecovery](Towers/Skew/RoundtripRecovery.agda)
+24. [ ] [Skew.AlignedAdjunction](Towers/Skew/AlignedAdjunction.agda)
+25. [ ] [Skew.InterpretationViaObservation](Towers/Skew/InterpretationViaObservation.agda)
+26. [ ] [Skew.Functors](Towers/Skew/Functors.agda)
+27. [ ] [Skew.AdjunctionComposition](Towers/Skew/AdjunctionComposition.agda)
+28. [ ] [Skew](Towers/Skew.agda)
 
 ### Examples and counterexamples
 
@@ -64,7 +67,7 @@ Read shared fixtures where they are used.
 1. [ ] [Counterexamples.FullEmbeddings](Towers/Counterexamples/FullEmbeddings.agda)
 2. [ ] [Counterexamples.FullEmbeddings.Composition](Towers/Counterexamples/FullEmbeddings/Composition.agda)
 3. [ ] [Counterexamples.FullEmbeddings.WithLag](Towers/Counterexamples/FullEmbeddings/WithLag.agda)
-4. [ ] [Counterexamples.SkewSoundness](Towers/Counterexamples/SkewSoundness.agda)
+4. [ ] [Counterexamples.SkewInterpretability](Towers/Counterexamples/SkewInterpretability.agda)
 5. [ ] [Counterexamples.ExactComposition](Towers/Counterexamples/ExactComposition.agda)
 6. [ ] [Examples.Resumption](Towers/Examples/Resumption.agda)
 7. [ ] [Counterexamples.BranchChoice](Towers/Counterexamples/BranchChoice.agda)
@@ -108,7 +111,10 @@ Read shared fixtures where they are used.
 
 ## Questions to revisit
 
-- [ ] When does the unique interpretation supplied by skew soundness respect
+- [ ] Can a skew analogue of strong interpretability compose with restricted
+  lags? Compare [the flag](Towers/Counterexamples/SkewInterpretability.agda)
+  with [retaining the lag](Towers/Counterexamples/FullEmbeddings/WithLag.agda).
+- [ ] When does the unique interpretation supplied by skew interpretability respect
   earlier observations? Relate moving either switch to the laws of
   [Excursion](Towers/Skew/Excursion.agda), independently of liveness.
 

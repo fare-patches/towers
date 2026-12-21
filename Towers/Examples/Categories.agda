@@ -31,7 +31,7 @@ open import Cubical.WildCat.Bicategory
 open import Cubical.WildCat.Bicategory.Decorated
 open import Cubical.WildCat.Bicategory.Homotopy
 open import Towers.Category using (module Forgetful)
-open import Towers.Soundness.Properties using (soundDecoration)
+open import Towers.Interpretability.Properties using (interpretabilityDecoration)
 open import Towers.Structural
   using (splitTotalDecoration; splitLocallyTotalDecoration)
 open import Towers.Test using (SimpleComputation)
@@ -39,16 +39,16 @@ open import Towers.Observation.Composition
   using (observableAndStronglyRealizableDecoration)
 
 module _ {ℓ : Level} where
-  -- Soundness is a proposition. Forgetful and preserving comparisons
-  -- therefore coincide on sound implementations.
-  SoundBicategory :
+  -- Interpretability is a proposition. Forgetful and preserving comparisons
+  -- therefore coincide on interpretable implementations.
+  InterpretableBicategory :
     WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
-  SoundBicategory =
-    Forgetful.bicategory soundDecoration
+  InterpretableBicategory =
+    Forgetful.bicategory interpretabilityDecoration
 
-  SoundCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
-  SoundCategory =
-    homotopyCategory SoundBicategory
+  InterpretableCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
+  InterpretableCategory =
+    homotopyCategory InterpretableBicategory
 
   -- Comparisons may ignore the chosen recoveries and lifts.
   ObservableAndStronglyRealizableBicategory :

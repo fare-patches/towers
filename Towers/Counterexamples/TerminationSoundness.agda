@@ -108,7 +108,7 @@ open import Cubical.Categories.Instances.FullSubcategory
   using (FullSubcategory; FullInclusion)
 open import Cubical.Categories.NaturalTransformation.Base using (idTrans)
 open import Cubical.Foundations.Equiv using (idEquiv)
-open import Towers.Soundness.Base using (isSound)
+open import Towers.Interpretability.Base using (isFullyFaithful)
 open import Towers.Skew.Base using (aligned)
 open import Towers.Skew.Lag using (identityLag)
 open import Towers.Skew.RoundtripRecovery using (AdjunctionUpToSimple)
@@ -122,13 +122,13 @@ private
   stuck : Implementation Bottom stopped
   stuck = S.span stopped (FullInclusion _ _) (𝟙⟨ stopped ⟩)
 
-stuckSound : isSound stuck
-stuckSound _ _ = idEquiv _ .snd
+stuckFullyFaithful : isFullyFaithful stuck
+stuckFullyFaithful _ _ = idEquiv _ .snd
 
 stuckAdjunction : AdjunctionUpToSimple (aligned stuck)
   (identityLag Bottom) (λ {x} {y} → identityLag stopped {x} {y})
   (𝟙⟨ stopped ⟩) (idTrans (𝟙⟨ stopped ⟩))
-stuckAdjunction = alignedAdjunction stuck stuckSound
+stuckAdjunction = alignedAdjunction stuck stuckFullyFaithful
   (𝟙⟨ stopped ⟩) (idTrans (𝟙⟨ stopped ⟩))
   (λ _ _ → idEquiv _ .snd) _ _ (λ _ → refl , refl) (λ _ → refl , refl)
 

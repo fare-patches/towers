@@ -13,7 +13,7 @@ import Cubical.HITs.PropositionalTruncation as PT
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
 open import Towers.Implementation using (Implementation)
-open import Towers.Soundness using (isSound)
+open import Towers.Interpretability using (isFullyFaithful)
 open import Towers.Structural
 open import Towers.Observation using (module RecoveryConditions; Observability)
 open import Towers.Counterexamples.Fixtures.Events
@@ -34,8 +34,8 @@ faithful _ _ _ _ _ = refl
 missing : isFull silentOnly → ⊥
 missing all = PT.rec isProp⊥ (λ w → true≢false (w .snd)) (all tt tt false)
 
-notSound : isSound silentOnly → ⊥
-notSound h = missing (forgetChoice silentOnly
+notFullyFaithful : isFullyFaithful silentOnly → ⊥
+notFullyFaithful h = missing (forgetChoice silentOnly
   (fullyFaithful→splitFull silentOnly h))
 
 -- No continuation can undo the missing event.

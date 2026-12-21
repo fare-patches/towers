@@ -92,7 +92,7 @@ noReportReachesUnset : (c : Category.ob Events) →
   A [ report ⟅ c ⟆ , (false , tt) ] → ⊥
 noReportReachesUnset c h = h .fst tt
 
--- The realization span is unsound. Its concrete leg identifies the event
+-- The concrete leg of realization identifies the event
 -- with the identity, violating faithfulness. The excursion still translates transitions,
 -- but no silent advance can restore the lost distinction.
 private

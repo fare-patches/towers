@@ -23,7 +23,7 @@
   we observe. The same two lags now occur in the opposite order.
 
   Exchanging the spans and reversing the order of the layers gives
-  both composition laws from one proof. No soundness is required.
+  both composition laws from one proof. No interpretability assumption is required.
 -}
 module Towers.Skew.BoundedExcursions where
 

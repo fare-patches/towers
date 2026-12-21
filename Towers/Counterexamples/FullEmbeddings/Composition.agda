@@ -9,7 +9,7 @@
   source debugger read it now and also after finishing a store?
   If both choices are allowed they can give different source states.
   Even two identity layers can fail this test. See
-  Counterexamples.SkewSoundness.
+  Counterexamples.SkewInterpretability.
 
   Forgetting the lag and the upper witness projects the composite
   onto the lower witnesses. Each concrete leg factors through this
@@ -24,7 +24,7 @@ open import Cubical.Functions.Embedding using (isEmbedding; isEmbedding-∘; can
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
-open import Towers.Soundness.Base using (FullEmbedding)
+open import Towers.Interpretability.Base using (FullEmbedding)
 open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Budget using (module Budgeted)

@@ -71,7 +71,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
            (T : Functor W W) (δ : NatTrans (𝟙⟨ W ⟩) T) where
     private module J = HomLift concreteLeg fj
 
-    -- Soundness supplies this half even when φ loses information.
+    -- Full faithfulness supplies this half even when φ loses information.
     alignedInterpretation : TransitionInterpretation (aligned I) T
     alignedInterpretation .takeHome x y f =
       abstractTransition (invEq (J.hom x y) f W.⋆ δ ⟦ y ⟧)

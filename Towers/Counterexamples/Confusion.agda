@@ -2,8 +2,9 @@
   Confusion of transitions violates faithfulness. The concrete leg sends
   both the event and the identity to the same concrete transition.
   Vary the abstract leg to distinguish ambiguity from redundancy.
-  Conversely, erasing the event on the abstract side is sound.
-  Each concrete transition still determines exactly one lift.
+  If both legs erase the event, we can still recover the abstract
+  transition. The event is then just an unused bit on a lift.
+  If only the abstract leg erases it, even the lift is unique.
 -}
 module Towers.Counterexamples.Confusion where
 
@@ -15,7 +16,7 @@ open import Cubical.Data.Empty using (⊥)
 open import Cubical.Data.Sigma using (_,_)
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
-open import Towers.Soundness using (isSound)
+open import Towers.Interpretability using (Interpretability; StrongInterpretability; WeakInterpretability)
 open import Towers.Structural
 open import Towers.Interpretation using (module Meaning)
 open import Towers.Counterexamples.Fixtures.Events
@@ -34,8 +35,8 @@ private
 -- anything in the abstract computation.
 silentEvent = S.span Events erase 𝟙⟨ Events ⟩
 
-silentEventSound : isSound silentEvent
-silentEventSound _ _ = idEquiv _ .snd
+silentEventFullyFaithful : isFullyFaithful silentEvent
+silentEventFullyFaithful _ _ = idEquiv _ .snd
 
 full : isFull ambiguous
 full = forgetChoice ambiguous (λ _ _ _ → true , refl)
@@ -59,8 +60,16 @@ notFullyFaithful h = nonfaithful (fullyFaithful→faithful agreed h)
 
 interpretation = Meaning.Descent.meaning agreed full locallyInjective
 
-ambiguousNotSound : isSound ambiguous → ⊥
-ambiguousNotSound h = nonfaithful (fullyFaithful→faithful ambiguous h)
+-- Existence alone leaves the abstract event undecided.
+weakOnly : WeakInterpretability ambiguous
+weakOnly = full
 
-agreedNotSound : isSound agreed → ⊥
-agreedNotSound h = notFullyFaithful h
+ambiguousNotInterpretable : Interpretability ambiguous → ⊥
+ambiguousNotInterpretable (_ , agree) = ambiguousMeaning agree
+
+-- Agreement allows the unused bit. A full embedding forbids it.
+interpretable : Interpretability agreed
+interpretable = full , locallyInjective
+
+notStrong : StrongInterpretability agreed → ⊥
+notStrong (_ , ff) = notFullyFaithful ff

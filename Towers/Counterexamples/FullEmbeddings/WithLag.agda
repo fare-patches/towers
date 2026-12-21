@@ -27,7 +27,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span.Base as S
 open import Towers.Implementation
-import Towers.Soundness as Implementation
+import Towers.Interpretability as Implementation
 open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Budget using (module Budgeted)
@@ -90,14 +90,14 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
   -- Lifting a transition only needs full faithfulness above.
   -- Keep the lower transition and the commuting square unchanged.
-  soundWithLag : Implementation.isSound (realize U) →
-    Implementation.isSound (S.converseSpan (observe U)) →
-    Implementation.isSound realizationWithLag × Implementation.isSound observationWithLag
-  soundWithLag r o .fst (((x , y) , d) , _) (((x' , y') , e) , _) =
+  fullyFaithfulWithLag : Implementation.isFullyFaithful (realize U) →
+    Implementation.isFullyFaithful (S.converseSpan (observe U)) →
+    Implementation.isFullyFaithful realizationWithLag × Implementation.isFullyFaithful observationWithLag
+  fullyFaithfulWithLag r o .fst (((x , y) , d) , _) (((x' , y') , e) , _) =
     Σ-cong-equiv-fst
       {B = λ w → (d ⋆⟨ M ⟩ Lower.R.abstractTransition (w .snd)) ≡ (w .fst ⋆⟨ M ⟩ e)}
       (≃-× (_ , r x x') (idEquiv (Lower.R [ y , y' ]))) .snd
-  soundWithLag r o .snd (((x , y) , d) , _) (((x' , y') , e) , _) =
+  fullyFaithfulWithLag r o .snd (((x , y) , d) , _) (((x' , y') , e) , _) =
     Σ-cong-equiv-fst
       {B = λ w → (d ⋆⟨ M ⟩ w .snd) ≡ (Lower.O.abstractTransition (w .fst) ⋆⟨ M ⟩ e)}
       (≃-× (idEquiv (Lower.O [ x , x' ])) (_ , o y y')) .snd
@@ -116,5 +116,5 @@ module _ {ℓ} {A M C : Computation {ℓ}}
                  (Upper.O.concreteState , o .fst)
         lag = λ (w : Lower.O.ob × Category.ob M) → M [ Lower.O.abstractState (w .fst) , w .snd ]
     in keep _ (λ (w : Σ _ lag) → up (w .snd)) (keep _ lag (pair .snd))
-  fullEmbeddingsWithLag (r , o) .fst .snd = soundWithLag (r .snd) (o .snd) .fst
-  fullEmbeddingsWithLag (r , o) .snd .snd = soundWithLag (r .snd) (o .snd) .snd
+  fullEmbeddingsWithLag (r , o) .fst .snd = fullyFaithfulWithLag (r .snd) (o .snd) .fst
+  fullEmbeddingsWithLag (r , o) .snd .snd = fullyFaithfulWithLag (r .snd) (o .snd) .snd

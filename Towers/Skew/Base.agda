@@ -13,7 +13,7 @@
   each with its own apex, one for observation, the other for realization,
   each with its own witnesses and transition categories, that need not match.
   Neither direction has to be total.
-  Skew.Soundness asks how to interpret the concrete transition
+  Skew.Interpretability asks how to interpret the concrete transition
   between a given realization and a given observation. The two spans
   alone do not specify which abstract transitions account for it.
 

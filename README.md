@@ -39,18 +39,31 @@ and `O` observations. For instance, `R.concreteState r` is the concrete
 state we start from and `O.concreteState o` the one we observe.
 
 The observation witnesses at $c$ form the fiber of $j$ over $c$.
-[Soundness](Towers/Soundness/Base.agda) means that $j$ is fully faithful.
-Fix a witness at each end of a concrete transition. Exactly one transition
-in $O$ must account for it. The witnesses themselves may carry an
-[unused bit](Towers/Examples/ObservationWitnesses.agda).
-A full embedding additionally makes the witness unique whenever it exists.
-[Both properties compose](Towers/Soundness/Properties.agda).
+Fix a witness at each end of a concrete transition. Can we tell what it
+did in the abstract computation? [Interpretability](Towers/Interpretability/Base.agda)
+addresses this part of implementation soundness.
 
-[Skew soundness](Towers/Skew/Soundness.agda) fixes a realization of the
-input and an observation of the result. Every concrete transition in
-between must have a unique witnessed abstract interpretation under the
-specified correspondence. This composes across layers and recovers
-aligned soundness for the shared span's own correspondence.
+| Aligned property | What we can recover | Condition on the span |
+| --- | --- | --- |
+| WeakInterpretability | A lift exists | Fullness of $j$ |
+| Interpretability | The abstract transition | Fullness of $j$ and local injectivity |
+| StrongInterpretability | Also the lift and the witnesses at observable states | Full embedding of $j$ |
+
+[All three compose](Towers/Interpretability/Properties.agda).
+An [unused bit on a lift](Towers/Counterexamples/Confusion.agda)
+can prevent faithfulness without changing the abstract answer.
+Full faithfulness determines the lift but still allows an
+[unused bit on a state](Towers/Examples/ObservationWitnesses.agda).
+
+For a [skew implementation](Towers/Skew/Interpretability/Base.agda),
+fix the realization of the input and the observation of the result.
+Weak interpretability requires an answer under the specified correspondence.
+Ordinary interpretability requires all answers to agree on the abstract
+transition. [Both compose](Towers/Skew/Interpretability/Composition.agda)
+and [recover their aligned definitions](Towers/Skew/Interpretability/Aligned.agda)
+for a shared span with its own correspondence. Requiring full embeddings
+of both concrete legs [fails even for two identity layers](Towers/Counterexamples/SkewInterpretability.agda)
+when a lag may set a flag.
 
 ## Reading the proofs
 

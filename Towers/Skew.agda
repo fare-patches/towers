@@ -37,11 +37,12 @@
     after an advance. In Examples.Residual it is already done.
     In Counterexamples.BranchChoice it has become impossible.
 
-    Soundness fixes how we realized the input and observed the
+    Interpretability fixes how we realized the input and observed the
     result. Every concrete transition in between must have exactly
-    one witnessed abstract interpretation. See alignedSoundness
-    for the aligned case and soundCompose for stacking layers.
-    Counterexamples.SkewSoundness shows why neither concrete leg
+    one abstract answer, possibly with several witnesses. See
+    alignedInterpretability
+    for the aligned case and interpretabilityCompose for stacking layers.
+    Counterexamples.SkewInterpretability shows why neither concrete leg
     needs to embed states or even lift every transition.
 
     Trips asks whether we can always reach a safe point and return.
@@ -74,7 +75,7 @@ open import Towers.Skew.Budget public
 open import Towers.Skew.BoundedExcursions public
 open import Towers.Skew.AdjunctionComposition public
 open import Towers.Skew.Trips public
-open import Towers.Skew.Soundness public
+open import Towers.Skew.Interpretability public
 open import Towers.Skew.Residual public
 open import Towers.Skew.Lagging.Implementation public
 open import Towers.Skew.BoundedTrips public

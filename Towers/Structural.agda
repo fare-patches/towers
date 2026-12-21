@@ -8,7 +8,7 @@
   This violates functionality if the machine states are distinct, but
   is compatible with injectivity. Even a single machine state may have
   several witnesses with the same meaning. Both injectivity and
-  soundness allow such duplicates.
+  full faithfulness allow such duplicates.
 
   Locally, fix two representatives x and y. Apply the same questions
   to the relation between transitions φ(x) → φ(y) and j(x) → j(y).

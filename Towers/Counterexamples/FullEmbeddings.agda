@@ -12,7 +12,7 @@
   Testing both concrete legs separately misses the transition from
   a realization to an observation. Examples.DisjointSafePoints has
   both embeddings but no sound interpretation. Conversely,
-  Counterexamples.SkewSoundness shows that neither is necessary.
+  Counterexamples.SkewInterpretability shows that neither is necessary.
 -}
 module Towers.Counterexamples.FullEmbeddings where
 
@@ -20,7 +20,7 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Implementation
-import Towers.Soundness as Implementation
+import Towers.Interpretability as Implementation
 open import Towers.Skew.Base
 
 open SkewImplementation

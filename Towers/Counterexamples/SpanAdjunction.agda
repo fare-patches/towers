@@ -38,7 +38,7 @@ open import Towers.Skew.SpotTrip
 open import Towers.Skew.BoundedSpotTrips using (alignedStrongSpotTrip)
 open import Towers.Skew.Trips using (alignedCorrespondence)
 open import Towers.Skew.Excursion using (module Excursion; ExcursionThroughAbstract)
-open import Towers.Soundness.Base
+open import Towers.Interpretability.Base
 open import Towers.Test
 open import Towers.Counterexamples.Fixtures.Events using (Silent)
 
@@ -105,8 +105,8 @@ private
 
   paired = aligned encoding
 
-sound : isSound encoding
-sound _ _ = idEquiv _ .snd
+fullyFaithful : isFullyFaithful encoding
+fullyFaithful _ _ = idEquiv _ .snd
 
 observable : (c : Bool) → DirectionalView.ConcreteWitness encoding c
 observable c = c , refl

@@ -30,7 +30,7 @@ open import Cubical.Categories.Span.Relation using (fullyFaithfulLeftCompose)
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Realizability using (StrongRealizability; liftAlong)
-open import Towers.Soundness using (fullEmbeddingCompose)
+open import Towers.Interpretability using (fullEmbeddingCompose)
 open import Towers.Skew.Base
 open import Towers.Skew.Lag using (After; bind)
 open import Towers.Skew.SpotTrip using (SameStateSpotTrip)

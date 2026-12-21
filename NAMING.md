@@ -37,10 +37,6 @@ See [Writing in Towers](WRITING.md) for how to explain a construction.
 
 * **Totality** here for implementations means every abstract state has a representative.
   In computability theory, a total computable function halts on every input.
-* **Soundness** means every concrete transition between fixed realization and
-  observation witnesses has a unique witnessed abstract interpretation.
-  In the aligned case this is full faithfulness of the concrete leg.
-  In logic, soundness means that derivability implies semantic consequence.
 * **Realizability** here for implementations means being able to find a concrete state
   through which to prolong and implement an abstract computation.
   In logic it concerns computational evidence for formulas.

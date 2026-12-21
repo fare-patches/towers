@@ -51,8 +51,8 @@ For a special case, say what useful situation it excludes.
 
 ## Give the same concept the same name
 
-Put the context in the module qualifier. Write `Implementation.isSound`
-and `Skew.isSound`. Explain the difference once, where it arises.
+Put the context in the module qualifier. Write `Implementation.Interpretability`
+and `Skew.Interpretability`. Explain the difference once, where it arises.
 The aligned span supplies its own transition correspondence.
 In the skew case we have to specify one.
 
@@ -72,7 +72,7 @@ roles.
 
 **Choose public names by asking whether both directions are useful.**
 For trips, excursions and budgets, use Home and Away and explain both
-readings. For soundness, liveness and progress preservation, use Abstract
+readings. For interpretability, liveness and progress preservation, use Abstract
 and Concrete in definitions and theorem statements. A reader asking
 whether concrete work makes abstract progress should see which is which.
 Use symmetry inside the proof whenever it helps.
@@ -116,9 +116,9 @@ representation. To read a span as a partial functor from left to
 right, its left leg must be a full embedding. Turning the span around
 gives us no such guarantee for the other leg.
 
-Carry [soundness](Towers/Skew/Soundness.agda) separately. Fix the
+Carry [interpretability](Towers/Skew/Interpretability/Base.agda) separately. Fix the
 realization and observation and ask whether every concrete transition
-in between has a unique witnessed abstract interpretation. Reversing
+in between has a unique abstract interpretation. Reversing
 the question would rule out many useful implementations. A machine
 can do internal work that the abstract computation never sees.
 

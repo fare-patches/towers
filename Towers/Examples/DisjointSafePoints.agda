@@ -12,7 +12,7 @@
 
   Both concrete legs of the lower layer are full embeddings. Yet
   even doing nothing would require an abstract transition from 11
-  to 00, so no correspondence can make that layer sound.
+  to 00. Even weak interpretability fails for every correspondence.
 
   The comma composite stores these two lags separately. Compare
   Counterexamples.ExactComposition, where equality loses both.
@@ -27,7 +27,8 @@ open import Cubical.Data.Sigma
 open import Cubical.HITs.PropositionalTruncation using (∣_∣₁)
 open import Cubical.Data.Sum using (_⊎_; inl; inr)
 open import Cubical.Data.Bool using (true; false; true≢false)
-open import Cubical.Data.Empty using (⊥)
+open import Cubical.Data.Empty using (⊥; isProp⊥)
+import Cubical.HITs.PropositionalTruncation as PT
 open import Cubical.Data.Unit using (Unit; tt)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
@@ -43,8 +44,8 @@ open import Towers.Skew.Totality
 open import Towers.Skew.Trips
 open import Towers.Skew.BoundedTrips using (returnabilityCompose)
 import Towers.Counterexamples.FullEmbeddings as E
-import Towers.Soundness as Aligned
-open import Towers.Skew.Soundness
+import Towers.Interpretability as Aligned
+open import Towers.Skew.Interpretability
 open import Towers.Skew.AlignedAdjunction using (alignedObservation)
 open import Towers.Observation.Properties using (observableId)
 
@@ -136,8 +137,8 @@ lowerEmbedded = ((λ _ _ → idEquiv _ .snd) , (λ _ _ → idEquiv _ .snd)) ,
 
 -- Even with no work requested, reporting 00 after realizing 11
 -- would have to clear both flags.
-noSoundInterpretation : (rel : TransitionCorrespondence lower) → isSound lower rel → ⊥
-noSoundInterpretation rel sound = sound tt tt tt .fst .fst .fst tt
+noInterpretation : (rel : TransitionCorrespondence lower) → WeakInterpretability lower rel → ⊥
+noInterpretation rel exists = PT.rec isProp⊥ (λ (h , _) → h .fst tt) (exists tt tt tt)
 
 noExcursionThroughConcrete : ExcursionThroughConcrete lower → ⊥
 noExcursionThroughConcrete read = read .takeHome tt tt tt .fst tt
@@ -156,13 +157,13 @@ private
   layer = aligned flags
   module F = Budgeted layer layer down up
 
-  read = alignedObservation flags (Aligned.soundId {A = M})
+  read = alignedObservation flags (Aligned.fullyFaithfulId {A = M})
   reports = observedCorrespondence layer read
 
   setSecond : Observability layer reports down
   setSecond = observeAtSafePoint layer {reports} {down}
     (λ _ _ → idEquiv _ .snd)
-    (observedCorrespondenceSound layer read)
+    (λ r o f → observedUnique layer read r o f .fst)
     (λ r {z} f → (z .fst , true) , ((λ x → x) , (λ _ → tt)) , refl ,
       ∣ (z .fst , true) , refl ∣₁)
 

@@ -10,9 +10,9 @@
   Fix the realization and observation, including both lags, and
   every intervening transition has a unique interpretation. Neither
   concrete leg even lifts all identities between its own witnesses.
-  Thus soundness requires neither leg to be a full embedding.
+  Thus interpretability requires neither leg to be a full embedding.
 -}
-module Towers.Counterexamples.SkewSoundness where
+module Towers.Counterexamples.SkewInterpretability where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -46,11 +46,11 @@ private
   unset = (((false , false) , (λ x → x)) , tt)
   changed = (((false , true) , (λ ())) , tt)
 
-open import Towers.Skew.Soundness
+open import Towers.Skew.Interpretability
 import Towers.Counterexamples.FullEmbeddings as E
-import Towers.Soundness as Implementation
+import Towers.Interpretability as Implementation
 
--- Two sound layers. The same concrete true can realize false or true,
+-- Two identity layers. The same concrete true can realize false or true,
 -- depending on the lag. Dually, false can report either flag.
 flagsEmbedded : E.hasFullEmbeddings layer
 flagsEmbedded = E.embeddingsId Bottom
@@ -78,23 +78,31 @@ noRealizationLift ((f , _) , _) = f tt
 noObservationLift : DirectionalSkewView.O B.composite [ changed , unset ] → ⊥
 noObservationLift ((_ , f) , _) = f tt
 
-realizationNotSound : Implementation.isSound (realize B.composite) → ⊥
-realizationNotSound ff = noRealizationLift (invEq (_ , ff setFlag changed) (Category.id Bottom {true}))
+realizationNotFullyFaithful : Implementation.isFullyFaithful (realize B.composite) → ⊥
+realizationNotFullyFaithful ff = noRealizationLift (invEq (_ , ff setFlag changed) (Category.id Bottom {true}))
 
-observationNotSound : Implementation.isSound (S.converseSpan (observe B.composite)) → ⊥
-observationNotSound ff = noObservationLift (invEq (_ , ff changed unset) (Category.id Bottom {false}))
+observationNotFullyFaithful : Implementation.isFullyFaithful (S.converseSpan (observe B.composite)) → ⊥
+observationNotFullyFaithful ff = noObservationLift (invEq (_ , ff changed unset) (Category.id Bottom {false}))
 
 import Towers.Counterexamples.FullEmbeddings.Composition as Interface
 
 -- Both layers have full embeddings. Their composite loses both.
 interfaceFails : Interface.interfaceEmbeddings layer layer any any → ⊥
 interfaceFails ok =
-  realizationNotSound (Interface.embeddingsCompose layer layer any any flagsEmbedded ok .fst .snd)
+  realizationNotFullyFaithful (Interface.embeddingsCompose layer layer any any flagsEmbedded ok .fst .snd)
 
--- The same composite is sound for the composed correspondence.
-compositeSound : isSound B.composite flagCorrespondence
-compositeSound = soundCompose layer layer any any rel rel
-  (soundId Bottom) (soundId Bottom)
+-- Both layers satisfy the strongest aligned condition. Even though
+-- the stack loses state uniqueness, its abstract answer stays unique.
+strongLayer : Implementation.StrongInterpretability flags
+strongLayer = Implementation.strongInterpretabilityId {A = Bottom}
+
+compositeInterpretable : Interpretability B.composite flagCorrespondence
+compositeInterpretable = interpretabilityCompose layer layer any any rel rel
+  (interpretabilityId Bottom) (interpretabilityId Bottom)
+
+evenUniqueEvidence : UniqueWitnessedInterpretation B.composite flagCorrespondence
+evenUniqueEvidence = uniqueWitnessCompose layer layer any any rel rel
+  (uniqueWitnessId Bottom) (uniqueWitnessId Bottom)
 
 -- Return at y with no further lag. The work at home is exactly
 -- the incoming lag d, which may have set the flag.
