@@ -6,9 +6,9 @@ A check records a completed discussion. Keep it when a file moves.
 For later changes, list just the part to revisit beside the module
 that uses it. Check off a follow-up once we have discussed it.
 
-### New proofs to review after Skew.Interpretability.Composition
+### Changes to review with Skew.Base and Skew.Interpretability
 
-- [ ] [Coherence](Towers/Skew/Coherence.agda) keeps observations and
+- [ ] [Base](Towers/Skew/Base.agda) now requires coherence and keeps observations and
   realizations in one span. [Roundtrip](Towers/Skew/Coherence/Roundtrip.agda)
   shows when a crossing can move across an interval.
 - [ ] [Stitching](Towers/Skew/Coherence/Stitching.agda) proves the four
@@ -17,6 +17,11 @@ that uses it. Check off a follow-up once we have discussed it.
 - [ ] [Correspondence](Towers/Skew/Coherence/Correspondence.agda) recovers
   the old answers with their evidence. [Interpretation](Towers/Skew/Coherence/Interpretation.agda)
   derives the excursion laws and transports interpretability through stacking.
+
+- [ ] Check [aligned](Towers/Skew/Base.agda) and the
+  [aligned comparisons](Towers/Skew/Interpretability.agda). The more general
+  [pair](Towers/Skew/Pair.agda) and [correspondence](Towers/Skew/Interpretability/ForPair.agda)
+  lemmas still apply to independently chosen crossings and translations.
 
 ### Changes to revisit
 

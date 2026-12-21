@@ -25,7 +25,7 @@ open import Towers.Implementation
 open import Towers.Test
 import Towers.Observation.Base as Aligned
 open import Towers.Skew.Slack.Implementation
-open import Towers.Skew.Base
+open import Towers.Skew.Pair
 open import Towers.Skew.Trips
 open import Towers.Skew.BoundedSpotTrips
 open import Towers.Examples.Fixtures.Residual

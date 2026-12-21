@@ -30,18 +30,18 @@ open import Cubical.Categories.Displayed.Instances.Reindex.Base
 open import Cubical.Categories.Displayed.Instances.StructureOver.Base
 open import Towers.Implementation
 open import Towers.Test using (Test)
-open import Towers.Skew.Base
+import Towers.Skew.Pair as Pair
 open import Towers.Skew.Budget using (module Budgeted)
-open import Towers.Skew.Coherence
+open import Towers.Skew.Base hiding (crossings; correspondence; reverseCorrespondence)
 open import Towers.Skew.Coherence.Stitching
 
 module Stack {ℓ} {A M C : Computation {ℓ}}
-             (U : Coherent A M) (L : Coherent M C)
+             (U : SkewImplementation A M) (L : SkewImplementation M C)
              (toObservation toRealization : Test M) where
-  module U = Coherent U
-  module L = Coherent L
-  module B = Budgeted U.skew L.skew toObservation toRealization
-  module Old = DirectionalSkewView B.composite
+  module U = SkewImplementation U
+  module L = SkewImplementation L
+  module B = Budgeted U.crossings L.crossings toObservation toRealization
+  module Old = Pair.DirectionalSkewView B.composite
 
   private
     open Middle M
@@ -50,9 +50,9 @@ module Stack {ℓ} {A M C : Computation {ℓ}}
       (U.concreteLeg ×F L.abstractLeg)
     layers = TC.Fst {Cᴰ = matching}
 
-  open Coherent
+  open SkewImplementation
   open Span
-  stack : Coherent A C
+  stack : SkewImplementation A C
   stack .history .apex = ∫C matching
   stack .history .left = U.abstractLeg ∘F (Fst U.W L.W ∘F layers)
   stack .history .right = L.concreteLeg ∘F (Snd U.W L.W ∘F layers)
@@ -63,7 +63,7 @@ module Stack {ℓ} {A M C : Computation {ℓ}}
   stack .atPoint observation (((v , o) , u) , _) =
     (U.atPoint observation o , L.atPoint observation v) , up u
 
-  module New = DirectionalSkewView (skew stack)
+  module New = Pair.DirectionalSkewView (crossings stack)
   realizationTransitions : ∀ x y → Iso (Old.R [ x , y ]) (New.R [ x , y ])
   realizationTransitions x y = idIso
 
@@ -72,3 +72,10 @@ module Stack {ℓ} {A M C : Computation {ℓ}}
   observationTransitions x y .Iso.inv ((h , l) , square) = (l , h) , square
   observationTransitions x y .Iso.sec _ = refl
   observationTransitions x y .Iso.ret _ = refl
+
+open import Cubical.Data.Unit using (Unit*)
+
+-- Allow any middle transition when no slack policy is specified.
+composeSkew : ∀ {ℓ} {A M C : Computation {ℓ}} →
+  SkewImplementation A M → SkewImplementation M C → SkewImplementation A C
+composeSkew U L = Stack.stack U L (λ _ → Unit*) (λ _ → Unit*)

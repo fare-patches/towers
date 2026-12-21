@@ -42,14 +42,14 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.NaturalTransformation.Base
 open import Towers.Implementation
 open import Towers.Comma
-open import Towers.Skew.Base
+open import Towers.Skew.Pair
 open import Towers.Skew.Excursion
 
-open SkewImplementation
+open CrossingPair
 open Excursion
 open NatTrans
 
-module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away) where
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : CrossingPair Home Away) where
   private
     module Away = Category Away
     module Home = Category Home
@@ -108,7 +108,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away
       (fromNaturalTransformation (toNaturalTransformation E) .after o g h)
       (E .after o g h) i
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
   excursionThroughConcreteEquiv :
     ExcursionThroughConcrete I ≃ ExcursionNaturalTransformation I
   excursionThroughConcreteEquiv = excursionEquiv I

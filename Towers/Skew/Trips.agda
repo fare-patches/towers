@@ -20,14 +20,14 @@ open import Towers.Test
 import Towers.Trips as Trips
 import Towers.Observation.Base as Aligned
 open import Cubical.Categories.Span.Base using (converseSpan)
-open import Towers.Skew.Base
+open import Towers.Skew.Pair
 open import Towers.Skew.Excursion
 open import Towers.Skew.Budget using (module Budgeted)
 
-open SkewImplementation
+open CrossingPair
 open Excursion using (takeHome)
 
-module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away) where
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : CrossingPair Home Away) where
   open Trips.Along (going I) (coming I) public
 
   -- An excursion supplies its own test for a correct answer.
@@ -43,7 +43,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away
 -- After a realization, observation brings us home to the abstract
 -- computation. After an observation, realization brings us home
 -- to the concrete computation. Only the choice of Home changes.
-module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
   observedCorrespondence : ExcursionThroughConcrete I → TransitionCorrespondence I
   observedCorrespondence = excursionCorrespondence I
 
@@ -78,7 +78,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   realizabilityFromAligned {P} = returnabilityFromAligned (converseSpan I) {P}
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : SkewImplementation A M) (L : SkewImplementation M C)
+         (U : CrossingPair A M) (L : CrossingPair M C)
          (up down : Test M)
          (hi : TransitionCorrespondence U)
          (lo : TransitionCorrespondence L)

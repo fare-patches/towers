@@ -38,7 +38,7 @@ open import Cubical.Categories.Span.Properties using (composeSpanIdL)
 open import Cubical.Categories.Span.Inverse using (module Inverse)
 open import Cubical.Categories.Category using (Category)
 open import Towers.Implementation
-open import Towers.Skew.Base
+open import Towers.Skew.Pair
 open import Towers.Skew.SpotTrip
 open import Towers.Skew.BoundedSpotTrips using (alignedStrongSpotTrip)
 open import Towers.Skew.Trips using (alignedCorrespondence)
@@ -49,10 +49,10 @@ open import Towers.Counterexamples.Fixtures.Events using (Silent)
 
 open import Towers.Structural using (Functionality; SplitTotal)
 
-open SkewImplementation
+open CrossingPair
 open SpanMap
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
   open DirectionalSkewView I
 
   -- For each a, realize a and observe it back as a. The map out of

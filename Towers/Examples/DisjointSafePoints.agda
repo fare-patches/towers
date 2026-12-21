@@ -36,7 +36,7 @@ open import Towers.Counterexamples.Fixtures.Events using (Silent)
 open import Towers.Counterexamples.Fixtures.TwoFlags
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Skew.Base
+open import Towers.Skew.Pair
 open import Towers.Skew.Excursion
 open import Towers.Skew.BoundedExcursions
 open import Towers.Skew.Budget
@@ -44,11 +44,11 @@ open import Towers.Skew.Totality
 open import Towers.Skew.Trips
 open import Towers.Skew.BoundedTrips using (returnabilityCompose)
 import Towers.Skew.Interpretability.Strong as E
-open import Towers.Skew.Interpretability
+open import Towers.Skew.Interpretability.ForPair
 open import Towers.Skew.Interpretability.Composition
 open import Towers.Observation.Properties using (observableId)
 
-open SkewImplementation
+open CrossingPair
 open Excursion
 
 private

@@ -24,10 +24,10 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Skew.Base
+open import Towers.Skew.Pair
 open import Towers.Skew.Trips
 
-open SkewImplementation
+open CrossingPair
 
 module _ {ℓ} (C : Computation {ℓ}) where
   private module C = Category C
@@ -48,7 +48,7 @@ module _ {ℓ} (C : Computation {ℓ}) where
 
 -- The square lives entirely in Away. Exchange the spans to use
 -- the same argument for an abstract request instead of a concrete one.
-module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away) where
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : CrossingPair Home Away) where
   private
     open SkewView I
     module Away = Category Away
