@@ -1,20 +1,24 @@
 {-
-  An aligned implementation may need a short advance to reach a
-  safe point before it can observe or realize a transition. We can
-  give the answer at the state where we stopped by including that
-  advance in the answer. If both budgets allow doing nothing, we
-  can also recover the original guarantees from these answers.
+  We can make every state a safe point. Suppose that from any
+  abstract or concrete state we can reach a safe point of an
+  aligned implementation within budget. We build a skew implementation
+  that can realize any abstract state and observe any concrete state
+  by including the advance to the safe point in each answer.
 
-  Interrupt an assignment just before the store. The observation
-  “finish the store, then read slot 3” includes the last instruction.
-  The abstract transition we report therefore includes the assignment,
-  even though the concrete transition we were given stops short of it.
+  Interrupt an assignment just before the store. We can already
+  give the observation “finish the store, then read slot 3”.
+  We still have to execute the store to get the new value.
 
-  withLags makes a skew implementation by storing the abstract
-  advance in each realization and the concrete advance in each
-  observation. ExactTrips asks for both kinds of answer with no
-  extra advance outside the answer. The two proofs use the same
-  construction with the computations exchanged.
+  For states, Skew.Lagging.Span.totalAfterEquiv gives us a total
+  span in each direction. What happens to transitions? The report
+  must account for the whole assignment, including the store.
+
+  Here we prove that aligned observability and realizability within
+  budget give us both kinds of trip with no advance outside the
+  answer (ExactTrips). If both budgets allow doing nothing, we can
+  recover the original guarantees. These proofs start from a given
+  witness, so they also apply when only some states can reach a
+  safe point.
 -}
 module Towers.Skew.Lagging.Implementation where
 
