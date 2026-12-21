@@ -1,24 +1,21 @@
 {-
-  Can we interrupt a computation for a spot inspection and resume
-  without disturbing it? A spot trip asks to switch straight back.
-  The caller requests no work in between. The implementation still
-  has to choose a safe point for the return and account for the
-  work of reaching it.
+  What can switching computations cost even when we ask to switch
+  straight back? A spot trip requests no work while away. We may
+  still have to advance to a safe point. The transition we bring
+  home must account for that advance.
 
-  Observe a source state and immediately resume. Reloading registers
-  can take machine instructions while the source computation does
-  nothing. Conversely, load a source state and immediately observe.
-  Can the debugger report it without executing a machine instruction?
+  Load a source state and immediately observe it. Must the machine
+  execute any instructions first? In the other direction, observe
+  the machine and immediately resume. Reloading registers may take
+  machine instructions even when the source takes no steps.
 
-  Call the computation we return to Home and the one we visit Away.
-  In SpotTrip I we leave by realization r and return by observation o.
-  In SpotTrip (reverseSkew I) we leave by observation and return by
-  realization. In both cases StrongSpotTrip requires the identity
-  in Away and accounts for the work in Home.
+  StrongSpotTrip requires the identity transition away and bounds
+  the corresponding work at home. Returning from the same state
+  alone would miss a notification that leaves the state unchanged.
+  See Examples.Resumption.
 
-  Returning from the same state in Away is weaker. An event can
-  leave the state unchanged. See Examples.Resumption for a notification
-  and Skew.BoundedSpotTrips for independent budgets in both directions.
+  Every Returnability guarantee covers the identity request. The
+  converse need not hold. A spot trip only tests the switch itself.
 -}
 module Towers.Skew.SpotTrip where
 
@@ -50,30 +47,31 @@ private
 module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away) where
   open SkewView I
 
-  -- The caller supplies r. Choose o, recovery d in Away passing S,
+  -- The caller supplies x. Choose y, recovery d in Away passing S,
   -- and a transition h in Home accounting for d according to rel.
   SpotTripAt : TransitionCorrespondence I → Test Away → Going.ob → Type ℓ
-  SpotTripAt rel S r =
-    Σ[ o ∈ Coming.ob ] Σ[ d ∈ Away [ Going.awayState r , Coming.awayState o ] ] S d ×
-    (Σ[ h ∈ Home [ Going.homeState r , Coming.homeState o ] ] rel r o h d)
+  SpotTripAt rel S x =
+    Σ[ y ∈ Coming.ob ] Σ[ d ∈ Away [ Going.awayState x , Coming.awayState y ] ] S d ×
+    Answer I rel x y d
 
   SpotTrip : TransitionCorrespondence I → Test Away → Type ℓ
-  SpotTrip rel S = ∀ r → SpotTripAt rel S r
+  SpotTrip rel S = ∀ x → SpotTripAt rel S x
 
   -- A trip with no intervening work explains id ⋆ d. Remove the
   -- identity once, whether or not the report carries a budget.
   spotTripFromTrip : {rel : TransitionCorrespondence I} {S : Test Away}
-    (r : Going.ob) → Trip I rel S r (Category.id Away) → SpotTripAt rel S r
-  spotTripFromTrip {rel} r (o , d , sd , h , e) =
-    o , d , sd , h , subst (rel r o h) (Category.⋆IdL Away d) e
+    (x : Going.ob) → Trip I rel S x (Category.id Away) → SpotTripAt rel S x
+  spotTripFromTrip {rel} x (y , d , sd , h , e) =
+    y , d , sd , h , subst (rel x y h) (Category.⋆IdL Away d) e
 
   spotTripFromReturnability : {rel : TransitionCorrespondence I} {S : Test Away} →
     Returnability I rel S → SpotTrip rel S
-  spotTripFromReturnability {rel} {S} travel r =
-    spotTripFromTrip {rel} {S} r (travel r (Category.id Away))
+  spotTripFromReturnability {rel} {S} travel x =
+    spotTripFromTrip {rel} {S} x (travel x (Category.id Away))
 
-  -- Weak checks the two budgets independently. Strong requires
-  -- the work in Home to correspond to doing nothing in Away.
+  -- Weak checks both budgets but drops the correspondence.
+  -- Strong retains the correspondence, requires no work away
+  -- and applies Q to the work at home.
   WeakSpotTrip : Test Home → Test Away → Type ℓ
   WeakSpotTrip Q S = SpotTrip (λ _ _ h _ → Q h) S
 
@@ -83,15 +81,15 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away
   -- A pending request needs the same starting state in Away. This
   -- alone says nothing about which effects occurred on the way back.
   SameStateSpotTrip : Test Home → Type ℓ
-  SameStateSpotTrip Q = (r : Going.ob) →
-    Σ[ o ∈ Coming.ob ] (Coming.awayState o ≡ Going.awayState r) ×
-      (Σ[ h ∈ Home [ Going.homeState r , Coming.homeState o ] ] Q h)
+  SameStateSpotTrip Q = (x : Going.ob) →
+    Σ[ y ∈ Coming.ob ] (Coming.awayState y ≡ Going.awayState x) ×
+      (Σ[ h ∈ Home [ Going.homeState x , Coming.homeState y ] ] Q h)
 
   sameStateFromStrong : {rel : TransitionCorrespondence I} {Q : Test Home} →
     StrongSpotTrip rel Q → SameStateSpotTrip Q
-  sameStateFromStrong back r =
-    let o , _ , (p , _) , h , qh , _ = back r
-    in o , p , h , qh
+  sameStateFromStrong back x =
+    let y , _ , (p , _) , h , qh , _ = back x
+    in y , p , h , qh
 
   -- If we drop the correspondence, we can always supply the identity
   -- at equal states. This tells us nothing about what h implements.
@@ -100,36 +98,36 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away
   sameStateEquiv Q = isoToEquiv (iso add forget restore (λ _ → refl))
     where
     add : SameStateSpotTrip Q → WeakSpotTrip Q (identityLag Away)
-    add back r =
-      let o , p , h , qh = back r
+    add back x =
+      let y , p , h , qh = back x
           d , q = identityAlong Away p .fst
-      in o , d , (p , (λ i → q (~ i))) , h , qh
+      in y , d , (p , (λ i → q (~ i))) , h , qh
 
     forget : WeakSpotTrip Q (identityLag Away) → SameStateSpotTrip Q
-    forget back r =
-      let o , _ , (p , _) , h , qh = back r
-      in o , p , h , qh
+    forget back x =
+      let y , _ , (p , _) , h , qh = back x
+      in y , p , h , qh
 
     restore : ∀ back → add (forget back) ≡ back
-    restore back i r =
-      let o , d , (p , q) , h , qh = back r
+    restore back i x =
+      let y , d , (p , q) , h , qh = back x
           d' , q' = identityAlong Away p .snd (d , (λ j → q (~ j))) i
-      in o , d' , (p , (λ j → q' (~ j))) , h , qh
+      in y , d' , (p , (λ j → q' (~ j))) , h , qh
 
   -- The caller already chose f in Away. The path p lets us start it
-  -- from the return witness o. Weak realizability lifts f to g but
+  -- from the return witness y. Weak realizability lifts f to g but
   -- may overshoot by any k. Only the initial work h in Home pays Q.
   spotTripThenWeakLift : {Q : Test Home} → SameStateSpotTrip Q →
-    WeakRealizability (coming I) → (r : Going.ob) {z : Category.ob Away} →
-    (f : Away [ Going.awayState r , z ]) →
-    Σ[ o ∈ Coming.ob ] Σ[ p ∈ Coming.awayState o ≡ Going.awayState r ]
-    Σ[ h ∈ Home [ Going.homeState r , Coming.homeState o ] ] Q h ×
-    (Σ[ y ∈ Coming.ob ] Σ[ g ∈ Coming [ o , y ] ] Σ[ k ∈ Away [ z , Coming.awayState y ] ]
+    WeakRealizability (coming I) → (x : Going.ob) {z : Category.ob Away} →
+    (f : Away [ Going.awayState x , z ]) →
+    Σ[ y ∈ Coming.ob ] Σ[ p ∈ Coming.awayState y ≡ Going.awayState x ]
+    Σ[ h ∈ Home [ Going.homeState x , Coming.homeState y ] ] Q h ×
+    (Σ[ y′ ∈ Coming.ob ] Σ[ g ∈ Coming [ y , y′ ] ] Σ[ k ∈ Away [ z , Coming.awayState y′ ] ]
       Coming.awayTransition g ≡
         (subst (λ a → Away [ a , z ]) (sym p) f ⋆⟨ Away ⟩ k))
-  spotTripThenWeakLift back liftRequest r {z} f with back r
-  ... | o , p , h , qh = o , p , h , qh ,
-    liftRequest o (subst (λ a → Away [ a , z ]) (sym p) f)
+  spotTripThenWeakLift back liftRequest x {z} f with back x
+  ... | y , p , h , qh = y , p , h , qh ,
+    liftRequest y (subst (λ a → Away [ a , z ]) (sym p) f)
 
   -- The excursion and the spot trip have the same Home.
   -- total chooses a way back at the current Away state. E translates
@@ -137,11 +135,11 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away
   -- for every matching pair, though we only use it at the chosen one.
   strongSpotTripFromExcursion : (E : Excursion I) (Q : Test Home) →
     SplitTotal (coming I) →
-    (∀ o r (p : Coming.awayState r ≡ Going.awayState o) →
-      Q (Excursion.takeHome E o r
-        (subst (λ a → Away [ Going.awayState o , a ]) (sym p) (Category.id Away)))) →
+    (∀ x y (p : Coming.awayState y ≡ Going.awayState x) →
+      Q (Excursion.takeHome E x y
+        (subst (λ a → Away [ Going.awayState x , a ]) (sym p) (Category.id Away)))) →
     StrongSpotTrip (excursionCorrespondence I E) Q
-  strongSpotTripFromExcursion E Q total small o with total (Going.awayState o)
-  ... | r , p =
+  strongSpotTripFromExcursion E Q total small x with total (Going.awayState x)
+  ... | y , p =
     let d , q = identityAlong Away p .fst
-    in r , d , (p , (λ i → q (~ i))) , _ , small o r p , refl
+    in y , d , (p , (λ i → q (~ i))) , _ , small x y p , refl

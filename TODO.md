@@ -13,7 +13,7 @@ that uses it. Check off a follow-up once we have discussed it.
   Revisit the shared [reachability lemmas](Towers/Trips.agda) alongside
   [Omission](Towers/Counterexamples/Omission.agda). Compare [aligned](Towers/Observation/Base.agda) and
   [skew](Towers/Skew/Trips.agda) returnability. Both take Home first.
-- [ ] With **BoundedTrips**, follow one pair of lags through
+- [x] With **BoundedTrips**, follow one pair of lags through
   [excursionCompose](Towers/Skew/Composition.agda) and
   [WithLags](Towers/Skew/Budget.agda). The same proof handles both directions.
   Check the two specializations of [excursionEquiv](Towers/Skew/Excursion/Properties.agda).
@@ -46,7 +46,7 @@ Start with the first unchecked module. Dependencies come first.
 13. [x] [Skew.Interpretability](Towers/Skew/Interpretability.agda)
 14. [x] [Skew.Interpretability.Aligned](Towers/Skew/Interpretability/Aligned.agda)
 15. [x] [Skew.Interpretability.Composition](Towers/Skew/Interpretability/Composition.agda)
-16. [ ] [Skew.BoundedTrips](Towers/Skew/BoundedTrips.agda)
+16. [x] [Skew.BoundedTrips](Towers/Skew/BoundedTrips.agda)
 17. [ ] [Skew.SpotTrip](Towers/Skew/SpotTrip.agda)
 18. [ ] [Skew.BoundedSpotTrips](Towers/Skew/BoundedSpotTrips.agda)
 19. [ ] [Skew.Residual](Towers/Skew/Residual.agda)
