@@ -66,6 +66,24 @@ compositeCannotStayIdle : BoundedSpotTripAt B.composite flagCorrespondence idle 
 compositeCannotStayIdle ((((v , o) , u) , _) , d , _ , _ , p , _) =
   subst Label (sym p) (u (d tt))
 
+open import Towers.Skew.Lag using (identityLag)
+open import Towers.Skew.Lagging.Implementation using (withLags; correspondenceWithLags)
+
+-- Add no new lag to either crossing. Can we now promise that an
+-- immediate return reports only the new departure lag, as we can
+-- for aligned inputs? No. The original departure changed the flag.
+-- Every return still sees true.
+private
+  lagged = withLags B.composite idle idle
+  stillChanged : SkewView.Going.ob lagged
+  stillChanged = (((false , changed) , Category.id Bottom) , refl)
+
+laggedCannotStayIdle : BoundedSpotTripAt lagged
+  (correspondenceWithLags B.composite idle idle flagCorrespondence)
+  idle (identityLag Bottom) stillChanged → ⊥
+laggedCannotStayIdle ((((_ , (((v , o) , u) , _)) , k) , _) , d , _ , _ , p , _) =
+  subst Label (sym p) (u (k (d tt)))
+
 -- Allow the incoming lag in the output budget and the same two
 -- layers work for every realization witness.
 private

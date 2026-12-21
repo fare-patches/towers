@@ -113,11 +113,15 @@ private
   ids {b} = tt
   ids {c} = tt
 
-  trips : ExactTrips partial small small
-  trips = storeBothRecoveries partial small small (finish , finish)
+  up = alignedCorrespondence partial
+  down = alignedCorrespondence (S.converseSpan partial)
+
+  trips : ExactTrips (aligned partial) small small up down
+  trips = storeBothRecoveries (aligned partial) small small up down
+    (alignedObservability partial {small} finish , alignedRealizability partial {small} finish)
 
   observed = trips .fst (((a , (a , tt)) , ≤-refl) , tt) {b} zero-≤
-  resumed = spotTrip (S.converseSpan partial) small small ids
+  resumed = alignedSpotTripWithLags (S.converseSpan partial) small small ids
     (observed .fst)
 
 storedLag : observed .fst .fst .snd ≡ lag

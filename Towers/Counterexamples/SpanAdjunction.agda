@@ -146,7 +146,7 @@ terminationSound DA DC x {z} f terminal =
 -- Allowing simple prefixes still includes the two zero-lag endpoints.
 noExcursionWithLags : (P : Test Silent) (S : Test C) →
   P {tt} {tt} tt → S {true} {true} refl →
-  ExcursionThroughAbstract (withLags encoding P S) → ⊥
+  ExcursionThroughAbstract (withLags paired P S) → ⊥
 noExcursionWithLags P S p s E = true≢false
   (Excursion.takeHome E
     (((true , true) , refl) , s) (((tt , false) , tt) , p) tt)
