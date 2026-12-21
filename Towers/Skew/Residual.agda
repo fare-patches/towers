@@ -1,16 +1,20 @@
 {-
-  What if the concrete computation has already advanced before we
-  ask it to take a particular transition? We can still honor the
-  request if we can continue from here and obtain the same composite transition
-  as the request followed by an allowed extra transition.
+  Reaching a safe point for one request may already have done
+  part of the next. What work remains? A residual tells us how
+  to continue from the current state and account for the request
+  made from the earlier state, up to an allowed overshoot.
 
-  Suppose we asked to copy ten bytes and three have already been
-  copied. Copying the remaining seven suffices. If the first three
-  went to the wrong output stream, there may be no way to catch up.
+  Suppose the next request is to send ten bytes. If the first
+  three have already gone out, send the remaining seven. If all
+  ten have gone out, do nothing. If they went to the wrong client,
+  there may be no residual.
 
-  The remaining work is a residual. We require a commuting square
-  for this particular request. Given one, we can append the recovery
-  needed for observation to both sides without undoing any work.
+  The two ways forward must give the same transition, including
+  observable side effects. This is a commuting square. Given such
+  a square, continueAfterLag uses Returnability to reach a return
+  safe point and translate the work done since the previous advance.
+  Returnability alone cannot supply the square. See Examples.Residual
+  and Counterexamples.BranchChoice.
 -}
 module Towers.Skew.Residual where
 
@@ -37,27 +41,31 @@ module _ {ℓ} (C : Computation {ℓ}) where
     Σ[ y ∈ C.ob ] Σ[ g ∈ C [ x , y ] ] Σ[ q ∈ C [ b , y ] ]
       Q q × (p C.⋆ g ≡ f C.⋆ q)
 
+  -- With no prior advance we can simply do the requested work.
   residualId : (Q : Test C) → (∀ {b} → Q (C.id {b})) →
     ∀ {a b} (f : C [ a , b ]) → Residual Q C.id f
   residualId Q ids f = _ , f , C.id , ids , C.⋆IdL f ∙ sym (C.⋆IdR f)
 
--- For an abstract transition use the same square with the spans exchanged.
+-- The square lives entirely in Away. Exchange the spans to use
+-- the same argument for an abstract request instead of a concrete one.
 module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away) where
   private
     open SkewView I
     module Away = Category Away
 
-  -- r is available where p ended. Translate g from there, appending k.
-  -- The answer covers g ⋆ k. From the requested endpoint the
-  -- extra work is q ⋆ k, so join must combine the Q and S budgets.
+  -- The previous advance p left us at the Away state of x.
+  -- The residual gives p ⋆ g ≡ f ⋆ q. The trip appends k to reach y.
+  -- We bring home an answer for g ⋆ k, since p was already done.
+  -- Relative to the request f, the extra work is q ⋆ k. The proof
+  -- join combines the overshoot budget Q and recovery budget S into T.
   continueAfterLag : {rel : TransitionCorrespondence I} {Q S T : Test Away} →
     ComposableTests {C = Away} Q S T → Returnability I rel S →
-    (r : Going.ob) {a b : Away.ob} (p : Away [ a , Going.awayState r ]) (f : Away [ a , b ]) →
+    (x : Going.ob) {a b : Away.ob} (p : Away [ a , Going.awayState x ]) (f : Away [ a , b ]) →
     Residual Away Q p f →
-    Σ[ o ∈ Coming.ob ] Σ[ g ∈ Away [ Going.awayState r , Coming.awayState o ] ]
-    Σ[ q ∈ Away [ b , Coming.awayState o ] ] T q × (p Away.⋆ g ≡ f Away.⋆ q) ×
-    (Σ[ h ∈ Home [ Going.homeState r , Coming.homeState o ] ] rel r o h g)
-  continueAfterLag join report r p f (_ , g , q , sq , e) with report r g
-  ... | o , k , sk , h , match =
-    o , g Away.⋆ k , q Away.⋆ k , join q k sq sk ,
-    (sym (Away.⋆Assoc p g k) ∙ cong (Away._⋆ k) e ∙ Away.⋆Assoc f q k) , h , match
+    Σ[ y ∈ Coming.ob ] Σ[ work ∈ Away [ Going.awayState x , Coming.awayState y ] ]
+    Σ[ extra ∈ Away [ b , Coming.awayState y ] ] T extra ×
+      (p Away.⋆ work ≡ f Away.⋆ extra) × Answer I rel x y work
+  continueAfterLag join travel x p f (_ , g , q , sq , e) with travel x g
+  ... | y , k , sk , answer =
+    y , g Away.⋆ k , q Away.⋆ k , join q k sq sk ,
+    (sym (Away.⋆Assoc p g k) ∙ cong (Away._⋆ k) e ∙ Away.⋆Assoc f q k) , answer
