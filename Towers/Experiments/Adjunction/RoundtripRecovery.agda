@@ -4,6 +4,11 @@
   by a prescribed advance at the destination. The same advance
   must account for both round trips, whichever side we start on.
 
+  Experimental. The computational motivation remains insufficient.
+  Open question. How does recovery between fixed crossings relate to
+  bisimulation, where matching a transition may also require finding a
+  destination witness?
+
   In Experiments.Adjunction.Examples the machine omits a flag that the debugger
   always reports as set. A round trip may set the flag, but it must
   preserve an independent event. Setting the flag on return cannot

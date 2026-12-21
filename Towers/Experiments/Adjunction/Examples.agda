@@ -4,6 +4,10 @@
   one that loses an event, and check that the first kind of recovery
   can survive composition.
 
+  Experimental. The computational motivation remains insufficient.
+  Open question. Can a bisimulation ignore the flag update while still
+  requiring the other computation to match each event?
+
   A machine need not store a flag if the debugger always reports
   it as set. An independent event still matters. We allow setting
   the flag on return, but the return itself may never add that event.

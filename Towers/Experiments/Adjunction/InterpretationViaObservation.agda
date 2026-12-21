@@ -5,6 +5,10 @@
   what it reports to the desired abstract state. We show that this
   recipe respects changes at both ends of the transition.
 
+  Experimental. The computational motivation remains insufficient.
+  Open question. Could the advance to an observation serve as a sequence
+  of silent steps in a weak bisimulation? What makes those steps silent?
+
   A debugger might find a result in a register on resumption but
   only read it after a store. Arrange to finish the store, interpret
   the entire transition up to that safe point, then account for any

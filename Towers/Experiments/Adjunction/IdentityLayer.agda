@@ -1,6 +1,11 @@
 {-
   The flag example in Counterexamples.IdentityLayer also defeats
   recovery in both directions with an idle abstract budget.
+
+  Experimental. The computational motivation remains insufficient.
+  Open question. Would a bisimulation have to match the flag change
+  allowed by the intermediate slack? Which crossings would relate the
+  resulting states?
 -}
 module Towers.Experiments.Adjunction.IdentityLayer where
 

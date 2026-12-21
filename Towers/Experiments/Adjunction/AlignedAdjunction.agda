@@ -4,6 +4,11 @@
   lets us read every concrete transition between them as an abstract
   one. Interpretability of the reversed span lets us go back.
 
+  Experimental. The computational motivation remains insufficient.
+  Open question. When does interpretability of a span in both directions
+  give a bisimulation? What coverage of destination states would we
+  need?
+
   Suppose two changes of witnesses differ by a bookkeeping bit
   that neither computation sees. We need never choose the bit.
   Either change gives the same translation in both directions.

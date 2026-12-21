@@ -5,6 +5,10 @@
   we must be able to identify the middle work uniquely once the
   extra work at both ends has been included.
 
+  Experimental. The computational motivation remains insufficient.
+  Open question. Could composing bisimulations explain which of our
+  assumptions on the middle computation are necessary?
+
   Think of a bytecode trace with a known prologue and epilogue.
   If every relevant trace splits uniquely into those parts and a
   body, we can recover the body for the source debugger. We need

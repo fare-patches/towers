@@ -4,6 +4,11 @@
   abstract state. Requiring an ordinary adjunction of spans would
   rule out this freedom of representation.
 
+  Experimental. The computational motivation remains insufficient.
+  Open question. Which changes of representation would a bisimulation
+  have to match? Compare that requirement with the adjunction of spans
+  tested here.
+
   Let a single abstract state have two encodings, false and true,
   with no transition between them. We can observe either and resume
   in place. Asking to start in false and finish in true fails even

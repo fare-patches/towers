@@ -5,6 +5,12 @@ transition after translating it to the abstract computation and back?
 We have proofs about this requirement, but no compelling use case yet.
 These modules remain in `make check` and outside the core review.
 
+One question to investigate is how these laws relate to bisimulation.
+Here we fix both crossings before translating a transition. In a
+bisimulation we typically start with related states and must find a
+matching transition and related destination. Which hypotheses bridge
+that gap? Which transitions, including slack, count as observable?
+
 The general [roundtrip law](../../Skew/Excursion.agda) stays in the core.
 [RoundtripRecovery](RoundtripRecovery.agda) asks for recovery in both
 directions, allowing a prescribed advance.

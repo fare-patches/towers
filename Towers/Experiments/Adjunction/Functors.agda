@@ -5,6 +5,10 @@
   procedures give an ordinary adjunction. We also derive what happens
   when the round trip adds a prescribed advance.
 
+  Experimental. The computational motivation remains insufficient.
+  Open question. Under what additional hypotheses would the two functors
+  induce a bisimulation between the computations?
+
   Resuming a debugger and immediately stopping it may set a flag.
   Both ways of accounting for the switch must then include the same
   flag update, even though we asked for no work.

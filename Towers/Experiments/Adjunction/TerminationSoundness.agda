@@ -1,6 +1,11 @@
 {-
   Even exact recovery in both directions permits the premature
   stop proved in Counterexamples.TerminationSoundness.stuckStopsTooSoon.
+
+  Experimental. The computational motivation remains insufficient.
+  Open question. Can a bisimulation relating the initial states survive
+  the missing destination in this example? Compare matching every
+  outgoing transition with recovery at fixed endpoints.
 -}
 module Towers.Experiments.Adjunction.TerminationSoundness where
 
