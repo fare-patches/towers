@@ -58,6 +58,8 @@ module _ {ℓ} {A C : Computation {ℓ}} where
     module Descent (full : isFull I) (agree : isLocallyInjective I) where
       module D = Category fullImage
 
+      -- All lifts project to the same abstract transition. We can
+      -- reconstruct that transition even after forgetting the lift.
       interpret : ∀ {x y} → D.Hom[ x , y ] → A [ abstractState x , abstractState y ]
       interpret {x} {y} f = PT.rec→Set (Category.isSetHom A)
         (λ w → abstractTransition (w .fst))
@@ -70,6 +72,9 @@ module _ {ℓ} {A C : Computation {ℓ}} where
           (λ w v → agree (w .fst) (v .fst) (w .snd ∙ sym (v .snd))))
         (squash₁ (full x y (concreteTransition u)) ∣ u , refl ∣₁)
 
+      -- Reconstructing the effect of a whole run agrees with composing
+      -- the reconstructed effects of its parts. This law concerns the
+      -- abstract transitions. It makes no choices of witness transitions.
       meaning : Functor fullImage A
       meaning .F-ob = F-ob abstractLeg
       meaning .F-hom {x} {y} = interpret {x} {y}

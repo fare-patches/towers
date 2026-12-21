@@ -33,15 +33,27 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C)
          (rel : TransitionCorrespondence I) where
   open DirectionalSkewView I
 
+  -- With r, o and f fixed, some answer exists. Truncation hides both
+  -- the abstract answer and its evidence. Compare HerlihyWing1990 §2.2.
+  -- A linearizability model must also encode legal histories, pending
+  -- operations and real-time order in its notion of an answer.
   WeakInterpretability : Type ℓ
   WeakInterpretability = ∀ r o f → PT.∥ Answer I rel r o f ∥₁
 
+  -- Any two explanations agree on what the recipient saw. They may
+  -- use different writes as evidence. With no explanation at all,
+  -- agreement holds vacuously.
   Agreement : Type ℓ
   Agreement = ∀ r o f (p q : Answer I rel r o f) → p .fst ≡ q .fst
 
+  -- Existence plus agreement determines the abstract transition.
+  -- An observer can reconstruct that transition from r, o and f.
+  -- To replay the particular evidence used, save it or prove uniqueness.
   Interpretability : Type ℓ
   Interpretability = WeakInterpretability × Agreement
 
+  -- Agreement makes the first projection constant across answers. That is
+  -- enough to extract it from the truncation into the abstract hom-set.
   interpret : Interpretability → ∀ r o
     (f : C [ R.concreteState r , O.concreteState o ]) →
     A [ R.abstractState r , O.abstractState o ]
@@ -57,9 +69,14 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C)
 
   -- Now the evidence itself is determined. We still supply r and o.
   -- A concrete state alone need not tell us which witness to use.
+  -- Contractibility gives a chosen answer and identifies every answer
+  -- with it. A bare choice ∀ r o f → Answer I rel r o f would allow
+  -- other answers. It would also need a separate law to respect earlier
+  -- commitments when a run grows (compare Golab2011).
   FaithfulInterpretability : Type ℓ
   FaithfulInterpretability = ∀ r o f → isContr (Answer I rel r o f)
 
+  -- Forget which lift we recovered and retain agreement on its effect.
   faithful→ordinary : FaithfulInterpretability → Interpretability
   faithful→ordinary unique =
     (λ r o f → PT.∣ unique r o f .fst ∣₁) ,

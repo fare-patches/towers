@@ -42,18 +42,34 @@ module _ {ℓ} where
   private variable
     A C : Computation {ℓ}
 
+  -- A lift exists for each concrete run between fixed witnesses.
+  -- Fullness hides the lift. A print service can admit several accounts
+  -- of the same run. An observer who needs one can use SplitFull in
+  -- Towers.Structural. Compare the existence of a legal sequential
+  -- account in HerlihyWing1990 §2.2, subject there to real-time order.
   WeakInterpretability : Implementation A C → Type ℓ
   WeakInterpretability = isFull
 
+  -- Determinacy lets us forget the abstract answer and recover it later.
+  -- All lifts agree on how many copies were printed, even if they group
+  -- the device commands differently. Towers.Interpretation derives the
+  -- abstract transition without selecting a grouping.
   Interpretability : Implementation A C → Type ℓ
   Interpretability I = WeakInterpretability I × isLocallyInjective I
 
+  -- We can also recover the grouping. With the endpoints fixed, the
+  -- concrete transition determines the entire lift, including the
+  -- evidence a metaprogram might inspect when replacing the printer.
   FaithfulInterpretability : Implementation A C → Type ℓ
   FaithfulInterpretability = isFullyFaithful
 
+  -- Full faithfulness recovers arrows between given objects. Embedding
+  -- the object map also recovers each object known to be in its image.
   FullEmbedding : Functor A C → Type ℓ
   FullEmbedding F = isEmbedding (Functor.F-ob F) × Functor.isFullyFaithful F
 
+  -- Apply the test to the concrete leg. We can omit the two endpoint
+  -- witnesses from a log if we know the endpoints are safe points.
   isFullEmbedding : Implementation A C → Type ℓ
   isFullEmbedding I = FullEmbedding (DirectionalView.concreteLeg I)
 
@@ -63,5 +79,9 @@ module _ {ℓ} where
   -- (Skew.Interpretability.Strong.alignedStrongInterpretability).
   -- Other slack tests add a requirement. Even the identity span
   -- can fail it if we may read now or after finishing a store.
+  -- This is a partial functor on the concrete states represented by
+  -- the span. It gives no procedure for deciding membership in that
+  -- domain. Prefix preservation in Golab2011 asks a different question
+  -- about extending an earlier choice.
   StrongInterpretability : Implementation A C → Type ℓ
   StrongInterpretability = isFullEmbedding

@@ -85,15 +85,14 @@ receipt once or twice and end up in the same state. The recipient can
 tell the difference. To capture that difference, the semantics must
 distinguish the transitions and account for the sends.
 
-| Aligned property | What we can recover | Condition on the span |
+| Aligned property | What it guarantees | Condition on the span |
 | --- | --- | --- |
-| Interpretability | The abstract transition | Fullness of $j$ and local injectivity |
-| StrongInterpretability | The lift and both endpoint witnesses | Full embedding of $j$ |
+| WeakInterpretability | Some lift exists for the given endpoints | Fullness of $j$ |
+| Interpretability | We can reconstruct the abstract transition | Fullness of $j$ and local injectivity |
+| FaithfulInterpretability | We can also reconstruct the lift | Full faithfulness of $j$ |
+| StrongInterpretability | We can also recover the witnesses at known safe points | Full embedding of $j$ |
 
-[Both compose](Towers/Interpretability/Properties.agda).
-The proof separates recovery of the lift for fixed witnesses
-(`FaithfulInterpretability`, full faithfulness of $j$) from recovery
-of the endpoint witnesses themselves.
+[All four compose](Towers/Interpretability/Properties.agda).
 Fullness alone guarantees a lift exists, but [two lifts may disagree](Towers/Counterexamples/Confusion.agda).
 An [unused bit on a lift](Towers/Counterexamples/Confusion.agda)
 can prevent faithfulness without changing the abstract answer.
@@ -112,6 +111,31 @@ Faithful interpretability also makes the evidence unique.
 and [recover their aligned definitions](Towers/Skew/Interpretability.agda).
 Use [`Stack.stack U L up down`](Towers/Skew/Coherence/Composition.agda)
 to restrict slack at the interface, or `composeSkew U L` to admit any slack.
+
+### Choosing and remembering an explanation
+
+A proof of mere existence hides the lift.
+For an aligned span, [SplitFull](Towers/Structural.agda) supplies one.
+For a skew excursion, a function returning an [Answer](Towers/Trips.agda)
+supplies the abstract effect and its evidence. Choosing one answer leaves
+other answers possible. Conversely, agreement on the effect lets us
+[compute it](Towers/Interpretation.agda) without choosing the evidence.
+
+**Can we stand by a choice?** Suppose two overlapping writes store 1 and 2
+in a register. Both finish before anyone reads. Either order can explain
+that prefix, but a subsequent read of 1 with no intervening write rules
+out the order that left 2 in the register. Recording that order cannot
+make it extendible. In [the common history](Towers/Skew/Base.agda),
+arrows compose when their witness endpoints match. After an observation,
+continuing may require an observation-to-observation arrow or a bridge
+to a new realization.
+
+[Herlihy and Wing (1990), §2.2](https://www.cs.columbia.edu/~wing/publications/HerlihyWing90.pdf)
+require some legal sequential explanation respecting real-time precedence.
+[Golab, Higham and Woelfel (2011)](https://arxiv.org/abs/1103.4690)
+require a prefix-preserving choice for strong linearizability.
+These are comparisons. Towers would need to model the history constraints
+explicitly. Its strong interpretability concerns recovery of witnesses.
 
 **Why recover the witnesses?** Ordinary interpretability tells us what
 the computation did, given the endpoint witnesses. A reflective computation

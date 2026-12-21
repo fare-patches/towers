@@ -58,20 +58,25 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
 
   -- A concrete state determines at most one witness of each kind.
   -- The two kinds need not give the same abstract state.
+  -- With evidence that the state admits a witness of the requested
+  -- kind, we can reconstruct it. This says nothing about availability.
   UniqueEndpoints : Type ℓ
   UniqueEndpoints = isEmbedding R.concreteState × isEmbedding O.concreteState
 
-  -- up tests slack before observation, down after realization.
-  -- Even for aligned I, these tests matter. With alignedCorrespondence I
-  -- we require the aligned full embedding plus UniqueSlack for up and
-  -- down. Each search may fail, but neither may give two answers.
-  -- With identitySlack for both, the full embedding already implies
-  -- UniqueSlack. See alignedStrongInterpretability below and
-  -- Examples.ObservationPolicies for a policy that breaks uniqueness.
+  -- Faithfulness recovers the answer for fixed endpoints. UniqueEndpoints
+  -- and UniqueSlack let us recover the crossings when we know they exist.
+  -- This differs from preserving a choice as a run grows (Golab2011).
+  --
+  -- up tests slack before observation, down after realization. With
+  -- identitySlack on an aligned span, full embedding already implies
+  -- UniqueSlack (alignedStrongInterpretability). Even an identity layer
+  -- can lose uniqueness if we may read now or after finishing a store.
+  -- See Examples.ObservationPolicies.
   StrongInterpretability : TransitionCorrespondence I → Test C → Test C → Type ℓ
   StrongInterpretability rel up down =
     (UniqueEndpoints × UniqueSlack I up down) × FaithfulInterpretability I rel
 
+  -- Once the caller supplies both endpoints, only the lift is needed.
   strong→faithful : {rel : TransitionCorrespondence I} {up down : Test C} →
     StrongInterpretability rel up down → FaithfulInterpretability I rel
   strong→faithful = snd

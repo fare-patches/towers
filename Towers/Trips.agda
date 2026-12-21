@@ -39,6 +39,9 @@ module Along {ℓ} {Home Away : Computation {ℓ}}
 
   -- Fix both crossings. Bring home a transition h and the evidence
   -- required by rel that h accounts for the transition f away.
+  -- Saving h records the abstract effect. Saving the whole answer
+  -- also retains how we accounted for it. A sequence of saved answers
+  -- forms a history when the witnesses match and the evidence composes.
   Answer : TransitionCorrespondence → (x : Going.ob) (y : Coming.ob) →
     Away [ Going.awayState x , Coming.awayState y ] → Type ℓ
   Answer rel x y f = Σ[ h ∈ Home [ Going.homeState x , Coming.homeState y ] ]
@@ -81,6 +84,10 @@ module Along {ℓ} {Home Away : Computation {ℓ}}
     -- For the converse, translate must supply an answer with evidence
     -- for any given pair of crossings. Apply it to the chosen return.
     -- We need no uniqueness of answers.
+    -- The caller supplies a choice for every interval. Mere existence
+    -- cannot in general furnish the evidence required by Trip. Choices
+    -- made independently need not preserve a previously announced prefix
+    -- of an execution (Golab2011).
     safePointReachability→returnability :
       (∀ x y f → Answer rel x y f) → SafePointReachability S → Returnability rel S
     safePointReachability→returnability translate reach x f with reach x f

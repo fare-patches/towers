@@ -87,13 +87,18 @@ record SkewImplementation {ℓ} (A C : Computation {ℓ}) : Type (ℓ-suc ℓ) w
   going = Pair.realize crossings
   coming = Pair.observe crossings
 
-  -- Keep the actual mixed transition. Existence and agreement of
-  -- answers for a given concrete transition belong to Interpretability.
+  -- A concrete excursion starts at a realization and ends at an
+  -- observation. Keep the history arrow as evidence. Saving just h
+  -- can lose the way the concrete work was grouped into abstract steps.
   correspondence : Trips.Along.TransitionCorrespondence going coming
   correspondence r o h f =
     Σ[ t ∈ W [ atPoint realization r , atPoint observation o ] ]
       (concreteTransition t ≡ f) × (abstractTransition t ≡ h)
 
+  -- In the other direction a chosen history arrow accounts for an
+  -- abstract run between an observation and a realization. It can
+  -- join two concrete excursions when their witness endpoints match.
+  -- Composition in W does not promise that such a bridge exists.
   reverseCorrespondence : Trips.Along.TransitionCorrespondence coming going
   reverseCorrespondence o r f h =
     Σ[ t ∈ W [ atPoint observation o , atPoint realization r ] ]

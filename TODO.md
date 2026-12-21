@@ -132,6 +132,13 @@ They are outside this review and the merge checklist.
 
 ## Questions to revisit
 
+- [ ] Formalize a persistent observer's choices. Compare an actual
+  [Answer](Towers/Trips.agda) for each interval with a choice that
+  preserves earlier commitments. What lets a chosen history continue
+  from an observation, including a possible return to a realization?
+  See [the register example](README.md#choosing-and-remembering-an-explanation) and
+  HerlihyWing1990 and Golab2011 in [towers.bib](towers.bib).
+
 - [x] [Unique slack](Towers/Skew/Interpretability/UniqueSlack.agda) suffices to recover
   endpoint witnesses across layers. Compare [the flag](Towers/Counterexamples/SkewInterpretability.agda)
   and [three observation policies](Towers/Examples/ObservationPolicies.agda)

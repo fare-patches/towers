@@ -65,15 +65,21 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
   -- There might be none. Given mere existence, uniqueness lets
   -- us recover the answer by eliminating propositional truncation.
   -- up and down may use different tests for shortness.
+  -- This matters when reconstructing a crossing. The first three
+  -- interpretability grades already take the chosen crossings, slack
+  -- included, as inputs to the interpretation of a stacked run.
   UniqueSlack : Test C → Test C → Type ℓ
   UniqueSlack up down =
     (∀ c → isProp (NextObservation up c)) ×
     (∀ c → isProp (PreviousRealization down c))
 
+  -- Give the observer an actual choice in each direction at every
+  -- state. Other choices may still give different histories.
   TotalSlack : Test C → Test C → Type ℓ
   TotalSlack up down =
     (∀ c → NextObservation up c) × (∀ c → PreviousRealization down c)
 
+  -- Now both choices are available and can be reconstructed uniquely.
   TotalUniqueSlack : Test C → Test C → Type ℓ
   TotalUniqueSlack up down = TotalSlack up down × UniqueSlack up down
 

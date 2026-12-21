@@ -71,13 +71,20 @@ open R public using () renaming
   ; isLeftTotal to isTotal
   ; isRightTotal to isSurjective
   ; isLocallyLeftTotal to isLocallyTotal
+  -- For fixed endpoints every concrete transition has some lift.
+  -- Propositional truncation hides which lift would explain the run.
   ; isLocallyRightTotal to isFull
   ; SplitLeftTotal to SplitTotal
   ; SplitRightTotal to SplitSurjective
   ; SplitLocallyLeftTotal to SplitLocallyTotal
+  -- Supply a lift for each run. This lets an observer log a choice.
+  -- Other lifts may disagree, and there is no law here relating the
+  -- choice for a composite to earlier choices (compare Golab2011).
   ; SplitLocallyRightTotal to SplitFull
   ; LeftUnique to Injectivity
   ; RightUnique to Functionality
+  -- Two lifts of one concrete run between the same witnesses have
+  -- the same abstract effect. The lifts themselves may differ.
   ; isLocallyLeftUnique to isLocallyInjective
   ; isLocallyRightUnique to isLocallyFunctional
   ; leftUniqueId to injectiveId
@@ -96,9 +103,11 @@ module _ {ℓ} where
   private variable
     A C : Computation {ℓ}
 
+  -- Each concrete run has exactly one lift between given witnesses.
   isFullyFaithful : Implementation A C → Type ℓ
   isFullyFaithful I = Functor.isFullyFaithful (View.awayLeg I)
 
+  -- There is at most one such lift. There may be none.
   isFaithful : Implementation A C → Type ℓ
   isFaithful I = Functor.isFaithful (View.awayLeg I)
 
@@ -108,6 +117,7 @@ module _ {ℓ} where
   faithfulId : isFaithful (idImpl A)
   faithfulId _ _ _ _ e = e
 
+  -- Use the unique lift as the choice. No log of the choice is needed.
   fullyFaithful→splitFull : (I : Implementation A C) → isFullyFaithful I →
     SplitFull I
   fullyFaithful→splitFull I h x y = equivCtr (_ , h x y)
@@ -116,6 +126,7 @@ module _ {ℓ} where
     isFullyFaithful I → isFaithful I
   fullyFaithful→faithful I h = isFullyFaithful→Faithful {F = View.awayLeg I} h
 
+  -- Erase the chosen lift, keeping only the fact that one exists.
   forgetChoice : (I : Implementation A C) → SplitFull I → isFull I
   forgetChoice I choose x y f = ∣ choose x y f ∣₁
 

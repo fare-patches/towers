@@ -63,6 +63,23 @@
     would never be caught "with its pants down" while in the middle of a system call.
     This is an early concrete motivation for observability.}}
 
+@Article{HerlihyWing1990,
+  author={Maurice P. Herlihy and Jeannette M. Wing},
+  title={Linearizability: A Correctness Condition for Concurrent Objects},
+  journal={ACM Transactions on Programming Languages and Systems},
+  volume={12},
+  number={3},
+  pages={463--492},
+  year={1990},
+  doi={10.1145/78969.78972},
+  url={https://www.cs.columbia.edu/~wing/publications/HerlihyWing90.pdf},
+  note={
+    Section 2.2 allows multiple linearizations. Compare the existential
+    guarantee in Towers.Skew.Interpretability.ForPair. A model must
+    also account for pending calls, per-process histories, sequential
+    legality and real-time precedence. See Golab2011 for commitments
+    across prefixes.}}
+
 @Article{Makkai1996,
   author={Michael Makkai},
   title={Avoiding the axiom of choice in general category theory},
@@ -198,6 +215,23 @@
     Towers.Skew.Coherence.Stitching. The history also projects to
     both computations. See the comparison on slide 4 of the CT 2008
     talk (https://www-lmpa.univ-littoral.fr/CT08/slides/Niefield.pdf).}}
+
+@InProceedings{Golab2011,
+  author={Wojciech Golab and Lisa Higham and Philipp Woelfel},
+  title={Linearizable Implementations Do Not Suffice for Randomized Distributed Computation},
+  booktitle={Proceedings of the 43rd Annual ACM Symposium on Theory of Computing},
+  pages={373--382},
+  year={2011},
+  doi={10.1145/1993636.1993687},
+  eprint={1103.4690},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/1103.4690},
+  note={
+    Strong linearizability asks for a prefix-preserving choice of
+    linearizations. Compare HerlihyWing1990. In Towers.Structural,
+    SplitFull supplies a lift for each run without a prefix law.
+    Towers.Skew.Interpretability.Strong concerns reconstructing
+    witnesses and slack.}}
 
 @Misc{Hoffnung2011,
   author={Alexander E. Hoffnung},
