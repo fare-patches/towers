@@ -67,16 +67,17 @@ Start with the first unchecked module. Dependencies come first.
 Read these alongside the claims they test or after the core modules.
 Read shared fixtures where they are used.
 
-1. [ ] [Counterexamples.SkewInterpretability](Towers/Counterexamples/SkewInterpretability.agda)
-2. [ ] [Counterexamples.ExactComposition](Towers/Counterexamples/ExactComposition.agda)
-3. [ ] [Examples.Resumption](Towers/Examples/Resumption.agda)
-4. [ ] [Examples.Residual](Towers/Examples/Residual.agda)
-5. [ ] [Counterexamples.BranchChoice](Towers/Counterexamples/BranchChoice.agda)
-6. [ ] [Counterexamples.SpanAdjunction](Towers/Counterexamples/SpanAdjunction.agda)
-7. [ ] [Examples.DisjointSafePoints](Towers/Examples/DisjointSafePoints.agda)
-8. [ ] [Counterexamples.TerminationSoundness](Towers/Counterexamples/TerminationSoundness.agda)
-9. [ ] [Counterexamples.IdentityLayer](Towers/Counterexamples/IdentityLayer.agda)
-10. [ ] [Examples.Adjunction](Towers/Examples/Adjunction.agda)
+1. [ ] [Examples.Canonical](Towers/Examples/Canonical.agda)
+2. [ ] [Counterexamples.SkewInterpretability](Towers/Counterexamples/SkewInterpretability.agda)
+3. [ ] [Counterexamples.ExactComposition](Towers/Counterexamples/ExactComposition.agda)
+4. [ ] [Examples.Resumption](Towers/Examples/Resumption.agda)
+5. [ ] [Examples.Residual](Towers/Examples/Residual.agda)
+6. [ ] [Counterexamples.BranchChoice](Towers/Counterexamples/BranchChoice.agda)
+7. [ ] [Counterexamples.SpanAdjunction](Towers/Counterexamples/SpanAdjunction.agda)
+8. [ ] [Examples.DisjointSafePoints](Towers/Examples/DisjointSafePoints.agda)
+9. [ ] [Counterexamples.TerminationSoundness](Towers/Counterexamples/TerminationSoundness.agda)
+10. [ ] [Counterexamples.IdentityLayer](Towers/Counterexamples/IdentityLayer.agda)
+11. [ ] [Examples.Adjunction](Towers/Examples/Adjunction.agda)
 
 ### Before merging
 
@@ -113,6 +114,7 @@ Read shared fixtures where they are used.
 
 - [ ] Which lag restrictions let concrete states determine the endpoint
   witnesses after skew composition? Compare [the flag](Towers/Counterexamples/SkewInterpretability.agda)
+  and [three observation policies](Towers/Examples/Canonical.agda)
   with [retaining the lag](Towers/Skew/Canonical/WithLag.agda).
 - [ ] When does the unique interpretation supplied by skew interpretability respect
   earlier observations? Relate moving either switch to the laws of

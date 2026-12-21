@@ -76,6 +76,15 @@ abstract transition at the top. We need no extra bookkeeping to identify
 the realization at the start or the observation at the end. A final
 snapshot alone can still leave the history ambiguous.
 
+Two examples show what we lose without canonicality.
+
+* An [unused bit](Towers/Examples/ObservationWitnesses.agda) gives us
+  different witnesses for the same abstract answer.
+* In [a debugger with a pending store](Towers/Examples/Canonical.agda),
+  the same machine transition can give different abstract answers.
+  Always reading now and always finishing the store are both canonical.
+  If we allow either, we must remember which observation we made.
+
 Two canonical layers can [lose that uniqueness](Towers/Counterexamples/SkewInterpretability.agda)
 if a lower witness admits different intermediate lags.
 [Composition](Towers/Skew/Canonical/Composition.agda) characterizes when we

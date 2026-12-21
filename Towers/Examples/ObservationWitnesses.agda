@@ -2,7 +2,9 @@
   Give every observation an extra bit. Both witnesses report the
   same state. Fix either bit at each end and the transition itself
   is the unique lift. Interpretability is strong, but the unused
-  bit prevents it from being canonical.
+  bit prevents it from being canonical. Unlike the choice of lag
+  in Examples.Canonical, forgetting this bit never changes the
+  abstract state or transition.
 -}
 module Towers.Examples.ObservationWitnesses where
 

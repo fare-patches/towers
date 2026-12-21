@@ -8,7 +8,9 @@
   Suppose a debugger can read a variable now or after the next
   store. If both observations start at the same machine state,
   saving that state alone cannot tell us which one we used.
-  Canonical.WithLag shows what to retain in this case.
+  Examples.Canonical compares three policies for the same store.
+  Canonical.WithLag shows what to retain when the policy permits
+  both choices.
 
   Strong interpretability already determines the answer once we
   supply a realization at the start and an observation at the end.
