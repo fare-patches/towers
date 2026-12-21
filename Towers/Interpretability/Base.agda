@@ -13,6 +13,11 @@
   faithfulness of the concrete leg j. All three fix the endpoint
   witnesses in advance.
 
+  If we only want the number of copies printed, ordinary
+  Interpretability suffices. An unused bit on a safe point witness
+  or on a lift makes the bookkeeping ambiguous even when everyone
+  agrees on the number of copies.
+
   CanonicalInterpretability also makes the witness at each concrete
   safe point unique. This is a full embedding of the concrete leg.
   It does not tell us whether a given state is a safe point. We

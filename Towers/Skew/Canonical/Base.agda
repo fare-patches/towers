@@ -5,6 +5,12 @@
   transition, both endpoint witnesses and the evidence relating
   the transitions. No separate record of those choices is needed.
 
+  Usually we only want the abstract transition. Once we fix the
+  realization and observation, ordinary interpretability gives us
+  that. Ruling out an unused bit in either witness buys us nothing
+  unless we want to reconstruct the witnesses themselves.
+
+  A choice of lag, however, can change the answer.
   Suppose a debugger can read a variable now or after the next
   store. If both observations start at the same machine state,
   saving that state alone cannot tell us which one we used.
@@ -12,10 +18,10 @@
   Canonical.WithLag shows what to retain when the policy permits
   both choices.
 
-  Strong interpretability already determines the answer once we
-  supply a realization at the start and an observation at the end.
-  We also require each concrete state to admit at most one witness
-  of each kind. This says neither that every state is safe nor
+  Strong interpretability makes the evidence unique for fixed
+  witnesses. Canonical interpretability also requires each concrete
+  state to admit at most one realization and at most one observation.
+  This says neither that every state is safe nor
   that a final snapshot tells us which transition led to it.
 
   For an aligned implementation this is equivalent to full embedding

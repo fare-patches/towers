@@ -76,7 +76,11 @@ abstract transition at the top. We need no extra bookkeeping to identify
 the realization at the start or the observation at the end. A final
 snapshot alone can still leave the history ambiguous.
 
-Two examples show what we lose without canonicality.
+**When is canonicality worth requiring?** For ordinary use we want to
+know what the computation did. Once we fix the endpoint witnesses,
+ordinary interpretability already tells us that. Canonicality lets us
+reconstruct the witnesses themselves without saving them separately.
+Whether we need to do so depends on what those witnesses record.
 
 * An [unused bit](Towers/Examples/ObservationWitnesses.agda) gives us
   different witnesses for the same abstract answer.
