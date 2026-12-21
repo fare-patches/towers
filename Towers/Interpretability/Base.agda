@@ -57,8 +57,11 @@ module _ {ℓ} where
   isFullEmbedding : Implementation A C → Type ℓ
   isFullEmbedding I = FullEmbedding (DirectionalView.concreteLeg I)
 
-  -- In an aligned implementation the two crossings use the same
-  -- witnesses. For skew stacks, the choice of slack may distinguish
-  -- witnesses over one state (Counterexamples.SkewInterpretability).
+  -- Aligned composition matches safe points directly. For this
+  -- same span, the skew definition with its induced correspondence
+  -- and identity slack in both directions is equivalent to this one
+  -- (Skew.Interpretability.Strong.alignedStrongInterpretability).
+  -- Other slack tests add a requirement. Even the identity span
+  -- can fail it if we may read now or after finishing a store.
   StrongInterpretability : Implementation A C → Type ℓ
   StrongInterpretability = isFullEmbedding

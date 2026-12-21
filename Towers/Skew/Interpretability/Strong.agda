@@ -59,6 +59,12 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   UniqueEndpoints = isEmbedding R.concreteState × isEmbedding O.concreteState
 
   -- up tests slack before observation, down after realization.
+  -- Even for aligned I, these tests matter. With alignedCorrespondence I
+  -- we require the aligned full embedding plus UniqueSlack for up and
+  -- down. Each search may fail, but neither may give two answers.
+  -- With identitySlack for both, the full embedding already implies
+  -- UniqueSlack. See alignedStrongInterpretability below and
+  -- Examples.ObservationPolicies for a policy that breaks uniqueness.
   StrongInterpretability : TransitionCorrespondence I → Test C → Test C → Type ℓ
   StrongInterpretability rel up down =
     (UniqueEndpoints × UniqueSlack I up down) × FaithfulInterpretability I rel
