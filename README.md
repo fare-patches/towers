@@ -31,8 +31,14 @@ The first span goes from Home on the left to Away on the right.
 By default, the abstract computation $A$ is Home and the concrete computation $C$ is Away.
 In [View](Towers/Implementation.agda),
 $\phi$ is `homeLeg`, $j$ is `awayLeg`, and $O$ is `W`, the computation of witnesses.
-[Skew implementations](Towers/Skew/Base.agda) supply a separate span for
-the return. Both crossings use the departure's choice of Home.
+[Skew implementations](Towers/Skew/Base.agda) select realization and
+observation safe points in a common history. This lets us stitch transitions
+even when the intermediate safe point is of the other kind. For `aligned I`,
+the history is exactly `I` and every witness serves both purposes.
+Supply the history span and two maps into its witnesses, one for each
+kind of safe point. The [four kinds of transition](#the-four-kinds-of-transition)
+all come from that history, including their evidence.
+Use `crossings I` to work with just the [two spans](Towers/Skew/Pair.agda).
 
 When two layers switch at different safe points, the transition between
 those points is **slack**. For example, the bytecode interpreter may
@@ -71,12 +77,14 @@ It does not require every concrete state to be a safe point.
 
 For a [skew implementation](Towers/Skew/Interpretability.agda),
 fix the realization of the input and the observation of the result.
-Ordinary interpretability requires an answer under the specified
-correspondence and agreement on the abstract transition.
+Ordinary interpretability requires a transition between those witnesses
+in the common history for every concrete transition. All such answers
+must agree on the abstract transition.
 Faithful interpretability also makes the evidence unique.
-[Both compose](Towers/Skew/Interpretability/Composition.agda)
-and [recover their aligned definitions](Towers/Skew/Interpretability/Aligned.agda)
-for a shared span with its own correspondence.
+[Both compose](Towers/Skew/Coherence/Interpretation.agda)
+and [recover their aligned definitions](Towers/Skew/Interpretability.agda).
+Use [`Stack.stack U L up down`](Towers/Skew/Coherence/Composition.agda)
+to restrict slack at the interface, or `composeSkew U L` to admit any slack.
 
 **Why recover the witnesses?** Ordinary interpretability tells us what
 the computation did, given the endpoint witnesses. A reflective computation
@@ -105,7 +113,7 @@ What would we lose by discarding a witness we cannot reconstruct?
   Either fixed policy gives strong interpretability.
   If we allow either, we must remember which observation we made.
 
-**[Strong interpretability composes](Towers/Skew/Interpretability/StrongComposition.agda).**
+**[Strong interpretability composes](Towers/Skew/Coherence/Interpretation.agda).**
 Aligned composition matches safe points directly. Skew composition records
 a transition between them. To recover the whole witness we must therefore
 recover that transition too, even when both layers happen to be aligned.
@@ -137,7 +145,7 @@ Returnability also accounts for the whole transition away, including
 the work needed to reach that safe point. The [omitted event](Towers/Counterexamples/Omission.agda)
 shows why the first guarantee alone cannot supply the second.
 
-For skew implementations, start with the two crossings in
+For skew implementations, start with the common history in
 [Skew.Base](Towers/Skew/Base.agda). The [imports in Towers.Skew](Towers/Skew.agda)
 double as a reading guide, with prerequisites first.
 Import `Towers.Skew` for the core theory or individual modules as needed.
@@ -153,6 +161,25 @@ and points out where the hypotheses differ.
 
 See [Naming in Towers](NAMING.md) for conventions and potential ambiguities
 and [Writing in Towers](WRITING.md) for how to explain the formalization.
+
+### The four kinds of transition
+
+[Skew.Base](Towers/Skew/Base.agda) takes a history $A ← W → C$.
+Tag each selected point by its role. A witness usable for both roles
+gets a copy for each. Between any two tagged points, keep every arrow
+of $W$ between their underlying witnesses. This gives $R → R$, $O → O$,
+$R → O$ and $O → R$. [Stitching](Towers/Skew/Coherence/Stitching.agda)
+checks the eight possible triples of roles when we stack layers.
+
+For sets of points, each of the four collections of arrows is itself
+a span of sets via source and target. Take the index category to have
+two objects and exactly one arrow between each ordered pair.
+[Niefield (2010)](https://tac.mta.ca/tac/volumes/24/12/24-12abs.html)
+relates such lax diagrams of spans to categories over the index.
+[Bénabou (2000), §7](https://ncatlab.org/nlab/files/Benabou-DistributorsAtWork.pdf#page=24)
+uses distributors. [Niefield’s slides, p. 4](https://www-lmpa.univ-littoral.fr/CT08/slides/Niefield.pdf#page=4)
+compare the two. In Towers we also keep both projections to $A$ and $C$,
+and the types of points need not be sets.
 
 ## Papers and talks by François-René Rideau
 

@@ -27,19 +27,21 @@
   STORE x was the observation slack and LOAD x the realization slack.
 
   Read the imports below in order, starting with the spans in
-  Towers.Implementation. The two plain imports point to definitions
-  shared with other parts of the theory.
+  Towers.Implementation. Use crossings I to work with the underlying
+  pair alone, for instance to study an alternative translation.
 -}
 module Towers.Skew where
 
 -- How do we switch computations?
 --
 -- Realization takes us from abstract to concrete. Observation brings
--- us back. Base gives each crossing its own span. Excursion asks
+-- us back. Base selects both from a common history. Excursion asks
 -- how translating a transition depends on when we switch.
 -- Roundtrip is an extra law about translating back.
 
+open import Towers.Skew.Pair public using (CrossingPair)
 open import Towers.Skew.Base public
+open import Towers.Skew.Coherence.Roundtrip public
 open import Towers.Skew.Excursion public
 
 -- How do two layers meet?
@@ -53,6 +55,10 @@ import Towers.Comma
 open import Towers.Skew.Excursion.Properties public
 open import Towers.Skew.Composition public
 open import Towers.Skew.Budget public
+-- Stitch the mixed transitions too. Stack.stack takes two slack
+-- tests. composeSkew accepts every middle transition.
+import Towers.Skew.Coherence.Stitching
+open import Towers.Skew.Coherence.Composition public
 
 -- Can we get back, and what happened while we were away?
 --
@@ -62,15 +68,24 @@ open import Towers.Skew.Budget public
 -- observation gives Observability, by realization Realizability.
 
 import Towers.Trips
-open import Towers.Skew.Trips public
+open import Towers.Skew.Trips public renaming
+  (Observability to pairObservability; Realizability to pairRealizability)
+
+open import Towers.Implementation using (Computation)
+module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+  Observability = pairObservability (crossings I) (correspondence I)
+  Realizability = pairRealizability (crossings I) (reverseCorrespondence I)
 
 -- Interpretability fixes both crossings. Every concrete transition
 -- between them must have exactly one abstract answer.
 -- FaithfulInterpretability also determines the transition witness.
 
 open import Towers.Skew.Interpretability public
-open import Towers.Skew.Interpretability.Aligned public
-open import Towers.Skew.Interpretability.Composition public
+open import Towers.Skew.Coherence.Correspondence public
+open import Towers.Skew.Coherence.Interpretation public
+import Towers.Skew.Interpretability.ForPair
+import Towers.Skew.Interpretability.Aligned
+import Towers.Skew.Interpretability.Composition
 
 -- What must we remember for reflection?
 --
@@ -87,8 +102,8 @@ open import Towers.Skew.Slack.Properties public
 -- WithSlack shows what to save when that choice is ambiguous.
 
 open import Towers.Skew.Interpretability.UniqueSlack public
-open import Towers.Skew.Interpretability.Strong public
-open import Towers.Skew.Interpretability.StrongComposition public
+import Towers.Skew.Interpretability.Strong
+import Towers.Skew.Interpretability.StrongComposition
 open import Towers.Skew.Interpretability.WithSlack public
 
 -- How much work may a switch require?

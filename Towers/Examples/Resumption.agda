@@ -25,7 +25,7 @@ open import Cubical.Data.Empty using (⊥)
 open import Cubical.Data.Unit using (Unit; tt)
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span.Base as S
-open import Towers.Skew.Base
+open import Towers.Skew.Pair
 open import Towers.Skew.Trips
 open import Towers.Skew.BoundedSpotTrips
 open import Towers.Implementation
@@ -39,9 +39,9 @@ open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Counterexamples.Fixtures.Events using (Silent; Events)
 
 private
-  open SkewImplementation
+  open CrossingPair
 
-  flag : SkewImplementation Silent Bottom
+  flag : CrossingPair Silent Bottom
   flag .realize .S.Span.apex = Silent
   flag .realize .S.Span.left = 𝟙⟨ Silent ⟩
   flag .realize .S.Span.right .Functor.F-ob _ = true

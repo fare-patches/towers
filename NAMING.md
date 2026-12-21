@@ -7,9 +7,9 @@
   using a concrete computation `C` (notionally below), encoded as a single span of functors
   for both observations (going up) and realizations (going down).
 * [`SkewImplementation A C`](Towers/Skew/Base.agda)
-  a more elaborate notion of implementation uses separate spans for going up and down,
-  with a skew, that works when composing layers of implementation for which observations
-  (respectively realizations) do not align through the composition.
+  selects realization and observation safe points in a common history.
+  They can differ when adjacent layers switch at different points.
+  A [CrossingPair](Towers/Skew/Pair.agda) describes just the two spans.
 
 ## Principles
 

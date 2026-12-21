@@ -1,5 +1,5 @@
 {-
-  We add slack to a skew implementation by extending each
+  We add slack to a pair of crossings by extending each
   observation and realization witness with a short transition
   from the starting state to the safe point of the original
   witness. We include all such extensions.
@@ -41,23 +41,23 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Skew.Base
+open import Towers.Skew.Pair
 open import Towers.Skew.Slack using (identitySlack)
 import Towers.Skew.Slack.Span as Span
 open import Towers.Skew.Trips
 open import Towers.Skew.BoundedSpotTrips using (BoundedSpotTrip; spotTripAfterPrefix; alignedBoundedSpotTrip)
 
-open SkewImplementation
+open CrossingPair
 
-module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away)
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : CrossingPair Home Away)
          (P : Test Home) (S : Test Away) where
   -- Going away, we store a short advance at home (tested by P).
   -- Coming home, we store a short advance away (tested by S).
-  withSlack : SkewImplementation Home Away
+  withSlack : CrossingPair Home Away
   withSlack .going = Span.withSlack (going I) P
   withSlack .coming = Span.withSlack (coming I) S
 
-module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away)
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : CrossingPair Home Away)
          (P : Test Home) (S : Test Away) (rel : TransitionCorrespondence I) where
   private enriched = withSlack I P S
 
@@ -113,7 +113,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away
 
 -- Exchange both the spans and the budgets to go the other way.
 -- The caller supplies the original correspondence in each direction.
-module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C)
+module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C)
          (P : Test A) (S : Test C) (up : TransitionCorrespondence I)
          (down : TransitionCorrespondence (reverseSkew I)) where
   private skew = withSlack I P S

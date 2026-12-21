@@ -15,19 +15,19 @@ open import Cubical.Categories.Instances.BinProduct
 import Cubical.Categories.Span.Base as S
 open import Towers.Counterexamples.Fixtures.Events using (Silent)
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
-open import Towers.Skew.Base
+open import Towers.Skew.Pair
 
-open SkewImplementation
+open CrossingPair
 
 M = Bottom ×C Bottom
 
 mid : Category.ob M
 mid = true , false
 
-upper : SkewImplementation Silent M
+upper : CrossingPair Silent M
 upper = aligned (S.span Silent (𝟙⟨ Silent ⟩) (Constant Silent M mid))
 
-lower : SkewImplementation M Silent
+lower : CrossingPair M Silent
 lower .observe =
   S.span Silent (𝟙⟨ Silent ⟩) (Constant Silent M (false , false))
 lower .realize = S.span Silent (Constant Silent M (true , true)) (𝟙⟨ Silent ⟩)

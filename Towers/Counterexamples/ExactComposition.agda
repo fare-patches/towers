@@ -26,16 +26,16 @@ open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Realizability using (StrongRealizability; liftAlong)
-open import Towers.Skew.Base
+open import Towers.Skew.Pair
 open import Towers.Skew.Slack using (After; bind)
 open import Towers.Skew.SpotTrip using (SameStateSpotTrip)
 import Towers.Skew.Interpretability.StrongComposition as Exact
 open import Towers.Skew.Totality using (TotalObservation)
 
-open SkewImplementation
+open CrossingPair
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : SkewImplementation A M) (L : SkewImplementation M C) where
+         (U : CrossingPair A M) (L : CrossingPair M C) where
   private composeExact = Exact.composeExact U L
 
   private

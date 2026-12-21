@@ -40,13 +40,13 @@ import Cubical.Categories.Span.Base as S
 open import Towers.Implementation
 import Towers.Interpretability as Implementation
 open import Towers.Test
-open import Towers.Skew.Base
+open import Towers.Skew.Pair
 open import Towers.Skew.Budget using (module Budgeted)
 open import Towers.Skew.Slack.Span using (withSlack; withOutputSlack)
 open import Towers.Skew.Interpretability.Strong using (BothLegsFullEmbeddings; UniqueEndpoints)
 
 open Functor
-open SkewImplementation
+open CrossingPair
 
 private
   -- Carry extra data along an embedding without changing it. We
@@ -60,7 +60,7 @@ private
        (cong f , emb (x .fst) (y .fst)) ∙ₑ ΣPath≃PathΣ) .snd
 
 -- The choice of upper layer plays no part in either computation.
-module _ {ℓ} {M C : Computation {ℓ}} (L : SkewImplementation M C) where
+module _ {ℓ} {M C : Computation {ℓ}} (L : CrossingPair M C) where
   RealizationContext : Test M → Computation {ℓ}
   RealizationContext down = DirectionalView.W (withSlack (realize L) down)
 
@@ -68,7 +68,7 @@ module _ {ℓ} {M C : Computation {ℓ}} (L : SkewImplementation M C) where
   ObservationContext up = DirectionalView.W (withOutputSlack (observe L) up)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : SkewImplementation A M) (L : SkewImplementation M C)
+         (U : CrossingPair A M) (L : CrossingPair M C)
          (up down : Test M) where
   private
     module B = Budgeted U L up down

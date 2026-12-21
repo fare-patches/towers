@@ -16,7 +16,7 @@ open import Cubical.Data.Bool using (false)
 open import Cubical.Data.Unit using (tt)
 open import Cubical.Categories.Functor.Base
 open import Towers.Test
-open import Towers.Skew.Base
+open import Towers.Skew.Pair
 open import Towers.Counterexamples.Fixtures.Return using (Bottom; Label)
 open import Towers.Counterexamples.IdentityLayer using (module FlagLayer)
 open FlagLayer

@@ -21,10 +21,10 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
-open import Towers.Skew.Coherence
+open import Towers.Skew.Base hiding (crossings; correspondence; reverseCorrespondence)
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : Coherent A C) where
-  open Coherent I
+module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+  open SkewImplementation I
   private
     module A = Category A
     module C = Category C

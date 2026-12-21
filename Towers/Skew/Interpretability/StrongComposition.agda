@@ -27,22 +27,22 @@ open import Cubical.Categories.Instances.PathPullback using (module PathPullback
 open import Cubical.Categories.Span.Relation using (fullyFaithfulLeftCompose)
 open import Towers.Interpretability using (FullEmbedding) renaming (strongInterpretabilityCompose to alignedCompose)
 open import Towers.Test
-open import Towers.Skew.Base
+open import Towers.Skew.Pair
 open import Towers.Skew.Budget using (module Budgeted)
 open import Towers.Skew.Interpretability.Strong
 open import Towers.Skew.Interpretability.UniqueSlack
 open import Towers.Skew.Trips using (TransitionCorrespondence; compositeCorrespondence)
-open import Towers.Skew.Interpretability using (FaithfulInterpretability)
+open import Towers.Skew.Interpretability.ForPair using (FaithfulInterpretability)
 open import Towers.Skew.Interpretability.Composition using (faithfulInterpretabilityCompose)
 
 open Functor
-open SkewImplementation
+open CrossingPair
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : SkewImplementation A M) (L : SkewImplementation M C) where
+         (U : CrossingPair A M) (L : CrossingPair M C) where
   -- Match realizations from U to L and observations from L to U.
   -- Neither match records an intervening middle transition.
-  composeExact : SkewImplementation A C
+  composeExact : CrossingPair A C
   composeExact .realize = realize U I⋆ realize L
   composeExact .observe = observe L I⋆ observe U
 
@@ -67,7 +67,7 @@ private
       (gf .snd x y) (g .snd (F ⟅ x ⟆) (F ⟅ y ⟆))
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : SkewImplementation A M) (L : SkewImplementation M C)
+         (U : CrossingPair A M) (L : CrossingPair M C)
          (up down : Test M) where
   private
     module B = Budgeted U L up down

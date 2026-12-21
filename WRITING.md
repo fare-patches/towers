@@ -113,7 +113,8 @@ Write the common construction first, then specialize it.
 | Concrete | Abstract | Observe | Realize |
 
 Use `converseSpan` to exchange roles for an aligned implementation and
-`reverseSkew` for a skew one. The latter exchanges two independent spans.
+`reverseSkew` for a skew one. The latter reverses the history span and exchanges
+the two families of safe points.
 In either case state any additional hypotheses in the chosen direction.
 
 * A [trip](Towers/Trips.agda) brings us home. The departure

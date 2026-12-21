@@ -42,7 +42,7 @@ open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Structural using (SplitTotal; SplitSurjective)
 open import Towers.Observation.Base using (Observability)
 open import Towers.Realizability.Base using (Realization)
-open import Towers.Skew.Base
+open import Towers.Skew.Pair
 open import Towers.Comma using (restrictedCommaCompose)
 open import Towers.Skew.Totality
 
@@ -129,8 +129,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
 -- Realization chooses a witness for each abstract input. Observation
 -- chooses one for each concrete input, hence surjectivity once we
 -- turn the observation span around after absorbing the slack.
-module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
-  open SkewImplementation
+module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
+  open CrossingPair
 
   realizationEquiv : (S : Test A) →
     TotalRealization I S ≃ SplitTotal (withSlack (realize I) S)
