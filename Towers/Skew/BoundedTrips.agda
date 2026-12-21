@@ -25,13 +25,13 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Skew.Pair
+open import Towers.Skew.Base
 open import Towers.Skew.Budget using (module Budgeted)
 open import Towers.Skew.Trips
 
-open CrossingPair
+open SkewImplementation
 
-module _ {ℓ} {Home Away : Computation {ℓ}} (I : CrossingPair Home Away) where
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away) where
   open SkewView I
 
   -- For a request f, recovery bounds the extra work k while away.
@@ -65,7 +65,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : CrossingPair Home Away) wher
 
 -- The input and recovery are in the computation we are leaving.
 -- The output describes the whole trip in the one we return to.
-module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   BoundedObservability : TransitionCorrespondence I → Test C → Test A → Test C → Type ℓ
   BoundedObservability = BoundedReturnability I
 
@@ -80,7 +80,7 @@ module _ {ℓ} (C : Computation {ℓ}) where
     y , Category.id C , ids , f , sf , f , sym (Category.⋆IdR C f) , refl
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : CrossingPair A M) (L : CrossingPair M C)
+         (U : SkewImplementation A M) (L : SkewImplementation M C)
          (up down : Test M)
          (hi : TransitionCorrespondence U)
          (lo : TransitionCorrespondence L)
@@ -110,7 +110,7 @@ private
   unrestricted : ∀ {ℓ} (X : Computation {ℓ}) → Test X
   unrestricted X _ = Unit*
 
-  module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C)
+  module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C)
            (rel : TransitionCorrespondence I) (S : Test C) where
     allowAll : Returnability I rel S → BoundedReturnability I rel (unrestricted C) (unrestricted A) S
     allowAll travel r f _ =
@@ -124,7 +124,7 @@ private
       in o , k , sk , h , e
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : CrossingPair A M) (L : CrossingPair M C)
+         (U : SkewImplementation A M) (L : SkewImplementation M C)
          (up down : Test M)
          (hi : TransitionCorrespondence U)
          (lo : TransitionCorrespondence L) where
@@ -151,7 +151,7 @@ record TripBudget {ℓ} (X : Computation {ℓ}) : Type (ℓ-suc ℓ) where
 
 open TripBudget
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C)
+module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C)
          (up : TransitionCorrespondence I)
          (down : TransitionCorrespondence (reverseSkew I))
          (a : TripBudget A) (c : TripBudget C) where
@@ -172,7 +172,7 @@ AcceptsReportAfterRecovery {M = M} receiver sender =
 -- Each layer sets its own middle budget. Neither test has to be
 -- closed under composition. The two directions spend different slack.
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : CrossingPair A M) (L : CrossingPair M C)
+         (U : SkewImplementation A M) (L : SkewImplementation M C)
          (u : TransitionCorrespondence U)
          (uʳ : TransitionCorrespondence (reverseSkew U))
          (l : TransitionCorrespondence L)
@@ -204,7 +204,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
 -- The middle transition includes both interface slack transitions, even at zero work.
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : CrossingPair A M) (L : CrossingPair M C)
+         (U : SkewImplementation A M) (L : SkewImplementation M C)
          (up down : Test M)
          (hi : TransitionCorrespondence U)
          (lo : TransitionCorrespondence L)

@@ -51,9 +51,9 @@ module Towers.Skew.Excursion where
 open import Cubical.Foundations.Prelude
 open import Cubical.Categories.Category
 open import Towers.Implementation
-open import Towers.Skew.Pair
+open import Towers.Skew.Base
 
-open CrossingPair
+open SkewImplementation
 
 module _ {ℓ} {Home Away : Computation {ℓ}}
          (out : Implementation Home Away) (back : Implementation Away Home) where
@@ -127,18 +127,18 @@ Roundtrip Home Away there back advance =
 -- the same arguments to ExcursionAlong, even for an unknown I.
 module Excursion = ExcursionAlong
 Excursion : ∀ {ℓ} {Home Away : Computation {ℓ}} →
-  CrossingPair Home Away → Type ℓ
+  SkewImplementation Home Away → Type ℓ
 Excursion I = ExcursionAlong (going I) (coming I)
 
 module _ {ℓ} {A C : Computation {ℓ}} where
   -- From observation to realization, take a source transition home
   -- to the machine. Going is observation. Coming is realization.
-  ExcursionThroughAbstract : CrossingPair A C → Type ℓ
+  ExcursionThroughAbstract : SkewImplementation A C → Type ℓ
   ExcursionThroughAbstract I = Excursion (reverseSkew I)
 
   -- From realization to observation, take a concrete transition home
   -- to the abstract computation. Going is realization. Coming is observation.
-  ExcursionThroughConcrete : CrossingPair A C → Type ℓ
+  ExcursionThroughConcrete : SkewImplementation A C → Type ℓ
   ExcursionThroughConcrete I = Excursion I
 
 module _ {ℓ} (C : Computation {ℓ}) where

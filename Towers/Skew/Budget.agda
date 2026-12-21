@@ -28,19 +28,19 @@ open import Cubical.Categories.Category
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Comma using (restrictedCommaCompose)
-open import Towers.Skew.Pair
+open import Towers.Skew.Base
 open import Towers.Skew.Excursion
 open import Towers.Skew.Composition
 
-open CrossingPair
+open SkewImplementation
 open Excursion
 
 -- N is the near layer, F the far one. At the interface we test
 -- the slack on the way out and the slack on the way home separately.
 module WithSlack {ℓ} {Home M Away : Computation {ℓ}}
-                (N : CrossingPair Home M) (F : CrossingPair M Away)
+                (N : SkewImplementation Home M) (F : SkewImplementation M Away)
                 (out back : Test M) where
-  composite : CrossingPair Home Away
+  composite : SkewImplementation Home Away
   composite .going = restrictedCommaCompose (going N) (going F) out
   composite .coming = restrictedCommaCompose (coming F) (coming N) back
 
@@ -59,7 +59,7 @@ module WithSlack {ℓ} {Home M Away : Computation {ℓ}}
 -- At home in A we leave by realization. At home in C we leave
 -- by observation. Keep the public budgets in observation, realization order.
 module Budgeted {ℓ} {A M C : Computation {ℓ}}
-                (U : CrossingPair A M) (L : CrossingPair M C)
+                (U : SkewImplementation A M) (L : SkewImplementation M C)
                 (observationSlack realizationSlack : Test M) where
   private
     module FromA = WithSlack U L realizationSlack observationSlack

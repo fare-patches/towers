@@ -43,14 +43,14 @@ open import Towers.Skew.Slack using (identitySlack)
 open import Towers.Skew.Interpretability.UniqueSlack
 open import Towers.Implementation
 import Towers.Interpretability as Implementation
-open import Towers.Skew.Pair
+open import Towers.Skew.Base
 open import Towers.Skew.Trips using (TransitionCorrespondence; alignedCorrespondence)
-open import Towers.Skew.Interpretability.ForPair using (FaithfulInterpretability)
+open import Towers.Skew.Interpretability using (FaithfulInterpretability)
 open import Towers.Skew.Interpretability.Aligned using (alignedFaithfulInterpretability)
 
-open CrossingPair
+open SkewImplementation
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open DirectionalSkewView I
 
   -- A concrete state determines at most one witness of each kind.
@@ -82,7 +82,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
     Implementation.StrongInterpretability (realize I) ×
     Implementation.StrongInterpretability (converseSpan (observe I))
 
-module _ {ℓ} {A C : Computation {ℓ}} (S : CrossingPair A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (S : SkewImplementation A C) where
   open DirectionalSkewView S
   -- With identity slack, keep only the safe point witness and
   -- the path identifying its concrete state with c. The identity

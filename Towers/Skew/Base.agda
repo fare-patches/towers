@@ -1,118 +1,80 @@
 {-
-  Keep observations and realizations in one computation of witnesses.
-  Every transition records what happened on both sides. We can now
-  stitch transitions even when the intermediate safe point is of the
-  other kind. Both accounts of the work survive the stitch.
+  Adjacent layers may have no safe point in common. To observe
+  a machine state at source level, we may have to advance the
+  bytecode computation from a point the machine can report to
+  one the source debugger can read. We call this transition slack.
 
-  Observe a counter, increment it in the abstract computation, realize
-  the result, then let the concrete computation increment it again and
-  observe. The two increments belong to a single change of observation.
-  Stitching a longer history in pieces gives the same witness however
-  we group the pieces. We only compose transitions we already have.
+  Resuming may require more slack to reach a point the machine
+  can realize. Both transitions go forward, so the two crossings
+  need not undo each other.
 
-  An aligned layer uses the same points for both purposes. In general
-  we select two families of points in a span. Restricting to each
-  family gives the two original kinds of transition. Keeping both
-  endpoints free gives the mixed transitions as well.
+  A skew implementation therefore has two independent spans,
+  each with its own apex, one for observation, the other for realization,
+  each with its own witnesses and transition categories, that need not match.
+  Neither direction has to be total.
+  Skew.Interpretability asks how to interpret the concrete transition
+  between a given realization and a given observation. The two spans
+  alone do not specify which abstract transitions account for it.
 
-  This packages the two pairings of ElKaoutit2008 (1.1) as composition
-  in one category, with both projections functorial. See Lack2014.
-  The pairings act between the witness categories. No quotient of
-  crossings or choice of interpretation is needed.
+  The simple special case of an aligned implementation
+  uses the same relation in both directions.
 -}
 module Towers.Skew.Base where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
-open import Cubical.Categories.Span.Base using (Span; converseSpan)
+open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Implementation
-import Towers.Skew.Pair as Pair
-import Towers.Trips as Trips
 
-data Kind : Type where
-  realization observation : Kind
-
-record SkewImplementation {ℓ} (A C : Computation {ℓ}) : Type (ℓ-suc ℓ) where
+-- A departure and a return are independent choices. A machine can
+-- resume from one bytecode safe point and report another.
+--
+-- TODO Find an additional witness that a TransitionCorrespondence
+-- agrees with observation O and realization R. See Skew.Trips for
+-- the flag example. A common history alone does not rule it out.
+record SkewImplementation {ℓ} (Home Away : Computation {ℓ}) : Type (ℓ-suc ℓ) where
   no-eta-equality
   field
-    history : Implementation A C
-  open DirectionalView history public
-  field
-    Point : Kind → Type ℓ
-    atPoint : (k : Kind) → Point k → W.ob
+    going : Implementation Home Away
+    coming : Implementation Away Home
 
-  -- Different names for a point are harmless. We retain every
-  -- transition between the selected points, including its evidence.
-  module At (k : Kind) where
-    open Category
-    open Functor
-    open Span
-    points : Computation {ℓ}
-    points .ob = Point k
-    points .Hom[_,_] x y = W [ atPoint k x , atPoint k y ]
-    points .id = W.id
-    points ._⋆_ = W._⋆_
-    points .⋆IdL = W.⋆IdL
-    points .⋆IdR = W.⋆IdR
-    points .⋆Assoc = W.⋆Assoc
-    points .isSetHom = W.isSetHom
+open SkewImplementation
 
-    includePoint : Functor points W
-    includePoint .F-ob = atPoint k
-    includePoint .F-hom f = f
-    includePoint .F-id = refl
-    includePoint .F-seq _ _ = refl
+module SkewView {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away) =
+  Crossings (going I) (coming I)
 
-    crossing : Implementation A C
-    crossing .apex = points
-    crossing .left = abstractLeg ∘F includePoint
-    crossing .right = concreteLeg ∘F includePoint
+-- Exchange the crossings. Time still goes forward on both sides.
+reverseSkew : ∀ {ℓ} {Home Away : Computation {ℓ}} →
+  SkewImplementation Home Away → SkewImplementation Away Home
+reverseSkew I .going = coming I
+reverseSkew I .coming = going I
 
-  crossings : Pair.CrossingPair A C
-  crossings .Pair.realize = At.crossing realization
-  crossings .Pair.observe = converseSpan (At.crossing observation)
-
-  going = Pair.realize crossings
-  coming = Pair.observe crossings
-
-  -- Keep the actual mixed transition. Existence and agreement of
-  -- answers for a given concrete transition belong to Interpretability.
-  correspondence : Trips.Along.TransitionCorrespondence going coming
-  correspondence r o h f =
-    Σ[ t ∈ W [ atPoint realization r , atPoint observation o ] ]
-      (concreteTransition t ≡ f) × (abstractTransition t ≡ h)
-
-  reverseCorrespondence : Trips.Along.TransitionCorrespondence coming going
-  reverseCorrespondence o r f h =
-    Σ[ t ∈ W [ atPoint observation o , atPoint realization r ] ]
-      (abstractTransition t ≡ h) × (concreteTransition t ≡ f)
-
-open SkewImplementation public using (crossings; correspondence; reverseCorrespondence)
+-- By default the abstract computation is Home and the concrete
+-- computation is Away. We leave with a realization witness r and
+-- return with an observation witness o. Use reverseSkew to start
+-- from the concrete side.
 open SkewImplementation public renaming (going to realize; coming to observe)
-  using ()
-open SkewImplementation using (history; Point; atPoint)
 
-module SkewView {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) =
-  Pair.SkewView (crossings I)
+-- A realization r and an observation o each name two states.
+-- R.concreteState r is where concrete work starts, O.concreteState o
+-- where we read the result. Orient both spans alike to name their legs.
+private
+  module DirectionalCrossing {ℓ} {A C : Computation {ℓ}} (J : Implementation A C) where
+    open Category (View.W J) public
+    open DirectionalView J public
 
-module DirectionalSkewView {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) =
-  Pair.DirectionalSkewView (crossings I)
+module DirectionalSkewView {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+  R O : Computation {ℓ}
+  R = SkewView.Going I
+  O = SkewView.Coming I
+  module R = DirectionalCrossing (realize I)
+  module O = DirectionalCrossing (converseSpan (observe I))
 
--- For an aligned layer, take the original span as the whole history.
--- Each witness can serve either purpose, so even a mixed transition
--- is precisely an original witness transition, with both projections.
-aligned : ∀ {ℓ} {A C : Computation {ℓ}} → Implementation A C → SkewImplementation A C
-aligned I .history = I
-aligned I .Point _ = View.W.ob I
-aligned I .atPoint _ x = x
+module _ {ℓ} {A C : Computation {ℓ}} where
+  aligned : Implementation A C → SkewImplementation A C
+  aligned I .going = I
+  aligned I .coming = converseSpan I
 
--- Exchange the computations and the purposes of their safe points.
--- This transports coherence. Interpretability has its own direction.
-reverseSkew : ∀ {ℓ} {A C : Computation {ℓ}} → SkewImplementation A C → SkewImplementation C A
-reverseSkew I .history = converseSpan (history I)
-reverseSkew I .Point realization = Point I observation
-reverseSkew I .Point observation = Point I realization
-reverseSkew I .atPoint realization = atPoint I observation
-reverseSkew I .atPoint observation = atPoint I realization
+  realizeAligned : (I : Implementation A C) → realize (aligned I) ≡ I
+  realizeAligned I = refl

@@ -17,7 +17,7 @@ open import Cubical.Categories.NaturalTransformation.Base using (idTrans)
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Counterexamples.TerminationSoundness using (module StoppedMachine; stuckFullyFaithful)
 open StoppedMachine
-open import Towers.Skew.Pair using (aligned)
+open import Towers.Skew.Base using (aligned)
 open import Towers.Skew.Slack using (identitySlack)
 open import Towers.Experiments.Adjunction.Base using (AdjunctionUpToSimple)
 open import Towers.Experiments.Adjunction.AlignedAdjunction using (alignedAdjunction)

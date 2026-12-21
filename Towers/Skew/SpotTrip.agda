@@ -27,13 +27,13 @@ open import Cubical.Categories.Category
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Realizability using (WeakRealizability)
-open import Towers.Skew.Pair
+open import Towers.Skew.Base
 open import Towers.Skew.Slack using (identitySlack)
 open import Towers.Skew.Trips
 open import Towers.Skew.Excursion using (Excursion)
 open import Towers.Structural using (SplitTotal)
 
-open CrossingPair
+open SkewImplementation
 
 private
   module _ {ℓ} (Away : Computation {ℓ}) where
@@ -44,7 +44,7 @@ private
     identityAlong {x} p =
       isContrSinglP (λ i → Away [ x , p (~ i) ]) (Category.id Away)
 
-module _ {ℓ} {Home Away : Computation {ℓ}} (I : CrossingPair Home Away) where
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : SkewImplementation Home Away) where
   open SkewView I
 
   -- The caller supplies x. Choose y, recovery d in Away passing S,

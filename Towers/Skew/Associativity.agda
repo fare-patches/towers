@@ -38,7 +38,7 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Comma using (restrictedCommaCompose)
 open import Towers.Skew.Budget
-open import Towers.Skew.Pair
+open import Towers.Skew.Base
 open import Towers.Skew.Trips
 open import Towers.Skew.BoundedTrips
 
@@ -87,12 +87,12 @@ module _ {ℓ} {A M N C : Computation {ℓ}}
 
 -- The two spans associate in opposite orders. Each correspondence witness
 -- retains both intermediate transitions and all three layer proofs.
-open CrossingPair
+open SkewImplementation
 open SpanIso using (forward; backward)
 
 module ShortTripAssociativity {ℓ} {A M N C : Computation {ℓ}}
-    (U : CrossingPair A M) (V : CrossingPair M N)
-    (L : CrossingPair N C) (upM downM : Test M) (upN downN : Test N)
+    (U : SkewImplementation A M) (V : SkewImplementation M N)
+    (L : SkewImplementation N C) (upM downM : Test M) (upN downN : Test N)
     (u : TransitionCorrespondence U)
     (v : TransitionCorrespondence V)
     (l : TransitionCorrespondence L)

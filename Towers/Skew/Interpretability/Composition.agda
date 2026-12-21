@@ -19,18 +19,18 @@ open import Cubical.Data.Sigma
 import Cubical.HITs.PropositionalTruncation as PT
 open import Cubical.Categories.Category
 open import Towers.Implementation
-open import Towers.Skew.Pair
+open import Towers.Skew.Base
 open import Towers.Skew.Trips
 open import Towers.Test
 open import Cubical.Foundations.Equiv using (_≃_; compEquiv; invEquiv)
 open import Towers.Skew.Excursion
 open import Towers.Skew.Budget using (module Budgeted)
-open import Towers.Skew.Interpretability.ForPair
+open import Towers.Skew.Interpretability
 
 open Excursion using (takeHome)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : CrossingPair A M) (L : CrossingPair M C)
+         (U : SkewImplementation A M) (L : SkewImplementation M C)
          (up down : Test M)
          (hi : TransitionCorrespondence U)
          (lo : TransitionCorrespondence L)
@@ -78,7 +78,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     ∃!-compose {Q = λ m h → hi r o h ((d ⋆⟨ M ⟩ m) ⋆⟨ M ⟩ u)}
       (below s v f) (λ w → upper r o ((d ⋆⟨ M ⟩ w .fst) ⋆⟨ M ⟩ u))
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- If the observer defines correctness, its own answer is correct
   -- by construction. An independent specification needs its own proof.
   observedFaithfulInterpretability : (read : ExcursionThroughConcrete I) →
@@ -86,7 +86,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
   observedFaithfulInterpretability read r o f = isContrSingl (read .takeHome r o f)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : CrossingPair A M) (L : CrossingPair M C)
+         (U : SkewImplementation A M) (L : SkewImplementation M C)
          (up down : Test M) (hi : ExcursionThroughConcrete U)
          (lo : ExcursionThroughConcrete L) where
   private module B = Budgeted U L up down

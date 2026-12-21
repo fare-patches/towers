@@ -32,12 +32,12 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Skew.Pair
+open import Towers.Skew.Base
 open import Towers.Skew.Slack using (After; now)
 open import Towers.Comma using (restrictedCommaCompose)
 open import Towers.Skew.Budget using (module Budgeted)
 
-open CrossingPair
+open SkewImplementation
 
 module _ {ℓ} {Home Away : Computation {ℓ}} where
   -- Starting at a, take a transition at home that passes S to a
@@ -78,10 +78,10 @@ module _ {ℓ} {A C : Computation {ℓ}} where
 
   -- On the way up we may advance the concrete computation before observation.
   -- On the way down we may advance the abstract computation before realization.
-  TotalObservation : CrossingPair A C → Test C → Type ℓ
+  TotalObservation : SkewImplementation A C → Test C → Type ℓ
   TotalObservation I = TotalAfter (observe I)
 
-  TotalRealization : CrossingPair A C → Test A → Type ℓ
+  TotalRealization : SkewImplementation A C → Test A → Type ℓ
   TotalRealization I = TotalAfter (realize I)
 
 module _ {ℓ} (C : Computation {ℓ}) where
@@ -135,7 +135,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     equivFun (afterComposeEquiv first middle a) (u , lo x)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : CrossingPair A M) (L : CrossingPair M C)
+         (U : SkewImplementation A M) (L : SkewImplementation M C)
          (up down : Test M) where
   private module B = Budgeted U L up down
 

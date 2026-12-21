@@ -31,11 +31,8 @@ The first span goes from Home on the left to Away on the right.
 By default, the abstract computation $A$ is Home and the concrete computation $C$ is Away.
 In [View](Towers/Implementation.agda),
 $\phi$ is `homeLeg`, $j$ is `awayLeg`, and $O$ is `W`, the computation of witnesses.
-[Skew implementations](Towers/Skew/Base.agda) select realization and
-observation safe points in a common history. This lets us stitch transitions
-even when the intermediate safe point is of the other kind. For `aligned I`,
-the history is exactly `I` and every witness serves both purposes.
-Use `crossings I` to work with just the [two spans](Towers/Skew/Pair.agda).
+[Skew implementations](Towers/Skew/Base.agda) supply a separate span for
+the return. Both crossings use the departure's choice of Home.
 
 When two layers switch at different safe points, the transition between
 those points is **slack**. For example, the bytecode interpreter may
@@ -74,14 +71,12 @@ It does not require every concrete state to be a safe point.
 
 For a [skew implementation](Towers/Skew/Interpretability.agda),
 fix the realization of the input and the observation of the result.
-Ordinary interpretability requires a transition between those witnesses
-in the common history for every concrete transition. All such answers
-must agree on the abstract transition.
+Ordinary interpretability requires an answer under the specified
+correspondence and agreement on the abstract transition.
 Faithful interpretability also makes the evidence unique.
-[Both compose](Towers/Skew/Coherence/Interpretation.agda)
-and [recover their aligned definitions](Towers/Skew/Interpretability.agda).
-Use [`Stack.stack U L up down`](Towers/Skew/Coherence/Composition.agda)
-to restrict slack at the interface, or `composeSkew U L` to admit any slack.
+[Both compose](Towers/Skew/Interpretability/Composition.agda)
+and [recover their aligned definitions](Towers/Skew/Interpretability/Aligned.agda)
+for a shared span with its own correspondence.
 
 **Why recover the witnesses?** Ordinary interpretability tells us what
 the computation did, given the endpoint witnesses. A reflective computation
@@ -110,7 +105,7 @@ What would we lose by discarding a witness we cannot reconstruct?
   Either fixed policy gives strong interpretability.
   If we allow either, we must remember which observation we made.
 
-**[Strong interpretability composes](Towers/Skew/Coherence/Interpretation.agda).**
+**[Strong interpretability composes](Towers/Skew/Interpretability/StrongComposition.agda).**
 Aligned composition matches safe points directly. Skew composition records
 a transition between them. To recover the whole witness we must therefore
 recover that transition too, even when both layers happen to be aligned.

@@ -30,7 +30,7 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Functors.Constant
 open import Cubical.Categories.NaturalTransformation.Base
 open import Towers.Implementation
-open import Towers.Skew.Pair
+open import Towers.Skew.Base
 open import Towers.Experiments.Adjunction.Functors
 open import Towers.Skew.Excursion
 open import Towers.Test

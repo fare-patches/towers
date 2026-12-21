@@ -43,7 +43,7 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Interpretability using (WeakInterpretability; Interpretability; FaithfulInterpretability; faithful→ordinary)
 open import Towers.Interpretation using (module Meaning)
-open import Towers.Skew.Pair
+open import Towers.Skew.Base
 open import Towers.Skew.Excursion
 open import Towers.Experiments.Adjunction.Base
 

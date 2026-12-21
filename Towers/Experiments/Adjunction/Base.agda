@@ -38,13 +38,13 @@ open import Cubical.Categories.NaturalTransformation.Base
 import Cubical.Categories.Span.Base as S
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Skew.Pair
+open import Towers.Skew.Base
 open import Towers.Skew.Excursion
 
-open CrossingPair
+open SkewImplementation
 open Excursion
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   private
     open DirectionalSkewView I
     module A = Category A
@@ -54,7 +54,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
     -- ends at an observation. Here we need the same o and r as on
     -- the way down. Exchange the computations while keeping o first
     -- and r last. Only the abstract destination moves, to that of T r.
-    interpreting : Functor R R → CrossingPair C A
+    interpreting : Functor R R → SkewImplementation C A
     interpreting T .observe = S.converseSpan (observe I)
     interpreting T .realize = S.span R R.concreteLeg (R.abstractLeg ∘F T)
 

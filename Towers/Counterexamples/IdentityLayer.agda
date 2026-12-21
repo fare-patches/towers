@@ -27,7 +27,7 @@ open import Cubical.Categories.Span.Map using (SpanMap)
 open import Towers.Counterexamples.Fixtures.Return using (Bottom; Label)
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Skew.Pair
+open import Towers.Skew.Base
 open import Towers.Comma using (restrictedCommaCompose)
 open import Towers.Skew.Budget
 open import Towers.Skew.BoundedSpotTrips
@@ -36,7 +36,7 @@ open import Towers.Skew.BoundedTrips
 open import Towers.Skew.Slack.Properties using (insertRight)
 
 open SpanMap
-open CrossingPair
+open SkewImplementation
 
 module FlagLayer where
   any idle : Test Bottom

@@ -23,13 +23,13 @@ open import Cubical.Data.Sigma
 import Cubical.HITs.PropositionalTruncation as PT
 open import Cubical.Categories.Category
 open import Towers.Implementation
-open import Towers.Skew.Pair
+open import Towers.Skew.Base
 open import Towers.Skew.Trips
 open import Cubical.Foundations.Equiv using (_≃_; isEquiv; isPropIsEquiv; propBiimpl→Equiv)
 open import Cubical.Foundations.HLevels
   using (∃!-compose; isContrRetract; isPropΠ2; isPropΠ3; isPropΠ5; isPropImplicitΠ2)
 import Towers.Interpretability as Implementation
-open import Towers.Skew.Interpretability.ForPair
+open import Towers.Skew.Interpretability
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open DirectionalView I

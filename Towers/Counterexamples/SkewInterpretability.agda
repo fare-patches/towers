@@ -24,11 +24,11 @@ import Cubical.Categories.Span.Base as S
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Skew.Pair
+open import Towers.Skew.Base
 open import Towers.Skew.Budget
 open import Towers.Skew.Trips
 open import Towers.Skew.SpotTrip
-open CrossingPair
+open SkewImplementation
 
 private
   any : Test Bottom
@@ -46,7 +46,7 @@ private
   unset = (((false , false) , (λ x → x)) , tt)
   changed = (((false , true) , (λ ())) , tt)
 
-open import Towers.Skew.Interpretability.ForPair
+open import Towers.Skew.Interpretability
 open import Towers.Skew.Interpretability.Composition
 open import Towers.Skew.Interpretability.Aligned
 import Towers.Skew.Interpretability.Strong as E

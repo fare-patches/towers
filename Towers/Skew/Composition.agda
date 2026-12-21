@@ -26,30 +26,30 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Comma using (commaCompose)
-open import Towers.Skew.Pair
+open import Towers.Skew.Base
 open import Towers.Skew.Excursion
 
-open CrossingPair
+open SkewImplementation
 open Excursion
 
 module _ {ℓ} {Home M Away : Computation {ℓ}}
-         (U : CrossingPair Home M) (L : CrossingPair M Away) where
+         (U : SkewImplementation Home M) (L : SkewImplementation M Away) where
   private
     module M = Category M
     module Near = SkewView U
     module Far = SkewView L
 
   -- Leave through U then L. Return through L then U.
-  composePair : CrossingPair Home Away
-  composePair .going = commaCompose (going U) (going L)
-  composePair .coming = commaCompose (coming L) (coming U)
+  composeSkew : SkewImplementation Home Away
+  composeSkew .going = commaCompose (going U) (going L)
+  composeSkew .coming = commaCompose (coming L) (coming U)
 
   module _ (D : Excursion U) (E : Excursion L) where
     -- Cross the near layer at v. The slack s in M takes us to o,
     -- where we cross the far layer. E translates h back to M,
     -- ending at r. The slack t takes us to w for the last crossing.
     -- D translates all three parts together. Read ⋆ left to right.
-    excursionCompose : Excursion composePair
+    excursionCompose : Excursion composeSkew
     excursionCompose .takeHome ((v , o) , s) ((r , w) , t) h =
       D .takeHome v w ((s M.⋆ E .takeHome o r h) M.⋆ t)
 
@@ -86,12 +86,12 @@ module _ {ℓ} {Home M Away : Computation {ℓ}}
          D .after v g ((s M.⋆ k) M.⋆ t)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : CrossingPair A M) (L : CrossingPair M C) where
+         (U : SkewImplementation A M) (L : SkewImplementation M C) where
   -- Observing takes us home to A. Realizing takes us home to C.
   observationCompose : ExcursionThroughConcrete U → ExcursionThroughConcrete L →
-    ExcursionThroughConcrete (composePair U L)
+    ExcursionThroughConcrete (composeSkew U L)
   observationCompose = excursionCompose U L
 
   realizationCompose : ExcursionThroughAbstract U → ExcursionThroughAbstract L →
-    ExcursionThroughAbstract (composePair U L)
+    ExcursionThroughAbstract (composeSkew U L)
   realizationCompose hi lo = excursionCompose (reverseSkew L) (reverseSkew U) lo hi
