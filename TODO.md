@@ -6,6 +6,18 @@ A check records a completed discussion. Keep it when a file moves.
 For later changes, list just the part to revisit beside the module
 that uses it. Check off a follow-up once we have discussed it.
 
+### New proofs to review after Skew.Interpretability.Composition
+
+- [ ] [Coherence](Towers/Skew/Coherence.agda) keeps observations and
+  realizations in one span. [Roundtrip](Towers/Skew/Coherence/Roundtrip.agda)
+  shows when a crossing can move across an interval.
+- [ ] [Stitching](Towers/Skew/Coherence/Stitching.agda) proves the four
+  middle equations survive all eight ways of joining intervals.
+  [Composition](Towers/Skew/Coherence/Composition.agda) stacks the layers.
+- [ ] [Correspondence](Towers/Skew/Coherence/Correspondence.agda) recovers
+  the old answers with their evidence. [Interpretation](Towers/Skew/Coherence/Interpretation.agda)
+  derives the excursion laws and transports interpretability through stacking.
+
 ### Changes to revisit
 
 - [x] With **UniqueSlack**, revisit only the identity slack proof in
