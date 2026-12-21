@@ -108,6 +108,21 @@ module _ {ℓ} {Home Away : Computation {ℓ}}
   -- realization point. Even a source identity may require work,
   -- e.g. restoring registers before resumption.
 
+-- Translate a transition there and back. What must survive?
+-- At fixed crossings, we require the original transition followed
+-- by the same prescribed advance for every input. Either computation
+-- can be Home. The two translations need only agree on the type of
+-- transition handed from one to the other.
+--
+-- This is an extra condition. before and after allow a translation
+-- to erase an event (Examples.Adjunction.noSilentReturn).
+Roundtrip : ∀ {ℓ} (Home Away : Computation {ℓ})
+  {x y z : Category.ob Home} {u v : Category.ob Away} →
+  (Home [ x , y ] → Away [ u , v ]) →
+  (Away [ u , v ] → Home [ x , z ]) → Home [ y , z ] → Type ℓ
+Roundtrip Home Away there back advance =
+  ∀ h → back (there h) ≡ h ⋆⟨ Home ⟩ advance
+
 -- Only the two spans matter. Reversing twice supplies exactly
 -- the same arguments to ExcursionAlong, even for an unknown I.
 module Excursion = ExcursionAlong

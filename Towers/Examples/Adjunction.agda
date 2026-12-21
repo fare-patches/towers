@@ -106,14 +106,22 @@ private
 lossyTransformation : ExcursionNaturalTransformation (reverseSkew lossy)
 lossyTransformation = toNaturalTransformation (reverseSkew lossy) eraseEvent
 
--- Try the round trip on the event. The machine sees only its
--- identity, while the allowed advance cannot account for an event.
+-- Both silence and the event become the only concrete transition.
+-- Even an arbitrary function back would have to give that one input
+-- two different answers. One recovery law alone detects the loss.
+noSilentReturn : (there : Events [ tt , tt ] → Silent [ tt , tt ])
+  (back : Silent [ tt , tt ] → Events [ tt , tt ])
+  (advance : Events [ tt , tt ]) → idle {tt} {tt} advance →
+  Roundtrip Events Silent {tt} {tt} {tt} {tt} {tt} there back advance → ⊥
+noSilentReturn there back advance silent recover =
+  true≢false (sym silent ∙ sym (recover true) ∙ recover false)
+
 noSilentRoundtripRecovery :
   (T : Functor Events Events) (δ : NatTrans (𝟙⟨ Events ⟩) T) →
   AdjunctionUpToSimple lossy idle (λ _ → Unit) T δ → ⊥
 noSilentRoundtripRecovery T δ e =
-  true≢false (sym (e .abstractSimple tt) ∙
-    sym (e .abstractRoundtripRecovery tt tt true) ∙ e .abstractRoundtripRecovery tt tt false)
+  noSilentReturn (e .down .takeHome tt tt) (interpretTransition e tt tt)
+    (δ ⟦ tt ⟧) (e .abstractSimple tt) (e .abstractRoundtripRecovery tt tt)
 
 open import Cubical.Foundations.Equiv using (idEquiv; isEquiv)
 open import Cubical.Foundations.Isomorphism using (iso; isoToIsEquiv)

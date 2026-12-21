@@ -78,14 +78,15 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     field
       -- Realize the source transition h from observation o to
       -- realization r, then interpret the transition up to T r.
-      abstractRoundtripRecovery : ∀ o r h →
-        interpretTransition o r (down .takeHome o r h)
-          ≡ h A.⋆ R.abstractTransition (advance ⟦ r ⟧)
-      -- Interpret the concrete transition f first, then realize the result
-      -- directly to T r. The same advance accounts for both recoveries.
-      concreteRoundtripRecovery : ∀ o r f →
-        down .takeHome o (T ⟅ r ⟆) (interpretTransition o r f)
-          ≡ f C.⋆ R.concreteTransition (advance ⟦ r ⟧)
+      abstractRoundtripRecovery : ∀ o r →
+        Roundtrip A C (down .takeHome o r) (interpretTransition o r)
+          (R.abstractTransition (advance ⟦ r ⟧))
+
+      -- Starting in C, interpretation already ends at T r. Realize
+      -- there. The concrete part of the same advance must suffice.
+      concreteRoundtripRecovery : ∀ o r →
+        Roundtrip C A (interpretTransition o r) (down .takeHome o (T ⟅ r ⟆))
+          (R.concreteTransition (advance ⟦ r ⟧))
 
   open AdjunctionUpToSimple
 
