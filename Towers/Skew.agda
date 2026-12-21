@@ -20,7 +20,7 @@
     Base separates observation from realization. Towers.Comma and
     Composition connect adjacent layers through middle transitions.
     Budget restricts the allowed lags. BoundedExcursions counts
-    both lags when translating a transition. Composition.Associativity
+    both lags when translating a transition. Associativity
     shows why regrouping layers preserves the answer.
 
     Totality asks where we can switch. Lagging.Span records
@@ -80,4 +80,4 @@ open import Towers.Skew.Lagging.Implementation public
 open import Towers.Skew.BoundedTrips public
 open import Towers.Skew.SpotTrip public
 open import Towers.Skew.BoundedSpotTrips public
-open import Towers.Skew.Composition.Associativity public
+open import Towers.Skew.Associativity public

@@ -26,7 +26,7 @@
   same answer, including all intermediate work. After regrouping
   the witnesses, Agda proves this by reflexivity.
 -}
-module Towers.Skew.Composition.Associativity where
+module Towers.Skew.Associativity where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism using (Iso)
