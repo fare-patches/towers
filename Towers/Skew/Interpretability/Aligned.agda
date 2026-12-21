@@ -26,7 +26,7 @@ open import Towers.Skew.Base
 open import Towers.Skew.Trips
 open import Cubical.Foundations.Equiv using (_≃_; isEquiv; isPropIsEquiv; propBiimpl→Equiv)
 open import Cubical.Foundations.HLevels
-  using (isContrRetract; isPropΠ2; isPropΠ3; isPropΠ5; isPropImplicitΠ2)
+  using (∃!-compose; isContrRetract; isPropΠ2; isPropΠ3; isPropΠ5; isPropImplicitΠ2)
 import Towers.Interpretability as Implementation
 open import Towers.Skew.Interpretability
 
@@ -63,7 +63,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   alignedStrong : Implementation.StrongInterpretability I →
     StrongInterpretability (aligned I) (alignedCorrespondence I)
   alignedStrong ff x y f =
-    uniqueInStages {Q = λ g h → abstractTransition g ≡ h}
+    ∃!-compose {Q = λ g h → abstractTransition g ≡ h}
       (ff x y .isEquiv.equiv-proof f)
       (λ w → isContrSingl (abstractTransition (w .fst)))
 

@@ -6,7 +6,7 @@ preserved by comparisons in Agda. It builds on [Cubical with spans and comma cat
 ## Checking the proofs
 
 Use Agda 2.8.0. Register `cubical.agda-lib` from the
-[pinned Cubical revision](https://github.com/fare-patches/cubical/tree/6e060dc0af1a7357a760f9117f2c9bd4f8dc58ef) in your Agda libraries file.
+[pinned Cubical revision](https://github.com/fare-patches/cubical/tree/ce507a768571710fbf382e5ffc3da6863a4bbb2d) in your Agda libraries file.
 Cubical is the only dependency. From the repository root, run
 
 ```sh

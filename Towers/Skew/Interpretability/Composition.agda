@@ -12,6 +12,7 @@
 module Towers.Skew.Interpretability.Composition where
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Foundations.HLevels using (∃!-compose)
 open import Cubical.Data.Sigma
 import Cubical.HITs.PropositionalTruncation as PT
 open import Cubical.Categories.Category
@@ -66,12 +67,13 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   -- with evidence. Above, r and o fix the source states. Interpret
   -- the realization lag d, then m, then the observation lag u as
   -- one transition. Both lags are already fixed by the witnesses.
+  -- ∃!-compose puts the source answer h first and keeps m as evidence.
   strongInterpretabilityCompose : StrongInterpretability U hi →
     StrongInterpretability L lo → StrongInterpretability B.composite
       (compositeCorrespondence U L up down hi lo)
   strongInterpretabilityCompose upper below
       (((r , s) , d) , _) (((v , o) , u) , _) f =
-    uniqueInStages {Q = λ m h → hi r o h ((d ⋆⟨ M ⟩ m) ⋆⟨ M ⟩ u)}
+    ∃!-compose {Q = λ m h → hi r o h ((d ⋆⟨ M ⟩ m) ⋆⟨ M ⟩ u)}
       (below s v f) (λ w → upper r o ((d ⋆⟨ M ⟩ w .fst) ⋆⟨ M ⟩ u))
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where

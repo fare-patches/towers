@@ -19,7 +19,6 @@ module Towers.Skew.Interpretability where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
-open import Cubical.Foundations.HLevels using (isContrΣ; isContrRetract)
 import Cubical.HITs.PropositionalTruncation as PT
 open import Cubical.Categories.Category
 open import Towers.Implementation
@@ -61,26 +60,3 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C)
   strong→ordinary unique =
     (λ r o f → PT.∣ unique r o f .fst ∣₁) ,
     (λ r o f p q → cong fst (isContr→isProp (unique r o f) p q))
-
--- If the intermediate answer m with evidence p is unique, and
--- given that pair the final answer h with evidence q is unique,
--- then the final answer together with all its evidence is unique.
---
--- For example, we interpret machine work as bytecode m, then as
--- source h. Cubical's isContrΣ gives ((m , p) , h , q) in that
--- order. Answer puts h first so callers can read it without knowing
--- how many layers produced it. The intermediate transition belongs
--- to the evidence. We use isContrRetract to reorder the same data
--- as (h , m , p , q), without losing uniqueness.
---
--- This rearrangement of dependent pairs is independent of
--- implementations and is a candidate for upstreaming to Cubical.
-uniqueInStages : ∀ {ℓ} {M H : Type ℓ} {P : M → Type ℓ}
-  {Q : M → H → Type ℓ} →
-  isContr (Σ[ m ∈ M ] P m) →
-  ((w : Σ[ m ∈ M ] P m) → isContr (Σ[ h ∈ H ] Q (w .fst) h)) →
-  isContr (Σ[ h ∈ H ] Σ[ m ∈ M ] P m × Q m h)
-uniqueInStages first second =
-  isContrRetract (λ { (h , m , p , q) → (m , p) , h , q })
-    (λ { ((m , p) , h , q) → h , m , p , q }) (λ _ → refl)
-    (isContrΣ first second)
