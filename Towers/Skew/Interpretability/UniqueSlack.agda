@@ -33,22 +33,31 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Budget using (module Budgeted)
-open import Towers.Skew.Totality using (DirectPrefix)
-
-open SkewImplementation
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open DirectionalSkewView I
 
-  -- From c, which observation can we reach?
-  NextObservation : Test C → Category.ob C → Type ℓ
-  NextObservation = DirectPrefix (observe I)
+  -- We interrupt the concrete computation at state c.
+  -- Read each answer as a triple (witness, slack, budget evidence).
+  -- “Next” and “previous” allow zero slack and imply no minimality.
 
-  -- Which realization could have led to c? The transition still
-  -- runs forward. We fix its destination instead of its source.
+  -- Where can we observe? Start at c and advance to the safe
+  -- point where o tells us how to read the abstract state.
+  -- This spells out DirectPrefix (observe I) from Skew.Totality.
+  NextObservation : Test C → Category.ob C → Type ℓ
+  NextObservation up c =
+    Σ[ o ∈ O.ob ]
+    Σ[ slack ∈ C [ c , O.concreteState o ] ]
+    up slack
+
+  -- How could we have reached c? The realization r tells us
+  -- where the abstract computation resumed in the concrete one.
+  -- The slack takes us from that safe point forward to c.
   PreviousRealization : Test C → Category.ob C → Type ℓ
   PreviousRealization down c =
-    Σ[ r ∈ R.ob ] Σ[ f ∈ C [ R.concreteState r , c ] ] down f
+    Σ[ r ∈ R.ob ]
+    Σ[ slack ∈ C [ R.concreteState r , c ] ]
+    down slack
 
   UniqueSlack : Test C → Test C → Type ℓ
   UniqueSlack up down =
