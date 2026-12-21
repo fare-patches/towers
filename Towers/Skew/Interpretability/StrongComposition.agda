@@ -13,6 +13,9 @@
   witness has at most one extension in its direction. Evidence that
   the lag meets its budget counts as part of the choice.
 
+  DeterministicLags gives a condition we can check on each layer
+  separately and proves that the stack inherits it.
+
   We also test full embeddings of the two concrete legs separately.
   These compose when the middle states must coincide. With lag,
   InterfaceEmbeddings requires unique extensions of transitions

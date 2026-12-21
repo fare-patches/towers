@@ -45,7 +45,9 @@
     Interpretability.Strong asks when the concrete transition suffices
     to interpret it without separately recording the endpoint
     witnesses. Interpretability.StrongComposition tests when we can forget
-    the lag. Interpretability.WithLag describes what we retain otherwise.
+    the lag. Interpretability.DeterministicLags proves that strong
+    interpretability with deterministic lags composes.
+    Interpretability.WithLag describes what we retain otherwise.
 
     Trips asks whether we can always reach a safe point and return.
     Observability and Realizability are the two directions of
@@ -69,6 +71,7 @@ open import Towers.Skew.Lagging.Span public
 open import Towers.Skew.Lagging.Properties public
 open import Towers.Skew.Interpretability.Strong public
 open import Towers.Skew.Interpretability.StrongComposition public
+open import Towers.Skew.Interpretability.DeterministicLags public
 open import Towers.Skew.Interpretability.WithLag public
 open import Towers.Skew.Excursion public
 open import Towers.Skew.Excursion.Properties public

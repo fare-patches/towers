@@ -102,7 +102,17 @@ What would we lose by discarding a witness we cannot reconstruct?
 Two strongly interpretable layers can [lose that uniqueness](Towers/Counterexamples/SkewInterpretability.agda)
 if a lower witness admits different intermediate lags.
 [StrongComposition](Towers/Skew/Interpretability/StrongComposition.agda) characterizes when we
-can forget the lag. [WithLag](Towers/Skew/Interpretability/WithLag.agda) shows
+can forget the lag.
+
+**Strong interpretability with [deterministic lags](Towers/Skew/Interpretability/DeterministicLags.agda) composes.**
+From each concrete state, allow at most one way forward to an observation
+and at most one way back to a realization. Each choice includes the safe
+point witness, the transition and its budget evidence. Use the upper
+layer's tests at the interface. The stack inherits the lower layer's
+tests and the same uniqueness guarantee. If both layers always admit
+both choices, so does the stack.
+
+[WithLag](Towers/Skew/Interpretability/WithLag.agda) shows
 when keeping the lower witness, lag and budget evidence suffices to
 determine the upper witness.
 
