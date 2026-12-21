@@ -1,8 +1,9 @@
 {-
-  We add lags to a skew implementation by storing an advance
-  in each observation and realization. Each witness records how
-  to reach a safe point from the current state and includes the
-  original witness there. For an aligned input, use aligned I.
+  We add lags to a skew implementation by extending each
+  observation and realization witness with a short transition
+  from the current state to the safe point of the original
+  witness. We include all such extensions, leaving both
+  computations unchanged.
 
   This lets us make every concrete state observable, every
   abstract state realizable, or both, provided we can always
