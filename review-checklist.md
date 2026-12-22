@@ -29,8 +29,7 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 - [x] [Return](Towers/Return.agda) — Returning after work Away, including any permitted continuation.
 - [x] [Observability](Towers/Observability.agda)
 - [x] [Realizability](Towers/Realizability.agda)
-
-Regular composition is defined in `Implementation`. Its preservation proofs follow `Skew.Composition` below.
+- [ ] [Composition](Towers/Composition.agda) — When do observability and weak realizability survive ordinary span composition?
 
 ## 2. Skew implementations
 
@@ -38,7 +37,7 @@ Regular composition is defined in `Implementation`. Its preservation proofs foll
 
 - [x] [Skew.Base](Towers/Skew/Base.agda) — Includes the two crossing spans and their inclusions into the bridge.
 - [x] [Skew.Composition](Towers/Skew/Composition.agda) — Build the composite bridge and its observation and realization points.
-- [ ] [Composition](Towers/Composition.agda) — Recover the regular composition laws by eliminating slack.
+- [ ] [Skew.Comparison](Towers/Skew/Comparison.agda) — Complete a skew roundtrip to a regular run by eliminating slack.
 
 ### Slack and totality
 

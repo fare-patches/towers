@@ -33,6 +33,7 @@ module Towers.Skew where
 -- A single bridge supplies all four kinds of transition.
 open import Towers.Skew.Base public
 open import Towers.Skew.Composition public
+open import Towers.Skew.Comparison public using (module Exact)
 
 -- How far must we advance to reach a crossing point? What information
 -- can we recover if we keep that advance?
