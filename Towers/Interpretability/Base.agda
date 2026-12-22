@@ -1,52 +1,48 @@
 {-
-  The main soundness property of an implementation is some form of
-  Interpretability. Every sequence of observable effects from executing
-  the concrete computation (inputs, outputs, printouts, packets emitted
-  or received, missiles launched, etc.) must be interpretable as a valid
-  effect that could have been observed had the abstract computation
-  been running "directly".
+  The main soundness property of an implementation is some form of Interpretability:
+  Every sequence of observable effects from executing the concrete computation
+  (inputs, outputs, printouts, packets emitted or received, missiles launched, etc.)
+  must be interpretable as a valid effect that could have been observed
+  had the abstract computation been running "directly".
 
-  Different users may want different variants of Interpretability
-  depending on their application. There is no one-size-fits-all.
+  There are many different variants of Interpretability, that different users
+  may be interested in depending on their application, with no one-size-fits-all.
   These variants come in different strengths, sometimes incomparable,
   with the usual tradeoff that stronger guarantees tend to cost more.
 
   WeakInterpretability means that given initial and final bridge states,
   there always exists some explanation of how a concrete transition
   between their concrete states implements an abstract transition
-  between their abstract states. You needn't be able to produce it.
+  between their abstract states. But you can't see any details.
 
-  Consider the optical illusion of a spinning dancer. Watching her
-  silhouette, you might not be able to tell if she was looking front left
-  and spun a quarter turn clockwise or looking back left and spun a
-  quarter turn counterclockwise. Your understanding of which way she
-  turns might change as you keep watching, or disagree with that of
-  other observers. If the abstract computation only specified that the
-  dancer should spin, either reading is legitimate. The implementation
-  itself needn't remember which is which.
+  Consider an abstract computation the specification of which being that
+  it will draw the silhouette of a dancer that keeps spinning at constant speed,
+  without specifying which way. A concrete computation could have the
+  same output as in Nobuyuki Kayahara's famous optical illusion and call it a day.
+  From your WeakInterpretability function, the bridge states and the concrete transaction,
+  you might not be able to tell whether she was looking front left and spun a turn clockwise
+  or looking back left and spun a turn counterclockwise. Your understanding of which way she
+  turns might change as you keep watching, or disagree with that of other observers.
+  Either reading is legitimate. The implementation itself needn't remember which is which,
+  because you only asked for WeakInterpretability.
 
-  There is a catch. WeakInterpretability lets you specify BOTH bridge
-  states. If you can read the same silhouette two ways, even a concrete
-  transition that does nothing must admit an explanation taking you
-  from one reading to the other. Does the abstract computation allow it?
+  With SplitWeakInterpretability, given the two bridge states and the concrete transition,
+  you get a bridge transition explaining what you saw.
+  Different choices of SplitWeakInterpretability may give different explanations.
+  If you want to know later which one you got, you may have to remember it.
+  And if you interpret the last frame of one clip differently
+  when it becomes the first frame of the next, your two explanations needn't fit together.
+  See Observability for how to carry the previous interpretation forward.
 
-  With SplitWeakInterpretability, given the two bridge states and the
-  concrete transition, you get a bridge transition explaining what you
-  saw. Different choices of SplitWeakInterpretability may give different
-  explanations. If you want to know later which one you got, you may
-  have to remember it. And if you interpret the last frame of one clip
-  differently when it becomes the first frame of the next, your two
-  explanations needn't fit together. See Observability for how to carry
-  the previous interpretation forward.
+  With vanilla Interpretability, everyone who agrees on the initial and final bridge states
+  agrees on what the concrete transition means.
+  Assuming the abstract transition identifies which way the dancer spun,
+  we can recover that direction.
+  It's the variant of Interpretability that most people will want by default.
 
-  With vanilla Interpretability, everyone who agrees on the initial and
-  final bridge states agrees on what the concrete transition means.
-  If the abstract transition records which way the dancer spun, we can
-  recover that direction.
-
-  With SplitInterpretability, you additionally get a transcript of the
-  dance, in as much detail as the bridge records. You can inspect that
-  transcript or use it in other reflective computations.
+  With SplitInterpretability, you additionally get a transcript of the dance,
+  includeing all abstract details, and any additional details the bridge records,.
+  You can inspect that transcript or use it in other reflective computations.
 
   With FaithfulInterpretability, the concrete transition and the initial
   and final bridge states uniquely determine the bridge transition and
