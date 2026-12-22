@@ -19,7 +19,7 @@ open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Realizability
-open import Towers.Return using (Observability)
+open import Towers.Observability using (Observability)
 open import Cubical.Categories.Functor.Modal using (SplitFull)
 open import Towers.Progress.Base
 

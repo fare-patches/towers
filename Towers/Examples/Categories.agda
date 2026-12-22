@@ -35,7 +35,7 @@ open import Towers.Interpretability.Properties using (interpretabilityDecoration
 open import Cubical.Categories.Span.Relation using (SplitLeftTotal; module TotalityLaws)
 open import Cubical.Modalities.Family using (identityFamily)
 open import Towers.Test using (SimpleComputation)
-open import Towers.Observation.Composition
+open import Towers.Composition
   using (observableAndStronglyRealizableDecoration)
 
 module _ {ℓ : Level} where

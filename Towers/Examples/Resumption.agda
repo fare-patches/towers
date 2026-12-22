@@ -31,7 +31,7 @@ import Towers.Skew.Crossings as K
 open import Towers.Skew.Trips
 open import Towers.Skew.BoundedSpotTrips
 open import Towers.Implementation
-open import Towers.Realizability.Properties using (weaklyRealizableId)
+open import Towers.Realizability using (weaklyRealizableId)
 open import Towers.Return using (returnableId)
 open import Towers.Test using (Test)
 open import Towers.Skew.SpotTrip

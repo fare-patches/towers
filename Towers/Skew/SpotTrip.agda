@@ -117,7 +117,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : JourneyPair Home Away) where
   -- from the return witness y. Weak realizability lifts f to g but
   -- may overshoot by any k. Only the initial work h in Home pays Q.
   spotTripThenWeakLift : {Q : Test Home} → SameStateSpotTrip Q →
-    Simple.WeakRealizability (coming I) → (x : Going.ob) {z : Category.ob Away} →
+    Simple.Returnability (converseSpan (coming I)) (anyTransition Away) → (x : Going.ob) {z : Category.ob Away} →
     (f : Away [ Going.awayState x , z ]) →
     Σ[ y ∈ Coming.ob ] Σ[ p ∈ Coming.awayState y ≡ Going.awayState x ]
     Σ[ h ∈ Home [ Going.homeState x , Coming.homeState y ] ] Q h ×

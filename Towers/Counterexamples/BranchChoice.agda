@@ -26,8 +26,8 @@ import Cubical.Categories.Span as S
 open import Towers.Implementation
 open import Cubical.Data.Unit using (Unit; tt; tt*)
 open import Towers.Test using (Test)
-open import Towers.Realizability.Base using (StrongRealizabilityForAllTransitions)
-open import Towers.Return using (Observability)
+open import Towers.Realizability using (StrongRealizabilityForAllTransitions)
+open import Towers.Observability using (Observability)
 open import Towers.Skew.Slack.Span
 open import Towers.Examples.Fixtures.Residual
 open import Towers.Progress.Base

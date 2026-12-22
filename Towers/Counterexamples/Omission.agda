@@ -14,7 +14,8 @@ open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
 open import Towers.Implementation using (Implementation)
 open import Cubical.Categories.Functor.Properties using (isFullyFaithful→Full)
-open import Towers.Observation using (SafePointReachability; Observability)
+open import Towers.Return using (SafePointReachability)
+open import Towers.Observability using (Observability)
 open import Towers.Counterexamples.Fixtures.Events
 
 private

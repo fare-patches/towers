@@ -28,15 +28,13 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 ### Observing and realizing states and transitions
 
 - [x] [Test](Towers/Test.agda)
+- [ ] [Crossability](Towers/Crossability.agda) — Exact crossings and trips with a continuation.
 - [x] [Return](Towers/Return.agda) — Shared by simple and skew implementations.
-- [ ] [Realizability.Base](Towers/Realizability/Base.agda)
+- [ ] [Observability](Towers/Observability.agda)
+- [ ] [Realizability](Towers/Realizability.agda)
 - [ ] [Lifting](Towers/Lifting.agda)
-- [ ] [Realizability.Properties](Towers/Realizability/Properties.agda)
-- [Realizability](Towers/Realizability.agda)
 - [ ] [Paths](Towers/Paths.agda)
-- [ ] [Observation.Properties](Towers/Observation/Properties.agda)
-- [ ] [Observation.Composition](Towers/Observation/Composition.agda)
-- [Observation](Towers/Observation.agda)
+- [ ] [Composition](Towers/Composition.agda)
 
 ### Progress, traces and liveness
 

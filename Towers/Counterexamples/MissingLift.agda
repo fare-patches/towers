@@ -10,7 +10,7 @@ open import Cubical.Data.Empty using (⊥; isProp⊥)
 open import Cubical.Data.Unit using (Unit; tt; isPropUnit)
 open import Cubical.Data.Sigma
 open import Towers.Implementation using (_I⋆_)
-open import Towers.Return using (Observability)
+open import Towers.Observability using (Observability)
 open import Towers.Counterexamples.Fixtures.Return
 
 lowerObservable : Observability lower (λ _ → Unit)

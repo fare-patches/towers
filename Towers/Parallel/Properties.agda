@@ -12,8 +12,9 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Realizability.Base
-open import Towers.Observation
+open import Towers.Realizability
+open import Towers.Observability using (Observability)
+open import Towers.Return using (extendAlong)
 open import Towers.Parallel.Base
 
 module _ {ℓ} where

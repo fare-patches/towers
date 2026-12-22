@@ -18,7 +18,7 @@
   with that slack. For realization the layers trade places.
 
   This tells us which states we can reach. Observability in
-  Towers.Observation also accounts for the effects of the transition
+  Towers.Observability also accounts for the effects of the transition
   since a previous observation.
 -}
 module Towers.Skew.Totality where

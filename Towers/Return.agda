@@ -19,49 +19,33 @@ module Towers.Return where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
+open import Cubical.Data.Nat using (ℕ)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Implementation
 open import Towers.Test
 
--- A return point names a state of the bridge. We need no separate
--- transition structure on the points, since the bridge supplies it.
-module To {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
-          {R : Type ℓ} (arrive : R → Journey.B.ob I) where
-  open Journey I
-
-  -- From z, choose a return point and a simple transition to it.
-  Recovery : Test Away → Category.ob Away → Type ℓ
-  Recovery S z = Σ[ y ∈ R ] Σ[ k ∈ Away [ z , awayState (arrive y) ] ] S k
-
-  -- We left at x and took f. The bridge transition g must account
-  -- for f followed by the recovery k. The result at home is homeTransition g.
-  Trip : Test Away → (x : B.ob) {z : Category.ob Away} →
-    Away [ awayState x , z ] → Type ℓ
-  Trip S x {z} f =
-    Σ[ y ∈ R ] Σ[ g ∈ B [ x , arrive y ] ] Σ[ k ∈ Away [ z , awayState (arrive y) ] ]
-      S k × (awayTransition g ≡ (f ⋆⟨ Away ⟩ k))
-
-  -- We must be able to return after any transition starting at x.
-  ReturnabilityFrom : Test Away → B.ob → Type ℓ
-  ReturnabilityFrom S x =
-    {z : Category.ob Away} (f : Away [ awayState x , z ]) → Trip S x f
+import Towers.Crossability as Cross
 
 module Between {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
                {D R : Type ℓ} (depart : D → Journey.B.ob I) (arrive : R → Journey.B.ob I) where
   open Journey I
-  open To I arrive public
+  open Cross.Between I depart arrive public
 
-  -- The caller may choose any of the designated departure points.
-  Returnability : Test Away → Type ℓ
-  Returnability S = (x : D) → ReturnabilityFrom S (depart x)
+  -- Both tests apply to the same continuation. We may require, for
+  -- instance, no further output and at most a hundred instructions.
+  BudgetedReturnability : Test Away → Test Away → Type ℓ
+  BudgetedReturnability S budget = Returnability (λ k → S k × budget k)
 
-  -- Can we reach a return point, even if we cannot explain the trip?
-  SafePointReachability : Test Away → Type ℓ
-  SafePointReachability S = (x : D) {z : Category.ob Away} →
-    Away [ awayState (depart x) , z ] → Recovery S z
+  -- A single bound must suffice however long we ran before stopping.
+  BoundedReturnability : Test Away → (∀ {x y} → Away [ x , y ] → ℕ) → Type ℓ
+  BoundedReturnability S cost = Σ[ n ∈ ℕ ] BudgetedReturnability S (within {C = Away} cost n)
 
   module _ {S : Test Away} where
+    forgetBound : (budget : Test Away) → BudgetedReturnability S budget → Returnability S
+    forgetBound budget travel x f with travel x f
+    ... | y , g , k , (sk , _) , e = y , g , k , sk , e
+
     -- Precompose the departure map with any function, keeping the same
     -- returns. For example, use fst to require evidence at departure.
     restrict : {D′ : Type ℓ} (select : D′ → D) → Returnability S →
@@ -89,23 +73,28 @@ module Simple {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) =
 
 open Simple public
 
+-- When two layers meet, one may name the starting state differently.
+-- Transport the request along their agreement p, keeping its end fixed.
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) where
+  open Journey I
+
+  extendAlong : {isSimple : Test Away} → Returnability I isSimple →
+    (x : B.ob) {m z : Category.ob Away} (p : awayState x ≡ m) (h : Away [ m , z ]) →
+    Σ[ y ∈ B.ob ] Σ[ g ∈ B [ x , y ] ] Σ[ k ∈ Away [ z , awayState y ] ]
+      isSimple k × PathP (λ i → Away [ p i , awayState y ]) (awayTransition g) (h ⋆⟨ Away ⟩ k)
+  extendAlong {isSimple} ext x {z = z} = J (λ m p → (h : Away [ m , z ]) →
+    Σ[ y ∈ B.ob ] Σ[ g ∈ B [ x , y ] ] Σ[ k ∈ Away [ z , awayState y ] ]
+      isSimple k × PathP (λ i → Away [ p i , awayState y ]) (awayTransition g) (h ⋆⟨ Away ⟩ k))
+    (ext x)
+
 -- On either side of the identity bridge, return immediately after f.
 -- The test need only accept doing nothing.
 returnableId : ∀ {ℓ} (X : Computation {ℓ}) (S : Test X) →
   (∀ {x} → S (Category.id X {x})) → Returnability (idImpl X) S
 returnableId X S idle x {z} f = z , f , Category.id X , idle , sym (Category.⋆IdR X f)
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
-  -- Return from concrete execution to the abstract computation.
-  Observability = Returnability I
-
-  -- Exchange Home and Away to return from abstract execution.
-  Realizability = Returnability (converseSpan I)
-
-  -- The caller requests a prefix h. We may continue arbitrarily far
-  -- beyond it, even producing further output. The bridge must still
-  -- account for h followed by the entire continuation.
-  WeakRealizability = Realizability (anyTransition A)
-
-  ObservabilityAndRealizability : Test A → Test C → Type ℓ
-  ObservabilityAndRealizability P S = Observability S × Realizability P
+-- Require a return in each direction, with a separate test for each.
+ObservabilityAndRealizability : ∀ {ℓ} {A C : Computation {ℓ}} →
+  Implementation A C → Test A → Test C → Type ℓ
+ObservabilityAndRealizability I P S =
+  Returnability I S × Returnability (converseSpan I) P

@@ -23,7 +23,7 @@ open import Cubical.Categories.Instances.FullSubcategory
 import Cubical.Categories.Span.Base as S
 open import Towers.Implementation
 open import Towers.Test
-import Towers.Return as Aligned
+import Towers.Observability as Aligned
 open import Towers.Skew.Slack.Implementation
 open import Towers.Skew.Pair
 open import Towers.Skew.Trips

@@ -15,7 +15,7 @@ open import Cubical.Modalities.Family
 open import Cubical.Modalities.Modality using (Modality)
 open import Towers.Implementation
 open import Cubical.Categories.Functor.Modal using (◯SurjectiveOb; ◯Full)
-open import Towers.Realizability.Base
+open import Towers.Realizability
   using (Realization; module ModalStrongRealizability)
 
 module Decomposition (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}

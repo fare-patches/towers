@@ -40,8 +40,8 @@ open import Towers.Test
 open import Cubical.Data.Unit using (Unit*; tt*)
 open import Cubical.Categories.Span.Base using (converseSpan; idSpan)
 open import Cubical.Categories.Functor.Modal using (SplitSurjectiveOb)
-open import Towers.Return using (Observability)
-open import Towers.Realizability.Base using (Realization)
+open import Towers.Observability using (Observability)
+open import Towers.Realizability using (Realization)
 open import Towers.Skew.Pair
 open import Towers.Comma using (restrictedCommaCompose)
 open import Towers.Skew.Totality
