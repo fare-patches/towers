@@ -114,22 +114,21 @@ neitherAllowanceAlone (inr p) = true≢false (sym p)
 -- we only encounter 00, which can reach 10 by setting the first flag.
 noUpperCoverage : (S : Test M) → TotalAfter (observe upper) S → ⊥
 noUpperCoverage S cover with cover (true , true)
-... | z , f , _ , _ , p =
-  subst (λ m → M [ (true , true) , m ]) (sym p) f .snd tt
+... | _ , f , _ = f .snd tt
 
 -- The lower layer reports only 00. It suffices to get from there
 -- to 10. The impossible request to observe 11 never arises.
 observeAll : TotalAfter (observe B.composite) silent
 observeAll = totalAfterCompose (observe lower) (observe upper) {silent} {up}
-  (λ _ → tt , tt , tt , tt , refl)
-  (λ _ → mid , first , refl , tt , refl)
+  (λ _ → tt , tt , tt)
+  (λ _ → tt , first , refl)
 
 -- Going down we only encounter 10. It can reach 11 by setting the
 -- second flag. Requiring this from 00 would exceed the allowance.
 realizeAll : TotalAfter (realize B.composite) silent
 realizeAll = totalAfterCompose (realize upper) (realize lower) {silent} {down}
-  (λ _ → tt , tt , tt , tt , refl)
-  (λ _ → (true , true) , second , refl , tt , refl)
+  (λ _ → tt , tt , tt)
+  (λ _ → tt , second , refl)
 
 -- Each side sees the entire concrete computation faithfully.
 -- They nevertheless disagree on the meaning of its sole state.

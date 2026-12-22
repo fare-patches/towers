@@ -1,24 +1,18 @@
 {-
-  These examples check that the composition laws suffice to build
-  categories. No particular combination here has a privileged role
-  in practice. An application chooses its own mix of properties,
-  extra data and requirements on comparisons.
+  Suppose two loaders choose different machine states for the same
+  program state. Should replacing one loader with the other count
+  as changing the implementation? What if they choose different
+  machine runs between the same states?
 
-  For example, two debuggers may both require bounded observability
-  and strong realizability. One may need comparisons to preserve a mapping
-  from machine states to source locations. The other may reconstruct
-  that mapping after migration. Even with the same properties and
-  data, they need different notions of comparison.
+  TotalLocallyTotalCategory forgets both choices.
+  PreservingLocallyTotalCategory requires comparisons to preserve
+  the chosen runs between fixed endpoints. In
+  PreservingTotalLocallyTotalCategory they must also preserve
+  the chosen states. In each case we identify implementations
+  related by invertible comparisons.
 
-  Pairing decorations with _×ᴰ_ combines their identity and composition
-  laws. In TotalLocallyTotalCategory, changing the chosen representatives
-  or lifts leaves the morphism unchanged by Forgetful.forgetWitnesses.
-
-  In PreservingLocallyTotalCategory, comparisons preserve the chosen
-  lifts between fixed endpoints. PreservingTotalLocallyTotalCategory
-  also requires them to preserve the chosen state representatives.
-  In both cases the quotient uses comparisons invertible under those
-  requirements. The lifts themselves need not respect composition.
+  Choosing a run for each request imposes no requirement that
+  the choice for a sequence agree with the individual choices.
 -}
 module Towers.Examples.Categories where
 

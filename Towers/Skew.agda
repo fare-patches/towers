@@ -10,23 +10,16 @@
   then realize the bytecode in machine code. The composite realization
   point records how far the lower layer advanced beyond that request.
 
-  For example, suppose the source says x := x + 1 followed by y := x + 2.
-  The first statement ends with STORE x and the second starts with LOAD x.
-  The upper layer exposes the source state between those instructions.
-  The lower layer compiles them into one block with crossing points only
-  at its entry and exit.
+  A compiler can fuse two source operations into one block.
+  Suppose the bytecode boundary between them lies inside the
+  block, where the machine offers no crossing. To observe there,
+  start at block entry and execute the first part in bytecode.
+  To resume there, execute the remaining bytecode and install
+  the machine state at block exit. Each direction has its own
+  budget for the bytecode it executes.
 
-  To observe, pause the machine at block entry. Recover the bytecode
-  state just before STORE x and execute STORE x in the interpreter.
-  We can now report the source state with x updated and y unchanged.
-
-  To resume, realize that source state just before LOAD x. Execute
-  LOAD x in the interpreter and install the resulting machine state
-  at block exit. The machine skipped the block. The interpreter did
-  its work. STORE x was observation slack and LOAD x realization slack.
-
-  Both operations use the same bridge. Experiments.Independent.Pair
-  considers what happens if the two journeys have different bridges.
+  This works only if the chosen crossings and the runs between
+  them account for the effects of the block in both directions.
 -}
 module Towers.Skew where
 
@@ -37,10 +30,10 @@ open import Towers.Skew.Comparison public using (module Exact)
 
 -- How far must we advance to reach a crossing point? What information
 -- can we recover if we keep that advance?
-open import Towers.Skew.Slack public
 open import Towers.Skew.Totality public
 open import Towers.Skew.Slack.Span public
 open import Towers.Skew.Slack.Properties public
 
--- What can we reconstruct from a run from R to O?
+-- How do the slack policy and the endpoints affect what we
+-- can recover from a machine run?
 open import Towers.Skew.Interpretability public

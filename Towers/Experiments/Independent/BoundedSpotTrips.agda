@@ -4,7 +4,7 @@
   corresponding transition at home separately.
 
   Realize a source state and immediately observe it. Executing
-  one machine instruction to reach a safe point might commit an
+  one machine instruction to reach a crossing point might commit an
   entire transaction. In the other direction, observe and immediately
   resume. Restoring registers may take many machine instructions
   while the source computation does nothing.
@@ -30,7 +30,6 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Experiments.Independent.Pair
 open import Towers.Experiments.Independent.BoundedTrips using (BoundedReturnability; BoundedTrips; TripBudget; BoundsTranslations)
-open import Towers.Skew.Totality
 open import Towers.Experiments.Independent.Trips
 open import Towers.Experiments.Independent.SpotTrip
 open import Towers.Skew.Slack using (identitySlack)

@@ -1,5 +1,12 @@
 {-
-  Identity and composition for bounded liveness.
+  A bound on fresh work implies eventual progress if every
+  productive future can reach the bound. LongEnough expresses
+  that extra hypothesis. Repeated progress by one criterion
+  may never meet a threshold measured by another.
+
+  To compose uniform bounds, ask the upper layer how much
+  middle work suffices, then ask the lower layer how much
+  concrete work supplies that much middle work.
 -}
 module Towers.Liveness.Bounds.Properties where
 

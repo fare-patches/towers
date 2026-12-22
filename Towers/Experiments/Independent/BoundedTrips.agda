@@ -1,14 +1,14 @@
 {-
   How much work can we accept, how much more may we do to reach
-  a safe point, and how large a transition must we bring home?
+  a crossing point, and how large a transition must we bring home?
   BoundedReturnability promises a trip within the last two bounds
   for every request within the first. We get to choose the return.
 
   Suppose resuming on the machine took two bytecode steps after
-  the last source safe point. The lower layer now accounts for the
+  the last source crossing point. The lower layer now accounts for the
   machine work, including its final flush, in at most ten bytecode
   steps. The upper layer must accept up to twelve. Any extra steps
-  it takes to reach a source safe point come out of its own budget.
+  it takes to reach a source crossing point come out of its own budget.
 
   When stacking layers, the receiver must accept the sender's
   previous slack followed by its current translation. Exchange the

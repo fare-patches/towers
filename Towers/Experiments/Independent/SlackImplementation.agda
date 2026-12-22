@@ -1,18 +1,8 @@
 {-
-  We add slack to a pair of crossings by extending each
-  observation and realization witness with a short transition
-  from the starting state to the safe point of the original
-  witness. We include all such extensions.
-  Remarkably, the two computations themselves are unchanged.
-
-  This lets us make every concrete state observable, every
-  abstract state realizable, or both, provided we can always
-  reach a safe point within the corresponding budget.
-
-  Suppose we can read the new value only after a store.
-  Interrupt the assignment just before that store.
-  With the slack we can already give the observation
-  “finish the store, then read slot 3”.
+  Suppose we can report the new value only after a store.
+  Just before the store we can already give the plan “finish
+  the store, then read slot 3”. Include such plans in both
+  journeys, keeping the original computations unchanged.
 
   For states, Skew.Slack.Span.totalAfterEquiv establishes
   totality independently in each direction.
@@ -24,15 +14,9 @@
   to account for the work stored in both witnesses. If both
   budgets admit doing nothing, we recover the original guarantees.
 
-  Being able to interrupt anywhere does not guarantee we can
-  resume exactly where we stopped. Observation and resumption
-  can each incur their own slack. To resume at the interrupted
-  instruction, a debugger can simulate the advances while leaving
-  the concrete computation untouched. Even then, which parts of
-  the predicted transition and resulting state are already
-  committed? Unless the remaining choices are immaterial to the
-  user, the debugger must distinguish predictions from commitments.
-  The theorems here give no such distinction.
+  A plan to finish the store does not let us resume at the
+  interrupted instruction. Nor does it say which effects of
+  the store have already been committed.
 -}
 module Towers.Experiments.Independent.SlackImplementation where
 

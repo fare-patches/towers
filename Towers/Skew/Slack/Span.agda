@@ -1,31 +1,19 @@
 {-
-  Can we absorb the slack into the implementation? Suppose that from
-  every concrete state we can advance a little and then observe
-  the abstract computation. We can include the advance in the
-  answer. Each concrete state gets a pair consisting of a transition
-  to a crossing point and an observation there.
-  We prove that this preserves exactly the choices we had before.
-  The same trick works for realization.
+  Can we cross at every state if some crossings require extra work?
+  Suppose the collector can describe the heap only after it has
+  finished moving an object. While the copy is in progress we can
+  still say how to finish it and which heap we will then observe.
 
-  Suppose a debugger can read local variables only between statements.
-  We interrupt the machine halfway through an assignment. Ask where
-  to find the new value of x. The answer might be “finish the store,
-  then read stack slot 3”. We have an answer for the point where we
-  stopped, even though we still have to do some work to get the value.
+  withSlack keeps the original input, the transition to the crossing
+  point and the crossing itself. totalAfterEquiv says that choosing
+  such a plan at every input is exactly TotalAfter.
 
-  Why compose with the identity implementation? It lets us name the
-  point where we stopped. A pullback would require the debugger to
-  read the variables at that very point. A comma category lets us
-  supply a transition from there to a point where it can read them.
-  We keep that transition, the slack, and check it against the budget S.
-
-  For states this turns totality after slack into ordinary split
-  totality. For transitions it turns Observability into Strong
-  Realizability in the reverse direction when we start with an
-  observation at the current crossing point. S must admit doing nothing.
-  Even if S admits every transition, committing to a later observation
-  before we know the request can break the result
-  (Towers.Counterexamples.BranchChoice).
+  For a run starting at a crossing point, we can wait until the run
+  ends to choose the extra work. This turns Observability into
+  StrongRealizability in the reverse direction, starting with zero
+  slack. The test must allow doing nothing. Committing to a plan
+  before seeing the run can fail even with unlimited slack
+  (Counterexamples.BranchChoice).
 -}
 module Towers.Skew.Slack.Span where
 
@@ -51,7 +39,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C) where
   -- supplies the starting state of the slack in C.
   -- (((x , c) , d) , sd) records how we got from that state to c.
   -- For a lower observation this is the advance from the bytecode
-  -- state it reports to one the upper debugger may be able to read.
+  -- state it reports to one the upper layer can observe.
   -- If we can stop at c, we can also record a later stop by
   -- appending the transition from c, provided the longer slack fits.
   -- With unrestricted slack transitions the output leg is the free opfibration
@@ -61,17 +49,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C) where
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C)
          (S : Test A) where
-  -- Read (((a , x) , p) , sp) as a record. The left state is a.
-  -- The original witness x supplies the right state. The slack p goes
-  -- from a to the left state of x, and sp shows that p passes S.
-  -- A change of witness advances a and x together. Following the
-  -- old slack before advancing must agree with following the new slack
-  -- afterwards. The restricted comma supplies this commuting square.
-  --
-  -- Compose with the identity before I to remember the input a. The prefix goes from
-  -- a to the input of an original witness x and must pass S. It advances
-  -- the abstract computation when we realize and the concrete computation
-  -- when we instantiate I below with the observation span.
+  -- The identity layer remembers the input a. In (((a , x) , p) , sp)
+  -- the prefix p reaches the home state of x and sp shows it passes S.
+  -- The square in Towers.Comma accounts for p as both layers advance.
   --
   -- Suppose we know how to reach a crossing point from b. Given a
   -- transition from a to b, prepend it to get a plan from a to
@@ -104,7 +84,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C)
     module _ (a : Category.ob A) where
       -- The departure fixes both endpoints. The fiber names the
       -- source b separately. Transport f and its evidence sf from
-      -- b to a along p. afterPrefixIso handles the other endpoint.
+      -- b to a along p.
       source : Iso (fiber (Functor.F-ob P.homeLeg) a) (Departures I S a)
       source .fun ((((b , x) , f) , sf) , p) =
         x , subst (λ z → step z (homeState x)) p (f , sf)
@@ -115,23 +95,17 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C)
         let d = subst-filler (λ z → step z (homeState x)) p (f , sf) (~ i)
         in (((p (~ i) , x) , d .fst) , d .snd) , λ j → p (~ i ∨ j)
 
-  -- TotalAfter asks how to advance and which witness to use next.
-  -- SplitSurjectiveOb asks for a choice at each state. In withSlack, that
-  -- witness contains both answers. Repackaging them is reversible.
-  -- At each input, source and afterPrefixIso identify the stored
-  -- plan with Skew.Slack.After applied to the original witnesses.
-  -- Thus crossHere corresponds to now. See Skew.Slack for bind.
+  -- Choosing a departure at every input is equivalent to choosing
+  -- a representative of that input in the span with slack.
   totalAfterEquiv : TotalAfter I S ≃ SplitSurjectiveOb (Journey.homeLeg withSlack)
-  totalAfterEquiv = equivΠCod λ a →
-    isoToEquiv (compIso (afterPrefixIso I S a) (invIso (source a)))
+  totalAfterEquiv = equivΠCod λ a → isoToEquiv (invIso (source a))
 
 -- What did the concrete computation do since our last observation?
 --
 -- Turn I around. A concrete transition f is now the request, and we must
--- answer with an abstract transition. Suppose f stops halfway through
--- the assignment. The debugger finishes the store (k) and reports the
--- whole assignment (g records how the two observations are related).
--- How can that answer match f exactly when we ran an extra instruction?
+-- answer with an abstract transition. If f stops halfway through
+-- a copy, we finish the copy (k) before observing the heap again.
+-- How can the answer match f exactly when we did extra work?
 --
 -- The destination in P represents the point where f stopped. It stores
 -- k as the prefix to the next observation. Thus the request is exactly

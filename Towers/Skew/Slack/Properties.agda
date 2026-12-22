@@ -1,32 +1,17 @@
 {-
-  We add zero slack to a crossing or forget slack already there.
-  This lets us use an ordinary crossing wherever slack is allowed.
-  Going back, we recover the original crossing but may lose the
-  state from which we started or at which we stopped.
+  Inserting an identity layer and then forgetting it recovers the
+  original crossing. What happens in the opposite order?
 
-  Suppose a debugger can read a variable just after a store.
-  The input slack records how to get there from the interruption
-  point. Forget it and we still have the observation, but we
-  lose the record of where we interrupted the computation.
+  Suppose we interrupt a copy and keep a plan to finish it before
+  observing the heap. Forget the prefix and we still know what heap
+  to report. Insert a zero prefix and we now start at the completed
+  copy. We have lost the state where we interrupted it.
 
-  Slack.Span defines withSlack by composing with the identity
-  before the crossing and withOutputSlack by composing with it
-  afterwards. Inserting either identity layer preserves both
-  states if its budget allows doing nothing. On removal, the
-  stored slack relates the old and new states on the affected side.
-
-  Fix a transition between the original crossings. For withSlack,
-  if the final crossing has zero slack, prepend the initial slack
-  to the transition at home. For withOutputSlack, if the initial
-  crossing has zero slack, append the final slack to the transition
-  away. Each gives the unique extension to the specified crossings.
-
-  Why isn't the identity neutral here? The very same freedom to
-  stop before a crossing point that makes withSlack useful also prevents
-  us from simply erasing an identity layer. Inserting zero slack
-  and then forgetting it recovers the crossing. Forgetting slack
-  and then inserting an empty one need not recover the starting
-  state (or, for withOutputSlack, the final state).
+  Inserting zero slack requires the test to admit doing nothing.
+  Forgetting slack retains a transition relating the two inputs
+  (withSlack) or the two outputs (withOutputSlack).
+  See Counterexamples.IdentityLayer for a case where no map can
+  forget slack while preserving both states.
 
   These comparisons with the identity are called unitors. Insertion
   gives a map of spans on either side. On the categories of witnesses,
@@ -36,8 +21,6 @@
   In Szlachanyi2012, Definition 2.1, one map inserts and the other
   removes. Baumann2025, §2.5, allows slack on removal via lax maps
   of spans. Here the slack must also pass a test.
-  See Counterexamples.IdentityLayer for a case
-  where strict removal fails.
 -}
 module Towers.Skew.Slack.Properties where
 

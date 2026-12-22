@@ -1,7 +1,12 @@
 {-
-  Liveness on every trace and liveness on every rooted productive
-  family imply each other. Unfolding selects one trace in a family.
-  Other members of the family may never occur on that trace.
+  A trace chooses one progressing step at a time. A productive
+  family may offer many continuations. Why do both tests of
+  liveness give the same guarantee?
+
+  In one direction, use the prefixes of the trace as the family.
+  In the other, unfold one trace using the supplied extensions.
+  A hit on that trace is a hit in the family. We never need a
+  trace that visits every branch.
 -}
 module Towers.Liveness.Trace where
 
@@ -11,11 +16,26 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Towers.Implementation
 open import Towers.Progress.Base using (Progress)
-open import Towers.Trace
 open import Towers.Liveness.Base
 open import Towers.Comma
 
 open Progress using (isProgress)
+
+-- Keep each step and its index. Different prefixes may compose
+-- to the same transition, even at different times.
+record Trace {ℓ} (C : Computation {ℓ}) (x : Category.ob C)
+             (progress : Progress C ℓ)
+             : Type ℓ where
+  no-eta-equality
+  field
+    state : ℕ → Category.ob C
+    initial : x ≡ state zero
+    step : (n : ℕ) → C [ state n , state (suc n) ]
+    advances : (n : ℕ) → isProgress progress (step n)
+
+  prefix : (n : ℕ) → C [ x , state n ]
+  prefix zero = subst (λ y → C [ x , y ]) initial (Category.id C)
+  prefix (suc n) = prefix n ⋆⟨ C ⟩ step n
 
 module _ {ℓ} {C : Computation {ℓ}} {x : Category.ob C}
          {progress : Progress C ℓ} where

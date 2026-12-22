@@ -27,7 +27,6 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Realizability using (StrongRealizability; liftAlong)
 open import Towers.Experiments.Independent.Pair
-open import Towers.Skew.Slack using (After; bind)
 open import Towers.Experiments.Independent.SpotTrip using (SameStateSpotTrip)
 open import Towers.Skew.Totality using (TotalAfter)
 
@@ -47,7 +46,6 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   private
     below = converseSpan (observe L)
     module VL = Journey below
-    module VC = Journey (converseSpan (observe composeExact))
 
   -- The lift must start at the actual lower observation. A lift in
   -- the realization span alone cannot be used here for a skew layer.
@@ -57,17 +55,11 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     StrongRealizability (converseSpan (observe L)) middle second →
     TotalAfter (observe U) middle → TotalAfter (observe L) first →
     TotalAfter (observe composeExact) combined
-  totalObservationExactCompose {middle} {first} {second} {combined}
-    combine lifting hi lo c =
-    bind C {S = first} {T = second} {U = combined} combine (lo c) finish
-    where
-    finish : (z : Category.ob C) → VL.Origins z →
-      After C second VC.Origins z
-    finish z (v , p) with hi (VL.homeState v)
-    ... | m , d , sd , u , q with lifting v d sd
-    ... | w , g , sg , e , _ =
-      subst (After C second VC.Origins) p
-        (VL.awayState w , VL.awayTransition g , sg , ((w , u) , e ∙ sym q) , refl)
+  totalObservationExactCompose combine lifting hi lo c with lo c
+  ... | v , f , sf with hi (VL.homeState v)
+  ... | u , d , sd with lifting v d sd
+  ... | w , g , sg , e , _ =
+    ((w , u) , e) , (f ⋆⟨ C ⟩ VL.awayTransition g) , combine f _ sf sg
 
   -- First resume below. From that particular representative, lift the
   -- middle transition required to resume above. The resulting concrete

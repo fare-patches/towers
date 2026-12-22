@@ -41,16 +41,16 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 ### Slack and totality
 
-- [ ] [Skew.Slack](Towers/Skew/Slack.agda)
+- [ ] [Skew.Slack](Towers/Skew/Slack.agda) — Next observation and previous realization, with separate availability and uniqueness laws.
 - [ ] [Comma](Towers/Comma.agda) — Used by skew totality, slack and liveness.
-- [ ] [Skew.Totality](Towers/Skew/Totality.agda)
+- [ ] [Skew.Totality](Towers/Skew/Totality.agda) — Choose a departure from every input.
 - [ ] [Skew.Slack.Span](Towers/Skew/Slack/Span.agda)
 - [ ] [Skew.Slack.Properties](Towers/Skew/Slack/Properties.agda)
 
 ### Interpretability
 
 - [ ] [Skew.Interpretability.Strong](Towers/Skew/Interpretability/Strong.agda)
-- [ ] [Skew.Interpretability](Towers/Skew/Interpretability.agda) — Check which properties of B carry over to runs from R to O.
+- [ ] [Skew.Interpretability](Towers/Skew/Interpretability.agda) — Restrict to R → O, then check which hypotheses composition uses.
 
 ### Public interface
 
@@ -71,9 +71,8 @@ Resume at `Progress.Base`. Its definitions have been revised and still need revi
 - [ ] [Progress.Atomic](Towers/Progress/Atomic.agda)
 - [ ] [Progress.Properties](Towers/Progress/Properties.agda)
 - [Progress](Towers/Progress.agda)
-- [ ] [Trace](Towers/Trace.agda)
 - [ ] [Liveness.Base](Towers/Liveness/Base.agda)
-- [ ] [Liveness.Trace](Towers/Liveness/Trace.agda)
+- [ ] [Liveness.Trace](Towers/Liveness/Trace.agda) — Includes Trace and the two formulations of liveness.
 - [ ] [Liveness.Properties](Towers/Liveness/Properties.agda)
 - [ ] [Liveness.Bounds.Base](Towers/Liveness/Bounds/Base.agda)
 - [ ] [Liveness.Bounds.Properties](Towers/Liveness/Bounds/Properties.agda)
@@ -81,6 +80,10 @@ Resume at `Progress.Base`. Its definitions have been revised and still need revi
 - [Liveness](Towers/Liveness.agda)
 
 ## 4. Optional reading
+
+### Sequencing advances within one computation
+
+- [ ] [Experiments.After](Towers/Experiments/After.agda) — Sequence budgeted searches and compare them with Departures.
 
 ### Lifting and conversion
 

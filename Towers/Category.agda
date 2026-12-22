@@ -1,7 +1,15 @@
 {-
-  Decorate implementations with evidence closed under identity and
-  composition. Every span map is a comparison, so the homotopy category
-  identifies all choices of evidence on the same implementation.
+  Do two implementations differ if they use the same bridge but
+  choose different ways to carry out the same request?
+
+  Here every map of spans is allowed to compare implementations.
+  In particular, the identity compares either choice with the other.
+  Once we identify isomorphic implementations, forgetWitnesses
+  shows that the choices give the same arrow. Examples.Categories
+  also considers comparisons required to preserve the choices.
+
+  The caller supplies a property or extra data for each implementation
+  and shows how to provide it for identities and composites.
 -}
 module Towers.Category where
 

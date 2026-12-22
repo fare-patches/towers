@@ -1,32 +1,20 @@
 {-
-  What must we save at the bottom of a tower to recover what
-  happened at the top? With strong interpretability, the
-  concrete transition between crossing points determines the abstract
-  transition, both endpoint witnesses and the evidence relating
-  the transitions. No separate record of those choices is needed.
+  To migrate a running program, we may need to recover which
+  variables occupy which registers. Faithful interpretability
+  assumes we saved the two crossing points. Strong interpretability
+  lets us reconstruct them from the machine states, provided we
+  know those states admit crossings of the required kinds.
 
-  A reflective computation migrating a running program might use
-  an observation witness to locate live variables in registers.
-  Faithful interpretability takes that witness as input. Strong
-  interpretability lets us dispense with saving it separately.
-  We may pay for that saving twice, by maintaining a suitable
-  representation as we compute and by reconstructing the witness
-  when we reflect.
+  Why also require unique slack? At an interface between layers
+  the crossing point includes the intervening work. Even two
+  identity layers over a one-bit flag can give different answers
+  if we may read the flag now or after setting it. See Skew.Slack
+  for the two directions and Examples.ObservationPolicies for the
+  difference between uniqueness and availability.
 
-  Why require unique slack? Even with two identity layers over a
-  one-bit flag, observing now and observing after setting the flag
-  can yield different answers. See Examples.ObservationPolicies.
-
-  Fix the tests for observation and realization. From each concrete
-  state there must be at most one admissible way forward to an
-  observation and at most one realization from which we could
-  have reached that state by admissible slack. Neither need exist.
-  This lets us stack layers using the upper layer's
-  tests and retain the same guarantee with the lower layer's tests.
-
-  With identity slack, endpoint uniqueness already implies slack
-  uniqueness. For a simple implementation this leaves precisely
-  full embedding of the concrete leg.
+  When the only admissible slack is the identity, uniqueness of
+  endpoints suffices. For a simple implementation we recover
+  precisely full embedding of the concrete leg.
 -}
 module Towers.Skew.Interpretability.Strong where
 
@@ -35,39 +23,17 @@ open import Cubical.Data.Sigma
 open import Cubical.Foundations.HLevels using (isProp×; isPropΠ; isPropRetract; isPropΣ)
 open import Cubical.Functions.Embedding using
   (isEmbedding; isPropIsEmbedding; isEmbedding→hasPropFibers; isEmbedding→Inj; injEmbedding)
-open import Cubical.Foundations.Equiv using (_≃_; propBiimpl→Equiv; equivFun)
-open import Cubical.Categories.Span.Base using (converseSpan)
+open import Cubical.Foundations.Equiv using (_≃_; propBiimpl→Equiv; equivFun; isEquiv; idEquiv)
 open import Cubical.Categories.Category
-open import Towers.Crossability using (Departures)
 open import Towers.Test
-open import Towers.Skew.Slack using (identitySlack)
+open import Towers.Skew.Slack
 open import Towers.Implementation
 import Towers.Interpretability as Ordinary
 import Towers.Skew.Base as Skew
 open Skew using (SkewImplementation; fromSimple)
-open import Cubical.Foundations.Equiv using (isEquiv; idEquiv)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I using (R; O)
-
-  -- Interrupt the machine at c. To observe, choose a point o and
-  -- advance to it. To reconstruct a realization, find a point r
-  -- from which we could have advanced to c. Both runs go forward.
-  NextObservation : Test C → Category.ob C → Type ℓ
-  NextObservation = Departures (Skew.observe I)
-
-  PreviousRealization : Test C → Category.ob C → Type ℓ
-  PreviousRealization down c =
-    Σ[ r ∈ R.ob ] Σ[ d ∈ C [ R.concreteState r , c ] ] down d
-
-  -- Uniqueness includes the transition and the evidence for its budget.
-  UniqueSlack : Test C → Test C → Type ℓ
-  UniqueSlack up down =
-    (∀ c → isProp (NextObservation up c)) × (∀ c → isProp (PreviousRealization down c))
-
-  -- Availability is a separate guarantee. It supplies both choices.
-  TotalSlack : Test C → Test C → Type ℓ
-  TotalSlack up down = (∀ c → NextObservation up c) × (∀ c → PreviousRealization down c)
 
   -- A concrete state determines at most one witness of each kind.
   -- The two kinds need not give the same abstract state.
@@ -86,7 +52,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- A strong interpretation also recovers the two points from their
   -- machine states and makes each allowed slack choice unique.
   StrongInterpretability : Test C → Test C → Type ℓ
-  StrongInterpretability up down = (UniqueEndpoints × UniqueSlack up down) × FaithfulInterpretability
+  StrongInterpretability up down = (UniqueEndpoints × UniqueSlack I up down) × FaithfulInterpretability
 
 module _ {ℓ} {A C : Computation {ℓ}} (S : SkewImplementation A C) where
   open SkewImplementation S using (R; O)

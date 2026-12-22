@@ -1,8 +1,19 @@
 {-
-  An acceptable future is a family indexed by composite transitions.
-  Witnesses can distinguish repeated occurrences of the same composite transition.
-  Strong liveness requires the observed concrete transition itself to be
-  acceptable. Ordinary liveness allows initial slack and a residual.
+  Can a machine keep making progress forever while its program
+  makes none? Suppose the machine sends packets in batches and
+  the program counts complete records. A batch may end halfway
+  through a record.
+
+  StrongLiveness asks for abstract progress at a boundary chosen
+  from the supplied run. Liveness lets us account for an initial
+  partial record and leave another for next time. The part left
+  over is concrete slack. It can be an arbitrary transition here.
+
+  We describe possible futures by their prefixes. The caller
+  supplies the empty prefix and a way to extend each accepted
+  prefix by a progressing step. Liveness.Trace proves that asking
+  for a result for every such family and for every infinite trace
+  give the same guarantee.
 -}
 module Towers.Liveness.Base where
 

@@ -7,8 +7,12 @@
 
   Start with the flag unset. The machine does nothing. Reading now
   reports false. Finishing the store in the middle computation reports
-  true. A fixed policy needs no record of this choice. If the
-  debugger decides afresh each time, we must keep its decision.
+  true. With a fixed policy we can reconstruct the answer. If we
+  decide afresh each time, we must keep the decision to replay it.
+
+  Requiring the flag to be clear gives at most one answer, too.
+  Once the flag is set there is no such observation. Strong
+  interpretability alone cannot promise that we can observe.
 
   Contrast Examples.ObservationWitnesses. There the extra bit changes
   only the witness. Here the choice changes the abstract result.
@@ -104,6 +108,19 @@ module FinishStore where
   reportsTrue : report start (stop {true} setFlag refl) idle ≡ setFlag
   reportsTrue = refl
 
+-- A fixed choice can be impossible. Even unlimited extra machine
+-- work cannot clear the flag to meet this observation policy.
+module RequireClear where
+  open Stack (policy (λ _ → false))
+  strong : StrongInterpretability composite (identitySlack Bottom) (identitySlack Bottom)
+  strong = fixedPolicy (λ _ → false)
+
+  noObservation : (S : Test Bottom) → NextObservation composite S true → ⊥
+  noObservation S ((_ , b , d , p) , f , _) = subst Label (sym p) (d (f tt))
+
+  noTotalSlack : (up down : Test Bottom) → TotalSlack composite up down → ⊥
+  noTotalSlack up down (next , _) = noObservation up (next true)
+
 module AllowEither where
   open Stack either
 
@@ -117,7 +134,13 @@ module AllowEither where
   reportsTrue : report start finishStore idle ≡ setFlag
   reportsTrue = refl
 
-  -- Allowing either report fails the upper premise already.
+  -- We can always give an answer. Choosing the identity suffices
+  -- in both directions, even though other observations are allowed.
+  total : TotalSlack layer either now
+  total .fst c = c , Category.id Bottom , tt
+  total .snd c = c , Category.id Bottom , refl
+
+  -- Allowing either report fails the upper uniqueness premise already.
   ambiguousSlack : UniqueSlack layer either now → ⊥
   ambiguousSlack (next , _) =
     true≢false (cong fst (next false (true , setFlag , tt) (false , idle , tt)))

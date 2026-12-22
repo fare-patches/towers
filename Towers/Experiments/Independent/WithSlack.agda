@@ -5,11 +5,10 @@
   If the upper layer has unique endpoints, this suffices to
   reconstruct the whole crossing, even when slack is ambiguous.
 
-  Suppose a source debugger can read a variable before or after
-  a bytecode store. Keep the machine debugger's report and record
-  whether we stopped there or finished the store. The end of
-  that transition tells us where we read the source variable.
-  For realization we use the start of the transition instead.
+  Suppose we can report the state either before or after a
+  bytecode store. Keep the machine's account of the bytecode
+  state and record whether we executed the store. The endpoint
+  tells us where we observed. For realization use the start.
 
   We use the same identity layer as the unitors in Slack.Properties.
   Those maps insert zero slack or forget the slack we had. Here we

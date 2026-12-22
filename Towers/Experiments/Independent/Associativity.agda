@@ -5,11 +5,9 @@
   both groupings choose the same trip also depends on how each
   layer chooses a return.
 
-  Interrupt a computation halfway through a store. To report what
-  happened at source level, a debugger consults an emulator, an
-  interpreter and a compiler. Whether we package the interpreter
-  with the emulator or with the compiler, the emulator still decides
-  first how much machine work to finish before reporting back.
+  Suppose a source program runs on a bytecode interpreter on
+  an emulated machine. The emulator decides first how much work
+  to finish before reporting back, whichever layers we group.
 
   restrictedCommaAssoc needs only the three spans and the two
   slack tests. It gives an isomorphism between the composite spans.

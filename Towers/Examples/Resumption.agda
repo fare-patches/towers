@@ -4,7 +4,7 @@
   an abstract step before choosing a representation is different.
 
   A machine can set an initialization flag but cannot clear it.
-  The debugger accepts either value, while the loader always sets
+  Observation accepts either value, while the loader always sets
   the flag. If the abstract computation ignores the flag, we can
   resume by setting it without changing the abstract state.
 
@@ -58,7 +58,7 @@ private
   flag = FromBridge.crossings machine
 
 observeNow : TotalObservation machine (λ _ → Unit)
-observeNow c = c , (λ x → x) , tt , c , refl
+observeNow c = c , (λ x → x) , tt
 
 -- Setting the flag is a bridge transition with no abstract effect.
 resume : StrongSpotTrip (reverseSkew flag) (FromBridge.reverseCorrespondence machine) (λ _ → Unit)

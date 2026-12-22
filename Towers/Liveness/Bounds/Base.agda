@@ -1,8 +1,13 @@
 {-
-  Bounded liveness tests fresh work and carries the slack forward.
-  Each threshold in a uniform family is a progress criterion.
-  Segment counts start at zero. A positive bound uses the successor
-  of its index, just as in atomicProgress.
+  How much new machine work suffices to see progress in the
+  program? BoundedLiveness takes a concrete threshold and an
+  abstract goal. Outstanding work may help us meet the goal,
+  but only fresh work counts towards the threshold.
+
+  UniformLiveness supplies such a threshold for each goal.
+  BoundedStrongLiveness instead counts progressing steps and
+  requires an answer at one of the supplied boundaries. A bound
+  indexed by n allows n + 1 steps.
 -}
 module Towers.Liveness.Bounds.Base where
 

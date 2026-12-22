@@ -1,24 +1,23 @@
 {-
-  Fix the realization, the observation and the concrete transition
-  between them. Interpretability says there is a transition in the
-  implementation's bridge accounting for that execution, and all
-  such transitions agree on what happened abstractly.
+  We resume a program at r, run the machine, then observe at o.
+  Given r, o and the machine run, what can we recover?
 
-  If a service ends up idle after sending a receipt, its bridge
-  must settle whether it sent one receipt or two. Two witnesses may
-  still group the machine writes differently. Faithful interpretability
-  also settles that choice. Strong interpretability recovers the
-  endpoints and constrains the possible slack as well.
+  WeakInterpretability promises that some bridge run explains it.
+  Interpretability determines its abstract effect. FaithfulInterpretability
+  determines the bridge run itself. StrongInterpretability also lets
+  us recover r and o from the machine endpoints when such points exist.
 
-  In a simple implementation we can observe and resume at every bridge state.
-  Its weak, ordinary and faithful grades are then the same definitions.
-  The strong grade also needs the slack policy (see Strong).
+  All four guarantees compose. The lower layer explains the machine
+  run. Before asking the upper layer to explain that answer, include
+  the middle work done on resumption and on observation. Changing
+  either crossing point can change the answer to the very same run
+  (Examples.ObservationPolicies).
 -}
 module Towers.Skew.Interpretability where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv using (isEquiv; fiber; _≃_; idEquiv)
-open import Cubical.Foundations.HLevels using (isContrΣ; isContrRetract; isPropΣ; isPropRetract)
+open import Cubical.Foundations.HLevels using (isContrΣ; isContrRetract)
 open import Cubical.Functions.Embedding using (isEmbedding; isEmbedding-∘; EmbeddingΣProp)
 open import Cubical.Foundations.Isomorphism using (Iso)
 open import Cubical.Data.Sigma
@@ -27,7 +26,7 @@ import Cubical.HITs.PropositionalTruncation as PT
 open import Towers.Implementation
 open import Towers.Test using (Test)
 open import Towers.Skew.Base
-open import Towers.Skew.Slack using (identitySlack)
+open import Towers.Skew.Slack public
 open import Towers.Skew.Composition using (module Stack)
 open import Towers.Skew.Interpretability.Strong public
 import Towers.Interpretability as Ordinary
@@ -94,8 +93,6 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   simpleFaithfulInterpretability : Ordinary.FaithfulInterpretability I ≃ FaithfulInterpretability (fromSimple I)
   simpleFaithfulInterpretability = idEquiv _
 
--- The lower layer explains the machine run. The upper layer must
--- explain the resulting bytecode run with both advances included.
 module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
          (L : SkewImplementation M C) (up down : Test M) where
   private
@@ -136,35 +133,20 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
       (isContrΣ (lo s v .isEquiv.equiv-proof f) λ { (l , _) →
         hi r o .isEquiv.equiv-proof ((d ⋆ L.abstractTransition l) ⋆ u) })
 
-  -- Keep the machine advance outside. The bytecode advance becomes
-  -- part of the composite observation or realization point.
-  totalSlackCompose : (outerUp outerDown : Test C) →
-    TotalSlack U up down → TotalSlack L outerUp outerDown → TotalSlack stack outerUp outerDown
-  totalSlackCompose _ _ (next , prev) (next′ , prev′) .fst c with next′ c
-  ... | v , t = (v , next (L.O.abstractState v)) , t
-  totalSlackCompose _ _ (next , prev) (next′ , prev′) .snd c with prev′ c
-  ... | s , t = (s , prev (L.R.abstractState s)) , t
+  -- The concrete state determines the lower point. Its middle
+  -- state then determines at most one choice of slack and upper
+  -- point together. We never need UniqueEndpoints U separately.
+  stackUniqueEndpoints : UniqueSlack U up down → UniqueEndpoints L → UniqueEndpoints stack
+  stackUniqueEndpoints middle (r , o) =
+    isEmbedding-∘ r (EmbeddingΣProp (λ s → middle .snd (L.R.abstractState s)) .snd) ,
+    isEmbedding-∘ o (EmbeddingΣProp (λ v → middle .fst (L.O.abstractState v)) .snd)
 
-  -- Group each machine point with its own advance first. Uniqueness
-  -- below then fixes the state where we apply uniqueness above.
-  uniqueSlackCompose : (outerUp outerDown : Test C) →
-    UniqueSlack U up down → UniqueSlack L outerUp outerDown → UniqueSlack stack outerUp outerDown
-  uniqueSlackCompose _ _ (next , prev) (next′ , prev′) =
-    (λ c → isPropRetract (λ { ((v , w) , t) → (v , t) , w })
-       (λ { ((v , t) , w) → (v , w) , t }) (λ _ → refl)
-       (isPropΣ (next′ c) λ x → next (L.O.abstractState (x .fst)))) ,
-     (λ c → isPropRetract (λ { ((s , w) , t) → (s , t) , w })
-       (λ { ((s , t) , w) → (s , w) , t }) (λ _ → refl)
-       (isPropΣ (prev′ c) λ x → prev (L.R.abstractState (x .fst))))
-
-  -- Recover the lower point from the machine state, then use the
-  -- upper slack policy to recover the rest of the composite point.
+  -- Each component of the strong guarantee now composes separately.
   stackStrongInterpretability : (outerUp outerDown : Test C) →
     StrongInterpretability U up down → StrongInterpretability L outerUp outerDown →
     StrongInterpretability stack outerUp outerDown
   stackStrongInterpretability outerUp outerDown
-      ((_ , middle) , hi) (((r , o) , outer) , lo) =
-    ((isEmbedding-∘ r (EmbeddingΣProp (λ s → middle .snd (L.R.abstractState s)) .snd) ,
-      isEmbedding-∘ o (EmbeddingΣProp (λ v → middle .fst (L.O.abstractState v)) .snd)) ,
-     uniqueSlackCompose outerUp outerDown middle outer) ,
+      ((_ , middle) , hi) ((ends , outer) , lo) =
+    (stackUniqueEndpoints middle ends ,
+     uniqueSlackCompose U L up down outerUp outerDown middle outer) ,
     stackFaithfulInterpretability hi lo

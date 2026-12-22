@@ -1,6 +1,12 @@
 {-
-  Compose strong liveness by matching transitions exactly. Apply the
-  same proof to staggered observations to carry the residual transitions.
+  If machine progress eventually yields bytecode progress, and
+  bytecode progress eventually yields source progress, when can
+  we combine the two guarantees?
+
+  Strong liveness composes by ordinary span composition. For
+  liveness with slack we first include the outstanding work in
+  each bridge state. Now we can apply the strong theorem and
+  keep the remaining bytecode work in the comma composite.
 -}
 module Towers.Liveness.Properties where
 

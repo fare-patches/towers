@@ -1,7 +1,7 @@
 {-
   What can switching computations cost even when we ask to switch
   straight back? A spot trip requests no work while away. We may
-  still have to advance to a safe point. The transition we bring
+  still have to advance to a crossing point. The transition we bring
   home must account for that advance.
 
   Load a source state and immediately observe it. Must the machine
