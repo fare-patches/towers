@@ -6,7 +6,7 @@
 module Towers.Interpretation where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Foundations.Equiv using (idEquiv)
+open import Towers.Category.Induced
 open import Cubical.Data.Sigma
 open import Cubical.HITs.PropositionalTruncation as PT
   using (∣_∣₁; squash₁)
@@ -27,15 +27,7 @@ module _ {ℓ} {A C : Computation {ℓ}} where
     -- Factor j through its full image. The first functor is the identity
     -- on objects and the second is fully faithful. Distinct witnesses
     -- over the same concrete state remain distinct.
-    fullImage : Computation {ℓ}
-    fullImage .Category.ob = Category.ob W
-    fullImage .Category.Hom[_,_] x y = C [ concreteState x , concreteState y ]
-    fullImage .Category.id = Category.id C
-    fullImage .Category._⋆_ = Category._⋆_ C
-    fullImage .Category.⋆IdL = Category.⋆IdL C
-    fullImage .Category.⋆IdR = Category.⋆IdR C
-    fullImage .Category.⋆Assoc = Category.⋆Assoc C
-    fullImage .Category.isSetHom = Category.isSetHom C
+    open Induced C concreteState public renaming (induced to fullImage)
 
     project : Functor W fullImage
     project .F-ob x = x
@@ -43,17 +35,8 @@ module _ {ℓ} {A C : Computation {ℓ}} where
     project .F-id = F-id concreteLeg
     project .F-seq = F-seq concreteLeg
 
-    include : Functor fullImage C
-    include .F-ob = F-ob concreteLeg
-    include .F-hom f = f
-    include .F-id = refl
-    include .F-seq _ _ = refl
-
     factorization : include ∘F project ≡ concreteLeg
     factorization = Functor≡ (λ _ → refl) (λ _ → refl)
-
-    includeFullyFaithful : Functor.isFullyFaithful include
-    includeFullyFaithful _ _ = idEquiv _ .snd
 
     module Descent (full : isFull I) (agree : isLocallyInjective I) where
       module D = Category fullImage

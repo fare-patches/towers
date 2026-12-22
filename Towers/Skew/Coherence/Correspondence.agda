@@ -22,22 +22,22 @@ open import Towers.Implementation
 open import Towers.Test using (Test)
 import Towers.Skew.Pair as Pair
 open import Towers.Skew.Trips
-open import Towers.Skew.Base
+open import Towers.Skew.Crossings
 open import Towers.Skew.Coherence.Composition
 
 alignedAnswers : ∀ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) r o h f →
   Iso (alignedCorrespondence I r o h f)
-      (SkewImplementation.correspondence (aligned I) r o h f)
+      (Marked.correspondence (aligned I) r o h f)
 alignedAnswers I r o h f = idIso
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)
          (toObservation toRealization : Test M) where
   private
-    module U = SkewImplementation U
-    module L = SkewImplementation L
+    module U = Marked U
+    module L = Marked L
     module S = Stack U L toObservation toRealization
-    module Both = SkewImplementation S.stack
+    module Both = Marked S.stack
     module M = Category M
   open Iso
 

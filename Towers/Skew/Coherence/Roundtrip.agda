@@ -20,8 +20,10 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
+open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Implementation
-open import Towers.Skew.Base hiding (crossings; correspondence; reverseCorrespondence)
+open import Towers.Skew.Base
+open import Towers.Trips using (alignedCorrespondence)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I
@@ -37,9 +39,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     Move : (x z : Point k) →
       A [ abstractState (point x) , abstractState (point z) ] →
       C [ concreteState (point x) , concreteState (point z) ] → Type ℓ
-    Move x z h f =
-      Σ[ t ∈ W [ point x , point z ] ]
-        (abstractTransition t ≡ h) × (concreteTransition t ≡ f)
+    -- Read the converse span to give the abstract projection first.
+    Move x z h f = alignedCorrespondence (converseSpan history) (point x) (point z) f h
 
     roundtrip : ∀ {j} (x : Point k) (y : Point j) (z : Point k)
       (p : W [ point x , atPoint j y ]) (q : W [ atPoint j y , point z ]) →

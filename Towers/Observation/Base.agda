@@ -18,6 +18,7 @@ open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Implementation
 open import Towers.Test
 import Towers.Trips as Trips
+open Trips public using (alignedCorrespondence)
 
 module _ {ℓ} {Home Away : Computation {ℓ}} (I : Implementation Home Away) where
   open View I
@@ -38,19 +39,13 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : Implementation Home Away) wh
   Returnability : Test Away → Type ℓ
   Returnability S = (x : W.ob) → ReturnabilityFrom S x
 
-  -- With one shared span, a transition g between witnesses tells us
-  -- both what happened away and what to bring home.
-  alignedCorrespondence : Shared.TransitionCorrespondence
-  alignedCorrespondence x y h f = Σ[ g ∈ W [ x , y ] ]
-    (awayTransition g ≡ f) × (homeTransition g ≡ h)
-
   toShared : {S : Test Away} → Returnability S →
-    Shared.Returnability alignedCorrespondence S
+    Shared.Returnability (alignedCorrespondence I) S
   toShared travel x f with travel x f
   ... | y , g , k , sk , p = y , k , sk , homeTransition g , g , p , refl
 
   fromShared : {S : Test Away} →
-    Shared.Returnability alignedCorrespondence S → Returnability S
+    Shared.Returnability (alignedCorrespondence I) S → Returnability S
   fromShared travel x f with travel x f
   ... | y , k , sk , _ , g , p , _ = y , g , k , sk , p
 

@@ -18,10 +18,11 @@
 module Towers.Skew.Interpretability where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Foundations.Equiv using (_≃_)
+open import Cubical.Foundations.Equiv using (_≃_; equivFun)
+open import Cubical.Functions.Embedding using (isEmbedding; isEmbedding-∘)
 open import Towers.Implementation
 open import Towers.Test using (Test)
-open import Towers.Skew.Base
+open import Towers.Skew.Crossings
 open import Towers.Skew.Slack using (identitySlack)
 import Towers.Interpretability as Aligned
 import Towers.Skew.Interpretability.ForPair as Pair
@@ -71,3 +72,39 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   alignedStrongInterpretability : Aligned.StrongInterpretability I ≃
     StrongInterpretability (aligned I) (identitySlack C) (identitySlack C)
   alignedStrongInterpretability = Strong.alignedStrongInterpretability I
+
+-- Any guarantee about runs between arbitrary witnesses of the history
+-- applies in particular from a realization to an observation. The
+-- converse would also have to cover unmarked entries. Strong recovery
+-- additionally depends on the names of points and the slack policy.
+module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+  private
+    open SkewImplementation I
+    start = atPoint realization
+    stop = atPoint observation
+
+  historyWeakInterpretability : Aligned.WeakInterpretability history → WeakInterpretability I
+  historyWeakInterpretability ok r o =
+    equivFun (Compare.alignedWeakInterpretability history) ok (start r) (stop o)
+
+  historyInterpretability : Aligned.Interpretability history → Interpretability I
+  historyInterpretability ok =
+    historyWeakInterpretability (ok .fst) ,
+    λ r o → equivFun (Compare.alignedInterpretability history) ok .snd (start r) (stop o)
+
+  historyFaithfulInterpretability :
+    Aligned.FaithfulInterpretability history → FaithfulInterpretability I
+  historyFaithfulInterpretability ok r o =
+    Compare.alignedFaithful history ok (start r) (stop o)
+
+  -- With identity slack, recovering the history witness suffices if
+  -- it has at most one name of each kind. A point may still serve both.
+  historyStrongInterpretability :
+    Aligned.StrongInterpretability history → ((k : Kind) → isEmbedding (atPoint k)) →
+    StrongInterpretability I (identitySlack C) (identitySlack C)
+  historyStrongInterpretability (emb , ff) names =
+    (ends , Strong.uniqueIdentitySlack (crossings I) ends) , historyFaithfulInterpretability ff
+    where
+    ends : Strong.UniqueEndpoints (crossings I)
+    ends = isEmbedding-∘ {f = concreteState} {h = start} emb (names realization) ,
+           isEmbedding-∘ {f = concreteState} {h = stop} emb (names observation)

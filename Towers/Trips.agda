@@ -22,6 +22,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Functions.Embedding using (isEmbedding; isEmbedding→hasPropFibers)
 import Cubical.HITs.PropositionalTruncation as PT
+open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Implementation
 open import Towers.Test
 
@@ -106,3 +107,11 @@ module Along {ℓ} {Home Away : Computation {ℓ}}
         let c , k , sk , exists = stop x f
             y , p = PT.rec (isEmbedding→hasPropFibers emb c) (λ w → w) exists
         in y , subst (λ b → Σ[ d ∈ Away [ z , b ] ] S d) (sym p) (k , sk)
+
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : Implementation Home Away) where
+  open View I
+  -- With one shared span, a transition g between witnesses tells us
+  -- both what happened away and what to bring home.
+  alignedCorrespondence : Along.TransitionCorrespondence I (converseSpan I)
+  alignedCorrespondence x y h f = Σ[ g ∈ W [ x , y ] ]
+    (awayTransition g ≡ f) × (homeTransition g ≡ h)

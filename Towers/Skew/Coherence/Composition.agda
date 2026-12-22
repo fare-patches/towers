@@ -32,14 +32,14 @@ open import Towers.Implementation
 open import Towers.Test using (Test)
 import Towers.Skew.Pair as Pair
 open import Towers.Skew.Budget using (module Budgeted)
-open import Towers.Skew.Base hiding (crossings; correspondence; reverseCorrespondence)
+open import Towers.Skew.Crossings
 open import Towers.Skew.Coherence.Stitching
 
 module Stack {ℓ} {A M C : Computation {ℓ}}
              (U : SkewImplementation A M) (L : SkewImplementation M C)
              (toObservation toRealization : Test M) where
-  module U = SkewImplementation U
-  module L = SkewImplementation L
+  module U = Marked U
+  module L = Marked L
   module B = Budgeted U.crossings L.crossings toObservation toRealization
   module Old = Pair.DirectionalSkewView B.composite
 

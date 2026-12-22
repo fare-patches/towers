@@ -8,9 +8,9 @@ that uses it. Check off a follow-up once we have discussed it.
 
 ### Changes to review with Skew.Base and Skew.Interpretability
 
-- [ ] [Base](Towers/Skew/Base.agda) now requires coherence and keeps observations and
-  realizations in one span. [Roundtrip](Towers/Skew/Coherence/Roundtrip.agda)
-  shows when a crossing can move across an interval.
+- [ ] [Base](Towers/Skew/Base.agda) marks one history. [Crossings](Towers/Skew/Crossings.agda)
+  restricts its span and uses the ordinary [trip correspondence](Towers/Trips.agda).
+  [Roundtrip](Towers/Skew/Coherence/Roundtrip.agda) shows when a crossing can move across an interval.
 - [ ] [Stitching](Towers/Skew/Coherence/Stitching.agda) proves the four
   middle equations survive all eight ways of joining intervals.
   [Composition](Towers/Skew/Coherence/Composition.agda) stacks the layers.
@@ -18,7 +18,7 @@ that uses it. Check off a follow-up once we have discussed it.
   the old answers with their evidence. [Interpretation](Towers/Skew/Coherence/Interpretation.agda)
   derives the excursion laws and transports interpretability through stacking.
 
-- [ ] Check [aligned](Towers/Skew/Base.agda) and the
+- [ ] Check [aligned](Towers/Skew/Crossings.agda) and the
   [aligned comparisons](Towers/Skew/Interpretability.agda). The more general
   [pair](Towers/Skew/Pair.agda) and [correspondence](Towers/Skew/Interpretability/ForPair.agda)
   lemmas still apply to independently chosen crossings and translations.

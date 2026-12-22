@@ -36,7 +36,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Foundations.HLevels using (isProp×; isPropΠ; isPropRetract; isPropΣ)
 open import Cubical.Functions.Embedding using
   (isEmbedding; isPropIsEmbedding; isEmbedding→hasPropFibers; isEmbedding→Inj; injEmbedding)
-open import Cubical.Foundations.Equiv using (_≃_; propBiimpl→Equiv; equivFun; idEquiv)
+open import Cubical.Foundations.Equiv using (_≃_; propBiimpl→Equiv; equivFun)
 open import Cubical.Categories.Span.Base using (converseSpan)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base using (Functor)
@@ -45,7 +45,7 @@ open import Towers.Skew.Slack using (identitySlack)
 open import Towers.Skew.Interpretability.UniqueSlack
 open import Towers.Implementation
 import Towers.Interpretability as Implementation
-import Towers.Skew.Base as Skew
+import Towers.Skew.Crossings as Skew
 open import Towers.Skew.Pair
 open import Towers.Skew.Trips using (TransitionCorrespondence; alignedCorrespondence)
 open import Towers.Skew.Interpretability.ForPair using (FaithfulInterpretability)
@@ -146,11 +146,11 @@ embeddingsId C = alignedEmbeddings (idImpl C) (Implementation.strongInterpretabi
 -- endpoints already identify them. A witness can still serve both roles.
 module _ {ℓ} {A C : Computation {ℓ}} (I : Skew.SkewImplementation A C) where
   private
-    module H = Skew.SkewImplementation I
+    module H = Skew.Marked I
 
   includePointFullyFaithful : (k : Skew.Kind) →
     Functor.isFullyFaithful (H.At.includePoint k)
-  includePointFullyFaithful k x y = idEquiv _ .snd
+  includePointFullyFaithful k = H.At.includeFullyFaithful k
 
   private
     endpointEmbedding : UniqueEndpoints H.crossings → (k : Skew.Kind) →

@@ -35,12 +35,13 @@ module Towers.Skew where
 -- How do we switch computations?
 --
 -- Realization takes us from abstract to concrete. Observation brings
--- us back. Base selects both from a common history. Excursion asks
--- how translating a transition depends on when we switch.
--- Roundtrip is an extra law about translating back.
+-- us back. Skew.Crossings selects both from a common history.
+-- Roundtrip derives the effect of switching twice by composing
+-- history arrows. Excursion asks how translating a transition
+-- depends on when we switch.
 
 open import Towers.Skew.Pair public using (CrossingPair)
-open import Towers.Skew.Base public
+open import Towers.Skew.Crossings public
 open import Towers.Skew.Coherence.Roundtrip public
 open import Towers.Skew.Excursion public
 

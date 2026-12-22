@@ -21,13 +21,13 @@ import Cubical.HITs.PropositionalTruncation as PT
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
-open import Towers.Skew.Base hiding (crossings; correspondence; reverseCorrespondence)
+open import Towers.Skew.Crossings hiding (crossings; correspondence; reverseCorrespondence)
 import Towers.Skew.Interpretability as Skew
 open import Towers.Skew.Excursion
 open import Towers.Skew.Interpretability.ForPair
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
-  open SkewImplementation I
+  open Marked I
   private
     module A = Category A
     module C = Category C
@@ -60,7 +60,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 -- The opposite direction uses a separate hypothesis.
 fromReverseInterpretability : ∀ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) →
   Skew.Interpretability (reverseSkew I) →
-  ExcursionThroughAbstract (SkewImplementation.crossings I)
+  ExcursionThroughAbstract (Marked.crossings I)
 fromReverseInterpretability I ok .Excursion.takeHome =
   fromInterpretability (reverseSkew I) ok .Excursion.takeHome
 fromReverseInterpretability I ok .Excursion.before =
@@ -79,9 +79,9 @@ open import Towers.Skew.Interpretability.Composition using (interpretabilityComp
 module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M) (L : SkewImplementation M C)
          (toObservation toRealization : Test M) where
   private
-    module U = SkewImplementation U
-    module L = SkewImplementation L
-    module Both = SkewImplementation (Stack.stack U L toObservation toRealization)
+    module U = Marked U
+    module L = Marked L
+    module Both = Marked (Stack.stack U L toObservation toRealization)
     compare = observationAnswers U L toObservation toRealization
 
   stackInterpretability :
@@ -110,8 +110,8 @@ import Towers.Skew.Trips as Trips
 module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
          (L : SkewImplementation M C) (up down : Test M) where
   private
-    module U = SkewImplementation U
-    module L = SkewImplementation L
+    module U = Marked U
+    module L = Marked L
     module S = Stack U L up down
     old = Trips.compositeCorrespondence U.crossings L.crossings up down
             U.correspondence L.correspondence
