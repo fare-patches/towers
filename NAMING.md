@@ -9,22 +9,6 @@
 * [`SkewImplementation A C`](Towers/Skew/Base.agda)
   selects realization and observation safe points in a common history.
   They can differ when adjacent layers switch at different points.
-  A [CrossingPair](Towers/Skew/Pair.agda) describes just the two spans.
-
-## Notation for skew implementations
-
-Write `I` for the whole implementation. Its category of **witnesses**
-`W` is also its **waist**, the common apex of the span `A ← W → C`
-and the cospan `O → W ← R`. When comparing implementations, write
-$W_I$, $O_I$, $R_I$, $\varphi_I$ and $j_I$ for the parts of $I$.
-
-When each leg of the cospan is injective on objects, this is a
-*pairwise embedding*. The observation and realization functors into
-$A \times C$ are then *$W$-interleaved* in the sense of
-[Bubenik, de Silva and Scott, §§2.7 and 4.2](https://arxiv.org/abs/1707.06288).
-Their common extension sends each witnessed run to its abstract and
-concrete transitions. Towers also allows several names of the same
-kind for one witness.
 
 ## Principles
 

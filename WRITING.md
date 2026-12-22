@@ -9,41 +9,37 @@ may have forgotten which way a particular span goes.
 
 ## Give the reader a reason to open the file
 
-**Construction, payoff, example, theorems.** Use that order in a
-construction file's header.
+**Description, payoff, example, theorems.**
+Use that order in an Agda file's header.
 
-1. **Construction.** Say what we start with, what we build and how.
-   The goal alone rarely tells the reader which solution we chose.
-2. **Payoff.** What can we now do, and under what conditions?
-3. **Example.** Show the construction at work where the difficulty arises.
-4. **Theorems.** State the guarantees and the hypotheses they need.
+1. **Description.** Describe what this file contributes from the point of view
+   of a computer scientist, not of a category theorist.
+   What computational intuition describes the mathematical objects?
+
+2. **Payoff.**
+   What can we now do with those constructs, and under what conditions?
+   Once again, from the point of view of the computer scientist.
+
+3. **Example.**
+   Show the construction at work where the difficulty arises.
+   Focus on what is material to the payoff rather than construction details.
+   Always in terms understandble by a computer scientist.
+
+4. **Theorems.**
+   State the guarantees and the hypotheses they need.
    Flag any stronger conclusion a reader might reasonably expect.
+   Use the vocabulary of the computer scientist.
 
-For instance, here is one way to introduce [Slack.Span](Towers/Skew/Slack/Span.agda).
+5. **Literature.**
+   Compare to related works in the literature, if any are relevant.
+   Here it's OK to contrast with concepts from Category Theory and other fields of Mathematics.
 
-> We add slack to an observation by pairing the observation at a safe
-> point with a transition from where we stopped to that safe point.
->
-> A debugger can now answer at every interruption if it can always
-> reach a safe point within budget.
->
-> Interrupt an assignment just before the store. The answer for `x`
-> is “finish the store, then read stack slot 3”. The debugger can give
-> that instruction now. It can only read the new value after the store.
->
-> Choosing such an answer at every state is equivalent to choosing
-> a permitted advance and an observation at its destination for
-> every state. We can recover either choice from the other.
+With help from the human, identify some file(s) he is proud of
+and try to follow the good patterns.
 
-Only then introduce the categorical construction. Explain which pieces
-of the example the mathematics names and what its laws require. Here
-the identity layer remembers where we stopped. The comma construction
-keeps the transition from there to the safe point. A pullback would
-require the two points to coincide.
-
-Name public operations for what they do in a computation. Give the
-categorical name in a comment beside the construction. Introduce the
-general abstraction into the proof when it makes the proof easier to
+Name public operations for what they do in a computation.
+Give the categorical name in a comment beside the construction.
+Introduce the general abstraction into the proof when it makes the proof easier to
 follow or lets several results share an argument.
 
 Cite relevant prior work by key from [towers.bib](towers.bib).
@@ -52,8 +48,8 @@ Keep the explanation of a construction where it is defined.
 ## Explain the choices in a theorem
 
 Say what the caller supplies, what the implementation gets to choose,
-and what must hold for every choice. A change in who chooses can be
-the whole point of a theorem.
+and what must hold for every choice.
+A change in who chooses can be the whole point of a theorem.
 
 For example, suppose two stack frames represent the same abstract state.
 Can we resume in *some* suitable frame? Can we resume in *whichever*
