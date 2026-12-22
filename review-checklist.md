@@ -24,8 +24,8 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 - [x] [Interpretability.Base](Towers/Interpretability/Base.agda)
 - [ ] [Category.Induced](Towers/Category/Induced.agda) — Shared by interpretation and skew crossings. Consider moving it to the category library.
 - [ ] [Interpretation](Towers/Interpretation.agda)
-- [ ] [Interpretability.Properties](Towers/Interpretability/Properties.agda)
-- [Interpretability](Towers/Interpretability.agda)
+- [x] [Interpretability.Properties](Towers/Interpretability/Properties.agda)
+- [x] [Interpretability](Towers/Interpretability.agda) — Re-exports Base and Properties.
 
 ### Observing and realizing states and transitions
 
