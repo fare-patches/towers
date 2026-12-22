@@ -1,15 +1,11 @@
 {-
-  Full faithfulness gives a unique lift, so we can choose it.
-  From a chosen lift and agreement we can forget either the choice
-  or the agreement. Forgetting both leaves weak interpretability.
+  All six variants of Interpretability hold for the identity
+  implementation and are preserved by the ordinary span
+  composition of simple implementations.
 
-  Interpret a machine transition as bytecode, then as source.
-  Each layer may have several lifts. Agreement below fixes the
-  bytecode transition, so agreement above fixes the source transition.
-
-  Strong interpretability also composes. A concrete safe point
-  determines the lower witness, hence the middle state. That state
-  in turn determines the upper witness.
+  We also establish their relative strengths. Strong implies
+  Faithful, which implies Split. Split implies both ordinary
+  and SplitWeak, each of which implies Weak.
 -}
 module Towers.Interpretability.Properties where
 
