@@ -3,8 +3,9 @@
 
   A crossing point is a place where we can switch computations.
   It generalizes the familiar safe point of a simple implementation.
-  There, the same bridge state pairs a concrete state with an abstract
-  meaning, whether we are observing the machine or resuming it.
+  The usual notion of a safe point assumes that the two computations
+  synchronize there. The same bridge state pairs a concrete state with
+  its abstract meaning, whether we observe the machine or resume it.
 
   In a skew implementation, either crossing may take extra work.
   We may have to advance the program to explain what the machine
@@ -12,8 +13,9 @@
   When stacking layers, we may even have to advance both accounts
   of the middle computation to reach a common future.
 
-  We can then ask what a whole run between crossing points means
-  without assigning a current meaning to each intermediate state.
+  The two computations may never synchronize at all. Yet by comparing
+  whole runs between crossing points, we can still recognize that
+  they implement the same computation.
 
   The caller supplies a departure point and a transition at Home
   that passes the test P. Crossability lets us choose an arrival
