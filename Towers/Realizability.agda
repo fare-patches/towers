@@ -1,15 +1,18 @@
 {-
-  Ask a debugger to execute a statement that writes a line of output.
-  May it execute the next statement too?
+  Can you choose an abstract transition and force the concrete computation
+  to behave as if that transition were in its past?
 
-  WeakRealizability allows it, even if that prints another line.
-  Realizability can forbid further output while allowing bookkeeping.
-  Both test the continuation after the request (see Towers.Return).
+  With WeakRealizability, you can, but the computation may have gone
+  arbitrarily far beyond that transition by the time you regain control.
 
-  StrongRealizability requires exactly the requested abstract effect.
-  Its two tests serve different purposes. The abstract test selects
-  which requests we promise to handle. The concrete test limits the
-  work we may do to carry out each such request.
+  With Realizability, you can also constrain what the abstract computation
+  may do in the meantime. For instance, you may allow bookkeeping while
+  forbidding further output.
+
+  With StrongRealizability, you can stop exactly at the end of the
+  requested abstract transition. You can also constrain the concrete work
+  required to realize it. You may restrict this guarantee to certain
+  abstract transitions, such as elementary steps.
 -}
 module Towers.Realizability where
 
