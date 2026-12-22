@@ -12,6 +12,7 @@
 module Towers.Composition where
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Foundations.Path using (compPathP-diagonal)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Span.Bicategory using (Spans)
 open import Cubical.WildCat.Bicategory.Decorated using (Decoration)
@@ -25,7 +26,6 @@ open import Towers.Test
 open import Towers.Realizability
 open import Towers.Return
 open import Towers.Observability
-open import Towers.Paths
 
 open Category
 open Functor
@@ -58,7 +58,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     where
     match : PathP (λ i → M [ p i , q (~ i) ]) (VU.concreteTransition h)
       (VL.abstractTransition {y} {v} (g ⋆⟨ VL.B ⟩ k))
-    match = stitch M p (sym q) a
+    match = compPathP-diagonal (λ i j → M [ p i , q (~ j) ]) a
       ((λ i → VL.abstractTransition {y} {z} g ⋆⟨ M ⟩ b (~ i)) ▷
         sym (VL.abstractLeg .F-seq {y} {z} {v} g k))
 

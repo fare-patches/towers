@@ -5,13 +5,13 @@
 module Towers.Liveness.Properties where
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Foundations.Path using (compPathP-diagonal)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Progress.Base using (Progress)
 open import Towers.Comma
-open import Towers.Paths
 open import Towers.Liveness.Base
 
 open Progress using (isProgress; transˡ)
@@ -99,7 +99,8 @@ module _ {ℓ} where
           Hit (U I⋆ L) P ((u , x) , p) T
         finish u p (w , h , v , e , (y , g , tg , eq) , ph) =
           ((w , y) , sym (cong fst eq)) ,
-          ((h , g) , stitch M p (sym (cong fst eq)) e (λ i → eq (~ i) .snd)) ,
+          ((h , g) , compPathP-diagonal (λ i j → M [ p i , eq (~ j) .fst ])
+            e (λ i → eq (~ i) .snd)) ,
           tg , ph
 
     stronglyLiveCompose :
