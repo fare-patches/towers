@@ -36,7 +36,11 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   -- we can realize. No particular representation is prescribed.
   TotalRealization = Cross.TotalCrossability I
 
-  -- Exchange Home and Away to return from abstract execution.
+  -- We choose an abstract transition. Realizability supplies a
+  -- concrete run that implements it, allowing some further abstract work.
+  -- To execute that run we assume we control how the machine resumes.
+  -- It may speculate while we decide, provided it commits no side
+  -- effects that would rule out a choice still open to us.
   Realizability = Returnability (converseSpan I)
 
   -- The caller requests a prefix h. We may continue arbitrarily far

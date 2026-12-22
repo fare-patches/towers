@@ -92,5 +92,11 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   TotalObservation = TotalCrossability (SkewImplementation.observe I)
   TotalRealization = TotalCrossability (SkewImplementation.realize I)
 
+  -- From R we must account for whichever concrete run took place,
+  -- including any extra work we do to reach O.
   Observability = Observe.Returnability
+
+  -- At O we choose an abstract continuation and control how the
+  -- machine resumes. If it has since committed to another branch,
+  -- this guarantee at O says nothing about resuming from there.
   Realizability = Realize.Returnability

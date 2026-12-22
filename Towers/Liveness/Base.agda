@@ -56,9 +56,13 @@ module _ {ℓ} where
       Productive C _ concreteProgress acceptableFuture →
       Hit abstractProgress x acceptableFuture
 
-  -- The initial slack goes from the last observation to the current
-  -- state. This slack followed by some acceptable transition must factor into
-  -- an observation of abstract progress followed by new slack.
+  -- Let the machine run on its own. If it keeps making concrete
+  -- progress, the program must eventually make abstract progress
+  -- without anyone having to stop the machine or request an observation.
+  --
+  -- The machine may already have gone further. The initial slack
+  -- followed by some acceptable transition must factor into a run
+  -- accounting for abstract progress followed by new concrete slack.
   Liveness : {A C : Computation {ℓ}} → Implementation A C →
     Progress A ℓ → Progress C ℓ → Type (ℓ-suc ℓ)
   Liveness {C = C} I = StrongLiveness (commaCompose I (idImpl C))

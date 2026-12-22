@@ -30,7 +30,9 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Return
 
--- After running the machine, return to the abstract computation.
+-- The machine has already run. We must accept its past, including
+-- any effects it has produced. We can choose how to continue within
+-- the observation budget, but must explain the entire run.
 Observability : ∀ {ℓ} {A C : Computation {ℓ}} → Implementation A C → Test C → Type ℓ
 Observability = Returnability
 
