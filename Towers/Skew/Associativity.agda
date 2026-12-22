@@ -37,7 +37,6 @@ open import Cubical.Categories.Span.Base using (SpanIso; spanIso)
 open import Towers.Journey
 open import Towers.Test
 open import Towers.Comma using (restrictedCommaCompose)
-open import Towers.Skew.Composition
 open import Towers.Skew.Pair
 open import Towers.Skew.Trips
 open import Towers.Skew.BoundedTrips
@@ -98,10 +97,10 @@ module ShortTripAssociativity {ℓ} {A M N C : Computation {ℓ}}
     (l : TransitionCorrespondence L)
     where
   private
-    module UV = Budgeted U V upM downM
-    module VL = Budgeted V L upN downN
-    module X = Budgeted UV.composite L upN downN
-    module Y = Budgeted U VL.composite upM downM
+    module UV = BudgetedPair U V upM downM
+    module VL = BudgetedPair V L upN downN
+    module X = BudgetedPair UV.composite L upN downN
+    module Y = BudgetedPair U VL.composite upM downM
     uv = compositeCorrespondence U V upM downM u v
     vl = compositeCorrespondence V L upN downN v l
     x = compositeCorrespondence UV.composite L upN downN uv l

@@ -28,7 +28,6 @@ open import Cubical.Categories.Span.Relation using (fullyFaithfulLeftCompose)
 open import Towers.Interpretability using (FullEmbedding) renaming (strongInterpretabilityCompose to alignedCompose)
 open import Towers.Test
 open import Towers.Skew.Pair
-open import Towers.Skew.Composition using (module Budgeted)
 open import Towers.Skew.Interpretability.Strong
 open import Towers.Skew.Interpretability.UniqueSlack
 open import Towers.Skew.Trips using (TransitionCorrespondence; compositeCorrespondence)
@@ -70,7 +69,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          (U : JourneyPair A M) (L : JourneyPair M C)
          (up down : Test M) where
   private
-    module B = Budgeted U L up down
+    module B = BudgetedPair U L up down
     module Both = DirectionalSkewView B.composite
     module Lower = DirectionalSkewView L
 

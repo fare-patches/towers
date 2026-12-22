@@ -108,3 +108,67 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     ends : Strong.UniqueEndpoints (crossings I)
     ends = isEmbedding-∘ {f = concreteState} {h = start} emb (names realization) ,
            isEmbedding-∘ {f = concreteState} {h = stop} emb (names observation)
+
+open import Cubical.Data.Sigma
+open import Cubical.Categories.Category
+open import Cubical.Foundations.HLevels using (isContrΣ; isContrRetract; isPropΣ; isPropRetract)
+open import Cubical.Functions.Embedding using (EmbeddingΣProp)
+import Cubical.HITs.PropositionalTruncation as PT
+open import Towers.Skew.Composition using (module Stack)
+
+-- The lower layer explains the machine run. The upper layer must
+-- explain the resulting bytecode run with both advances included.
+module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
+         (L : SkewImplementation M C) (up down : Test M) where
+  private
+    module U = SkewImplementation U
+    module L = SkewImplementation L
+    open Stack U L up down
+    open Category M using (_⋆_)
+
+  stackWeakInterpretability : WeakInterpretability U → WeakInterpretability L →
+    WeakInterpretability stack
+  stackWeakInterpretability hi lo (s , r , d , _) (v , o , u , _) f =
+    PT.rec PT.squash₁ (λ { (_ , l , pf , _) →
+      PT.map (λ { (h , w , eq , ph) → h , ((w , l) , sym eq) , pf , ph })
+        (hi r o ((d ⋆ L.abstractTransition l) ⋆ u)) }) (lo s v f)
+
+  -- Lower agreement fixes the middle transition. Upper agreement
+  -- then fixes the abstract answer, even if the bridge runs differ.
+  stackInterpretability : Interpretability U → Interpretability L → Interpretability stack
+  stackInterpretability (hi , _) (lo , _) .fst = stackWeakInterpretability hi lo
+  stackInterpretability (_ , a) (_ , b) .snd (s , r , d , _) (v , o , u , _) f
+      (h , ((w , l) , eq) , pf , ph) (k , ((t , m) , eq′) , pf′ , pk) =
+    a r o ((d ⋆ L.abstractTransition m) ⋆ u)
+      (h , w , sym eq ∙ cong (λ n → (d ⋆ n) ⋆ u)
+        (b s v f (_ , l , pf , refl) (_ , m , pf′ , refl)) , ph)
+      (k , t , sym eq′ , pk)
+
+  -- A unique lower answer followed by a unique upper answer fixes
+  -- both bridge transitions. Their agreement in M is a proposition.
+  stackFaithfulInterpretability : FaithfulInterpretability U → FaithfulInterpretability L →
+    FaithfulInterpretability stack
+  stackFaithfulInterpretability hi lo (s , r , d , _) (v , o , u , _) f =
+    isContrRetract
+      (λ { (h , ((w , l) , eq) , pf , ph) →
+        (L.abstractTransition l , l , pf , refl) , (h , w , sym eq , ph) })
+      (λ { ((_ , l , pf , _) , (h , w , eq , ph)) → h , ((w , l) , sym eq) , pf , ph })
+      (λ _ → refl)
+      (isContrΣ (lo s v f) λ { (_ , l , _ , _) → hi r o ((d ⋆ L.abstractTransition l) ⋆ u) })
+
+  -- Recover the lower point from the machine state, then use the
+  -- upper slack policy to recover the rest of the composite point.
+  stackStrongInterpretability : (outerUp outerDown : Test C) →
+    StrongInterpretability U up down → StrongInterpretability L outerUp outerDown →
+    StrongInterpretability stack outerUp outerDown
+  stackStrongInterpretability outerUp outerDown
+      ((_ , next , prev) , hi) (((r , o) , next′ , prev′) , lo) =
+    ((isEmbedding-∘ r (EmbeddingΣProp (λ s → prev (L.abstractState (L.atPoint realization s))) .snd) ,
+      isEmbedding-∘ o (EmbeddingΣProp (λ v → next (L.abstractState (L.atPoint observation v))) .snd)) ,
+     (λ c → isPropRetract (λ { ((v , w) , t) → (v , t) , w })
+       (λ { ((v , t) , w) → (v , w) , t }) (λ _ → refl)
+       (isPropΣ (next′ c) λ x → next (L.abstractState (L.atPoint observation (x .fst))))) ,
+     (λ c → isPropRetract (λ { ((s , w) , t) → (s , t) , w })
+       (λ { ((s , t) , w) → (s , w) , t }) (λ _ → refl)
+       (isPropΣ (prev′ c) λ x → prev (L.abstractState (L.atPoint realization (x .fst)))))) ,
+    stackFaithfulInterpretability hi lo

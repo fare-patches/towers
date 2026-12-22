@@ -29,7 +29,6 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Pair
 open import Towers.Comma using (restrictedCommaCompose)
-open import Towers.Skew.Composition
 open import Towers.Skew.BoundedSpotTrips
 open import Towers.Skew.Trips
 open import Towers.Skew.BoundedTrips
@@ -46,7 +45,7 @@ module FlagLayer where
   flags = idImpl Bottom
   layer = aligned flags
   rel = alignedCorrespondence flags
-  module B = Budgeted layer layer any any
+  module B = BudgetedPair layer layer any any
   -- The two identity layers use the same relation in either direction.
   flagCorrespondence = compositeCorrespondence layer layer any any rel rel
 
@@ -134,7 +133,7 @@ private
   fixed : Implementation Bottom Bottom
   fixed = S.span Bottom (𝟙⟨ Bottom ⟩) (Constant Bottom Bottom false)
 
-  module F = Budgeted (aligned fixed) layer any any
+  module F = BudgetedPair (aligned fixed) layer any any
 
   escaped : DirectionalSkewView.R.ob F.composite
   escaped = (((false , true) , (λ ())) , tt)

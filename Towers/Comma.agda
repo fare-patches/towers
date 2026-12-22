@@ -98,7 +98,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   Which argument comes first?
 
   For an upper skew implementation H and a lower one B, follow the
-  direction of travel (Towers.Skew.Composition).
+  direction of travel (Towers.Skew.Pair).
 
     commaCompose (realize H) (realize B)
       Advance from the middle state H produces to one B can realize.

@@ -102,3 +102,15 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) where
   alignedCorrespondence : TransitionCorrespondence (aligned I)
   alignedCorrespondence x y h f = Σ[ g ∈ B [ x , y ] ]
     (awayTransition g ≡ f) × (homeTransition g ≡ h)
+
+open import Towers.Test using (Test)
+open import Towers.Comma using (restrictedCommaCompose)
+
+-- For independent journeys, compose the two directions separately.
+-- The marked bridge in Skew.Composition needs no such construction.
+module BudgetedPair {ℓ} {A M C : Computation {ℓ}}
+                (U : JourneyPair A M) (L : JourneyPair M C)
+                (observationSlack realizationSlack : Test M) where
+  composite : JourneyPair A C
+  composite .going = restrictedCommaCompose (going U) (going L) realizationSlack
+  composite .coming = restrictedCommaCompose (coming L) (coming U) observationSlack

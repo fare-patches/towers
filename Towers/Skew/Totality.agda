@@ -35,7 +35,6 @@ open import Towers.Test
 open import Towers.Skew.Pair
 open import Towers.Skew.Slack using (After; now)
 open import Towers.Comma using (restrictedCommaCompose)
-open import Towers.Skew.Composition using (module Budgeted)
 
 open JourneyPair
 
@@ -137,7 +136,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : JourneyPair A M) (L : JourneyPair M C)
          (up down : Test M) where
-  private module B = Budgeted U L up down
+  private module B = BudgetedPair U L up down
 
   -- Observation starts below. S tests the concrete transition, up the
   -- middle transition needed before the upper layer can read its state.

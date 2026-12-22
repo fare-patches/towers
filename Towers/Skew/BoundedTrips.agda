@@ -26,7 +26,6 @@ open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Pair
-open import Towers.Skew.Composition using (module Budgeted)
 open import Towers.Skew.Trips
 
 open JourneyPair
@@ -85,7 +84,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          (hi : TransitionCorrespondence U)
          (lo : TransitionCorrespondence L)
          where
-  private module B = Budgeted U L up down
+  private module B = BudgetedPair U L up down
 
   -- The lower layer translates f followed by the extra work k as m.
   -- The upper layer receives d ⋆ m, where d is the realization slack.
@@ -128,7 +127,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          (up down : Test M)
          (hi : TransitionCorrespondence U)
          (lo : TransitionCorrespondence L) where
-  private module B = Budgeted U L up down
+  private module B = BudgetedPair U L up down
 
   -- With no input or output bounds the upper layer accepts d ⋆ m
   -- automatically. Its extra work must still pass the slack test up.
@@ -182,7 +181,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   private
     up = m .recovery
     down = n .recovery
-    module B = Budgeted U L up down
+    module B = BudgetedPair U L up down
 
   -- u and l explain concrete work going up. uʳ and lʳ explain
   -- abstract work going down. m and n are the upper and lower
@@ -209,7 +208,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          (hi : TransitionCorrespondence U)
          (lo : TransitionCorrespondence L)
          where
-  private module B = Budgeted U L up down
+  private module B = BudgetedPair U L up down
 
   -- Here both slack transitions are given. Unlike boundedReturnabilityCompose,
   -- we must cover every allowed u, even one we would never choose.

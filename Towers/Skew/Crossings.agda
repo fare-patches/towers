@@ -56,7 +56,6 @@ aligned I .Point _ = Implementation.B.ob I
 aligned I .atPoint _ x = x
 
 -- Exchange the computations and the purposes of their safe points.
--- This transports coherence. Interpretability has its own direction.
 reverseSkew : ∀ {ℓ} {A C : Computation {ℓ}} → SkewImplementation A C → SkewImplementation C A
 reverseSkew I .history = converseSpan (history I)
 reverseSkew I .Point realization = Point I observation

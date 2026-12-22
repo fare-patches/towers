@@ -25,7 +25,6 @@ open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Pair
-open import Towers.Skew.Composition
 open import Towers.Skew.Trips
 open import Towers.Skew.SpotTrip
 open JourneyPair
@@ -36,7 +35,7 @@ private
   flags = idImpl Bottom
   layer = aligned flags
   rel = alignedCorrespondence flags
-  module B = Budgeted layer layer any any
+  module B = BudgetedPair layer layer any any
   flagCorrespondence = compositeCorrespondence layer layer any any rel rel
 
   open DirectionalSkewView B.composite using (R; O)

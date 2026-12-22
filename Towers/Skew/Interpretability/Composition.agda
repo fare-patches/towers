@@ -22,7 +22,6 @@ open import Towers.Implementation
 open import Towers.Skew.Pair
 open import Towers.Skew.Trips
 open import Towers.Test
-open import Towers.Skew.Composition using (module Budgeted)
 open import Towers.Skew.Interpretability.ForPair
 
 module _ {ℓ} {A M C : Computation {ℓ}}
@@ -31,7 +30,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          (hi : TransitionCorrespondence U)
          (lo : TransitionCorrespondence L)
          where
-  private module B = Budgeted U L up down
+  private module B = BudgetedPair U L up down
 
   private
     stack = B.composite

@@ -65,24 +65,17 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 ### Marking the bridge
 
 - [ ] [Skew.Base](Towers/Skew/Base.agda)
+- [ ] [Skew.Composition](Towers/Skew/Composition.agda) — Build one bridge and mark its two kinds of points.
 - [ ] [Skew.Pair](Towers/Skew/Pair.agda) — Which results really need two independent spans?
 - [ ] [Skew.Crossings](Towers/Skew/Crossings.agda)
-- [ ] [Skew.Coherence.Roundtrip](Towers/Skew/Coherence/Roundtrip.agda)
 
 ### Slack and trips
 
 - [ ] [Skew.Slack](Towers/Skew/Slack.agda)
-- [ ] [Skew.Composition](Towers/Skew/Composition.agda)
 - [ ] [Skew.Trips](Towers/Skew/Trips.agda)
 - [ ] [Skew.Totality](Towers/Skew/Totality.agda)
 - [ ] [Skew.Slack.Span](Towers/Skew/Slack/Span.agda)
 - [ ] [Skew.Slack.Properties](Towers/Skew/Slack/Properties.agda)
-
-### Stacking histories
-
-- [ ] [Skew.Coherence.Stitching](Towers/Skew/Coherence/Stitching.agda)
-- [ ] [Skew.Coherence.Composition](Towers/Skew/Coherence/Composition.agda) — Which entries belong in the history, and which does the slack budget mark?
-- [ ] [Skew.Coherence.Correspondence](Towers/Skew/Coherence/Correspondence.agda)
 
 ### Interpretability
 
@@ -94,7 +87,6 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 - [ ] [Skew.Interpretability.StrongComposition](Towers/Skew/Interpretability/StrongComposition.agda)
 - [ ] [Skew.Interpretability.WithSlack](Towers/Skew/Interpretability/WithSlack.agda)
 - [ ] [Skew.Interpretability](Towers/Skew/Interpretability.agda) — Check which properties of the whole bridge transfer to marked endpoints.
-- [ ] [Skew.Coherence.Interpretation](Towers/Skew/Coherence/Interpretation.agda)
 
 ### Bounds and regrouping
 

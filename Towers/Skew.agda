@@ -36,13 +36,8 @@ module Towers.Skew where
 --
 -- Realization takes us from abstract to concrete. Observation brings
 -- us back. Skew.Crossings selects both from a common history.
--- Roundtrip derives the effect of switching twice by composing
--- bridge transitions. Coherence.Interpretation shows why moving
--- either switch preserves the interpretation of the whole interval.
-
-open import Towers.Skew.Pair public using (JourneyPair)
+open import Towers.Skew.Pair public using (JourneyPair; module BudgetedPair)
 open import Towers.Skew.Crossings public
-open import Towers.Skew.Coherence.Roundtrip public
 
 -- How do two layers meet?
 --
@@ -52,10 +47,6 @@ open import Towers.Skew.Coherence.Roundtrip public
 open import Towers.Skew.Slack public
 import Towers.Comma
 open import Towers.Skew.Composition public
--- Stitch the mixed transitions too. Stack.stack takes two slack
--- tests. composeSkew accepts every middle transition.
-import Towers.Skew.Coherence.Stitching
-open import Towers.Skew.Coherence.Composition public
 
 -- Can we get back, and what happened while we were away?
 --
@@ -70,8 +61,6 @@ open import Towers.Skew.Trips public renaming
 -- FaithfulInterpretability also determines the transition witness.
 
 open import Towers.Skew.Interpretability public
-open import Towers.Skew.Coherence.Correspondence public
-open import Towers.Skew.Coherence.Interpretation public
 import Towers.Skew.Interpretability.ForPair
 import Towers.Skew.Interpretability.Aligned
 import Towers.Skew.Interpretability.Composition

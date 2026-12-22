@@ -41,7 +41,6 @@ open import Towers.Implementation
 import Towers.Interpretability as Ordinary
 open import Towers.Test
 open import Towers.Skew.Pair
-open import Towers.Skew.Composition using (module Budgeted)
 open import Towers.Skew.Slack.Span using (withSlack; withOutputSlack)
 open import Towers.Skew.Interpretability.Strong using (BothLegsFullEmbeddings; UniqueEndpoints)
 
@@ -71,7 +70,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          (U : JourneyPair A M) (L : JourneyPair M C)
          (up down : Test M) where
   private
-    module B = Budgeted U L up down
+    module B = BudgetedPair U L up down
     module Both = DirectionalSkewView B.composite
     module Upper = DirectionalSkewView U
     module Lower = DirectionalSkewView L

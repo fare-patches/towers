@@ -32,7 +32,6 @@ open import Cubical.Categories.Category
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Pair
-open import Towers.Skew.Composition using (module Budgeted)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C) where
   open DirectionalSkewView I
@@ -87,7 +86,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          (U : JourneyPair A M) (L : JourneyPair M C)
          (up down : Test M) where
   private
-    module B = Budgeted U L up down
+    module B = BudgetedPair U L up down
     module Both = DirectionalSkewView B.composite
     module Lower = DirectionalSkewView L
 

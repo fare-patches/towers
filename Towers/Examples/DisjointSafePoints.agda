@@ -36,13 +36,16 @@ open import Towers.Counterexamples.Fixtures.TwoFlags
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Pair
-open import Towers.Skew.Composition
 open import Towers.Skew.Totality
 open import Towers.Skew.Trips
 open import Towers.Skew.BoundedTrips using (returnabilityCompose; BoundsTranslations; boundsTranslationsCompose)
 import Towers.Skew.Interpretability.Strong as E
 open import Towers.Skew.Interpretability.ForPair
 open import Towers.Return using (returnableId)
+open import Towers.Interpretability using (interpretabilityId)
+import Towers.Skew.Crossings as K
+import Towers.Skew.Interpretability as I
+open import Towers.Skew.Composition using (module Stack)
 
 open JourneyPair
 
@@ -64,7 +67,7 @@ private
   down {x} {y} _ = x .fst ≡ y .fst
   idle {x} {y} _ = x ≡ y
 
-  module B = Budgeted upper lower up down
+  module B = BudgetedPair upper lower up down
 
   twoFlags : Test M
   twoFlags {x} {y} h =
@@ -151,7 +154,7 @@ noObservability rel S report with report tt {tt} tt
 private
   flags = idImpl M
   layer = aligned flags
-  module F = Budgeted layer layer down up
+  module F = BudgetedPair layer layer down up
 
   reports = alignedCorrespondence flags
 
@@ -182,20 +185,18 @@ bothFlagsReported :
   in h ≡ (first ⋆⟨ M ⟩ second)
 bothFlagsReported = refl
 
+-- Compute the answer on the marked bridge itself. Both lower points
+-- are 10. The machine does nothing, but the source goes from 00 to 11.
 private
-  final : DirectionalSkewView.O.ob F.composite
-  final = (((mid , (true , true)) , second) , refl)
+  marked = K.aligned flags
+  bridge = Stack.stack marked marked down up
+  readLayer = I.historyInterpretability marked (interpretabilityId {A = M})
 
-  stacked = compositeCorrespondence layer layer down up reports reports
-
--- Every interpretation of this idle run must report both flag changes.
-bothSlackTransitionsObserved : (ok : Interpretability F.composite stacked) →
-  interpret F.composite stacked ok initial final (Category.id M)
-    ≡ (first ⋆⟨ M ⟩ second)
-bothSlackTransitionsObserved ok =
-  interpretAgrees F.composite stacked ok initial final (Category.id M)
-    ((first ⋆⟨ M ⟩ second) , Category.id M , (Category.id M , refl , refl) ,
-      (first ⋆⟨ M ⟩ second) , refl , refl)
+bothSlackTransitionsObserved :
+  I.interpret bridge (I.stackInterpretability marked marked down up readLayer readLayer)
+    (mid , (false , false) , first , refl) (mid , (true , true) , second , refl)
+    (Category.id M) ≡ (first ⋆⟨ M ⟩ second)
+bothSlackTransitionsObserved = refl
 
 -- In F the realization slack sets the first flag and the observation
 -- slack the second. The same allowance covers every idle transition.

@@ -17,7 +17,6 @@ open import Towers.Test
 import Towers.Return as Simple
 open import Towers.Skew.Pair
 open Towers.Skew.Pair public using (TransitionCorrespondence; Answer; alignedCorrespondence)
-open import Towers.Skew.Composition using (module Budgeted)
 
 open JourneyPair
 
@@ -86,7 +85,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          (lo : TransitionCorrespondence L)
          where
   private
-    module B = Budgeted U L up down
+    module B = BudgetedPair U L up down
     open SkewView L
 
   -- At realization the upper layer leaves us at r. The slack d

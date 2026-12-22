@@ -9,14 +9,13 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Pair
 open import Towers.Skew.Excursion
-import Towers.Skew.Composition as Pair
 
 open Excursion
 
 module Budgeted {ℓ} {A M C : Computation {ℓ}}
                 (U : JourneyPair A M) (L : JourneyPair M C)
                 (up down : Test M) where
-  open Pair.Budgeted U L up down public
+  open BudgetedPair U L up down public
   private
     module M = Category M
     module Near = SkewView (reverseSkew L)
