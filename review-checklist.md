@@ -27,7 +27,7 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 ### Observing and realizing states and transitions
 
-- [ ] [Test](Towers/Test.agda)
+- [x] [Test](Towers/Test.agda)
 - [ ] [Trips](Towers/Trips.agda)
 - [ ] [Observation.Base](Towers/Observation/Base.agda)
 - [ ] [Realizability.Base](Towers/Realizability/Base.agda)
