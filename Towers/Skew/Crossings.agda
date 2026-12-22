@@ -3,9 +3,9 @@
 module Towers.Skew.Crossings where
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Categories.Instances.Induced
 open import Cubical.Categories.Functor.Base using (_∘F_)
 open import Cubical.Categories.Span.Base using (span; converseSpan)
-open import Towers.Category.Induced
 open import Towers.Implementation
 open import Towers.Skew.Base public
 import Towers.Skew.Pair as Pair

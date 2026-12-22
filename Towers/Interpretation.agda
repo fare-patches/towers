@@ -6,11 +6,11 @@
 module Towers.Interpretation where
 
 open import Cubical.Foundations.Prelude
-open import Towers.Category.Induced
 open import Cubical.Data.Sigma
 open import Cubical.HITs.PropositionalTruncation as PT
   using (∣_∣₁; squash₁)
 open import Cubical.Categories.Category
+open import Cubical.Categories.Instances.Induced
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span.Relation as R
 open import Towers.Implementation
@@ -20,19 +20,8 @@ module _ {ℓ} {A C : Computation {ℓ}} where
     open Implementation I
     open Functor
 
-    -- Factor j through its full image. The first functor is the identity
-    -- on objects and the second is fully faithful. Distinct witnesses
-    -- over the same concrete state remain distinct.
-    open Induced C concreteState public renaming (induced to fullImage)
-
-    project : Functor B fullImage
-    project .F-ob x = x
-    project .F-hom = concreteTransition
-    project .F-id = F-id concreteLeg
-    project .F-seq = F-seq concreteLeg
-
-    factorization : include ∘F project ≡ concreteLeg
-    factorization = Functor≡ (λ _ → refl) (λ _ → refl)
+    -- Keep the bridge states but use concrete transitions between them.
+    open FactorThroughImage concreteLeg public
 
     module Descent (full : isFull concreteLeg) (agree : R.isLocallyLeftUnique I) where
       module D = Category fullImage
