@@ -1,6 +1,8 @@
 {-
   A lower transition skips the only progress the upper layer can observe.
   Bounded liveness and joint progress can fail for the path pullback.
+  Requiring synchronized observations also defeats bounded liveness
+  for the skew stack. Compare Counterexamples.Parity.
 -}
 module Towers.Counterexamples.Skipped where
 
@@ -107,3 +109,22 @@ progressFails :
 progressFails ap with ap (((a , tt) , false) , refl) {b} zero-≤ ≤-refl
 ... | ((_ , false) , _) , _ , p , _ = <-irrefl p
 ... | (((z , oz) , true) , e) , _ = subst visible e oz
+
+-- Allow only synchronized observations. Both layers meet their
+-- bounds, yet even the skew stack cannot show progress. In the
+-- proof of stackBoundedLiveness we would have to observe at c
+-- after reaching b. There is no such upper observation.
+open import Towers.Skew.Base using (fromSimple)
+open import Towers.Skew.Composition using (module Stack)
+
+private
+  same : Test M
+  same {x} {y} _ = x ≡ y
+  module K = Stack (fromSimple upper) (fromSimple lower) same same
+
+skewFails : SkewBoundedLiveness K.stack P R → ⊥
+skewFails live with live (false , (a , tt) , ≤-refl , refl) {false} {true}
+  ≤-refl zero-≤ ≤-refl
+... | (false , (z , _) , _ , e) , _ , _ , _ , p =
+  ¬-<-zero (subst (λ w → 0 < height w) (sym e) p)
+... | (true , (z , oz) , _ , e) , _ = subst visible (sym e) oz

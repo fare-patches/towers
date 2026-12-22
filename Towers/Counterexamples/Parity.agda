@@ -2,6 +2,7 @@
   Above, observe zero and the odds. Below, visit the evens. Every two
   middle ticks suffice for upper progress. After zero the observations
   can stay one tick apart forever without coinciding again.
+  One tick of observation slack suffices for the skew stack.
 -}
 module Towers.Counterexamples.Parity where
 
@@ -114,3 +115,33 @@ alignedFails live with live (((0 , tt) , (0 , tt)) , refl) (λ _ → Unit) tt
 -- Changing only the property cannot repair exact span composition.
 exactFails : Liveness (upper I⋆ lower) P R → ⊥
 exactFails live = alignedFails (aligned (upper I⋆ lower) P R live)
+
+-- The same bounds work for the skew bridge. From an even tick
+-- the upper observer can always advance to the following odd tick.
+open import Towers.Test using (Test)
+open import Towers.Skew.Base using (fromSimple)
+open import Towers.Skew.Composition using (module Stack)
+open import Towers.Observability using (Observability)
+
+private
+  oneTick : Test M
+  oneTick {x} {y} _ = y ≤ suc x
+
+  nextEven : (n : ℕ) → Σ[ m ∈ ℕ ] Even m × (n ≤ m) × (m ≤ suc n)
+  nextEven zero = zero , tt , ≤-refl , ≤-sucℕ
+  nextEven (suc zero) = 2 , tt , ≤-sucℕ , ≤-refl
+  nextEven (suc (suc n)) with nextEven n
+  ... | m , even , p , q = suc (suc m) , even , suc-≤-suc (suc-≤-suc p) ,
+    suc-≤-suc (suc-≤-suc q)
+
+  observeUpper : Observability upper oneTick
+  observeUpper x {zero} f = (zero , tt) , f , ≤-refl , ≤-sucℕ , isProp≤ _ _
+  observeUpper x {suc n} f with nextEven n
+  ... | m , even , p , q = (suc m , even) , ≤-trans f (suc-≤-suc p) ,
+    suc-≤-suc p , suc-≤-suc q , isProp≤ _ _
+
+  module K = Stack (fromSimple upper) (fromSimple lower) oneTick oneTick
+
+skewBound : SkewBoundedLiveness K.stack P R
+skewBound = stackBoundedLiveness (fromSimple upper) (fromSimple lower)
+  oneTick oneTick P Q R observeUpper hi lo

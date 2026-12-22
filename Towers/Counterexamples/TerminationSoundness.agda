@@ -13,7 +13,8 @@
   between represented states translates exactly in both directions,
   yet the abstract computation can set the flag and the machine
   cannot. Translating between fixed endpoints cannot supply the
-  missing destination.
+  missing destination. This also rules out bisimulation for the
+  given bridge, even if the observer ignores every effect.
 -}
 module Towers.Counterexamples.TerminationSoundness where
 
@@ -143,3 +144,32 @@ stuckStopsTooSoon D sound
     {false , tt} (subst (Progress.isProgress D {false , tt} {false , tt})
       (funExt (λ ())) p)
 ... | ((false , tt) , _) , stop = stop (true , (λ ()) , (λ x → x) , tt)
+
+-- Both legs are fully faithful. Even ignoring every visible effect,
+-- there is no matching move for setting the flag.
+open import Towers.Experiments.Bisimulation
+open import Towers.Interpretability using (FaithfulInterpretability)
+open import Cubical.Data.Empty using (isProp⊥)
+import Cubical.HITs.PropositionalTruncation as PT
+
+stuckFaithfulBothWays : FaithfulInterpretability stuck × FaithfulInterpretability (S.converseSpan stuck)
+stuckFaithfulBothWays = stuckFullyFaithful , λ _ _ → idEquiv _ .snd
+
+stuckNotBisimilar : Bisimulation stuck (λ _ → tt) (λ _ → tt) → ⊥
+stuckNotBisimilar (forth , _) = PT.rec isProp⊥
+  (λ { ((b , visible) , p , _) → subst Visible p visible })
+  (forth (false , tt) {true} (λ ()))
+
+-- One event can be factored into any positive number of events.
+-- Consequently no natural number assigned to that transition can
+-- bound all its factorizations.
+open import Cubical.Data.Nat using (ℕ; zero; suc)
+open import Cubical.Data.Nat.Order using (_≤_; <-irrefl)
+
+repeated : ∀ n → ContainsAtLeast Events (λ f → f ≡ false) (suc n) {tt} {tt} false
+repeated zero = tick
+repeated (suc n) = addStep Events (λ f → f ≡ false) {f = false} false (repeated n) refl
+
+noFiniteCount : (m : ℕ) →
+  (∀ n → ContainsAtLeast Events (λ f → f ≡ false) (suc n) {tt} {tt} false → suc n ≤ m) → ⊥
+noFiniteCount m bound = <-irrefl (bound m (repeated m))

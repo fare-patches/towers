@@ -19,6 +19,7 @@ open import Cubical.Data.Sum using (_⊎_; inl; inr)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
+open import Towers.Skew.Base using (SkewImplementation; fromSimple)
 open import Towers.Progress.Base using (Progress)
 open import Towers.Progress.Measure
 open import Towers.Liveness.Base
@@ -47,22 +48,29 @@ module _ {ℓ} where
       T (Category.id C) → Productive C x S T →
       Σ[ z ∈ Category.ob C ] Σ[ f ∈ C [ x , z ] ] T f × isProgress Q f
 
-  module _ {A C : Computation {ℓ}} (I : Implementation A C) where
-    open Implementation I
+  module _ {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+    open SkewImplementation I
 
-    -- Only fresh work f counts toward the concrete threshold.
-    -- Account for the initial slack d and carry the remaining slack e
-    -- forward after observing abstract progress.
-    BoundedLiveness : Progress A ℓ → Progress C ℓ → Type ℓ
-    BoundedLiveness P Q = (x : B.ob) {c z : Category.ob C}
-      (d : C [ concreteState x , c ]) (f : C [ c , z ]) → isProgress Q f →
-      Σ[ y ∈ B.ob ] Σ[ g ∈ B.Hom[ x , y ] ] Σ[ e ∈ C [ concreteState y , z ] ]
+    -- Start at a realization. Only fresh work f counts toward the
+    -- threshold. We must see progress at some observation, possibly
+    -- leaving part e of the machine run for the next account.
+    SkewBoundedLiveness : Progress A ℓ → Progress C ℓ → Type ℓ
+    SkewBoundedLiveness P Q = (r : R.ob) {c z : Category.ob C}
+      (d : C [ R.concreteState r , c ]) (f : C [ c , z ]) → isProgress Q f →
+      Σ[ o ∈ O.ob ] Σ[ g ∈ B.Hom[ realizeAt r , observeAt o ] ]
+      Σ[ e ∈ C [ O.concreteState o , z ] ]
         ((d ⋆⟨ C ⟩ f) ≡ (concreteTransition g ⋆⟨ C ⟩ e)) ×
           isProgress P (abstractTransition g)
 
+  module _ {A C : Computation {ℓ}} (I : Implementation A C) where
+    open Implementation I
+
+    -- In a simple bridge both endpoints range over all bridge states.
+    BoundedLiveness = SkewBoundedLiveness (fromSimple I)
+
     -- A bound for each demanded abstract threshold. Thresholds can
     -- come from lengths or from factorization counts.
-    UniformLiveness : (ℕ → Progress A ℓ) → (ℕ → Progress C ℓ) → Type ℓ
+    UniformLiveness : Thresholds A → Thresholds C → Type ℓ
     UniformLiveness P Q = (n : ℕ) → Σ[ m ∈ ℕ ] BoundedLiveness (P n) (Q m)
 
     -- The chosen observable prefix must occur at an actual segment boundary.

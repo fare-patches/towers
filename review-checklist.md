@@ -61,15 +61,14 @@ Resume at `Progress.Base`. Its definitions have been revised and still need revi
 ### Progress, traces and liveness
 
 - [ ] [Progress.Base](Towers/Progress/Base.agda)
-- [ ] [Progress.Measure](Towers/Progress/Measure.agda)
-- [ ] [Progress.Atomic](Towers/Progress/Atomic.agda)
+- [ ] [Progress.Measure](Towers/Progress/Measure.agda) — Numeric and atomic thresholds.
 - [ ] [Progress.Properties](Towers/Progress/Properties.agda)
 - [Progress](Towers/Progress.agda)
 - [ ] [Liveness.Base](Towers/Liveness/Base.agda)
 - [ ] [Liveness.Trace](Towers/Liveness/Trace.agda) — Includes Trace and the two formulations of liveness.
 - [ ] [Liveness.Properties](Towers/Liveness/Properties.agda)
 - [ ] [Liveness.Bounds.Base](Towers/Liveness/Bounds/Base.agda)
-- [ ] [Liveness.Bounds.Properties](Towers/Liveness/Bounds/Properties.agda)
+- [ ] [Liveness.Bounds.Properties](Towers/Liveness/Bounds/Properties.agda) — Includes bounded liveness for the skew stack.
 - [Liveness.Bounds](Towers/Liveness/Bounds.agda)
 - [Liveness](Towers/Liveness.agda)
 
@@ -77,6 +76,7 @@ Resume at `Progress.Base`. Its definitions have been revised and still need revi
 
 ### Comparing and extending implementations
 
+- [ ] [Experiments.Bisimulation](Towers/Experiments/Bisimulation.agda) — Which reachable states need representatives?
 - [ ] [Skew.Slack.Properties](Towers/Skew/Slack/Properties.agda) — Optional comparisons with identity layers.
 
 ### Lifting and conversion

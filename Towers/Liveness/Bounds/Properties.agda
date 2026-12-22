@@ -23,8 +23,6 @@ open import Towers.Implementation
 open import Towers.Progress.Base using (Progress)
 open import Towers.Progress.Measure
 open import Towers.Test using (Test)
-open import Towers.Progress.Atomic
-  using (ContainsAtLeast; atomicProgress; addStep; append)
 open import Towers.Liveness.Base
 open import Towers.Comma
 open import Towers.Liveness.Bounds.Base
@@ -162,10 +160,49 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     ((w , z) , e) , ((h , g) , square) , s , eq , p
 
   uniformLiveCompose :
-    (F : ℕ → Progress A ℓ) (G : ℕ → Progress M ℓ) (H : ℕ → Progress C ℓ) →
+    (F : Thresholds A) (G : Thresholds M) (H : Thresholds C) →
     UniformLiveness U F G → UniformLiveness L G H →
     UniformLiveness (commaCompose U L) F H
   uniformLiveCompose F G H hi lo n with hi n
   ... | m , upper with lo m
   ... | k , lowerLive = k , boundedLiveCompose (F n) (G m) (H k)
     upper lowerLive
+
+-- A comma composite can leave the upper observation behind the
+-- lower one. A Stack observation instead needs a transition from
+-- the lower account to the upper one. We can get one by observing
+-- the remaining work from the upper observation we just reached.
+-- This is an O → O guarantee. Skew observability starts at R.
+open import Towers.Skew.Base using (SkewImplementation)
+open import Towers.Skew.Composition using (module Stack)
+open import Towers.Observability using (Observability)
+
+module _ {ℓ} {A M C : Computation {ℓ}}
+         (U : SkewImplementation A M) (L : SkewImplementation M C)
+         (up down : Test M) where
+  private
+    module U = SkewImplementation U
+    module L = SkewImplementation L
+    open Stack U L up down
+    open Category M using (_⋆_)
+
+  -- The lower answer g supplies fresh middle progress. The upper
+  -- answer h may leave a suffix t. Observe t, keeping the new slack
+  -- u in the composite point. Extending h cannot undo progress.
+  stackBoundedLiveness :
+    (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) →
+    Observability U.O.inducedSpan up →
+    SkewBoundedLiveness U P Q → SkewBoundedLiveness L Q R →
+    SkewBoundedLiveness stack P R
+  stackBoundedLiveness P Q R observe hi lo (s , r , d , _) prefix f rf
+    with lo s prefix f rf
+  ... | v , g , e , eq , q with hi r d (L.abstractTransition g) q
+  ... | o , h , t , middle , p with observe o t
+  ... | w , k , u , ok , caught =
+    (v , w , u , ok) , buildAbstractRoundtripViaConcrete d u (h U.B.⋆ k) g square ,
+    e , eq , subst (Progress.isProgress P) (sym (Functor.F-seq U.abstractLeg h k))
+      (Progress.transʳ P (U.abstractTransition h) (U.abstractTransition k) p)
+    where
+    square : U.concreteTransition (h U.B.⋆ k) ≡ (d ⋆ L.abstractTransition g) ⋆ u
+    square = Functor.F-seq U.concreteLeg h k ∙ cong (U.concreteTransition h ⋆_) caught ∙
+      sym (Category.⋆Assoc M _ t u) ∙ cong (_⋆ u) (sym middle)
