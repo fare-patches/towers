@@ -43,13 +43,13 @@ module _ {ℓ} where
       ProgressPreservationFor (U I⋆ L) P R
     progressCompose hi lo ((x , y) , p) h ph with hi x h ph
     ... | m , u , qu , pu with liftAlong L {Q} {R} lo y (sym p)
-      (DirectionalView.concreteTransition U u) qu
+      (Implementation.concreteTransition U u) qu
     ... | z , k , rk , q , e =
       ((m , z) , sym q) , ((u , k) , λ i → e (~ i)) , rk , pu
 
   module DynamicsLaws {A C : Computation {ℓ}} (I : Implementation A C)
     (DA : Progress A ℓ) (DC : Progress C ℓ) where
-    open DirectionalView I
+    open Implementation I
     open Dynamics I DA DC
 
     deadEndFree→progressPreserving : DeadEndFreedom → ProgressPreservation
@@ -147,10 +147,10 @@ module _ {ℓ} where
     module Upper = Dynamics U DA DM
     module Lower = Dynamics L DM DC
     module Composite = Dynamics (U I⋆ L) DA DC
-    module VL = DirectionalView L
+    module VL = Implementation L
 
     private
-      module VU = DirectionalView U
+      module VU = Implementation U
 
       MiddleStep : Category.ob M → Category.ob M → Type ℓ
       MiddleStep m n = Σ[ f ∈ M [ m , n ] ] Progress.isProgress DM f

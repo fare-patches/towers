@@ -52,7 +52,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     alignedCompose (realize U) (realize L) ur lr ,
     isEmbedding-∘ (lo .fst) (P.embedding₁ (uo .fst)) ,
     fullyFaithfulLeftCompose (observe L) (observe U) (lo .snd) (uo .snd)
-    where module P = PathPullback (View.awayLeg (observe L)) (View.homeLeg (observe U))
+    where module P = PathPullback (Journey.awayLeg (observe L)) (Journey.homeLeg (observe U))
 
 private
   module _ {ℓ} {X Y Z : Computation {ℓ}} (F : Functor X Y) (G : Functor Y Z) where

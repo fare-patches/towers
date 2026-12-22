@@ -26,28 +26,28 @@ open import Towers.Implementation
 open import Towers.Test
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
-  open View I
+  open Implementation I
 
   Realization : Test C → (x : W.ob) → {z : Category.ob A} →
-    A [ homeState x , z ] → Type ℓ
+    A [ abstractState x , z ] → Type ℓ
   Realization isSimpleC x {z} h =
-    Σ[ y ∈ W.ob ] Σ[ g ∈ W.Hom[ x , y ] ] isSimpleC (awayTransition g) ×
-      (Σ[ p ∈ homeState y ≡ z ] PathP (λ i → A [ homeState x , p i ])
-        (homeTransition g) h)
+    Σ[ y ∈ W.ob ] Σ[ g ∈ W.Hom[ x , y ] ] isSimpleC (concreteTransition g) ×
+      (Σ[ p ∈ abstractState y ≡ z ] PathP (λ i → A [ abstractState x , p i ])
+        (abstractTransition g) h)
 
   -- The caller chooses the prefix. The implementation chooses the
   -- continuation, with no simplicity requirement on either part.
   WeakRealizability : Type ℓ
   WeakRealizability = (x : W.ob) {z : Category.ob A}
-    (h : A [ homeState x , z ]) →
-    Σ[ y ∈ W.ob ] Σ[ f ∈ W.Hom[ x , y ] ] Σ[ k ∈ A [ z , homeState y ] ]
-      homeTransition f ≡ (h ⋆⟨ A ⟩ k)
+    (h : A [ abstractState x , z ]) →
+    Σ[ y ∈ W.ob ] Σ[ f ∈ W.Hom[ x , y ] ] Σ[ k ∈ A [ z , abstractState y ] ]
+      abstractTransition f ≡ (h ⋆⟨ A ⟩ k)
 
 -- Apply the modality to each answer, so a mere lift of each transition
 -- does not require choosing a single function that supplies all lifts.
 module ModalStrongRealizability (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
                     (I : Implementation A C) where
-  open View I
+  open Implementation I
   open Modality (ModalFamily.modalityAt D {ℓ}) using (◯)
 
   -- The abstract test selects requests. The concrete test constrains
@@ -55,7 +55,7 @@ module ModalStrongRealizability (D : ModalFamily) {ℓ} {A C : Computation {ℓ}
   -- representative x and the implementation chooses the destination.
   StrongRealizability : Test A → Test C → Type ℓ
   StrongRealizability isSimpleA isSimpleC = (x : W.ob) {z : Category.ob A}
-    (h : A [ homeState x , z ]) → isSimpleA h → ◯ (Realization I isSimpleC x h)
+    (h : A [ abstractState x , z ]) → isSimpleA h → ◯ (Realization I isSimpleC x h)
 
   -- The test designates abstract steps. Their concrete realizations
   -- may be arbitrary transitions.
@@ -68,9 +68,9 @@ module ModalStrongRealizability (D : ModalFamily) {ℓ} {A C : Computation {ℓ}
 
   -- Conversion lifts the abstract identity along a path of meanings.
   Convertibility : Type ℓ
-  Convertibility = (x y : W.ob) (p : homeState x ≡ homeState y) →
-    ◯ (Σ[ f ∈ W.Hom[ x , y ] ] homeTransition {x} {y} f ≡
-      subst (λ a → A [ homeState x , a ]) p (Category.id A))
+  Convertibility = (x y : W.ob) (p : abstractState x ≡ abstractState y) →
+    ◯ (Σ[ f ∈ W.Hom[ x , y ] ] abstractTransition {x} {y} f ≡
+      subst (λ a → A [ abstractState x , a ]) p (Category.id A))
 
 -- StrongRealizability and Convertibility supply witnesses. Their is-prefixed
 -- variants assert existence separately for each request.

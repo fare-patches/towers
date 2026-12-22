@@ -63,7 +63,7 @@ module _ {ℓ} where
   fullEmbeddingCompose U L hi lo =
     isEmbedding-∘ (lo .fst) (P.embedding₂ (hi .fst)) ,
     fullyFaithfulCompose U L (hi .snd) (lo .snd)
-    where module P = PathPullback (DirectionalView.concreteLeg U) (DirectionalView.abstractLeg L)
+    where module P = PathPullback (Implementation.concreteLeg U) (Implementation.abstractLeg L)
 
   strong→faithful : (I : Implementation A C) →
     StrongInterpretability I → FaithfulInterpretability I
@@ -84,12 +84,12 @@ module _ {ℓ} where
     FaithfulInterpretability U → FaithfulInterpretability L → FaithfulInterpretability (U I⋆ L)
   faithfulInterpretabilityCompose = fullyFaithfulCompose
 
-  observationUnique : (I : Implementation A C) → isEmbedding (DirectionalView.concreteState I) →
-    (c : Category.ob C) → isProp (DirectionalView.ConcreteWitness I c)
+  observationUnique : (I : Implementation A C) → isEmbedding (Implementation.concreteState I) →
+    (c : Category.ob C) → isProp (Implementation.ConcreteWitness I c)
   observationUnique I h = isEmbedding→hasPropFibers h
 
-  embedding→injective : (I : Implementation A C) → isEmbedding (DirectionalView.concreteState I) → Injectivity I
-  embedding→injective I h x y e = cong (Functor.F-ob (DirectionalView.abstractLeg I))
+  embedding→injective : (I : Implementation A C) → isEmbedding (Implementation.concreteState I) → Injectivity I
+  embedding→injective I h x y e = cong (Functor.F-ob (Implementation.abstractLeg I))
     (isEmbedding→Inj h x y e)
 
 module _ {ℓ} where

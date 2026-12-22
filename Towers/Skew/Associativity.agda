@@ -34,7 +34,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Span.Base using (SpanIso; spanIso)
-open import Towers.Implementation
+open import Towers.Journey
 open import Towers.Test
 open import Towers.Comma using (restrictedCommaCompose)
 open import Towers.Skew.Budget
@@ -45,8 +45,8 @@ open import Towers.Skew.BoundedTrips
 open Functor
 
 module _ {ℓ} {A M N C : Computation {ℓ}}
-         (U : Implementation A M) (V : Implementation M N)
-         (L : Implementation N C) (P : Test M) (Q : Test N) where
+         (U : Journey A M) (V : Journey M N)
+         (L : Journey N C) (P : Test M) (Q : Test N) where
   private
     left = restrictedCommaCompose (restrictedCommaCompose U V P) L Q
     right = restrictedCommaCompose U (restrictedCommaCompose V L Q) P
@@ -56,7 +56,7 @@ module _ {ℓ} {A M N C : Computation {ℓ}}
     -- When the crossings advance by f, g, h, the commuting squares
     -- s and t say the two layers at each interface agree on the
     -- transition there, including the slack.
-    reassociate : Functor (View.W left) (View.W right)
+    reassociate : Functor (Journey.W left) (Journey.W right)
     reassociate .F-ob ((((((x , y) , d) , p) , z) , e) , q) =
       (((x , (((y , z) , e) , q)) , d) , p)
     reassociate .F-hom ((((f , g) , s) , h) , t) = ((f , ((g , h) , t)) , s)
@@ -67,7 +67,7 @@ module _ {ℓ} {A M N C : Computation {ℓ}}
       (ΣPathP (refl , ΣPathP (refl , Category.isSetHom N _ _ _ _)) ,
        isProp→PathP (λ _ → Category.isSetHom M _ _) _ _)
 
-    undo : Functor (View.W right) (View.W left)
+    undo : Functor (Journey.W right) (Journey.W left)
     undo .F-ob (((x , (((y , z) , e) , q)) , d) , p) =
       ((((((x , y) , d) , p) , z) , e) , q)
     undo .F-hom ((f , ((g , h) , t)) , s) = ((((f , g) , s) , h) , t)

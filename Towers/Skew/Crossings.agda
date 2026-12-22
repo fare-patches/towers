@@ -53,7 +53,7 @@ module DirectionalSkewView {ℓ} {A C : Computation {ℓ}} (I : SkewImplementati
 -- is precisely an original witness transition, with both projections.
 aligned : ∀ {ℓ} {A C : Computation {ℓ}} → Implementation A C → SkewImplementation A C
 aligned I .history = I
-aligned I .Point _ = View.W.ob I
+aligned I .Point _ = Implementation.W.ob I
 aligned I .atPoint _ x = x
 
 -- Exchange the computations and the purposes of their safe points.

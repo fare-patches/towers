@@ -17,7 +17,7 @@ module _ {ℓ} where
 
   module Components {Index : Type ℓ} (A C : Index → Computation {ℓ})
     (I : (i : Index) → Implementation (A i) (C i)) where
-    private module Part (i : Index) = View (I i)
+    private module Part (i : Index) = Implementation (I i)
 
     product : (Index → Computation {ℓ}) → Computation {ℓ}
     product X .Category.ob = (i : Index) → Category.ob (X i)
@@ -44,16 +44,16 @@ module _ {ℓ} where
 
     independent : Implementation (product A) (product C)
     independent = S.span (product Part.W)
-      (productFunctor Part.W A Part.homeLeg) (productFunctor Part.W C Part.awayLeg)
+      (productFunctor Part.W A Part.abstractLeg) (productFunctor Part.W C Part.concreteLeg)
 
     Ready : (Index → Type ℓ) → Category.ob (product C) → Type ℓ
     Ready selected x = (i : Index) → selected i →
-      Part.AwayWitness i (x i)
+      Part.ConcreteWitness i (x i)
 
     -- Compare the whole concrete transition along both observation paths.
     Observed : (i : Index) {x z : Category.ob (C i)} →
-      Part.AwayWitness i x → Part.AwayWitness i z →
+      Part.ConcreteWitness i x → Part.ConcreteWitness i z →
       C i [ x , z ] → Type ℓ
     Observed i (u , p) (v , q) f =
       Σ[ h ∈ Part.W i [ u , v ] ]
-        PathP (λ t → C i [ p t , q t ]) (Part.awayTransition i h) f
+        PathP (λ t → C i [ p t , q t ]) (Part.concreteTransition i h) f

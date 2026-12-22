@@ -28,17 +28,17 @@ open import Towers.Skew.Trips
 open import Cubical.Foundations.Equiv using (_≃_; isEquiv; isPropIsEquiv; propBiimpl→Equiv)
 open import Cubical.Foundations.HLevels
   using (∃!-compose; isContrRetract; isPropΠ2; isPropΠ3; isPropΠ5; isPropImplicitΠ2)
-import Towers.Interpretability as Implementation
+import Towers.Interpretability as Ordinary
 open import Towers.Skew.Interpretability.ForPair
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
-  open DirectionalView I
+  open Implementation I
   private
     shared = aligned I
     rel = alignedCorrespondence I
 
   alignedWeakInterpretability :
-    Implementation.WeakInterpretability I ≃ WeakInterpretability shared rel
+    Ordinary.WeakInterpretability I ≃ WeakInterpretability shared rel
   alignedWeakInterpretability = propBiimpl→Equiv
     (isPropΠ3 λ _ _ _ → PT.squash₁)
     (isPropΠ3 λ _ _ _ → PT.squash₁)
@@ -48,7 +48,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   -- Two answers over f give lifts with the same concrete projection.
   -- Conversely test agreement using each lift's own abstract projection.
   alignedInterpretability :
-    Implementation.Interpretability I ≃ Interpretability shared rel
+    Ordinary.Interpretability I ≃ Interpretability shared rel
   alignedInterpretability = ≃-× alignedWeakInterpretability
     (propBiimpl→Equiv
       (isPropImplicitΠ2 λ _ _ → isPropΠ3 λ _ _ _ → Category.isSetHom A _ _)
@@ -61,7 +61,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   -- Full faithfulness of concreteLeg gives a unique witness transition g over f.
   -- Projecting g through abstractLeg then determines h. No embedding of states
   -- is needed here because x and y are already fixed.
-  alignedFaithful : Implementation.FaithfulInterpretability I →
+  alignedFaithful : Ordinary.FaithfulInterpretability I →
     FaithfulInterpretability (aligned I) (alignedCorrespondence I)
   alignedFaithful ff x y f =
     ∃!-compose {Q = λ g h → abstractTransition g ≡ h}
@@ -71,14 +71,14 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   -- Conversely, forget the abstract answer h. We can reconstruct
   -- it from the lift g, so the lift itself is unique.
   faithfulAligned : FaithfulInterpretability (aligned I) (alignedCorrespondence I) →
-    Implementation.FaithfulInterpretability I
+    Ordinary.FaithfulInterpretability I
   faithfulAligned unique x y .isEquiv.equiv-proof f =
     isContrRetract (λ { (g , p) → abstractTransition g , g , p , refl })
       (λ { (_ , g , p , _) → g , p }) (λ _ → refl) (unique x y f)
 
   -- In the aligned case the evidence contains the lift itself.
   -- Even two lifts with the same abstract transition would violate uniqueness.
-  alignedFaithfulInterpretability : Implementation.FaithfulInterpretability I ≃
+  alignedFaithfulInterpretability : Ordinary.FaithfulInterpretability I ≃
     FaithfulInterpretability shared rel
   alignedFaithfulInterpretability = propBiimpl→Equiv
     (isPropΠ2 λ _ _ → isPropIsEquiv _)
@@ -87,7 +87,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
 
 faithfulInterpretabilityId : ∀ {ℓ} (C : Computation {ℓ}) →
   FaithfulInterpretability (aligned (idImpl C)) (alignedCorrespondence (idImpl C))
-faithfulInterpretabilityId C = alignedFaithful (idImpl C) (Implementation.faithfulInterpretabilityId {A = C})
+faithfulInterpretabilityId C = alignedFaithful (idImpl C) (Ordinary.faithfulInterpretabilityId {A = C})
 
 interpretabilityId : ∀ {ℓ} (C : Computation {ℓ}) →
   Interpretability (aligned (idImpl C)) (alignedCorrespondence (idImpl C))

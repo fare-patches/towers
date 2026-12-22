@@ -20,8 +20,8 @@ open import Towers.Test
 import Towers.Trips as Trips
 open Trips public using (alignedCorrespondence)
 
-module _ {ℓ} {Home Away : Computation {ℓ}} (I : Implementation Home Away) where
-  open View I
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) where
+  open Journey I
   module Shared = Trips.Along I (converseSpan I)
 
   -- We left at x and took f. Return at y after the extra work k.
@@ -53,7 +53,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : Implementation Home Away) wh
   SafePointReachability = Shared.SafePointReachability
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
-  ObservabilityFrom : Test C → View.W.ob I → Type ℓ
+  ObservabilityFrom : Test C → Implementation.W.ob I → Type ℓ
   ObservabilityFrom = ReturnabilityFrom I
 
   Observability : Test C → Type ℓ
@@ -69,19 +69,19 @@ module _ {ℓ} where
 
   module RecoveryConditions {A C : Computation {ℓ}}
                             (I : Implementation A C) where
-    open View I
+    open Implementation I
     -- A reachable state need not be observable. Recoveries keep the
     -- transition, so distinct transitions with the same target are allowed.
     Recovery : Test C → Category.ob C → Type ℓ
     Recovery = Shared.Recovery I
 
     Reachable : Type ℓ
-    Reachable = Σ[ z ∈ Category.ob C ] Σ[ x ∈ W.ob ] C [ awayState x , z ]
+    Reachable = Σ[ z ∈ Category.ob C ] Σ[ x ∈ W.ob ] C [ concreteState x , z ]
 
     module AtTest (isSimple : Test C) where
       RestrictedObservability : (valid : Category.ob A → Type ℓ) → Type ℓ
       RestrictedObservability valid =
-        (x : W.ob) → valid (homeState x) → ObservabilityFrom I isSimple x
+        (x : W.ob) → valid (abstractState x) → ObservabilityFrom I isSimple x
 
       BudgetedObservability : Test C → Type ℓ
       BudgetedObservability budget =
@@ -93,11 +93,11 @@ module _ {ℓ} where
         BudgetedObservability (within {C = C} cost n)
 
       meaning : ∀ {z} → Recovery isSimple z → Category.ob A
-      meaning r = homeLeg ⟅ r .fst ⟆
+      meaning r = abstractLeg ⟅ r .fst ⟆
 
       -- E can be equality or equivalence modulo simple reductions.
       UniqueUpTo : (Category.ob A → Category.ob A → Type ℓ) → Type ℓ
-      UniqueUpTo E = (x : W.ob) {z : Category.ob C} → C [ awayState x , z ] →
+      UniqueUpTo E = (x : W.ob) {z : Category.ob C} → C [ concreteState x , z ] →
         (r s : Recovery isSimple z) → E (meaning r) (meaning s)
 
       -- Recovery may take different paths. From the same reachable

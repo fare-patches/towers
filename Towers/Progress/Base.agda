@@ -36,7 +36,7 @@ module _ {ℓ} where
   -- The lifting argument works for arbitrary tests. Dynamics specializes
   -- it to progress predicates closed under extension on either side.
   module _ {A C : Computation {ℓ}} (I : Implementation A C) where
-    open DirectionalView I
+    open Implementation I
 
     -- The abstract transition witnesses enabledness. We may make
     -- progress in a different direction.
@@ -55,7 +55,7 @@ module _ {ℓ} where
 
   module Dynamics {A C : Computation {ℓ}} (I : Implementation A C)
     (DA : Progress A ℓ) (DC : Progress C ℓ) where
-    open DirectionalView I
+    open Implementation I
     module P = ComputationDynamics A DA
     module Q = ComputationDynamics C DC
     module AA = Progress DA

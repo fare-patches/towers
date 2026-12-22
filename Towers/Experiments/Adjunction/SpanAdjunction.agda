@@ -113,7 +113,7 @@ private
 fullyFaithful : isFullyFaithful encoding
 fullyFaithful _ _ = idEquiv _ .snd
 
-observable : (c : Bool) → DirectionalView.ConcreteWitness encoding c
+observable : (c : Bool) → Implementation.ConcreteWitness encoding c
 observable c = c , refl
 
 -- Observe false and choose true to realize the very same meaning.

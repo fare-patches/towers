@@ -20,7 +20,7 @@ open Category
 open Functor
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
-  open View I
+  open Implementation I
 
   realizable→weaklyRealizable : {P : Test A} →
     Realizability I P → WeakRealizability I
@@ -28,12 +28,12 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   ... | y , g , k , _ , eq = y , g , k , eq
 
   extendAlong : {isSimple : Test C} → Observability I isSimple →
-    (x : W .ob) {m z : C .ob} (p : awayState x ≡ m) (h : C [ m , z ]) →
-    Σ[ y ∈ W .ob ] Σ[ g ∈ W [ x , y ] ] Σ[ k ∈ C [ z , awayState y ] ]
-      isSimple k × PathP (λ i → C [ p i , awayState y ]) (awayTransition g) (h ⋆⟨ C ⟩ k)
+    (x : W .ob) {m z : C .ob} (p : concreteState x ≡ m) (h : C [ m , z ]) →
+    Σ[ y ∈ W .ob ] Σ[ g ∈ W [ x , y ] ] Σ[ k ∈ C [ z , concreteState y ] ]
+      isSimple k × PathP (λ i → C [ p i , concreteState y ]) (concreteTransition g) (h ⋆⟨ C ⟩ k)
   extendAlong {isSimple} ext x {z = z} = J (λ m p → (h : C [ m , z ]) →
-    Σ[ y ∈ W .ob ] Σ[ g ∈ W [ x , y ] ] Σ[ k ∈ C [ z , awayState y ] ]
-      isSimple k × PathP (λ i → C [ p i , awayState y ]) (awayTransition g) (h ⋆⟨ C ⟩ k))
+    Σ[ y ∈ W .ob ] Σ[ g ∈ W [ x , y ] ] Σ[ k ∈ C [ z , concreteState y ] ]
+      isSimple k × PathP (λ i → C [ p i , concreteState y ]) (concreteTransition g) (h ⋆⟨ C ⟩ k))
     (ext x)
 
 module _ {ℓ} (X : Computation {ℓ}) (simple : Test X)
@@ -44,8 +44,8 @@ module _ {ℓ} (X : Computation {ℓ}) (simple : Test X)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
     (U : Implementation A M) (L : Implementation M C) where
-  private module VU = View U
-  private module VL = View L
+  private module VU = Implementation U
+  private module VL = Implementation L
 
   -- The concrete suffix first restores lower observability, then
   -- realizes the middle suffix requested by the upper implementation.
@@ -60,25 +60,25 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   observableCompose {isSimpleMU} compat combine hi lo lifting ((x , y) , p) f
     with lo y f
   ... | z , g , s , ss , e with extendAlong U {isSimpleMU} hi x p
-    (VL.homeTransition {y} {z} g)
+    (VL.abstractTransition {y} {z} g)
   ... | u , h , t , qt , a with lifting z t (compat t qt)
   ... | v , k , sk , q , b =
     ((u , v) , sym q) , ((h , g ⋆⟨ VL.W ⟩ k) , match) ,
-    (s ⋆⟨ C ⟩ VL.awayTransition k) , combine s _ ss sk ,
-    (VL.awayLeg .F-seq g k ∙ cong (λ r → r ⋆⟨ C ⟩ VL.awayTransition k) e ∙
-     C .⋆Assoc f s (VL.awayTransition k))
+    (s ⋆⟨ C ⟩ VL.concreteTransition k) , combine s _ ss sk ,
+    (VL.concreteLeg .F-seq g k ∙ cong (λ r → r ⋆⟨ C ⟩ VL.concreteTransition k) e ∙
+     C .⋆Assoc f s (VL.concreteTransition k))
     where
-    match : PathP (λ i → M [ p i , q (~ i) ]) (VU.awayTransition h)
-      (VL.homeTransition {y} {v} (g ⋆⟨ VL.W ⟩ k))
+    match : PathP (λ i → M [ p i , q (~ i) ]) (VU.concreteTransition h)
+      (VL.abstractTransition {y} {v} (g ⋆⟨ VL.W ⟩ k))
     match = stitch M p (sym q) a
-      ((λ i → VL.homeTransition {y} {z} g ⋆⟨ M ⟩ b (~ i)) ▷
-        sym (VL.homeLeg .F-seq {y} {z} {v} g k))
+      ((λ i → VL.abstractTransition {y} {z} g ⋆⟨ M ⟩ b (~ i)) ▷
+        sym (VL.abstractLeg .F-seq {y} {z} {v} g k))
 
 -- Apply the shared trip laws with the same span in both directions.
 -- A chosen lift supplies the whole answer, including its evidence.
-module _ {ℓ} {Home Away : Computation {ℓ}} (I : Implementation Home Away)
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
          {S : Test Away} where
-  open View I
+  open Journey I
   private module T = Shared I
 
   returnability→safePointReachability : Returnability I S → SafePointReachability I S
@@ -94,7 +94,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : Implementation Home Away)
 module _ {ℓ} where
 
   module RecoveryLaws {A C : Computation {ℓ}} (I : Implementation A C) where
-    open View I
+    open Implementation I
     open RecoveryConditions I using (Recovery; Reachable)
 
     module _ (isSimple : Test C) where
@@ -117,14 +117,14 @@ module _ {ℓ} where
       extend obs (_ , x , f) = meaning (reach obs x f)
 
       independent : ∀ {E} (deterministic : DeterministicObservability E)
-        {z} (x y : W.ob) (f : C [ awayState x , z ]) (g : C [ awayState y , z ]) →
+        {z} (x y : W.ob) (f : C [ concreteState x , z ]) (g : C [ concreteState y , z ]) →
         E (extend (deterministic .fst) (z , x , f)) (extend (deterministic .fst) (z , y , g))
       independent (obs , unique) x y f g =
         unique x f (reach obs x f) (reach obs y g)
 
       agrees : ∀ {E} (deterministic : DeterministicObservability E)
         (idSimple : ∀ {z} → isSimple (Category.id C {z})) (x : W.ob) →
-        E (extend (deterministic .fst) (awayState x , x , Category.id C)) (homeState x)
+        E (extend (deterministic .fst) (concreteState x , x , Category.id C)) (abstractState x)
       agrees (obs , unique) idSimple x =
         unique x (Category.id C) (reach obs x (Category.id C))
           (x , Category.id C , idSimple)

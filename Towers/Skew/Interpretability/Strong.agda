@@ -44,7 +44,7 @@ open import Towers.Test
 open import Towers.Skew.Slack using (identitySlack)
 open import Towers.Skew.Interpretability.UniqueSlack
 open import Towers.Implementation
-import Towers.Interpretability as Implementation
+import Towers.Interpretability as Ordinary
 import Towers.Skew.Crossings as Skew
 open import Towers.Skew.Pair
 open import Towers.Skew.Trips using (TransitionCorrespondence; alignedCorrespondence)
@@ -87,8 +87,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
   -- See Examples.DisjointSafePoints.
   BothLegsFullEmbeddings : Type ℓ
   BothLegsFullEmbeddings =
-    Implementation.StrongInterpretability (realize I) ×
-    Implementation.StrongInterpretability (converseSpan (observe I))
+    Ordinary.StrongInterpretability (realize I) ×
+    Ordinary.StrongInterpretability (converseSpan (observe I))
 
 module _ {ℓ} {A C : Computation {ℓ}} (S : CrossingPair A C) where
   open DirectionalSkewView S
@@ -118,7 +118,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (S : CrossingPair A C) where
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   -- Both endpoint tests now check the same concrete projection.
-  alignedStrongInterpretability : Implementation.StrongInterpretability I ≃
+  alignedStrongInterpretability : Ordinary.StrongInterpretability I ≃
     StrongInterpretability (aligned I) (alignedCorrespondence I) (identitySlack C) (identitySlack C)
   alignedStrongInterpretability = ≃-×
     (propBiimpl→Equiv isPropIsEmbedding
@@ -127,7 +127,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
       (λ e → (e , e) , uniqueIdentitySlack (aligned I) (e , e)) (λ h → h .fst .fst))
     (alignedFaithfulInterpretability I)
 
-  alignedEmbeddings : Implementation.StrongInterpretability I →
+  alignedEmbeddings : Ordinary.StrongInterpretability I →
     BothLegsFullEmbeddings (aligned I)
   alignedEmbeddings emb = emb , emb
 
@@ -135,10 +135,10 @@ strongInterpretabilityId : ∀ {ℓ} (C : Computation {ℓ}) →
   StrongInterpretability (aligned (idImpl C)) (alignedCorrespondence (idImpl C))
     (identitySlack C) (identitySlack C)
 strongInterpretabilityId C = equivFun (alignedStrongInterpretability (idImpl C))
-  (Implementation.strongInterpretabilityId {A = C})
+  (Ordinary.strongInterpretabilityId {A = C})
 
 embeddingsId : ∀ {ℓ} (C : Computation {ℓ}) → BothLegsFullEmbeddings (aligned (idImpl C))
-embeddingsId C = alignedEmbeddings (idImpl C) (Implementation.strongInterpretabilityId {A = C})
+embeddingsId C = alignedEmbeddings (idImpl C) (Ordinary.strongInterpretabilityId {A = C})
 
 -- The cospan O → W ← R. Both inclusions keep every history transition
 -- between their points. Can two points of the same kind name the same
@@ -167,13 +167,13 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Skew.SkewImplementation A C) where
   -- Injectivity recovers an equality. An embedding must also recover
   -- the particular path in W. When W.ob is a set all such paths agree.
   uniqueEndpoints→fullEmbedding : UniqueEndpoints H.crossings → isSet H.W.ob →
-    (k : Skew.Kind) → Implementation.FullEmbedding (H.At.includePoint k)
+    (k : Skew.Kind) → Ordinary.FullEmbedding (H.At.includePoint k)
   uniqueEndpoints→fullEmbedding endpoints setW k =
     injEmbedding {f = H.atPoint k} setW (atPointInjective endpoints k) ,
     includePointFullyFaithful k
 
   strong→includePointFullEmbedding : {up down : Test C} →
     StrongInterpretability H.crossings H.correspondence up down → isSet H.W.ob →
-    (k : Skew.Kind) → Implementation.FullEmbedding (H.At.includePoint k)
+    (k : Skew.Kind) → Ordinary.FullEmbedding (H.At.includePoint k)
   strong→includePointFullEmbedding strong =
     uniqueEndpoints→fullEmbedding (strong .fst .fst)

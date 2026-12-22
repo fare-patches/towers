@@ -26,7 +26,7 @@ private
   -- The historical formulation starts at a simultaneous observation.
   -- Keep it here solely to exhibit the composition failure.
   module _ {A C : Computation {ℓ-zero}} (I : Implementation A C) where
-    open DirectionalView I
+    open Implementation I
 
     Aligned : Progress A ℓ-zero → Progress C ℓ-zero → Type₁
     Aligned P S = (x : W.ob) (T : AcceptableFuture C (concreteState x)) →

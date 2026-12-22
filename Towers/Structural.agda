@@ -105,11 +105,11 @@ module _ {ℓ} where
 
   -- Each concrete run has exactly one lift between given witnesses.
   isFullyFaithful : Implementation A C → Type ℓ
-  isFullyFaithful I = Functor.isFullyFaithful (View.awayLeg I)
+  isFullyFaithful I = Functor.isFullyFaithful (Implementation.concreteLeg I)
 
   -- There is at most one such lift. There may be none.
   isFaithful : Implementation A C → Type ℓ
-  isFaithful I = Functor.isFaithful (View.awayLeg I)
+  isFaithful I = Functor.isFaithful (Implementation.concreteLeg I)
 
   fullyFaithfulId : isFullyFaithful (idImpl A)
   fullyFaithfulId x y = idEquiv _ .snd
@@ -124,7 +124,7 @@ module _ {ℓ} where
 
   fullyFaithful→faithful : (I : Implementation A C) →
     isFullyFaithful I → isFaithful I
-  fullyFaithful→faithful I h = isFullyFaithful→Faithful {F = View.awayLeg I} h
+  fullyFaithful→faithful I h = isFullyFaithful→Faithful {F = Implementation.concreteLeg I} h
 
   -- Erase the chosen lift, keeping only the fact that one exists.
   forgetChoice : (I : Implementation A C) → SplitFull I → isFull I

@@ -40,8 +40,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
   private
     below = converseSpan (observe L)
-    module VL = View below
-    module VC = View (converseSpan (observe composeExact))
+    module VL = Journey below
+    module VC = Journey (converseSpan (observe composeExact))
 
   -- The lift must start at the actual lower observation. A lift in
   -- the realization span alone cannot be used here for a skew layer.

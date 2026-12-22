@@ -10,7 +10,7 @@
   the assignment supply the slack. On resumption we may need different
   slack to reach a point where the machine can take over.
 
-  Ordinary span composition U I⋆ L asks for equality of the middle
+  Ordinary span composition S.composeSpan U L asks for equality of the middle
   states. Comma composition asks for a transition in the specified
   direction. See Baumann2025, §§2.3 and 4.2, in towers.bib.
 
@@ -19,8 +19,8 @@
   bytecode states from it. For observation, the first is where the
   machine stopped and the second is where we can read the variables.
 
-      π₁ picks x. Apply F (View.awayLeg U) to get the first middle state.
-      π₂ picks y. Apply G (View.homeLeg L) to get the second middle state.
+      π₁ picks x. Apply F (Journey.awayLeg U) to get the first middle state.
+      π₂ picks y. Apply G (Journey.homeLeg L) to get the second middle state.
 
   What takes us from the first state to the second? We already
   have it. It is d, the slack stored in w.
@@ -40,11 +40,11 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Instances.Comma
 import Cubical.Categories.Span.Base as S
 open import Cubical.Categories.Instances.FullSubcategory
-open import Towers.Implementation
+open import Towers.Journey
 open import Towers.Test using (Test)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : Implementation A M) (L : Implementation M C) where
+         (U : Journey A M) (L : Journey M C) where
   -- How to read commaCompose U L
   --
   -- Locally φ names homeLeg (left) and j names awayLeg (right).
@@ -75,24 +75,24 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   -- or follow the first layer (jᵁ u), then catch up (e). We require
   -- the same middle transition, including its effects. The outer
   -- legs report φᵁ u and jᴸ v. No slack has to be reversible.
-  private module P = Comma (View.awayLeg U) (View.homeLeg L)
+  private module P = Comma (Journey.awayLeg U) (Journey.homeLeg L)
 
   -- Giving the legs componentwise keeps their functor laws equal by
   -- definition to those of the outer legs, even when stacking layers.
-  commaCompose : Implementation A C
+  commaCompose : Journey A C
   commaCompose .S.Span.apex = P.apex
-  commaCompose .S.Span.left .Functor.F-ob s = View.homeState U (P.π₁ ⟅ s ⟆)
+  commaCompose .S.Span.left .Functor.F-ob s = Journey.homeState U (P.π₁ ⟅ s ⟆)
   commaCompose .S.Span.left .Functor.F-hom f =
-    View.homeTransition U (Functor.F-hom P.π₁ f)
-  commaCompose .S.Span.left .Functor.F-id = Functor.F-id (View.homeLeg U)
+    Journey.homeTransition U (Functor.F-hom P.π₁ f)
+  commaCompose .S.Span.left .Functor.F-id = Functor.F-id (Journey.homeLeg U)
   commaCompose .S.Span.left .Functor.F-seq f g =
-    Functor.F-seq (View.homeLeg U) (Functor.F-hom P.π₁ f) (Functor.F-hom P.π₁ g)
-  commaCompose .S.Span.right .Functor.F-ob s = View.awayState L (P.π₂ ⟅ s ⟆)
+    Functor.F-seq (Journey.homeLeg U) (Functor.F-hom P.π₁ f) (Functor.F-hom P.π₁ g)
+  commaCompose .S.Span.right .Functor.F-ob s = Journey.awayState L (P.π₂ ⟅ s ⟆)
   commaCompose .S.Span.right .Functor.F-hom f =
-    View.awayTransition L (Functor.F-hom P.π₂ f)
-  commaCompose .S.Span.right .Functor.F-id = Functor.F-id (View.awayLeg L)
+    Journey.awayTransition L (Functor.F-hom P.π₂ f)
+  commaCompose .S.Span.right .Functor.F-id = Functor.F-id (Journey.awayLeg L)
   commaCompose .S.Span.right .Functor.F-seq f g =
-    Functor.F-seq (View.awayLeg L) (Functor.F-hom P.π₂ f) (Functor.F-hom P.π₂ g)
+    Functor.F-seq (Journey.awayLeg L) (Functor.F-hom P.π₂ f) (Functor.F-hom P.π₂ g)
 
 {-
   Which argument comes first?
@@ -112,15 +112,15 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
   Why does the identity matter?
 
-  Fix I : Implementation A C. Both legs of an identity span are
+  Fix I : Journey A C. Both legs of an identity span are
   identity functors. Substitute them into the type of d above.
 
-    commaCompose (idImpl A) I
+    commaCompose (S.idSpan A) I
       ((a , x) , d) with d : a → φᴵ x.
       We start at a and advance to the input of witness x. This is
       the prefix in Towers.Skew.Slack.Span.
 
-    commaCompose (idImpl C) (converseSpan I)
+    commaCompose (S.idSpan C) (converseSpan I)
       ((c , x) , d) with d : c → jᴵ x.
       Reversing I exchanges its legs. Now c is where we interrupted
       the concrete computation and d takes us to observation x.
@@ -134,7 +134,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       projection gives f exactly. The extra work e is stored in the
       destination ((c′ , y) , e).
 
-    commaCompose I (idImpl C)
+    commaCompose I (S.idSpan C)
       ((x , c) , d) with d : jᴵ x → c.
       We last observed x and have already advanced to c. For a fresh
       transition v : c → c′ the square says d ⋆ v ≡ jᴵ u ⋆ e.
@@ -147,11 +147,11 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 -}
 
 private
-  restrict : ∀ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) →
-    (View.W.ob I → Type ℓ) → Implementation A C
+  restrict : ∀ {ℓ} {A C : Computation {ℓ}} (I : Journey A C) →
+    (Journey.W.ob I → Type ℓ) → Journey A C
   restrict I P = S.span (FullSubcategory W P) (homeLeg ∘F incl) (awayLeg ∘F incl)
     where
-    open View I
+    open Journey I
     incl = FullInclusion W P
 
 -- Every witness z = ((x , y) , d) of commaCompose U L has a slack transition d.
@@ -161,5 +161,5 @@ private
 -- squares does not concatenate slack transitions, so S need not be closed under
 -- composition.
 restrictedCommaCompose : ∀ {ℓ} {A M C : Computation {ℓ}} →
-  Implementation A M → Implementation M C → Test M → Implementation A C
+  Journey A M → Journey M C → Test M → Journey A C
 restrictedCommaCompose U L S = restrict (commaCompose U L) (λ z → S (z .snd))

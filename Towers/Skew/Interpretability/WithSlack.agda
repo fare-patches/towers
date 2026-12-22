@@ -38,7 +38,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span.Base as S
 open import Towers.Implementation
-import Towers.Interpretability as Implementation
+import Towers.Interpretability as Ordinary
 open import Towers.Test
 open import Towers.Skew.Pair
 open import Towers.Skew.Budget using (module Budgeted)
@@ -62,10 +62,10 @@ private
 -- The choice of upper layer plays no part in either computation.
 module _ {ℓ} {M C : Computation {ℓ}} (L : CrossingPair M C) where
   RealizationContext : Test M → Computation {ℓ}
-  RealizationContext down = DirectionalView.W (withSlack (realize L) down)
+  RealizationContext down = Implementation.W (withSlack (realize L) down)
 
   ObservationContext : Test M → Computation {ℓ}
-  ObservationContext up = DirectionalView.W (withOutputSlack (observe L) up)
+  ObservationContext up = Implementation.W (withOutputSlack (observe L) up)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : CrossingPair A M) (L : CrossingPair M C)
@@ -105,9 +105,9 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
   -- Lifting a transition only needs full faithfulness above.
   -- Keep the lower transition and the commuting square unchanged.
-  fullyFaithfulWithSlack : Implementation.isFullyFaithful (realize U) →
-    Implementation.isFullyFaithful (S.converseSpan (observe U)) →
-    Implementation.isFullyFaithful realizationWithSlack × Implementation.isFullyFaithful observationWithSlack
+  fullyFaithfulWithSlack : Ordinary.isFullyFaithful (realize U) →
+    Ordinary.isFullyFaithful (S.converseSpan (observe U)) →
+    Ordinary.isFullyFaithful realizationWithSlack × Ordinary.isFullyFaithful observationWithSlack
   fullyFaithfulWithSlack r o .fst (((x , y) , d) , _) (((x' , y') , e) , _) =
     Σ-cong-equiv-fst
       {B = λ w → (d ⋆⟨ M ⟩ Lower.R.abstractTransition (w .snd)) ≡ (w .fst ⋆⟨ M ⟩ e)}
@@ -135,8 +135,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   -- If we also want to lift transitions within each kind of witness,
   -- require full faithfulness of each upper concrete leg as well.
   strongWithSlack : BothLegsFullEmbeddings U →
-    Implementation.StrongInterpretability realizationWithSlack ×
-    Implementation.StrongInterpretability observationWithSlack
+    Ordinary.StrongInterpretability realizationWithSlack ×
+    Ordinary.StrongInterpretability observationWithSlack
   strongWithSlack (r , o) .fst .fst = uniqueEndpointsWithSlack (r .fst , o .fst) .fst
   strongWithSlack (r , o) .snd .fst = uniqueEndpointsWithSlack (r .fst , o .fst) .snd
   strongWithSlack (r , o) .fst .snd = fullyFaithfulWithSlack (r .snd) (o .snd) .fst

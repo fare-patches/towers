@@ -33,8 +33,8 @@ open import Towers.Implementation
 record CrossingPair {ℓ} (Home Away : Computation {ℓ}) : Type (ℓ-suc ℓ) where
   no-eta-equality
   field
-    going : Implementation Home Away
-    coming : Implementation Away Home
+    going : Journey Home Away
+    coming : Journey Away Home
 
 open CrossingPair
 
@@ -58,8 +58,8 @@ open CrossingPair public renaming (going to realize; coming to observe)
 -- where we read the result. Orient both spans alike to name their legs.
 private
   module DirectionalCrossing {ℓ} {A C : Computation {ℓ}} (J : Implementation A C) where
-    open Category (View.W J) public
-    open DirectionalView J public
+    open Category (Implementation.W J) public
+    open Implementation J public
 
 module DirectionalSkewView {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
   R O : Computation {ℓ}

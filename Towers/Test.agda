@@ -8,7 +8,7 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Nat using (ℕ; _+_)
 open import Cubical.Data.Nat.Order using (_≤_; ≤-trans; ≤-+-≤)
 open import Cubical.Categories.Category
-open import Towers.Implementation using (Computation)
+open import Towers.Journey using (Computation)
 
 module _ {ℓ} where
   -- A test can designate atomic steps. A transition may have several

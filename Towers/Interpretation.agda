@@ -18,7 +18,7 @@ open import Towers.Structural using (isLocallyInjective; isFull)
 
 module _ {ℓ} {A C : Computation {ℓ}} where
   module Meaning (I : Implementation A C) where
-    open DirectionalView I
+    open Implementation I
     open Functor hiding (isFaithful; isFullyFaithful; isFull)
 
     faithful→locallyInjective : Functor.isFaithful concreteLeg → isLocallyInjective I

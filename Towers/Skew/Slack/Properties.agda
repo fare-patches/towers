@@ -49,7 +49,7 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Adjoint using (module NaturalBijection)
 open import Cubical.Categories.NaturalTransformation.Base
 open import Cubical.Categories.Span.Map using (SpanMap)
-open import Towers.Implementation
+open import Towers.Journey
 open import Towers.Test
 open import Towers.Skew.Slack.Span using (withSlack; withOutputSlack; alreadySafe)
 
@@ -60,9 +60,9 @@ open NaturalBijection
 open _⊣_
 open Iso
 
-module _ {ℓ} {Home Away : Computation {ℓ}} (I : Implementation Home Away) where
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) where
   private
-    open View I
+    open Journey I
     module Home = Category Home
     module Away = Category Away
 
@@ -80,7 +80,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : Implementation Home Away) wh
   insertLeft P ids .leg₂ = Functor≡ (λ _ → refl) (λ _ → refl)
 
   module _ (P : Test Home) where
-    private module L = View (withSlack I P)
+    private module L = Journey (withSlack I P)
 
     -- z packages ((a , x) , d) with evidence that P allows d.
     -- Keep x. The home state moves from a to homeState x along d.
@@ -131,7 +131,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : Implementation Home Away) wh
   insertRight S ids .leg₂ = Functor≡ (λ _ → refl) (λ _ → refl)
 
   module _ (S : Test Away) where
-    private module R = View (withOutputSlack I S)
+    private module R = Journey (withOutputSlack I S)
 
     -- Here z packages ((x , c) , d) with evidence that S allows d.
     -- Keep x. Now d goes from awayState x to c.

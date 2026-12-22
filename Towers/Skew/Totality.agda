@@ -29,8 +29,8 @@ open import Cubical.Foundations.Isomorphism
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
-open import Cubical.Categories.Span.Base using (converseSpan)
-open import Towers.Implementation
+open import Cubical.Categories.Span.Base using (converseSpan; idSpan)
+open import Towers.Journey
 open import Towers.Test
 open import Towers.Skew.Pair
 open import Towers.Skew.Slack using (After; now)
@@ -45,16 +45,16 @@ module _ {ℓ} {Home Away : Computation {ℓ}} where
   -- every starting state a.
   -- HomeWitness records the chosen crossing and identifies its
   -- starting state with the endpoint of the prefix.
-  AfterPrefix : Implementation Home Away → Test Home → Category.ob Home → Type ℓ
-  AfterPrefix I S = After Home S (View.HomeWitness I)
+  AfterPrefix : Journey Home Away → Test Home → Category.ob Home → Type ℓ
+  AfterPrefix I S = After Home S (Journey.HomeWitness I)
 
-  TotalAfter : Implementation Home Away → Test Home → Type ℓ
+  TotalAfter : Journey Home Away → Test Home → Type ℓ
   TotalAfter I S = ∀ a → AfterPrefix I S a
 
 module _ {ℓ} {A C : Computation {ℓ}} where
-  module _ (I : Implementation A C) (S : Test A) (a : Category.ob A) where
+  module _ (I : Journey A C) (S : Test A) (a : Category.ob A) where
     private
-      open View I
+      open Journey I
       open Iso
 
       step : Category.ob A → Category.ob A → Type ℓ
@@ -65,7 +65,7 @@ module _ {ℓ} {A C : Computation {ℓ}} where
     -- A-state as the endpoint directly. Transport f together with
     -- its evidence sf along the reverse of p to get the same choice.
     DirectPrefix : Type ℓ
-    DirectPrefix = Σ[ x ∈ View.W.ob I ] step a (View.homeState I x)
+    DirectPrefix = Σ[ x ∈ Journey.W.ob I ] step a (Journey.homeState I x)
 
     afterPrefixIso : Iso (AfterPrefix I S a) DirectPrefix
     afterPrefixIso .fun (b , f , sf , x , p) =
@@ -88,13 +88,13 @@ module _ {ℓ} (C : Computation {ℓ}) where
   -- A computation represents its own state immediately if S allows
   -- doing nothing.
   totalAfterId : (S : Test C) → (∀ {x} → S (Category.id C {x})) →
-    TotalAfter (idImpl C) S
+    TotalAfter (idSpan C) S
   totalAfterId S ids c = now C S ids (c , refl)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : Implementation A M) (L : Implementation M C) where
+         (U : Journey A M) (L : Journey M C) where
   private
-    module VU = View U
+    module VU = Journey U
 
   -- The two After witnesses live in different computations. The
   -- second transition becomes the slack in the comma, with its test evidence.
@@ -146,7 +146,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     TotalObservation B.composite S
   totalObservationCompose {S} hi lo =
     totalAfterCompose (observe L) (observe U) {S} {up} lo
-      (λ x → hi (View.awayState (observe L) x))
+      (λ x → hi (Journey.awayState (observe L) x))
 
   -- Realization starts above. S tests the abstract transition, down the
   -- middle transition needed before the lower layer can resume.
@@ -155,4 +155,4 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     TotalRealization B.composite S
   totalRealizationCompose {S} hi lo =
     totalAfterCompose (realize U) (realize L) {S} {down} hi
-      (λ x → lo (View.awayState (realize U) x))
+      (λ x → lo (Journey.awayState (realize U) x))

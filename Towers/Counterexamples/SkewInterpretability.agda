@@ -52,7 +52,7 @@ open import Towers.Skew.Interpretability.Aligned
 import Towers.Skew.Interpretability.Strong as E
 open import Towers.Skew.Slack using (identitySlack)
 open import Cubical.Functions.Embedding using (isEmbedding→Inj)
-import Towers.Interpretability as Implementation
+import Towers.Interpretability as Ordinary
 
 -- Two identity layers. The same concrete true can realize false or true,
 -- depending on the slack. Dually, false can report either flag.
@@ -93,10 +93,10 @@ noRealizationLift ((f , _) , _) = f tt
 noObservationLift : DirectionalSkewView.O B.composite [ changed , unset ] → ⊥
 noObservationLift ((_ , f) , _) = f tt
 
-realizationNotFullyFaithful : Implementation.isFullyFaithful (realize B.composite) → ⊥
+realizationNotFullyFaithful : Ordinary.isFullyFaithful (realize B.composite) → ⊥
 realizationNotFullyFaithful ff = noRealizationLift (invEq (_ , ff setFlag changed) (Category.id Bottom {true}))
 
-observationNotFullyFaithful : Implementation.isFullyFaithful (S.converseSpan (observe B.composite)) → ⊥
+observationNotFullyFaithful : Ordinary.isFullyFaithful (S.converseSpan (observe B.composite)) → ⊥
 observationNotFullyFaithful ff = noObservationLift (invEq (_ , ff changed unset) (Category.id Bottom {false}))
 
 import Towers.Skew.Interpretability.StrongComposition as Interface
@@ -109,8 +109,8 @@ interfaceFails ok =
 -- Each identity layer even determines the endpoint witnesses.
 -- The stack loses that property but retains faithful interpretability.
 -- Fix the witnesses, including the slack, and even the evidence is unique.
-faithfulLayer : Implementation.FaithfulInterpretability flags
-faithfulLayer = Implementation.faithfulInterpretabilityId {A = Bottom}
+faithfulLayer : Ordinary.FaithfulInterpretability flags
+faithfulLayer = Ordinary.faithfulInterpretabilityId {A = Bottom}
 
 compositeInterpretable : Interpretability B.composite flagCorrespondence
 compositeInterpretable = interpretabilityCompose layer layer any any rel rel
@@ -137,6 +137,6 @@ resume = readBack
 open import Towers.Skew.Interpretability.WithSlack
 
 embeddingsWithFlagSlack :
-  Implementation.StrongInterpretability (realizationWithSlack layer layer any any) ×
-  Implementation.StrongInterpretability (observationWithSlack layer layer any any)
+  Ordinary.StrongInterpretability (realizationWithSlack layer layer any any) ×
+  Ordinary.StrongInterpretability (observationWithSlack layer layer any any)
 embeddingsWithFlagSlack = strongWithSlack layer layer any any flagsEmbedded

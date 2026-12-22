@@ -71,7 +71,7 @@ module _ {ℓ} where
   -- Apply the test to the concrete leg. We can omit the two endpoint
   -- witnesses from a log if we know the endpoints are safe points.
   isFullEmbedding : Implementation A C → Type ℓ
-  isFullEmbedding I = FullEmbedding (DirectionalView.concreteLeg I)
+  isFullEmbedding I = FullEmbedding (Implementation.concreteLeg I)
 
   -- Aligned composition matches safe points directly. For this
   -- same span, the skew definition with its induced correspondence

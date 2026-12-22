@@ -136,7 +136,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C)
 
 -- An aligned implementation can reuse the departure witness.
 -- Its original spot trip costs nothing, so P alone suffices.
-module _ {ℓ} {Home Away : Computation {ℓ}} (I : Implementation Home Away)
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
          (P : Test Home) (S : Test Away) where
   alignedSpotTripWithSlack : (∀ {z} → S (Category.id Away {z})) →
     BoundedSpotTrip (withSlack (aligned I) P S)

@@ -20,14 +20,14 @@ open import Towers.Realizability.Base
 
 module Decomposition (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
                      (I : Implementation A C) where
-  open View I
+  open Implementation I
   open ModalStrongRealizability D I
   open ModalFamily D using (bind; fmap)
   open Modality (ModalFamily.modalityAt D {ℓ}) using (◯)
 
   locallyTotal→convertible : ◯LocallyTotal D I → Convertibility
   locallyTotal→convertible locallyTotal x y p =
-    locallyTotal x y (subst (λ a → A [ homeState x , a ]) p (Category.id A))
+    locallyTotal x y (subst (λ a → A [ abstractState x , a ]) p (Category.id A))
 
   private
     whisker : ∀ {a b c} (f : A [ a , b ]) (p : b ≡ c) →
@@ -45,16 +45,16 @@ module Decomposition (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
   stronglyRealizableConvertible→locallyTotal comp convert x y h =
     bind (comp x h tt*) λ { (z , f , _ , p , q) →
       fmap (λ { (g , r) → (f ⋆⟨ W ⟩ g) ,
-        (Functor.F-seq homeLeg {x} {z} {y} f g ∙
-         cong (λ t → homeTransition {x} {z} f ⋆⟨ A ⟩ t) r ∙
-         whisker (homeTransition {x} {z} f) p ∙ fromPathP q) })
+        (Functor.F-seq abstractLeg {x} {z} {y} f g ∙
+         cong (λ t → abstractTransition {x} {z} f ⋆⟨ A ⟩ t) r ∙
+         whisker (abstractTransition {x} {z} f) p ∙ fromPathP q) })
         (convert z y p) }
 
   totalLocallyTotal→stronglyRealizableForAllTransitions :
     ◯Total D I × ◯LocallyTotal D I → StrongRealizabilityForAllTransitions
   totalLocallyTotal→stronglyRealizableForAllTransitions (total , local) x {a} h _ =
     bind (total a) λ { (y , p) →
-      subst (λ b → (u : A [ homeState x , b ]) →
+      subst (λ b → (u : A [ abstractState x , b ]) →
         ◯ (Realization I (λ _ → Unit* {ℓ}) x u))
         p (λ u → fmap (λ { (f , e) → y , f , tt* , refl , e })
                        (local x y u)) h }

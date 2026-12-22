@@ -50,13 +50,14 @@ module Towers.Skew.Excursion where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Categories.Category
-open import Towers.Implementation
+open import Towers.Journey
+open import Cubical.Categories.Span.Base using (idSpan)
 open import Towers.Skew.Pair
 
 open CrossingPair
 
 module _ {ℓ} {Home Away : Computation {ℓ}}
-         (out : Implementation Home Away) (back : Implementation Away Home) where
+         (out : Journey Home Away) (back : Journey Away Home) where
   private
     open Crossings out back
     module Away = Category Away
@@ -147,7 +148,7 @@ module _ {ℓ} (C : Computation {ℓ}) where
   -- the transitions, so we can ignore the two witness arguments.
   -- Pass the requested h down and the executed f up unchanged.
   -- Both sides of each law then compute to the same composite.
-  private identity = aligned (idImpl C)
+  private identity = aligned (idSpan C)
   open Excursion
 
   realizationId : ExcursionThroughAbstract identity

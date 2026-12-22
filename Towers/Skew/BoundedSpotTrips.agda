@@ -91,7 +91,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
     BoundedSpotTrip (reverseSkew I) down reportC recoverA
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
-  private module V = View I
+  private module V = Journey I
 
   -- Both directions can immediately reuse the given representative.
   alignedBoundedSpotTrip : (P : Test A) (S : Test C) →

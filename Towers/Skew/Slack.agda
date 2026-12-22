@@ -19,7 +19,7 @@ module Towers.Skew.Slack where
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
-open import Towers.Implementation
+open import Towers.Journey
 open import Towers.Test
 
 -- No advance. Even when the two states agree, a transition

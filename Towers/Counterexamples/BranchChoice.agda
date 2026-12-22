@@ -88,8 +88,8 @@ private
   module Lower = Dynamics lower Q R
   module Composite = Dynamics (upper I⋆ lower) P R
 
-allObservable : (x : Point) → View.AwayWitness upper x ×
-  View.AwayWitness lower x × View.AwayWitness (upper I⋆ lower) x
+allObservable : (x : Point) → Implementation.ConcreteWitness upper x ×
+  Implementation.ConcreteWitness lower x × Implementation.ConcreteWitness (upper I⋆ lower) x
 allObservable x = (x , refl) , (x , refl) , (((x , x) , refl) , refl)
 
 upperProgresses : Upper.ProgressPreservation

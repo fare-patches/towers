@@ -38,7 +38,7 @@ open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
 open import Cubical.Data.Unit using (Unit*; tt*)
-open import Cubical.Categories.Span.Base using (converseSpan)
+open import Cubical.Categories.Span.Base using (converseSpan; idSpan)
 open import Towers.Structural using (SplitTotal; SplitSurjective)
 open import Towers.Observation.Base using (Observability)
 open import Towers.Realizability.Base using (Realization)
@@ -46,7 +46,7 @@ open import Towers.Skew.Pair
 open import Towers.Comma using (restrictedCommaCompose)
 open import Towers.Skew.Totality
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C) where
   -- Compose with the identity after I. The original witness x
   -- supplies the starting state of the slack in C.
   -- (((x , c) , d) , sd) records how we got from that state to c.
@@ -56,10 +56,10 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   -- appending the transition from c, provided the longer slack fits.
   -- With unrestricted slack transitions the output leg is the free opfibration
   -- on the original output leg, dual to withSlack below.
-  withOutputSlack : Test C → Implementation A C
-  withOutputSlack T = restrictedCommaCompose I (idImpl C) T
+  withOutputSlack : Test C → Journey A C
+  withOutputSlack T = restrictedCommaCompose I (idSpan C) T
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
+module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C)
          (S : Test A) where
   -- Read (((a , x) , p) , sp) as a record. The left state is a.
   -- The original witness x supplies the right state. The slack p goes
@@ -83,19 +83,19 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- (Buckley2014, §1.1). The commuting square above records how
   -- the new plan relates to the old one. We do not assume this
   -- universal property for restricted slack transitions.
-  withSlack : Implementation A C
-  withSlack = restrictedCommaCompose (idImpl A) I S
+  withSlack : Journey A C
+  withSlack = restrictedCommaCompose (idSpan A) I S
 
   -- If we are already at a safe point, we need no advance. This is
   -- how insertLeft in Skew.Slack.Properties inserts an identity layer.
   alreadySafe : (∀ {a} → S (Category.id A {a})) →
-    View.W.ob I → View.W.ob withSlack
+    Journey.W.ob I → Journey.W.ob withSlack
   alreadySafe ids x =
-    (((View.homeState I x , x) , Category.id A) , ids)
+    (((Journey.homeState I x , x) , Category.id A) , ids)
 
   private
-    open View I
-    module P = View withSlack
+    open Journey I
+    module P = Journey withSlack
     open Iso
 
     step : Category.ob A → Category.ob A → Type ℓ
@@ -166,7 +166,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
     -- records exactly the requested concrete transition f. The second
     -- records the change g of observations, including recovery.
     P = withSlack (converseSpan I) S
-    module V = View I
+    module V = Implementation I
     module C = Category C
 
   -- Use the observation x we have here. Only the start must be
@@ -175,7 +175,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- Unit* imposes no further test on the resulting abstract transition.
   StrongRealizabilityFromSafePoints : Type ℓ
   StrongRealizabilityFromSafePoints = (x : V.W.ob) {z : C.ob}
-    (f : C [ V.awayState x , z ]) →
+    (f : C [ V.concreteState x , z ]) →
     Realization P (λ _ → Unit* {ℓ})
       (alreadySafe (converseSpan I) S ids x) f
 
@@ -187,7 +187,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   liftFromObservation obs x {z} f with obs x f
   ... | y , g , k , sk , eq =
     (((z , y) , k) , sk) ,
-    ((f , g) , C.⋆IdL (V.awayTransition g) ∙ eq) , tt* , refl , refl
+    ((f , g) , C.⋆IdL (V.concreteTransition g) ∙ eq) , tt* , refl , refl
 
   -- The lift returns h ending at w, with paths p and q identifying
   -- w and h with z and f. Transport k, its test evidence and the
@@ -196,7 +196,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
     StrongRealizabilityFromSafePoints → Observability I S
   observeFromLift liftTransition x {z} f with liftTransition x f
   ... | (((w , y) , k) , sk) , ((h , g) , square) , _ , p , q =
-    y , g , subst (λ (a : Σ[ b ∈ C.ob ] C [ V.awayState x , b ]) →
-      Σ[ d ∈ C [ a .fst , V.awayState y ] ]
-        S d × (V.awayTransition g ≡ a .snd C.⋆ d))
-      (λ i → p i , q i) (k , sk , sym (C.⋆IdL (V.awayTransition g)) ∙ square)
+    y , g , subst (λ (a : Σ[ b ∈ C.ob ] C [ V.concreteState x , b ]) →
+      Σ[ d ∈ C [ a .fst , V.concreteState y ] ]
+        S d × (V.concreteTransition g ≡ a .snd C.⋆ d))
+      (λ i → p i , q i) (k , sk , sym (C.⋆IdL (V.concreteTransition g)) ∙ square)

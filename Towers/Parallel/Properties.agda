@@ -20,7 +20,7 @@ module _ {ℓ} where
 
   module ComponentLaws {Index : Type ℓ} (A C : Index → Computation {ℓ})
     (I : (i : Index) → Implementation (A i) (C i)) where
-    private module Part (i : Index) = View (I i)
+    private module Part (i : Index) = Implementation (I i)
     open Components A C I
 
     recover : (Q : (i : Index) → Test (C i)) →
@@ -50,8 +50,8 @@ module _ {ℓ} where
       -- Selection may carry data. Retain the evidence used to choose
       -- the starting observation, which need not be unique.
       ComponentRecovery : (i : Index) {x y z : Category.ob (C i)} →
-        (selected i → Part.AwayWitness i x) →
-        (selected i → Part.AwayWitness i z) →
+        (selected i → Part.ConcreteWitness i x) →
+        (selected i → Part.ConcreteWitness i z) →
         C i [ x , y ] → C i [ y , z ] → Type ℓ
       ComponentRecovery i {y = y} {z} before after f g =
         ((s : selected i) → Σ[ t ∈ selected i ]
@@ -72,7 +72,7 @@ module _ {ℓ} where
         (λ i → r i .snd .snd .snd .fst) , λ i → r i .snd .snd .snd .snd
         where
         r : (i : Index) → Σ[ z ∈ Category.ob (C i) ] Σ[ g ∈ C i [ y i , z ] ]
-          Σ[ oz ∈ (selected i → Part.AwayWitness i z) ]
+          Σ[ oz ∈ (selected i → Part.ConcreteWitness i z) ]
             Q i g × ComponentRecovery i (ox i) oz (f i) g
         r i with dec i
         ... | inr no = y i , Category.id (C i) ,
@@ -81,5 +81,5 @@ module _ {ℓ} where
         ... | inl yes with extendAlong (I i) {Q i} (obs i)
           (ox i yes .fst) (ox i yes .snd) (f i)
         ... | z , h , g , sg , eq =
-          Part.awayState i z , g , (λ _ → z , refl) , sg ,
+          Part.concreteState i z , g , (λ _ → z , refl) , sg ,
           (λ _ → yes , h , eq) , λ no → Cubical.Data.Empty.rec (no yes)

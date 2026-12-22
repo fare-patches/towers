@@ -1,0 +1,65 @@
+{-
+  Home is where we start and return. Away is where we do the work.
+  A debugger can leave the machine to run a statement in the source
+  interpreter, or leave the interpreter to run code on the machine.
+
+  Each witness in W pairs a state at home with a state away.
+  Each transition in W tells us what happened on both sides.
+-}
+module Towers.Journey where
+
+open import Cubical.Foundations.Prelude
+open import Cubical.Foundations.Equiv using (fiber)
+open import Cubical.Categories.Category
+open import Cubical.Categories.Functor.Base
+import Cubical.Categories.Span.Base as S
+open import Cubical.Categories.Span.Base using (converseSpan)
+
+module _ {ℓ} where
+  -- Use one level so that stacking any two layers stays in Computation.
+  Computation : Type (ℓ-suc ℓ)
+  Computation = Category ℓ ℓ
+
+  Journey : Computation → Computation → Type (ℓ-suc ℓ)
+  Journey Home Away = S.Span Home Away ℓ ℓ
+
+  module Journey {Home Away : Computation} (J : Journey Home Away) where
+    open S.Span J public renaming (apex to W; left to homeLeg; right to awayLeg)
+    module W = Category W
+
+    homeState : W.ob → Category.ob Home
+    homeState = Functor.F-ob homeLeg
+
+    awayState : W.ob → Category.ob Away
+    awayState = Functor.F-ob awayLeg
+
+    homeTransition : ∀ {x y} → W [ x , y ] → Home [ homeState x , homeState y ]
+    homeTransition = Functor.F-hom homeLeg
+
+    awayTransition : ∀ {x y} → W [ x , y ] → Away [ awayState x , awayState y ]
+    awayTransition = Functor.F-hom awayLeg
+
+    -- Keep the witness and the path identifying its state on the given side.
+    HomeWitness : Category.ob Home → Type ℓ
+    HomeWitness = fiber homeState
+
+    AwayWitness : Category.ob Away → Type ℓ
+    AwayWitness = fiber awayState
+
+-- On the way back the traveller still calls the starting side Home.
+-- Exchange the legs of the return span. Time advances on both sides.
+private
+  module Crossing {ℓ} {Home Away : Computation {ℓ}} (J : Journey Home Away) where
+    open Category (Journey.W J) public
+    open Journey J public using (homeLeg; awayLeg; homeState; awayState;
+      homeTransition; awayTransition; HomeWitness; AwayWitness)
+
+module Crossings {ℓ} {Home Away : Computation {ℓ}}
+                 (out : Journey Home Away) (back : Journey Away Home) where
+  Going : Computation {ℓ}
+  Going = Journey.W out
+  Coming : Computation {ℓ}
+  Coming = Journey.W back
+
+  module Going = Crossing out
+  module Coming = Crossing (converseSpan back)

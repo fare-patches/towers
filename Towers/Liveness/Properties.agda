@@ -27,8 +27,8 @@ module _ {ℓ} where
            (L : Implementation M C)
            (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) where
     private
-      module VU = DirectionalView U
-      module VL = DirectionalView L
+      module VU = Implementation U
+      module VL = Implementation L
 
       -- A transition from the lower interpretation may start at a state
       -- only path-equal to the upper concrete source.
@@ -114,8 +114,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
          (U : Implementation A M) (L : Implementation M C)
          (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) where
   private
-    module VU = DirectionalView U
-    module VL = DirectionalView L
+    module VU = Implementation U
+    module VL = Implementation L
 
   -- The proof for exact boundaries applies to states that already
   -- include the slack. Reattach the middle residual at the matched target.
@@ -135,7 +135,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
        , ((((h , g) , end .snd) , f) , low) , tf , ph
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
-  open DirectionalView I
+  open Implementation I
 
   -- Completing the residual preserves progress of the fresh step.
   strong→live : (P : Progress A ℓ) (Q : Progress C ℓ) →

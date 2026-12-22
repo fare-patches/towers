@@ -52,7 +52,7 @@ open Excursion
 open AdjunctionUpToSimple
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
-  open DirectionalView I
+  open Implementation I
   private module A = Category A
 
   -- How much must we check for an independently supplied excursion?
@@ -135,7 +135,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
       where module D = Meaning.Descent (converseSpan I) (write .fst) (write .snd)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
-  open DirectionalView I
+  open Implementation I
   private module A = Category A
 
   -- At fixed safe points the two computations distinguish exactly

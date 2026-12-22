@@ -81,7 +81,7 @@ module _ {ℓ} where
     ... | y , f , tf , s = y , f , tf , segment→contains s
 
   module _ {A C : Computation {ℓ}} (I : Implementation A C) where
-    open DirectionalView I
+    open Implementation I
 
     measured→counted :
       (P : Progress A ℓ) (μ : ProgressMeasure C) (t : ℕ)
@@ -143,7 +143,7 @@ module _ {ℓ} (C : Computation {ℓ}) where
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : Implementation A M) (L : Implementation M C) where
   private
-    module VL = DirectionalView L
+    module VL = Implementation L
 
   boundedLiveCompose :
     (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) →

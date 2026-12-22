@@ -24,7 +24,7 @@ open import Cubical.Foundations.Equiv using (_≃_)
 open import Cubical.Foundations.Isomorphism using (iso; isoToEquiv)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
-open import Towers.Implementation
+open import Towers.Journey
 open import Towers.Test
 open import Towers.Realizability using (WeakRealizability)
 open import Towers.Skew.Pair

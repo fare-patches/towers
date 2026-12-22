@@ -70,7 +70,7 @@ module _ {ℓ} {C : Computation {ℓ}} {x : Category.ob C}
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
          (abstractProgress : Progress A ℓ)
          (concreteProgress : Progress C ℓ) where
-  open DirectionalView I
+  open Implementation I
 
   StrongTraceLiveness : Type ℓ
   StrongTraceLiveness = (x : W.ob) (t : Trace C (concreteState x) concreteProgress) →

@@ -43,7 +43,7 @@ module _ {ℓ} where
       Σ[ z ∈ Category.ob C ] Σ[ f ∈ C [ x , z ] ] T f × isProgress Q f
 
   module _ {A C : Computation {ℓ}} (I : Implementation A C) where
-    open DirectionalView I
+    open Implementation I
 
     -- Only fresh work f counts toward the concrete threshold.
     -- Account for the initial slack d and carry the remaining slack e

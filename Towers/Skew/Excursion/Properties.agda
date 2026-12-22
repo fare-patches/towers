@@ -40,7 +40,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.NaturalTransformation.Base
-open import Towers.Implementation
+open import Towers.Journey
 open import Towers.Comma
 open import Towers.Skew.Pair
 open import Towers.Skew.Excursion
@@ -54,7 +54,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : CrossingPair Home Away) wher
     module Away = Category Away
     module Home = Category Home
     open SkewView I
-    module Q = View (commaCompose (going I) (coming I))
+    module Q = Journey (commaCompose (going I) (coming I))
 
   -- A request ((o , r) , h) fixes the two crossings and the work h
   -- away. The composite starts and ends at Home. Its left and right

@@ -8,7 +8,7 @@ module Towers.Trace where
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Nat using (ℕ; zero; suc)
 open import Cubical.Categories.Category
-open import Towers.Implementation using (Computation)
+open import Towers.Journey using (Computation)
 open import Towers.Progress.Base using (Progress)
 
 open Progress using (isProgress)

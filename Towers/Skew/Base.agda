@@ -25,7 +25,7 @@ record SkewImplementation {ℓ} (A C : Computation {ℓ}) : Type (ℓ-suc ℓ) w
   no-eta-equality
   field
     history : Implementation A C
-  open DirectionalView history public
+  open Implementation history public
   field
     -- Two ways to resume may name the same entry but carry different
     -- evidence, for example that the slack fits a particular budget.

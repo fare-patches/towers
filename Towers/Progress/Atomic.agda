@@ -11,7 +11,7 @@ open import Cubical.Data.Nat using (ℕ; zero; suc)
 open import Cubical.Data.Sigma
 open import Cubical.Data.Unit using (Unit*; tt*)
 open import Cubical.Categories.Category
-open import Towers.Implementation using (Computation)
+open import Towers.Journey using (Computation)
 open import Towers.Progress.Base using (Progress)
 open import Towers.Test using (Test)
 

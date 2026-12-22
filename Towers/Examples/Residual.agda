@@ -58,13 +58,13 @@ private
   slack : M [ b , c ]
   slack = ≤-sucℕ
 
-  atEnd : View.W.ob partial
+  atEnd : Journey.W.ob partial
   atEnd = (c , tt)
 
-unobservable : View.AwayWitness partial b → ⊥
+unobservable : Journey.AwayWitness partial b → ⊥
 unobservable ((x , e) , p) = subst endpoint p e
 
-unrealizable : View.AwayWitness (S.converseSpan partial) b → ⊥
+unrealizable : Journey.AwayWitness (S.converseSpan partial) b → ⊥
 unrealizable = unobservable
 
 -- Starting at the supplied representative costs nothing in either direction.

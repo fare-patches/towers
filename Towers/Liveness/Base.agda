@@ -31,7 +31,7 @@ module _ {ℓ} where
         isProgress progress g × acceptableFuture (f ⋆⟨ C ⟩ g)
 
   module _ {A C : Computation {ℓ}} (I : Implementation A C) where
-    open DirectionalView I
+    open Implementation I
     Hit : Progress A ℓ → (x : W.ob) → AcceptableFuture C (concreteState x) → Type ℓ
     Hit progress x acceptableFuture =
       Σ[ y ∈ W.ob ] Σ[ f ∈ W.Hom[ x , y ] ]
