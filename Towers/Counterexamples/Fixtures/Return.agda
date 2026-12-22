@@ -67,5 +67,5 @@ private
 start : VC.W.ob
 start = ((false , tt) , false) , refl
 
-invisible : VC.ConcreteWitness true → ⊥
+invisible : VC.Interpretations true → ⊥
 invisible ((((z , oz) , y) , p) , q) = subst Visible (p ∙ q) oz

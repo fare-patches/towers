@@ -106,7 +106,7 @@ module _ {ℓ} where
 
     terminationSound→deadEndFree : {isSimple : Test C} →
       Observability I isSimple → ProgressOrEnabled →
-      (∀ c → isProp (ConcreteWitness c)) →
+      (∀ c → isProp (Interpretations c)) →
       (∀ c → Q.Enabled c ⊎ Q.Terminal c) →
       ReflectsProgress → TerminationSoundness → DeadEndFreedom
     terminationSound→deadEndFree {isSimple} recov keep uniq
@@ -159,7 +159,7 @@ module _ {ℓ} where
     -- it still makes progress between upper observations.
     ObservedProgress : Test M
     ObservedProgress {m} {n} f =
-      VU.ConcreteWitness m × VU.ConcreteWitness n ×
+      VU.Interpretations m × VU.Interpretations n ×
       Progress.isProgress DM f
 
     progressPreservingCompose : SplitFull U → Upper.ReflectsProgress →

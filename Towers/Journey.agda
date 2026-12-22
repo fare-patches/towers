@@ -39,12 +39,15 @@ module _ {ℓ} where
     awayTransition : ∀ {x y} → W [ x , y ] → Away [ awayState x , awayState y ]
     awayTransition = Functor.F-hom awayLeg
 
-    -- Keep the witness and the path identifying its state on the given side.
-    HomeWitness : Category.ob Home → Type ℓ
-    HomeWitness = fiber homeState
+    -- From home state h, where can we go? For (w , _) in Destinations h,
+    -- the destination is awayState w. Different choices may lead there.
+    Destinations : Category.ob Home → Type ℓ
+    Destinations = fiber homeState
 
-    AwayWitness : Category.ob Away → Type ℓ
-    AwayWitness = fiber awayState
+    -- At away state a, where could we have come from? For (w , _) in
+    -- Origins a, the origin is homeState w.
+    Origins : Category.ob Away → Type ℓ
+    Origins = fiber awayState
 
 -- On the way back the traveller still calls the starting side Home.
 -- Exchange the legs of the return span. Time advances on both sides.
@@ -52,7 +55,7 @@ private
   module Crossing {ℓ} {Home Away : Computation {ℓ}} (J : Journey Home Away) where
     open Category (Journey.W J) public
     open Journey J public using (homeLeg; awayLeg; homeState; awayState;
-      homeTransition; awayTransition; HomeWitness; AwayWitness)
+      homeTransition; awayTransition; Destinations; Origins)
 
 module Crossings {ℓ} {Home Away : Computation {ℓ}}
                  (out : Journey Home Away) (back : Journey Away Home) where

@@ -65,7 +65,7 @@ module _ {ℓ} where
     TerminationSoundness : Type ℓ
     TerminationSoundness = (x : W.ob) {z : Category.ob C} →
       C [ concreteState x , z ] → Q.Terminal z →
-      Σ[ oz ∈ ConcreteWitness z ] P.Terminal (abstractLeg ⟅ oz .fst ⟆)
+      Σ[ oz ∈ Interpretations z ] P.Terminal (abstractLeg ⟅ oz .fst ⟆)
 
     -- Once the source is enabled, every machine prefix must extend
     -- to a transition that makes observable progress at both levels.
@@ -84,13 +84,13 @@ module _ {ℓ} where
     -- Terminality alone supplies no observation witness for the endpoint.
     TerminalObservable : Type ℓ
     TerminalObservable = (x : W.ob) {z : Category.ob C} →
-      C [ concreteState x , z ] → Q.Terminal z → ConcreteWitness z
+      C [ concreteState x , z ] → Q.Terminal z → Interpretations z
 
     -- A recovery suffix out of a terminal state cannot make progress.
     -- Reflect observation from its endpoint back to the terminal state.
     ReflectsObservation : Type ℓ
     ReflectsObservation = ∀ {x y} (f : C [ x , y ]) →
-      CC.isStuttering f → ConcreteWitness y → ConcreteWitness x
+      CC.isStuttering f → Interpretations y → Interpretations x
 
     -- The recovered meaning must still admit progress, or the prefix
     -- must already have achieved progress at both levels.

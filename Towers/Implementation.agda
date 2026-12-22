@@ -27,8 +27,10 @@ module _ {ℓ} where
   _I⋆_ = S.composeSpan
 
   module Implementation {A C : Computation {ℓ}} (I : Implementation A C) where
+    -- Representations a gives the ways to represent abstract state a.
+    -- Interpretations c gives the possible meanings of concrete state c.
     open Journey I public renaming
       ( homeLeg to abstractLeg; awayLeg to concreteLeg
       ; homeState to abstractState; awayState to concreteState
       ; homeTransition to abstractTransition; awayTransition to concreteTransition
-      ; HomeWitness to AbstractWitness; AwayWitness to ConcreteWitness )
+      ; Destinations to Representations; Origins to Interpretations )

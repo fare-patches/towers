@@ -100,7 +100,7 @@ module Along {ℓ} {Home Away : Computation {ℓ}}
       (∀ x y f → Answer rel x y f) →
       ((x : Going.ob) {z : Category.ob Away} → Away [ Going.awayState x , z ] →
         Σ[ c ∈ Category.ob Away ] Σ[ k ∈ Away [ z , c ] ] S k ×
-          PT.∥ Coming.AwayWitness c ∥₁) →
+          PT.∥ Coming.Origins c ∥₁) →
       Returnability rel S
     returnAtSafePoint emb translate stop =
       safePointReachability→returnability translate λ x {z} f →

@@ -85,7 +85,7 @@ module _ {ℓ} where
   faithfulInterpretabilityCompose = fullyFaithfulCompose
 
   observationUnique : (I : Implementation A C) → isEmbedding (Implementation.concreteState I) →
-    (c : Category.ob C) → isProp (Implementation.ConcreteWitness I c)
+    (c : Category.ob C) → isProp (Implementation.Interpretations I c)
   observationUnique I h = isEmbedding→hasPropFibers h
 
   embedding→injective : (I : Implementation A C) → isEmbedding (Implementation.concreteState I) → Injectivity I

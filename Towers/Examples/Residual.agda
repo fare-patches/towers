@@ -61,10 +61,10 @@ private
   atEnd : Journey.W.ob partial
   atEnd = (c , tt)
 
-unobservable : Journey.AwayWitness partial b → ⊥
+unobservable : Journey.Origins partial b → ⊥
 unobservable ((x , e) , p) = subst endpoint p e
 
-unrealizable : Journey.AwayWitness (S.converseSpan partial) b → ⊥
+unrealizable : Journey.Origins (S.converseSpan partial) b → ⊥
 unrealizable = unobservable
 
 -- Starting at the supplied representative costs nothing in either direction.

@@ -43,10 +43,10 @@ module _ {ℓ} {Home Away : Computation {ℓ}} where
   -- Starting at a, take a transition at home that passes S to a
   -- state where we can leave. TotalAfter supplies a way out for
   -- every starting state a.
-  -- HomeWitness records the chosen crossing and identifies its
+  -- A destination records the chosen crossing and identifies its
   -- starting state with the endpoint of the prefix.
   AfterPrefix : Journey Home Away → Test Home → Category.ob Home → Type ℓ
-  AfterPrefix I S = After Home S (Journey.HomeWitness I)
+  AfterPrefix I S = After Home S (Journey.Destinations I)
 
   TotalAfter : Journey Home Away → Test Home → Type ℓ
   TotalAfter I S = ∀ a → AfterPrefix I S a

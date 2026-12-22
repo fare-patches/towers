@@ -55,12 +55,12 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     combine lifting hi lo c =
     bind C {S = first} {T = second} {U = combined} combine (lo c) finish
     where
-    finish : (z : Category.ob C) → VL.AwayWitness z →
-      After C second VC.AwayWitness z
+    finish : (z : Category.ob C) → VL.Origins z →
+      After C second VC.Origins z
     finish z (v , p) with hi (VL.homeState v)
     ... | m , d , sd , u , q with lifting v d sd
     ... | w , g , sg , e , _ =
-      subst (After C second VC.AwayWitness) p
+      subst (After C second VC.Origins) p
         (VL.awayState w , VL.awayTransition g , sg , ((w , u) , e ∙ sym q) , refl)
 
   -- First resume below. From that particular representative, lift the
