@@ -108,6 +108,24 @@
     observation respectively. Two successful paths for the same input
     may agree on the output while remaining distinct runs.}}
 
+@Book{MacLane1998,
+  author={Mac Lane, Saunders},
+  title={Categories for the Working Mathematician},
+  edition={Second},
+  series={Graduate Texts in Mathematics},
+  volume={5},
+  publisher={Springer},
+  address={New York},
+  year={1998},
+  isbn={0-387-98403-8},
+  note={
+    XII.7, pp.~283--285, derives coherence for composition of spans
+    from the universal property of pullbacks. In Towers.Skew.Crossings,
+    view both point categories in the abstract-to-concrete direction.
+    Their inclusions into the bridge then form a cospan of span maps
+    in a single hom-category. Compare Niefield2012 for the cospans
+    of transitions used to relate two layers.}}
+
 @TechReport{Rideau1999,
   author={François-René Rideau},
   title={Formalizing the Notion of Implementation, as Illustrated with Concurrent Garbage Collection},
@@ -226,9 +244,9 @@
     Compare Benabou2000, Section 7, for the distributor formulation.
     For the indiscrete category on two objects, the spans of sets
     describe the four kinds of transition between tagged safe points
-    in Towers.Skew.Base. The eight ways to compose them appear in
-    Towers.Skew.Coherence.Stitching. The history also projects to
-    both computations. See the comparison on slide 4 of the CT 2008
+    in Towers.Skew.Base. All four inherit composition from the
+    bridge. Compare MacLane1998 for the inclusions of the two
+    point categories. See the comparison on slide 4 of the CT 2008
     talk (https://www-lmpa.univ-littoral.fr/CT08/slides/Niefield.pdf).}}
 
 @InProceedings{Golab2011,
@@ -276,6 +294,24 @@
     category. Lawson requires the two full subcategories to partition
     the objects and each object to be isomorphic to one on the other
     side. Skew implementations require neither condition.}}
+
+@Article{Niefield2012,
+  author={Susan Niefield},
+  title={Span, Cospan, and Other Double Categories},
+  journal={Theory and Applications of Categories},
+  volume={26},
+  number={26},
+  pages={729--742},
+  year={2012},
+  url={https://tac.mta.ca/tac/volumes/26/26/26-26abs.html},
+  note={
+    Section 3 describes companions and conjoints in the double category
+    of cospans. In Towers.Skew.Composition, down and up correspond
+    respectively to $a \to x \leftarrow x$ and $a \to a \leftarrow x$,
+    with the repeated object joined by an identity. In a map of such
+    cospans the source identity leg determines the apex map. Eliminating
+    it gives the four equations of Fits. See Cicala2019 for general
+    cospans and MacLane1998 for maps of spans.}}
 
 @Article{Roberts2012,
   author={David Michael Roberts},
@@ -424,6 +460,23 @@
     Towers corresponds to part I of the thesis. Part II uses witnesses
     of the correctness proofs at runtime as a runtime reflection protocol.
     Parts III and IV explore applications and a reflective architecture.}}
+
+@PhdThesis{Cicala2019,
+  author={Daniel Cicala},
+  title={Rewriting Structured Cospans: A Syntax for Open Systems},
+  school={University of California, Riverside},
+  year={2019},
+  month=jun,
+  url={https://escholarship.org/uc/item/1kh7202j},
+  note={
+    The proof of Theorem 8, pp.~34--35, presents structured cospans
+    as a comma category using the diagonal functor. With the identity
+    adjunction this gives ordinary cospan diagrams and their maps.
+    A possible generalization of Towers.Skew.Composition would let
+    the two middle states advance to a common future $a \to z \leftarrow x$.
+    In parallel, different components can be ahead on different sides.
+    The bridge could pair their cospans componentwise while realization
+    and observation retain the respective directions of Niefield2012.}}
 
 @Article{Vezzosi2019,
   author={Andrea Vezzosi and Anders Mörtberg and Andreas Abel},
