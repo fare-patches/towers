@@ -28,7 +28,7 @@ open import Towers.Skew.Pair
 open import Towers.Skew.Budget
 open import Towers.Skew.Trips
 open import Towers.Skew.SpotTrip
-open CrossingPair
+open JourneyPair
 
 private
   any : Test Bottom

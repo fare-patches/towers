@@ -34,7 +34,7 @@ open import Towers.Test
 open import Towers.Skew.Pair
 open import Towers.Skew.Budget using (module Budgeted)
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C) where
   open DirectionalSkewView I
 
   -- We interrupt the concrete computation at state c.
@@ -84,7 +84,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
   TotalUniqueSlack up down = TotalSlack up down × UniqueSlack up down
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : CrossingPair A M) (L : CrossingPair M C)
+         (U : JourneyPair A M) (L : JourneyPair M C)
          (up down : Test M) where
   private
     module B = Budgeted U L up down

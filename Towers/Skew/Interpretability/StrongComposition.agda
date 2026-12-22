@@ -36,13 +36,13 @@ open import Towers.Skew.Interpretability.ForPair using (FaithfulInterpretability
 open import Towers.Skew.Interpretability.Composition using (faithfulInterpretabilityCompose)
 
 open Functor
-open CrossingPair
+open JourneyPair
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : CrossingPair A M) (L : CrossingPair M C) where
+         (U : JourneyPair A M) (L : JourneyPair M C) where
   -- Match realizations from U to L and observations from L to U.
   -- Neither match records an intervening middle transition.
-  composeExact : CrossingPair A C
+  composeExact : JourneyPair A C
   composeExact .realize = realize U I⋆ realize L
   composeExact .observe = observe L I⋆ observe U
 
@@ -67,7 +67,7 @@ private
       (gf .snd x y) (g .snd (F ⟅ x ⟆) (F ⟅ y ⟆))
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : CrossingPair A M) (L : CrossingPair M C)
+         (U : JourneyPair A M) (L : JourneyPair M C)
          (up down : Test M) where
   private
     module B = Budgeted U L up down

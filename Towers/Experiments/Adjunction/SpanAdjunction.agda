@@ -49,10 +49,10 @@ open import Towers.Counterexamples.Fixtures.Events using (Silent)
 open import Cubical.Categories.Span.Relation using (RightUnique)
 open import Cubical.Categories.Functor.Modal using (SplitSurjectiveOb)
 
-open CrossingPair
+open JourneyPair
 open SpanMap
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C) where
   open DirectionalSkewView I
 
   -- For each a, realize a and observe it back as a. The map out of

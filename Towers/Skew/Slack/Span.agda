@@ -127,8 +127,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C)
 
 -- Home is abstract for realization and concrete for observation.
 -- In each direction choose a departure for every state at home.
-module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
-  open CrossingPair
+module _ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C) where
+  open JourneyPair
 
   realizationEquiv : (S : Test A) →
     TotalRealization I S ≃ SplitSurjectiveOb (Journey.homeLeg (withSlack (realize I) S))

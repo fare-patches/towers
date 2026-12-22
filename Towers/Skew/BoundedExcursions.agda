@@ -41,7 +41,7 @@ open import Towers.Skew.Budget using (module Budgeted)
 
 open Excursion
 
-module _ {ℓ} {Home Away : Computation {ℓ}} {I : CrossingPair Home Away} where
+module _ {ℓ} {Home Away : Computation {ℓ}} {I : JourneyPair Home Away} where
   open SkewView I
 
   -- Fix the two crossings. Does a small transition away translate
@@ -51,7 +51,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} {I : CrossingPair Home Away} wher
     ∀ x y (h : Away [ Going.awayState x , Coming.awayState y ]) →
       input h → result (E .takeHome x y h)
 
-module _ {ℓ} {A C : Computation {ℓ}} {I : CrossingPair A C} where
+module _ {ℓ} {A C : Computation {ℓ}} {I : JourneyPair A C} where
   SimpleRealization : ExcursionThroughAbstract I → Test A → Test C → Type ℓ
   SimpleRealization = SimpleExcursion {I = reverseSkew I}
 
@@ -59,7 +59,7 @@ module _ {ℓ} {A C : Computation {ℓ}} {I : CrossingPair A C} where
   SimpleObservation = SimpleExcursion {I = I}
 
 -- Each direction takes its input test first and its result test second.
-BoundedExcursions : ∀ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) →
+BoundedExcursions : ∀ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C) →
   ExcursionThroughAbstract I → ExcursionThroughConcrete I →
   Test A → Test C → Test C → Test A → Type ℓ
 BoundedExcursions I down up inputA resultC inputC resultA =
@@ -73,7 +73,7 @@ module _ {ℓ} (C : Computation {ℓ}) (S : Test C) where
   simpleObservationId = simpleRealizationId
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : CrossingPair A M) (L : CrossingPair M C)
+         (U : JourneyPair A M) (L : JourneyPair M C)
          (observationSlack realizationSlack : Test M) where
   private
     module B = Budgeted U L observationSlack realizationSlack
@@ -100,7 +100,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
            (addSlack (s M.⋆ k) t (addWork s k ps (hi o r h ph)) pt)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : CrossingPair A M) (L : CrossingPair M C)
+         (U : JourneyPair A M) (L : JourneyPair M C)
          (observationSlack realizationSlack : Test M) where
   private
     module B = Budgeted U L observationSlack realizationSlack
@@ -120,7 +120,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       lo hi {input} {work} {subtotal} {overall} {result}
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : CrossingPair A M) (L : CrossingPair M C)
+         (U : JourneyPair A M) (L : JourneyPair M C)
          (cost : ∀ {x y} → M [ x , y ] → ℕ)
          (subadditive : ∀ {x y z} (s : M [ x , y ]) (t : M [ y , z ]) →
            cost (s ⋆⟨ M ⟩ t) ≤ cost s + cost t)
@@ -147,7 +147,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       (add up work) (add (up + work) down)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : CrossingPair A M) (L : CrossingPair M C)
+         (U : JourneyPair A M) (L : JourneyPair M C)
          (cost : ∀ {x y} → M [ x , y ] → ℕ)
          (subadditive : ∀ {x y z} (s : M [ x , y ]) (t : M [ y , z ]) →
            cost (s ⋆⟨ M ⟩ t) ≤ cost s + cost t)

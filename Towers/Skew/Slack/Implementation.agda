@@ -47,17 +47,17 @@ import Towers.Skew.Slack.Span as Span
 open import Towers.Skew.Trips
 open import Towers.Skew.BoundedSpotTrips using (BoundedSpotTrip; spotTripAfterPrefix; alignedBoundedSpotTrip)
 
-open CrossingPair
+open JourneyPair
 
-module _ {ℓ} {Home Away : Computation {ℓ}} (I : CrossingPair Home Away)
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : JourneyPair Home Away)
          (P : Test Home) (S : Test Away) where
   -- Going away, we store a short advance at home (tested by P).
   -- Coming home, we store a short advance away (tested by S).
-  withSlack : CrossingPair Home Away
+  withSlack : JourneyPair Home Away
   withSlack .going = Span.withSlack (going I) P
   withSlack .coming = Span.withSlack (coming I) S
 
-module _ {ℓ} {Home Away : Computation {ℓ}} (I : CrossingPair Home Away)
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : JourneyPair Home Away)
          (P : Test Home) (S : Test Away) (rel : TransitionCorrespondence I) where
   private enriched = withSlack I P S
 
@@ -113,7 +113,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : CrossingPair Home Away)
 
 -- Exchange both the spans and the budgets to go the other way.
 -- The caller supplies the original correspondence in each direction.
-module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C)
+module _ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C)
          (P : Test A) (S : Test C) (up : TransitionCorrespondence I)
          (down : TransitionCorrespondence (reverseSkew I)) where
   private skew = withSlack I P S

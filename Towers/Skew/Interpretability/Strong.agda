@@ -51,9 +51,9 @@ open import Towers.Skew.Trips using (TransitionCorrespondence; alignedCorrespond
 open import Towers.Skew.Interpretability.ForPair using (FaithfulInterpretability)
 open import Towers.Skew.Interpretability.Aligned using (alignedFaithfulInterpretability)
 
-open CrossingPair
+open JourneyPair
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C) where
   open DirectionalSkewView I
 
   -- A concrete state determines at most one witness of each kind.
@@ -90,7 +90,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
     Ordinary.StrongInterpretability (realize I) ×
     Ordinary.StrongInterpretability (converseSpan (observe I))
 
-module _ {ℓ} {A C : Computation {ℓ}} (S : CrossingPair A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (S : JourneyPair A C) where
   open DirectionalSkewView S
   -- With identity slack, keep only the safe point witness and
   -- the path identifying its concrete state with c. The identity

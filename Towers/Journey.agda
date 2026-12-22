@@ -14,7 +14,6 @@ open import Cubical.Foundations.Equiv using (fiber)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span.Base as S
-open import Cubical.Categories.Span.Base using (converseSpan)
 
 module _ {ℓ} where
   -- Use one level so that stacking any two layers stays in Computation.
@@ -49,21 +48,3 @@ module _ {ℓ} where
     -- Origins a, the origin is homeState w.
     Origins : Category.ob Away → Type ℓ
     Origins = fiber awayState
-
--- On the way back the traveller still calls the starting side Home.
--- Exchange the legs of the return span. Time advances on both sides.
-private
-  module Crossing {ℓ} {Home Away : Computation {ℓ}} (J : Journey Home Away) where
-    open Category (Journey.B J) public
-    open Journey J public using (homeLeg; awayLeg; homeState; awayState;
-      homeTransition; awayTransition; Destinations; Origins)
-
-module Crossings {ℓ} {Home Away : Computation {ℓ}}
-                 (out : Journey Home Away) (back : Journey Away Home) where
-  Going : Computation {ℓ}
-  Going = Journey.B out
-  Coming : Computation {ℓ}
-  Coming = Journey.B back
-
-  module Going = Crossing out
-  module Coming = Crossing (converseSpan back)

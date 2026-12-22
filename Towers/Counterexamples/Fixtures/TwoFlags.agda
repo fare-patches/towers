@@ -17,17 +17,17 @@ open import Towers.Counterexamples.Fixtures.Events using (Silent)
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Skew.Pair
 
-open CrossingPair
+open JourneyPair
 
 M = Bottom ×C Bottom
 
 mid : Category.ob M
 mid = true , false
 
-upper : CrossingPair Silent M
+upper : JourneyPair Silent M
 upper = aligned (S.span Silent (𝟙⟨ Silent ⟩) (Constant Silent M mid))
 
-lower : CrossingPair M Silent
+lower : JourneyPair M Silent
 lower .observe =
   S.span Silent (𝟙⟨ Silent ⟩) (Constant Silent M (false , false))
 lower .realize = S.span Silent (Constant Silent M (true , true)) (𝟙⟨ Silent ⟩)

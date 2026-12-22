@@ -29,18 +29,18 @@ open import Towers.Comma using (commaCompose)
 open import Towers.Skew.Pair
 open import Towers.Skew.Excursion
 
-open CrossingPair
+open JourneyPair
 open Excursion
 
 module _ {ℓ} {Home M Away : Computation {ℓ}}
-         (U : CrossingPair Home M) (L : CrossingPair M Away) where
+         (U : JourneyPair Home M) (L : JourneyPair M Away) where
   private
     module M = Category M
     module Near = SkewView U
     module Far = SkewView L
 
   -- Leave through U then L. Return through L then U.
-  composePair : CrossingPair Home Away
+  composePair : JourneyPair Home Away
   composePair .going = commaCompose (going U) (going L)
   composePair .coming = commaCompose (coming L) (coming U)
 
@@ -86,7 +86,7 @@ module _ {ℓ} {Home M Away : Computation {ℓ}}
          D .after v g ((s M.⋆ k) M.⋆ t)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : CrossingPair A M) (L : CrossingPair M C) where
+         (U : JourneyPair A M) (L : JourneyPair M C) where
   -- Observing takes us home to A. Realizing takes us home to C.
   observationCompose : ExcursionThroughConcrete U → ExcursionThroughConcrete L →
     ExcursionThroughConcrete (composePair U L)

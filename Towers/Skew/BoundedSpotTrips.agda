@@ -34,9 +34,9 @@ open import Towers.Skew.Trips
 open import Towers.Skew.SpotTrip
 open import Towers.Skew.Slack using (identitySlack)
 
-open CrossingPair
+open JourneyPair
 
-module _ {ℓ} {Home Away : Computation {ℓ}} (I : CrossingPair Home Away) where
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : JourneyPair Home Away) where
   open SkewView I
 
   -- S tests the extra transition d away. Q tests the transition h
@@ -80,7 +80,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : CrossingPair Home Away) wher
   spotTripAfterPrefix join (x , p , sp) report with report x
   ... | result@(_ , _ , _ , h , sh , _) = result , join p h sp sh
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C) where
   -- Each direction takes its home budget first. On the way back
   -- up we recover in C and report in A. Down exchanges the roles.
   BoundedSpotTrips : TransitionCorrespondence I →
@@ -108,7 +108,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
 
 open TripBudget
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C)
+module _ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C)
          (up : TransitionCorrespondence I)
          (down : TransitionCorrespondence (reverseSkew I))
          (a : TripBudget A) (c : TripBudget C) where

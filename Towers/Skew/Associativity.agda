@@ -87,12 +87,12 @@ module _ {ℓ} {A M N C : Computation {ℓ}}
 
 -- The two spans associate in opposite orders. Each correspondence witness
 -- retains both intermediate transitions and all three layer proofs.
-open CrossingPair
+open JourneyPair
 open SpanIso using (forward; backward)
 
 module ShortTripAssociativity {ℓ} {A M N C : Computation {ℓ}}
-    (U : CrossingPair A M) (V : CrossingPair M N)
-    (L : CrossingPair N C) (upM downM : Test M) (upN downN : Test N)
+    (U : JourneyPair A M) (V : JourneyPair M N)
+    (L : JourneyPair N C) (upM downM : Test M) (upN downN : Test N)
     (u : TransitionCorrespondence U)
     (v : TransitionCorrespondence V)
     (l : TransitionCorrespondence L)

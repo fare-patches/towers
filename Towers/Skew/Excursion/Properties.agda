@@ -45,11 +45,11 @@ open import Towers.Comma
 open import Towers.Skew.Pair
 open import Towers.Skew.Excursion
 
-open CrossingPair
+open JourneyPair
 open Excursion
 open NatTrans
 
-module _ {ℓ} {Home Away : Computation {ℓ}} (I : CrossingPair Home Away) where
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : JourneyPair Home Away) where
   private
     module Away = Category Away
     module Home = Category Home
@@ -108,7 +108,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : CrossingPair Home Away) wher
       (fromNaturalTransformation (toNaturalTransformation E) .after o g h)
       (E .after o g h) i
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C) where
   excursionThroughConcreteEquiv :
     ExcursionThroughConcrete I ≃ ExcursionNaturalTransformation I
   excursionThroughConcreteEquiv = excursionEquiv I

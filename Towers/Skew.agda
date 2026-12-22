@@ -40,7 +40,7 @@ module Towers.Skew where
 -- history arrows. Excursion asks how translating a transition
 -- depends on when we switch.
 
-open import Towers.Skew.Pair public using (CrossingPair)
+open import Towers.Skew.Pair public using (JourneyPair)
 open import Towers.Skew.Crossings public
 open import Towers.Skew.Coherence.Roundtrip public
 open import Towers.Skew.Excursion public

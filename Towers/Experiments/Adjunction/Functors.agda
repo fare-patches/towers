@@ -47,7 +47,7 @@ open import Towers.Skew.Excursion
 open import Towers.Test
 open import Towers.Experiments.Adjunction.Base
 
-open CrossingPair
+open JourneyPair
 open Excursion
 open NaturalBijection
 
@@ -56,7 +56,7 @@ module _ {ℓ} {A C : Computation {ℓ}}
 
   -- A state itself serves as the witness. The other endpoint is
   -- obtained by applying O on the way up and R on the way down.
-  fromFunctors : CrossingPair A C
+  fromFunctors : JourneyPair A C
   fromFunctors .observe = S.span C (𝟙⟨ C ⟩) O
   fromFunctors .realize = S.span A (𝟙⟨ A ⟩) R
 

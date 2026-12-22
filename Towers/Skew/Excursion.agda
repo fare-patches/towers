@@ -54,18 +54,16 @@ open import Towers.Journey
 open import Cubical.Categories.Span.Base using (idSpan)
 open import Towers.Skew.Pair
 
-open CrossingPair
-
 module _ {ℓ} {Home Away : Computation {ℓ}}
-         (out : Journey Home Away) (back : Journey Away Home) where
+         (I : JourneyPair Home Away) where
   private
-    open Crossings out back
+    open SkewView I
     module Away = Category Away
     module Home = Category Home
 
   -- In the interpreter example the machine is Home and the source
   -- computation is Away. Read ⋆ from left to right.
-  record ExcursionAlong : Type ℓ where
+  record Excursion : Type ℓ where
     no-eta-equality
     field
       -- Given a transition h in Away, takeHome returns the transition
@@ -124,22 +122,15 @@ Roundtrip : ∀ {ℓ} (Home Away : Computation {ℓ})
 Roundtrip Home Away there back advance =
   ∀ h → back (there h) ≡ h ⋆⟨ Home ⟩ advance
 
--- Only the two spans matter. Reversing twice supplies exactly
--- the same arguments to ExcursionAlong, even for an unknown I.
-module Excursion = ExcursionAlong
-Excursion : ∀ {ℓ} {Home Away : Computation {ℓ}} →
-  CrossingPair Home Away → Type ℓ
-Excursion I = ExcursionAlong (going I) (coming I)
-
 module _ {ℓ} {A C : Computation {ℓ}} where
   -- From observation to realization, take a source transition home
   -- to the machine. Going is observation. Coming is realization.
-  ExcursionThroughAbstract : CrossingPair A C → Type ℓ
+  ExcursionThroughAbstract : JourneyPair A C → Type ℓ
   ExcursionThroughAbstract I = Excursion (reverseSkew I)
 
   -- From realization to observation, take a concrete transition home
   -- to the abstract computation. Going is realization. Coming is observation.
-  ExcursionThroughConcrete : CrossingPair A C → Type ℓ
+  ExcursionThroughConcrete : JourneyPair A C → Type ℓ
   ExcursionThroughConcrete I = Excursion I
 
 module _ {ℓ} (C : Computation {ℓ}) where

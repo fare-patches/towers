@@ -32,12 +32,12 @@ open import Towers.Skew.Excursion
 open import Towers.Experiments.Adjunction.Base
 open import Towers.Experiments.Adjunction.AlignedAdjunction using (alignedRealization)
 
-open CrossingPair
+open JourneyPair
 open Excursion
 open NatTrans
 open Functor
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C) where
   private
     open DirectionalSkewView I
     module A = Category A

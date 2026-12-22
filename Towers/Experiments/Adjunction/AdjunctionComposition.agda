@@ -35,14 +35,14 @@ open import Towers.Skew.Budget
 open import Towers.Skew.Excursion
 open import Towers.Experiments.Adjunction.Base
 
-open CrossingPair
+open JourneyPair
 open Excursion
 open AdjunctionUpToSimple
 open Functor
 open NatTrans
 
 module StackAdjunctions {ℓ} {A M C : Computation {ℓ}}
-    (U : CrossingPair A M) (L : CrossingPair M C)
+    (U : JourneyPair A M) (L : JourneyPair M C)
     (obsSlack realSlack : Test M)
     {P : Test A} {Q Q' : Test M} {S : Test C}
     {T : Functor (DirectionalSkewView.R U) (DirectionalSkewView.R U)}

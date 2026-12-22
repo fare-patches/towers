@@ -46,7 +46,7 @@ open import Towers.Skew.Slack.Span using (withSlack; withOutputSlack)
 open import Towers.Skew.Interpretability.Strong using (BothLegsFullEmbeddings; UniqueEndpoints)
 
 open Functor
-open CrossingPair
+open JourneyPair
 
 private
   -- Carry extra data along an embedding without changing it. We
@@ -60,7 +60,7 @@ private
        (cong f , emb (x .fst) (y .fst)) ∙ₑ ΣPath≃PathΣ) .snd
 
 -- The choice of upper layer plays no part in either computation.
-module _ {ℓ} {M C : Computation {ℓ}} (L : CrossingPair M C) where
+module _ {ℓ} {M C : Computation {ℓ}} (L : JourneyPair M C) where
   RealizationContext : Test M → Computation {ℓ}
   RealizationContext down = Implementation.B (withSlack (realize L) down)
 
@@ -68,7 +68,7 @@ module _ {ℓ} {M C : Computation {ℓ}} (L : CrossingPair M C) where
   ObservationContext up = Implementation.B (withOutputSlack (observe L) up)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : CrossingPair A M) (L : CrossingPair M C)
+         (U : JourneyPair A M) (L : JourneyPair M C)
          (up down : Test M) where
   private
     module B = Budgeted U L up down

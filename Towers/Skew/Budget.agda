@@ -32,15 +32,15 @@ open import Towers.Skew.Pair
 open import Towers.Skew.Excursion
 open import Towers.Skew.Composition
 
-open CrossingPair
+open JourneyPair
 open Excursion
 
 -- N is the near layer, F the far one. At the interface we test
 -- the slack on the way out and the slack on the way home separately.
 module WithSlack {ℓ} {Home M Away : Computation {ℓ}}
-                (N : CrossingPair Home M) (F : CrossingPair M Away)
+                (N : JourneyPair Home M) (F : JourneyPair M Away)
                 (out back : Test M) where
-  composite : CrossingPair Home Away
+  composite : JourneyPair Home Away
   composite .going = restrictedCommaCompose (going N) (going F) out
   composite .coming = restrictedCommaCompose (coming F) (coming N) back
 
@@ -59,7 +59,7 @@ module WithSlack {ℓ} {Home M Away : Computation {ℓ}}
 -- At home in A we leave by realization. At home in C we leave
 -- by observation. Keep the public budgets in observation, realization order.
 module Budgeted {ℓ} {A M C : Computation {ℓ}}
-                (U : CrossingPair A M) (L : CrossingPair M C)
+                (U : JourneyPair A M) (L : JourneyPair M C)
                 (observationSlack realizationSlack : Test M) where
   private
     module FromA = WithSlack U L realizationSlack observationSlack

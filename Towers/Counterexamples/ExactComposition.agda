@@ -32,10 +32,10 @@ open import Towers.Skew.SpotTrip using (SameStateSpotTrip)
 import Towers.Skew.Interpretability.StrongComposition as Exact
 open import Towers.Skew.Totality using (TotalObservation)
 
-open CrossingPair
+open JourneyPair
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : CrossingPair A M) (L : CrossingPair M C) where
+         (U : JourneyPair A M) (L : JourneyPair M C) where
   private composeExact = Exact.composeExact U L
 
   private

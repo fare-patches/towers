@@ -20,10 +20,10 @@ open Towers.Skew.Pair public using (TransitionCorrespondence; Answer; alignedCor
 open import Towers.Skew.Excursion
 open import Towers.Skew.Budget using (module Budgeted)
 
-open CrossingPair
+open JourneyPair
 open Excursion using (takeHome)
 
-module _ {ℓ} {Home Away : Computation {ℓ}} (I : CrossingPair Home Away) where
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : JourneyPair Home Away) where
   open SkewView I
 
   -- The caller supplies the departure x and the transition f to z.
@@ -69,7 +69,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : CrossingPair Home Away) wher
 -- After a realization, observation brings us home to the abstract
 -- computation. After an observation, realization brings us home
 -- to the concrete computation. Only the choice of Home changes.
-module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C) where
   observedCorrespondence : ExcursionThroughConcrete I → TransitionCorrespondence I
   observedCorrespondence = excursionCorrespondence I
 
@@ -92,7 +92,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) where
   ... | y , g , k , sk , p = y , k , sk , homeTransition g , g , p , refl
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : CrossingPair A M) (L : CrossingPair M C)
+         (U : JourneyPair A M) (L : JourneyPair M C)
          (up down : Test M)
          (hi : TransitionCorrespondence U)
          (lo : TransitionCorrespondence L)

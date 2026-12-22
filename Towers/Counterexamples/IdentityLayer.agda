@@ -36,7 +36,7 @@ open import Towers.Skew.BoundedTrips
 open import Towers.Skew.Slack.Properties using (insertRight)
 
 open SpanMap
-open CrossingPair
+open JourneyPair
 
 module FlagLayer where
   any idle : Test Bottom

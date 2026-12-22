@@ -19,7 +19,7 @@ module Marked {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     crossing : Implementation A C
     crossing = span points (abstractLeg ∘F includePoint) (concreteLeg ∘F includePoint)
 
-  crossings : Pair.CrossingPair A C
+  crossings : Pair.JourneyPair A C
   crossings .Pair.realize = At.crossing realization
   crossings .Pair.observe = converseSpan (At.crossing observation)
 

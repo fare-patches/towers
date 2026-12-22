@@ -1,24 +1,15 @@
 {-
-  Adjacent layers may have no safe point in common. To observe
-  a machine state at source level, we may have to advance the
-  bytecode computation from a point the machine can report to
-  one the source debugger can read. We call this transition slack.
+  A JourneyPair gives us a journey out and a journey back. Each has
+  its own bridge. If each journey works on its own, can we account
+  for the whole trip?
 
-  Resuming may require more slack to reach a point the machine
-  can realize. Both transitions go forward, so the two crossings
-  need not undo each other.
+  In Counterexamples.Fixtures.TwoFlags, the machine has one state.
+  We can start it with both flags set, but reading it back reports
+  both flags clear. Since the flags can only be set, even doing
+  nothing on the machine leaves us with no explanation for the trip.
 
-  A crossing pair consists of two independent spans,
-  each with its own apex, one for observation, the other for realization,
-  each with its own witnesses and transition categories, that need not match.
-  Neither direction has to be total.
-  This suffices for constructions that inspect one crossing at a
-  time, such as testing slack. To stitch alternating transitions use
-  SkewImplementation in Towers.Skew.Base. Its history also determines
-  which abstract transitions account for concrete execution.
-
-  The simple special case of an aligned implementation
-  uses the same relation in both directions.
+  For a skew implementation, Skew.Crossings derives both journeys
+  from a shared bridge. Its transitions supply the explanations.
 -}
 module Towers.Skew.Pair where
 
@@ -29,22 +20,31 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Implementation
 
--- A departure and a return are independent choices. A machine can
--- resume from one bytecode safe point and report another.
-record CrossingPair {ℓ} (Home Away : Computation {ℓ}) : Type (ℓ-suc ℓ) where
-  no-eta-equality
+record JourneyPair {ℓ} (Home Away : Computation {ℓ}) : Type (ℓ-suc ℓ) where
+  -- Reversing twice gives the original pair by definitional equality.
+  eta-equality
   field
     going : Journey Home Away
     coming : Journey Away Home
 
-open CrossingPair
+open JourneyPair
 
-module SkewView {ℓ} {Home Away : Computation {ℓ}} (I : CrossingPair Home Away) =
-  Crossings (going I) (coming I)
+-- Keep the original names Home and Away on the way back.
+-- Exchange the legs of the return journey. Time still goes forward.
+private
+  module LegView {ℓ} {Home Away : Computation {ℓ}} (J : Journey Home Away) where
+    open Journey J public
+    open Journey.B J public
 
--- Exchange the crossings. Time still goes forward on both sides.
+module SkewView {ℓ} {Home Away : Computation {ℓ}} (I : JourneyPair Home Away) where
+  Going = Journey.B (going I)
+  Coming = Journey.B (coming I)
+  module Going = LegView (going I)
+  module Coming = LegView (converseSpan (coming I))
+
+-- Exchange the two journeys. Time still goes forward on both sides.
 reverseSkew : ∀ {ℓ} {Home Away : Computation {ℓ}} →
-  CrossingPair Home Away → CrossingPair Away Home
+  JourneyPair Home Away → JourneyPair Away Home
 reverseSkew I .going = coming I
 reverseSkew I .coming = going I
 
@@ -52,7 +52,7 @@ reverseSkew I .coming = going I
 -- computation is Away. We leave with a realization witness r and
 -- return with an observation witness o. Use reverseSkew to start
 -- from the concrete side.
-open CrossingPair public renaming (going to realize; coming to observe)
+open JourneyPair public renaming (going to realize; coming to observe)
 
 -- A realization r and an observation o each name two states.
 -- R.concreteState r is where concrete work starts, O.concreteState o
@@ -62,7 +62,7 @@ private
     open Category (Implementation.B J) public
     open Implementation J public
 
-module DirectionalSkewView {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
+module DirectionalSkewView {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C) where
   R O : Computation {ℓ}
   R = SkewView.Going I
   O = SkewView.Coming I
@@ -70,16 +70,13 @@ module DirectionalSkewView {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C
   module O = DirectionalCrossing (converseSpan (observe I))
 
 module _ {ℓ} {A C : Computation {ℓ}} where
-  aligned : Implementation A C → CrossingPair A C
+  aligned : Implementation A C → JourneyPair A C
   aligned I .going = I
   aligned I .coming = converseSpan I
 
-  realizeAligned : (I : Implementation A C) → realize (aligned I) ≡ I
-  realizeAligned I = refl
-
 -- Independent spans need a rule relating the transitions on either side.
 -- A shared bridge already supplies one by projecting its transitions.
-module _ {ℓ} {Home Away : Computation {ℓ}} (I : CrossingPair Home Away) where
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : JourneyPair Home Away) where
   open SkewView I
 
   -- We left by x and return by y. What counts as evidence that h

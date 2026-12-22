@@ -29,7 +29,7 @@ open import Towers.Implementation
 open import Towers.Skew.Pair
 open import Towers.Skew.Trips
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C)
+module _ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C)
          (rel : TransitionCorrespondence I) where
   open DirectionalSkewView I
 

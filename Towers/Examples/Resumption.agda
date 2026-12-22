@@ -39,9 +39,9 @@ open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Counterexamples.Fixtures.Events using (Silent; Events)
 
 private
-  open CrossingPair
+  open JourneyPair
 
-  flag : CrossingPair Silent Bottom
+  flag : JourneyPair Silent Bottom
   flag .realize .S.Span.apex = Silent
   flag .realize .S.Span.left = 𝟙⟨ Silent ⟩
   flag .realize .S.Span.right .Functor.F-ob _ = true

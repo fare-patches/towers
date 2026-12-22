@@ -48,7 +48,7 @@ open import Towers.Skew.Interpretability.ForPair
 open import Towers.Skew.Interpretability.Composition
 open import Towers.Observation.Properties using (observableId)
 
-open CrossingPair
+open JourneyPair
 open Excursion
 
 private

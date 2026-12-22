@@ -33,7 +33,7 @@ open import Towers.Skew.Trips
 open import Towers.Skew.Excursion using (Excursion)
 open import Cubical.Categories.Functor.Modal using (SplitSurjectiveOb)
 
-open CrossingPair
+open JourneyPair
 
 private
   module _ {ℓ} (Away : Computation {ℓ}) where
@@ -44,7 +44,7 @@ private
     identityAlong {x} p =
       isContrSinglP (λ i → Away [ x , p (~ i) ]) (Category.id Away)
 
-module _ {ℓ} {Home Away : Computation {ℓ}} (I : CrossingPair Home Away) where
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : JourneyPair Home Away) where
   open SkewView I
 
   -- The caller supplies x. Choose y, recovery d in Away passing S,
