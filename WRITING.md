@@ -9,33 +9,21 @@ may have forgotten which way a particular span goes.
 
 ## Give the reader a reason to open the file
 
-**Description, payoff, example, theorems.**
-Use that order in an Agda file's header.
+Start an Agda file with a short header. Give the reader enough to
+decide whether to keep reading.
 
-1. **Description.** Describe what this file contributes from the point of view
-   of a computer scientist, not of a category theorist.
-   What computational intuition describes the mathematical objects?
-
-2. **Payoff.**
-   What can we now do with those constructs, and under what conditions?
-   Once again, from the point of view of the computer scientist.
-
-3. **Example.**
-   Show the construction at work where the difficulty arises.
-   Focus on what is material to the payoff rather than construction details.
-   Always in terms understandble by a computer scientist.
-
-4. **Theorems.**
-   State the guarantees and the hypotheses they need.
+1. **Description.** What computational problem does this file address?
+2. **Payoff.** What can we now do, and under what conditions?
+3. **Example.** Show where the difficulty arises. Leave out details that
+   play no part in the solution.
+4. **Theorems.** State the guarantees and the hypotheses they need.
    Flag any stronger conclusion a reader might reasonably expect.
-   Use the vocabulary of the computer scientist.
+5. **Literature.** Where helpful, relate the construction to prior work.
+   This is a good place to introduce the categorical terminology.
 
-5. **Literature.**
-   Compare to related works in the literature, if any are relevant.
-   Here it's OK to contrast with concepts from Category Theory and other fields of Mathematics.
-
-With help from the human, identify some file(s) he is proud of
-and try to follow the good patterns.
+See how [Test](Towers/Test.agda) explains why two short transitions
+may take too long together, and how [Return](Towers/Return.agda)
+distinguishes the work requested from the extra work needed to stop.
 
 Name public operations for what they do in a computation.
 Give the categorical name in a comment beside the construction.
@@ -63,77 +51,53 @@ For a special case, say what useful situation it excludes.
 
 ## Give the same concept the same name
 
-Put the context in the module qualifier. Write `Implementation.Interpretability`
-and `Skew.Interpretability`. Explain the difference once, where it arises.
-The aligned span supplies its own transition correspondence.
-In the skew case we have to specify one.
+Use the module qualifier to distinguish [simple interpretability](Towers/Interpretability/Base.agda)
+from [skew interpretability](Towers/Skew/Interpretability.agda).
+In both cases a transition of the bridge `B` tells us what happened
+at each level. The difference is which endpoints we consider.
 
-In formal names, say *transition* for what a computation does and
-*correspondence* for what relates transitions across layers. Reserve
-*effect* for informal explanations of what must be preserved. For
-example, two transitions can leave the machine in the same state
-even though only one emitted a byte.
+* In a simple implementation, we may start and stop at any bridge state.
+* In a [skew implementation](Towers/Skew/Base.agda), we start a concrete
+  run at a realization point and report its result at an observation point.
+  The run may pass through states where we can do neither.
+
+Only the [independent journeys experiment](Towers/Experiments/Independent/Pair.agda)
+needs a separate rule relating transitions on the two sides.
+
+Use *transition* for what a computation does. When explaining an
+*effect*, say what a user could observe. Two transitions can leave the
+machine in the same state even though only one emitted a byte.
 
 ## Make the most of the symmetry of spans
 
-With spans we often get two properties for the price of one. Before
-defining a property for observation, ask what it says about realization
-when we exchange the two computations. Wherever possible, give the
-definition and proof once and obtain the other direction by exchanging
-roles.
+Use [Journey](Towers/Journey.agda) and the names Home and Away when
+the same definition or proof works in both directions. Home is where
+we start and return. Away is where we do the requested work.
 
-**Choose public names by asking whether both directions are useful.**
-For trips, excursions and budgets, use Home and Away and explain both
-readings. For interpretability, liveness and progress preservation, use Abstract
-and Concrete in definitions and theorem statements. A reader asking
-whether concrete work makes abstract progress should see which is which.
-Use symmetry inside the proof whenever it helps.
-
-**By default, the abstract computation is Home and the concrete
-computation is Away.** Give the direct witness in this orientation
-first. We realize an abstract state, do the work in the concrete
-computation and observe the result back in the abstract computation.
-Make the exchange explicit when starting from the concrete side.
-
-The first span goes from Home (left) to Away (right).
-Home is the point of departure. Name every state and transition
-relative to that choice, including those on the return span. In
-[Crossings](Towers/Implementation.agda) the return span points back, so
-`Coming.homeState` uses its right leg. Time still goes forward.
-
-Write the common construction first, then specialize it.
-
-| Home | Away | Going | Coming |
+| Home | Away | Leave by | Return by |
 | --- | --- | --- | --- |
-| Abstract | Concrete | Realize | Observe |
-| Concrete | Abstract | Observe | Realize |
+| Abstract | Concrete | Realization | Observation |
+| Concrete | Abstract | Observation | Realization |
 
-Use `converseSpan` to exchange roles for an aligned implementation and
-`reverseSkew` for a skew one. The latter reverses the history span and exchanges
-the two families of safe points.
-In either case state any additional hypotheses in the chosen direction.
+For example, a debugger can run machine code and return to the
+source program, or run a source statement in an interpreter and
+resume the machine. State which side is Home before explaining a trip.
 
-* A [trip](Towers/Trips.agda) brings us home. The departure
-  witness is given. When away in the concrete computation we return
-  by observation. When away in the abstract computation we return by
-  realization. Account for any extra work to reach a safe point.
-* On an [excursion](Towers/Skew/Excursion.agda) we perform a given
-  transition away. What transition at home accounts for the whole trip?
-* On a [spot trip](Towers/Skew/SpotTrip.agda) we ask to
-  switch straight back. How much can a spot inspection change?
-* On a [round trip](Towers/Skew/Excursion.agda) we translate
-  a transition there and back. How much of it do we recover?
+In [Crossability](Towers/Crossability.agda), a `Crossing` accounts for
+the requested transition itself. A `Trip` also allows a continuation.
+In [Return](Towers/Return.agda), the caller supplies the departure point
+and the transition away. We choose a return point and a continuation
+that passes the test. The bridge must account for the whole trip.
 
-Starting with partial functors would build a direction into the
-representation. To read a span as a partial functor from left to
-right, its left leg must be a full embedding. Turning the span around
-gives us no such guarantee for the other leg.
+Use `converseSpan` to exchange the roles of a simple implementation.
+For a skew implementation, [`reverseSkew`](Towers/Skew/Crossings.agda)
+also exchanges observation and realization points. Time still runs
+forward. Check which hypotheses hold in the new direction.
 
-Carry [interpretability](Towers/Skew/Interpretability.agda) separately. Fix the
-realization and observation and ask whether every concrete transition
-in between has a unique abstract interpretation. Reversing
-the question would rule out many useful implementations. A machine
-can do internal work that the abstract computation never sees.
+Use Abstract and Concrete when the distinction matters. For example,
+[strong step realizability](Towers/Realizability.agda) asks how to
+implement a source step. Reversing the question could require a source
+explanation for each individual register update.
 
 ## Keep the relevant facts in view
 
@@ -142,9 +106,10 @@ can do internal work that the abstract computation never sees.
 * Refresh just the fact needed from an earlier file. “The realization
   already advanced by `d`” may be all the reader needs to remember.
 * Keep equations short. Before a long proof, explain the decisive step
-  in computational terms. For example, if the lower layer reports `m`,
-  the upper layer must explain `d ⋆ m`. Otherwise the work done while
-  resuming disappears from the account.
+  in computational terms. For example, in a [stack](Towers/Skew/Composition.agda),
+  resuming takes `d`, the lower layer reports `m`, and observing takes `u`.
+  The upper layer must explain `(d ⋆ m) ⋆ u`, even when the machine did
+  nothing between the two switches.
 * Keep the vocabulary of [Naming in Towers](NAMING.md) stable across
   files.
 

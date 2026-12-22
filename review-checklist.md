@@ -7,9 +7,6 @@ import comes earlier in the list. Section 3 can wait.
 - A plain link indicates a file that only re-exports other modules. Review its exports with the preceding group.
 - When we merge, move or demote a file, update the list and keep the review decision with the surviving code.
 
-The [earlier skew review](TODO.md#skew-review-order) records the previous pass.
-We are revisiting it after the switch to a shared bridge.
-
 ## 1. Simple (direct) implementations
 
 ### The bridge and its two views

@@ -1,15 +1,9 @@
 # Towers TODO
 
-## Skew review order
-
-A check records a completed discussion. Keep it when a file moves.
-For later changes, list just the part to revisit beside the module
-that uses it. Check off a follow-up once we have discussed it.
-
-### Deferred experiments
-
-[Adjunctions](Towers/Experiments/Adjunction/README.md) remain checked by Agda.
-They are outside this review and the merge checklist.
+Track the mathematical review in the [review checklist](review-checklist.md).
+Agda checks the [independent journeys](Towers/Experiments/Independent/)
+and [adjunctions](Towers/Experiments/Adjunction/README.md) too, but they
+can wait until after the core review.
 
 ## Cubical
 
@@ -32,22 +26,26 @@ They are outside this review and the merge checklist.
 
 ## Questions to revisit
 
-- [ ] Formalize a persistent observer's choices. Compare an actual
-  [Answer](Towers/Trips.agda) for each interval with a choice that
-  preserves earlier commitments. What lets a chosen history continue
-  from an observation, including a possible return to a realization?
-  See [the register example](README.md#choosing-and-remembering-an-explanation) and
-  HerlihyWing1990 and Golab2011 in [towers.bib](towers.bib).
+- [ ] When can an observer stand by an earlier choice? Suppose two
+  overlapping writes set a register to 1 and 2. Either order may explain
+  the run so far. If we commit to writing 1 then 2, a subsequent read of 1
+  with no intervening write refutes our choice. Formalize what it takes
+  to extend a chosen bridge run as execution continues.
+  [Interpretability](Towers/Skew/Interpretability.agda) fixes both endpoints
+  of one interval. What guarantees a compatible next endpoint?
+  Compare HerlihyWing1990 and Golab2011 in [towers.bib](towers.bib).
 
-- [x] [Unique slack](Towers/Skew/Interpretability/UniqueSlack.agda) suffices to recover
-  endpoint witnesses across layers. Compare [the flag](Towers/Counterexamples/SkewInterpretability.agda)
-  and [three observation policies](Towers/Examples/ObservationPolicies.agda)
-  with [retaining the slack](Towers/Skew/Interpretability/WithSlack.agda).
-- [ ] When does the unique interpretation supplied by skew interpretability respect
-  earlier observations? Relate moving either switch to the laws of
-  [Excursion](Towers/Skew/Excursion.agda), independently of liveness.
+- [ ] Prove associativity of [skew composition](Towers/Skew/Composition.agda).
+  When we regroup three layers, can we recover the same bridge runs,
+  observation points and realization points, including both advances?
+  The [existing proof](Towers/Experiments/Independent/Associativity.agda)
+  treats the two journeys independently.
 
-- [ ] Which coherence laws hold for comma composition with one-way units?
+- [ ] Which laws hold when we insert or remove an identity layer?
+  [Forgetting slack](Towers/Skew/Slack/Properties.agda) can lose the
+  interruption point. Check how the two ways of removing successive
+  identity layers interact with regrouping.
+
 - [ ] Investigate confluence for short advances only if a protocol needs to
   honor requests from a state already passed. Given a short advance `p`
   and a request `f` from the same state, when can we find remaining work
