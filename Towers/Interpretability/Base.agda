@@ -1,32 +1,63 @@
 {-
-  Fix two safe point witnesses. Can we tell what a concrete transition
-  between them did in the abstract computation? Users can observe
-  side effects even when the computation returns to its starting state.
+  The main soundness property of an implementation is some form of
+  Interpretability. Every sequence of observable effects from executing
+  the concrete computation (inputs, outputs, printouts, packets emitted
+  or received, missiles launched, etc.) must be interpretable as a valid
+  effect that could have been observed had the abstract computation
+  been running "directly".
 
-  A print service can return to idle after printing one copy or two.
-  If the abstract transitions record the copies printed, interpreting
-  the concrete transition tells us which happened.
+  Different users may want different variants of Interpretability
+  depending on their application. There is no one-size-fits-all.
+  These variants come in different strengths, sometimes incomparable,
+  with the usual tradeoff that stronger guarantees tend to cost more.
 
-  WeakInterpretability requires a lift to exist. Interpretability also
-  requires all lifts to agree on the abstract transition.
-  FaithfulInterpretability makes the lift itself unique. This is full
-  faithfulness of the concrete leg j. All three fix the endpoint
-  witnesses in advance.
+  WeakInterpretability means that given initial and final bridge states,
+  there always exists some explanation of how a concrete transition
+  between their concrete states implements an abstract transition
+  between their abstract states. You needn't be able to produce it.
 
-  Ordinary Interpretability suffices to count copies. A reflective
-  computation replacing the print service at runtime might also use
-  the lift to see which print jobs correspond to which device commands.
-  FaithfulInterpretability lets it reconstruct that lift from the
-  concrete transition and the two safe point witnesses.
+  Consider the optical illusion of a spinning dancer. Watching her
+  silhouette, you might not be able to tell if she was looking front left
+  and spun a quarter turn clockwise or looking back left and spun a
+  quarter turn counterclockwise. Your understanding of which way she
+  turns might change as you keep watching, or disagree with that of
+  other observers. If the abstract computation only specified that the
+  dancer should spin, either reading is legitimate. The implementation
+  itself needn't remember which is which.
 
-  StrongInterpretability also makes the witness at each concrete
-  safe point unique. This is a full embedding of the concrete leg.
-  It does not tell us whether a given state is a safe point. We
-  can read the span directly as a partial functor.
+  There is a catch. WeakInterpretability lets you specify BOTH bridge
+  states. If you can read the same silhouette two ways, even a concrete
+  transition that does nothing must admit an explanation taking you
+  from one reading to the other. Does the abstract computation allow it?
 
-  Saving fewer witnesses may cost us more work maintaining the
-  representation during execution and reconstructing witnesses
-  when we reflect.
+  With SplitWeakInterpretability, given the two bridge states and the
+  concrete transition, you get a bridge transition explaining what you
+  saw. Different choices of SplitWeakInterpretability may give different
+  explanations. If you want to know later which one you got, you may
+  have to remember it. And if you interpret the last frame of one clip
+  differently when it becomes the first frame of the next, your two
+  explanations needn't fit together. See Observability for how to carry
+  the previous interpretation forward.
+
+  With vanilla Interpretability, everyone who agrees on the initial and
+  final bridge states agrees on what the concrete transition means.
+  If the abstract transition records which way the dancer spun, we can
+  recover that direction.
+
+  With SplitInterpretability, you additionally get a transcript of the
+  dance, in as much detail as the bridge records. You can inspect that
+  transcript or use it in other reflective computations.
+
+  With FaithfulInterpretability, the concrete transition and the initial
+  and final bridge states uniquely determine the bridge transition and
+  hence the abstract transition. You can reconstruct both. In Agda,
+  when a witness is unique we can recover it from the mere proof of its
+  existence. Thus we need no separate SplitFaithfulInterpretability.
+
+  With StrongInterpretability, you can reconstruct all that information
+  from the concrete transition alone, provided both endpoints are safe
+  points. You needn't even remember the initial and final bridge states.
+  Again, we need no separate SplitStrongInterpretability.
 -}
 module Towers.Interpretability.Base where
 
@@ -34,51 +65,49 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Functions.Embedding using (isEmbedding)
 open import Cubical.Categories.Functor.Base using (Functor)
-open import Towers.Implementation
+open import Cubical.Categories.Functor.Modal using (SplitFull)
 open import Cubical.Categories.Span.Relation using (isLocallyLeftUnique)
+open import Towers.Implementation
 
 module _ {ℓ} where
   private variable
     A C : Computation {ℓ}
 
-  -- A lift exists for each concrete run between fixed witnesses.
-  -- Fullness hides the lift. A print service can admit several accounts
-  -- of the same run. To log a particular lift, use SplitFull on the
-  -- concrete leg. Compare the existence of a legal sequential
-  -- account in HerlihyWing1990 §2.2, subject there to real-time order.
+  -- A lift of a concrete transition is a bridge transition between the
+  -- given bridge states that projects to it. Fullness says a lift exists.
+  -- Compare the existence of a legal sequential account in HerlihyWing1990
+  -- §2.2, subject there to real-time order.
   WeakInterpretability : Implementation A C → Type ℓ
   WeakInterpretability I = Functor.isFull (Implementation.concreteLeg I)
 
-  -- Determinacy lets us forget the abstract answer and recover it later.
-  -- All lifts agree on how many copies were printed, even if they group
-  -- the device commands differently. Towers.Interpretation derives the
-  -- abstract transition without selecting a grouping.
+  -- Choose a lift for each input. The choice for a whole dance needn't
+  -- agree with the composite of the choices for its parts.
+  SplitWeakInterpretability : Implementation A C → Type ℓ
+  SplitWeakInterpretability I = SplitFull (Implementation.concreteLeg I)
+
+  -- All lifts agree on the abstract transition. Towers.Interpretation
+  -- recovers it without choosing a lift and proves it respects composition.
   Interpretability : Implementation A C → Type ℓ
   Interpretability I = WeakInterpretability I × isLocallyLeftUnique I
 
-  -- We can also recover the grouping. With the endpoints fixed, the
-  -- concrete transition determines the entire lift, including the
-  -- evidence a metaprogram might inspect when replacing the printer.
+  -- Choose a lift as well. Different transcripts must now describe
+  -- the same abstract transition, though they can still differ in detail.
+  SplitInterpretability : Implementation A C → Type ℓ
+  SplitInterpretability I = SplitWeakInterpretability I × isLocallyLeftUnique I
+
+  -- The lift itself is unique. Full faithfulness gives us its inverse
+  -- on transitions for each pair of bridge states.
   FaithfulInterpretability : Implementation A C → Type ℓ
   FaithfulInterpretability I = Functor.isFullyFaithful (Implementation.concreteLeg I)
 
-  -- Full faithfulness recovers arrows between given objects. Embedding
-  -- the object map also recovers each object known to be in its image.
+  -- A full embedding also lets us recover each state known to be in
+  -- the image of the functor.
   FullEmbedding : Functor A C → Type ℓ
   FullEmbedding F = isEmbedding (Functor.F-ob F) × Functor.isFullyFaithful F
 
-  -- Apply the test to the concrete leg. We can omit the two endpoint
-  -- witnesses from a log if we know the endpoints are safe points.
-  --
-  -- Aligned composition matches safe points directly. For this
-  -- same span, the skew definition with its induced correspondence
-  -- and identity slack in both directions is equivalent to this one
-  -- (Skew.Interpretability.Strong.alignedStrongInterpretability).
-  -- Other slack tests add a requirement. Even the identity span
-  -- can fail it if we may read now or after finishing a store.
-  -- This is a partial functor on the concrete states represented by
-  -- the span. It gives no procedure for deciding membership in that
-  -- domain. Prefix preservation in Golab2011 asks a different question
-  -- about extending an earlier choice.
+  -- We can recover the bridge states at both safe points. This gives
+  -- a partial functor without deciding which concrete states are safe.
+  -- See Skew.Interpretability.Strong.alignedStrongInterpretability
+  -- for the correspondence with the skew case under identity slack.
   StrongInterpretability : Implementation A C → Type ℓ
   StrongInterpretability I = FullEmbedding (Implementation.concreteLeg I)
