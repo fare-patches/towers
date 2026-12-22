@@ -1,6 +1,6 @@
 {-
   A lower transition skips the only progress the upper layer can observe.
-  Bounded liveness and progress preservation can fail for the path pullback.
+  Bounded liveness and joint progress can fail for the path pullback.
 -}
 module Towers.Counterexamples.Skipped where
 
@@ -20,7 +20,7 @@ open import Towers.Implementation
 open import Towers.Test
 import Cubical.Categories.Span as S
 open import Towers.Liveness
-open import Towers.Progress using (Progress; ProgressPreservationFor)
+open import Towers.Progress using (Progress; JointProgressFor)
 
 private
   jump : Bool → Point
@@ -74,7 +74,7 @@ fails live with live (((a , tt) , false) , refl) {false} {true}
   ¬-<-zero (subst (λ w → 0 < height w) e p)
 ... | (((z , oz) , true) , e) , _ = subst visible e oz
 
--- The same jump also defeats ordinary progress preservation. Give the
+-- The same jump also defeats joint progress. Give the
 -- top chain ranks 0,1,1 so no progress is requested from b.
 private
   topRank : Point → ℕ
@@ -88,14 +88,14 @@ private
   progress {x} {y} _ = rank x < rank y
 
 upperProgresses :
-  ProgressPreservationFor upper abstractProgress (Progress.isProgress P)
+  JointProgressFor upper abstractProgress (Progress.isProgress P)
 upperProgresses (a , _) _ _ = (b , tt) , zero-≤ , ≤-refl , ≤-refl
 upperProgresses (b , _) {a} _ p = Cubical.Data.Empty.rec (¬-<-zero p)
 upperProgresses (b , _) {b} _ p = Cubical.Data.Empty.rec (<-irrefl p)
 upperProgresses (b , _) {c} _ p = Cubical.Data.Empty.rec (<-irrefl p)
 upperProgresses (c , ()) _ _
 
-lowerProgresses : ProgressPreservationFor lower (Progress.isProgress P) progress
+lowerProgresses : JointProgressFor lower (Progress.isProgress P) progress
 lowerProgresses false _ _ = true , zero-≤ , ≤-sucℕ , ≤-sucℕ
 lowerProgresses true {a} _ p = Cubical.Data.Empty.rec (¬-<-zero p)
 lowerProgresses true {b} _ p =
@@ -103,7 +103,7 @@ lowerProgresses true {b} _ p =
 lowerProgresses true {c} _ p = Cubical.Data.Empty.rec (<-irrefl p)
 
 progressFails :
-  ProgressPreservationFor (upper I⋆ lower) abstractProgress progress → ⊥
+  JointProgressFor (upper I⋆ lower) abstractProgress progress → ⊥
 progressFails ap with ap (((a , tt) , false) , refl) {b} zero-≤ ≤-refl
 ... | ((_ , false) , _) , _ , p , _ = <-irrefl p
 ... | (((z , oz) , true) , e) , _ = subst visible e oz

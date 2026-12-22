@@ -33,10 +33,11 @@ module _ {ℓ} where
   _I⋆_ = S.composeSpan
 
   module Implementation {A C : Computation {ℓ}} (I : Implementation A C) where
-    -- Representations a gives the ways to represent abstract state a.
-    -- Interpretations c gives the possible meanings of concrete state c.
+    -- A realization of a supplies a bridge state over a and thereby
+    -- a concrete state. An observation of c supplies a bridge state
+    -- over c and thereby an abstract state.
     open Journey I public renaming
       ( homeLeg to abstractLeg; awayLeg to concreteLeg
       ; homeState to abstractState; awayState to concreteState
       ; homeTransition to abstractTransition; awayTransition to concreteTransition
-      ; Destinations to Representations; Origins to Interpretations )
+      ; Destinations to Realizations; Origins to Observations )

@@ -84,18 +84,18 @@ private
   Q = rankProgress M rank (λ f → ≤-+-≤ (f .fst) (f .snd .fst)) 0
   R = rankProgress C atC (λ f → f .snd .fst) 0
 
-  module Upper = Dynamics upper P Q
-  module Lower = Dynamics lower Q R
-  module Composite = Dynamics (upper I⋆ lower) P R
+  module Upper = ImplementationProgress upper P Q
+  module Lower = ImplementationProgress lower Q R
+  module Composite = ImplementationProgress (upper I⋆ lower) P R
 
-allObservable : (x : Point) → Implementation.Interpretations upper x ×
-  Implementation.Interpretations lower x × Implementation.Interpretations (upper I⋆ lower) x
+allObservable : (x : Point) → Implementation.Observations upper x ×
+  Implementation.Observations lower x × Implementation.Observations (upper I⋆ lower) x
 allObservable x = (x , refl) , (x , refl) , (((x , x) , refl) , refl)
 
-upperProgresses : Upper.ProgressPreservation
+upperProgresses : Upper.JointProgress
 upperProgresses x {y} f p = y , f , ≤-+-≤ p (f .snd .fst) , p
 
-lowerProgresses : Lower.ProgressPreservation
+lowerProgresses : Lower.JointProgress
 lowerProgresses a _ _ = c , (≤-refl , zero-≤ , ≤-refl) , ≤-refl , ≤-refl
 lowerProgresses b {y} _ p = Cubical.Data.Empty.rec
   (<-irrefl (≤-trans p (bound y)))
@@ -104,7 +104,7 @@ lowerProgresses c {y} _ p = Cubical.Data.Empty.rec
 
 -- The abstract request enables progress at a. Any answer must
 -- reach b, but the lower guard forbids entering b from a.
-compositeLosesProgress : Composite.ProgressPreservation → ⊥
+compositeLosesProgress : Composite.JointProgress → ⊥
 compositeLosesProgress preserve
   with preserve ((a , a) , refl) {b} (zero-≤ , ≤-refl , ≤-refl) ≤-refl
 ... | ((x , y) , e) , ((_ , g) , _) , _ , p =

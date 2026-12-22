@@ -42,7 +42,7 @@ private
   strict .Progress.transˡ f g (n , p) = (λ x → n (f x)) , p
   strict .Progress.transʳ f g (n , p) = n , g p
 
-  module Composite = Dynamics (upper I⋆ lower) abstractMotion strict
+  module Composite = ImplementationProgress (upper I⋆ lower) abstractMotion strict
 
 -- The premise asks for abstract progress. abstractMotion makes
 -- that premise impossible, regardless of what happens below.
@@ -51,7 +51,7 @@ deadEndFree _ (_ , _ , ())
 
 -- Termination soundness would have to supply an observation of
 -- the final concrete state true, which the composite lacks.
-unobservableStop : Composite.TerminationSoundness → ⊥
+unobservableStop : Composite.HaltedSoundness → ⊥
 unobservableStop sound = invisible (sound start {true} (λ _ → tt)
   (λ { (_ , _ , (n , _)) → n tt }) .fst)
 
@@ -86,15 +86,23 @@ private
   spin .S.Span.left .Functor.F-id = refl
   spin .S.Span.left .Functor.F-seq _ _ = refl
 
-  module Spin = Dynamics spin strict event
+  module Spin = ImplementationProgress spin strict event
 
-terminationSound : Spin.TerminationSoundness
-terminationSound x f stop = Cubical.Data.Empty.rec (stop (tt , false , tick))
+-- The machine can always tick. This preserves Running even though
+-- no bridge run can advance the program.
+spinPreservesRunning : Spin.RunningPreservation
+spinPreservesRunning x _ = tt , false , tick
+
+spinCannotAdvance : Spin.ProgressRealizability → ⊥
+spinCannotAdvance advance with advance tt (true , (λ ()) , (λ x → x) , tt)
+... | _ , _ , _ , impossible = impossible
+
+haltedSound : Spin.HaltedSoundness
+haltedSound x f stop = Cubical.Data.Empty.rec (stop (tt , false , tick))
 
 spinViolatesDeadEndFreedom : Spin.DeadEndFreedom → ⊥
-spinViolatesDeadEndFreedom free
-  with free tt (true , (λ ()) , (λ x → x) , tt) true
-... | _ , _ , _ , _ , _ , _ , impossible = impossible
+spinViolatesDeadEndFreedom free =
+  spinCannotAdvance (ProgressLaws.deadEndFree→progressRealizable spin strict free)
 
 open import Towers.Liveness.Base using (Liveness)
 
@@ -125,11 +133,11 @@ stuckFullyFaithful _ _ = idEquiv _ .snd
 -- abstract computation can still set the flag, so its only
 -- possible interpretation cannot be terminal.
 stuckStopsTooSoon : (D : Progress stopped ℓ-zero) →
-  Dynamics.TerminationSoundness stuck strict D → ⊥
+  ImplementationProgress.HaltedSoundness stuck strict D → ⊥
 stuckStopsTooSoon D sound
   with sound (false , tt) (Category.id stopped) terminal
   where
-  terminal : ComputationDynamics.Terminal stopped D (false , tt)
+  terminal : Progress.Halted D (false , tt)
   terminal ((true , ()) , f , p)
   terminal ((false , tt) , f , p) = Progress.idIsNotProgress D
     {false , tt} (subst (Progress.isProgress D {false , tt} {false , tt})

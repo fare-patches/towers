@@ -11,10 +11,10 @@
   never counts. Once a run has made progress, adding more steps
   before or after it must preserve that fact.
 
-  Suppose the source program can make progress. Can the machine
-  make progress that also advances the source program? Can it still
-  do so after any machine prefix, counting work already done?
-  ProgressPreservation and DeadEndFreedom ask these two questions.
+  If a program has work to do, can its implementation advance it?
+  Can we extend any machine run to one that advances the program,
+  counting whatever the run has already accomplished?
+  ProgressRealizability and DeadEndFreedom ask these two questions.
   Neither guarantees that the machine will ever take the opportunity.
   See Towers.Liveness for that question.
 -}
@@ -28,6 +28,9 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
+open import Towers.Return using (Trip)
+open import Cubical.Categories.Span.Base using (converseSpan)
+open import Cubical.Foundations.Equiv using (fiber)
 
 private variable
   ℓ ℓ' : Level
@@ -46,78 +49,113 @@ record Progress (A : Category ℓ ℓ') ℓa :
   isStuttering : ∀ {a b} → A [ a , b ] → Type ℓa
   isStuttering f = isProgress f → ⊥
 
-module _ {ℓ} where
+  -- Running supplies a possible next transition and the evidence
+  -- that it makes progress. The computation may take another path.
+  Running : Category.ob A → Type (ℓ-max ℓ (ℓ-max ℓ' ℓa))
+  Running x = Σ[ y ∈ Category.ob A ] Σ[ f ∈ A [ x , y ] ] isProgress f
 
-  -- The lifting argument works for arbitrary tests. Dynamics specializes
-  -- it to progress predicates closed under extension on either side.
-  module _ {A C : Computation {ℓ}} (I : Implementation A C) where
-    open Implementation I
+  -- A halted computation can still stutter. We need no decision
+  -- procedure to tell whether a given state is running or halted.
+  Halted : Category.ob A → Type (ℓ-max ℓ (ℓ-max ℓ' ℓa))
+  Halted x = Running x → ⊥
 
-    -- The abstract transition witnesses enabledness. We may make
-    -- progress in a different direction.
-    ProgressPreservationFor : Test A → Test C → Type ℓ
-    ProgressPreservationFor isProgressA isProgressC =
-      ∀ (x : B.ob) {a} (h : A [ abstractState x , a ]) → isProgressA h →
-      Σ[ y ∈ B.ob ] Σ[ f ∈ B.Hom[ x , y ] ]
-        isProgressC (concreteTransition f) × isProgressA (abstractTransition f)
+-- These questions concern just one leg. For example, can the
+-- bridge advance the source program? Counting machine steps would
+-- add an unrelated requirement when the compiler eliminates work.
+module LegProgress {ℓ} {B X : Computation {ℓ}} (leg : Functor B X)
+                   (D : Progress X ℓ) where
+  open Progress D
+  open Functor leg renaming (F-ob to state; F-hom to transition)
 
-  module ComputationDynamics (X : Computation {ℓ}) (D : Progress X ℓ) where
-    open Progress D
-    Enabled : Category.ob X → Type ℓ
-    Enabled x = Σ[ y ∈ Category.ob X ] Σ[ f ∈ X [ x , y ] ] isProgress f
-    Terminal : Category.ob X → Type ℓ
-    Terminal x = Enabled x → ⊥
+  -- We choose which progress to realize. The caller's transition
+  -- only demonstrates that some progress is possible.
+  ProgressRealizability : Type ℓ
+  ProgressRealizability = (x : Category.ob B) → Running (state x) →
+    Σ[ y ∈ Category.ob B ] Σ[ u ∈ B [ x , y ] ] isProgress (transition u)
 
-  module Dynamics {A C : Computation {ℓ}} (I : Implementation A C)
-    (DA : Progress A ℓ) (DC : Progress C ℓ) where
-    open Implementation I
-    module P = ComputationDynamics A DA
-    module Q = ComputationDynamics C DC
-    module AA = Progress DA
-    module CC = Progress DC
+  -- Starting with work to do, a bridge run must accomplish some
+  -- of it or leave us able to make progress. We get evidence either way.
+  NoPrematureHalting : Type ℓ
+  NoPrematureHalting = (x y : Category.ob B) (u : B [ x , y ]) →
+    Running (state x) → isProgress (transition u) ⊎ Running (state y)
 
-    -- A reachable terminal state must itself be observable.
-    TerminationSoundness : Type ℓ
-    TerminationSoundness = (x : B.ob) {z : Category.ob C} →
-      C [ concreteState x , z ] → Q.Terminal z →
-      Σ[ oz ∈ Interpretations z ] P.Terminal (abstractLeg ⟅ oz .fst ⟆)
+  -- A reachable halted state must itself be safe. Supply a bridge
+  -- state over it, even if ordinary recovery could take more steps.
+  HaltedIsSafe : Type ℓ
+  HaltedIsSafe = (x : Category.ob B) {z : Category.ob X} →
+    X [ state x , z ] → Halted z → fiber state z
 
-    -- Once the source is enabled, every machine prefix must extend
-    -- to a transition that makes observable progress at both levels.
-    DeadEndFreedom : Type ℓ
-    DeadEndFreedom = (x : B.ob) → P.Enabled (abstractState x) →
-      {z : Category.ob C} (f : C [ concreteState x , z ]) →
-      Σ[ y ∈ B.ob ] Σ[ g ∈ C [ z , concreteState y ] ]
-        Σ[ u ∈ B.Hom[ x , y ] ] (concreteTransition u ≡ (f ⋆⟨ C ⟩ g)) ×
-          CC.isProgress (concreteTransition u) × AA.isProgress (abstractTransition u)
+  -- A sufficient condition for recovery from a halted state to
+  -- imply safety there. Only safety travels back along the run.
+  SafeBeforeStuttering : Type ℓ
+  SafeBeforeStuttering = ∀ {x y} (f : X [ x , y ]) →
+    isStuttering f → fiber state y → fiber state x
 
-    -- Here one such transition suffices. The implementation chooses it.
+module JourneyProgress {ℓ} {Home Away : Computation {ℓ}} (J : Journey Home Away)
+                       (DH : Progress Home ℓ) where
+  open Journey J
+  private module H = Progress DH
+
+  -- Whatever prefix we take Away, we can return with progress at
+  -- Home. Count the whole trip, including work in the prefix.
+  DeadEndFreedom : Type ℓ
+  DeadEndFreedom = (x : B.ob) → H.Running (homeState x) →
+    {z : Category.ob Away} (f : Away [ awayState x , z ]) →
+    Σ[ trip ∈ Trip J (anyTransition Away) x f ]
+      H.isProgress (homeTransition (trip .snd .fst))
+
+  module _ (DK : Progress Away ℓ) where
+    private module K = Progress DK
+
+    -- If Home can advance, supply a possible advance Away.
+    -- The two advances need not be projections of the same run.
+    RunningPreservation : Type ℓ
+    RunningPreservation = (x : B.ob) → H.Running (homeState x) → K.Running (awayState x)
+
+    -- Here the caller supplies a particular bridge run.
     ProgressPreservation : Type ℓ
-    ProgressPreservation =
-      ProgressPreservationFor I AA.isProgress CC.isProgress
+    ProgressPreservation = (x y : B.ob) (u : B [ x , y ]) →
+      H.isProgress (homeTransition u) → K.isProgress (awayTransition u)
 
-    -- Terminality alone supplies no observation witness for the endpoint.
-    TerminalObservable : Type ℓ
-    TerminalObservable = (x : B.ob) {z : Category.ob C} →
-      C [ concreteState x , z ] → Q.Terminal z → Interpretations z
+    -- When Home halts at a reachable state, supply a bridge state
+    -- over it where Away has also halted.
+    HaltedPreservation : Type ℓ
+    HaltedPreservation = (x : B.ob) {z : Category.ob Home} →
+      Home [ homeState x , z ] → H.Halted z →
+      Σ[ d ∈ Destinations z ] K.Halted (awayState (d .fst))
 
-    -- A recovery suffix out of a terminal state cannot make progress.
-    -- Reflect observation from its endpoint back to the terminal state.
-    ReflectsObservation : Type ℓ
-    ReflectsObservation = ∀ {x y} (f : C [ x , y ]) →
-      CC.isStuttering f → Interpretations y → Interpretations x
+-- Some composition proofs need a single run passing both tests.
+-- Keep its two pieces of evidence together. Either test may also
+-- constrain which endpoints the next layer can use.
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) where
+  open Journey I
 
-    -- The recovered meaning must still admit progress, or the prefix
-    -- must already have achieved progress at both levels.
-    ProgressOrEnabled : Type ℓ
-    ProgressOrEnabled = (x y : B.ob) (u : B.Hom[ x , y ]) →
-      P.Enabled (abstractState x) →
-      (CC.isProgress (concreteTransition u)
-        × AA.isProgress (abstractTransition {x} {y} u)) ⊎ P.Enabled (abstractState y)
+  -- The caller shows that P is possible. The implementation chooses
+  -- a run whose Home transition passes P and whose Away transition passes Q.
+  JointProgressFor : Test Home → Test Away → Type ℓ
+  JointProgressFor P Q =
+    ∀ (x : B.ob) {a} (h : Home [ homeState x , a ]) → P h →
+    Σ[ y ∈ B.ob ] Σ[ f ∈ B [ x , y ] ]
+      Q (awayTransition f) × P (homeTransition f)
 
-    -- A concrete loop can make progress forever with constant meaning.
-    -- Reflection rules this out. Deciding enabledness supplies an actual
-    -- transition when the stuck-state alternative is impossible.
-    ReflectsProgress : Type ℓ
-    ReflectsProgress = (x y : B.ob) (f : B.Hom[ x , y ]) →
-      CC.isProgress (concreteTransition f) → AA.isProgress (abstractTransition {x} {y} f)
+-- Preservation goes from abstract to concrete. Soundness reads
+-- the same property from concrete to abstract.
+module ImplementationProgress {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
+                              (DA : Progress A ℓ) (DC : Progress C ℓ) where
+  open Implementation I
+  open LegProgress abstractLeg DA public using (ProgressRealizability; NoPrematureHalting)
+  open LegProgress concreteLeg DC public using (SafeBeforeStuttering)
+    renaming (HaltedIsSafe to HaltedObservable)
+
+  module Down = JourneyProgress I DA
+  module Up = JourneyProgress (converseSpan I) DC
+  open Down public using (DeadEndFreedom)
+
+  RunningPreservation = Down.RunningPreservation DC
+  RunningSoundness = Up.RunningPreservation DA
+  ProgressPreservation = Down.ProgressPreservation DC
+  ProgressSoundness = Up.ProgressPreservation DA
+  HaltedPreservation = Down.HaltedPreservation DC
+  HaltedSoundness = Up.HaltedPreservation DA
+
+  JointProgress = JointProgressFor I (Progress.isProgress DA) (Progress.isProgress DC)

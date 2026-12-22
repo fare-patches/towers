@@ -113,7 +113,7 @@ private
 fullyFaithful : Functor.isFullyFaithful (Implementation.concreteLeg encoding)
 fullyFaithful _ _ = idEquiv _ .snd
 
-observable : (c : Bool) → Implementation.Interpretations encoding c
+observable : (c : Bool) → Implementation.Observations encoding c
 observable c = c , refl
 
 -- Observe false and choose true to realize the very same meaning.
@@ -131,7 +131,7 @@ noExcursionThroughAbstract E =
   true≢false (Excursion.takeHome E true false tt)
 
 open import Towers.Return using (ObservabilityAndRealizability)
-open import Towers.Progress.Base using (Progress; module Dynamics)
+open import Towers.Progress.Base using (Progress; module ImplementationProgress)
 open import Towers.Experiments.Independent.SlackImplementation using (withSlack)
 
 -- Both switches can keep the current representation. Neither gives
@@ -143,9 +143,9 @@ switches P S p s .fst x {z} f =
   z , f , refl , s , sym (Category.⋆IdR C f)
 switches P S p s .snd x {tt} tt = x , refl , tt , p , refl
 
-terminationSound : (DA : Progress Silent ℓ-zero) (DC : Progress C ℓ-zero) →
-  Dynamics.TerminationSoundness encoding DA DC
-terminationSound DA DC x {z} f terminal =
+haltedSound : (DA : Progress Silent ℓ-zero) (DC : Progress C ℓ-zero) →
+  ImplementationProgress.HaltedSoundness encoding DA DC
+haltedSound DA DC x {z} f terminal =
   (z , refl) , λ { (tt , tt , p) → Progress.idIsNotProgress DA {tt} p }
 
 -- Allowing simple prefixes still includes the two zero-slack endpoints.

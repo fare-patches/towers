@@ -58,8 +58,8 @@ module _ {ℓ} where
       -- Selection may carry data. Retain the evidence used to choose
       -- the starting observation, which need not be unique.
       ComponentRecovery : (i : Index) {x y z : Category.ob (C i)} →
-        (selected i → Part.Interpretations i x) →
-        (selected i → Part.Interpretations i z) →
+        (selected i → Part.Observations i x) →
+        (selected i → Part.Observations i z) →
         C i [ x , y ] → C i [ y , z ] → Type ℓ
       ComponentRecovery i {y = y} {z} before after f g =
         ((s : selected i) → Σ[ t ∈ selected i ]
@@ -80,7 +80,7 @@ module _ {ℓ} where
         (λ i → r i .snd .snd .snd .fst) , λ i → r i .snd .snd .snd .snd
         where
         r : (i : Index) → Σ[ z ∈ Category.ob (C i) ] Σ[ g ∈ C i [ y i , z ] ]
-          Σ[ oz ∈ (selected i → Part.Interpretations i z) ]
+          Σ[ oz ∈ (selected i → Part.Observations i z) ]
             Q i g × ComponentRecovery i (ox i) oz (f i) g
         r i with dec i
         ... | inr no = y i , Category.id (C i) ,

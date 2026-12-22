@@ -48,11 +48,11 @@ module _ {ℓ} where
 
     Ready : (Index → Type ℓ) → Category.ob (product C) → Type ℓ
     Ready selected x = (i : Index) → selected i →
-      Part.Interpretations i (x i)
+      Part.Observations i (x i)
 
     -- Compare the whole concrete transition along both observation paths.
     Observed : (i : Index) {x z : Category.ob (C i)} →
-      Part.Interpretations i x → Part.Interpretations i z →
+      Part.Observations i x → Part.Observations i z →
       C i [ x , z ] → Type ℓ
     Observed i (u , p) (v , q) f =
       Σ[ h ∈ Part.B i [ u , v ] ]

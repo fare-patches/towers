@@ -67,5 +67,5 @@ private
 start : VC.B.ob
 start = ((false , tt) , false) , refl
 
-invisible : VC.Interpretations true → ⊥
+invisible : VC.Observations true → ⊥
 invisible ((((z , oz) , y) , p) , q) = subst Visible (p ∙ q) oz

@@ -115,7 +115,7 @@ module _ {ℓ} where
   faithfulInterpretabilityCompose = R.fullyFaithfulRightCompose
 
   observationUnique : (I : Implementation A C) → isEmbedding (Implementation.concreteState I) →
-    (c : Category.ob C) → isProp (Implementation.Interpretations I c)
+    (c : Category.ob C) → isProp (Implementation.Observations I c)
   observationUnique I h = isEmbedding→hasPropFibers h
 
   embedding→injective : (I : Implementation A C) → isEmbedding (Implementation.concreteState I) → R.LeftUnique I
