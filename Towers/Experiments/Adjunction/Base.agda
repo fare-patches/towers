@@ -38,8 +38,8 @@ open import Cubical.Categories.NaturalTransformation.Base
 import Cubical.Categories.Span.Base as S
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Skew.Pair
-open import Towers.Skew.Excursion
+open import Towers.Experiments.Independent.Pair
+open import Towers.Experiments.Adjunction.Excursion
 
 open JourneyPair
 open Excursion
@@ -99,7 +99,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C) where
   -- Fix o and r. With T the identity and no advance, down and up
   -- land at the original endpoints and each undoes the other.
   --
-  -- In the notation of Skew.Excursion we get a natural isomorphism
+  -- In the notation of Experiments.Adjunction.Excursion we get a natural isomorphism
   --   AbstractTransitions[O,R] ≅ ConcreteTransitions[O,R].
   -- Both translations start at observation o and end at realization
   -- r. The before and after laws give naturality in o and r.

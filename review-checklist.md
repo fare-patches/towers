@@ -4,7 +4,7 @@ Read the first unchecked file in sections 1 and 2. Every local Agda
 import comes earlier in the list. Section 3 can wait.
 
 - Check a file once we have discussed it in this pass. A successful typecheck alone leaves it open.
-- A plain link marks a file that only re-exports other modules. Review its exports with the preceding group.
+- A plain link indicates a file that only re-exports other modules. Review its exports with the preceding group.
 - When we merge, move or demote a file, update the list and keep the review decision with the surviving code.
 
 The [earlier skew review](TODO.md#skew-review-order) records the previous pass.
@@ -62,10 +62,10 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 ## 2. Skew implementations
 
-### Marking the bridge
+### The bridge and its observation and realization points
 
 - [ ] [Skew.Base](Towers/Skew/Base.agda)
-- [ ] [Skew.Composition](Towers/Skew/Composition.agda) — Build one bridge and mark its two kinds of points.
+- [ ] [Skew.Composition](Towers/Skew/Composition.agda) — Build the composite bridge and its observation and realization points.
 - [ ] [Skew.Crossings](Towers/Skew/Crossings.agda)
 
 ### Slack and totality
@@ -78,7 +78,7 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 ### Interpretability
 
 - [ ] [Skew.Interpretability.Strong](Towers/Skew/Interpretability/Strong.agda)
-- [ ] [Skew.Interpretability](Towers/Skew/Interpretability.agda) — Check which properties of the whole bridge transfer to marked endpoints.
+- [ ] [Skew.Interpretability](Towers/Skew/Interpretability.agda) — Check which properties of B carry over to runs from R to O.
 
 ### Public interface
 
@@ -89,17 +89,17 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 ### Independent journeys
 
 These modules allow the two directions to use different bridges.
-The marked implementation and its composition do not depend on them.
-Associativity here concerns the two journeys, not the whole marked bridge.
+Skew implementations and their composition do not depend on them.
+The associativity proof here covers the two independent journeys. Associativity of the composite bridge remains open.
 
-- [ ] [Skew.Pair](Towers/Skew/Pair.agda)
-- [ ] [Skew.Trips](Towers/Skew/Trips.agda)
-- [ ] [Skew.Interpretability.WithSlack](Towers/Skew/Interpretability/WithSlack.agda)
-- [ ] [Skew.SpotTrip](Towers/Skew/SpotTrip.agda)
-- [ ] [Skew.BoundedTrips](Towers/Skew/BoundedTrips.agda)
-- [ ] [Skew.BoundedSpotTrips](Towers/Skew/BoundedSpotTrips.agda)
-- [ ] [Skew.Slack.Implementation](Towers/Skew/Slack/Implementation.agda)
-- [ ] [Skew.Associativity](Towers/Skew/Associativity.agda)
+- [ ] [Experiments.Independent.Pair](Towers/Experiments/Independent/Pair.agda)
+- [ ] [Experiments.Independent.Trips](Towers/Experiments/Independent/Trips.agda)
+- [ ] [Experiments.Independent.WithSlack](Towers/Experiments/Independent/WithSlack.agda)
+- [ ] [Experiments.Independent.SpotTrip](Towers/Experiments/Independent/SpotTrip.agda)
+- [ ] [Experiments.Independent.BoundedTrips](Towers/Experiments/Independent/BoundedTrips.agda)
+- [ ] [Experiments.Independent.BoundedSpotTrips](Towers/Experiments/Independent/BoundedSpotTrips.agda)
+- [ ] [Experiments.Independent.SlackImplementation](Towers/Experiments/Independent/SlackImplementation.agda)
+- [ ] [Experiments.Independent.Associativity](Towers/Experiments/Independent/Associativity.agda)
 
 ### Shared fixtures
 
@@ -135,9 +135,9 @@ Associativity here concerns the two journeys, not the whole marked bridge.
 
 ### Adjunction experiments
 
-- [ ] [Skew.Excursion](Towers/Skew/Excursion.agda)
-- [ ] [Skew.Excursion.Properties](Towers/Skew/Excursion/Properties.agda)
-- [ ] [Skew.Budget](Towers/Skew/Budget.agda)
+- [ ] [Experiments.Adjunction.Excursion](Towers/Experiments/Adjunction/Excursion.agda)
+- [ ] [Experiments.Adjunction.Excursion.Properties](Towers/Experiments/Adjunction/Excursion/Properties.agda)
+- [ ] [Experiments.Adjunction.Budget](Towers/Experiments/Adjunction/Budget.agda)
 - [ ] [Experiments.Adjunction.Base](Towers/Experiments/Adjunction/Base.agda)
 - [ ] [Experiments.Adjunction.Functors](Towers/Experiments/Adjunction/Functors.agda)
 - [ ] [Experiments.Adjunction.AlignedAdjunction](Towers/Experiments/Adjunction/AlignedAdjunction.agda)

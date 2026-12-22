@@ -42,8 +42,8 @@ open import Cubical.Categories.NaturalTransformation.Base
 open import Cubical.Categories.Adjoint using (module NaturalBijection)
 import Cubical.Categories.Span.Base as S
 open import Towers.Implementation
-open import Towers.Skew.Pair
-open import Towers.Skew.Excursion
+open import Towers.Experiments.Independent.Pair
+open import Towers.Experiments.Adjunction.Excursion
 open import Towers.Test
 open import Towers.Experiments.Adjunction.Base
 

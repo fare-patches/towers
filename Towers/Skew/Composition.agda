@@ -10,8 +10,9 @@
   to observation, the upper account therefore includes the initial
   advance, the lower account, and the final advance, in that order.
 
-  Stack marks the states where each advance meets its budget. All
-  intermediate states remain available for composing transitions.
+  A pair of observation points gives a composite observation point
+  if the advance between them fits the observation budget. The same
+  rule applies to realization points with their own budget.
 -}
 module Towers.Skew.Composition where
 

@@ -38,11 +38,11 @@ open import Cubical.Categories.Span.Properties using (composeSpanIdL)
 open import Cubical.Categories.Span.Inverse using (module Inverse)
 open import Cubical.Categories.Category using (Category)
 open import Towers.Implementation
-open import Towers.Skew.Pair
-open import Towers.Skew.SpotTrip
-open import Towers.Skew.BoundedSpotTrips using (alignedStrongSpotTrip)
-open import Towers.Skew.Trips using (alignedCorrespondence)
-open import Towers.Skew.Excursion using (module Excursion; ExcursionThroughAbstract)
+open import Towers.Experiments.Independent.Pair
+open import Towers.Experiments.Independent.SpotTrip
+open import Towers.Experiments.Independent.BoundedSpotTrips using (alignedStrongSpotTrip)
+open import Towers.Experiments.Independent.Trips using (alignedCorrespondence)
+open import Towers.Experiments.Adjunction.Excursion using (module Excursion; ExcursionThroughAbstract)
 open import Towers.Test
 open import Towers.Counterexamples.Fixtures.Events using (Silent)
 
@@ -132,7 +132,7 @@ noExcursionThroughAbstract E =
 
 open import Towers.Return using (ObservabilityAndRealizability)
 open import Towers.Progress.Base using (Progress; module Dynamics)
-open import Towers.Skew.Slack.Implementation using (withSlack)
+open import Towers.Experiments.Independent.SlackImplementation using (withSlack)
 
 -- Both switches can keep the current representation. Neither gives
 -- permission to change it to a specified destination.

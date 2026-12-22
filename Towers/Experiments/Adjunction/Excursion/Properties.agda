@@ -11,7 +11,7 @@
   By before, the first agrees with interpreting all three iterations.
   By after, so does the second.
 
-  Skew.Excursion proves the general rule (commute) from before and
+  Experiments.Adjunction.Excursion proves the general rule (commute) from before and
   after. Here we recover each law by holding the other switch fixed.
   The same argument works with machine and interpreter interchanged.
 
@@ -31,7 +31,7 @@
   between its outer legs has the machine transitions returned by
   takeHome as components. Its naturality law is precisely commute.
 -}
-module Towers.Skew.Excursion.Properties where
+module Towers.Experiments.Adjunction.Excursion.Properties where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism
@@ -42,8 +42,8 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.NaturalTransformation.Base
 open import Towers.Journey
 open import Towers.Comma
-open import Towers.Skew.Pair
-open import Towers.Skew.Excursion
+open import Towers.Experiments.Independent.Pair
+open import Towers.Experiments.Adjunction.Excursion
 
 open JourneyPair
 open Excursion

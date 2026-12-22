@@ -26,9 +26,9 @@ open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Realizability using (StrongRealizability; liftAlong)
-open import Towers.Skew.Pair
+open import Towers.Experiments.Independent.Pair
 open import Towers.Skew.Slack using (After; bind)
-open import Towers.Skew.SpotTrip using (SameStateSpotTrip)
+open import Towers.Experiments.Independent.SpotTrip using (SameStateSpotTrip)
 open import Towers.Skew.Totality using (TotalAfter)
 
 open JourneyPair

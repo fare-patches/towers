@@ -30,9 +30,9 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.NaturalTransformation.Base
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Skew.Pair
-open import Towers.Skew.Budget
-open import Towers.Skew.Excursion
+open import Towers.Experiments.Independent.Pair
+open import Towers.Experiments.Adjunction.Budget
+open import Towers.Experiments.Adjunction.Excursion
 open import Towers.Experiments.Adjunction.Base
 
 open JourneyPair

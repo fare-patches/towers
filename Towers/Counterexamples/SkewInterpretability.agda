@@ -27,8 +27,8 @@ open import Towers.Test
 open import Towers.Skew.Crossings
 open import Towers.Skew.Composition using (module Stack)
 open import Towers.Skew.Interpretability
-open import Towers.Skew.SpotTrip
-open import Towers.Skew.Pair using (module FromBridge)
+open import Towers.Experiments.Independent.SpotTrip
+open import Towers.Experiments.Independent.Pair using (module FromBridge)
 open FromBridge
 open import Towers.Skew.Slack using (identitySlack)
 open import Cubical.Functions.Embedding using (isEmbedding→Inj)
@@ -109,7 +109,7 @@ resume (y , x , d , _) =
 -- The same composite becomes unambiguous in both directions if we
 -- keep the lower witness and its slack. From false, staying at false
 -- and setting the flag are now two distinct inputs to the debugger.
-open import Towers.Skew.Interpretability.WithSlack using (realizationWithSlack; observationWithSlack; strongWithSlack)
+open import Towers.Experiments.Independent.WithSlack using (realizationWithSlack; observationWithSlack; strongWithSlack)
 
 embeddingsWithFlagSlack :
   Ordinary.StrongInterpretability (realizationWithSlack (crossings layer) (crossings layer) any any) ×

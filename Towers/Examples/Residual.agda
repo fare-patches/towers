@@ -24,10 +24,10 @@ import Cubical.Categories.Span.Base as S
 open import Towers.Implementation
 open import Towers.Test
 import Towers.Observability as Aligned
-open import Towers.Skew.Slack.Implementation
-open import Towers.Skew.Pair
-open import Towers.Skew.Trips
-open import Towers.Skew.BoundedSpotTrips
+open import Towers.Experiments.Independent.SlackImplementation
+open import Towers.Experiments.Independent.Pair
+open import Towers.Experiments.Independent.Trips
+open import Towers.Experiments.Independent.BoundedSpotTrips
 open import Towers.Examples.Fixtures.Residual
 open import Towers.Examples.Fixtures.Chain
 

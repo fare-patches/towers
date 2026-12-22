@@ -26,7 +26,7 @@
   same answer, including all intermediate work. After regrouping
   the witnesses, Agda proves this by reflexivity.
 -}
-module Towers.Skew.Associativity where
+module Towers.Experiments.Independent.Associativity where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism using (Iso)
@@ -37,9 +37,9 @@ open import Cubical.Categories.Span.Base using (SpanIso; spanIso)
 open import Towers.Journey
 open import Towers.Test
 open import Towers.Comma using (restrictedCommaCompose)
-open import Towers.Skew.Pair
-open import Towers.Skew.Trips
-open import Towers.Skew.BoundedTrips
+open import Towers.Experiments.Independent.Pair
+open import Towers.Experiments.Independent.Trips
+open import Towers.Experiments.Independent.BoundedTrips
 
 open Functor
 

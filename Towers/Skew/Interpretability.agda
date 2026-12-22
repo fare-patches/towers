@@ -10,7 +10,7 @@
   also settles that choice. Strong interpretability recovers the
   endpoints and constrains the possible slack as well.
 
-  A simple implementation marks every bridge state both ways.
+  In a simple implementation we can observe and resume at every bridge state.
   Its weak, ordinary and faithful grades are then the same definitions.
   The strong grade also needs the slack policy (see Strong).
 -}
@@ -66,7 +66,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     cong (λ w → abstractTransition (w .fst))
       (isContr→isProp (ff r o .isEquiv.equiv-proof _) (g , p) (k , refl))
 
-  -- A guarantee for every bridge transition applies to marked endpoints.
+  -- A guarantee for every bridge transition applies in particular from R to O.
   historyWeakInterpretability : Aligned.WeakInterpretability history → WeakInterpretability
   historyWeakInterpretability ok r o = ok (start r) (stop o)
 
@@ -89,7 +89,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     ends = isEmbedding-∘ {f = concreteState} {h = start} emb (names realization) ,
            isEmbedding-∘ {f = concreteState} {h = stop} emb (names observation)
 
--- Marking every state leaves these properties unchanged by definition.
+-- When R and O both use all of B, these definitions agree directly.
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   alignedInterpretability : Aligned.Interpretability I ≃ Interpretability (aligned I)
   alignedInterpretability = idEquiv _
@@ -134,7 +134,7 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
         hi r o .isEquiv.equiv-proof ((d ⋆ L.abstractTransition l) ⋆ u) })
 
   -- Keep the machine advance outside. The bytecode advance becomes
-  -- part of the marked point. No search for matching states is needed.
+  -- part of the composite observation or realization point.
   totalSlackCompose : (outerUp outerDown : Test C) →
     TotalSlack U up down → TotalSlack L outerUp outerDown → TotalSlack stack outerUp outerDown
   totalSlackCompose _ _ (next , prev) (next′ , prev′) .fst c with next′ c

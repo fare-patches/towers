@@ -28,7 +28,7 @@
   realization to an observation. The two records we keep can
   even belong to different computations.
 -}
-module Towers.Skew.Interpretability.WithSlack where
+module Towers.Experiments.Independent.WithSlack where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv
@@ -40,7 +40,7 @@ import Cubical.Categories.Span.Base as S
 open import Towers.Implementation
 import Towers.Interpretability as Ordinary
 open import Towers.Test
-open import Towers.Skew.Pair
+open import Towers.Experiments.Independent.Pair
 open import Towers.Skew.Slack.Span using (withSlack; withOutputSlack)
 
 open Functor

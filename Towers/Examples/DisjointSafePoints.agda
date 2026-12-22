@@ -35,11 +35,11 @@ open import Towers.Counterexamples.Fixtures.Events using (Silent)
 open import Towers.Counterexamples.Fixtures.TwoFlags
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Skew.Pair
+open import Towers.Experiments.Independent.Pair
 open import Towers.Skew.Totality
-open import Towers.Skew.Trips
-open import Towers.Skew.BoundedTrips using (returnabilityCompose; BoundsTranslations; boundsTranslationsCompose)
-import Towers.Skew.Interpretability.WithSlack as E
+open import Towers.Experiments.Independent.Trips
+open import Towers.Experiments.Independent.BoundedTrips using (returnabilityCompose; BoundsTranslations; boundsTranslationsCompose)
+import Towers.Experiments.Independent.WithSlack as E
 open import Towers.Return using (returnableId)
 open import Towers.Interpretability using (interpretabilityId)
 import Towers.Skew.Crossings as K
@@ -184,15 +184,15 @@ bothFlagsReported :
   in h ≡ (first ⋆⟨ M ⟩ second)
 bothFlagsReported = refl
 
--- Compute the answer on the marked bridge itself. Both lower points
+-- Compute the answer on the composite bridge. Both lower points
 -- are 10. The machine does nothing, but the source goes from 00 to 11.
 private
-  marked = K.aligned flags
-  bridge = Stack.stack marked marked down up
-  readLayer = I.historyInterpretability marked (interpretabilityId {A = M})
+  flagImpl = K.aligned flags
+  bridge = Stack.stack flagImpl flagImpl down up
+  readLayer = I.historyInterpretability flagImpl (interpretabilityId {A = M})
 
 bothSlackTransitionsObserved :
-  I.interpret bridge (I.stackInterpretability marked marked down up readLayer readLayer)
+  I.interpret bridge (I.stackInterpretability flagImpl flagImpl down up readLayer readLayer)
     (mid , (false , false) , first , refl) (mid , (true , true) , second , refl)
     (Category.id M) ≡ (first ⋆⟨ M ⟩ second)
 bothSlackTransitionsObserved = refl

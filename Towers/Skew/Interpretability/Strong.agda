@@ -80,7 +80,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   UniqueEndpoints = isEmbedding R.concreteState × isEmbedding O.concreteState
 
   -- A machine run between these two points determines exactly one
-  -- bridge transition. No condition is imposed on unmarked endpoints.
+  -- bridge transition. We only ask this of runs from R to O.
   FaithfulInterpretability : Type ℓ
   FaithfulInterpretability = (r : R.ob) (o : O.ob) →
     isEquiv (SkewImplementation.concreteTransition I
@@ -140,11 +140,11 @@ strongInterpretabilityId C = equivFun (alignedStrongInterpretability (idImpl C))
 -- endpoints already identify them. A witness can still serve both roles.
 module _ {ℓ} {A C : Computation {ℓ}} (I : Skew.SkewImplementation A C) where
   private
-    module H = Skew.Marked I
+    module H = Skew.SkewImplementation I
 
   includePointFullyFaithful : (k : Skew.Kind) →
-    Functor.isFullyFaithful (H.At.includePoint k)
-  includePointFullyFaithful k = H.At.includeFullyFaithful k
+    Functor.isFullyFaithful (Skew.At.includePoint I k)
+  includePointFullyFaithful k = Skew.At.includeFullyFaithful I k
 
   private
     endpointEmbedding : UniqueEndpoints I → (k : Skew.Kind) →
@@ -161,13 +161,13 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Skew.SkewImplementation A C) where
   -- Injectivity recovers an equality. An embedding must also recover
   -- the particular path in B. When B.ob is a set all such paths agree.
   uniqueEndpoints→fullEmbedding : UniqueEndpoints I → isSet H.B.ob →
-    (k : Skew.Kind) → Ordinary.FullEmbedding (H.At.includePoint k)
+    (k : Skew.Kind) → Ordinary.FullEmbedding (Skew.At.includePoint I k)
   uniqueEndpoints→fullEmbedding endpoints setB k =
     injEmbedding {f = H.atPoint k} setB (atPointInjective endpoints k) ,
     includePointFullyFaithful k
 
   strong→includePointFullEmbedding : {up down : Test C} →
     StrongInterpretability I up down → isSet H.B.ob →
-    (k : Skew.Kind) → Ordinary.FullEmbedding (H.At.includePoint k)
+    (k : Skew.Kind) → Ordinary.FullEmbedding (Skew.At.includePoint I k)
   strong→includePointFullEmbedding strong =
     uniqueEndpoints→fullEmbedding (strong .fst .fst)

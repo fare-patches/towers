@@ -1,14 +1,14 @@
 -- The adjunction experiments supply an independent translation in
 -- each layer. Compose their realizations including both slack transitions.
-module Towers.Skew.Budget where
+module Towers.Experiments.Adjunction.Budget where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Skew.Pair
-open import Towers.Skew.Excursion
+open import Towers.Experiments.Independent.Pair
+open import Towers.Experiments.Adjunction.Excursion
 
 open Excursion
 

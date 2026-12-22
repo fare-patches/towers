@@ -3,9 +3,9 @@
   at home accounts for a transition away. A budget may further
   restrict the answers we accept.
 
-  For a marked bridge, Skew.Base uses Towers.Return directly.
+  With a shared bridge, Skew.Base uses Towers.Return directly.
 -}
-module Towers.Skew.Trips where
+module Towers.Experiments.Independent.Trips where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -15,8 +15,8 @@ import Cubical.HITs.PropositionalTruncation as PT
 open import Towers.Implementation
 open import Towers.Test
 import Towers.Return as Simple
-open import Towers.Skew.Pair
-open Towers.Skew.Pair public using (TransitionCorrespondence; Answer; alignedCorrespondence)
+open import Towers.Experiments.Independent.Pair
+open Towers.Experiments.Independent.Pair public using (TransitionCorrespondence; Answer; alignedCorrespondence)
 
 open JourneyPair
 

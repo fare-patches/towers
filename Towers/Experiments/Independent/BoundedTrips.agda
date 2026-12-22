@@ -16,7 +16,7 @@
   bounds. A bound here is a test on a transition, so the argument
   works for more than numerical costs.
 -}
-module Towers.Skew.BoundedTrips where
+module Towers.Experiments.Independent.BoundedTrips where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -25,8 +25,8 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Skew.Pair
-open import Towers.Skew.Trips
+open import Towers.Experiments.Independent.Pair
+open import Towers.Experiments.Independent.Trips
 
 open JourneyPair
 

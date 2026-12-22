@@ -43,8 +43,8 @@ open import Cubical.Categories.Span.Descent using (module Descent; factor→loca
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Interpretability using (WeakInterpretability; Interpretability; FaithfulInterpretability; faithful→ordinary)
-open import Towers.Skew.Pair
-open import Towers.Skew.Excursion
+open import Towers.Experiments.Independent.Pair
+open import Towers.Experiments.Adjunction.Excursion
 open import Towers.Experiments.Adjunction.Base
 
 open Functor

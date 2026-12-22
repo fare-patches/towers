@@ -15,7 +15,7 @@ open import Cubical.Categories.Instances.BinProduct
 import Cubical.Categories.Span.Base as S
 open import Towers.Counterexamples.Fixtures.Events using (Silent)
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
-open import Towers.Skew.Pair
+open import Towers.Experiments.Independent.Pair
 
 open JourneyPair
 

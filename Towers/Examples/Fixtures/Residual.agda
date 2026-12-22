@@ -24,8 +24,8 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Skew.Pair
-open import Towers.Skew.Trips
+open import Towers.Experiments.Independent.Pair
+open import Towers.Experiments.Independent.Trips
 
 open JourneyPair
 

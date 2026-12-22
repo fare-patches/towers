@@ -34,18 +34,18 @@
   user, the debugger must distinguish predictions from commitments.
   The theorems here give no such distinction.
 -}
-module Towers.Skew.Slack.Implementation where
+module Towers.Experiments.Independent.SlackImplementation where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Skew.Pair
+open import Towers.Experiments.Independent.Pair
 open import Towers.Skew.Slack using (identitySlack)
 import Towers.Skew.Slack.Span as Span
-open import Towers.Skew.Trips
-open import Towers.Skew.BoundedSpotTrips using (BoundedSpotTrip; spotTripAfterPrefix; alignedBoundedSpotTrip)
+open import Towers.Experiments.Independent.Trips
+open import Towers.Experiments.Independent.BoundedSpotTrips using (BoundedSpotTrip; spotTripAfterPrefix; alignedBoundedSpotTrip)
 
 open JourneyPair
 

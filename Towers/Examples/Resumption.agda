@@ -26,15 +26,15 @@ open import Cubical.Data.Unit using (Unit; tt)
 open import Cubical.Categories.Category using (Category)
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span.Base as S
-open import Towers.Skew.Pair
+open import Towers.Experiments.Independent.Pair
 import Towers.Skew.Crossings as K
-open import Towers.Skew.Trips
-open import Towers.Skew.BoundedSpotTrips
+open import Towers.Experiments.Independent.Trips
+open import Towers.Experiments.Independent.BoundedSpotTrips
 open import Towers.Implementation
 open import Towers.Realizability using (weaklyRealizableId)
 open import Towers.Return using (returnableId)
 open import Towers.Test using (Test)
-open import Towers.Skew.SpotTrip
+open import Towers.Experiments.Independent.SpotTrip
 open import Towers.Skew.Totality
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Counterexamples.Fixtures.Events using (Silent; Events)

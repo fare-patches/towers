@@ -46,12 +46,12 @@
     ExcursionThroughAbstract   O to R   abstract transition in, concrete transition out
     ExcursionThroughConcrete   R to O   concrete transition in, abstract transition out
 -}
-module Towers.Skew.Excursion where
+module Towers.Experiments.Adjunction.Excursion where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Categories.Category
 open import Towers.Journey
-open import Towers.Skew.Pair
+open import Towers.Experiments.Independent.Pair
 
 module _ {ℓ} {Home Away : Computation {ℓ}}
          (I : JourneyPair Home Away) where
@@ -101,7 +101,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}}
       sym (before f r' k) ∙
       cong (takeHome o r') square ∙ after o g h
 
-  -- Skew.Budget uses before and after to account for the extra
+  -- Experiments.Adjunction.Budget uses before and after to account for the extra
   -- execution needed to reach the next layer's observation or
   -- realization point. Even a source identity may require work,
   -- e.g. restoring registers before resumption.
@@ -167,6 +167,6 @@ module _ {ℓ} {A C : Computation {ℓ}} where
   For a possible comparison via induced functors on arbitrary spans,
   see the notes on Grandis2005 and Baumann2025 in towers.bib.
 
-  Skew.Excursion.Properties gives the equivalent formulation on the
+  Experiments.Adjunction.Excursion.Properties gives the equivalent formulation on the
   comma composite.
 -}

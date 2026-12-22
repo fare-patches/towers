@@ -11,7 +11,7 @@
   For a skew implementation, Skew.Crossings derives both journeys
   from a shared bridge. Its transitions supply the explanations.
 -}
-module Towers.Skew.Pair where
+module Towers.Experiments.Independent.Pair where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -107,7 +107,7 @@ open import Towers.Test using (Test)
 open import Towers.Comma using (restrictedCommaCompose)
 
 -- For independent journeys, compose the two directions separately.
--- The marked bridge in Skew.Composition needs no such construction.
+-- Skew.Composition builds both directions from a single bridge.
 module BudgetedPair {ℓ} {A M C : Computation {ℓ}}
                 (U : JourneyPair A M) (L : JourneyPair M C)
                 (observationSlack realizationSlack : Test M) where
@@ -115,7 +115,7 @@ module BudgetedPair {ℓ} {A M C : Computation {ℓ}}
   composite .going = restrictedCommaCompose (going U) (going L) realizationSlack
   composite .coming = restrictedCommaCompose (coming L) (coming U) observationSlack
 
--- Only clients of independent journeys need this view of a marked bridge.
+-- Only clients of independent journeys need this view of a skew implementation.
 import Towers.Skew.Crossings as K
 
 module FromBridge {ℓ} {A C : Computation {ℓ}} (I : K.SkewImplementation A C) where

@@ -17,7 +17,7 @@
   Every Returnability guarantee covers the identity request. The
   converse need not hold. A spot trip only tests the switch itself.
 -}
-module Towers.Skew.SpotTrip where
+module Towers.Experiments.Independent.SpotTrip where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv using (_≃_)
@@ -28,9 +28,9 @@ open import Towers.Journey
 open import Towers.Test
 import Towers.Return as Simple
 open import Cubical.Categories.Span.Base using (converseSpan)
-open import Towers.Skew.Pair
+open import Towers.Experiments.Independent.Pair
 open import Towers.Skew.Slack using (identitySlack)
-open import Towers.Skew.Trips
+open import Towers.Experiments.Independent.Trips
 
 open JourneyPair
 

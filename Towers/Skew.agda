@@ -26,9 +26,8 @@
   The machine skipped the block. The interpreter did its work.
   STORE x was the observation slack and LOAD x the realization slack.
 
-  The bridge records both kinds of safe point. See Skew.Pair for
-  the separate question of what can be done with two independent
-  journeys that have no common bridge.
+  Both switches use the same bridge. Experiments.Independent.Pair
+  considers what happens if the two journeys have different bridges.
 -}
 module Towers.Skew where
 
@@ -43,5 +42,5 @@ open import Towers.Skew.Totality public
 open import Towers.Skew.Slack.Span public
 open import Towers.Skew.Slack.Properties public
 
--- What can we reconstruct from a run between marked points?
+-- What can we reconstruct from a run from R to O?
 open import Towers.Skew.Interpretability public

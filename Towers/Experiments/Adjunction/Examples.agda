@@ -30,11 +30,11 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Functors.Constant
 open import Cubical.Categories.NaturalTransformation.Base
 open import Towers.Implementation
-open import Towers.Skew.Pair
+open import Towers.Experiments.Independent.Pair
 open import Towers.Experiments.Adjunction.Functors
-open import Towers.Skew.Excursion
+open import Towers.Experiments.Adjunction.Excursion
 open import Towers.Test
-open import Towers.Skew.Excursion.Properties
+open import Towers.Experiments.Adjunction.Excursion.Properties
 open import Towers.Experiments.Adjunction.Base
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Counterexamples.Fixtures.Events using (Events; Silent)
@@ -130,7 +130,7 @@ noSilentRoundtrip T δ e =
 open import Cubical.Foundations.Equiv using (idEquiv; isEquiv)
 open import Cubical.Foundations.Isomorphism using (iso; isoToIsEquiv)
 open import Cubical.Categories.Span.Base using (span)
-open import Towers.Skew.Budget
+open import Towers.Experiments.Adjunction.Budget
 open import Towers.Experiments.Adjunction.AlignedAdjunction
 open import Towers.Experiments.Adjunction.AdjunctionComposition
 

@@ -19,7 +19,7 @@
   return must account for the slack already stored at departure.
   See Counterexamples.IdentityLayer for two identity layers.
 -}
-module Towers.Skew.BoundedSpotTrips where
+module Towers.Experiments.Independent.BoundedSpotTrips where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -27,11 +27,11 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Skew.Pair
-open import Towers.Skew.BoundedTrips using (BoundedReturnability; BoundedTrips; TripBudget; BoundsTranslations)
+open import Towers.Experiments.Independent.Pair
+open import Towers.Experiments.Independent.BoundedTrips using (BoundedReturnability; BoundedTrips; TripBudget; BoundsTranslations)
 open import Towers.Skew.Totality
-open import Towers.Skew.Trips
-open import Towers.Skew.SpotTrip
+open import Towers.Experiments.Independent.Trips
+open import Towers.Experiments.Independent.SpotTrip
 open import Towers.Skew.Slack using (identitySlack)
 
 open JourneyPair

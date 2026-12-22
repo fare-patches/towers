@@ -27,11 +27,11 @@ open import Cubical.Categories.Span.Map using (SpanMap)
 open import Towers.Counterexamples.Fixtures.Return using (Bottom; Label)
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Skew.Pair
+open import Towers.Experiments.Independent.Pair
 open import Towers.Comma using (restrictedCommaCompose)
-open import Towers.Skew.BoundedSpotTrips
-open import Towers.Skew.Trips
-open import Towers.Skew.BoundedTrips
+open import Towers.Experiments.Independent.BoundedSpotTrips
+open import Towers.Experiments.Independent.Trips
+open import Towers.Experiments.Independent.BoundedTrips
 open import Towers.Skew.Slack.Properties using (insertRight)
 
 open SpanMap
@@ -68,7 +68,7 @@ compositeCannotStayIdle ((((v , o) , u) , _) , d , _ , _ , p , _) =
   subst Label (sym p) (u (d tt))
 
 open import Towers.Skew.Slack using (identitySlack)
-open import Towers.Skew.Slack.Implementation using (withSlack; correspondenceWithSlack)
+open import Towers.Experiments.Independent.SlackImplementation using (withSlack; correspondenceWithSlack)
 
 -- Add no new slack to either crossing. Can we now promise that an
 -- immediate return reports only the new departure slack, as we can

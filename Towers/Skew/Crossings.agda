@@ -1,5 +1,5 @@
--- Select the entry and exit points of a history. Runs between
--- selected entries can still pass through any unmarked entries.
+-- Keep every bridge transition between two observation points.
+-- Do the same for realization points. Only the endpoints matter.
 module Towers.Skew.Crossings where
 
 open import Cubical.Foundations.Prelude
@@ -10,8 +10,8 @@ open import Towers.Implementation
 open import Towers.Skew.Base public
 open import Cubical.Categories.Category using (Category)
 
-module Marked {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
-  open SkewImplementation I public
+module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+  open SkewImplementation I
 
   module At (k : Kind) where
     open Induced B (atPoint k) public renaming (induced to points; include to includePoint)
@@ -22,20 +22,18 @@ module Marked {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   realize = At.crossing realization
   observe = converseSpan (At.crossing observation)
 
-open Marked public using (realize; observe)
 open SkewImplementation using (history; Point; atPoint)
 
 -- View both sets of points in the same abstract-to-concrete direction.
 module DirectionalSkewView {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
-  private module H = Marked I
-  R = H.At.points realization
-  O = H.At.points observation
+  R = At.points I realization
+  O = At.points I observation
   module R where
     open Category R public
-    open Implementation (H.At.crossing realization) public
+    open Implementation (At.crossing I realization) public
   module O where
     open Category O public
-    open Implementation (H.At.crossing observation) public
+    open Implementation (At.crossing I observation) public
 
 -- For an aligned layer, take the original span as the whole history.
 -- Each witness can serve either purpose, so even a mixed transition
