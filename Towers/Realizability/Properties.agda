@@ -4,14 +4,14 @@
 module Towers.Realizability.Properties where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Data.Unit using (Unit*; tt*)
+open import Cubical.Data.Unit using (tt*)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Realizability.Base
-open import Towers.Return using (Observability)
+open import Towers.Return using (Observability; WeakRealizability; returnableId)
 
 open Category
 open Functor
@@ -39,10 +39,10 @@ module _ {ℓ} (X : Computation {ℓ}) where
   strongStepRealizableId atomic x {y} h _ = y , h , tt* , refl , refl
 
   weaklyRealizableId : WeakRealizability (idImpl X)
-  weaklyRealizableId x {z} h = z , h , Category.id X , sym (X .⋆IdR h)
+  weaklyRealizableId = returnableId X (anyTransition X) tt*
 
   stronglyRealizableAllId : StrongRealizabilityForAllTransitions (idImpl X)
-  stronglyRealizableAllId = stronglyRealizableId (λ _ → Unit* {ℓ})
+  stronglyRealizableAllId = stronglyRealizableId (anyTransition X)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
     (U : Implementation A M) (L : Implementation M C) where
@@ -86,13 +86,13 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     WeakRealizability U → WeakRealizability L → WeakRealizability (U I⋆ L)
   weaklyRealizableCompose compat observe liftSuffix hi lo ((x , y) , p) h
     with hi x h
-  ... | u , f , k , upper
+  ... | u , f , k , _ , upper
     with lo y (subst (λ a → M [ a , VU.concreteState u ]) p (VU.concreteTransition f))
-  ... | v , g , d , overshoot with observe u d
+  ... | v , g , d , _ , overshoot with observe u d
   ... | w , r , s , simple , recovery with liftSuffix v s (compat s simple)
   ... | t , l , _ , q , suffix =
     ((w , t) , sym q) , ((f VU.B.⋆ r , g VL.B.⋆ l) , match) ,
-    (k ⋆⟨ A ⟩ VU.abstractTransition r) ,
+    (k ⋆⟨ A ⟩ VU.abstractTransition r) , tt* ,
     (VU.abstractLeg .F-seq f r ∙ cong (λ a → a ⋆⟨ A ⟩ VU.abstractTransition r) upper ∙
      A .⋆Assoc h k (VU.abstractTransition r))
     where

@@ -26,7 +26,8 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Towers.Journey
 open import Towers.Test
-open import Towers.Realizability using (WeakRealizability)
+import Towers.Return as Simple
+open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Skew.Pair
 open import Towers.Skew.Slack using (identitySlack)
 open import Towers.Skew.Trips
@@ -116,13 +117,12 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : JourneyPair Home Away) where
   -- from the return witness y. Weak realizability lifts f to g but
   -- may overshoot by any k. Only the initial work h in Home pays Q.
   spotTripThenWeakLift : {Q : Test Home} → SameStateSpotTrip Q →
-    WeakRealizability (coming I) → (x : Going.ob) {z : Category.ob Away} →
+    Simple.WeakRealizability (coming I) → (x : Going.ob) {z : Category.ob Away} →
     (f : Away [ Going.awayState x , z ]) →
     Σ[ y ∈ Coming.ob ] Σ[ p ∈ Coming.awayState y ≡ Going.awayState x ]
     Σ[ h ∈ Home [ Going.homeState x , Coming.homeState y ] ] Q h ×
-    (Σ[ y′ ∈ Coming.ob ] Σ[ g ∈ Coming [ y , y′ ] ] Σ[ k ∈ Away [ z , Coming.awayState y′ ] ]
-      Coming.awayTransition g ≡
-        (subst (λ a → Away [ a , z ]) (sym p) f ⋆⟨ Away ⟩ k))
+    Simple.Trip (converseSpan (coming I)) (anyTransition Away) y
+      (subst (λ a → Away [ a , z ]) (sym p) f)
   spotTripThenWeakLift back liftRequest x {z} f with back x
   ... | y , p , h , qh = y , p , h , qh ,
     liftRequest y (subst (λ a → Away [ a , z ]) (sym p) f)

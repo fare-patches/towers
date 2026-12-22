@@ -89,12 +89,23 @@ module Simple {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) =
 
 open Simple public
 
+-- On either side of the identity bridge, return immediately after f.
+-- The test need only accept doing nothing.
+returnableId : ∀ {ℓ} (X : Computation {ℓ}) (S : Test X) →
+  (∀ {x} → S (Category.id X {x})) → Returnability (idImpl X) S
+returnableId X S idle x {z} f = z , f , Category.id X , idle , sym (Category.⋆IdR X f)
+
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   -- Return from concrete execution to the abstract computation.
   Observability = Returnability I
 
   -- Exchange Home and Away to return from abstract execution.
   Realizability = Returnability (converseSpan I)
+
+  -- The caller requests a prefix h. We may continue arbitrarily far
+  -- beyond it, even producing further output. The bridge must still
+  -- account for h followed by the entire continuation.
+  WeakRealizability = Realizability (anyTransition A)
 
   ObservabilityAndRealizability : Test A → Test C → Type ℓ
   ObservabilityAndRealizability P S = Observability S × Realizability P

@@ -7,7 +7,7 @@ module Towers.Counterexamples.Overshoot where
 open import Cubical.Foundations.Prelude hiding (lower)
 open import Cubical.Foundations.HLevels
 open import Cubical.Data.Sigma
-open import Cubical.Data.Unit using (tt)
+open import Cubical.Data.Unit using (tt; tt*)
 open import Cubical.Data.Empty using (⊥)
 open import Cubical.Data.Nat using (ℕ)
 open import Cubical.Data.Nat.Order
@@ -18,8 +18,7 @@ open import Cubical.Categories.Instances.FullSubcategory
 import Cubical.Categories.Span as S
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Realizability.Base using (WeakRealizability)
-open import Towers.Return using (Observability)
+open import Towers.Return using (Observability; WeakRealizability)
 open import Cubical.Categories.Functor.Modal using (SplitSurjectiveOb)
 open import Towers.Examples.Fixtures.Chain
 
@@ -67,11 +66,12 @@ bothTotal : SplitSurjectiveOb (Implementation.abstractLeg upper) ×
 bothTotal = (λ x → x , refl) , (λ x → x , refl)
 
 upperPrefix : WeakRealizability upper
-upperPrefix x {y} h = y , h , ≤-refl , isProp≤ _ _
+upperPrefix x {y} h = y , h , ≤-refl , tt* , isProp≤ _ _
 
 -- Always finish at c, even for the transition a → b.
 lowerPrefix : WeakRealizability lower
-lowerPrefix x {y} h = c , (end x , endRank x) , end y , isProp≤ _ _
+lowerPrefix x {y} h = c , (end x , endRank x) , end y , tt* , isProp≤ _ _
+
 -- The lower layer can overshoot b to c. No suffix from c reaches
 -- either upper observation, even if every suffix counts as simple.
 upperNotObservable : (simple : Test M) → Observability upper simple → ⊥

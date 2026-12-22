@@ -20,6 +20,7 @@
 module Towers.Test where
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Data.Unit using (Unit*)
 open import Cubical.Data.Nat using (ℕ; _+_)
 open import Cubical.Data.Nat.Order using (_≤_; ≤-trans; ≤-+-≤)
 open import Cubical.Categories.Category
@@ -30,6 +31,10 @@ module _ {ℓ} where
   -- whose inhabitants are evidence that f passes the test.
   Test : Computation {ℓ} → Type (ℓ-suc ℓ)
   Test C = ∀ {x y} → C [ x , y ] → Type ℓ
+
+  -- Use this when we impose no restriction on the transition.
+  anyTransition : (C : Computation {ℓ}) → Test C
+  anyTransition _ _ = Unit* {ℓ}
 
   -- A transition passes within cost n if its cost is at most n.
   within : {C : Computation {ℓ}} → (∀ {x y} → C [ x , y ] → ℕ) → ℕ → Test C

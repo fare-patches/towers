@@ -28,7 +28,7 @@ module _ {ℓ} where
   observableAndStronglyRealizableDecoration :
     Decoration (Spans ℓ ℓ) base ObservabilityAndStrongRealizability
   observableAndStronglyRealizableDecoration .Decoration.id₁ᴰ A =
-    observableId (base A) (simple A) (idSimple A) ,
+    returnableId (base A) (simple A) (idSimple A) ,
     stronglyRealizableId (base A) (simple A)
 
   -- Strong realizability below lifts the simple suffix requested by the upper

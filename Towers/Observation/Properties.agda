@@ -21,11 +21,6 @@ open Functor
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open Implementation I
 
-  realizable→weaklyRealizable : {P : Test A} →
-    Realizability I P → WeakRealizability I
-  realizable→weaklyRealizable real x h with real x h
-  ... | y , g , k , _ , eq = y , g , k , eq
-
   extendAlong : {isSimple : Test C} → Observability I isSimple →
     (x : B .ob) {m z : C .ob} (p : concreteState x ≡ m) (h : C [ m , z ]) →
     Σ[ y ∈ B .ob ] Σ[ g ∈ B [ x , y ] ] Σ[ k ∈ C [ z , concreteState y ] ]
@@ -34,12 +29,6 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
     Σ[ y ∈ B .ob ] Σ[ g ∈ B [ x , y ] ] Σ[ k ∈ C [ z , concreteState y ] ]
       isSimple k × PathP (λ i → C [ p i , concreteState y ]) (concreteTransition g) (h ⋆⟨ C ⟩ k))
     (ext x)
-
-module _ {ℓ} (X : Computation {ℓ}) (simple : Test X)
-  (idSimple : ∀ {x} → simple (Category.id X {x})) where
-  observableId : Observability (idImpl X) simple
-  observableId x {z} f =
-    z , f , Category.id X , idSimple , sym (Category.⋆IdR X f)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
     (U : Implementation A M) (L : Implementation M C) where
@@ -147,14 +136,14 @@ module _ {ℓ} where
     boundedObservableId : (B : Test X) →
       (∀ {x} → B (Category.id X {x})) → BudgetedObservability simple B
     boundedObservableId B b =
-      observableId X (λ f → simple f × B f) (idSimple , b)
+      returnableId X (λ f → simple f × B f) (idSimple , b)
 
     -- Simple transitions from the same state must end in equivalent states.
     deterministicallyObservableId : (E : Category.ob X → Category.ob X → Type ℓ) →
       (∀ {x y z} (f : X [ x , y ]) (g : X [ x , z ]) →
         simple f → simple g → E y z) →
       DeterministicObservability simple E
-    deterministicallyObservableId E agree = observableId X simple idSimple , λ _ _ r s →
+    deterministicallyObservableId E agree = returnableId X simple idSimple , λ _ _ r s →
       agree (r .snd .fst) (s .snd .fst) (r .snd .snd) (s .snd .snd)
 
   -- Only the two suffixes contribute to the cost after interruption.

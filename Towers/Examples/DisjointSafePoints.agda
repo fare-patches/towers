@@ -42,7 +42,7 @@ open import Towers.Skew.Trips
 open import Towers.Skew.BoundedTrips using (returnabilityCompose; BoundsTranslations; boundsTranslationsCompose)
 import Towers.Skew.Interpretability.Strong as E
 open import Towers.Skew.Interpretability.ForPair
-open import Towers.Observation.Properties using (observableId)
+open import Towers.Return using (returnableId)
 
 open JourneyPair
 
@@ -172,7 +172,7 @@ private
   bothFlags = returnabilityCompose layer layer down up
     reports reports {idle}
     setSecond
-    (alignedReturnability flags {idle} (observableId M idle refl))
+    (alignedReturnability flags {idle} (returnableId M idle refl))
 
   initial : DirectionalSkewView.R.ob F.composite
   initial = ((((false , false) , mid) , first) , refl)

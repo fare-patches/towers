@@ -32,7 +32,7 @@ open import Towers.Skew.Trips
 open import Towers.Skew.BoundedSpotTrips
 open import Towers.Implementation
 open import Towers.Realizability.Properties using (weaklyRealizableId)
-open import Towers.Observation.Properties using (observableId)
+open import Towers.Return using (returnableId)
 open import Towers.Test using (Test)
 open import Towers.Skew.SpotTrip
 open import Towers.Skew.Totality
@@ -78,7 +78,7 @@ private
   setFlag = true , (λ _ → tt) , tt
 
   report = alignedReturnability flags {anyStep}
-    (observableId Bottom anyStep tt)
+    (returnableId Bottom anyStep tt)
   check = spotTripFromTranslationBound (aligned flags) {alignedCorrespondence flags} {anyStep}
     {anyStep} report (λ _ _ _ _ _ _ → tt)
 

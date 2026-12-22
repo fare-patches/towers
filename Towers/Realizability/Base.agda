@@ -1,24 +1,21 @@
 {-
-  Given a concrete representative, how closely can we follow a
-  requested abstract transition? StrongRealizability matches the
-  transition exactly. WeakRealizability allows any continuation.
-  Realizability (in Towers.Return) tests that continuation.
+  Ask a debugger to execute a statement that writes a line of output.
+  May it execute the next statement too?
 
-  A debugger might have to stop just after a requested assignment,
-  be allowed to continue to any later safe point, or have permission
-  to continue only while no further output is produced.
+  WeakRealizability allows it, even if that prints another line.
+  Realizability can forbid further output while allowing bookkeeping.
+  Both test the continuation after the request (see Towers.Return).
 
-  For strong realizability the abstract test selects the requests
-  and the concrete test constrains their lifts. Neither test permits
-  changing the requested abstract transition.
+  StrongRealizability requires exactly the requested abstract effect.
+  Its two tests serve different purposes. The abstract test selects
+  which requests we promise to handle. The concrete test limits the
+  work we may do to carry out each such request.
 -}
 module Towers.Realizability.Base where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Data.Unit using (Unit*)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
-open import Cubical.Categories.Functor.Base
 open import Cubical.Modalities.Family
   using (ModalFamily; identityFamily; propTruncFamily)
 open import Cubical.Modalities.Modality using (Modality)
@@ -28,20 +25,15 @@ open import Towers.Test
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open Implementation I
 
+  -- We choose the final bridge state y. Its abstract state must be
+  -- the requested destination z, and the bridge transition must
+  -- project to h itself, even if other transitions also end at z.
   Realization : Test C → (x : B.ob) → {z : Category.ob A} →
     A [ abstractState x , z ] → Type ℓ
   Realization isSimpleC x {z} h =
     Σ[ y ∈ B.ob ] Σ[ g ∈ B.Hom[ x , y ] ] isSimpleC (concreteTransition g) ×
       (Σ[ p ∈ abstractState y ≡ z ] PathP (λ i → A [ abstractState x , p i ])
         (abstractTransition g) h)
-
-  -- The caller chooses the prefix. The implementation chooses the
-  -- continuation, with no simplicity requirement on either part.
-  WeakRealizability : Type ℓ
-  WeakRealizability = (x : B.ob) {z : Category.ob A}
-    (h : A [ abstractState x , z ]) →
-    Σ[ y ∈ B.ob ] Σ[ f ∈ B.Hom[ x , y ] ] Σ[ k ∈ A [ z , abstractState y ] ]
-      abstractTransition f ≡ (h ⋆⟨ A ⟩ k)
 
 -- Apply the modality to each answer, so a mere lift of each transition
 -- does not require choosing a single function that supplies all lifts.
@@ -60,11 +52,11 @@ module ModalStrongRealizability (D : ModalFamily) {ℓ} {A C : Computation {ℓ}
   -- The test designates abstract steps. Their concrete realizations
   -- may be arbitrary transitions.
   StrongStepRealizability : Test A → Type ℓ
-  StrongStepRealizability atomic = StrongRealizability atomic (λ _ → Unit* {ℓ})
+  StrongStepRealizability atomic = StrongRealizability atomic (anyTransition C)
 
   StrongRealizabilityForAllTransitions : Type ℓ
   StrongRealizabilityForAllTransitions =
-    StrongRealizability (λ _ → Unit* {ℓ}) (λ _ → Unit* {ℓ})
+    StrongStepRealizability (anyTransition A)
 
   -- Conversion lifts the abstract identity along a path of meanings.
   Convertibility : Type ℓ
