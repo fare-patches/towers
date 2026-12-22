@@ -28,7 +28,7 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 ### Observing and realizing states and transitions
 
 - [x] [Test](Towers/Test.agda)
-- [ ] [Return](Towers/Return.agda) — Shared by simple and skew implementations.
+- [x] [Return](Towers/Return.agda) — Shared by simple and skew implementations.
 - [ ] [Realizability.Base](Towers/Realizability/Base.agda)
 - [ ] [Lifting](Towers/Lifting.agda)
 - [ ] [Realizability.Properties](Towers/Realizability/Properties.agda)
