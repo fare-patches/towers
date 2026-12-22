@@ -28,19 +28,19 @@ open import Towers.Test
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open Implementation I
 
-  Realization : Test C → (x : W.ob) → {z : Category.ob A} →
+  Realization : Test C → (x : B.ob) → {z : Category.ob A} →
     A [ abstractState x , z ] → Type ℓ
   Realization isSimpleC x {z} h =
-    Σ[ y ∈ W.ob ] Σ[ g ∈ W.Hom[ x , y ] ] isSimpleC (concreteTransition g) ×
+    Σ[ y ∈ B.ob ] Σ[ g ∈ B.Hom[ x , y ] ] isSimpleC (concreteTransition g) ×
       (Σ[ p ∈ abstractState y ≡ z ] PathP (λ i → A [ abstractState x , p i ])
         (abstractTransition g) h)
 
   -- The caller chooses the prefix. The implementation chooses the
   -- continuation, with no simplicity requirement on either part.
   WeakRealizability : Type ℓ
-  WeakRealizability = (x : W.ob) {z : Category.ob A}
+  WeakRealizability = (x : B.ob) {z : Category.ob A}
     (h : A [ abstractState x , z ]) →
-    Σ[ y ∈ W.ob ] Σ[ f ∈ W.Hom[ x , y ] ] Σ[ k ∈ A [ z , abstractState y ] ]
+    Σ[ y ∈ B.ob ] Σ[ f ∈ B.Hom[ x , y ] ] Σ[ k ∈ A [ z , abstractState y ] ]
       abstractTransition f ≡ (h ⋆⟨ A ⟩ k)
 
 -- Apply the modality to each answer, so a mere lift of each transition
@@ -54,7 +54,7 @@ module ModalStrongRealizability (D : ModalFamily) {ℓ} {A C : Computation {ℓ}
   -- the transition that answers each request. The caller supplies the starting
   -- representative x and the implementation chooses the destination.
   StrongRealizability : Test A → Test C → Type ℓ
-  StrongRealizability isSimpleA isSimpleC = (x : W.ob) {z : Category.ob A}
+  StrongRealizability isSimpleA isSimpleC = (x : B.ob) {z : Category.ob A}
     (h : A [ abstractState x , z ]) → isSimpleA h → ◯ (Realization I isSimpleC x h)
 
   -- The test designates abstract steps. Their concrete realizations
@@ -68,8 +68,8 @@ module ModalStrongRealizability (D : ModalFamily) {ℓ} {A C : Computation {ℓ}
 
   -- Conversion lifts the abstract identity along a path of meanings.
   Convertibility : Type ℓ
-  Convertibility = (x y : W.ob) (p : abstractState x ≡ abstractState y) →
-    ◯ (Σ[ f ∈ W.Hom[ x , y ] ] abstractTransition {x} {y} f ≡
+  Convertibility = (x y : B.ob) (p : abstractState x ≡ abstractState y) →
+    ◯ (Σ[ f ∈ B.Hom[ x , y ] ] abstractTransition {x} {y} f ≡
       subst (λ a → A [ abstractState x , a ]) p (Category.id A))
 
 -- StrongRealizability and Convertibility supply witnesses. Their is-prefixed

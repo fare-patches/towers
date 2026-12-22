@@ -148,11 +148,11 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
 private
   restrict : ∀ {ℓ} {A C : Computation {ℓ}} (I : Journey A C) →
-    (Journey.W.ob I → Type ℓ) → Journey A C
-  restrict I P = S.span (FullSubcategory W P) (homeLeg ∘F incl) (awayLeg ∘F incl)
+    (Journey.B.ob I → Type ℓ) → Journey A C
+  restrict I P = S.span (FullSubcategory B P) (homeLeg ∘F incl) (awayLeg ∘F incl)
     where
     open Journey I
-    incl = FullInclusion W P
+    incl = FullInclusion B P
 
 -- Every witness z = ((x , y) , d) of commaCompose U L has a slack transition d.
 -- restrictedCommaCompose U L S tests that slack (z .snd) against S.

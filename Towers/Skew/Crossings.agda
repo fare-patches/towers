@@ -15,7 +15,7 @@ module Marked {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I public
 
   module At (k : Kind) where
-    open Induced W (atPoint k) public renaming (induced to points; include to includePoint)
+    open Induced B (atPoint k) public renaming (induced to points; include to includePoint)
 
     crossing : Implementation A C
     crossing = span points (abstractLeg ∘F includePoint) (concreteLeg ∘F includePoint)
@@ -53,7 +53,7 @@ module DirectionalSkewView {ℓ} {A C : Computation {ℓ}} (I : SkewImplementati
 -- is precisely an original witness transition, with both projections.
 aligned : ∀ {ℓ} {A C : Computation {ℓ}} → Implementation A C → SkewImplementation A C
 aligned I .history = I
-aligned I .Point _ = Implementation.W.ob I
+aligned I .Point _ = Implementation.B.ob I
 aligned I .atPoint _ x = x
 
 -- Exchange the computations and the purposes of their safe points.

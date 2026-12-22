@@ -43,11 +43,11 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     Move x z h f = alignedCorrespondence (converseSpan history) (point x) (point z) f h
 
     roundtrip : ∀ {j} (x : Point k) (y : Point j) (z : Point k)
-      (p : W [ point x , atPoint j y ]) (q : W [ atPoint j y , point z ]) →
+      (p : B [ point x , atPoint j y ]) (q : B [ atPoint j y , point z ]) →
       Move x z (abstractTransition p A.⋆ abstractTransition q)
                (concreteTransition p C.⋆ concreteTransition q)
     roundtrip x y z p q =
-      (p W.⋆ q) , Functor.F-seq abstractLeg p q , Functor.F-seq concreteLeg p q
+      (p B.⋆ q) , Functor.F-seq abstractLeg p q , Functor.F-seq concreteLeg p q
 
     -- Compare any two reports of the interval that agree on a
     -- single witness transition. They may include work outside
@@ -55,7 +55,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     sameReport : ∀ {ℓ′} {Report : Type ℓ′} {x z : Point k}
       (early : A [ abstractState (point x) , abstractState (point z) ] → Report)
       (late : C [ concreteState (point x) , concreteState (point z) ] → Report)
-      (slide : ∀ (t : W [ point x , point z ]) → early (abstractTransition t) ≡ late (concreteTransition t))
+      (slide : ∀ (t : B [ point x , point z ]) → early (abstractTransition t) ≡ late (concreteTransition t))
       {h f} → Move x z h f → early h ≡ late f
     sameReport early late slide (t , a , c) =
       cong early (sym a) ∙ slide t ∙ cong late c

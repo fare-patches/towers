@@ -3,8 +3,9 @@
   A debugger can leave the machine to run a statement in the source
   interpreter, or leave the interpreter to run code on the machine.
 
-  Each witness in W pairs a state at home with a state away.
-  Each transition in W tells us what happened on both sides.
+  In Home ← B → Away, each state of the bridge B pairs a state
+  at home with a state away.
+  Each transition in B tells us what happened on both sides.
 -}
 module Towers.Journey where
 
@@ -24,19 +25,19 @@ module _ {ℓ} where
   Journey Home Away = S.Span Home Away ℓ ℓ
 
   module Journey {Home Away : Computation} (J : Journey Home Away) where
-    open S.Span J public renaming (apex to W; left to homeLeg; right to awayLeg)
-    module W = Category W
+    open S.Span J public renaming (apex to B; left to homeLeg; right to awayLeg)
+    module B = Category B
 
-    homeState : W.ob → Category.ob Home
+    homeState : B.ob → Category.ob Home
     homeState = Functor.F-ob homeLeg
 
-    awayState : W.ob → Category.ob Away
+    awayState : B.ob → Category.ob Away
     awayState = Functor.F-ob awayLeg
 
-    homeTransition : ∀ {x y} → W [ x , y ] → Home [ homeState x , homeState y ]
+    homeTransition : ∀ {x y} → B [ x , y ] → Home [ homeState x , homeState y ]
     homeTransition = Functor.F-hom homeLeg
 
-    awayTransition : ∀ {x y} → W [ x , y ] → Away [ awayState x , awayState y ]
+    awayTransition : ∀ {x y} → B [ x , y ] → Away [ awayState x , awayState y ]
     awayTransition = Functor.F-hom awayLeg
 
     -- From home state h, where can we go? For (w , _) in Destinations h,
@@ -53,16 +54,16 @@ module _ {ℓ} where
 -- Exchange the legs of the return span. Time advances on both sides.
 private
   module Crossing {ℓ} {Home Away : Computation {ℓ}} (J : Journey Home Away) where
-    open Category (Journey.W J) public
+    open Category (Journey.B J) public
     open Journey J public using (homeLeg; awayLeg; homeState; awayState;
       homeTransition; awayTransition; Destinations; Origins)
 
 module Crossings {ℓ} {Home Away : Computation {ℓ}}
                  (out : Journey Home Away) (back : Journey Away Home) where
   Going : Computation {ℓ}
-  Going = Journey.W out
+  Going = Journey.B out
   Coming : Computation {ℓ}
-  Coming = Journey.W back
+  Coming = Journey.B back
 
   module Going = Crossing out
   module Coming = Crossing (converseSpan back)

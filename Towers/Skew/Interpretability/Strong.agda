@@ -140,7 +140,7 @@ strongInterpretabilityId C = equivFun (alignedStrongInterpretability (idImpl C))
 embeddingsId : ∀ {ℓ} (C : Computation {ℓ}) → BothLegsFullEmbeddings (aligned (idImpl C))
 embeddingsId C = alignedEmbeddings (idImpl C) (Ordinary.strongInterpretabilityId {A = C})
 
--- The cospan O → W ← R. Both inclusions keep every history transition
+-- The cospan O → B ← R. Both inclusions keep every history transition
 -- between their points. Can two points of the same kind name the same
 -- history witness? They would name the same concrete state, so unique
 -- endpoints already identify them. A witness can still serve both roles.
@@ -165,15 +165,15 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Skew.SkewImplementation A C) where
       (endpointEmbedding endpoints k) x y (cong H.concreteState p)
 
   -- Injectivity recovers an equality. An embedding must also recover
-  -- the particular path in W. When W.ob is a set all such paths agree.
-  uniqueEndpoints→fullEmbedding : UniqueEndpoints H.crossings → isSet H.W.ob →
+  -- the particular path in B. When B.ob is a set all such paths agree.
+  uniqueEndpoints→fullEmbedding : UniqueEndpoints H.crossings → isSet H.B.ob →
     (k : Skew.Kind) → Ordinary.FullEmbedding (H.At.includePoint k)
-  uniqueEndpoints→fullEmbedding endpoints setW k =
-    injEmbedding {f = H.atPoint k} setW (atPointInjective endpoints k) ,
+  uniqueEndpoints→fullEmbedding endpoints setB k =
+    injEmbedding {f = H.atPoint k} setB (atPointInjective endpoints k) ,
     includePointFullyFaithful k
 
   strong→includePointFullEmbedding : {up down : Test C} →
-    StrongInterpretability H.crossings H.correspondence up down → isSet H.W.ob →
+    StrongInterpretability H.crossings H.correspondence up down → isSet H.B.ob →
     (k : Skew.Kind) → Ordinary.FullEmbedding (H.At.includePoint k)
   strong→includePointFullEmbedding strong =
     uniqueEndpoints→fullEmbedding (strong .fst .fst)

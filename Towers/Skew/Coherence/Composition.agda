@@ -54,8 +54,8 @@ module Stack {ℓ} {A M C : Computation {ℓ}}
   open Span
   stack : SkewImplementation A C
   stack .history .apex = ∫C matching
-  stack .history .left = U.abstractLeg ∘F (Fst U.W L.W ∘F layers)
-  stack .history .right = L.concreteLeg ∘F (Snd U.W L.W ∘F layers)
+  stack .history .left = U.abstractLeg ∘F (Fst U.B L.B ∘F layers)
+  stack .history .right = L.concreteLeg ∘F (Snd U.B L.B ∘F layers)
   stack .Point realization = Old.R.ob
   stack .Point observation = Old.O.ob
   stack .atPoint realization (((r , s) , d) , _) =

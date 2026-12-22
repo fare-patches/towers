@@ -26,18 +26,18 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) where
 
   -- We left at x and took f. Return at y after the extra work k.
   -- The home transition is homeTransition g. Only k must pass S.
-  Trip : Test Away → (x : W.ob) {z : Category.ob Away} →
+  Trip : Test Away → (x : B.ob) {z : Category.ob Away} →
     Away [ awayState x , z ] → Type ℓ
   Trip S x {z} f =
-    Σ[ y ∈ W.ob ] Σ[ g ∈ W [ x , y ] ] Σ[ k ∈ Away [ z , awayState y ] ]
+    Σ[ y ∈ B.ob ] Σ[ g ∈ B [ x , y ] ] Σ[ k ∈ Away [ z , awayState y ] ]
       S k × (awayTransition g ≡ (f ⋆⟨ Away ⟩ k))
 
-  ReturnabilityFrom : Test Away → W.ob → Type ℓ
+  ReturnabilityFrom : Test Away → B.ob → Type ℓ
   ReturnabilityFrom S x =
     {z : Category.ob Away} (f : Away [ awayState x , z ]) → Trip S x f
 
   Returnability : Test Away → Type ℓ
-  Returnability S = (x : W.ob) → ReturnabilityFrom S x
+  Returnability S = (x : B.ob) → ReturnabilityFrom S x
 
   toShared : {S : Test Away} → Returnability S →
     Shared.Returnability (alignedCorrespondence I) S
@@ -53,7 +53,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) where
   SafePointReachability = Shared.SafePointReachability
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
-  ObservabilityFrom : Test C → Implementation.W.ob I → Type ℓ
+  ObservabilityFrom : Test C → Implementation.B.ob I → Type ℓ
   ObservabilityFrom = ReturnabilityFrom I
 
   Observability : Test C → Type ℓ
@@ -76,12 +76,12 @@ module _ {ℓ} where
     Recovery = Shared.Recovery I
 
     Reachable : Type ℓ
-    Reachable = Σ[ z ∈ Category.ob C ] Σ[ x ∈ W.ob ] C [ concreteState x , z ]
+    Reachable = Σ[ z ∈ Category.ob C ] Σ[ x ∈ B.ob ] C [ concreteState x , z ]
 
     module AtTest (isSimple : Test C) where
       RestrictedObservability : (valid : Category.ob A → Type ℓ) → Type ℓ
       RestrictedObservability valid =
-        (x : W.ob) → valid (abstractState x) → ObservabilityFrom I isSimple x
+        (x : B.ob) → valid (abstractState x) → ObservabilityFrom I isSimple x
 
       BudgetedObservability : Test C → Type ℓ
       BudgetedObservability budget =
@@ -97,7 +97,7 @@ module _ {ℓ} where
 
       -- E can be equality or equivalence modulo simple reductions.
       UniqueUpTo : (Category.ob A → Category.ob A → Type ℓ) → Type ℓ
-      UniqueUpTo E = (x : W.ob) {z : Category.ob C} → C [ concreteState x , z ] →
+      UniqueUpTo E = (x : B.ob) {z : Category.ob C} → C [ concreteState x , z ] →
         (r s : Recovery isSimple z) → E (meaning r) (meaning s)
 
       -- Recovery may take different paths. From the same reachable

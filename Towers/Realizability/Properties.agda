@@ -21,13 +21,13 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
 
   liftAlong : {isSimpleA : Test A} {isSimpleC : Test C} →
     StrongRealizability I isSimpleA isSimpleC →
-    (x : W .ob) {m z : A .ob} (p : abstractState x ≡ m)
+    (x : B .ob) {m z : A .ob} (p : abstractState x ≡ m)
     (h : A [ m , z ]) → isSimpleA h →
-    Σ[ y ∈ W .ob ] Σ[ g ∈ W [ x , y ] ] isSimpleC (concreteTransition g) ×
+    Σ[ y ∈ B .ob ] Σ[ g ∈ B [ x , y ] ] isSimpleC (concreteTransition g) ×
       (Σ[ q ∈ abstractState y ≡ z ] PathP (λ i → A [ p i , q i ]) (abstractTransition g) h)
   liftAlong {isSimpleA} {isSimpleC} lifting x {z = z} = J (λ m p →
     (h : A [ m , z ]) → isSimpleA h →
-    Σ[ y ∈ W .ob ] Σ[ g ∈ W [ x , y ] ] isSimpleC (concreteTransition g) ×
+    Σ[ y ∈ B .ob ] Σ[ g ∈ B [ x , y ] ] isSimpleC (concreteTransition g) ×
       (Σ[ q ∈ abstractState y ≡ z ] PathP (λ i → A [ p i , q i ]) (abstractTransition g) h))
     (lifting x)
 
@@ -91,7 +91,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   ... | v , g , d , overshoot with observe u d
   ... | w , r , s , simple , recovery with liftSuffix v s (compat s simple)
   ... | t , l , _ , q , suffix =
-    ((w , t) , sym q) , ((f VU.W.⋆ r , g VL.W.⋆ l) , match) ,
+    ((w , t) , sym q) , ((f VU.B.⋆ r , g VL.B.⋆ l) , match) ,
     (k ⋆⟨ A ⟩ VU.abstractTransition r) ,
     (VU.abstractLeg .F-seq f r ∙ cong (λ a → a ⋆⟨ A ⟩ VU.abstractTransition r) upper ∙
      A .⋆Assoc h k (VU.abstractTransition r))
@@ -100,7 +100,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     move = subst-filler (λ a → M [ a , VU.concreteState u ]) p m
 
     match : PathP (λ i → M [ p i , q (~ i) ])
-      (VU.concreteTransition (f VU.W.⋆ r)) (VL.abstractTransition (g VL.W.⋆ l))
+      (VU.concreteTransition (f VU.B.⋆ r)) (VL.abstractTransition (g VL.B.⋆ l))
     match =
       (VU.concreteLeg .F-seq f r ∙ cong (λ a → m ⋆⟨ M ⟩ a) recovery ∙
        sym (M .⋆Assoc m d s))

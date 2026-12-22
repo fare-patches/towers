@@ -56,7 +56,7 @@ module _ {ℓ} {A M N C : Computation {ℓ}}
     -- When the crossings advance by f, g, h, the commuting squares
     -- s and t say the two layers at each interface agree on the
     -- transition there, including the slack.
-    reassociate : Functor (Journey.W left) (Journey.W right)
+    reassociate : Functor (Journey.B left) (Journey.B right)
     reassociate .F-ob ((((((x , y) , d) , p) , z) , e) , q) =
       (((x , (((y , z) , e) , q)) , d) , p)
     reassociate .F-hom ((((f , g) , s) , h) , t) = ((f , ((g , h) , t)) , s)
@@ -67,7 +67,7 @@ module _ {ℓ} {A M N C : Computation {ℓ}}
       (ΣPathP (refl , ΣPathP (refl , Category.isSetHom N _ _ _ _)) ,
        isProp→PathP (λ _ → Category.isSetHom M _ _) _ _)
 
-    undo : Functor (Journey.W right) (Journey.W left)
+    undo : Functor (Journey.B right) (Journey.B left)
     undo .F-ob (((x , (((y , z) , e) , q)) , d) , p) =
       ((((((x , y) , d) , p) , z) , e) , q)
     undo .F-hom ((f , ((g , h) , t)) , s) = ((((f , g) , s) , h) , t)

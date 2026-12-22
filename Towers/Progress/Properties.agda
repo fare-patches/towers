@@ -98,7 +98,7 @@ module _ {ℓ} where
     ... | inl both = y , g , u , e , both
     ... | inr (a , h , ph) with adv y h ph
     ... | w , k , ck , ak =
-      w , (g ⋆⟨ C ⟩ concreteTransition k) , (u ⋆⟨ W ⟩ k) ,
+      w , (g ⋆⟨ C ⟩ concreteTransition k) , (u ⋆⟨ B ⟩ k) ,
       (Functor.F-seq concreteLeg u k ∙ cong (λ b → b ⋆⟨ C ⟩ concreteTransition k) e ∙
        Category.⋆Assoc C f g (concreteTransition k)) ,
       subst CC.isProgress (sym (Functor.F-seq concreteLeg u k)) (CC.transˡ _ _ ck) ,

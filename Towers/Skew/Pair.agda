@@ -58,7 +58,7 @@ open CrossingPair public renaming (going to realize; coming to observe)
 -- where we read the result. Orient both spans alike to name their legs.
 private
   module DirectionalCrossing {ℓ} {A C : Computation {ℓ}} (J : Implementation A C) where
-    open Category (Implementation.W J) public
+    open Category (Implementation.B J) public
     open Implementation J public
 
 module DirectionalSkewView {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where

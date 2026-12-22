@@ -113,5 +113,5 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) where
   -- With one shared span, a transition g between witnesses tells us
   -- both what happened away and what to bring home.
   alignedCorrespondence : Along.TransitionCorrespondence I (converseSpan I)
-  alignedCorrespondence x y h f = Σ[ g ∈ W [ x , y ] ]
+  alignedCorrespondence x y h f = Σ[ g ∈ B [ x , y ] ]
     (awayTransition g ≡ f) × (homeTransition g ≡ h)

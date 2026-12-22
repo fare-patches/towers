@@ -29,7 +29,7 @@ module _ {ℓ} {A C : Computation {ℓ}} where
     -- over the same concrete state remain distinct.
     open Induced C concreteState public renaming (induced to fullImage)
 
-    project : Functor W fullImage
+    project : Functor B fullImage
     project .F-ob x = x
     project .F-hom = concreteTransition
     project .F-id = F-id concreteLeg
@@ -48,7 +48,7 @@ module _ {ℓ} {A C : Computation {ℓ}} where
         (λ w → abstractTransition (w .fst))
         (λ w v → agree (w .fst) (v .fst) (w .snd ∙ sym (v .snd))) (full x y f)
 
-      computes : ∀ {x y} (u : W [ x , y ]) →
+      computes : ∀ {x y} (u : B [ x , y ]) →
         interpret {x} {y} (concreteTransition u) ≡ abstractTransition u
       computes {x} {y} u = cong
         (PT.rec→Set (Category.isSetHom A) (λ w → abstractTransition (w .fst))
@@ -62,12 +62,12 @@ module _ {ℓ} {A C : Computation {ℓ}} where
       meaning .F-ob = F-ob abstractLeg
       meaning .F-hom {x} {y} = interpret {x} {y}
       meaning .F-id {x} = cong (interpret {x} {x}) (sym (F-id concreteLeg)) ∙
-        computes (Category.id W) ∙ F-id abstractLeg
+        computes (Category.id B) ∙ F-id abstractLeg
       meaning .F-seq {x} {y} {z} f g = PT.rec2 (Category.isSetHom A _ _)
         (λ { (u , p) (v , q) →
           cong (interpret {x} {z}) (sym (F-seq concreteLeg u v ∙
             cong₂ (Category._⋆_ C) p q)) ∙
-          computes (u ⋆⟨ W ⟩ v) ∙ F-seq abstractLeg u v ∙
+          computes (u ⋆⟨ B ⟩ v) ∙ F-seq abstractLeg u v ∙
           cong₂ (Category._⋆_ A)
             (sym (computes u) ∙ cong (interpret {x} {y}) p)
             (sym (computes v) ∙ cong (interpret {y} {z}) q) })
@@ -77,7 +77,7 @@ module _ {ℓ} {A C : Computation {ℓ}} where
       factor = Functor≡ (λ _ → refl) computes
 
       unique : ∀ {x y} (k : D.Hom[ x , y ] → A [ abstractState x , abstractState y ]) →
-        ((u : W [ x , y ]) → k (concreteTransition u) ≡ abstractTransition u) →
+        ((u : B [ x , y ]) → k (concreteTransition u) ≡ abstractTransition u) →
         k ≡ interpret {x} {y}
       unique {x} {y} k law = funExt λ f → PT.rec (Category.isSetHom A _ _)
         (λ { (u , p) → cong k (sym p) ∙ law u ∙ sym (computes u) ∙
@@ -85,6 +85,6 @@ module _ {ℓ} {A C : Computation {ℓ}} where
 
     -- Agreement is also necessary for any such interpretation.
     necessary : (k : ∀ {x y} → fullImage [ x , y ] → A [ abstractState x , abstractState y ]) →
-      (∀ {x y} (u : W [ x , y ]) → k {x} {y} (concreteTransition u) ≡ abstractTransition u) →
+      (∀ {x y} (u : B [ x , y ]) → k {x} {y} (concreteTransition u) ≡ abstractTransition u) →
         isLocallyInjective I
     necessary k law {x} {y} u v p = sym (law u) ∙ cong (k {x} {y}) p ∙ law v

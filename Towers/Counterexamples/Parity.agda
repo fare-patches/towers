@@ -29,7 +29,7 @@ private
     open Implementation I
 
     Aligned : Progress A ℓ-zero → Progress C ℓ-zero → Type₁
-    Aligned P S = (x : W.ob) (T : AcceptableFuture C (concreteState x)) →
+    Aligned P S = (x : B.ob) (T : AcceptableFuture C (concreteState x)) →
       T (Category.id C) → Productive C _ S T →
       (∀ {y z} (f : C [ concreteState x , y ]) (g : C [ y , z ]) →
         T (f ⋆⟨ C ⟩ g) → T f) → Hit I P x T

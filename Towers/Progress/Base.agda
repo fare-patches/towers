@@ -42,8 +42,8 @@ module _ {ℓ} where
     -- progress in a different direction.
     ProgressPreservationFor : Test A → Test C → Type ℓ
     ProgressPreservationFor isProgressA isProgressC =
-      ∀ (x : W.ob) {a} (h : A [ abstractState x , a ]) → isProgressA h →
-      Σ[ y ∈ W.ob ] Σ[ f ∈ W.Hom[ x , y ] ]
+      ∀ (x : B.ob) {a} (h : A [ abstractState x , a ]) → isProgressA h →
+      Σ[ y ∈ B.ob ] Σ[ f ∈ B.Hom[ x , y ] ]
         isProgressC (concreteTransition f) × isProgressA (abstractTransition f)
 
   module ComputationDynamics (X : Computation {ℓ}) (D : Progress X ℓ) where
@@ -63,17 +63,17 @@ module _ {ℓ} where
 
     -- A reachable terminal state must itself be observable.
     TerminationSoundness : Type ℓ
-    TerminationSoundness = (x : W.ob) {z : Category.ob C} →
+    TerminationSoundness = (x : B.ob) {z : Category.ob C} →
       C [ concreteState x , z ] → Q.Terminal z →
       Σ[ oz ∈ Interpretations z ] P.Terminal (abstractLeg ⟅ oz .fst ⟆)
 
     -- Once the source is enabled, every machine prefix must extend
     -- to a transition that makes observable progress at both levels.
     DeadEndFreedom : Type ℓ
-    DeadEndFreedom = (x : W.ob) → P.Enabled (abstractState x) →
+    DeadEndFreedom = (x : B.ob) → P.Enabled (abstractState x) →
       {z : Category.ob C} (f : C [ concreteState x , z ]) →
-      Σ[ y ∈ W.ob ] Σ[ g ∈ C [ z , concreteState y ] ]
-        Σ[ u ∈ W.Hom[ x , y ] ] (concreteTransition u ≡ (f ⋆⟨ C ⟩ g)) ×
+      Σ[ y ∈ B.ob ] Σ[ g ∈ C [ z , concreteState y ] ]
+        Σ[ u ∈ B.Hom[ x , y ] ] (concreteTransition u ≡ (f ⋆⟨ C ⟩ g)) ×
           CC.isProgress (concreteTransition u) × AA.isProgress (abstractTransition u)
 
     -- Here one such transition suffices. The implementation chooses it.
@@ -83,7 +83,7 @@ module _ {ℓ} where
 
     -- Terminality alone supplies no observation witness for the endpoint.
     TerminalObservable : Type ℓ
-    TerminalObservable = (x : W.ob) {z : Category.ob C} →
+    TerminalObservable = (x : B.ob) {z : Category.ob C} →
       C [ concreteState x , z ] → Q.Terminal z → Interpretations z
 
     -- A recovery suffix out of a terminal state cannot make progress.
@@ -95,7 +95,7 @@ module _ {ℓ} where
     -- The recovered meaning must still admit progress, or the prefix
     -- must already have achieved progress at both levels.
     ProgressOrEnabled : Type ℓ
-    ProgressOrEnabled = (x y : W.ob) (u : W.Hom[ x , y ]) →
+    ProgressOrEnabled = (x y : B.ob) (u : B.Hom[ x , y ]) →
       P.Enabled (abstractState x) →
       (CC.isProgress (concreteTransition u)
         × AA.isProgress (abstractTransition {x} {y} u)) ⊎ P.Enabled (abstractState y)
@@ -104,5 +104,5 @@ module _ {ℓ} where
     -- Reflection rules this out. Deciding enabledness supplies an actual
     -- transition when the stuck-state alternative is impossible.
     ReflectsProgress : Type ℓ
-    ReflectsProgress = (x y : W.ob) (f : W.Hom[ x , y ]) →
+    ReflectsProgress = (x y : B.ob) (f : B.Hom[ x , y ]) →
       CC.isProgress (concreteTransition f) → AA.isProgress (abstractTransition {x} {y} f)

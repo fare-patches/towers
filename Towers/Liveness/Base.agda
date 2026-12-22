@@ -32,15 +32,15 @@ module _ {ℓ} where
 
   module _ {A C : Computation {ℓ}} (I : Implementation A C) where
     open Implementation I
-    Hit : Progress A ℓ → (x : W.ob) → AcceptableFuture C (concreteState x) → Type ℓ
+    Hit : Progress A ℓ → (x : B.ob) → AcceptableFuture C (concreteState x) → Type ℓ
     Hit progress x acceptableFuture =
-      Σ[ y ∈ W.ob ] Σ[ f ∈ W.Hom[ x , y ] ]
+      Σ[ y ∈ B.ob ] Σ[ f ∈ B.Hom[ x , y ] ]
         acceptableFuture (concreteTransition f) ×
         isProgress progress (abstractTransition {x} {y} f)
 
     StrongLiveness : Progress A ℓ → Progress C ℓ → Type (ℓ-suc ℓ)
     StrongLiveness abstractProgress concreteProgress =
-      (x : W.ob) (acceptableFuture : AcceptableFuture C (concreteState x)) →
+      (x : B.ob) (acceptableFuture : AcceptableFuture C (concreteState x)) →
       acceptableFuture (Category.id C) →
       Productive C _ concreteProgress acceptableFuture →
       Hit abstractProgress x acceptableFuture

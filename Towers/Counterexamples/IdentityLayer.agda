@@ -116,7 +116,7 @@ noRightUnit : (J : Implementation Bottom Bottom) →
 noRightUnit J put drop =
   let w = put .map ⟅ true ⟆
       y = w .fst .fst .snd
-      z : Implementation.W.ob (restrictedCommaCompose flags J any)
+      z : Implementation.B.ob (restrictedCommaCompose flags J any)
       z = (((false , y) , (λ ())) , tt)
       e = (λ i → put .leg₂ (~ i) ⟅ true ⟆) ∙
           (λ i → drop .leg₂ (~ i) ⟅ z ⟆) ∙

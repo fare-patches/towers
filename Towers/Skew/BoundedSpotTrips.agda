@@ -98,7 +98,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
     (∀ {a} → P (Category.id A {a})) → (∀ {c} → S (Category.id C {c})) →
     BoundedSpotTrip (aligned I) (alignedCorrespondence I) P S
   alignedBoundedSpotTrip P S idsA idsC x = x , Category.id C , idsC ,
-    Category.id A , idsA , V.W.id , Functor.F-id V.awayLeg , Functor.F-id V.homeLeg
+    Category.id A , idsA , V.B.id , Functor.F-id V.awayLeg , Functor.F-id V.homeLeg
 
   -- An aligned implementation can also leave Away untouched.
   alignedStrongSpotTrip : (Q : Test A) → (∀ {x} → Q (Category.id A {x})) →

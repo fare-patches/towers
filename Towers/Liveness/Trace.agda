@@ -73,7 +73,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   open Implementation I
 
   StrongTraceLiveness : Type ℓ
-  StrongTraceLiveness = (x : W.ob) (t : Trace C (concreteState x) concreteProgress) →
+  StrongTraceLiveness = (x : B.ob) (t : Trace C (concreteState x) concreteProgress) →
     Hit I abstractProgress x (Occurs t)
 
   strongTraceLiveness :

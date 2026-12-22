@@ -65,7 +65,7 @@ module _ {ℓ} {A C : Computation {ℓ}} where
     -- A-state as the endpoint directly. Transport f together with
     -- its evidence sf along the reverse of p to get the same choice.
     DirectPrefix : Type ℓ
-    DirectPrefix = Σ[ x ∈ Journey.W.ob I ] step a (Journey.homeState I x)
+    DirectPrefix = Σ[ x ∈ Journey.B.ob I ] step a (Journey.homeState I x)
 
     afterPrefixIso : Iso (AfterPrefix I S a) DirectPrefix
     afterPrefixIso .fun (b , f , sf , x , p) =

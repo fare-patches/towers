@@ -58,7 +58,7 @@ private
   slack : M [ b , c ]
   slack = ≤-sucℕ
 
-  atEnd : Journey.W.ob partial
+  atEnd : Journey.B.ob partial
   atEnd = (c , tt)
 
 unobservable : Journey.Origins partial b → ⊥

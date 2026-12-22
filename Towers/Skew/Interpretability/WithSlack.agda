@@ -62,10 +62,10 @@ private
 -- The choice of upper layer plays no part in either computation.
 module _ {ℓ} {M C : Computation {ℓ}} (L : CrossingPair M C) where
   RealizationContext : Test M → Computation {ℓ}
-  RealizationContext down = Implementation.W (withSlack (realize L) down)
+  RealizationContext down = Implementation.B (withSlack (realize L) down)
 
   ObservationContext : Test M → Computation {ℓ}
-  ObservationContext up = Implementation.W (withOutputSlack (observe L) up)
+  ObservationContext up = Implementation.B (withOutputSlack (observe L) up)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : CrossingPair A M) (L : CrossingPair M C)

@@ -64,7 +64,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   -- Move the switch past g using Excursion.before. All that remains
   -- to translate is the identity at the destination.
   respectsSpanFromIdentities : (E : ExcursionThroughConcrete (aligned I)) →
-    PreservesIdentities E → ∀ {x y} (g : W [ x , y ]) →
+    PreservesIdentities E → ∀ {x y} (g : B [ x , y ]) →
     E .takeHome x y (concreteTransition g) ≡ abstractTransition g
   respectsSpanFromIdentities E ids {x} {y} g =
     cong (E .takeHome x y) (sym (Category.⋆IdR C _)) ∙
@@ -97,7 +97,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
     -- A round trip alone could hide two compensating errors.
     -- This one-way check ties the translation to the span itself.
     -- Apply it to the reversed span to check realization.
-    respectsSpan : ∀ {x y} (g : W [ x , y ]) →
+    respectsSpan : ∀ {x y} (g : B [ x , y ]) →
       observationFromInterpretability .takeHome x y (concreteTransition g)
         ≡ abstractTransition g
     respectsSpan = U.computes
@@ -106,7 +106,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
     uniqueTranslation : ∀ x y
       (translate : C [ concreteState x , concreteState y ] →
                    A [ abstractState x , abstractState y ]) →
-      ((g : W [ x , y ]) → translate (concreteTransition g) ≡ abstractTransition g) →
+      ((g : B [ x , y ]) → translate (concreteTransition g) ≡ abstractTransition g) →
       translate ≡ observationFromInterpretability .takeHome x y
     uniqueTranslation x y = U.unique {x} {y}
 
@@ -160,7 +160,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
     observationFromInterpretability (converseSpan I) write .after
 
   module _ (read : Interpretability I)
-           (T : Functor W W) (δ : NatTrans (𝟙⟨ W ⟩) T) where
+           (T : Functor B B) (δ : NatTrans (𝟙⟨ B ⟩) T) where
     private
       obs = observationFromInterpretability I read
       step : ∀ y → A [ abstractState y , abstractState (T ⟅ y ⟆) ]
@@ -179,7 +179,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
 
     -- The only extra work that the derived interpretation can
     -- report is the specified advance at the destination.
-    respectsSpanWithAdvance : ∀ {x y} (g : W [ x , y ]) →
+    respectsSpanWithAdvance : ∀ {x y} (g : B [ x , y ]) →
       interpretationWithAdvance .takeHome x y (concreteTransition g)
         ≡ abstractTransition g A.⋆ step y
     respectsSpanWithAdvance {y = y} g =
@@ -208,8 +208,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
     observationFromInterpretability I (faithful→ordinary I fj)
   alignedInterpretation = λ (fj : FaithfulInterpretability I) →
     interpretationWithAdvance (faithful→ordinary I fj)
-  alignedAdjunction = λ (fj : FaithfulInterpretability I) (T : Functor W W)
-                        (δ : NatTrans (𝟙⟨ W ⟩) T)
+  alignedAdjunction = λ (fj : FaithfulInterpretability I) (T : Functor B B)
+                        (δ : NatTrans (𝟙⟨ B ⟩) T)
                         (ff : FaithfulInterpretability (converseSpan I)) →
     adjunctionFromInterpretability (faithful→ordinary I fj) T δ
       (faithful→ordinary (converseSpan I) ff)

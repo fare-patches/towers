@@ -1,11 +1,14 @@
 {-
-  In an implementation of A by C, a witness w relates an abstract
-  state abstractState w to a concrete state concreteState w that
-  represents it. A witnessed run projects to abstractTransition
-  and concreteTransition via the functors abstractLeg and concreteLeg.
+  A computation is a category whose objects are states and whose
+  morphisms are transitions between those states.
 
-  Stacking implementations matches their states and transitions
-  in the middle computation by a path pullback.
+  An implementation of A in C is a span A ← B → C. We call B the
+  bridge between the abstract computation A and the concrete
+  computation C. Its two functors are φ (abstractLeg) and j (concreteLeg).
+
+  Each object x of B relates a concrete state j(x) to an abstract
+  state φ(x). Each morphism t of B relates a concrete effect j(t)
+  to its abstract interpretation φ(t).
 -}
 module Towers.Implementation where
 

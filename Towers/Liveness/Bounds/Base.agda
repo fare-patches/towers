@@ -49,9 +49,9 @@ module _ {ℓ} where
     -- Account for the initial slack d and carry the remaining slack e
     -- forward after observing abstract progress.
     BoundedLiveness : Progress A ℓ → Progress C ℓ → Type ℓ
-    BoundedLiveness P Q = (x : W.ob) {c z : Category.ob C}
+    BoundedLiveness P Q = (x : B.ob) {c z : Category.ob C}
       (d : C [ concreteState x , c ]) (f : C [ c , z ]) → isProgress Q f →
-      Σ[ y ∈ W.ob ] Σ[ g ∈ W.Hom[ x , y ] ] Σ[ e ∈ C [ concreteState y , z ] ]
+      Σ[ y ∈ B.ob ] Σ[ g ∈ B.Hom[ x , y ] ] Σ[ e ∈ C [ concreteState y , z ] ]
         ((d ⋆⟨ C ⟩ f) ≡ (concreteTransition g ⋆⟨ C ⟩ e)) ×
           isProgress P (abstractTransition g)
 
@@ -62,7 +62,7 @@ module _ {ℓ} where
 
     -- The chosen observable prefix must occur at an actual segment boundary.
     BoundedStrongLiveness : Progress A ℓ → Progress C ℓ → ℕ → Type ℓ
-    BoundedStrongLiveness P S n = (x : W.ob) {y : Category.ob C}
+    BoundedStrongLiveness P S n = (x : B.ob) {y : Category.ob C}
       {f : C [ concreteState x , y ]}
       (s : Count.Segment C S (concreteState x) (suc n) f) →
       Hit I P x (Count.At C S (concreteState x) s)
@@ -71,7 +71,7 @@ module _ {ℓ} where
     MeasuredStrongLiveness :
       Progress A ℓ → ProgressMeasure C → ℕ → Progress C ℓ → Type ℓ
     MeasuredStrongLiveness P μ t S =
-      (x : W.ob) {n : ℕ} {y : Category.ob C}
+      (x : B.ob) {n : ℕ} {y : Category.ob C}
       {f : C [ concreteState x , y ]}
       (s : Count.Segment C S (concreteState x) n f) → suc t ≤ measure μ f →
       Hit I P x (Count.At C S (concreteState x) s)

@@ -43,8 +43,8 @@ module _ {ℓ} where
       funExt λ i → Functor.F-seq (F i) (f i) (g i)
 
     independent : Implementation (product A) (product C)
-    independent = S.span (product Part.W)
-      (productFunctor Part.W A Part.abstractLeg) (productFunctor Part.W C Part.concreteLeg)
+    independent = S.span (product Part.B)
+      (productFunctor Part.B A Part.abstractLeg) (productFunctor Part.B C Part.concreteLeg)
 
     Ready : (Index → Type ℓ) → Category.ob (product C) → Type ℓ
     Ready selected x = (i : Index) → selected i →
@@ -55,5 +55,5 @@ module _ {ℓ} where
       Part.Interpretations i x → Part.Interpretations i z →
       C i [ x , z ] → Type ℓ
     Observed i (u , p) (v , q) f =
-      Σ[ h ∈ Part.W i [ u , v ] ]
+      Σ[ h ∈ Part.B i [ u , v ] ]
         PathP (λ t → C i [ p t , q t ]) (Part.concreteTransition i h) f

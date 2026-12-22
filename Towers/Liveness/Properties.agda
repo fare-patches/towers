@@ -32,10 +32,10 @@ module _ {ℓ} where
 
       -- A transition from the lower interpretation may start at a state
       -- only path-equal to the upper concrete source.
-      module At (x : VU.W.ob) where
+      module At (x : VU.B.ob) where
         Result : ∀ {m} → VU.concreteState x ≡ m → AcceptableFuture M m → Type ℓ
         Result {m} p T =
-          Σ[ u ∈ VU.W.ob ] Σ[ h ∈ VU.W.Hom[ x , u ] ]
+          Σ[ u ∈ VU.B.ob ] Σ[ h ∈ VU.B.Hom[ x , u ] ]
           Σ[ v ∈ M [ m , VU.concreteState u ] ]
             PathP (λ i → M [ p i , VU.concreteState u ]) (VU.concreteTransition h) v ×
             T v × isProgress P (VU.abstractTransition h)
@@ -51,7 +51,7 @@ module _ {ℓ} where
           Productive M _ Q T → Result p T)
           (λ T r n → exact T (hi x T r n))
 
-      module ObservedFutures (x : VL.W.ob)
+      module ObservedFutures (x : VL.B.ob)
         (T : AcceptableFuture C (VL.concreteState x))
         (root : T (Category.id C))
         (next : Productive C _ R T) where
@@ -59,19 +59,19 @@ module _ {ℓ} where
         -- Use equality of endpoint/transition pairs so we can transport the
         -- upper observation evidence without assuming it is unique.
         Arr = Σ[ m ∈ Category.ob M ] M [ F ⟅ x ⟆ , m ]
-        image : (y : VL.W.ob) → VL.W.Hom[ x , y ] → Arr
+        image : (y : VL.B.ob) → VL.B.Hom[ x , y ] → Arr
         image y f = F ⟅ y ⟆ , Functor.F-hom F {x} {y} f
 
         S : AcceptableFuture M (F ⟅ x ⟆)
-        S {m} u = Σ[ y ∈ VL.W.ob ] Σ[ f ∈ VL.W.Hom[ x , y ] ]
+        S {m} u = Σ[ y ∈ VL.B.ob ] Σ[ f ∈ VL.B.Hom[ x , y ] ]
           T (VL.concreteTransition f) × (image y f ≡ (m , u))
 
         start : S (Category.id M)
-        start = x , Category.id VL.W ,
+        start = x , Category.id VL.B ,
           subst T (sym (Functor.F-id VL.concreteLeg {x})) root ,
            (λ i → _ , Functor.F-id F {x} i)
 
-        Tail : (y : VL.W.ob) → VL.W.Hom[ x , y ] →
+        Tail : (y : VL.B.ob) → VL.B.Hom[ x , y ] →
           AcceptableFuture C (VL.concreteState y)
         Tail y f g = T (VL.concreteTransition f ⋆⟨ C ⟩ g)
 
@@ -88,7 +88,7 @@ module _ {ℓ} where
         step hit u (y , f , tf , eq) with hit y f tf
         ... | z , g , tg , qg = subst Extend eq
           (F ⟅ z ⟆ , Functor.F-hom F {y} {z} g , qg ,
-            (z , (f ⋆⟨ VL.W ⟩ g) , subst T (sym (Functor.F-seq VL.concreteLeg f g)) tg ,
+            (z , (f ⋆⟨ VL.B ⟩ g) , subst T (sym (Functor.F-seq VL.concreteLeg f g)) tg ,
               (λ i → _ , Functor.F-seq F {x} {y} {z} f g i)))
           where
           Extend : Arr → Type ℓ

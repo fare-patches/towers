@@ -28,11 +28,11 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   ... | y , g , k , _ , eq = y , g , k , eq
 
   extendAlong : {isSimple : Test C} → Observability I isSimple →
-    (x : W .ob) {m z : C .ob} (p : concreteState x ≡ m) (h : C [ m , z ]) →
-    Σ[ y ∈ W .ob ] Σ[ g ∈ W [ x , y ] ] Σ[ k ∈ C [ z , concreteState y ] ]
+    (x : B .ob) {m z : C .ob} (p : concreteState x ≡ m) (h : C [ m , z ]) →
+    Σ[ y ∈ B .ob ] Σ[ g ∈ B [ x , y ] ] Σ[ k ∈ C [ z , concreteState y ] ]
       isSimple k × PathP (λ i → C [ p i , concreteState y ]) (concreteTransition g) (h ⋆⟨ C ⟩ k)
   extendAlong {isSimple} ext x {z = z} = J (λ m p → (h : C [ m , z ]) →
-    Σ[ y ∈ W .ob ] Σ[ g ∈ W [ x , y ] ] Σ[ k ∈ C [ z , concreteState y ] ]
+    Σ[ y ∈ B .ob ] Σ[ g ∈ B [ x , y ] ] Σ[ k ∈ C [ z , concreteState y ] ]
       isSimple k × PathP (λ i → C [ p i , concreteState y ]) (concreteTransition g) (h ⋆⟨ C ⟩ k))
     (ext x)
 
@@ -63,13 +63,13 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     (VL.abstractTransition {y} {z} g)
   ... | u , h , t , qt , a with lifting z t (compat t qt)
   ... | v , k , sk , q , b =
-    ((u , v) , sym q) , ((h , g ⋆⟨ VL.W ⟩ k) , match) ,
+    ((u , v) , sym q) , ((h , g ⋆⟨ VL.B ⟩ k) , match) ,
     (s ⋆⟨ C ⟩ VL.concreteTransition k) , combine s _ ss sk ,
     (VL.concreteLeg .F-seq g k ∙ cong (λ r → r ⋆⟨ C ⟩ VL.concreteTransition k) e ∙
      C .⋆Assoc f s (VL.concreteTransition k))
     where
     match : PathP (λ i → M [ p i , q (~ i) ]) (VU.concreteTransition h)
-      (VL.abstractTransition {y} {v} (g ⋆⟨ VL.W ⟩ k))
+      (VL.abstractTransition {y} {v} (g ⋆⟨ VL.B ⟩ k))
     match = stitch M p (sym q) a
       ((λ i → VL.abstractTransition {y} {z} g ⋆⟨ M ⟩ b (~ i)) ▷
         sym (VL.abstractLeg .F-seq {y} {z} {v} g k))
@@ -117,13 +117,13 @@ module _ {ℓ} where
       extend obs (_ , x , f) = meaning (reach obs x f)
 
       independent : ∀ {E} (deterministic : DeterministicObservability E)
-        {z} (x y : W.ob) (f : C [ concreteState x , z ]) (g : C [ concreteState y , z ]) →
+        {z} (x y : B.ob) (f : C [ concreteState x , z ]) (g : C [ concreteState y , z ]) →
         E (extend (deterministic .fst) (z , x , f)) (extend (deterministic .fst) (z , y , g))
       independent (obs , unique) x y f g =
         unique x f (reach obs x f) (reach obs y g)
 
       agrees : ∀ {E} (deterministic : DeterministicObservability E)
-        (idSimple : ∀ {z} → isSimple (Category.id C {z})) (x : W.ob) →
+        (idSimple : ∀ {z} → isSimple (Category.id C {z})) (x : B.ob) →
         E (extend (deterministic .fst) (concreteState x , x , Category.id C)) (abstractState x)
       agrees (obs , unique) idSimple x =
         unique x (Category.id C) (reach obs x (Category.id C))

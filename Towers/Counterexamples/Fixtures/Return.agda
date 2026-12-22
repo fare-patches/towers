@@ -64,7 +64,7 @@ upper = S.span (FullSubcategory Middle Visible)
 private
   module VC = Implementation (upper I⋆ lower)
 
-start : VC.W.ob
+start : VC.B.ob
 start = ((false , tt) , false) , refl
 
 invisible : VC.Interpretations true → ⊥

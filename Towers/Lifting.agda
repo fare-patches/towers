@@ -44,7 +44,7 @@ module Decomposition (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
     StrongRealizabilityForAllTransitions → Convertibility → ◯LocallyTotal D I
   stronglyRealizableConvertible→locallyTotal comp convert x y h =
     bind (comp x h tt*) λ { (z , f , _ , p , q) →
-      fmap (λ { (g , r) → (f ⋆⟨ W ⟩ g) ,
+      fmap (λ { (g , r) → (f ⋆⟨ B ⟩ g) ,
         (Functor.F-seq abstractLeg {x} {z} {y} f g ∙
          cong (λ t → abstractTransition {x} {z} f ⋆⟨ A ⟩ t) r ∙
          whisker (abstractTransition {x} {z} f) p ∙ fromPathP q) })

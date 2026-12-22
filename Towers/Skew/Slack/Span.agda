@@ -89,7 +89,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C)
   -- If we are already at a safe point, we need no advance. This is
   -- how insertLeft in Skew.Slack.Properties inserts an identity layer.
   alreadySafe : (∀ {a} → S (Category.id A {a})) →
-    Journey.W.ob I → Journey.W.ob withSlack
+    Journey.B.ob I → Journey.B.ob withSlack
   alreadySafe ids x =
     (((Journey.homeState I x , x) , Category.id A) , ids)
 
@@ -174,7 +174,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- lift in P records how to reach an observation from z within S.
   -- Unit* imposes no further test on the resulting abstract transition.
   StrongRealizabilityFromSafePoints : Type ℓ
-  StrongRealizabilityFromSafePoints = (x : V.W.ob) {z : C.ob}
+  StrongRealizabilityFromSafePoints = (x : V.B.ob) {z : C.ob}
     (f : C [ V.concreteState x , z ]) →
     Realization P (λ _ → Unit* {ℓ})
       (alreadySafe (converseSpan I) S ids x) f

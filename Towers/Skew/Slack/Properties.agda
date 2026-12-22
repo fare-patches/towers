@@ -84,7 +84,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) where
 
     -- z packages ((a , x) , d) with evidence that P allows d.
     -- Keep x. The home state moves from a to homeState x along d.
-    removeLeft : Functor L.W W
+    removeLeft : Functor L.B B
     removeLeft .F-ob z = z .fst .fst .snd
     removeLeft .F-hom f = f .fst .snd
     removeLeft .F-id = refl
@@ -135,7 +135,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) where
 
     -- Here z packages ((x , c) , d) with evidence that S allows d.
     -- Keep x. Now d goes from awayState x to c.
-    removeRight : Functor R.W W
+    removeRight : Functor R.B B
     removeRight .F-ob z = z .fst .fst .fst
     removeRight .F-hom f = f .fst .fst
     removeRight .F-id = refl

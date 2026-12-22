@@ -40,7 +40,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     PT.rec (A.isSetHom _ _)
       (λ { (h , t , pf , ph) →
         interpretAgrees crossings correspondence ok r o _
-          ((abstractTransition g A.⋆ h) , (g W.⋆ t) ,
+          ((abstractTransition g A.⋆ h) , (g B.⋆ t) ,
            (Functor.F-seq concreteLeg g t ∙ cong (concreteTransition g C.⋆_) pf) ,
            (Functor.F-seq abstractLeg g t ∙ cong (abstractTransition g A.⋆_) ph))
         ∙ cong (abstractTransition g A.⋆_)
@@ -50,7 +50,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     PT.rec (A.isSetHom _ _)
       (λ { (h , t , pf , ph) →
         interpretAgrees crossings correspondence ok r v _
-          ((h A.⋆ abstractTransition g) , (t W.⋆ g) ,
+          ((h A.⋆ abstractTransition g) , (t B.⋆ g) ,
            (Functor.F-seq concreteLeg t g ∙ cong (C._⋆ concreteTransition g) pf) ,
            (Functor.F-seq abstractLeg t g ∙ cong (A._⋆ abstractTransition g) ph))
         ∙ cong (A._⋆ abstractTransition g)
