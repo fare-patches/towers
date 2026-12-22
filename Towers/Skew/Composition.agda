@@ -1,33 +1,31 @@
 {-
-  Two workers independently compress two blocks of data. The upper
-  layer records only the first block as finished, the lower only the
-  second. Neither can reach the other's state without undoing work.
-  Yet each can finish the remaining block and reach the same state.
+  How do we compose two implementations when their crossing points
+  in the middle computation need never coincide?
 
-  A state of the composite bridge records both accounts a and x,
-  a common future z and the work each still has to do to reach it.
-  In rewriting terminology a and x are joinable. Confluence would
-  guarantee joinability for every pair of states reached from a
-  common ancestor. We only need a join for the pair we put in B.
+  Suppose we implement A in M and M in C. The upper and lower
+  implementations may each have their own account of the current
+  state of M. Either may be ahead of the other. If several tasks
+  proceed in parallel, each implementation may be ahead on some
+  and behind on others.
 
-  Once chosen, z can advance but cannot be revised. Each layer must
-  account for the same work whether it catches up before or after
-  that advance. If the next block depends on an input still to come,
-  choosing a z that assumes its value could rule out a legitimate
-  continuation. To keep every choice open, stop short of that input.
+  We reconcile the two accounts by exhibiting a common future
+  in M, together with the transitions by which each can reach it.
+  We call these transitions computational slack.
 
-  Even if each layer uses the same crossing points in both directions,
-  the two layers may stop at different points in the middle computation.
-  The extra work connecting those points is the slack.
+  As the computation proceeds, the common future may advance
+  (in all the different ways that both computations allow)
+  but cannot be revised. From either point of view, the old slack
+  followed by the advance of the common future must equal the
+  local transition followed by the new slack.
 
-  To resume execution, we need to get from the state a supplied by
-  the upper layer to a state x accepted by the lower one. To observe,
-  we need to get from x to a. Each advance must fit its own budget.
-  A common future alone guarantees neither direction.
+  To realize, the upper layer must be able to advance in M to
+  where the lower layer can take over. To observe, the lower
+  layer must be able to advance in M to where the upper layer
+  can take over. Each direction has its own test for admissible slack.
 
-  For a run from realization to observation, the upper layer must
-  account for the initial advance, the work reported by the lower
-  layer and the final advance, in that order.
+  We prove that Observability and Realizability each compose.
+  The crossing points of the composite implementation record
+  the slack in the middle computation.
 -}
 module Towers.Skew.Composition where
 
@@ -52,9 +50,15 @@ module Stack {ℓ} {A M C : Computation {ℓ}}
   open SkewImplementation
   stack : SkewImplementation A C
 
-  -- The middle states are related by a cospan a → z ← x. For
-  -- independent tasks, pair the advances componentwise, even when
-  -- different layers are ahead on different tasks. See Cicala2019.
+  -- The cospan a → z ← x records how the two middle states reach
+  -- a common future z (see Cicala2019). In rewriting terminology,
+  -- a and x are joinable. Confluence would guarantee this for every
+  -- pair reached from a common ancestor. We only need a join for
+  -- the pair we put in the bridge.
+  --
+  -- Choosing z commits us to both advances. If either assumes a
+  -- value for an input still to come, we may rule out a legitimate
+  -- continuation. To keep every choice open, stop short of that input.
   stack .bridgeSpan = composeViaCospan U.bridgeSpan L.bridgeSpan
 
   -- In both directions the machine identifies the lower point first.
