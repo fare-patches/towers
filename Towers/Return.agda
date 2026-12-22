@@ -26,7 +26,6 @@ open import Towers.Test
 
 import Towers.Crossability as Cross
 
-
 -- A return point names a state of the bridge. We need no separate
 -- transition structure on the points, since the bridge supplies it.
 module To {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
@@ -59,10 +58,11 @@ module Between {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
   Returnability : Test Away → Type ℓ
   Returnability S = (x : D) → ReturnabilityFrom S (depart x)
 
-  -- Can we reach a return point, even if we cannot explain the trip?
-  SafePointReachability : Test Away → Type ℓ
-  SafePointReachability S = (x : D) {z : Category.ob Away} →
-    Away [ awayState (depart x) , z ] → Recovery S z
+  -- To come home we must reach a crossing point on the Away side.
+  -- Exchange the computations, keeping the start and end of the run
+  -- in the same order. See Counterexamples.Omission for why reaching
+  -- a return point needn't suffice to explain the trip.
+  SafePointReachability = Cross.Between.SafePointReachability (converseSpan I) depart arrive
 
   -- Both tests apply to the same continuation. We may require, for
   -- instance, no further output and at most a hundred instructions.

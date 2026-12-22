@@ -13,9 +13,10 @@
   we choose an arrival point and a bridge transition. Its effect at
   Home must be exactly the request. Its effect Away must pass Q.
 
-  Reaching a departure point is a separate problem. Departures
-  describes the ways to get to one from the current state at Home,
-  within a given allowance.
+  What if we have already done some work at Home and now want
+  to switch? SafePointReachability lets us advance to a point
+  where we can leave. Only the extra work must pass the test S.
+  We still need a separate explanation of the work already done.
 -}
 module Towers.Crossability where
 
@@ -54,6 +55,14 @@ module Between {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
   open Journey I
   open From I depart public
   open To I arrive public
+
+  -- We started at x and reached z at Home. Where can we cross next?
+  -- In a skew implementation we may have arrived by observation and
+  -- need a realization point to leave. Only states reachable from
+  -- the given starting points matter here. Compare Skew.Totality.
+  SafePointReachability : Test Home → Type ℓ
+  SafePointReachability S = (x : D) {z : Category.ob Home} →
+    Home [ homeState (depart x) , z ] → From.Departures I arrive S z
 
   -- P selects the requests we promise to handle. Apply the modality
   -- to each answer separately so we can also express mere existence.
