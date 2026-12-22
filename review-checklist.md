@@ -27,7 +27,7 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 - [x] [Test](Towers/Test.agda)
 - [x] [Crossability](Towers/Crossability.agda) — Reaching a departure point and carrying out a Home request Away.
 - [x] [Return](Towers/Return.agda) — Returning after work Away, including any permitted continuation.
-- [ ] [Observability](Towers/Observability.agda)
+- [x] [Observability](Towers/Observability.agda)
 - [ ] [Realizability](Towers/Realizability.agda)
 - [ ] [Lifting](Towers/Lifting.agda)
 - [ ] [Paths](Towers/Paths.agda)
