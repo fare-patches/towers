@@ -13,9 +13,9 @@
   (see Towers.Crossability). A bridge state may serve for
   observation (O), realization (R), both or neither.
 
-  A run in B from R to O tells us what the machine did and what it
-  meant for the program. A run from O to R tells us how the machine
-  carried out a request made by the program.
+  A run in B from R to O is a roundtrip from the abstract
+  computation A through the concrete computation C and back.
+  A run in B from O to R is a roundtrip from C through A and back.
 -}
 module Towers.Skew.Base where
 

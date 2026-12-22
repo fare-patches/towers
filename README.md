@@ -43,8 +43,9 @@ This requirement only works if there's a single author or team of coordinated au
 across all layers.
 
 I then introduce a notion of [skew implementation](Towers/Skew.agda)
-that lifts limits of the previous notion when composing multiple implementations
-into towers whose “safe points” needn't align.
+that lifts limits of the previous notion when composing implementations:
+instead of requiring aligned “safe points”, skew implementations support
+arbitrary “crossing points”, where each crossing may carry forward slack.
 An interpretation can then be extracted from the composition of
 Implementations developed by independent teams without coordination.
 
