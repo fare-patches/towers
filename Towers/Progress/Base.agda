@@ -1,7 +1,22 @@
 {-
-  Progress is a property of a computation's transitions. A composite makes
-  progress whenever either factor does. Dynamics relates the progress
-  criteria of two computations connected by an implementation.
+  How can we tell that a computation has made progress?
+
+  The evidence may be in the states, in the transition, or in both.
+  A file transfer may increase a cumulative byte count, emit a
+  packet and return to the same state, or record both. If sending a
+  packet leaves the state unchanged and the computation identifies
+  the send with doing nothing, no progress test can tell them apart.
+
+  We choose what counts as progress at each level. Doing nothing
+  never counts. Once a run has made progress, adding more steps
+  before or after it must preserve that fact.
+
+  Suppose the source program can make progress. Can the machine
+  make progress that also advances the source program? Can it still
+  do so after any machine prefix, counting work already done?
+  ProgressPreservation and DeadEndFreedom ask these two questions.
+  Neither guarantees that the machine will ever take the opportunity.
+  See Towers.Liveness for that question.
 -}
 module Towers.Progress.Base where
 
