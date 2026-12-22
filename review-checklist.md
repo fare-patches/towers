@@ -25,27 +25,25 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 ### Observing and realizing states and transitions
 
 - [x] [Test](Towers/Test.agda)
-- [x] [Crossability](Towers/Crossability.agda) — Reaching a departure point and carrying out a Home request Away.
+- [x] [Crossability](Towers/Crossability.agda) — Revisit TotalCrossability and totalCrossabilityId.
 - [x] [Return](Towers/Return.agda) — Returning after work Away, including any permitted continuation.
-- [x] [Observability](Towers/Observability.agda)
-- [x] [Realizability](Towers/Realizability.agda)
+- [x] [Observability](Towers/Observability.agda) — Revisit TotalObservation.
+- [x] [Realizability](Towers/Realizability.agda) — Revisit TotalRealization.
 - [ ] [Composition](Towers/Composition.agda) — When do observability and weak realizability survive ordinary span composition?
 
 ## 2. Skew implementations
 
 ### The bridge and its observation and realization points
 
-- [x] [Skew.Base](Towers/Skew/Base.agda) — Includes the two crossing spans and their inclusions into the bridge.
-- [x] [Skew.Composition](Towers/Skew/Composition.agda) — Build the composite bridge and its observation and realization points.
+- [x] [Skew.Base](Towers/Skew/Base.agda) — Revisit the two totality definitions.
+- [x] [Skew.Composition](Towers/Skew/Composition.agda) — Revisit the totality composition laws.
 - [ ] [Skew.Comparison](Towers/Skew/Comparison.agda) — Complete a skew roundtrip to a regular run by eliminating slack.
 
-### Slack and totality
+### Slack
 
 - [ ] [Skew.Slack](Towers/Skew/Slack.agda) — Next observation and previous realization, with separate availability and uniqueness laws.
-- [ ] [Comma](Towers/Comma.agda) — Used by skew totality, slack and liveness.
-- [ ] [Skew.Totality](Towers/Skew/Totality.agda) — Choose a departure from every input.
+- [ ] [Comma](Towers/Comma.agda) — Compose departures with one middle transition. Also used by slack and liveness.
 - [ ] [Skew.Slack.Span](Towers/Skew/Slack/Span.agda)
-- [ ] [Skew.Slack.Properties](Towers/Skew/Slack/Properties.agda)
 
 ### Interpretability
 
@@ -55,10 +53,6 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 ### Public interface
 
 - [ ] [Skew](Towers/Skew.agda)
-
-### The category of implementations
-
-- [ ] [Category](Towers/Category.agda)
 
 ## 3. Additional properties (deferred)
 
@@ -81,9 +75,9 @@ Resume at `Progress.Base`. Its definitions have been revised and still need revi
 
 ## 4. Optional reading
 
-### Sequencing advances within one computation
+### Comparing and extending implementations
 
-- [ ] [Experiments.After](Towers/Experiments/After.agda) — Sequence budgeted searches and compare them with Departures.
+- [ ] [Skew.Slack.Properties](Towers/Skew/Slack/Properties.agda) — Optional comparisons with identity layers.
 
 ### Lifting and conversion
 
@@ -120,11 +114,11 @@ The associativity proof here covers the two independent journeys. Associativity 
 
 ### Examples
 
-- [ ] [Examples.Categories](Towers/Examples/Categories.agda)
+- [ ] [Examples.Categories](Towers/Examples/Categories.agda) — Includes the forgetful comparison from Category.
 - [ ] [Examples.ObservationWitnesses](Towers/Examples/ObservationWitnesses.agda)
 - [ ] [Examples.Resumption](Towers/Examples/Resumption.agda)
 - [ ] [Examples.Residual](Towers/Examples/Residual.agda)
-- [ ] [Examples.DisjointSafePoints](Towers/Examples/DisjointSafePoints.agda)
+- [ ] [Examples.DisjointCrossingPoints](Towers/Examples/DisjointCrossingPoints.agda)
 - [ ] [Examples.ObservationPolicies](Towers/Examples/ObservationPolicies.agda)
 
 ### Counterexamples

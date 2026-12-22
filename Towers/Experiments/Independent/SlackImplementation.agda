@@ -4,7 +4,7 @@
   the store, then read slot 3”. Include such plans in both
   journeys, keeping the original computations unchanged.
 
-  For states, Skew.Slack.Span.totalAfterEquiv establishes
+  For states, Skew.Slack.Span.totalCrossabilityEquiv establishes
   totality independently in each direction.
 
   For transitions, we prove here that observability and

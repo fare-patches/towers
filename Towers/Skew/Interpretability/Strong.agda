@@ -5,6 +5,12 @@
   lets us reconstruct them from the machine states, provided we
   know those states admit crossings of the required kinds.
 
+  A machine might run past the last point we can observe.
+  Strong interpretability still accounts for every run between
+  crossings. Observability asks whether we can reach an observation
+  after any run from a realization. TotalObservation asks for a
+  way to reach one from every machine state.
+
   Why also require unique slack? At an interface between layers
   the crossing point includes the intervening work. Even two
   identity layers over a one-bit flag can give different answers

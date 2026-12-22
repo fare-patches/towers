@@ -34,6 +34,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Modalities.Family using (ModalFamily; identityFamily)
 open import Cubical.Modalities.Modality using (Modality)
+open import Cubical.Categories.Span.Base using (idSpan)
 open import Towers.Journey
 open import Towers.Test
 
@@ -45,6 +46,13 @@ module From {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
   -- transition must pass S. The caller may already be at a departure point.
   Departures : Test Home → Category.ob Home → Type ℓ
   Departures S a = Σ[ x ∈ D ] Σ[ p ∈ Home [ a , homeState (depart x) ] ] S p
+
+  -- From every state at Home, choose how to reach a departure
+  -- point within S. This covers even states we cannot reach from
+  -- an earlier crossing. Crossability below asks what requests
+  -- we can carry out once we get there.
+  TotalCrossability : Test Home → Type ℓ
+  TotalCrossability S = ∀ a → Departures S a
 
 module To {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
           {R : Type ℓ} (arrive : R → Journey.B.ob I) where
@@ -68,7 +76,7 @@ module Between {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
   -- We started at x and reached z at Home. Where can we cross next?
   -- In a skew implementation we may have arrived by observation and
   -- need a realization point to leave. Only states reachable from
-  -- the given starting points matter here. Compare Skew.Totality.
+  -- the given starting points matter here. TotalCrossability covers every input.
   CrossingPointReachability : Test Home → Type ℓ
   CrossingPointReachability S = (x : D) {z : Category.ob Home} →
     Home [ homeState (depart x) , z ] → From.Departures I arrive S z
@@ -90,3 +98,9 @@ module Simple {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) =
   Between I (λ x → x) (λ y → y)
 
 open Simple public
+
+module _ {ℓ} (Home : Computation {ℓ}) where
+  -- The identity journey can depart immediately if the test allows it.
+  totalCrossabilityId : (S : Test Home) → (∀ {x} → S (Category.id Home {x})) →
+    TotalCrossability (idSpan Home) S
+  totalCrossabilityId S ids x = x , Category.id Home , ids

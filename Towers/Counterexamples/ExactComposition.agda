@@ -7,7 +7,7 @@
   Two flags can be set independently. The lower layer observes
   at 00 and realizes at 11. The upper layer uses 10 for both.
   Neither pair matches, yet 00 → 10 and 10 → 11 are possible.
-  Towers.Examples.DisjointSafePoints uses those transitions to connect the layers.
+  Towers.Examples.DisjointCrossingPoints uses those transitions to connect the layers.
 
   Here the pullback requires equality. The positive results show
   how to reach a common state by doing extra concrete work below,
@@ -28,7 +28,7 @@ open import Towers.Test
 open import Towers.Realizability using (StrongRealizability; liftAlong)
 open import Towers.Experiments.Independent.Pair
 open import Towers.Experiments.Independent.SpotTrip using (SameStateSpotTrip)
-open import Towers.Skew.Totality using (TotalAfter)
+open import Towers.Crossability using (TotalCrossability)
 
 open JourneyPair
 
@@ -53,8 +53,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     {middle : Test M} {first second combined : Test C} →
     ComposableTests {C = C} first second combined →
     StrongRealizability (converseSpan (observe L)) middle second →
-    TotalAfter (observe U) middle → TotalAfter (observe L) first →
-    TotalAfter (observe composeExact) combined
+    TotalCrossability (observe U) middle → TotalCrossability (observe L) first →
+    TotalCrossability (observe composeExact) combined
   totalObservationExactCompose combine lifting hi lo c with lo c
   ... | v , f , sf with hi (VL.homeState v)
   ... | u , d , sd with lifting v d sd

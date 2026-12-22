@@ -5,8 +5,8 @@
   still say how to finish it and which heap we will then observe.
 
   withSlack keeps the original input, the transition to the crossing
-  point and the crossing itself. totalAfterEquiv says that choosing
-  such a plan at every input is exactly TotalAfter.
+  point and the crossing itself. totalCrossabilityEquiv says that choosing
+  such a plan at every input is exactly TotalCrossability.
 
   For a run starting at a crossing point, we can wait until the run
   ends to choose the extra work. This turns Observability into
@@ -23,7 +23,7 @@ open import Cubical.Foundations.Isomorphism
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
-open import Towers.Crossability using (Departures)
+open import Towers.Crossability using (Departures; TotalCrossability)
 open import Towers.Implementation
 open import Towers.Test
 open import Cubical.Data.Unit using (Unit*; tt*)
@@ -32,7 +32,6 @@ open import Cubical.Categories.Functor.Modal using (SplitSurjectiveOb)
 open import Towers.Observability using (Observability)
 open import Towers.Realizability using (Realization)
 open import Towers.Comma using (restrictedCommaCompose)
-open import Towers.Skew.Totality
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C) where
   -- Compose with the identity after I. The original witness x
@@ -97,8 +96,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C)
 
   -- Choosing a departure at every input is equivalent to choosing
   -- a representative of that input in the span with slack.
-  totalAfterEquiv : TotalAfter I S ≃ SplitSurjectiveOb (Journey.homeLeg withSlack)
-  totalAfterEquiv = equivΠCod λ a → isoToEquiv (invIso (source a))
+  totalCrossabilityEquiv : TotalCrossability I S ≃ SplitSurjectiveOb (Journey.homeLeg withSlack)
+  totalCrossabilityEquiv = equivΠCod λ a → isoToEquiv (invIso (source a))
 
 -- What did the concrete computation do since our last observation?
 --

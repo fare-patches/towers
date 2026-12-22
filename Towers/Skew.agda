@@ -30,9 +30,7 @@ open import Towers.Skew.Comparison public using (module Exact)
 
 -- How far must we advance to reach a crossing point? What information
 -- can we recover if we keep that advance?
-open import Towers.Skew.Totality public
 open import Towers.Skew.Slack.Span public
-open import Towers.Skew.Slack.Properties public
 
 -- How do the slack policy and the endpoints affect what we
 -- can recover from a machine run?

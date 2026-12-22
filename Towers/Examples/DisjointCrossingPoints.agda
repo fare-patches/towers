@@ -20,7 +20,7 @@
   reports a different flag as set. Both can advance to 11, though
   neither can advance to the state reported by the other.
 -}
-module Towers.Examples.DisjointSafePoints where
+module Towers.Examples.DisjointCrossingPoints where
 
 open import Cubical.Foundations.Prelude hiding (lower)
 open import Cubical.Foundations.Equiv using (idEquiv)
@@ -37,7 +37,8 @@ open import Towers.Counterexamples.Fixtures.TwoFlags
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Experiments.Independent.Pair
-open import Towers.Skew.Totality
+open import Towers.Crossability using (TotalCrossability)
+open import Towers.Comma using (totalCrossabilityCompose)
 open import Towers.Experiments.Independent.Trips
 open import Towers.Experiments.Independent.BoundedTrips using (returnabilityCompose; BoundsTranslations; boundsTranslationsCompose)
 import Towers.Experiments.Independent.WithSlack as E
@@ -112,21 +113,21 @@ neitherAllowanceAlone (inr p) = true≢false (sym p)
 
 -- Even an unlimited prefix cannot get from 11 back to 10. Going up
 -- we only encounter 00, which can reach 10 by setting the first flag.
-noUpperCoverage : (S : Test M) → TotalAfter (observe upper) S → ⊥
+noUpperCoverage : (S : Test M) → TotalCrossability (observe upper) S → ⊥
 noUpperCoverage S cover with cover (true , true)
 ... | _ , f , _ = f .snd tt
 
 -- The lower layer reports only 00. It suffices to get from there
 -- to 10. The impossible request to observe 11 never arises.
-observeAll : TotalAfter (observe B.composite) silent
-observeAll = totalAfterCompose (observe lower) (observe upper) {silent} {up}
+observeAll : TotalCrossability (observe B.composite) silent
+observeAll = totalCrossabilityCompose (observe lower) (observe upper) {silent} {up}
   (λ _ → tt , tt , tt)
   (λ _ → tt , first , refl)
 
 -- Going down we only encounter 10. It can reach 11 by setting the
 -- second flag. Requiring this from 00 would exceed the allowance.
-realizeAll : TotalAfter (realize B.composite) silent
-realizeAll = totalAfterCompose (realize upper) (realize lower) {silent} {down}
+realizeAll : TotalCrossability (realize B.composite) silent
+realizeAll = totalCrossabilityCompose (realize upper) (realize lower) {silent} {down}
   (λ _ → tt , tt , tt)
   (λ _ → tt , second , refl)
 

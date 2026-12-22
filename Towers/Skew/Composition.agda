@@ -34,9 +34,10 @@ open import Cubical.Foundations.Isomorphism using (Iso)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Span.Cospan
+open import Towers.Crossability using (Departures)
 open import Towers.Implementation
 open import Towers.Test using (Test; anyTransition)
-open import Towers.Skew.Base using (SkewImplementation; Observability; Realizability)
+open import Towers.Skew.Base using (SkewImplementation; Observability; Realizability; TotalObservation; TotalRealization)
 
 module Stack {ℓ} {A M C : Computation {ℓ}}
              (U : SkewImplementation A M) (L : SkewImplementation M C)
@@ -159,7 +160,35 @@ module Stack {ℓ} {A M C : Computation {ℓ}}
   ... | s , ll′ , u′l′ , ok , eq =
     (s , r , u′l′ , ok) , buildConcreteRoundtripViaAbstract lu u′l′ uu′ ll′ eq , k , sk , e
 
-open Stack public using (observabilityCompose; realizabilityCompose)
+  -- Every machine input must be covered. Only the middle states
+  -- actually reported by L need an observation above. The extra
+  -- work above stays in the composite crossing point.
+  totalObservationFrom : {S : Test C} →
+    (∀ v → Departures U.observe toObservation (L.O.abstractState v)) →
+    TotalObservation L S → TotalObservation stack S
+  totalObservationFrom hi lo c with lo c
+  ... | v , f , sf = (v , hi v) , f , sf
+
+  totalObservationCompose : {S : Test C} →
+    TotalObservation U toObservation → TotalObservation L S → TotalObservation stack S
+  totalObservationCompose {S} hi = totalObservationFrom {S} (λ v → hi (L.O.abstractState v))
+
+  -- Going down, U chooses the middle state. The composite still
+  -- lists the lower crossing first, just as it does on the way up.
+  totalRealizationFrom : {S : Test A} →
+    TotalRealization U S →
+    (∀ r → Departures L.realize toRealization (U.R.concreteState r)) →
+    TotalRealization stack S
+  totalRealizationFrom hi lo a with hi a
+  ... | r , f , sf with lo r
+  ... | s , d , sd = (s , r , d , sd) , f , sf
+
+  totalRealizationCompose : {S : Test A} →
+    TotalRealization U S → TotalRealization L toRealization → TotalRealization stack S
+  totalRealizationCompose {S} hi lo = totalRealizationFrom {S} hi (λ r → lo (U.R.concreteState r))
+
+open Stack public using (observabilityCompose; realizabilityCompose;
+  totalObservationCompose; totalRealizationCompose)
 
 -- Allow any middle transition when no slack policy is specified.
 composeSkew : ∀ {ℓ} {A M C : Computation {ℓ}} →

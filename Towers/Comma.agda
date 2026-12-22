@@ -24,6 +24,11 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Instances.Comma
 import Cubical.Categories.Span.Base as S
 open import Cubical.Categories.Instances.FullSubcategory
+open import Cubical.Foundations.Equiv using (_≃_; equivFun)
+open import Cubical.Foundations.Isomorphism using (iso; isoToEquiv)
+open import Cubical.Data.Sigma
+open import Cubical.Categories.Category using (Category)
+open import Towers.Crossability using (Departures; TotalCrossability)
 open import Towers.Journey
 open import Towers.Test using (Test)
 
@@ -71,3 +76,25 @@ private
 restrictedCommaCompose : ∀ {ℓ} {A M C : Computation {ℓ}} →
   Journey A M → Journey M C → Test M → Journey A C
 restrictedCommaCompose U L S = restrict (commaCompose U L) (λ z → S (z .snd))
+
+-- Travel in either direction, taking U first and L second.
+module _ {ℓ} {A M C : Computation {ℓ}}
+         (U : Journey A M) (L : Journey M C) where
+  private module First = Journey U
+
+  -- A departure through both layers records exactly the two
+  -- departures in sequence, including the evidence for each test.
+  departuresComposeEquiv : (first : Test A) (middle : Test M) (a : Category.ob A) →
+    (Σ[ u ∈ Departures U first a ] Departures L middle (First.awayState (u .fst))) ≃
+    Departures (restrictedCommaCompose U L middle) first a
+  departuresComposeEquiv first middle a = isoToEquiv (iso
+    (λ { ((x , f , sf) , y , d , sd) → (((x , y) , d) , sd) , f , sf })
+    (λ { ((((x , y) , d) , sd) , f , sf) → (x , f , sf) , y , d , sd })
+    (λ _ → refl) (λ _ → refl))
+
+  totalCrossabilityCompose : {first : Test A} {middle : Test M} →
+    TotalCrossability U first →
+    (∀ x → Departures L middle (First.awayState x)) →
+    TotalCrossability (restrictedCommaCompose U L middle) first
+  totalCrossabilityCompose {first} {middle} start finish a =
+    equivFun (departuresComposeEquiv first middle a) (start a , finish (start a .fst))

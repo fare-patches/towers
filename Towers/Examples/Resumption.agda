@@ -36,7 +36,7 @@ open import Towers.Realizability using (weaklyRealizableId)
 open import Towers.Return using (returnableId)
 open import Towers.Test using (Test)
 open import Towers.Experiments.Independent.SpotTrip
-open import Towers.Skew.Totality
+open K using (TotalObservation)
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Counterexamples.Fixtures.Events using (Silent; Events)
 

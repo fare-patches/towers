@@ -24,6 +24,8 @@ module Towers.Observability where
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
+open import Cubical.Categories.Span.Base using (converseSpan)
+open import Towers.Crossability using (TotalCrossability)
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Return
@@ -31,6 +33,11 @@ open import Towers.Return
 -- After running the machine, return to the abstract computation.
 Observability : ∀ {ℓ} {A C : Computation {ℓ}} → Implementation A C → Test C → Type ℓ
 Observability = Returnability
+
+-- From any concrete state, reach a point we can observe within
+-- the given budget. There is no previous run to explain here.
+TotalObservation : ∀ {ℓ} {A C : Computation {ℓ}} → Implementation A C → Test C → Type ℓ
+TotalObservation I = TotalCrossability (converseSpan I)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open Implementation I

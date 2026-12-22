@@ -25,6 +25,7 @@ open import Cubical.Categories.Span.Base using (converseSpan)
 open import Cubical.Categories.Span.Map using (module InducedSpan)
 open import Towers.Implementation
 import Towers.Return as Return
+open import Towers.Crossability using (TotalCrossability)
 
 record SkewImplementation {ℓ} (A C : Computation {ℓ}) : Type (ℓ-suc ℓ) where
   no-eta-equality
@@ -85,6 +86,11 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I
   module Observe = Return.Between bridgeSpan realizeAt observeAt
   module Realize = Return.Between (converseSpan bridgeSpan) observeAt realizeAt
+
+  -- These searches start anywhere. The two roundtrips below
+  -- start at a specified crossing and must account for the run.
+  TotalObservation = TotalCrossability (SkewImplementation.observe I)
+  TotalRealization = TotalCrossability (SkewImplementation.realize I)
 
   Observability = Observe.Returnability
   Realizability = Realize.Returnability

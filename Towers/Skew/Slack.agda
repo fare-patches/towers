@@ -10,7 +10,9 @@
   includes the crossing point, the transition and the evidence
   that it passes its test.
 
-  TotalRealization in Skew.Totality asks a different question.
+  The first half of TotalSlack is TotalObservation. The second
+  looks for a past realization from a given concrete state.
+  TotalRealization in Skew.Base asks a different question.
   Starting at an abstract state, can we advance to a realization?
 -}
 module Towers.Skew.Slack where

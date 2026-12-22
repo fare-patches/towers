@@ -32,6 +32,10 @@ open import Towers.Return using (Returnability; returnableId)
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open Implementation I
 
+  -- From any abstract state, advance within budget to a state
+  -- we can realize. No particular representation is prescribed.
+  TotalRealization = Cross.TotalCrossability I
+
   -- Exchange Home and Away to return from abstract execution.
   Realizability = Returnability (converseSpan I)
 
