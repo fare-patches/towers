@@ -20,7 +20,7 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Realizability.Base using (WeakRealizability)
 open import Towers.Observation.Base using (Observability)
-open import Towers.Structural using (SplitTotal)
+open import Cubical.Categories.Functor.Modal using (SplitSurjectiveOb)
 open import Towers.Examples.Fixtures.Chain
 
 private
@@ -62,7 +62,8 @@ private
   endRank b = zero-≤
   endRank c = ≤-refl
 
-bothTotal : SplitTotal upper × SplitTotal lower
+bothTotal : SplitSurjectiveOb (Implementation.abstractLeg upper) ×
+            SplitSurjectiveOb (Implementation.abstractLeg lower)
 bothTotal = (λ x → x , refl) , (λ x → x , refl)
 
 upperPrefix : WeakRealizability upper

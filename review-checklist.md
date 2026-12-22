@@ -16,7 +16,8 @@ We are revisiting it after the switch to a shared bridge.
 
 - [x] [Journey](Towers/Journey.agda)
 - [x] [Implementation](Towers/Implementation.agda)
-- [ ] [Structural](Towers/Structural.agda) — The header still uses `O` for the bridge. Check the notation against `A ← B → C`.
+
+Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 ### Interpreting concrete runs
 

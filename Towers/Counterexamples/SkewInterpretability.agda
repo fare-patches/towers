@@ -39,7 +39,7 @@ private
   module B = Budgeted layer layer any any
   flagCorrespondence = compositeCorrespondence layer layer any any rel rel
 
-  open DirectionalSkewView B.composite using (R)
+  open DirectionalSkewView B.composite using (R; O)
   -- The same triples serve in both directions. The first state
   -- is the input and the second is the output.
   unset changed : R.ob
@@ -63,13 +63,14 @@ private
   setFlag : R.ob
   setFlag = (((true , true) , (λ x → x)) , tt)
 
-open import Towers.Structural using (Injectivity)
+open import Cubical.Categories.Span.Relation using (LeftUnique)
 open import Cubical.Foundations.Equiv using (invEq)
+open import Cubical.Categories.Functor.Base using (Functor)
 
-realizationAmbiguous : Injectivity (realize B.composite) → ⊥
+realizationAmbiguous : LeftUnique (realize B.composite) → ⊥
 realizationAmbiguous agree = true≢false (agree setFlag changed refl)
 
-observationAmbiguous : Injectivity (S.converseSpan (observe B.composite)) → ⊥
+observationAmbiguous : LeftUnique (S.converseSpan (observe B.composite)) → ⊥
 observationAmbiguous agree = true≢false (agree changed unset refl)
 
 -- Identity slack gives strong interpretability. Composing with
@@ -93,10 +94,10 @@ noRealizationLift ((f , _) , _) = f tt
 noObservationLift : DirectionalSkewView.O B.composite [ changed , unset ] → ⊥
 noObservationLift ((_ , f) , _) = f tt
 
-realizationNotFullyFaithful : Ordinary.isFullyFaithful (realize B.composite) → ⊥
+realizationNotFullyFaithful : Functor.isFullyFaithful R.concreteLeg → ⊥
 realizationNotFullyFaithful ff = noRealizationLift (invEq (_ , ff setFlag changed) (Category.id Bottom {true}))
 
-observationNotFullyFaithful : Ordinary.isFullyFaithful (S.converseSpan (observe B.composite)) → ⊥
+observationNotFullyFaithful : Functor.isFullyFaithful O.concreteLeg → ⊥
 observationNotFullyFaithful ff = noObservationLift (invEq (_ , ff changed unset) (Category.id Bottom {false}))
 
 import Towers.Skew.Interpretability.StrongComposition as Interface

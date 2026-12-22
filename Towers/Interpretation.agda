@@ -14,15 +14,11 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span.Relation as R
 open import Towers.Implementation
-open import Towers.Structural using (isLocallyInjective; isFull)
 
 module _ {ℓ} {A C : Computation {ℓ}} where
   module Meaning (I : Implementation A C) where
     open Implementation I
-    open Functor hiding (isFaithful; isFullyFaithful; isFull)
-
-    faithful→locallyInjective : Functor.isFaithful concreteLeg → isLocallyInjective I
-    faithful→locallyInjective = R.faithfulRight→locallyLeftUnique I
+    open Functor
 
     -- Factor j through its full image. The first functor is the identity
     -- on objects and the second is fully faithful. Distinct witnesses
@@ -38,7 +34,7 @@ module _ {ℓ} {A C : Computation {ℓ}} where
     factorization : include ∘F project ≡ concreteLeg
     factorization = Functor≡ (λ _ → refl) (λ _ → refl)
 
-    module Descent (full : isFull I) (agree : isLocallyInjective I) where
+    module Descent (full : isFull concreteLeg) (agree : R.isLocallyLeftUnique I) where
       module D = Category fullImage
 
       -- All lifts project to the same abstract transition. We can
@@ -86,5 +82,5 @@ module _ {ℓ} {A C : Computation {ℓ}} where
     -- Agreement is also necessary for any such interpretation.
     necessary : (k : ∀ {x y} → fullImage [ x , y ] → A [ abstractState x , abstractState y ]) →
       (∀ {x y} (u : B [ x , y ]) → k {x} {y} (concreteTransition u) ≡ abstractTransition u) →
-        isLocallyInjective I
+        R.isLocallyLeftUnique I
     necessary k law {x} {y} u v p = sym (law u) ∙ cong (k {x} {y}) p ∙ law v

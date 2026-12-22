@@ -21,11 +21,9 @@ open import Cubical.Categories.Instances.PathPullback
 open import Cubical.Categories.Span.Bicategory using (Spans)
 open import Cubical.WildCat.Bicategory.Decorated using (Decoration)
 open import Towers.Implementation
-open import Towers.Structural using
-  (Injectivity; fullId; fullCompose; locallyInjectiveId; locallyInjectiveCompose
-  ; forgetChoice; fullyFaithful→splitFull; fullyFaithful→faithful)
-open import Towers.Structural public using (fullyFaithfulId; fullyFaithfulCompose)
-open import Towers.Interpretation using (module Meaning)
+open import Cubical.Categories.Functor.Properties using (isFullyFaithful→Full; isFullyFaithful→Faithful)
+import Cubical.Categories.Span.Relation as R
+open import Cubical.Modalities.Family using (propTruncFamily)
 
 open import Towers.Interpretability.Base
 
@@ -34,61 +32,55 @@ module _ {ℓ} where
     A M C : Computation {ℓ}
 
   weakInterpretabilityId : WeakInterpretability (idImpl A)
-  weakInterpretabilityId {A = A} = fullId {A = A}
+  weakInterpretabilityId {A = A} = R.TotalityLaws.locallyRightTotalId propTruncFamily {A = A}
 
   weakInterpretabilityCompose : (U : Implementation A M) (L : Implementation M C) →
     WeakInterpretability U → WeakInterpretability L → WeakInterpretability (U I⋆ L)
-  weakInterpretabilityCompose = fullCompose
+  weakInterpretabilityCompose = R.TotalityLaws.locallyRightTotalCompose propTruncFamily
 
   interpretabilityId : Interpretability (idImpl A)
-  interpretabilityId {A = A} = fullId {A = A} , locallyInjectiveId {A = A}
+  interpretabilityId {A = A} = weakInterpretabilityId {A = A} , R.locallyLeftUniqueId {A = A}
 
   interpretabilityCompose : (U : Implementation A M) (L : Implementation M C) →
     Interpretability U → Interpretability L → Interpretability (U I⋆ L)
   interpretabilityCompose U L (u , a) (l , b) =
-    fullCompose U L u l , locallyInjectiveCompose U L a b
+    weakInterpretabilityCompose U L u l , R.locallyLeftUniqueCompose U L a b
 
   faithful→ordinary : (I : Implementation A C) →
     FaithfulInterpretability I → Interpretability I
   faithful→ordinary I ff =
-    forgetChoice I (fullyFaithful→splitFull I ff) ,
-    Meaning.faithful→locallyInjective I (fullyFaithful→faithful I ff)
+    isFullyFaithful→Full {F = concreteLeg} ff ,
+    R.faithfulRight→locallyLeftUnique I (isFullyFaithful→Faithful {F = concreteLeg} ff)
+    where open Implementation I
 
-  fullEmbeddingId : isFullEmbedding (idImpl A)
-  fullEmbeddingId .fst x y = idEquiv _ .snd
-  fullEmbeddingId {A = A} .snd = fullyFaithfulId {A = A}
+  strongInterpretabilityId : StrongInterpretability (idImpl A)
+  strongInterpretabilityId .fst x y = idEquiv _ .snd
+  strongInterpretabilityId .snd x y = idEquiv _ .snd
 
-  fullEmbeddingCompose : (U : Implementation A M) (L : Implementation M C) →
-    isFullEmbedding U → isFullEmbedding L → isFullEmbedding (U I⋆ L)
-  fullEmbeddingCompose U L hi lo =
+  strongInterpretabilityCompose : (U : Implementation A M) (L : Implementation M C) →
+    StrongInterpretability U → StrongInterpretability L →
+    StrongInterpretability (U I⋆ L)
+  strongInterpretabilityCompose U L hi lo =
     isEmbedding-∘ (lo .fst) (P.embedding₂ (hi .fst)) ,
-    fullyFaithfulCompose U L (hi .snd) (lo .snd)
+    R.fullyFaithfulRightCompose U L (hi .snd) (lo .snd)
     where module P = PathPullback (Implementation.concreteLeg U) (Implementation.abstractLeg L)
 
   strong→faithful : (I : Implementation A C) →
     StrongInterpretability I → FaithfulInterpretability I
   strong→faithful I = snd
 
-  strongInterpretabilityId : StrongInterpretability (idImpl A)
-  strongInterpretabilityId {A = A} = fullEmbeddingId {A = A}
-
-  strongInterpretabilityCompose : (U : Implementation A M) (L : Implementation M C) →
-    StrongInterpretability U → StrongInterpretability L →
-    StrongInterpretability (U I⋆ L)
-  strongInterpretabilityCompose = fullEmbeddingCompose
-
   faithfulInterpretabilityId : FaithfulInterpretability (idImpl A)
-  faithfulInterpretabilityId {A = A} = fullyFaithfulId {A = A}
+  faithfulInterpretabilityId x y = idEquiv _ .snd
 
   faithfulInterpretabilityCompose : (U : Implementation A M) (L : Implementation M C) →
     FaithfulInterpretability U → FaithfulInterpretability L → FaithfulInterpretability (U I⋆ L)
-  faithfulInterpretabilityCompose = fullyFaithfulCompose
+  faithfulInterpretabilityCompose = R.fullyFaithfulRightCompose
 
   observationUnique : (I : Implementation A C) → isEmbedding (Implementation.concreteState I) →
     (c : Category.ob C) → isProp (Implementation.Interpretations I c)
   observationUnique I h = isEmbedding→hasPropFibers h
 
-  embedding→injective : (I : Implementation A C) → isEmbedding (Implementation.concreteState I) → Injectivity I
+  embedding→injective : (I : Implementation A C) → isEmbedding (Implementation.concreteState I) → R.LeftUnique I
   embedding→injective I h x y e = cong (Functor.F-ob (Implementation.abstractLeg I))
     (isEmbedding→Inj h x y e)
 

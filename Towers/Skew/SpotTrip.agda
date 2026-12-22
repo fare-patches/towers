@@ -31,7 +31,7 @@ open import Towers.Skew.Pair
 open import Towers.Skew.Slack using (identitySlack)
 open import Towers.Skew.Trips
 open import Towers.Skew.Excursion using (Excursion)
-open import Towers.Structural using (SplitTotal)
+open import Cubical.Categories.Functor.Modal using (SplitSurjectiveOb)
 
 open CrossingPair
 
@@ -134,7 +134,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : CrossingPair Home Away) wher
   -- the identity between the two witnesses. small bounds that translation
   -- for every matching pair, though we only use it at the chosen one.
   strongSpotTripFromExcursion : (E : Excursion I) (Q : Test Home) →
-    SplitTotal (coming I) →
+    SplitSurjectiveOb Coming.awayLeg →
     (∀ x y (p : Coming.awayState y ≡ Going.awayState x) →
       Q (Excursion.takeHome E x y
         (subst (λ a → Away [ Going.awayState x , a ]) (sym p) (Category.id Away)))) →

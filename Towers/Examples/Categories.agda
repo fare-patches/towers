@@ -32,8 +32,8 @@ open import Cubical.WildCat.Bicategory.Decorated
 open import Cubical.WildCat.Bicategory.Homotopy
 open import Towers.Category using (module Forgetful)
 open import Towers.Interpretability.Properties using (interpretabilityDecoration)
-open import Towers.Structural
-  using (splitTotalDecoration; splitLocallyTotalDecoration)
+open import Cubical.Categories.Span.Relation using (SplitLeftTotal; module TotalityLaws)
+open import Cubical.Modalities.Family using (identityFamily)
 open import Towers.Test using (SimpleComputation)
 open import Towers.Observation.Composition
   using (observableAndStronglyRealizableDecoration)
@@ -60,10 +60,18 @@ module _ {ℓ : Level} where
   ObservableAndStronglyRealizableCategory =
     homotopyCategory ObservableAndStronglyRealizableBicategory
 
+  private
+    open TotalityLaws identityFamily
+    -- Choose a representative for each abstract state. Only this
+    -- example combines these choices with the library's chosen lifts.
+    representatives : Decoration (Spans ℓ ℓ) (λ X → X) (λ _ _ → SplitLeftTotal)
+    representatives .Decoration.id₁ᴰ A = leftTotalId {A = A}
+    representatives .Decoration.comp₁ᴰ _ _ _ {U} {L} = leftTotalCompose U L
+
   TotalLocallyTotalBicategory :
     WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
   TotalLocallyTotalBicategory =
-    Forgetful.bicategory (splitTotalDecoration ×ᴰ splitLocallyTotalDecoration)
+    Forgetful.bicategory (representatives ×ᴰ L.liftsDecoration)
 
   TotalLocallyTotalCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
   TotalLocallyTotalCategory =

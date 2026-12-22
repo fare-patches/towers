@@ -13,7 +13,7 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Realizability.Base
 open import Towers.Paths
-open import Towers.Structural using (SplitFull)
+open import Cubical.Categories.Functor.Modal using (SplitFull)
 open import Towers.Observation.Base
 
 open Category
@@ -86,7 +86,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
     T.returnability→safePointReachability {alignedCorrespondence I} {S} (toShared I {S} travel)
 
   safePointReachability→returnability :
-    SplitFull I → SafePointReachability I S → Returnability I S
+    SplitFull awayLeg → SafePointReachability I S → Returnability I S
   safePointReachability→returnability chooseLift reach =
     fromShared I {S} (T.safePointReachability→returnability {alignedCorrespondence I} {S}
       (λ x y f → let g , p = chooseLift x y f in homeTransition g , g , p , refl) reach)

@@ -14,7 +14,7 @@ open import Cubical.Modalities.Family
   using (ModalFamily; identityFamily; propTruncFamily)
 open import Cubical.Modalities.Modality using (Modality)
 open import Towers.Implementation
-open import Towers.Structural using (◯Total; ◯LocallyTotal)
+open import Cubical.Categories.Functor.Modal using (◯SurjectiveOb; ◯Full)
 open import Towers.Realizability.Base
   using (Realization; module ModalStrongRealizability)
 
@@ -25,7 +25,7 @@ module Decomposition (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
   open ModalFamily D using (bind; fmap)
   open Modality (ModalFamily.modalityAt D {ℓ}) using (◯)
 
-  locallyTotal→convertible : ◯LocallyTotal D I → Convertibility
+  locallyTotal→convertible : ◯Full D abstractLeg → Convertibility
   locallyTotal→convertible locallyTotal x y p =
     locallyTotal x y (subst (λ a → A [ abstractState x , a ]) p (Category.id A))
 
@@ -41,7 +41,7 @@ module Decomposition (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
        Category.⋆IdR A f ∙ sym (substRefl {B = λ d → A [ a , d ]} f))
 
   stronglyRealizableConvertible→locallyTotal :
-    StrongRealizabilityForAllTransitions → Convertibility → ◯LocallyTotal D I
+    StrongRealizabilityForAllTransitions → Convertibility → ◯Full D abstractLeg
   stronglyRealizableConvertible→locallyTotal comp convert x y h =
     bind (comp x h tt*) λ { (z , f , _ , p , q) →
       fmap (λ { (g , r) → (f ⋆⟨ B ⟩ g) ,
@@ -51,7 +51,7 @@ module Decomposition (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
         (convert z y p) }
 
   totalLocallyTotal→stronglyRealizableForAllTransitions :
-    ◯Total D I × ◯LocallyTotal D I → StrongRealizabilityForAllTransitions
+    ◯SurjectiveOb D abstractLeg × ◯Full D abstractLeg → StrongRealizabilityForAllTransitions
   totalLocallyTotal→stronglyRealizableForAllTransitions (total , local) x {a} h _ =
     bind (total a) λ { (y , p) →
       subst (λ b → (u : A [ abstractState x , b ]) →
@@ -60,10 +60,10 @@ module Decomposition (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
                        (local x y u)) h }
 
   decomposition :
-    ((◯Total D I × ◯LocallyTotal D I) →
-      ◯Total D I × StrongRealizabilityForAllTransitions × Convertibility) ×
-    ((◯Total D I × StrongRealizabilityForAllTransitions × Convertibility) →
-      ◯Total D I × ◯LocallyTotal D I)
+    ((◯SurjectiveOb D abstractLeg × ◯Full D abstractLeg) →
+      ◯SurjectiveOb D abstractLeg × StrongRealizabilityForAllTransitions × Convertibility) ×
+    ((◯SurjectiveOb D abstractLeg × StrongRealizabilityForAllTransitions × Convertibility) →
+      ◯SurjectiveOb D abstractLeg × ◯Full D abstractLeg)
   decomposition .fst w = w .fst ,
     totalLocallyTotal→stronglyRealizableForAllTransitions w ,
     locallyTotal→convertible (w .snd)

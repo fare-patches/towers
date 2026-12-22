@@ -105,9 +105,9 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
   -- Lifting a transition only needs full faithfulness above.
   -- Keep the lower transition and the commuting square unchanged.
-  fullyFaithfulWithSlack : Ordinary.isFullyFaithful (realize U) →
-    Ordinary.isFullyFaithful (S.converseSpan (observe U)) →
-    Ordinary.isFullyFaithful realizationWithSlack × Ordinary.isFullyFaithful observationWithSlack
+  fullyFaithfulWithSlack : isFullyFaithful Upper.R.concreteLeg →
+    isFullyFaithful Upper.O.concreteLeg →
+    isFullyFaithful retainDown × isFullyFaithful retainUp
   fullyFaithfulWithSlack r o .fst (((x , y) , d) , _) (((x' , y') , e) , _) =
     Σ-cong-equiv-fst
       {B = λ w → (d ⋆⟨ M ⟩ Lower.R.abstractTransition (w .snd)) ≡ (w .fst ⋆⟨ M ⟩ e)}

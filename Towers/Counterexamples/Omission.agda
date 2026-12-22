@@ -13,8 +13,7 @@ import Cubical.HITs.PropositionalTruncation as PT
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
 open import Towers.Implementation using (Implementation)
-open import Towers.Interpretability using (isFullyFaithful)
-open import Towers.Structural
+open import Cubical.Categories.Functor.Properties using (isFullyFaithful→Full)
 open import Towers.Observation using (SafePointReachability; Observability)
 open import Towers.Counterexamples.Fixtures.Events
 
@@ -28,15 +27,14 @@ private
   silentOnly : Implementation Silent Events
   silentOnly = S.span Silent 𝟙⟨ Silent ⟩ includeId
 
-faithful : isFaithful silentOnly
+faithful : Functor.isFaithful includeId
 faithful _ _ _ _ _ = refl
 
-missing : isFull silentOnly → ⊥
+missing : Functor.isFull includeId → ⊥
 missing all = PT.rec isProp⊥ (λ w → true≢false (w .snd)) (all tt tt false)
 
-notFullyFaithful : isFullyFaithful silentOnly → ⊥
-notFullyFaithful h = missing (forgetChoice silentOnly
-  (fullyFaithful→splitFull silentOnly h))
+notFullyFaithful : Functor.isFullyFaithful includeId → ⊥
+notFullyFaithful h = missing (isFullyFaithful→Full {F = includeId} h)
 
 -- No continuation can undo the missing event.
 safePointReachable : SafePointReachability silentOnly (λ _ → Unit)

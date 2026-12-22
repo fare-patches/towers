@@ -39,7 +39,7 @@ open import Towers.Implementation
 open import Towers.Test
 open import Cubical.Data.Unit using (Unit*; tt*)
 open import Cubical.Categories.Span.Base using (converseSpan; idSpan)
-open import Towers.Structural using (SplitTotal; SplitSurjective)
+open import Cubical.Categories.Functor.Modal using (SplitSurjectiveOb)
 open import Towers.Observation.Base using (Observability)
 open import Towers.Realizability.Base using (Realization)
 open import Towers.Skew.Pair
@@ -116,29 +116,27 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C)
         in (((p (~ i) , x) , d .fst) , d .snd) , λ j → p (~ i ∨ j)
 
   -- TotalAfter asks how to advance and which witness to use next.
-  -- SplitTotal asks for a witness right here. In withSlack, that
+  -- SplitSurjectiveOb asks for a choice at each state. In withSlack, that
   -- witness contains both answers. Repackaging them is reversible.
   -- At each input, source and afterPrefixIso identify the stored
   -- plan with Skew.Slack.After applied to the original witnesses.
   -- Thus alreadySafe corresponds to now. See Skew.Slack for bind.
-  totalAfterEquiv : TotalAfter I S ≃ SplitTotal withSlack
+  totalAfterEquiv : TotalAfter I S ≃ SplitSurjectiveOb (Journey.homeLeg withSlack)
   totalAfterEquiv = equivΠCod λ a →
     isoToEquiv (compIso (afterPrefixIso I S a) (invIso (source a)))
 
--- Read both spans in the implementation direction A → C.
--- Realization chooses a witness for each abstract input. Observation
--- chooses one for each concrete input, hence surjectivity once we
--- turn the observation span around after absorbing the slack.
+-- Home is abstract for realization and concrete for observation.
+-- In each direction choose a departure for every state at home.
 module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
   open CrossingPair
 
   realizationEquiv : (S : Test A) →
-    TotalRealization I S ≃ SplitTotal (withSlack (realize I) S)
+    TotalRealization I S ≃ SplitSurjectiveOb (Journey.homeLeg (withSlack (realize I) S))
   realizationEquiv = totalAfterEquiv (realize I)
 
   observationEquiv : (S : Test C) →
     TotalObservation I S ≃
-    SplitSurjective (converseSpan (withSlack (observe I) S))
+    SplitSurjectiveOb (Journey.homeLeg (withSlack (observe I) S))
   observationEquiv = totalAfterEquiv (observe I)
 
 -- What did the concrete computation do since our last observation?

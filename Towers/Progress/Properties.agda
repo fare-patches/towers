@@ -20,7 +20,7 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Realizability
 open import Towers.Observation.Base using (Observability)
-open import Towers.Structural using (SplitFull)
+open import Cubical.Categories.Functor.Modal using (SplitFull)
 open import Towers.Progress.Base
 
 module _ {ℓ} where
@@ -162,7 +162,7 @@ module _ {ℓ} where
       VU.Interpretations m × VU.Interpretations n ×
       Progress.isProgress DM f
 
-    progressPreservingCompose : SplitFull U → Upper.ReflectsProgress →
+    progressPreservingCompose : SplitFull VU.concreteLeg → Upper.ReflectsProgress →
       Upper.ProgressPreservation →
       ProgressPreservationFor L ObservedProgress (Progress.isProgress DC) →
       Composite.ProgressPreservation
@@ -181,7 +181,7 @@ module _ {ℓ} where
 
     -- The terminal witness identifies the endpoint. We still need a
     -- transition in the lower apex to interpret the concrete prefix.
-    terminationSoundCompose : SplitFull L → Upper.TerminationSoundness →
+    terminationSoundCompose : SplitFull VL.concreteLeg → Upper.TerminationSoundness →
       Lower.TerminationSoundness → Composite.TerminationSoundness
     terminationSoundCompose full hi lo ((x , y) , p) {z} f stop
       with lo y f stop

@@ -17,7 +17,9 @@ open import Cubical.Data.Sigma using (_,_)
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
 open import Towers.Interpretability using (Interpretability; FaithfulInterpretability; WeakInterpretability)
-open import Towers.Structural
+open import Cubical.Categories.Span.Relation using (isLocallyLeftUnique)
+open import Cubical.Categories.Functor.Properties using (isFullyFaithful→Faithful)
+open import Cubical.HITs.PropositionalTruncation using (∣_∣₁)
 open import Towers.Interpretation using (module Meaning)
 open import Towers.Counterexamples.Fixtures.Events
 
@@ -35,13 +37,13 @@ private
 -- anything in the abstract computation.
 silentEvent = S.span Events erase 𝟙⟨ Events ⟩
 
-silentEventFullyFaithful : isFullyFaithful silentEvent
+silentEventFullyFaithful : Functor.isFullyFaithful (S.Span.right silentEvent)
 silentEventFullyFaithful _ _ = idEquiv _ .snd
 
-full : isFull ambiguous
-full = forgetChoice ambiguous (λ _ _ _ → true , refl)
+full : Functor.isFull erase
+full _ _ _ = ∣ true , refl ∣₁
 
-ambiguousMeaning : isLocallyInjective ambiguous → ⊥
+ambiguousMeaning : isLocallyLeftUnique ambiguous → ⊥
 ambiguousMeaning d = true≢false (d true false refl)
 
 private
@@ -51,12 +53,12 @@ private
 nonfaithful : Functor.isFaithful erase → ⊥
 nonfaithful faithful = true≢false (faithful tt tt true false refl)
 
-locallyInjective : isLocallyInjective agreed
+locallyInjective : isLocallyLeftUnique agreed
 locallyInjective _ _ _ = refl
 
 -- Fullness and agreement still allow distinct lifts.
-notFullyFaithful : isFullyFaithful agreed → ⊥
-notFullyFaithful h = nonfaithful (fullyFaithful→faithful agreed h)
+notFullyFaithful : Functor.isFullyFaithful erase → ⊥
+notFullyFaithful h = nonfaithful (isFullyFaithful→Faithful {F = erase} h)
 
 interpretation = Meaning.Descent.meaning agreed full locallyInjective
 

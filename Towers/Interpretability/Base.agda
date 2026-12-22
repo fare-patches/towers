@@ -35,8 +35,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Functions.Embedding using (isEmbedding)
 open import Cubical.Categories.Functor.Base using (Functor)
 open import Towers.Implementation
-open import Towers.Structural using (isFull; isLocallyInjective)
-open import Towers.Structural public using (isFullyFaithful)
+open import Cubical.Categories.Span.Relation using (isLocallyLeftUnique)
 
 module _ {ℓ} where
   private variable
@@ -44,24 +43,24 @@ module _ {ℓ} where
 
   -- A lift exists for each concrete run between fixed witnesses.
   -- Fullness hides the lift. A print service can admit several accounts
-  -- of the same run. An observer who needs one can use SplitFull in
-  -- Towers.Structural. Compare the existence of a legal sequential
+  -- of the same run. To log a particular lift, use SplitFull on the
+  -- concrete leg. Compare the existence of a legal sequential
   -- account in HerlihyWing1990 §2.2, subject there to real-time order.
   WeakInterpretability : Implementation A C → Type ℓ
-  WeakInterpretability = isFull
+  WeakInterpretability I = Functor.isFull (Implementation.concreteLeg I)
 
   -- Determinacy lets us forget the abstract answer and recover it later.
   -- All lifts agree on how many copies were printed, even if they group
   -- the device commands differently. Towers.Interpretation derives the
   -- abstract transition without selecting a grouping.
   Interpretability : Implementation A C → Type ℓ
-  Interpretability I = WeakInterpretability I × isLocallyInjective I
+  Interpretability I = WeakInterpretability I × isLocallyLeftUnique I
 
   -- We can also recover the grouping. With the endpoints fixed, the
   -- concrete transition determines the entire lift, including the
   -- evidence a metaprogram might inspect when replacing the printer.
   FaithfulInterpretability : Implementation A C → Type ℓ
-  FaithfulInterpretability = isFullyFaithful
+  FaithfulInterpretability I = Functor.isFullyFaithful (Implementation.concreteLeg I)
 
   -- Full faithfulness recovers arrows between given objects. Embedding
   -- the object map also recovers each object known to be in its image.
@@ -70,9 +69,7 @@ module _ {ℓ} where
 
   -- Apply the test to the concrete leg. We can omit the two endpoint
   -- witnesses from a log if we know the endpoints are safe points.
-  isFullEmbedding : Implementation A C → Type ℓ
-  isFullEmbedding I = FullEmbedding (Implementation.concreteLeg I)
-
+  --
   -- Aligned composition matches safe points directly. For this
   -- same span, the skew definition with its induced correspondence
   -- and identity slack in both directions is equivalent to this one
@@ -84,4 +81,4 @@ module _ {ℓ} where
   -- domain. Prefix preservation in Golab2011 asks a different question
   -- about extending an earlier choice.
   StrongInterpretability : Implementation A C → Type ℓ
-  StrongInterpretability = isFullEmbedding
+  StrongInterpretability I = FullEmbedding (Implementation.concreteLeg I)

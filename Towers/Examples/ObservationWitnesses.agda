@@ -17,7 +17,7 @@ open import Cubical.Foundations.Equiv using (idEquiv)
 open import Cubical.Data.Sigma
 import Cubical.Categories.Span as S
 open import Towers.Implementation using (Implementation; Computation)
-open import Towers.Structural using (Injectivity)
+open import Cubical.Categories.Span.Relation using (LeftUnique)
 open import Towers.Interpretability using (FaithfulInterpretability; StrongInterpretability; observationUnique)
 
 module _ {ℓ} (X : Computation {ℓ}) where
@@ -29,7 +29,7 @@ module _ (X : Computation {ℓ-zero}) (x : Category.ob X) where
   faithful : FaithfulInterpretability (observe X Bool)
   faithful _ _ = idEquiv _ .snd
 
-  agrees : Injectivity (observe X Bool)
+  agrees : LeftUnique (observe X Bool)
   agrees _ _ p = p
 
   notStrong : StrongInterpretability (observe X Bool) → ⊥

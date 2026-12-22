@@ -107,7 +107,6 @@ spinIsNotLive live with live ((tt , tt) , true) (λ _ → Unit) tt
 open import Cubical.Categories.Instances.FullSubcategory
   using (FullSubcategory; FullInclusion)
 open import Cubical.Foundations.Equiv using (idEquiv)
-open import Towers.Interpretability.Base using (isFullyFaithful)
 
 -- Only false is represented. All transitions between represented states
 -- translate exactly, but the abstract step to true has nowhere to go.
@@ -119,7 +118,7 @@ module StoppedMachine where
 
 open StoppedMachine
 
-stuckFullyFaithful : isFullyFaithful stuck
+stuckFullyFaithful : Functor.isFullyFaithful (Implementation.concreteLeg stuck)
 stuckFullyFaithful _ _ = idEquiv _ .snd
 
 -- At false the concrete computation has nowhere to go. The

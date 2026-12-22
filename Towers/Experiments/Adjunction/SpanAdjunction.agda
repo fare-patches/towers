@@ -43,11 +43,11 @@ open import Towers.Skew.SpotTrip
 open import Towers.Skew.BoundedSpotTrips using (alignedStrongSpotTrip)
 open import Towers.Skew.Trips using (alignedCorrespondence)
 open import Towers.Skew.Excursion using (module Excursion; ExcursionThroughAbstract)
-open import Towers.Interpretability.Base
 open import Towers.Test
 open import Towers.Counterexamples.Fixtures.Events using (Silent)
 
-open import Towers.Structural using (Functionality; SplitTotal)
+open import Cubical.Categories.Span.Relation using (RightUnique)
+open import Cubical.Categories.Functor.Modal using (SplitSurjectiveOb)
 
 open CrossingPair
 open SpanMap
@@ -65,7 +65,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
   CounitCell : Type ℓ
   CounitCell = SpanMap (observe I I⋆ realize I) (idImpl C)
 
-  unit→total : UnitCell → SplitTotal (realize I)
+  unit→total : UnitCell → SplitSurjectiveOb (Implementation.abstractLeg (realize I))
   unit→total η a = (η .map ⟅ a ⟆) .fst .fst , λ i → η .leg₁ i ⟅ a ⟆
 
   -- Every realization of the observed meaning has the same state.
@@ -75,7 +75,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : CrossingPair A C) where
     let z = (o , r) , p
     in sym (λ i → ε .leg₂ i ⟅ z ⟆) ∙ (λ i → ε .leg₁ i ⟅ z ⟆)
 
-  cells→functional : UnitCell → CounitCell → Functionality (realize I)
+  cells→functional : UnitCell → CounitCell → RightUnique (realize I)
   cells→functional η ε x y p =
     let a = R.abstractState x
         o = (η .map ⟅ a ⟆) .fst .snd
@@ -110,7 +110,7 @@ private
 
   paired = aligned encoding
 
-fullyFaithful : isFullyFaithful encoding
+fullyFaithful : Functor.isFullyFaithful (Implementation.concreteLeg encoding)
 fullyFaithful _ _ = idEquiv _ .snd
 
 observable : (c : Bool) → Implementation.Interpretations encoding c
