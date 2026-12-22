@@ -51,7 +51,6 @@ module Towers.Skew.Excursion where
 open import Cubical.Foundations.Prelude
 open import Cubical.Categories.Category
 open import Towers.Journey
-open import Cubical.Categories.Span.Base using (idSpan)
 open import Towers.Skew.Pair
 
 module _ {ℓ} {Home Away : Computation {ℓ}}
@@ -102,7 +101,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}}
       sym (before f r' k) ∙
       cong (takeHome o r') square ∙ after o g h
 
-  -- Skew.Composition uses before and after to account for the extra
+  -- Skew.Budget uses before and after to account for the extra
   -- execution needed to reach the next layer's observation or
   -- realization point. Even a source identity may require work,
   -- e.g. restoring registers before resumption.
@@ -132,25 +131,6 @@ module _ {ℓ} {A C : Computation {ℓ}} where
   -- to the abstract computation. Going is realization. Coming is observation.
   ExcursionThroughConcrete : JourneyPair A C → Type ℓ
   ExcursionThroughConcrete I = Excursion I
-
-module _ {ℓ} (C : Computation {ℓ}) where
-  -- With C implementing itself by the identity span, both witnesses
-  -- are just states of C. The endpoints are already in the types of
-  -- the transitions, so we can ignore the two witness arguments.
-  -- Pass the requested h down and the executed f up unchanged.
-  -- Both sides of each law then compute to the same composite.
-  private identity = aligned (idSpan C)
-  open Excursion
-
-  realizationId : ExcursionThroughAbstract identity
-  realizationId .takeHome _ _ h = h
-  realizationId .before _ _ _ = refl
-  realizationId .after _ _ _ = refl
-
-  observationId : ExcursionThroughConcrete identity
-  observationId .takeHome _ _ f = f
-  observationId .before _ _ _ = refl
-  observationId .after _ _ _ = refl
 
 {-
   Categorical description

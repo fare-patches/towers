@@ -29,7 +29,7 @@ open import Towers.Test
 open import Towers.Skew.Slack using (identitySlack)
 open import Towers.Skew.Interpretability.UniqueSlack
 open import Towers.Skew.Pair
-open import Towers.Skew.Budget using (module Budgeted)
+open import Towers.Skew.Composition using (module Budgeted)
 open import Towers.Skew.Trips
 open import Towers.Skew.Interpretability.ForPair
 open import Towers.Skew.Interpretability.Aligned

@@ -22,12 +22,8 @@ open import Towers.Implementation
 open import Towers.Skew.Pair
 open import Towers.Skew.Trips
 open import Towers.Test
-open import Cubical.Foundations.Equiv using (_≃_; compEquiv; invEquiv)
-open import Towers.Skew.Excursion
-open import Towers.Skew.Budget using (module Budgeted)
+open import Towers.Skew.Composition using (module Budgeted)
 open import Towers.Skew.Interpretability.ForPair
-
-open Excursion using (takeHome)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : JourneyPair A M) (L : JourneyPair M C)
@@ -77,28 +73,3 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       (((r , s) , d) , _) (((v , o) , u) , _) f =
     ∃!-compose {Q = λ m h → hi r o h ((d ⋆⟨ M ⟩ m) ⋆⟨ M ⟩ u)}
       (below s v f) (λ w → upper r o ((d ⋆⟨ M ⟩ w .fst) ⋆⟨ M ⟩ u))
-
-module _ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C) where
-  -- If the observer defines correctness, its own answer is correct
-  -- by construction. An independent specification needs its own proof.
-  observedFaithfulInterpretability : (read : ExcursionThroughConcrete I) →
-    FaithfulInterpretability I (observedCorrespondence I read)
-  observedFaithfulInterpretability read r o f = isContrSingl (read .takeHome r o f)
-
-module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : JourneyPair A M) (L : JourneyPair M C)
-         (up down : Test M) (hi : ExcursionThroughConcrete U)
-         (lo : ExcursionThroughConcrete L) where
-  private module B = Budgeted U L up down
-
-  -- Keep the intermediate answer m explicitly or call the composed
-  -- excursion directly. The equivalence removes m and its evidence
-  -- because lo has exactly one answer for these endpoints.
-  observedCorrespondenceCompose : ∀ r o h f →
-    compositeCorrespondence U L up down (observedCorrespondence U hi) (observedCorrespondence L lo)
-      r o h f ≃ observedCorrespondence B.composite (B.observation hi lo) r o h f
-  observedCorrespondenceCompose (((r , s) , d) , _) (((v , o) , u) , _) h f =
-    compEquiv (invEquiv Σ-assoc-≃)
-      (Σ-contractFst
-        {B = λ w → observedCorrespondence U hi r o h ((d ⋆⟨ M ⟩ w .fst) ⋆⟨ M ⟩ u)}
-        (observedFaithfulInterpretability L lo s v f))

@@ -30,8 +30,6 @@ open import Towers.Realizability using (WeakRealizability)
 open import Towers.Skew.Pair
 open import Towers.Skew.Slack using (identitySlack)
 open import Towers.Skew.Trips
-open import Towers.Skew.Excursion using (Excursion)
-open import Cubical.Categories.Functor.Modal using (SplitSurjectiveOb)
 
 open JourneyPair
 
@@ -128,18 +126,3 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : JourneyPair Home Away) where
   spotTripThenWeakLift back liftRequest x {z} f with back x
   ... | y , p , h , qh = y , p , h , qh ,
     liftRequest y (subst (λ a → Away [ a , z ]) (sym p) f)
-
-  -- The excursion and the spot trip have the same Home.
-  -- total chooses a way back at the current Away state. E translates
-  -- the identity between the two witnesses. small bounds that translation
-  -- for every matching pair, though we only use it at the chosen one.
-  strongSpotTripFromExcursion : (E : Excursion I) (Q : Test Home) →
-    SplitSurjectiveOb Coming.awayLeg →
-    (∀ x y (p : Coming.awayState y ≡ Going.awayState x) →
-      Q (Excursion.takeHome E x y
-        (subst (λ a → Away [ Going.awayState x , a ]) (sym p) (Category.id Away)))) →
-    StrongSpotTrip (excursionCorrespondence I E) Q
-  strongSpotTripFromExcursion E Q total small x with total (Going.awayState x)
-  ... | y , p =
-    let d , q = identityAlong Away p .fst
-    in y , d , (p , (λ i → q (~ i))) , _ , small x y p , refl

@@ -23,9 +23,11 @@ open import Cubical.Data.Sigma
 open import Cubical.Data.Bool using (false; true; true≢false)
 open import Cubical.Data.Empty using (⊥)
 open import Cubical.Data.Unit using (Unit; tt)
+open import Cubical.Categories.Category using (Category)
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span.Base as S
 open import Towers.Skew.Pair
+import Towers.Skew.Crossings as K
 open import Towers.Skew.Trips
 open import Towers.Skew.BoundedSpotTrips
 open import Towers.Implementation
@@ -33,56 +35,37 @@ open import Towers.Realizability.Properties using (weaklyRealizableId)
 open import Towers.Observation.Properties using (observableId)
 open import Towers.Test using (Test)
 open import Towers.Skew.SpotTrip
-open import Towers.Skew.Excursion using (module Excursion; ExcursionThroughAbstract; ExcursionThroughConcrete)
 open import Towers.Skew.Totality
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Counterexamples.Fixtures.Events using (Silent; Events)
 
 private
-  open JourneyPair
+  -- The bridge records the flag itself. We can observe either value,
+  -- but may only resume with the flag set.
+  open K.SkewImplementation
+  machine : K.SkewImplementation Silent Bottom
+  machine .history .S.Span.apex = Bottom
+  machine .history .S.Span.left .Functor.F-ob _ = tt
+  machine .history .S.Span.left .Functor.F-hom _ = tt
+  machine .history .S.Span.left .Functor.F-id = refl
+  machine .history .S.Span.left .Functor.F-seq _ _ = refl
+  machine .history .S.Span.right = 𝟙⟨ Bottom ⟩
+  machine .Point K.realization = Unit
+  machine .Point K.observation = Category.ob Bottom
+  machine .atPoint K.realization _ = true
+  machine .atPoint K.observation c = c
+  flag = K.crossings machine
 
-  flag : JourneyPair Silent Bottom
-  flag .realize .S.Span.apex = Silent
-  flag .realize .S.Span.left = 𝟙⟨ Silent ⟩
-  flag .realize .S.Span.right .Functor.F-ob _ = true
-  flag .realize .S.Span.right .Functor.F-hom _ _ = tt
-  flag .realize .S.Span.right .Functor.F-id = refl
-  flag .realize .S.Span.right .Functor.F-seq _ _ = refl
-  flag .observe .S.Span.apex = Bottom
-  flag .observe .S.Span.left = 𝟙⟨ Bottom ⟩
-  flag .observe .S.Span.right .Functor.F-ob _ = tt
-  flag .observe .S.Span.right .Functor.F-hom _ = tt
-  flag .observe .S.Span.right .Functor.F-id = refl
-  flag .observe .S.Span.right .Functor.F-seq _ _ = refl
-
-  -- Every realization sets the flag, regardless of the initial state.
-  initialize : ExcursionThroughAbstract flag
-  initialize .Excursion.takeHome _ _ _ _ = tt
-  initialize .Excursion.before _ _ _ = refl
-  initialize .Excursion.after _ _ _ = refl
-
--- Use the identity at c as the observation prefix, even when c
--- has not been initialized.
 observeNow : TotalObservation flag (λ _ → Unit)
 observeNow c = c , (λ x → x) , tt , c , refl
 
--- There is only one abstract state to represent. initialize takes
--- us to its chosen representation from either observation.
-resume : StrongSpotTrip (reverseSkew flag) (realizedCorrespondence flag initialize) (λ _ → Unit)
-resume = strongSpotTripFromExcursion (reverseSkew flag) initialize (λ _ → Unit)
-  (λ _ → tt , refl) (λ _ _ _ → tt)
+-- Setting the flag is a bridge transition with no abstract effect.
+resume : StrongSpotTrip (reverseSkew flag) (K.reverseCorrespondence machine) (λ _ → Unit)
+resume c = tt , tt , (refl , refl) , (λ _ → tt) , tt , (λ _ → tt) , refl , refl
 
--- In the other direction we start with the flag already set. Reading
--- it back requires no machine step. Both proofs use the same theorem.
-private
-  readFlag : ExcursionThroughConcrete flag
-  readFlag .Excursion.takeHome _ _ _ = tt
-  readFlag .Excursion.before _ _ _ = refl
-  readFlag .Excursion.after _ _ _ = refl
-
-readBack : StrongSpotTrip flag (observedCorrespondence flag readFlag) (λ _ → Unit)
-readBack = strongSpotTripFromExcursion flag readFlag (λ _ → Unit)
-  (λ c → c , refl) (λ _ _ _ → tt)
+-- Reading the initialized flag uses the identity of the bridge.
+readBack : StrongSpotTrip flag (K.correspondence machine) (λ _ → Unit)
+readBack _ = true , (λ x → x) , (refl , refl) , tt , tt , (λ x → x) , refl , refl
 
 -- An irreversible abstract prefix. The realization sets the flag
 -- before reporting it. There is no suffix back to false.

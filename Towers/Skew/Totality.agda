@@ -35,7 +35,7 @@ open import Towers.Test
 open import Towers.Skew.Pair
 open import Towers.Skew.Slack using (After; now)
 open import Towers.Comma using (restrictedCommaCompose)
-open import Towers.Skew.Budget using (module Budgeted)
+open import Towers.Skew.Composition using (module Budgeted)
 
 open JourneyPair
 

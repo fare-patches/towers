@@ -37,25 +37,21 @@ module Towers.Skew where
 -- Realization takes us from abstract to concrete. Observation brings
 -- us back. Skew.Crossings selects both from a common history.
 -- Roundtrip derives the effect of switching twice by composing
--- history arrows. Excursion asks how translating a transition
--- depends on when we switch.
+-- bridge transitions. Coherence.Interpretation shows why moving
+-- either switch preserves the interpretation of the whole interval.
 
 open import Towers.Skew.Pair public using (JourneyPair)
 open import Towers.Skew.Crossings public
 open import Towers.Skew.Coherence.Roundtrip public
-open import Towers.Skew.Excursion public
 
 -- How do two layers meet?
 --
 -- Slack is the extra transition needed to reach a safe point.
--- Comma records it between the layers. Composition accounts for
--- that work in the translation. Budget restricts the allowed slack.
+-- Composition limits the slack on the way out and on the way back.
 
 open import Towers.Skew.Slack public
 import Towers.Comma
-open import Towers.Skew.Excursion.Properties public
 open import Towers.Skew.Composition public
-open import Towers.Skew.Budget public
 -- Stitch the mixed transitions too. Stack.stack takes two slack
 -- tests. composeSkew accepts every middle transition.
 import Towers.Skew.Coherence.Stitching
@@ -107,7 +103,6 @@ open import Towers.Skew.Interpretability.WithSlack public
 -- Compare Examples.DisjointSafePoints and Counterexamples.ExactComposition.
 
 open import Towers.Skew.SpotTrip public
-open import Towers.Skew.BoundedExcursions public
 open import Towers.Skew.BoundedTrips public
 open import Towers.Skew.BoundedSpotTrips public
 

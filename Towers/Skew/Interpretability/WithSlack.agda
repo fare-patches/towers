@@ -41,7 +41,7 @@ open import Towers.Implementation
 import Towers.Interpretability as Ordinary
 open import Towers.Test
 open import Towers.Skew.Pair
-open import Towers.Skew.Budget using (module Budgeted)
+open import Towers.Skew.Composition using (module Budgeted)
 open import Towers.Skew.Slack.Span using (withSlack; withOutputSlack)
 open import Towers.Skew.Interpretability.Strong using (BothLegsFullEmbeddings; UniqueEndpoints)
 

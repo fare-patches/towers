@@ -31,36 +31,29 @@ open import Cubical.Data.Empty using (⊥; isProp⊥)
 import Cubical.HITs.PropositionalTruncation as PT
 open import Cubical.Data.Unit using (Unit; tt)
 open import Cubical.Categories.Category
-open import Cubical.Categories.Functor.Base
 open import Towers.Counterexamples.Fixtures.Events using (Silent)
 open import Towers.Counterexamples.Fixtures.TwoFlags
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Pair
-open import Towers.Skew.Excursion
-open import Towers.Skew.BoundedExcursions
-open import Towers.Skew.Budget
+open import Towers.Skew.Composition
 open import Towers.Skew.Totality
 open import Towers.Skew.Trips
-open import Towers.Skew.BoundedTrips using (returnabilityCompose)
+open import Towers.Skew.BoundedTrips using (returnabilityCompose; BoundsTranslations; boundsTranslationsCompose)
 import Towers.Skew.Interpretability.Strong as E
 open import Towers.Skew.Interpretability.ForPair
-open import Towers.Skew.Interpretability.Composition
 open import Towers.Observation.Properties using (observableId)
 
 open JourneyPair
-open Excursion
 
 private
-  realizeUpper : ExcursionThroughAbstract upper
-  realizeUpper .takeHome _ _ _ = Category.id M {mid}
-  realizeUpper .before _ _ _ = refl
-  realizeUpper .after _ _ _ = refl
+  -- The upper layer does no work in M. The lower one can represent
+  -- both flag changes by the sole transition of Silent.
+  realizeUpper : TransitionCorrespondence (reverseSkew upper)
+  realizeUpper _ _ h _ = Category.id M {mid} ≡ h
 
-  realizeLower : ExcursionThroughAbstract lower
-  realizeLower .takeHome _ _ _ = tt
-  realizeLower .before _ _ _ = refl
-  realizeLower .after _ _ _ = refl
+  realizeLower : TransitionCorrespondence (reverseSkew lower)
+  realizeLower _ _ _ _ = Unit
 
 -- Observation can set only the first flag, realization only the second.
 -- The upper layer changes neither flag. The lower layer must
@@ -93,14 +86,21 @@ private
   second : M [ mid , (true , true) ]
   second = (λ x → x) , (λ _ → tt)
 
+compositeRealization : ∀ o r f → Answer (reverseSkew B.composite)
+  (compositeCorrespondence (reverseSkew lower) (reverseSkew upper) down up
+    realizeLower realizeUpper) o r f
+compositeRealization o r f = tt , Category.id M {mid} , refl , tt
+
 -- The upper work is idle. Combining its allowance with up and
 -- then down permits the lower layer to set both flags.
 compositeRealizationIsSimple :
-  SimpleRealization {I = B.composite} (B.realization realizeUpper realizeLower) silent silent
-compositeRealizationIsSimple = simpleRealizationCompose upper lower up down
-  realizeUpper realizeLower {silent} {idle} {up} {twoFlags} {silent}
-  addIdle allowBoth
-  (λ _ _ _ _ → refl) (λ _ _ _ _ → tt)
+  BoundsTranslations (reverseSkew B.composite)
+    (compositeCorrespondence (reverseSkew lower) (reverseSkew upper) down up
+      realizeLower realizeUpper) silent silent
+compositeRealizationIsSimple =
+  boundsTranslationsCompose (reverseSkew lower) (reverseSkew upper) down up
+    realizeLower realizeUpper {silent} {idle} {up} {twoFlags} {silent}
+    addIdle allowBoth (λ _ _ _ _ _ _ → tt) (λ _ _ _ _ _ _ → refl)
 
 neitherAllowanceAlone :
   (up (first ⋆⟨ M ⟩ second) ⊎ down (first ⋆⟨ M ⟩ second)) → ⊥
@@ -139,9 +139,6 @@ lowerEmbedded = ((λ _ _ → idEquiv _ .snd) , (λ _ _ → idEquiv _ .snd)) ,
 noInterpretation : (rel : TransitionCorrespondence lower) → WeakInterpretability lower rel → ⊥
 noInterpretation rel exists = PT.rec isProp⊥ (λ (h , _) → h .fst tt) (exists tt tt tt)
 
-noExcursionThroughConcrete : ExcursionThroughConcrete lower → ⊥
-noExcursionThroughConcrete read = read .takeHome tt tt tt .fst tt
-
 noObservability :
   (rel : TransitionCorrespondence lower) (S : Test Silent) →
   Observability lower rel S → ⊥
@@ -156,25 +153,24 @@ private
   layer = aligned flags
   module F = Budgeted layer layer down up
 
-  -- The identity layer reports exactly the two flag changes it sees.
-  read : ExcursionThroughConcrete layer
-  read .takeHome _ _ f = f
-  read .before _ _ _ = refl
-  read .after _ _ _ = refl
-  reports = observedCorrespondence layer read
+  reports = alignedCorrespondence flags
+
+  -- Both projections of the identity bridge give the same transition.
+  preserves : (P : Test M) → BoundsTranslations layer reports P P
+  preserves P r o h f (g , p , q) pf = subst P (sym p ∙ q) pf
 
   setSecond : Observability layer reports down
   setSecond = returnAtSafePoint layer {reports} {down}
     (λ _ _ → idEquiv _ .snd)
-    (λ r o f → observedFaithfulInterpretability layer read r o f .fst)
+    (λ r o f → f , f , refl , refl)
     (λ r {z} f → (z .fst , true) , ((λ x → x) , (λ _ → tt)) , refl ,
       ∣ (z .fst , true) , refl ∣₁)
 
   bothFlags : Observability F.composite
     (compositeCorrespondence layer layer down up
-      reports (alignedCorrespondence flags)) idle
+      reports reports) idle
   bothFlags = returnabilityCompose layer layer down up
-    reports (alignedCorrespondence flags) {idle}
+    reports reports {idle}
     setSecond
     (alignedReturnability flags {idle} (observableId M idle refl))
 
@@ -186,19 +182,26 @@ bothFlagsReported :
   in h ≡ (first ⋆⟨ M ⟩ second)
 bothFlagsReported = refl
 
--- Supply both witnesses directly. No concrete work occurs between
--- them, but the composed observation must still report both slack transitions.
-bothSlackTransitionsObserved :
-  F.observation (observationId M) (observationId M) .takeHome
-    initial (((mid , (true , true)) , second) , refl) (Category.id M) ≡
-    (first ⋆⟨ M ⟩ second)
-bothSlackTransitionsObserved = refl
+private
+  final : DirectionalSkewView.O.ob F.composite
+  final = (((mid , (true , true)) , second) , refl)
+
+  stacked = compositeCorrespondence layer layer down up reports reports
+
+-- Every interpretation of this idle run must report both flag changes.
+bothSlackTransitionsObserved : (ok : Interpretability F.composite stacked) →
+  interpret F.composite stacked ok initial final (Category.id M)
+    ≡ (first ⋆⟨ M ⟩ second)
+bothSlackTransitionsObserved ok =
+  interpretAgrees F.composite stacked ok initial final (Category.id M)
+    ((first ⋆⟨ M ⟩ second) , Category.id M , (Category.id M , refl , refl) ,
+      (first ⋆⟨ M ⟩ second) , refl , refl)
 
 -- In F the realization slack sets the first flag and the observation
 -- slack the second. The same allowance covers every idle transition.
 bothSlackTransitionsBounded :
-  SimpleObservation {I = F.composite}
-    (F.observation (observationId M) (observationId M)) idle twoFlags
-bothSlackTransitionsBounded = simpleObservationCompose layer layer down up
-  (observationId M) (observationId M) {idle} {idle} {up} {twoFlags} {twoFlags}
-  addIdle allowBoth (simpleObservationId M idle) (simpleObservationId M twoFlags)
+  BoundsTranslations F.composite
+    (compositeCorrespondence layer layer down up reports reports) idle twoFlags
+bothSlackTransitionsBounded = boundsTranslationsCompose layer layer down up
+  reports reports {idle} {idle} {up} {twoFlags} {twoFlags}
+  addIdle allowBoth (preserves twoFlags) (preserves idle)

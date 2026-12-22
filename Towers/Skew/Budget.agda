@@ -1,25 +1,5 @@
-{-
-  When we stack two layers, how much work may the middle computation
-  do between their safe points? We can set separate limits for
-  observation and realization.
-
-  For example, allow two bytecode instructions to finish a statement
-  before reporting the source state, and three to reach a safe point
-  where the machine can resume. Skew.BoundedExcursions shows how
-  both allowances enter the cost of translating a transition.
-
-  Two observations and the transition between them (the slack)
-  form an object of the comma category. Testing the slack tells us
-  which objects to keep. We keep all morphisms between those
-  objects, so we get a full subcategory. Likewise for realizations.
-
-  We compose the commuting squares, not their slack. Each square
-  describes how both observations advance from one pair of safe
-  points to the next. When we compose two squares, the shared slack
-  becomes an internal edge. The initial and final slack transitions still meet
-  their budgets, even though two instructions followed by two more
-  could exceed a budget of two.
--}
+-- The adjunction experiments supply an independent translation in
+-- each layer. Compose their realizations including both slack transitions.
 module Towers.Skew.Budget where
 
 open import Cubical.Foundations.Prelude
@@ -27,50 +7,58 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Comma using (restrictedCommaCompose)
 open import Towers.Skew.Pair
 open import Towers.Skew.Excursion
-open import Towers.Skew.Composition
+import Towers.Skew.Composition as Pair
 
-open JourneyPair
 open Excursion
 
--- N is the near layer, F the far one. At the interface we test
--- the slack on the way out and the slack on the way home separately.
-module WithSlack {ℓ} {Home M Away : Computation {ℓ}}
-                (N : JourneyPair Home M) (F : JourneyPair M Away)
-                (out back : Test M) where
-  composite : JourneyPair Home Away
-  composite .going = restrictedCommaCompose (going N) (going F) out
-  composite .coming = restrictedCommaCompose (coming F) (coming N) back
-
-  -- Each crossing pairs the original witness with evidence for its
-  -- slack. Forget that evidence to reuse the unrestricted excursion.
-  module _ (near : Excursion N) (far : Excursion F) where
-    private both = excursionCompose N F near far
-
-    excursion : Excursion composite
-    excursion .takeHome x y = both .takeHome (x .fst) (y .fst)
-    excursion .before {x} {x′} g y =
-      both .before {x .fst} {x′ .fst} g (y .fst)
-    excursion .after x {y} {y′} g =
-      both .after (x .fst) {y .fst} {y′ .fst} g
-
--- At home in A we leave by realization. At home in C we leave
--- by observation. Keep the public budgets in observation, realization order.
 module Budgeted {ℓ} {A M C : Computation {ℓ}}
                 (U : JourneyPair A M) (L : JourneyPair M C)
-                (observationSlack realizationSlack : Test M) where
+                (up down : Test M) where
+  open Pair.Budgeted U L up down public
   private
-    module FromA = WithSlack U L realizationSlack observationSlack
-    module FromC = WithSlack (reverseSkew L) (reverseSkew U) observationSlack realizationSlack
+    module M = Category M
+    module Near = SkewView (reverseSkew L)
+    module Far = SkewView (reverseSkew U)
 
-  open FromA public using (composite)
+  module _ (E : ExcursionThroughAbstract U) (D : ExcursionThroughAbstract L) where
+    -- Cross the near layer at v. The slack s in M takes us to o,
+    -- where we cross the far layer. E translates h back to M,
+    -- ending at r. The slack t takes us to w for the last crossing.
+    -- D translates all three parts together. Read ⋆ left to right.
+    realization : ExcursionThroughAbstract composite
+    realization .takeHome (((v , o) , s) , _) (((r , w) , t) , _) h =
+      D .takeHome v w ((s M.⋆ E .takeHome o r h) M.⋆ t)
 
-  observation : ExcursionThroughConcrete U → ExcursionThroughConcrete L →
-    ExcursionThroughConcrete composite
-  observation = FromA.excursion
+    -- Move the going. The far departure changes by f, the near
+    -- by g. In M, we can follow s by the far change u, or the near
+    -- change p by the new slack s'. Either way we can continue with k,
+    -- the transition E supplies from the new departure.
+    realization .before {(((v , o) , s) , _)} {(((v' , o') , s') , _)}
+      ((g , f) , square) (((r , w) , t) , _) h =
+      let k = E .takeHome o' r h
+          u = Far.Going.homeTransition f
+          p = Near.Going.awayTransition g
+      in cong (D .takeHome v w) (
+           cong (λ z → (s M.⋆ z) M.⋆ t) (E .before f r h) ∙
+           cong (M._⋆ t) (sym (M.⋆Assoc s u k) ∙
+             cong (M._⋆ k) square ∙ M.⋆Assoc p s' k) ∙
+           M.⋆Assoc p (s' M.⋆ k) t) ∙
+         D .before g w ((s' M.⋆ k) M.⋆ t)
 
-  realization : ExcursionThroughAbstract U → ExcursionThroughAbstract L →
-    ExcursionThroughAbstract composite
-  realization hi lo = FromC.excursion lo hi
+    -- Move the coming. After the middle transition k, we can follow the
+    -- far change u (from f) by the new slack t', or the old slack t
+    -- by the near change p (from g). The square equates these transitions.
+    realization .after (((v , o) , s) , _) {(((r , w) , t) , _)} {(((r' , w') , t') , _)}
+      ((f , g) , square) h =
+      let k = E .takeHome o r h
+          u = Far.Coming.homeTransition f
+          p = Near.Coming.awayTransition g
+      in cong (D .takeHome v w') (
+           cong (λ z → (s M.⋆ z) M.⋆ t') (E .after o f h) ∙
+           cong (M._⋆ t') (sym (M.⋆Assoc s k u)) ∙
+           M.⋆Assoc (s M.⋆ k) u t' ∙
+           cong ((s M.⋆ k) M.⋆_) (sym square) ∙
+           sym (M.⋆Assoc (s M.⋆ k) t p)) ∙
+         D .after v g ((s M.⋆ k) M.⋆ t)

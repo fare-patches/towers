@@ -25,7 +25,7 @@ open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Pair
-open import Towers.Skew.Budget
+open import Towers.Skew.Composition
 open import Towers.Skew.Trips
 open import Towers.Skew.SpotTrip
 open JourneyPair

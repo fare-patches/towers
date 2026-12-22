@@ -29,7 +29,7 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Pair
 open import Towers.Comma using (restrictedCommaCompose)
-open import Towers.Skew.Budget
+open import Towers.Skew.Composition
 open import Towers.Skew.BoundedSpotTrips
 open import Towers.Skew.Trips
 open import Towers.Skew.BoundedTrips

@@ -28,7 +28,7 @@ open import Cubical.Categories.Span.Relation using (fullyFaithfulLeftCompose)
 open import Towers.Interpretability using (FullEmbedding) renaming (strongInterpretabilityCompose to alignedCompose)
 open import Towers.Test
 open import Towers.Skew.Pair
-open import Towers.Skew.Budget using (module Budgeted)
+open import Towers.Skew.Composition using (module Budgeted)
 open import Towers.Skew.Interpretability.Strong
 open import Towers.Skew.Interpretability.UniqueSlack
 open import Towers.Skew.Trips using (TransitionCorrespondence; compositeCorrespondence)

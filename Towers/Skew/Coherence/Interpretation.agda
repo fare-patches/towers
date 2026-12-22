@@ -23,7 +23,6 @@ open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Skew.Crossings hiding (crossings; correspondence; reverseCorrespondence)
 import Towers.Skew.Interpretability as Skew
-open import Towers.Skew.Excursion
 open import Towers.Skew.Interpretability.ForPair
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
@@ -32,41 +31,41 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     module A = Category A
     module C = Category C
 
-  open Excursion
-  fromInterpretability : Skew.Interpretability I →
-    ExcursionThroughConcrete crossings
-  fromInterpretability ok .takeHome = interpret crossings correspondence ok
-  fromInterpretability ok .before {r} {s} g o f =
+  -- Prepend a change of realization in the bridge. The result is
+  -- another explanation, so agreement fixes the abstract transition.
+  interpretBefore : (ok : Skew.Interpretability I) → ∀ {r s}
+    (g : B [ atPoint realization r , atPoint realization s ]) o
+    (f : C [ concreteState (atPoint realization s) , concreteState (atPoint observation o) ]) →
+    Skew.interpret I ok r o (concreteTransition g C.⋆ f) ≡
+      abstractTransition g A.⋆ Skew.interpret I ok s o f
+  interpretBefore ok {r} {s} g o f =
     PT.rec (A.isSetHom _ _)
       (λ { (h , t , pf , ph) →
-        interpretAgrees crossings correspondence ok r o _
+        Skew.interpretAgrees I ok r o _
           ((abstractTransition g A.⋆ h) , (g B.⋆ t) ,
            (Functor.F-seq concreteLeg g t ∙ cong (concreteTransition g C.⋆_) pf) ,
            (Functor.F-seq abstractLeg g t ∙ cong (abstractTransition g A.⋆_) ph))
         ∙ cong (abstractTransition g A.⋆_)
-            (sym (interpretAgrees crossings correspondence ok s o f (h , t , pf , ph))) })
+            (sym (Skew.interpretAgrees I ok s o f (h , t , pf , ph))) })
       (ok .fst s o f)
-  fromInterpretability ok .after r {o} {v} g f =
+
+  -- Append a change of observation. For the other direction apply
+  -- these same laws to reverseSkew I with its own interpretability proof.
+  interpretAfter : (ok : Skew.Interpretability I) → ∀ r {o v}
+    (g : B [ atPoint observation o , atPoint observation v ])
+    (f : C [ concreteState (atPoint realization r) , concreteState (atPoint observation o) ]) →
+    Skew.interpret I ok r v (f C.⋆ concreteTransition g) ≡
+      Skew.interpret I ok r o f A.⋆ abstractTransition g
+  interpretAfter ok r {o} {v} g f =
     PT.rec (A.isSetHom _ _)
       (λ { (h , t , pf , ph) →
-        interpretAgrees crossings correspondence ok r v _
+        Skew.interpretAgrees I ok r v _
           ((h A.⋆ abstractTransition g) , (t B.⋆ g) ,
            (Functor.F-seq concreteLeg t g ∙ cong (C._⋆ concreteTransition g) pf) ,
            (Functor.F-seq abstractLeg t g ∙ cong (A._⋆ abstractTransition g) ph))
         ∙ cong (A._⋆ abstractTransition g)
-            (sym (interpretAgrees crossings correspondence ok r o f (h , t , pf , ph))) })
+            (sym (Skew.interpretAgrees I ok r o f (h , t , pf , ph))) })
       (ok .fst r o f)
-
--- The opposite direction uses a separate hypothesis.
-fromReverseInterpretability : ∀ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) →
-  Skew.Interpretability (reverseSkew I) →
-  ExcursionThroughAbstract (Marked.crossings I)
-fromReverseInterpretability I ok .Excursion.takeHome =
-  fromInterpretability (reverseSkew I) ok .Excursion.takeHome
-fromReverseInterpretability I ok .Excursion.before =
-  fromInterpretability (reverseSkew I) ok .Excursion.before
-fromReverseInterpretability I ok .Excursion.after =
-  fromInterpretability (reverseSkew I) ok .Excursion.after
 
 open import Cubical.Foundations.Isomorphism using (Iso)
 open import Towers.Test using (Test)

@@ -69,15 +69,12 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 - [ ] [Skew.Base](Towers/Skew/Base.agda)
 - [ ] [Skew.Pair](Towers/Skew/Pair.agda) — Which results really need two independent spans?
 - [ ] [Skew.Crossings](Towers/Skew/Crossings.agda)
-- [ ] [Skew.Coherence.Roundtrip](Towers/Skew/Coherence/Roundtrip.agda) — Distinguish composing two bridge transitions from the extra roundtrip law in `Skew.Excursion`.
+- [ ] [Skew.Coherence.Roundtrip](Towers/Skew/Coherence/Roundtrip.agda)
 
-### Excursions, slack and trips
+### Slack and trips
 
-- [ ] [Skew.Excursion](Towers/Skew/Excursion.agda)
-- [ ] [Skew.Excursion.Properties](Towers/Skew/Excursion/Properties.agda)
 - [ ] [Skew.Slack](Towers/Skew/Slack.agda)
 - [ ] [Skew.Composition](Towers/Skew/Composition.agda)
-- [ ] [Skew.Budget](Towers/Skew/Budget.agda)
 - [ ] [Skew.Trips](Towers/Skew/Trips.agda)
 - [ ] [Skew.Totality](Towers/Skew/Totality.agda)
 - [ ] [Skew.Slack.Span](Towers/Skew/Slack/Span.agda)
@@ -104,7 +101,6 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 ### Bounds and regrouping
 
 - [ ] [Skew.SpotTrip](Towers/Skew/SpotTrip.agda)
-- [ ] [Skew.BoundedExcursions](Towers/Skew/BoundedExcursions.agda)
 - [ ] [Skew.BoundedTrips](Towers/Skew/BoundedTrips.agda)
 - [ ] [Skew.BoundedSpotTrips](Towers/Skew/BoundedSpotTrips.agda)
 - [ ] [Skew.Slack.Implementation](Towers/Skew/Slack/Implementation.agda)
@@ -150,6 +146,9 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 ### Adjunction experiments
 
+- [ ] [Skew.Excursion](Towers/Skew/Excursion.agda)
+- [ ] [Skew.Excursion.Properties](Towers/Skew/Excursion/Properties.agda)
+- [ ] [Skew.Budget](Towers/Skew/Budget.agda)
 - [ ] [Experiments.Adjunction.Base](Towers/Experiments/Adjunction/Base.agda)
 - [ ] [Experiments.Adjunction.Functors](Towers/Experiments/Adjunction/Functors.agda)
 - [ ] [Experiments.Adjunction.AlignedAdjunction](Towers/Experiments/Adjunction/AlignedAdjunction.agda)

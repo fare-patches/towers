@@ -1,7 +1,7 @@
 {-
   When studying two independent spans we have to say which transition
-  at home accounts for a transition away. An excursion, for example,
-  prescribes the answer. A budget may further restrict it.
+  at home accounts for a transition away. A budget may further
+  restrict the answers we accept.
 
   For a marked bridge, Skew.Base uses Towers.Return directly.
 -}
@@ -17,11 +17,9 @@ open import Towers.Test
 import Towers.Return as Simple
 open import Towers.Skew.Pair
 open Towers.Skew.Pair public using (TransitionCorrespondence; Answer; alignedCorrespondence)
-open import Towers.Skew.Excursion
-open import Towers.Skew.Budget using (module Budgeted)
+open import Towers.Skew.Composition using (module Budgeted)
 
 open JourneyPair
-open Excursion using (takeHome)
 
 module _ {ℓ} {Home Away : Computation {ℓ}} (I : JourneyPair Home Away) where
   open SkewView I
@@ -56,10 +54,6 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : JourneyPair Home Away) where
   ... | y , p with subst (λ b → Σ[ d ∈ Away [ z , b ] ] S d) (sym p) (k , sk)
   ... | d , sd = y , d , sd , translate x y (f ⋆⟨ Away ⟩ d)
 
-  -- An excursion supplies its own test for a correct answer.
-  excursionCorrespondence : Excursion I → TransitionCorrespondence I
-  excursionCorrespondence E x y h f = E .takeHome x y f ≡ h
-
   -- Q says how short the chosen transition h at home must be.
   -- It applies to the translation of the entire transition d away,
   -- including recovery. Other translations of d may exceed the budget.
@@ -70,12 +64,6 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : JourneyPair Home Away) where
 -- computation. After an observation, realization brings us home
 -- to the concrete computation. Only the choice of Home changes.
 module _ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C) where
-  observedCorrespondence : ExcursionThroughConcrete I → TransitionCorrespondence I
-  observedCorrespondence = excursionCorrespondence I
-
-  realizedCorrespondence : ExcursionThroughAbstract I → TransitionCorrespondence (reverseSkew I)
-  realizedCorrespondence = excursionCorrespondence (reverseSkew I)
-
   Observability : TransitionCorrespondence I → Test C → Type ℓ
   Observability = Returnability I
 

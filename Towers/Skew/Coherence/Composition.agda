@@ -31,7 +31,7 @@ open import Cubical.Categories.Displayed.Instances.StructureOver.Base
 open import Towers.Implementation
 open import Towers.Test using (Test)
 import Towers.Skew.Pair as Pair
-open import Towers.Skew.Budget using (module Budgeted)
+open import Towers.Skew.Composition using (module Budgeted)
 open import Towers.Skew.Crossings
 open import Towers.Skew.Coherence.Stitching
 
