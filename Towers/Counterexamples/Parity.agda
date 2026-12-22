@@ -142,6 +142,6 @@ private
 
   module K = Stack (fromSimple upper) (fromSimple lower) oneTick oneTick
 
-skewBound : SkewBoundedLiveness K.stack P R
-skewBound = stackBoundedLiveness (fromSimple upper) (fromSimple lower)
+skewBound : BoundedLivenessAtObservation K.stack P R
+skewBound = stackBoundedLivenessAtObservation (fromSimple upper) (fromSimple lower)
   oneTick oneTick P Q R observeUpper hi lo

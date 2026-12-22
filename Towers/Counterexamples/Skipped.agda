@@ -110,10 +110,9 @@ progressFails ap with ap (((a , tt) , false) , refl) {b} zero-≤ ≤-refl
 ... | ((_ , false) , _) , _ , p , _ = <-irrefl p
 ... | (((z , oz) , true) , e) , _ = subst visible e oz
 
--- Allow only synchronized observations. Both layers meet their
--- bounds, yet even the skew stack cannot show progress. In the
--- proof of stackBoundedLiveness we would have to observe at c
--- after reaching b. There is no such upper observation.
+-- The lower layer skips b on its way to c. The bridge can
+-- retain the suffix b → c even though the upper layer has no
+-- observation at c and we require observations to synchronize.
 open import Towers.Skew.Base using (fromSimple)
 open import Towers.Skew.Composition using (module Stack)
 
@@ -122,8 +121,12 @@ private
   same {x} {y} _ = x ≡ y
   module K = Stack (fromSimple upper) (fromSimple lower) same same
 
-skewFails : SkewBoundedLiveness K.stack P R → ⊥
-skewFails live with live (false , (a , tt) , ≤-refl , refl) {false} {true}
+skewBound : SkewBoundedLiveness K.stack P R
+skewBound = stackBoundedLiveness (fromSimple upper) (fromSimple lower)
+  same same P Q R hi lo
+
+observationBoundFails : BoundedLivenessAtObservation K.stack P R → ⊥
+observationBoundFails live with live (false , (a , tt) , ≤-refl , refl) {false} {true}
   ≤-refl zero-≤ ≤-refl
 ... | (false , (z , _) , _ , e) , _ , _ , _ , p =
   ¬-<-zero (subst (λ w → 0 < height w) (sym e) p)

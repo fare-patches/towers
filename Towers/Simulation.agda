@@ -1,52 +1,86 @@
 {-
-  If Home makes a move, can Away match its effect and leave
-  the two computations related again? Simulation lets Home
-  choose the move. Bisimulation lets either side choose.
+  Can the concrete computation match every abstract transition,
+  with the same visible effect, and leave the states related again?
 
-  At each bridge state we ask for a match for every transition,
-  including identities and composites. The matching move must
-  have the same effect. We choose the final pair in the bridge.
-  We need no bridge transition between the two pairs.
+  Suppose the abstract computation sends a message. A concrete
+  transition can enqueue it. Whether that counts as a match depends
+  on what we promise the user. Enqueuing may suffice for submission.
+  Delivery requires more.
 
-  WeakInterpretability of the reverse journey fixes both pairs
-  in advance and asks for a bridge transition. This helps only
-  if the destination has a representative. Observability can
-  carry us beyond that destination before reporting a result.
-  See Counterexamples.MissingLift and Counterexamples.Omission.
+  Simulation uses the state pairs in the bridge. Strong realizability
+  also requires a bridge transition accounting for the chosen match.
+  The two existence claims coincide if the bridge records every
+  matching pair of transitions and all its transitions preserve effects.
 
-  If bridge transitions preserve effects and we have weak
-  interpretability in the required direction, simulation amounts
-  to coverage of reachable destinations. The same argument in
-  both directions characterizes bisimulation.
+  To check what the program can do, let the abstract computation
+  move first. To check what the machine can do, exchange the legs.
+  Bisimulation asks for both. Here moves include identities and
+  composites. The labels specify which effects we distinguish.
 -}
 module Towers.Simulation where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
+open import Cubical.Data.Unit using (tt*)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Span.Base using (converseSpan)
 open import Cubical.HITs.PropositionalTruncation as PT using (∥_∥₁; squash₁)
 open import Towers.Implementation
+open import Towers.Realizability using (isStronglyRealizableForAllTransitions; Realization)
+open import Towers.Test using (anyTransition)
 open import Towers.Interpretability using (WeakInterpretability)
 
 -- Label each transition by what the observer can distinguish.
 Effect : ∀ {ℓ} → Computation {ℓ} → Type ℓ → Type ℓ
 Effect C E = ∀ {x y} → C [ x , y ] → E
 
-module _ {ℓ} {H K : Computation {ℓ}} (I : Journey H K) where
-  open Journey I
+module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
+  open Implementation I
 
   CoversDestinations : Type ℓ
-  CoversDestinations = (x : B.ob) {z : Category.ob H} →
-    H [ homeState x , z ] → ∥ Destinations z ∥₁
+  CoversDestinations = (x : B.ob) {z : Category.ob A} →
+    A [ abstractState x , z ] → ∥ Realizations z ∥₁
 
-  module _ {E : Type ℓ} (home : Effect H E) (away : Effect K E) where
-    Answer : (x : B.ob) {z : Category.ob H} → H [ homeState x , z ] → Type ℓ
-    Answer x {z} f = ∥ Σ[ y ∈ B.ob ] (homeState y ≡ z) ×
-      (Σ[ g ∈ K [ awayState x , awayState y ] ] home f ≡ away g) ∥₁
+  module _ {E : Type ℓ} (abstractEffect : Effect A E) (concreteEffect : Effect C E) where
+    -- The caller chooses f. We may choose any final pair over its
+    -- target and any concrete run g with the same effect.
+    Answer : (x : B.ob) {z : Category.ob A} → A [ abstractState x , z ] → Type ℓ
+    Answer x {z} f = ∥ Σ[ y ∈ B.ob ] (abstractState y ≡ z) ×
+      (Σ[ g ∈ C [ concreteState x , concreteState y ] ] abstractEffect f ≡ concreteEffect g) ∥₁
 
     Simulation : Type ℓ
-    Simulation = (x : B.ob) {z : Category.ob H} (f : H [ homeState x , z ]) → Answer x f
+    Simulation = (x : B.ob) {z : Category.ob A} (f : A [ abstractState x , z ]) → Answer x f
+
+    PreservesEffects : Type ℓ
+    PreservesEffects = ∀ {x y} (g : B [ x , y ]) →
+      abstractEffect (abstractTransition g) ≡ concreteEffect (concreteTransition g)
+
+    -- Exact realization supplies the whole bridge run. Project
+    -- it to the machine and forget how it was justified.
+    realization→simulation : PreservesEffects →
+      isStronglyRealizableForAllTransitions I → Simulation
+    realization→simulation same liftRun x f =
+      PT.map (λ { (y , g , _ , p , q) → y , p , concreteTransition g ,
+        (sym (λ i → abstractEffect (q i)) ∙ same g) }) (liftRun x f tt*)
+
+    -- Conversely, the state relation alone need not tell us which
+    -- pairs of runs the bridge records (Counterexamples.Omission).
+    -- It suffices that every matching pair has a common lift.
+    simulation→realization :
+      (∀ x y (f : A [ abstractState x , abstractState y ])
+        (g : C [ concreteState x , concreteState y ]) →
+        abstractEffect f ≡ concreteEffect g →
+        ∥ Σ[ h ∈ B [ x , y ] ] (abstractTransition h ≡ f) × (concreteTransition h ≡ g) ∥₁) →
+      Simulation → isStronglyRealizableForAllTransitions I
+    simulation→realization both match x f _ =
+      PT.rec squash₁ (λ { (y , p , g , e) → finish y g p f e }) (match x f)
+      where
+      finish : ∀ y (g : C [ concreteState x , concreteState y ]) {z}
+        (p : abstractState y ≡ z) (h : A [ abstractState x , z ]) →
+        abstractEffect h ≡ concreteEffect g → ∥ Realization I (anyTransition C) x h ∥₁
+      finish y g p = subst (λ z → (h : A [ abstractState x , z ]) →
+        abstractEffect h ≡ concreteEffect g → ∥ Realization I (anyTransition C) x h ∥₁)
+        p (λ h e → PT.map (λ { (k , eq , _) → y , k , tt* , refl , eq }) (both x y h g e))
 
     -- Forget the matching move and retain just its destination.
     simulation→coverage : Simulation → CoversDestinations
@@ -55,16 +89,16 @@ module _ {ℓ} {H K : Computation {ℓ}} (I : Journey H K) where
     -- Once we know a destination, fullness supplies the bridge run.
     -- Its other projection gives the matching move.
     coverage→simulation : WeakInterpretability (converseSpan I) →
-      (∀ {x y} (g : B [ x , y ]) → home (homeTransition g) ≡ away (awayTransition g)) →
+      PreservesEffects →
       CoversDestinations → Simulation
     coverage→simulation full same cover x f =
       PT.rec squash₁ (λ { (y , p) → finish y p f }) (cover x f)
       where
-      finish : (y : B.ob) {z : Category.ob H} (p : homeState y ≡ z)
-        (h : H [ homeState x , z ]) → Answer x h
-      finish y p = subst (λ z → (h : H [ homeState x , z ]) → Answer x h)
+      finish : (y : B.ob) {z : Category.ob A} (p : abstractState y ≡ z)
+        (h : A [ abstractState x , z ]) → Answer x h
+      finish y p = subst (λ z → (h : A [ abstractState x , z ]) → Answer x h)
         p (λ h → PT.map (λ { (g , e) →
-          y , refl , awayTransition g , cong home (sym e) ∙ same g }) (full x y h))
+          y , refl , concreteTransition g , cong abstractEffect (sym e) ∙ same g }) (full x y h))
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
          {E : Type ℓ} (a : Effect A E) (c : Effect C E) where
@@ -81,7 +115,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
     simulation→coverage I a c forth , simulation→coverage reverse c a back
 
   coverage→bisimulation : WeakInterpretability I → WeakInterpretability reverse →
-    (∀ {x y} (g : B [ x , y ]) → a (abstractTransition g) ≡ c (concreteTransition g)) →
+    PreservesEffects I a c →
     CoversDestinations I × CoversDestinations reverse → Bisimulation
   coverage→bisimulation read write same (above , below) =
     coverage→simulation I a c write same above ,

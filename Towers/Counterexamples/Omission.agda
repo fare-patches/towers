@@ -6,7 +6,7 @@ module Towers.Counterexamples.Omission where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Bool using (true; false; true≢false)
-open import Cubical.Data.Unit using (Unit; tt)
+open import Cubical.Data.Unit using (Unit; tt; tt*)
 open import Cubical.Data.Empty using (⊥; isProp⊥)
 open import Cubical.Data.Sigma using (fst; snd; _,_)
 import Cubical.HITs.PropositionalTruncation as PT
@@ -60,3 +60,9 @@ matchingEvents .snd x f = PT.∣ tt , refl , f , refl ∣₁
 
 noInterpretation : WeakInterpretability silentBridge → ⊥
 noInterpretation = missing
+
+open import Towers.Realizability using (isStronglyRealizableForAllTransitions)
+
+noRealization : isStronglyRealizableForAllTransitions silentBridge → ⊥
+noRealization liftRun = PT.rec isProp⊥
+  (λ { (_ , _ , _ , _ , q) → true≢false (λ i → q i) }) (liftRun tt {tt} false tt*)

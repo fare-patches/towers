@@ -51,16 +51,23 @@ module _ {ℓ} where
   module _ {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     open SkewImplementation I
 
-    -- Start at a realization. Only fresh work f counts toward the
-    -- threshold. We must see progress at some observation, possibly
-    -- leaving part e of the machine run for the next account.
-    SkewBoundedLiveness : Progress A ℓ → Progress C ℓ → Type ℓ
-    SkewBoundedLiveness P Q = (r : R.ob) {c z : Category.ob C}
+    -- Only fresh work f counts toward the threshold. Some prefix of the combined run
+    -- d ⋆ f must account for abstract progress. The
+    -- suffix e may be left for a later account.
+    BoundedLivenessTo : {Y : Type ℓ} → (Y → B.ob) → Progress A ℓ → Progress C ℓ → Type ℓ
+    BoundedLivenessTo {Y} endAt P Q = (r : R.ob) {c z : Category.ob C}
       (d : C [ R.concreteState r , c ]) (f : C [ c , z ]) → isProgress Q f →
-      Σ[ o ∈ O.ob ] Σ[ g ∈ B.Hom[ realizeAt r , observeAt o ] ]
-      Σ[ e ∈ C [ O.concreteState o , z ] ]
+      Σ[ y ∈ Y ] Σ[ g ∈ B.Hom[ realizeAt r , endAt y ] ]
+      Σ[ e ∈ C [ concreteState (endAt y) , z ] ]
         ((d ⋆⟨ C ⟩ f) ≡ (concreteTransition g ⋆⟨ C ⟩ e)) ×
           isProgress P (abstractTransition g)
+
+    -- The program can make progress while the machine keeps running.
+    -- The bridge run accounts for it without anyone stopping to observe.
+    SkewBoundedLiveness = BoundedLivenessTo (λ x → x)
+
+    -- Ask for this only if the prefix must end where we can observe.
+    BoundedLivenessAtObservation = BoundedLivenessTo observeAt
 
   module _ {A C : Computation {ℓ}} (I : Implementation A C) where
     open Implementation I

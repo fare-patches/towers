@@ -168,8 +168,11 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   ... | k , lowerLive = k , boundedLiveCompose (F n) (G m) (H k)
     upper lowerLive
 
--- A comma composite can leave the upper observation behind the
--- lower one. A Stack observation instead needs a transition from
+open import Cubical.Foundations.Isomorphism using (Iso)
+open import Cubical.Categories.Span.Cospan using (module CospanMaps)
+
+-- Only the stronger bound asks for a final observation. The
+-- upper account may lag behind the lower one. Stack needs a transition from
 -- the lower account to the upper one. We can get one by observing
 -- the remaining work from the upper observation we just reached.
 -- This is an O → O guarantee. Skew observability starts at R.
@@ -204,15 +207,33 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     open Stack U L up down
     open Category M using (_⋆_)
 
+    open CospanMaps M using (companion; companionCompanion)
+
+  -- The upper layer accounts for a prefix of the middle run.
+  -- Keep the rest t in the final bridge state. Neither layer
+  -- needs to run further to reach an observation point.
+  stackBoundedLiveness :
+    (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) →
+    SkewBoundedLiveness U P Q → SkewBoundedLiveness L Q R →
+    SkewBoundedLiveness stack P R
+  stackBoundedLiveness P Q R hi lo (s , r , d , _) prefix f rf
+    with lo s prefix f rf
+  ... | v , g , e , eq , q with hi r d (L.abstractTransition g) q
+  ... | w , h , t , middle , p =
+    (((w , v) , L.abstractState v) , companion t .snd) ,
+    (((h , g) , cell .fst) , cell .snd) , e , eq , p
+    where
+    cell = Iso.inv (companionCompanion d t (U.concreteTransition h) (L.abstractTransition g)) middle
+
   -- The lower answer g supplies fresh middle progress. The upper
   -- answer h may leave a suffix t. Observe t, keeping the new slack
   -- u in the composite point. Extending h cannot undo progress.
-  stackBoundedLiveness :
+  stackBoundedLivenessAtObservation :
     (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) →
     Observability U.O.inducedSpan up →
-    SkewBoundedLiveness U P Q → SkewBoundedLiveness L Q R →
-    SkewBoundedLiveness stack P R
-  stackBoundedLiveness P Q R observe hi lo (s , r , d , _) prefix f rf
+    BoundedLivenessAtObservation U P Q → BoundedLivenessAtObservation L Q R →
+    BoundedLivenessAtObservation stack P R
+  stackBoundedLivenessAtObservation P Q R observe hi lo (s , r , d , _) prefix f rf
     with lo s prefix f rf
   ... | v , g , e , eq , q with hi r d (L.abstractTransition g) q
   ... | o , h , t , middle , p with observe o t
