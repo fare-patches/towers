@@ -30,6 +30,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Span.Base using (converseSpan; idSpan)
+open import Towers.Crossability using (Departures)
 open import Towers.Journey
 open import Towers.Test
 import Towers.Skew.Crossings as K
@@ -59,14 +60,9 @@ module _ {ℓ} {A C : Computation {ℓ}} where
       step : Category.ob A → Category.ob A → Type ℓ
       step b c = Σ[ f ∈ A [ b , c ] ] S f
 
-    -- AfterPrefix names the endpoint b of f and records a path p
-    -- from the A-state of witness x to b. DirectPrefix uses that
-    -- A-state as the endpoint directly. Transport f together with
-    -- its evidence sf along the reverse of p to get the same choice.
-    DirectPrefix : Type ℓ
-    DirectPrefix = Σ[ x ∈ Journey.B.ob I ] step a (Journey.homeState I x)
-
-    afterPrefixIso : Iso (AfterPrefix I S a) DirectPrefix
+    -- AfterPrefix names the endpoint b separately. Departures uses
+    -- the home state of x directly. Move f and its evidence along p.
+    afterPrefixIso : Iso (AfterPrefix I S a) (Departures I S a)
     afterPrefixIso .fun (b , f , sf , x , p) =
       x , subst (step a) (sym p) (f , sf)
     afterPrefixIso .inv (x , f , sf) = homeState x , f , sf , x , refl
@@ -109,7 +105,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       -- Store the middle transition d and its evidence sd with the two
       -- witnesses x and y. Unpacking recovers both choices verbatim.
       pack : Iso
-        (Σ[ u ∈ AfterPrefix U first a ] DirectPrefix L middle (next u))
+        (Σ[ u ∈ AfterPrefix U first a ] Departures L middle (next u))
         (AfterPrefix (restrictedCommaCompose U L middle) first a)
       pack .Iso.fun ((z , f , sf , x , p) , y , d , sd) =
         z , f , sf , (((x , y) , d) , sd) , p
@@ -140,7 +136,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
   private
     direct : ∀ {X Y : Computation {ℓ}} (J : Journey X Y) (S : Test X) →
-      TotalAfter J S → ∀ x → DirectPrefix J S x
+      TotalAfter J S → ∀ x → Departures J S x
     direct J S total x = Iso.fun (afterPrefixIso J S x) (total x)
 
   -- Keep the machine advance. The upper advance becomes part of

@@ -26,6 +26,7 @@ open import Cubical.Data.Unit using (Unit; tt)
 open import Cubical.Categories.Category using (Category)
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span.Base as S
+open import Towers.Crossability using (Departures)
 open import Towers.Experiments.Independent.Pair
 import Towers.Skew.Crossings as K
 open import Towers.Experiments.Independent.Trips
@@ -74,7 +75,7 @@ private
   anyStep : Test Bottom
   anyStep _ = Unit
 
-  setFlag : DirectPrefix flags anyStep false
+  setFlag : Departures flags anyStep false
   setFlag = true , (λ _ → tt) , tt
 
   report = alignedReturnability flags {anyStep}

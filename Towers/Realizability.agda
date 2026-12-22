@@ -39,7 +39,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   WeakRealizability = Realizability (anyTransition A)
 
   -- Exact realization constrains the concrete work implementing h.
-  Realization = Cross.Crossing (converseSpan I)
+  Realization = Cross.Crossing I
 
 -- Apply the modality to each answer, so a mere lift of each transition
 -- does not require choosing a single function that supplies all lifts.
@@ -49,7 +49,7 @@ module ModalStrongRealizability (D : ModalFamily) {ℓ} {A C : Computation {ℓ}
   open Modality (ModalFamily.modalityAt D {ℓ}) using (◯)
 
   -- Select source requests and bound their machine implementations.
-  StrongRealizability = Cross.◯Crossability (converseSpan I) D
+  StrongRealizability = Cross.◯Crossability I D
 
   -- The test designates abstract steps. Their concrete realizations
   -- may be arbitrary transitions.

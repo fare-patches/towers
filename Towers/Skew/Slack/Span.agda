@@ -35,6 +35,7 @@ open import Cubical.Foundations.Isomorphism
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
+open import Towers.Crossability using (Departures)
 open import Towers.Implementation
 open import Towers.Test
 open import Cubical.Data.Unit using (Unit*; tt*)
@@ -101,10 +102,10 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C)
     step a b = Σ[ f ∈ A [ a , b ] ] S f
 
     module _ (a : Category.ob A) where
-      -- DirectPrefix fixes both endpoints. The fiber names the
+      -- The departure fixes both endpoints. The fiber names the
       -- source b separately. Transport f and its evidence sf from
       -- b to a along p. afterPrefixIso handles the other endpoint.
-      source : Iso (fiber (Functor.F-ob P.homeLeg) a) (DirectPrefix I S a)
+      source : Iso (fiber (Functor.F-ob P.homeLeg) a) (Departures I S a)
       source .fun ((((b , x) , f) , sf) , p) =
         x , subst (λ z → step z (homeState x)) p (f , sf)
       source .inv (x , f , sf) = (((a , x) , f) , sf) , refl

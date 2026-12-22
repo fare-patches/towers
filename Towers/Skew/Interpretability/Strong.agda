@@ -41,6 +41,7 @@ open import Cubical.Foundations.Equiv using (_≃_; propBiimpl→Equiv; equivFun
 open import Cubical.Categories.Span.Base using (converseSpan)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base using (Functor)
+open import Towers.Crossability using (Departures)
 open import Towers.Test
 open import Towers.Skew.Slack using (identitySlack)
 open import Towers.Implementation
@@ -56,8 +57,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- advance to it. To reconstruct a realization, find a point r
   -- from which we could have advanced to c. Both runs go forward.
   NextObservation : Test C → Category.ob C → Type ℓ
-  NextObservation up c =
-    Σ[ o ∈ O.ob ] Σ[ u ∈ C [ c , O.concreteState o ] ] up u
+  NextObservation = Departures (Skew.observe I)
 
   PreviousRealization : Test C → Category.ob C → Type ℓ
   PreviousRealization down c =

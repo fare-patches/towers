@@ -1,14 +1,21 @@
 {-
-  A debugger requests one source statement. Must the machine stop
-  exactly there, or may it finish some bookkeeping before it stops?
+  Can we carry out a request made at Home by doing the work Away?
+  We may care both about which requests we can handle and about
+  how much work we have to do to handle them.
 
-  In both cases the request f is a transition Away. The bridge
-  transition g tells us what to do at Home. For realization, Away
-  is the source and Home is the machine. For observation we swap them.
+  Suppose Home is a bank ledger and Away is a database. A transfer
+  on the ledger may require several database writes. We might promise
+  to handle transfers between accounts at the same branch in at most
+  one database transaction.
 
-  Crossing accounts for f itself. Trip accounts for f followed by
-  a permitted continuation. The distinction matters even when the
-  continuation leaves the state unchanged, as printing a line might.
+  The caller supplies a departure point and a transition at Home.
+  P selects the requests we promise to handle. For each such request
+  we choose an arrival point and a bridge transition. Its effect at
+  Home must be exactly the request. Its effect Away must pass Q.
+
+  Reaching a departure point is a separate problem. Departures
+  describes the ways to get to one from the current state at Home,
+  within a given allowance.
 -}
 module Towers.Crossability where
 
@@ -20,42 +27,32 @@ open import Cubical.Modalities.Modality using (Modality)
 open import Towers.Journey
 open import Towers.Test
 
--- A return point names a state of the bridge. We need no separate
--- transition structure on the points, since the bridge supplies it.
+module From {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
+            {D : Type ℓ} (depart : D → Journey.B.ob I) where
+  open Journey I
+
+  -- Choose where to leave and how to get there. Only this initial
+  -- transition must pass S. The caller may already be at a departure point.
+  Departures : Test Home → Category.ob Home → Type ℓ
+  Departures S a = Σ[ x ∈ D ] Σ[ p ∈ Home [ a , homeState (depart x) ] ] S p
+
 module To {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
           {R : Type ℓ} (arrive : R → Journey.B.ob I) where
   open Journey I
 
-  -- Choose an arrival y above the requested destination z. Reaching z
-  -- is insufficient by itself. The projection of g must be f, and
-  -- its effect at home must pass Q.
-  Crossing : Test Home → (x : B.ob) {z : Category.ob Away} →
-    Away [ awayState x , z ] → Type ℓ
+  -- The chosen arrival must represent z. Reaching z alone would
+  -- allow another transition with the same endpoints as f.
+  Crossing : Test Away → (x : B.ob) {z : Category.ob Home} →
+    Home [ homeState x , z ] → Type ℓ
   Crossing Q x {z} f =
-    Σ[ y ∈ R ] Σ[ g ∈ B [ x , arrive y ] ] Q (homeTransition g) ×
-      (Σ[ p ∈ awayState (arrive y) ≡ z ] PathP (λ i → Away [ awayState x , p i ])
-        (awayTransition g) f)
-
-  -- From z, choose a return point and a simple transition to it.
-  Recovery : Test Away → Category.ob Away → Type ℓ
-  Recovery S z = Σ[ y ∈ R ] Σ[ k ∈ Away [ z , awayState (arrive y) ] ] S k
-
-  -- We left at x and took f. The bridge transition g must account
-  -- for f followed by the recovery k. The result at home is homeTransition g.
-  Trip : Test Away → (x : B.ob) {z : Category.ob Away} →
-    Away [ awayState x , z ] → Type ℓ
-  Trip S x {z} f =
-    Σ[ y ∈ R ] Σ[ g ∈ B [ x , arrive y ] ] Σ[ k ∈ Away [ z , awayState (arrive y) ] ]
-      S k × (awayTransition g ≡ (f ⋆⟨ Away ⟩ k))
-
-  -- We must be able to return after any transition starting at x.
-  ReturnabilityFrom : Test Away → B.ob → Type ℓ
-  ReturnabilityFrom S x =
-    {z : Category.ob Away} (f : Away [ awayState x , z ]) → Trip S x f
+    Σ[ y ∈ R ] Σ[ g ∈ B [ x , arrive y ] ] Q (awayTransition g) ×
+      (Σ[ p ∈ homeState (arrive y) ≡ z ] PathP (λ i → Home [ homeState x , p i ])
+        (homeTransition g) f)
 
 module Between {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
                {D R : Type ℓ} (depart : D → Journey.B.ob I) (arrive : R → Journey.B.ob I) where
   open Journey I
+  open From I depart public
   open To I arrive public
 
   -- P selects the requests we promise to handle. Apply the modality
@@ -63,23 +60,14 @@ module Between {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
   module _ (F : ModalFamily) where
     open Modality (ModalFamily.modalityAt F {ℓ}) using (◯)
 
-    ◯Crossability : Test Away → Test Home → Type ℓ
-    ◯Crossability P Q = (x : D) {z : Category.ob Away}
-      (f : Away [ awayState (depart x) , z ]) → P f → ◯ (Crossing Q (depart x) f)
+    ◯Crossability : Test Home → Test Away → Type ℓ
+    ◯Crossability P Q = (x : D) {z : Category.ob Home}
+      (f : Home [ homeState (depart x) , z ]) → P f → ◯ (Crossing Q (depart x) f)
 
   -- Supply a crossing for every selected request.
   Crossability = ◯Crossability identityFamily
 
-  -- The caller may choose any of the designated departure points.
-  Returnability : Test Away → Type ℓ
-  Returnability S = (x : D) → ReturnabilityFrom S (depart x)
-
-  -- Can we reach a return point, even if we cannot explain the trip?
-  SafePointReachability : Test Away → Type ℓ
-  SafePointReachability S = (x : D) {z : Category.ob Away} →
-    Away [ awayState (depart x) , z ] → Recovery S z
-
--- In a simple implementation we may leave and return at any bridge state.
+-- In a simple implementation we may depart and arrive at any bridge state.
 module Simple {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) =
   Between I (λ x → x) (λ y → y)
 

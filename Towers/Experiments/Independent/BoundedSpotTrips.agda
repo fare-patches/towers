@@ -25,6 +25,7 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
+open import Towers.Crossability using (Departures)
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Experiments.Independent.Pair
@@ -71,7 +72,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : JourneyPair Home Away) where
   spotTripAfterPrefix :
     {rel : TransitionCorrespondence I} {P Q T : Test Home} {S : Test Away} →
     ComposableTests {C = Home} P Q T →
-    {a : Category.ob Home} (start : DirectPrefix (going I) P a) →
+    {a : Category.ob Home} (start : Departures (going I) P a) →
     BoundedSpotTrip rel Q S →
     Σ[ result ∈ BoundedSpotTripAt rel Q S (start .fst) ]
       let _ , p , _ = start

@@ -1,19 +1,18 @@
 {-
-  After leaving Home and doing some work Away, can we get back?
-  Where we may leave and where we may return needn't be the same.
+  We left Home at a given point and took a transition f Away.
+  Can we get back? How much extra work may we do before we can
+  account at Home for the whole trip?
 
-  A debugger may have to finish a store before it can report a source
-  state. Only that extra work must pass the simplicity test. The source
-  transition must account for everything the machine did since we left,
-  including the store.
+  Suppose the bank ledger records a transfer as one operation.
+  We interrupt the database after it debits one account but before
+  it credits the other. There may be no ledger state corresponding
+  to what we see. We might allow the database to finish the transfer
+  or roll it back, but forbid it to begin another transfer.
 
-  The caller tells us where we left and what we did while away.
-  We choose where to return and how to get there. One bridge transition
-  accounts for the whole trip. Its two projections tell us what happened
-  away and what to report at home.
-
-  Starting from the abstract computation, we return by observation.
-  Starting from the concrete computation, we return by realization.
+  SafePointReachability lets us choose a return point and a permitted
+  continuation k to reach it. Returnability also supplies a bridge
+  transition accounting for f followed by k. Its projection at Home
+  tells us what to report on the ledger.
 -}
 module Towers.Return where
 
@@ -27,10 +26,43 @@ open import Towers.Test
 
 import Towers.Crossability as Cross
 
+
+-- A return point names a state of the bridge. We need no separate
+-- transition structure on the points, since the bridge supplies it.
+module To {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
+          {R : Type ℓ} (arrive : R → Journey.B.ob I) where
+  open Journey I
+
+  -- A return point is a departure point for the journey home.
+  -- The continuation still runs forward from z.
+  Recovery = Cross.From.Departures (converseSpan I) arrive
+
+  -- We left at x and took f. The bridge transition g must account
+  -- for f followed by the recovery k. The result at home is homeTransition g.
+  Trip : Test Away → (x : B.ob) {z : Category.ob Away} →
+    Away [ awayState x , z ] → Type ℓ
+  Trip S x {z} f =
+    Σ[ y ∈ R ] Σ[ g ∈ B [ x , arrive y ] ] Σ[ k ∈ Away [ z , awayState (arrive y) ] ]
+      S k × (awayTransition g ≡ (f ⋆⟨ Away ⟩ k))
+
+  -- We must be able to return after any transition starting at x.
+  ReturnabilityFrom : Test Away → B.ob → Type ℓ
+  ReturnabilityFrom S x =
+    {z : Category.ob Away} (f : Away [ awayState x , z ]) → Trip S x f
+
 module Between {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
                {D R : Type ℓ} (depart : D → Journey.B.ob I) (arrive : R → Journey.B.ob I) where
   open Journey I
-  open Cross.Between I depart arrive public
+  open To I arrive public
+
+  -- The caller may choose any of the designated departure points.
+  Returnability : Test Away → Type ℓ
+  Returnability S = (x : D) → ReturnabilityFrom S (depart x)
+
+  -- Can we reach a return point, even if we cannot explain the trip?
+  SafePointReachability : Test Away → Type ℓ
+  SafePointReachability S = (x : D) {z : Category.ob Away} →
+    Away [ awayState (depart x) , z ] → Recovery S z
 
   -- Both tests apply to the same continuation. We may require, for
   -- instance, no further output and at most a hundred instructions.
