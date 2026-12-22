@@ -40,7 +40,7 @@
   It's the variant of Interpretability that most people will want by default.
 
   With SplitInterpretability, you additionally get a transcript of the dance,
-  including all abstract details and any additional details the bridge records.
+  including all abstract details, and any additional details from the bridge records.
   You can inspect that transcript or use it in other reflective computations.
 
   With FaithfulInterpretability, the concrete transition and the initial
