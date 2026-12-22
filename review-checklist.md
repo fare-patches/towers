@@ -50,11 +50,8 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 - [Liveness.Bounds](Towers/Liveness/Bounds.agda)
 - [Liveness](Towers/Liveness.agda)
 
-### Parallel composition and the category of implementations
+### The category of implementations
 
-- [ ] [Parallel.Base](Towers/Parallel/Base.agda)
-- [ ] [Parallel.Properties](Towers/Parallel/Properties.agda)
-- [Parallel](Towers/Parallel.agda)
 - [ ] [Category](Towers/Category.agda)
 
 ## 2. Skew implementations
@@ -82,6 +79,12 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 - [ ] [Skew](Towers/Skew.agda)
 
 ## 3. Optional reading
+
+### Parallel composition
+
+- [ ] [Experiments.Parallel.Base](Towers/Experiments/Parallel/Base.agda)
+- [ ] [Experiments.Parallel.Properties](Towers/Experiments/Parallel/Properties.agda)
+- [Experiments.Parallel](Towers/Experiments/Parallel.agda)
 
 ### Independent journeys
 

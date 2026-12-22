@@ -2,7 +2,7 @@
   Parallel composition uses pointwise transitions. Synchronizing a
   selected family of components leaves every other component idle.
 -}
-module Towers.Parallel.Properties where
+module Towers.Experiments.Parallel.Properties where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -15,7 +15,7 @@ open import Towers.Test
 open import Towers.Realizability
 open import Towers.Observability using (Observability)
 open import Towers.Return using (extendAlong)
-open import Towers.Parallel.Base
+open import Towers.Experiments.Parallel.Base
 
 module _ {ℓ} where
 
