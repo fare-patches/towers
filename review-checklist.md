@@ -37,7 +37,7 @@ Regular composition is defined in `Implementation`. Its preservation proofs foll
 ### The bridge and its observation and realization points
 
 - [x] [Skew.Base](Towers/Skew/Base.agda) — Includes the two crossing spans and their inclusions into the bridge.
-- [ ] [Skew.Composition](Towers/Skew/Composition.agda) — Build the composite bridge and its observation and realization points.
+- [x] [Skew.Composition](Towers/Skew/Composition.agda) — Build the composite bridge and its observation and realization points.
 - [ ] [Composition](Towers/Composition.agda) — Recover the regular composition laws by eliminating slack.
 
 ### Slack and totality
