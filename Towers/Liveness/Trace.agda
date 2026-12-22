@@ -17,7 +17,7 @@ open import Cubical.Categories.Category
 open import Towers.Implementation
 open import Towers.Progress.Base using (Progress)
 open import Towers.Liveness.Base
-open import Towers.Comma
+open import Cubical.Categories.Span.Comma
 
 open Progress using (isProgress)
 

@@ -24,7 +24,7 @@ open import Towers.Progress.Base using (Progress)
 open import Towers.Progress.Measure
 open import Towers.Test using (Test)
 open import Towers.Liveness.Base
-open import Towers.Comma
+open import Cubical.Categories.Span.Comma
 open import Towers.Liveness.Bounds.Base
 
 open ProgressMeasure using (measure; atLeast)

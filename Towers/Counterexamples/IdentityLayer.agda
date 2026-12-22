@@ -28,7 +28,7 @@ open import Towers.Counterexamples.Fixtures.Return using (Bottom; Label)
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Experiments.Independent.Pair
-open import Towers.Comma using (restrictedCommaCompose)
+open import Cubical.Categories.Span.Comma using (restrictedCommaCompose)
 open import Towers.Experiments.Independent.BoundedSpotTrips
 open import Towers.Experiments.Independent.Trips
 open import Towers.Experiments.Independent.BoundedTrips

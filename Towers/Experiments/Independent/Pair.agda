@@ -104,7 +104,35 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) where
     (awayTransition g ≡ f) × (homeTransition g ≡ h)
 
 open import Towers.Test using (Test)
-open import Towers.Comma using (restrictedCommaCompose)
+open import Cubical.Categories.Span.Comma using (restrictedCommaCompose)
+open import Cubical.Foundations.Equiv using (_≃_; equivFun)
+open import Cubical.Foundations.Isomorphism using (iso; isoToEquiv)
+open import Towers.Crossability using (Departures; TotalCrossability)
+
+-- The first journey may leave us short of the point where the
+-- second can start. Keep the middle transition as slack. Only
+-- middle states supplied by the first journey need a way out.
+-- Travel in either direction, taking U first and L second.
+module _ {ℓ} {A M C : Computation {ℓ}}
+         (U : Journey A M) (L : Journey M C) where
+  private module First = Journey U
+
+  -- A departure through both layers records exactly the two
+  -- departures in sequence, including the evidence for each test.
+  departuresComposeEquiv : (first : Test A) (middle : Test M) (a : Category.ob A) →
+    (Σ[ u ∈ Departures U first a ] Departures L middle (First.awayState (u .fst))) ≃
+    Departures (restrictedCommaCompose U L middle) first a
+  departuresComposeEquiv first middle a = isoToEquiv (iso
+    (λ { ((x , f , sf) , y , d , sd) → (((x , y) , d) , sd) , f , sf })
+    (λ { ((((x , y) , d) , sd) , f , sf) → (x , f , sf) , y , d , sd })
+    (λ _ → refl) (λ _ → refl))
+
+  totalCrossabilityCompose : {first : Test A} {middle : Test M} →
+    TotalCrossability U first →
+    (∀ x → Departures L middle (First.awayState x)) →
+    TotalCrossability (restrictedCommaCompose U L middle) first
+  totalCrossabilityCompose {first} {middle} start finish a =
+    equivFun (departuresComposeEquiv first middle a) (start a , finish (start a .fst))
 
 -- For independent journeys, compose the two directions separately.
 -- Skew.Composition builds both directions from a single bridge.

@@ -38,7 +38,6 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Experiments.Independent.Pair
 open import Towers.Crossability using (TotalCrossability)
-open import Towers.Comma using (totalCrossabilityCompose)
 open import Towers.Experiments.Independent.Trips
 open import Towers.Experiments.Independent.BoundedTrips using (returnabilityCompose; BoundsTranslations; boundsTranslationsCompose)
 import Towers.Experiments.Independent.WithSlack as E

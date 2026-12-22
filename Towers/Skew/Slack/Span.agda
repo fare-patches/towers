@@ -31,7 +31,7 @@ open import Cubical.Categories.Span.Base using (converseSpan; idSpan)
 open import Cubical.Categories.Functor.Modal using (SplitSurjectiveOb)
 open import Towers.Observability using (Observability)
 open import Towers.Realizability using (Realization)
-open import Towers.Comma using (restrictedCommaCompose)
+open import Cubical.Categories.Span.Comma using (restrictedCommaCompose)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C) where
   -- Compose with the identity after I. The original witness x
@@ -50,7 +50,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C)
          (S : Test A) where
   -- The identity layer remembers the input a. In (((a , x) , p) , sp)
   -- the prefix p reaches the home state of x and sp shows it passes S.
-  -- The square in Towers.Comma accounts for p as both layers advance.
+  -- The square in Cubical.Categories.Span.Comma accounts for p as both layers advance.
   --
   -- Suppose we know how to reach a crossing point from b. Given a
   -- transition from a to b, prepend it to get a plan from a to

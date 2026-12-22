@@ -34,7 +34,7 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Span.Base using (SpanIso; spanIso)
 open import Towers.Journey
 open import Towers.Test
-open import Towers.Comma using (restrictedCommaCompose)
+open import Cubical.Categories.Span.Comma using (restrictedCommaCompose)
 open import Towers.Experiments.Independent.Pair
 open import Towers.Experiments.Independent.Trips
 open import Towers.Experiments.Independent.BoundedTrips

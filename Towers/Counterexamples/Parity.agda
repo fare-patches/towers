@@ -19,7 +19,7 @@ open import Cubical.Categories.Instances.FullSubcategory
 import Cubical.Categories.Span as S
 open import Towers.Implementation
 open import Towers.Progress.Base using (Progress)
-open import Towers.Comma
+open import Cubical.Categories.Span.Comma
 open import Towers.Liveness
 open import Towers.Examples.Fixtures.Chain using (chain; rankProgress)
 

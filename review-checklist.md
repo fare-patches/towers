@@ -42,7 +42,6 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 ### Slack
 
 - [ ] [Skew.Slack](Towers/Skew/Slack.agda) — Next observation and previous realization, with separate availability and uniqueness laws.
-- [ ] [Comma](Towers/Comma.agda) — Compose departures with one middle transition. Also used by slack and liveness.
 - [ ] [Skew.Slack.Span](Towers/Skew/Slack/Span.agda)
 
 ### Interpretability
