@@ -21,12 +21,8 @@
 module Towers.Composition where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Functions.Embedding using (isEmbedding)
-open import Cubical.Foundations.HLevels using (isSet×; isSet→SquareP; isOfHLevelPathP'; isOfHLevelRetractFromIso)
-open import Cubical.Foundations.Isomorphism using (Iso; iso; isoToIsEquiv)
-open import Cubical.Categories.Isomorphism using (pathToIso-Comm; pathToIso-Square)
-open import Cubical.Categories.Span.Cospan using (module CospanMaps)
-open import Cubical.Categories.Span.Map using (SpanMap; spanMap)
+open import Cubical.Categories.Isomorphism using (pathToIso-Comm)
+open import Cubical.Categories.Span.Cospan using (module PullbackToCospan)
 open import Towers.Skew.Base using (fromSimple; SkewImplementation)
 open import Towers.Skew.Composition using (module Stack)
 open import Cubical.Data.Sigma
@@ -82,7 +78,6 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       module D = Implementation (U I⋆ L)
       module K = Stack (fromSimple U) (fromSimple L) (anyTransition M) (anyTransition M)
       module S = SkewImplementation K.stack
-      open CospanMaps M
       open Category M using (_⋆_)
       at : ∀ {a b} → a ≡ b → M [ a , b ]
       at = pathToMorphism {C = M}
@@ -90,82 +85,11 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     start : D.B.ob → S.RealizationPoint
     start ((x , y) , p) = y , x , at p , tt*
 
-    point : D.B.ob → S.B.ob
-    point x = S.realizeAt (start x)
-
-    -- For fixed layer runs, agreement along the two endpoint paths
-    -- is equivalent to commutativity of the square in the skew bridge.
-    private
-      square : (x y : D.B.ob) (f : U.B [ x .fst .fst , y .fst .fst ])
-        (g : L.B [ x .fst .snd , y .fst .snd ]) →
-        Iso (Cell (companion (at (x .snd))) (companion (at (y .snd)))
-                  (U.concreteTransition f) (L.abstractTransition g))
-            (at (x .snd) ⋆ L.abstractTransition g ≡ U.concreteTransition f ⋆ at (y .snd))
-      square x y f g = companionCompanion (at (x .snd)) (at (y .snd)) (U.concreteTransition f) (L.abstractTransition g)
-
-      send : ∀ {x y} → D.B [ x , y ] → S.B [ point x , point y ]
-      send {x} {y} ((f , g) , h) = ((f , g) , c .fst) , c .snd
-        where
-        c = Iso.inv (square x y f g) (sym (pathToIso-Comm {C = M} (x .snd) (y .snd)
-          (U.concreteTransition f) (L.abstractTransition g) h))
-
-    -- A skew run between exact states may pass through non-exact
-    -- states. Its two projections still agree on the whole middle run.
-    restrictRun : ∀ {x y} → S.B [ point x , point y ] → D.B [ x , y ]
-    restrictRun {x} {y} (((f , g) , m) , e) = (f , g) ,
-      pathToIso-Square {C = M} (x .snd) (y .snd) (U.concreteTransition f)
-        (L.abstractTransition g) (sym (Iso.fun (square x y f g) (m , e)))
-
-    private
-      -- The two layer runs determine the map between the common futures.
-      same : {x y : D.B.ob} {h k : S.B [ point x , point y ]} →
-        h .fst .fst ≡ k .fst .fst → h ≡ k
-      same {x} {y} {h} {k} p i =
-        let c = isProp→PathP
-              (λ j → isOfHLevelRetractFromIso 1 (square x y (p j .fst) (p j .snd))
-                (M .isSetHom _ _))
-              (h .fst .snd , h .snd) (k .fst .snd , k .snd) i
-        in (p i , c .fst) , c .snd
-
-    inclusion : Functor D.B S.B
-    inclusion .F-ob = point
-    inclusion .F-hom = send
-    inclusion .F-id = same refl
-    inclusion .F-seq f g = same refl
-
-    fullyFaithful : isFullyFaithful inclusion
-    fullyFaithful x y = isoToIsEquiv (iso send restrictRun (λ h → same refl)
-      (λ h → Σ≡Prop (λ _ → isOfHLevelPathP' 1 (M .isSetHom) _ _) refl))
-
-    -- Both outside projections are unchanged.
-    includeSpan : SpanMap (U I⋆ L) S.bridgeSpan
-    includeSpan = spanMap inclusion (Functor≡ (λ _ → refl) (λ _ → refl))
-      (Functor≡ (λ _ → refl) (λ _ → refl))
-
-    -- Full faithfulness concerns runs. For the map on states we also
-    -- assume that equality of middle states carries no extra data.
-    pointEmbedding : isSet (M .ob) → isEmbedding point
-    pointEmbedding setM x y = isoToIsEquiv (iso (cong point) back section retract)
-      where
-      back : point x ≡ point y → x ≡ y
-      back e = Σ≡Prop (λ _ → setM _ _) (λ i → e i .fst .fst)
-
-      section : ∀ e → cong point (back e) ≡ e
-      section e i j = (e j .fst .fst , vertex i j) , legs i j
-        where
-        vertex = isSet→SquareP {A = λ _ _ → M .ob} (λ _ _ → setM)
-          (λ j → point (back e j) .fst .snd) (λ j → e j .fst .snd) refl refl
-        legs = isSet→SquareP
-          {A = λ i j → M [ U.concreteState (e j .fst .fst .fst) , vertex i j ] ×
-                       M [ L.abstractState (e j .fst .fst .snd) , vertex i j ]}
-          (λ _ _ → isSet× (M .isSetHom) (M .isSetHom))
-          (λ j → point (back e j) .snd) (λ j → e j .snd) refl refl
-
-      retract : ∀ e → back (cong point e) ≡ e
-      retract e i j = e j .fst , isSet→SquareP
-        {A = λ _ k → U.concreteState (e k .fst .fst) ≡ L.abstractState (e k .fst .snd)}
-        (λ _ _ → isProp→isSet (setM _ _))
-        (λ k → back (cong point e) k .snd) (λ k → e k .snd) refl refl i j
+    -- Cubical identifies runs between exact endpoints with runs
+    -- in the pullback. Both outside projections agree by definition.
+    open PullbackToCospan U L public
+      using (point; inclusion; fullyFaithful; includeSpan; pointEmbedding)
+      renaming (restrictHom to restrictRun)
 
     -- The same equality lets us start a realization from an observation
     -- point. Changing which layer supplies the common future is idle
