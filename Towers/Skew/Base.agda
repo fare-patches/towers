@@ -1,11 +1,18 @@
 {-
-  An optimizing compiler may fuse the end of one source statement
-  with the beginning of the next. To observe the state between them,
-  an interpreter can finish the first statement. To resume on the
-  machine, it may have to start the second. See Towers.Skew.
+  Skew implementations generalize simple implementations.
 
-  We designate two kinds of crossing point (see Towers.Crossability).
-  A bridge state may serve for observation, realization, both or neither.
+  In a simple implementation, the two computations synchronize at
+  safe points where the same correspondence serves both directions.
+  A skew implementation allows two coherent relations, one for
+  observation and one for realization. Each allows forward-only
+  computational slack. The two computations may never synchronize,
+  yet still recognizably implement the same computation.
+
+  We ensure coherence by deriving both relations from a common
+  bridge B. We distinguish two kinds of crossing point in B
+  (see Towers.Crossability). A bridge state may serve for
+  observation (O), realization (R), both or neither.
+
   A run in B from R to O tells us what the machine did and what it
   meant for the program. A run from O to R tells us how the machine
   carried out a request made by the program.
@@ -38,11 +45,14 @@ record SkewImplementation {ℓ} (A C : Computation {ℓ}) : Type (ℓ-suc ℓ) w
   -- maps of spans, keeping just their object maps would leave the
   -- same points and the same bridge runs to consider.
   --
-  -- So O and R inherit all runs between their points directly from B.
-  -- Both inclusions are fully faithful by construction. Coherence
-  -- alone would allow an observation protocol to accept only runs
-  -- with a change log, or to distinguish several audits of one run.
-  -- Studying such protocols would call for separate transitions in O.
+  -- InducedSpan gives O and R the very same transitions as B between
+  -- their points. Both inclusions act as the identity on transitions,
+  -- so they are fully faithful. The abstract and concrete projections
+  -- agree by definition, with no transport required.
+  --
+  -- Coherence alone would allow an observation protocol to accept
+  -- only runs with a change log, or to distinguish several audits
+  -- of one run. That would call for separate transitions in O.
   module R where
     open InducedSpan bridgeSpan realizeAt public
     open Category induced public
