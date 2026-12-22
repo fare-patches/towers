@@ -20,6 +20,8 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv using (isEquiv; fiber; _≃_; idEquiv)
 open import Cubical.Foundations.HLevels using (isContrΣ; isContrRetract; isPropΣ; isPropRetract)
 open import Cubical.Functions.Embedding using (isEmbedding; isEmbedding-∘; EmbeddingΣProp)
+open import Cubical.Foundations.Isomorphism using (Iso)
+open import Cubical.Categories.Span.Cospan using (module CospanMaps)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 import Cubical.HITs.PropositionalTruncation as PT
@@ -107,11 +109,33 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
     open Stack U L up down
     open Category M using (_⋆_)
 
+    -- The common future at the start is the lower state. At the end
+    -- it is the upper state. Thus the lower run followed by u fixes
+    -- the entire run between common futures, even if neither layer
+    -- stays ahead throughout. If the two layers report middle runs
+    -- p and q respectively, they must agree that d ⋆ q ⋆ u ≡ p.
+    open CospanMaps M using (companionConjoint; Cell; companion; conjoint)
+
+    account : ∀ {a b x y} (d : M [ U.concreteState a , L.abstractState x ])
+      (u : M [ L.abstractState y , U.concreteState b ]) (w : U.B [ a , b ]) (l : L.B [ x , y ]) →
+      Iso (Cell (companion d) (conjoint u) (U.concreteTransition w) (L.abstractTransition l))
+          ((d ⋆ L.abstractTransition l) ⋆ u ≡ U.concreteTransition w)
+    account d u w l = companionConjoint d u (U.concreteTransition w) (L.abstractTransition l)
+
+    -- Pair the two layer runs with the induced run of common futures.
+    join : ∀ {a b x y} (d : M [ U.concreteState a , L.abstractState x ])
+      (u : M [ L.abstractState y , U.concreteState b ]) (w : U.B [ a , b ]) (l : L.B [ x , y ]) →
+      U.concreteTransition w ≡ (d ⋆ L.abstractTransition l) ⋆ u →
+      SkewImplementation.B stack [ (((a , x) , _) , companion d .snd) ,
+                                    (((b , y) , _) , conjoint u .snd) ]
+    join d u w l eq = ((w , l) , c .fst) , c .snd
+      where c = Iso.inv (account d u w l) (sym eq)
+
   stackWeakInterpretability : WeakInterpretability U → WeakInterpretability L →
     WeakInterpretability stack
   stackWeakInterpretability hi lo (s , r , d , _) (v , o , u , _) f =
     PT.rec PT.squash₁ (λ { (l , pf) →
-      PT.map (λ { (w , eq) → ((w , l) , sym eq) , pf })
+      PT.map (λ { (w , eq) → join d u w l eq , pf })
         (hi r o ((d ⋆ L.abstractTransition l) ⋆ u)) }) (lo s v f)
 
   -- Lower agreement fixes the middle transition, including both
@@ -119,17 +143,23 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
   stackInterpretability : Interpretability U → Interpretability L → Interpretability stack
   stackInterpretability (hi , _) (lo , _) .fst = stackWeakInterpretability hi lo
   stackInterpretability (_ , a) (_ , b) .snd {s , r , d , _} {v , o , u , _}
-      ((w , l) , eq) ((t , m) , eq′) p =
-    a {r} {o} w t (sym eq ∙ cong (λ n → (d ⋆ n) ⋆ u) (b {s} {v} l m p) ∙ eq′)
+      (((w , l) , z) , h) (((t , m) , z′) , h′) p =
+    a {r} {o} w t
+      (sym (Iso.fun (account d u w l) (z , h))
+       ∙ cong (λ n → (d ⋆ n) ⋆ u) (b {s} {v} l m p)
+       ∙ Iso.fun (account d u t m) (z′ , h′))
 
   -- Recover the lower lift first. It fixes the request for the upper lift.
   stackFaithfulInterpretability : FaithfulInterpretability U → FaithfulInterpretability L →
     FaithfulInterpretability stack
   stackFaithfulInterpretability hi lo (s , r , d , _) (v , o , u , _) .isEquiv.equiv-proof f =
     isContrRetract
-      (λ { (((w , l) , eq) , pf) → (l , pf) , w , sym eq })
-      (λ { ((l , pf) , w , eq) → ((w , l) , sym eq) , pf })
-      (λ _ → refl)
+      (λ { ((((w , l) , z) , h) , pf) → (l , pf) , w ,
+        sym (Iso.fun (account d u w l) (z , h)) })
+      (λ { ((l , pf) , w , eq) → join d u w l eq , pf })
+      (λ { ((((w , l) , z) , h) , pf) i →
+        let c = Iso.ret (account d u w l) (z , h) i
+        in (((w , l) , c .fst) , c .snd) , pf })
       (isContrΣ (lo s v .isEquiv.equiv-proof f) λ { (l , _) →
         hi r o .isEquiv.equiv-proof ((d ⋆ L.abstractTransition l) ⋆ u) })
 

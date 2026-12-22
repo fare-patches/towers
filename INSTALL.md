@@ -33,7 +33,7 @@ committed changes, so apply any local edits there before checking them.
 ## What the script does
 
 1. Fetches the [Agda 2.8.0 Linux binary](https://github.com/agda/agda/releases/tag/v2.8.0)
-   and the [pinned Cubical sources](https://github.com/fare-patches/cubical/tree/5b08ab963728af36ab380578895e361641778191).
+   and the [pinned Cubical sources](https://github.com/fare-patches/cubical/tree/6f87369c507c4ba63af87c35040a4b6b1664440f).
    It verifies both archives against the SHA-256 digests in the script
    before extracting them under `env/`. No GHC or Cabal build is needed.
 2. Checks the compiler version. Writes the absolute path of

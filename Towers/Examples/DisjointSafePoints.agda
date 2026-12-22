@@ -16,8 +16,9 @@
 
   The comma composite stores these two slack transitions separately. Compare
   Counterexamples.ExactComposition, where equality loses both.
-  The last example uses two identity layers to check that reporting
-  the effect of an immediate return includes both slack transitions.
+  Two identity layers also let us check what happens when each
+  reports a different flag as set. Both can advance to 11, though
+  neither can advance to the state reported by the other.
 -}
 module Towers.Examples.DisjointSafePoints where
 
@@ -184,13 +185,47 @@ bothFlagsReported :
   in h ≡ (first ⋆⟨ M ⟩ second)
 bothFlagsReported = refl
 
--- Compute the answer on the composite bridge. Both lower points
--- are 10. The machine does nothing, but the source goes from 00 to 11.
 private
   flagImpl = K.aligned flags
   bridge = Stack.stack flagImpl flagImpl down up
   readLayer = I.historyInterpretability flagImpl (interpretabilityId {A = M})
 
+-- Suppose each flag records completion of one independent task.
+-- Only the first is done above (10), only the second below (01).
+-- Neither state can serve as the common future. Both can reach 11.
+module ParallelTasks where
+  other : Category.ob M
+  other = false , true
+
+  noResume : M [ mid , other ] → ⊥
+  noResume f = f .fst tt
+
+  noObservation : M [ other , mid ] → ⊥
+  noObservation f = f .snd tt
+
+  open K.SkewImplementation bridge using (B; atPoint)
+
+  finishFirst : M [ other , (true , true) ]
+  finishFirst = (λ _ → tt) , (λ x → x)
+
+  inFlight : Category.ob B
+  inFlight = ((mid , other) , (true , true)) , second , finishFirst
+
+  -- Start together at 00. While the upper layer sets the first
+  -- flag and the lower sets the second, the common future advances
+  -- from 00 to 11.
+  start : B [ atPoint K.realization
+    ((false , false) , (false , false) , Category.id M , refl) , inFlight ]
+  start = ((first , ((λ ()) , (λ _ → tt))) , (first ⋆⟨ M ⟩ second)) , refl
+
+  -- Both layers can finish. The common future already has both
+  -- flags set, so it stays put as we reach the observation point.
+  finish : B [ inFlight , atPoint K.observation
+    ((true , true) , (true , true) , Category.id M , refl) ]
+  finish = ((second , finishFirst) , Category.id M) , refl
+
+-- Compute the answer on the composite bridge. Both lower points
+-- are 10. The machine does nothing, but the source goes from 00 to 11.
 bothSlackTransitionsObserved :
   I.interpret bridge (I.stackInterpretability flagImpl flagImpl down up readLayer readLayer)
     (mid , (false , false) , first , refl) (mid , (true , true) , second , refl)

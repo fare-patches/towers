@@ -76,10 +76,10 @@ notStrong (((r , _) , _) , _) =
 -- to clear the abstract flag. At concrete false, a change from
 -- changedO to unset would do the same. Neither concrete identity lifts.
 noRealizationLift : DirectionalSkewView.R composite [ setFlag , changedR ] → ⊥
-noRealizationLift ((f , _) , _) = f tt
+noRealizationLift (((f , _) , _) , _) = f tt
 
 noObservationLift : DirectionalSkewView.O composite [ changedO , unset ] → ⊥
-noObservationLift ((f , _) , _) = f tt
+noObservationLift (((f , _) , _) , _) = f tt
 
 realizationNotFullyFaithful : Functor.isFullyFaithful R.concreteLeg → ⊥
 realizationNotFullyFaithful ff = noRealizationLift (invEq (_ , ff setFlag changedR) (Category.id Bottom {true}))
@@ -98,17 +98,17 @@ compositeInterpretable = faithful→ordinary composite compositeFaithful
 -- Returning immediately accounts for the incoming slack d.
 readBack : StrongSpotTrip (crossings composite) (correspondence composite) any
 readBack (y , x , d , _) =
-  (y , y , id , tt) , id , (refl , refl) , d , tt , ((d , id) , refl) , refl , refl
+  (y , y , id , tt) , id , (refl , refl) , d , tt , (((d , id) , id) , refl) , refl , refl
   where id = Category.id Bottom {y}
 
 resume : StrongSpotTrip (crossings (reverseSkew composite)) (reverseCorrespondence composite) any
 resume (y , x , d , _) =
-  (x , x , id , tt) , id , (refl , refl) , d , tt , ((id , d) , refl) , refl , refl
+  (x , x , id , tt) , id , (refl , refl) , d , tt , (((id , d) , id) , refl) , refl , refl
   where id = Category.id Bottom {x}
 
 -- The same composite becomes unambiguous in both directions if we
 -- keep the lower witness and its slack. From false, staying at false
--- and setting the flag are now two distinct inputs to the debugger.
+-- and setting the flag are now two distinct requests.
 open import Towers.Experiments.Independent.WithSlack using (realizationWithSlack; observationWithSlack; strongWithSlack)
 
 embeddingsWithFlagSlack :

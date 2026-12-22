@@ -3,9 +3,8 @@
 module Towers.Skew.Crossings where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Categories.Instances.Induced
-open import Cubical.Categories.Functor.Base using (_∘F_)
-open import Cubical.Categories.Span.Base using (span; converseSpan)
+open import Cubical.Categories.Span.Map using (module InducedSpan)
+open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Implementation
 open import Towers.Skew.Base public
 open import Cubical.Categories.Category using (Category)
@@ -14,10 +13,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I
 
   module At (k : Kind) where
-    open Induced B (atPoint k) public renaming (induced to points; include to includePoint)
-
-    crossing : Implementation A C
-    crossing = span points (abstractLeg ∘F includePoint) (concreteLeg ∘F includePoint)
+    -- The two includeSpan maps form the cospan O → B ← R over A and C.
+    open InducedSpan history (atPoint k) public
+      renaming (induced to points; include to includePoint; inducedSpan to crossing)
 
   realize = At.crossing realization
   observe = converseSpan (At.crossing observation)
