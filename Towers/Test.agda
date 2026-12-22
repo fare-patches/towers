@@ -26,13 +26,12 @@ open import Cubical.Categories.Category
 open import Towers.Journey using (Computation)
 
 module _ {ℓ} where
-  -- A value of P f is evidence that the transition f passes the test P.
-  -- For instance, it might certify both the absence of I/O and a time bound.
+  -- A test P assigns to each transition f a type P f
+  -- whose inhabitants are evidence that f passes the test.
   Test : Computation {ℓ} → Type (ℓ-suc ℓ)
   Test C = ∀ {x y} → C [ x , y ] → Type ℓ
 
-  -- The caller supplies the cost measure and the budget n.
-  -- A transition costing exactly n passes.
+  -- A transition passes within cost n if its cost is at most n.
   within : {C : Computation {ℓ}} → (∀ {x y} → C [ x , y ] → ℕ) → ℕ → Test C
   within cost n f = Lift ℓ (cost f ≤ n)
 
