@@ -2,8 +2,7 @@
 
 Track the mathematical review in the [review checklist](review-checklist.md).
 Agda checks the [independent journeys](Towers/Experiments/Independent/)
-and [adjunctions](Towers/Experiments/Adjunction/README.md) too, but they
-can wait until after the core review.
+too, but they can wait until after the core review.
 
 ## Cubical
 
@@ -42,7 +41,7 @@ can wait until after the core review.
   treats the two journeys independently.
 
 - [ ] Which laws hold when we insert or remove an identity layer?
-  [Forgetting slack](Towers/Skew/Slack/Properties.agda) can lose the
+  [Forgetting slack](Towers/Experiments/SlackIdentity.agda) can lose the
   interruption point. Check how the two ways of removing successive
   identity layers interact with regrouping.
 

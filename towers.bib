@@ -75,7 +75,7 @@
   url={https://www.cs.columbia.edu/~wing/publications/HerlihyWing90.pdf},
   note={
     Section 2.2 allows multiple linearizations. Compare the existential
-    guarantee in Towers.Skew.Interpretability.ForPair. A model must
+    guarantee in Towers.Skew.Interpretability.WeakInterpretability. A model must
     also account for pending calls, per-process histories, sequential
     legality and real-time precedence. See Golab2011 for commitments
     across prefixes.}}
@@ -120,7 +120,7 @@
   isbn={0-387-98403-8},
   note={
     XII.7, pp.~283--285, derives coherence for composition of spans
-    from the universal property of pullbacks. In Towers.Skew.Crossings,
+    from the universal property of pullbacks. In Towers.Skew.Base,
     view both point categories in the abstract-to-concrete direction.
     Their inclusions into the bridge then form a cospan of span maps
     in a single hom-category. Compare Niefield2012 for the cospans
@@ -183,7 +183,7 @@
   url={https://www.tac.mta.ca/tac/volumes/15/4/15-04abs.html},
   note={
     Section 2.1, equations (7)--(8). For functors, the two excursions
-    of Towers.Skew.Excursion give the two forward units of a future
+    of Towers.Experiments.Adjunction.Excursion (commit 77e3a48) give the two forward units of a future
     homotopy equivalence by evaluating at identities. Conversely each
     unit determines the corresponding excursion by Yoneda. A future
     equivalence additionally requires two coherence laws. Our arbitrary
@@ -227,7 +227,7 @@
   url={https://doi.org/10.1017/CBO9780511657474},
   note={
     Section 3.3.1 revisits the two forward units and their coherence.
-    Compare Towers.Experiments.Adjunction.Functors. The adjunction
+    Compare Towers.Experiments.Adjunction.Functors (commit 77e3a48). The adjunction
     treated there uses a different second transformation, from the
     composite to the prescribed advance.}}
 
@@ -261,8 +261,8 @@
   url={https://arxiv.org/abs/1103.4690},
   note={
     Strong linearizability asks for a prefix-preserving choice of
-    linearizations. Compare HerlihyWing1990. In Towers.Structural,
-    SplitFull supplies a lift for each run without a prefix law.
+    linearizations. Compare HerlihyWing1990. In Towers.Interpretability.Base,
+    SplitWeakInterpretability supplies a lift for each run without a prefix law.
     Towers.Skew.Interpretability.Strong concerns reconstructing
     witnesses and slack.}}
 
@@ -339,7 +339,7 @@
   url={https://arxiv.org/abs/1201.4981},
   note={
     Definition 2.1 allows directed unit constraints. One inserts a unit
-    and the other removes one. Both maps in Towers.Skew.Slack.Properties insert a
+    and the other removes one. Both maps in Towers.Experiments.SlackIdentity insert a
     layer. The analogy stops there. See Baumann2025 for the role of the
     comparison maps in removing a layer.}}
 
@@ -441,7 +441,7 @@
   url={https://github.com/fare/climbing},
   note={
     A short introduction to the implementation theory of Rideau2018Thesis and
-    its use at runtime. Towers.Observation.Composition makes one
+    its use at runtime. Towers.Composition makes one
     dependency explicit. When the upper layer needs a further transition
     to reach a safe point, the lower layer must be able to realize it.
     Towers.Liveness also accounts for the slack between observations at
@@ -528,7 +528,7 @@
     to a span. In the set-valued case a crossing consists of a transition
     to a witness, the witness itself and a transition away from it.
     The coend identifies ways of shifting the crossing along a transition
-    in the apex. Compare the before and after laws in Towers.Skew.Excursion.
+    in the apex. Compare the before and after laws in Towers.Experiments.Adjunction.Excursion (commit 77e3a48).
     Theorem 6.1.4 proves lax functoriality for quantales. It does not
     establish that a choice of crossing satisfying a given slack budget
     can be recovered from the profunctor.}}

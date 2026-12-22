@@ -90,7 +90,8 @@ and the transition away. We choose a return point and a continuation
 that passes the test. The bridge must account for the whole trip.
 
 Use `converseSpan` to exchange the roles of a simple implementation.
-For a skew implementation, [`reverseSkew`](Towers/Skew/Crossings.agda)
+For a pair of independent journeys,
+[`reverseSkew`](Towers/Experiments/Independent/Pair.agda)
 also exchanges observation and realization points. Time still runs
 forward. Check which hypotheses hold in the new direction.
 
