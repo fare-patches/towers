@@ -10,97 +10,72 @@
   also settles that choice. Strong interpretability recovers the
   endpoints and constrains the possible slack as well.
 
-  For an aligned implementation both kinds of safe point use the
-  original span. The comparisons below check all three guarantees
-  against the aligned definitions. ForPair handles the more general
-  question of testing an independently supplied correspondence.
+  A simple implementation marks every bridge state both ways.
+  Its weak, ordinary and faithful grades are then the same definitions.
+  The strong grade also needs the slack policy (see Strong).
 -}
 module Towers.Skew.Interpretability where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Foundations.Equiv using (_≃_; equivFun)
-open import Cubical.Functions.Embedding using (isEmbedding; isEmbedding-∘)
+open import Cubical.Foundations.Equiv using (isEquiv; fiber; _≃_; idEquiv)
+open import Cubical.Foundations.HLevels using (isContrΣ; isContrRetract; isPropΣ; isPropRetract)
+open import Cubical.Functions.Embedding using (isEmbedding; isEmbedding-∘; EmbeddingΣProp)
+open import Cubical.Data.Sigma
+open import Cubical.Categories.Category
+import Cubical.HITs.PropositionalTruncation as PT
 open import Towers.Implementation
 open import Towers.Test using (Test)
 open import Towers.Skew.Crossings
 open import Towers.Skew.Slack using (identitySlack)
+open import Towers.Skew.Composition using (module Stack)
+open import Towers.Skew.Interpretability.Strong public
 import Towers.Interpretability as Aligned
-import Towers.Skew.Interpretability.ForPair as Pair
-import Towers.Skew.Interpretability.Aligned as Compare
-import Towers.Skew.Interpretability.Strong as Strong
-open Strong public using
-  (includePointFullyFaithful; atPointInjective
-  ; uniqueEndpoints→fullEmbedding; strong→includePointFullEmbedding)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
-  -- Some history arrow explains the concrete run from r to o.
-  -- The proof hides the arrow. To record a chosen account, obtain
-  -- an actual Answer as in Towers.Skew.Trips. See HerlihyWing1990 §2.2.
-  WeakInterpretability = Pair.WeakInterpretability (crossings I) (correspondence I)
-  -- If two history arrows explain the same run with the same endpoints,
-  -- they report the same abstract effect. Agreement alone allows no answers.
-  Agreement = Pair.Agreement (crossings I) (correspondence I)
-  -- Determinate interpretation recovers the abstract effect from the
-  -- run and its endpoints. A receipt count can be recoverable even
-  -- when the grouping of writes into receipts is ambiguous.
-  Interpretability = Pair.Interpretability (crossings I) (correspondence I)
-  -- Compute that common effect without selecting a history arrow.
-  interpret = Pair.interpret (crossings I) (correspondence I)
-  -- A previously saved answer has exactly the effect we recompute.
-  interpretAgrees = Pair.interpretAgrees (crossings I) (correspondence I)
-  -- The run and both endpoint witnesses also determine the history
-  -- arrow. We can reconstruct the grouping instead of logging it.
-  FaithfulInterpretability = Pair.FaithfulInterpretability (crossings I) (correspondence I)
-  -- Keep the guarantee about the effect alone.
-  faithful→ordinary = Pair.faithful→ordinary (crossings I) (correspondence I)
-
-  -- Each direction has its own slack policy. A choice can be
-  -- unique without being available at every machine state.
-  UniqueSlack = Strong.UniqueSlack (crossings I)
-  TotalSlack = Strong.TotalSlack (crossings I)
-
-  -- At known safe points we can also recover the endpoint witnesses.
-  -- The two tests allow at most one slack choice in each direction.
-  -- This concerns reconstruction. Keeping an earlier decision as a
-  -- run grows is a separate requirement (Golab2011).
-  StrongInterpretability : Test C → Test C → Type ℓ
-  StrongInterpretability = Strong.StrongInterpretability (crossings I) (correspondence I)
-
-module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
-  alignedInterpretability : Aligned.Interpretability I ≃ Interpretability (aligned I)
-  alignedInterpretability = Compare.alignedInterpretability I
-
-  alignedFaithfulInterpretability :
-    Aligned.FaithfulInterpretability I ≃ FaithfulInterpretability (aligned I)
-  alignedFaithfulInterpretability = Compare.alignedFaithfulInterpretability I
-
-  alignedStrongInterpretability : Aligned.StrongInterpretability I ≃
-    StrongInterpretability (aligned I) (identitySlack C) (identitySlack C)
-  alignedStrongInterpretability = Strong.alignedStrongInterpretability I
-
--- Any guarantee about runs between arbitrary witnesses of the history
--- applies in particular from a realization to an observation. The
--- converse would also have to cover unmarked entries. Strong recovery
--- additionally depends on the names of points and the slack policy.
-module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+  open SkewImplementation I
+  open DirectionalSkewView I
   private
-    open SkewImplementation I
     start = atPoint realization
     stop = atPoint observation
 
-  historyWeakInterpretability : Aligned.WeakInterpretability history → WeakInterpretability I
-  historyWeakInterpretability ok r o =
-    equivFun (Compare.alignedWeakInterpretability history) ok (start r) (stop o)
+  -- Only ask for lifts from a realization to an observation.
+  -- The bridge transition already carries the abstract answer.
+  WeakInterpretability : Type ℓ
+  WeakInterpretability = (r : R.ob) (o : O.ob) (f : C [ R.concreteState r , O.concreteState o ]) →
+    PT.∥ fiber (concreteTransition {start r} {stop o}) f ∥₁
 
-  historyInterpretability : Aligned.Interpretability history → Interpretability I
-  historyInterpretability ok =
-    historyWeakInterpretability (ok .fst) ,
-    λ r o → equivFun (Compare.alignedInterpretability history) ok .snd (start r) (stop o)
+  -- Two bridge runs can explain the same machine run. Do they
+  -- agree on what the user saw?
+  Agreement : Type ℓ
+  Agreement = ∀ {r o} (g k : B [ start r , stop o ]) →
+    concreteTransition g ≡ concreteTransition k → abstractTransition g ≡ abstractTransition k
 
-  historyFaithfulInterpretability :
-    Aligned.FaithfulInterpretability history → FaithfulInterpretability I
-  historyFaithfulInterpretability ok r o =
-    Compare.alignedFaithful history ok (start r) (stop o)
+  Interpretability : Type ℓ
+  Interpretability = WeakInterpretability × Agreement
+
+  -- Agreement lets us report the abstract effect without choosing a lift.
+  interpret : Interpretability → ∀ r o →
+    C [ R.concreteState r , O.concreteState o ] → A [ R.abstractState r , O.abstractState o ]
+  interpret (exists , agree) r o f =
+    PT.rec→Set (Category.isSetHom A) (λ w → abstractTransition (w .fst))
+      (λ p q → agree {r} {o} (p .fst) (q .fst) (p .snd ∙ sym (q .snd))) (exists r o f)
+
+  faithful→ordinary : FaithfulInterpretability I → Interpretability
+  faithful→ordinary ff .fst r o f = PT.∣ ff r o .isEquiv.equiv-proof f .fst ∣₁
+  faithful→ordinary ff .snd {r} {o} g k p =
+    cong (λ w → abstractTransition (w .fst))
+      (isContr→isProp (ff r o .isEquiv.equiv-proof _) (g , p) (k , refl))
+
+  -- A guarantee for every bridge transition applies to marked endpoints.
+  historyWeakInterpretability : Aligned.WeakInterpretability history → WeakInterpretability
+  historyWeakInterpretability ok r o = ok (start r) (stop o)
+
+  historyInterpretability : Aligned.Interpretability history → Interpretability
+  historyInterpretability (exists , agree) = historyWeakInterpretability exists ,
+    λ {r} {o} → agree {start r} {stop o}
+
+  historyFaithfulInterpretability : Aligned.FaithfulInterpretability history → FaithfulInterpretability I
+  historyFaithfulInterpretability ok r o = ok (start r) (stop o)
 
   -- With identity slack, recovering the history witness suffices if
   -- it has at most one name of each kind. A point may still serve both.
@@ -108,18 +83,19 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     Aligned.StrongInterpretability history → ((k : Kind) → isEmbedding (atPoint k)) →
     StrongInterpretability I (identitySlack C) (identitySlack C)
   historyStrongInterpretability (emb , ff) names =
-    (ends , Strong.uniqueIdentitySlack (crossings I) ends) , historyFaithfulInterpretability ff
+    (ends , uniqueIdentitySlack I ends) , historyFaithfulInterpretability ff
     where
-    ends : Strong.UniqueEndpoints (crossings I)
+    ends : UniqueEndpoints I
     ends = isEmbedding-∘ {f = concreteState} {h = start} emb (names realization) ,
            isEmbedding-∘ {f = concreteState} {h = stop} emb (names observation)
 
-open import Cubical.Data.Sigma
-open import Cubical.Categories.Category
-open import Cubical.Foundations.HLevels using (isContrΣ; isContrRetract; isPropΣ; isPropRetract)
-open import Cubical.Functions.Embedding using (EmbeddingΣProp)
-import Cubical.HITs.PropositionalTruncation as PT
-open import Towers.Skew.Composition using (module Stack)
+-- Marking every state leaves these properties unchanged by definition.
+module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
+  alignedInterpretability : Aligned.Interpretability I ≃ Interpretability (aligned I)
+  alignedInterpretability = idEquiv _
+
+  alignedFaithfulInterpretability : Aligned.FaithfulInterpretability I ≃ FaithfulInterpretability (aligned I)
+  alignedFaithfulInterpretability = idEquiv _
 
 -- The lower layer explains the machine run. The upper layer must
 -- explain the resulting bytecode run with both advances included.
@@ -134,32 +110,28 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
   stackWeakInterpretability : WeakInterpretability U → WeakInterpretability L →
     WeakInterpretability stack
   stackWeakInterpretability hi lo (s , r , d , _) (v , o , u , _) f =
-    PT.rec PT.squash₁ (λ { (_ , l , pf , _) →
-      PT.map (λ { (h , w , eq , ph) → h , ((w , l) , sym eq) , pf , ph })
+    PT.rec PT.squash₁ (λ { (l , pf) →
+      PT.map (λ { (w , eq) → ((w , l) , sym eq) , pf })
         (hi r o ((d ⋆ L.abstractTransition l) ⋆ u)) }) (lo s v f)
 
-  -- Lower agreement fixes the middle transition. Upper agreement
-  -- then fixes the abstract answer, even if the bridge runs differ.
+  -- Lower agreement fixes the middle transition, including both
+  -- advances. Upper agreement then fixes the abstract effect.
   stackInterpretability : Interpretability U → Interpretability L → Interpretability stack
   stackInterpretability (hi , _) (lo , _) .fst = stackWeakInterpretability hi lo
-  stackInterpretability (_ , a) (_ , b) .snd (s , r , d , _) (v , o , u , _) f
-      (h , ((w , l) , eq) , pf , ph) (k , ((t , m) , eq′) , pf′ , pk) =
-    a r o ((d ⋆ L.abstractTransition m) ⋆ u)
-      (h , w , sym eq ∙ cong (λ n → (d ⋆ n) ⋆ u)
-        (b s v f (_ , l , pf , refl) (_ , m , pf′ , refl)) , ph)
-      (k , t , sym eq′ , pk)
+  stackInterpretability (_ , a) (_ , b) .snd {s , r , d , _} {v , o , u , _}
+      ((w , l) , eq) ((t , m) , eq′) p =
+    a {r} {o} w t (sym eq ∙ cong (λ n → (d ⋆ n) ⋆ u) (b {s} {v} l m p) ∙ eq′)
 
-  -- A unique lower answer followed by a unique upper answer fixes
-  -- both bridge transitions. Their agreement in M is a proposition.
+  -- Recover the lower lift first. It fixes the request for the upper lift.
   stackFaithfulInterpretability : FaithfulInterpretability U → FaithfulInterpretability L →
     FaithfulInterpretability stack
-  stackFaithfulInterpretability hi lo (s , r , d , _) (v , o , u , _) f =
+  stackFaithfulInterpretability hi lo (s , r , d , _) (v , o , u , _) .isEquiv.equiv-proof f =
     isContrRetract
-      (λ { (h , ((w , l) , eq) , pf , ph) →
-        (L.abstractTransition l , l , pf , refl) , (h , w , sym eq , ph) })
-      (λ { ((_ , l , pf , _) , (h , w , eq , ph)) → h , ((w , l) , sym eq) , pf , ph })
+      (λ { (((w , l) , eq) , pf) → (l , pf) , w , sym eq })
+      (λ { ((l , pf) , w , eq) → ((w , l) , sym eq) , pf })
       (λ _ → refl)
-      (isContrΣ (lo s v f) λ { (_ , l , _ , _) → hi r o ((d ⋆ L.abstractTransition l) ⋆ u) })
+      (isContrΣ (lo s v .isEquiv.equiv-proof f) λ { (l , _) →
+        hi r o .isEquiv.equiv-proof ((d ⋆ L.abstractTransition l) ⋆ u) })
 
   -- Keep the machine advance outside. The bytecode advance becomes
   -- part of the marked point. No search for matching states is needed.

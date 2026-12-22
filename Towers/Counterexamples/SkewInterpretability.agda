@@ -28,7 +28,8 @@ open import Towers.Skew.Crossings
 open import Towers.Skew.Composition using (module Stack)
 open import Towers.Skew.Interpretability
 open import Towers.Skew.SpotTrip
-import Towers.Skew.Interpretability.Strong as E
+open import Towers.Skew.Pair using (module FromBridge)
+open FromBridge
 open import Towers.Skew.Slack using (identitySlack)
 open import Cubical.Functions.Embedding using (isEmbedding→Inj)
 import Towers.Interpretability as Ordinary
@@ -64,7 +65,7 @@ observationAmbiguous agree = true≢false (agree changedO unset refl)
 -- Identity slack gives strong interpretability. Composing with
 -- unrestricted slack makes the starting point ambiguous.
 strongLayer : StrongInterpretability layer (identitySlack Bottom) (identitySlack Bottom)
-strongLayer = E.strongInterpretabilityId Bottom
+strongLayer = strongInterpretabilityId Bottom
 
 notStrong : ∀ {up down : Test Bottom} → StrongInterpretability composite up down → ⊥
 notStrong (((r , _) , _) , _) =
@@ -108,9 +109,9 @@ resume (y , x , d , _) =
 -- The same composite becomes unambiguous in both directions if we
 -- keep the lower witness and its slack. From false, staying at false
 -- and setting the flag are now two distinct inputs to the debugger.
-open import Towers.Skew.Interpretability.WithSlack
+open import Towers.Skew.Interpretability.WithSlack using (realizationWithSlack; observationWithSlack; strongWithSlack)
 
 embeddingsWithFlagSlack :
   Ordinary.StrongInterpretability (realizationWithSlack (crossings layer) (crossings layer) any any) ×
   Ordinary.StrongInterpretability (observationWithSlack (crossings layer) (crossings layer) any any)
-embeddingsWithFlagSlack = strongWithSlack (crossings layer) (crossings layer) any any (E.embeddingsId Bottom)
+embeddingsWithFlagSlack = strongWithSlack (crossings layer) (crossings layer) any any (Ordinary.strongInterpretabilityId {A = Bottom} , Ordinary.strongInterpretabilityId {A = Bottom})

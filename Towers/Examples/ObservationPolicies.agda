@@ -27,11 +27,9 @@ open import Towers.Counterexamples.Fixtures.Return using (Bottom; Label)
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Slack using (identitySlack)
-open import Towers.Skew.Crossings hiding (correspondence)
-import Towers.Skew.Crossings as K
+open import Towers.Skew.Crossings
 import Towers.Skew.Composition as C
 open import Towers.Skew.Interpretability
-open import Towers.Skew.Interpretability.Strong using (strongInterpretabilityId)
 
 private
   layer = aligned (idImpl Bottom)
@@ -54,7 +52,8 @@ private
   module Stack (up : Test Bottom) where
     composite = C.Stack.stack layer layer up now
     open DirectionalSkewView composite public
-    correspondence = K.correspondence composite
+    faithful = stackFaithfulInterpretability layer layer up now (strongLayer .snd) (strongLayer .snd)
+    report = interpret composite (faithful→ordinary composite faithful)
 
     -- The same starting witness and the very same machine identity
     -- are used in all three cases.
@@ -63,12 +62,6 @@ private
 
     stop : ∀ {b} (slack : Bottom [ false , b ]) → up {false} {b} slack → O.ob
     stop {b} slack ok = false , b , slack , ok
-
-    -- The lower layer reports the identity. The upper layer
-    -- accounts for that identity followed by the chosen slack.
-    report : ∀ {b} (slack : Bottom [ false , b ]) (ok : up {false} {b} slack) →
-      correspondence start (stop {b} slack ok) slack idle
-    report slack ok = ((slack , idle) , refl) , refl , refl
 
   -- All flag transitions with the same endpoints agree.
   flagProp : ∀ b → isProp (Label b)
@@ -100,33 +93,29 @@ module ReadNow where
   strong : StrongInterpretability composite (identitySlack Bottom) (identitySlack Bottom)
   strong = fixedPolicy (λ x → x)
 
-  reportsFalse : correspondence start (stop {false} idle refl) idle idle
-  reportsFalse = report {false} idle refl
+  reportsFalse : report start (stop {false} idle refl) idle ≡ idle
+  reportsFalse = refl
 
 module FinishStore where
   open Stack finish
   strong : StrongInterpretability composite (identitySlack Bottom) (identitySlack Bottom)
   strong = fixedPolicy (λ _ → true)
 
-  reportsTrue : correspondence start (stop {true} setFlag refl) setFlag idle
-  reportsTrue = report {true} setFlag refl
+  reportsTrue : report start (stop {true} setFlag refl) idle ≡ setFlag
+  reportsTrue = refl
 
 module AllowEither where
   open Stack either
-
-  faithful : FaithfulInterpretability composite
-  faithful = stackFaithfulInterpretability layer layer either now
-    (strongLayer .snd) (strongLayer .snd)
 
   readNow finishStore : O.ob
   readNow = stop {false} idle tt
   finishStore = stop {true} setFlag tt
 
-  reportsFalse : correspondence start readNow idle idle
-  reportsFalse = report {false} idle tt
+  reportsFalse : report start readNow idle ≡ idle
+  reportsFalse = refl
 
-  reportsTrue : correspondence start finishStore setFlag idle
-  reportsTrue = report {true} setFlag tt
+  reportsTrue : report start finishStore idle ≡ setFlag
+  reportsTrue = refl
 
   -- Allowing either report fails the upper premise already.
   ambiguousSlack : UniqueSlack layer either now → ⊥

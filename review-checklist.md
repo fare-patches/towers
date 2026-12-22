@@ -66,38 +66,40 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 - [ ] [Skew.Base](Towers/Skew/Base.agda)
 - [ ] [Skew.Composition](Towers/Skew/Composition.agda) — Build one bridge and mark its two kinds of points.
-- [ ] [Skew.Pair](Towers/Skew/Pair.agda) — Which results really need two independent spans?
 - [ ] [Skew.Crossings](Towers/Skew/Crossings.agda)
 
-### Slack and trips
+### Slack and totality
 
 - [ ] [Skew.Slack](Towers/Skew/Slack.agda)
-- [ ] [Skew.Trips](Towers/Skew/Trips.agda)
 - [ ] [Skew.Totality](Towers/Skew/Totality.agda)
 - [ ] [Skew.Slack.Span](Towers/Skew/Slack/Span.agda)
 - [ ] [Skew.Slack.Properties](Towers/Skew/Slack/Properties.agda)
 
 ### Interpretability
 
-- [ ] [Skew.Interpretability.ForPair](Towers/Skew/Interpretability/ForPair.agda)
-- [ ] [Skew.Interpretability.Aligned](Towers/Skew/Interpretability/Aligned.agda)
 - [ ] [Skew.Interpretability.Strong](Towers/Skew/Interpretability/Strong.agda)
-- [ ] [Skew.Interpretability.WithSlack](Towers/Skew/Interpretability/WithSlack.agda)
 - [ ] [Skew.Interpretability](Towers/Skew/Interpretability.agda) — Check which properties of the whole bridge transfer to marked endpoints.
-
-### Bounds and regrouping
-
-- [ ] [Skew.SpotTrip](Towers/Skew/SpotTrip.agda)
-- [ ] [Skew.BoundedTrips](Towers/Skew/BoundedTrips.agda)
-- [ ] [Skew.BoundedSpotTrips](Towers/Skew/BoundedSpotTrips.agda)
-- [ ] [Skew.Slack.Implementation](Towers/Skew/Slack/Implementation.agda)
-- [ ] [Skew.Associativity](Towers/Skew/Associativity.agda) — Check what the proof regroups, including whether it covers the whole marked history.
 
 ### Public interface
 
 - [ ] [Skew](Towers/Skew.agda)
 
 ## 3. Optional reading
+
+### Independent journeys
+
+These modules allow the two directions to use different bridges.
+The marked implementation and its composition do not depend on them.
+Associativity here concerns the two journeys, not the whole marked bridge.
+
+- [ ] [Skew.Pair](Towers/Skew/Pair.agda)
+- [ ] [Skew.Trips](Towers/Skew/Trips.agda)
+- [ ] [Skew.Interpretability.WithSlack](Towers/Skew/Interpretability/WithSlack.agda)
+- [ ] [Skew.SpotTrip](Towers/Skew/SpotTrip.agda)
+- [ ] [Skew.BoundedTrips](Towers/Skew/BoundedTrips.agda)
+- [ ] [Skew.BoundedSpotTrips](Towers/Skew/BoundedSpotTrips.agda)
+- [ ] [Skew.Slack.Implementation](Towers/Skew/Slack/Implementation.agda)
+- [ ] [Skew.Associativity](Towers/Skew/Associativity.agda)
 
 ### Shared fixtures
 

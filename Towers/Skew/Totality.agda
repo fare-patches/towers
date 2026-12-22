@@ -32,11 +32,11 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Span.Base using (converseSpan; idSpan)
 open import Towers.Journey
 open import Towers.Test
-open import Towers.Skew.Pair
+import Towers.Skew.Crossings as K
+open import Towers.Skew.Composition using (module Stack)
 open import Towers.Skew.Slack using (After; now)
 open import Towers.Comma using (restrictedCommaCompose)
 
-open JourneyPair
 
 module _ {ℓ} {Home Away : Computation {ℓ}} where
   -- Starting at a, take a transition at home that passes S to a
@@ -77,11 +77,11 @@ module _ {ℓ} {A C : Computation {ℓ}} where
 
   -- On the way up we may advance the concrete computation before observation.
   -- On the way down we may advance the abstract computation before realization.
-  TotalObservation : JourneyPair A C → Test C → Type ℓ
-  TotalObservation I = TotalAfter (observe I)
+  TotalObservation : K.SkewImplementation A C → Test C → Type ℓ
+  TotalObservation I = TotalAfter (K.observe I)
 
-  TotalRealization : JourneyPair A C → Test A → Type ℓ
-  TotalRealization I = TotalAfter (realize I)
+  TotalRealization : K.SkewImplementation A C → Test A → Type ℓ
+  TotalRealization I = TotalAfter (K.realize I)
 
 module _ {ℓ} (C : Computation {ℓ}) where
   -- A computation represents its own state immediately if S allows
@@ -134,24 +134,28 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     equivFun (afterComposeEquiv first middle a) (u , lo x)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : JourneyPair A M) (L : JourneyPair M C)
+         (U : K.SkewImplementation A M) (L : K.SkewImplementation M C)
          (up down : Test M) where
-  private module B = BudgetedPair U L up down
+  open Stack U L up down
 
-  -- Observation starts below. S tests the concrete transition, up the
-  -- middle transition needed before the upper layer can read its state.
+  private
+    direct : ∀ {X Y : Computation {ℓ}} (J : Journey X Y) (S : Test X) →
+      TotalAfter J S → ∀ x → DirectPrefix J S x
+    direct J S total x = Iso.fun (afterPrefixIso J S x) (total x)
+
+  -- Keep the machine advance. The upper advance becomes part of
+  -- the composite observation point.
   totalObservationCompose : {S : Test C} →
-    TotalObservation U up → TotalObservation L S →
-    TotalObservation B.composite S
-  totalObservationCompose {S} hi lo =
-    totalAfterCompose (observe L) (observe U) {S} {up} lo
-      (λ x → hi (Journey.awayState (observe L) x))
+    TotalObservation U up → TotalObservation L S → TotalObservation stack S
+  totalObservationCompose hi lo c with lo c
+  ... | z , f , sf , v , p =
+    z , f , sf , (v , direct (K.observe U) up hi (Journey.awayState (K.observe L) v)) , p
 
-  -- Realization starts above. S tests the abstract transition, down the
-  -- middle transition needed before the lower layer can resume.
+  -- Here we keep the source advance. The lower advance connects the
+  -- two realization points, still listed machine first in the bridge.
   totalRealizationCompose : {S : Test A} →
-    TotalRealization U S → TotalRealization L down →
-    TotalRealization B.composite S
-  totalRealizationCompose {S} hi lo =
-    totalAfterCompose (realize U) (realize L) {S} {down} hi
-      (λ x → lo (Journey.awayState (realize U) x))
+    TotalRealization U S → TotalRealization L down → TotalRealization stack S
+  totalRealizationCompose hi lo a with hi a
+  ... | z , f , sf , r , p
+    with direct (K.realize L) down lo (Journey.awayState (K.realize U) r)
+  ... | s , d , sd = z , f , sf , (s , r , d , sd) , p

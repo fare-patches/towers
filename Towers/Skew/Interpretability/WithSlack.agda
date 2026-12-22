@@ -42,10 +42,17 @@ import Towers.Interpretability as Ordinary
 open import Towers.Test
 open import Towers.Skew.Pair
 open import Towers.Skew.Slack.Span using (withSlack; withOutputSlack)
-open import Towers.Skew.Interpretability.Strong using (BothLegsFullEmbeddings; UniqueEndpoints)
 
 open Functor
 open JourneyPair
+
+-- For independent journeys these two hypotheses concern the
+-- concrete leg of each journey separately.
+module _ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C) where
+  open DirectionalSkewView I
+  UniqueEndpoints = isEmbedding R.concreteState × isEmbedding O.concreteState
+  BothLegsFullEmbeddings = Ordinary.StrongInterpretability (realize I) ×
+    Ordinary.StrongInterpretability (S.converseSpan (observe I))
 
 private
   -- Carry extra data along an embedding without changing it. We

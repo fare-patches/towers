@@ -8,7 +8,7 @@ open import Cubical.Categories.Functor.Base using (_∘F_)
 open import Cubical.Categories.Span.Base using (span; converseSpan)
 open import Towers.Implementation
 open import Towers.Skew.Base public
-import Towers.Skew.Pair as Pair
+open import Cubical.Categories.Category using (Category)
 
 module Marked {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I public
@@ -19,33 +19,23 @@ module Marked {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     crossing : Implementation A C
     crossing = span points (abstractLeg ∘F includePoint) (concreteLeg ∘F includePoint)
 
-  crossings : Pair.JourneyPair A C
-  crossings .Pair.realize = At.crossing realization
-  crossings .Pair.observe = converseSpan (At.crossing observation)
+  realize = At.crossing realization
+  observe = converseSpan (At.crossing observation)
 
-  going = Pair.realize crossings
-  coming = Pair.observe crossings
-
-  -- Marking changes only the endpoints. In either direction keep
-  -- the same witness transition and both projections of the bridge.
-  correspondence : Pair.TransitionCorrespondence crossings
-  correspondence r o = Pair.alignedCorrespondence history
-    (atPoint realization r) (atPoint observation o)
-
-  reverseCorrespondence : Pair.TransitionCorrespondence (Pair.reverseSkew crossings)
-  reverseCorrespondence o r = Pair.alignedCorrespondence (converseSpan history)
-    (atPoint observation o) (atPoint realization r)
-
-open Marked public using (crossings; correspondence; reverseCorrespondence)
-open Marked public renaming (going to realize; coming to observe)
-  using ()
+open Marked public using (realize; observe)
 open SkewImplementation using (history; Point; atPoint)
 
-module SkewView {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) =
-  Pair.SkewView (crossings I)
-
-module DirectionalSkewView {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) =
-  Pair.DirectionalSkewView (crossings I)
+-- View both sets of points in the same abstract-to-concrete direction.
+module DirectionalSkewView {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+  private module H = Marked I
+  R = H.At.points realization
+  O = H.At.points observation
+  module R where
+    open Category R public
+    open Implementation (H.At.crossing realization) public
+  module O where
+    open Category O public
+    open Implementation (H.At.crossing observation) public
 
 -- For an aligned layer, take the original span as the whole history.
 -- Each witness can serve either purpose, so even a mixed transition

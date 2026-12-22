@@ -46,14 +46,10 @@ open import Towers.Skew.Slack using (identitySlack)
 open import Towers.Implementation
 import Towers.Interpretability as Ordinary
 import Towers.Skew.Crossings as Skew
-open import Towers.Skew.Pair
-open import Towers.Skew.Trips using (TransitionCorrespondence; alignedCorrespondence)
-open import Towers.Skew.Interpretability.ForPair using (FaithfulInterpretability)
-open import Towers.Skew.Interpretability.Aligned using (alignedFaithfulInterpretability)
+open Skew using (SkewImplementation; module DirectionalSkewView; aligned; realization; observation)
+open import Cubical.Foundations.Equiv using (isEquiv; idEquiv)
 
-open JourneyPair
-
-module _ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open DirectionalSkewView I
 
   -- Interrupt the machine at c. To observe, choose a point o and
@@ -83,34 +79,19 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C) where
   UniqueEndpoints : Type ℓ
   UniqueEndpoints = isEmbedding R.concreteState × isEmbedding O.concreteState
 
-  -- Faithfulness recovers the answer for fixed endpoints. UniqueEndpoints
-  -- and UniqueSlack let us recover the crossings when we know they exist.
-  -- This differs from preserving a choice as a run grows (Golab2011).
-  --
-  -- up tests slack before observation, down after realization. With
-  -- identitySlack on an aligned span, full embedding already implies
-  -- UniqueSlack (alignedStrongInterpretability). Even an identity layer
-  -- can lose uniqueness if we may read now or after finishing a store.
-  -- See Examples.ObservationPolicies.
-  StrongInterpretability : TransitionCorrespondence I → Test C → Test C → Type ℓ
-  StrongInterpretability rel up down =
-    (UniqueEndpoints × UniqueSlack up down) × FaithfulInterpretability I rel
+  -- A machine run between these two points determines exactly one
+  -- bridge transition. No condition is imposed on unmarked endpoints.
+  FaithfulInterpretability : Type ℓ
+  FaithfulInterpretability = (r : R.ob) (o : O.ob) →
+    isEquiv (SkewImplementation.concreteTransition I
+      {SkewImplementation.atPoint I realization r} {SkewImplementation.atPoint I observation o})
 
-  -- Once the caller supplies both endpoints, only the lift is needed.
-  strong→faithful : {rel : TransitionCorrespondence I} {up down : Test C} →
-    StrongInterpretability rel up down → FaithfulInterpretability I rel
-  strong→faithful = snd
+  -- A strong interpretation also recovers the two points from their
+  -- machine states and makes each allowed slack choice unique.
+  StrongInterpretability : Test C → Test C → Type ℓ
+  StrongInterpretability up down = (UniqueEndpoints × UniqueSlack up down) × FaithfulInterpretability
 
-  -- WithSlack asks whether we can recover
-  -- transitions between two realizations or two observations.
-  -- Neither test covers a transition from realization to observation.
-  -- See Examples.DisjointSafePoints.
-  BothLegsFullEmbeddings : Type ℓ
-  BothLegsFullEmbeddings =
-    Ordinary.StrongInterpretability (realize I) ×
-    Ordinary.StrongInterpretability (converseSpan (observe I))
-
-module _ {ℓ} {A C : Computation {ℓ}} (S : JourneyPair A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (S : SkewImplementation A C) where
   open DirectionalSkewView S
   -- With identity slack, keep only the safe point witness and
   -- the path identifying its concrete state with c. The identity
@@ -139,26 +120,19 @@ module _ {ℓ} {A C : Computation {ℓ}} (S : JourneyPair A C) where
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   -- Both endpoint tests now check the same concrete projection.
   alignedStrongInterpretability : Ordinary.StrongInterpretability I ≃
-    StrongInterpretability (aligned I) (alignedCorrespondence I) (identitySlack C) (identitySlack C)
+    StrongInterpretability (aligned I) (identitySlack C) (identitySlack C)
   alignedStrongInterpretability = ≃-×
     (propBiimpl→Equiv isPropIsEmbedding
       (isProp× (isProp× isPropIsEmbedding isPropIsEmbedding)
         (isProp× (isPropΠ λ _ → isPropIsProp) (isPropΠ λ _ → isPropIsProp)))
       (λ e → (e , e) , uniqueIdentitySlack (aligned I) (e , e)) (λ h → h .fst .fst))
-    (alignedFaithfulInterpretability I)
-
-  alignedEmbeddings : Ordinary.StrongInterpretability I →
-    BothLegsFullEmbeddings (aligned I)
-  alignedEmbeddings emb = emb , emb
+    (idEquiv _)
 
 strongInterpretabilityId : ∀ {ℓ} (C : Computation {ℓ}) →
-  StrongInterpretability (aligned (idImpl C)) (alignedCorrespondence (idImpl C))
+  StrongInterpretability (aligned (idImpl C))
     (identitySlack C) (identitySlack C)
 strongInterpretabilityId C = equivFun (alignedStrongInterpretability (idImpl C))
   (Ordinary.strongInterpretabilityId {A = C})
-
-embeddingsId : ∀ {ℓ} (C : Computation {ℓ}) → BothLegsFullEmbeddings (aligned (idImpl C))
-embeddingsId C = alignedEmbeddings (idImpl C) (Ordinary.strongInterpretabilityId {A = C})
 
 -- The cospan O → B ← R. Both inclusions keep every history transition
 -- between their points. Can two points of the same kind name the same
@@ -173,12 +147,12 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Skew.SkewImplementation A C) where
   includePointFullyFaithful k = H.At.includeFullyFaithful k
 
   private
-    endpointEmbedding : UniqueEndpoints H.crossings → (k : Skew.Kind) →
+    endpointEmbedding : UniqueEndpoints I → (k : Skew.Kind) →
       isEmbedding (λ (x : H.Point k) → H.concreteState (H.atPoint k x))
     endpointEmbedding endpoints Skew.realization = endpoints .fst
     endpointEmbedding endpoints Skew.observation = endpoints .snd
 
-  atPointInjective : UniqueEndpoints H.crossings → (k : Skew.Kind) →
+  atPointInjective : UniqueEndpoints I → (k : Skew.Kind) →
     {x y : H.Point k} → H.atPoint k x ≡ H.atPoint k y → x ≡ y
   atPointInjective endpoints k {x} {y} p =
     isEmbedding→Inj {f = λ z → H.concreteState (H.atPoint k z)}
@@ -186,14 +160,14 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Skew.SkewImplementation A C) where
 
   -- Injectivity recovers an equality. An embedding must also recover
   -- the particular path in B. When B.ob is a set all such paths agree.
-  uniqueEndpoints→fullEmbedding : UniqueEndpoints H.crossings → isSet H.B.ob →
+  uniqueEndpoints→fullEmbedding : UniqueEndpoints I → isSet H.B.ob →
     (k : Skew.Kind) → Ordinary.FullEmbedding (H.At.includePoint k)
   uniqueEndpoints→fullEmbedding endpoints setB k =
     injEmbedding {f = H.atPoint k} setB (atPointInjective endpoints k) ,
     includePointFullyFaithful k
 
   strong→includePointFullEmbedding : {up down : Test C} →
-    StrongInterpretability H.crossings H.correspondence up down → isSet H.B.ob →
+    StrongInterpretability I up down → isSet H.B.ob →
     (k : Skew.Kind) → Ordinary.FullEmbedding (H.At.includePoint k)
   strong→includePointFullEmbedding strong =
     uniqueEndpoints→fullEmbedding (strong .fst .fst)

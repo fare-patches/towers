@@ -26,74 +26,22 @@
   The machine skipped the block. The interpreter did its work.
   STORE x was the observation slack and LOAD x the realization slack.
 
-  Read the imports below in order, starting with the spans in
-  Towers.Implementation. Use crossings I to work with the underlying
-  pair alone, for instance to study an alternative translation.
+  The bridge records both kinds of safe point. See Skew.Pair for
+  the separate question of what can be done with two independent
+  journeys that have no common bridge.
 -}
 module Towers.Skew where
 
--- How do we switch computations?
---
--- Realization takes us from abstract to concrete. Observation brings
--- us back. Skew.Crossings selects both from a common history.
-open import Towers.Skew.Pair public using (JourneyPair; module BudgetedPair)
+-- A single history supplies all four kinds of transition.
 open import Towers.Skew.Crossings public
-
--- How do two layers meet?
---
--- Slack is the extra transition needed to reach a safe point.
--- Composition limits the slack on the way out and on the way back.
-
-open import Towers.Skew.Slack public
-import Towers.Comma
 open import Towers.Skew.Composition public
 
--- Can we get back, and what happened while we were away?
---
--- Skew.Base specializes Towers.Return to the marked bridge.
--- For independent spans, Skew.Trips takes a correspondence as input.
-
-open import Towers.Skew.Trips public renaming
-  (Observability to pairObservability; Realizability to pairRealizability)
-
--- Interpretability fixes both crossings. Every concrete transition
--- between them must have exactly one abstract answer.
--- FaithfulInterpretability also determines the transition witness.
-
-open import Towers.Skew.Interpretability public
-import Towers.Skew.Interpretability.ForPair
-import Towers.Skew.Interpretability.Aligned
-
--- What must we remember for reflection?
---
--- Totality asks whether we can reach a safe point. Slack.Span
--- stores the advance in the witness. Slack.Properties explains
--- what we lose when we forget it.
-
+-- How far must we advance to reach a safe point? What information
+-- can we recover if we keep that advance?
+open import Towers.Skew.Slack public
 open import Towers.Skew.Totality public
-open import Towers.Skew.Slack.Span public renaming (withSlack to spanWithSlack)
+open import Towers.Skew.Slack.Span public
 open import Towers.Skew.Slack.Properties public
 
--- Strong interpretability lets us reconstruct the witnesses.
--- UniqueSlack accounts for the extra choice introduced by stacking.
--- WithSlack shows what to save when that choice is ambiguous.
-
-import Towers.Skew.Interpretability.Strong
-open import Towers.Skew.Interpretability.WithSlack public
-
--- How much work may a switch require?
---
--- SpotTrip asks what can change even if we request no work.
--- In BoundedTrips.boundedTripsCompose each layer must accept its
--- neighbour's report together with the previous switch's slack.
--- Compare Examples.DisjointSafePoints and Counterexamples.ExactComposition.
-
-open import Towers.Skew.SpotTrip public
-open import Towers.Skew.BoundedTrips public
-open import Towers.Skew.BoundedSpotTrips public
-
--- Slack.Implementation records the advance in both crossings.
--- Associativity asks what survives regrouping three layers.
-
-open import Towers.Skew.Slack.Implementation public
-open import Towers.Skew.Associativity public
+-- What can we reconstruct from a run between marked points?
+open import Towers.Skew.Interpretability public

@@ -114,3 +114,20 @@ module BudgetedPair {ℓ} {A M C : Computation {ℓ}}
   composite : JourneyPair A C
   composite .going = restrictedCommaCompose (going U) (going L) realizationSlack
   composite .coming = restrictedCommaCompose (coming L) (coming U) observationSlack
+
+-- Only clients of independent journeys need this view of a marked bridge.
+import Towers.Skew.Crossings as K
+
+module FromBridge {ℓ} {A C : Computation {ℓ}} (I : K.SkewImplementation A C) where
+  open K.SkewImplementation I
+  crossings : JourneyPair A C
+  crossings .realize = K.realize I
+  crossings .observe = K.observe I
+
+  correspondence : TransitionCorrespondence crossings
+  correspondence r o = alignedCorrespondence history
+    (atPoint K.realization r) (atPoint K.observation o)
+
+  reverseCorrespondence : TransitionCorrespondence (reverseSkew crossings)
+  reverseCorrespondence o r = alignedCorrespondence (converseSpan history)
+    (atPoint K.observation o) (atPoint K.realization r)

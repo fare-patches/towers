@@ -39,8 +39,7 @@ open import Towers.Skew.Pair
 open import Towers.Skew.Totality
 open import Towers.Skew.Trips
 open import Towers.Skew.BoundedTrips using (returnabilityCompose; BoundsTranslations; boundsTranslationsCompose)
-import Towers.Skew.Interpretability.Strong as E
-open import Towers.Skew.Interpretability.ForPair
+import Towers.Skew.Interpretability.WithSlack as E
 open import Towers.Return using (returnableId)
 open import Towers.Interpretability using (interpretabilityId)
 import Towers.Skew.Crossings as K
@@ -112,21 +111,21 @@ neitherAllowanceAlone (inr p) = true≢false (sym p)
 
 -- Even an unlimited prefix cannot get from 11 back to 10. Going up
 -- we only encounter 00, which can reach 10 by setting the first flag.
-noUpperCoverage : (S : Test M) → TotalObservation upper S → ⊥
+noUpperCoverage : (S : Test M) → TotalAfter (observe upper) S → ⊥
 noUpperCoverage S cover with cover (true , true)
 ... | z , f , _ , _ , p =
   subst (λ m → M [ (true , true) , m ]) (sym p) f .snd tt
 
 -- The lower layer reports only 00. It suffices to get from there
 -- to 10. The impossible request to observe 11 never arises.
-observeAll : TotalObservation B.composite silent
+observeAll : TotalAfter (observe B.composite) silent
 observeAll = totalAfterCompose (observe lower) (observe upper) {silent} {up}
   (λ _ → tt , tt , tt , tt , refl)
   (λ _ → mid , first , refl , tt , refl)
 
 -- Going down we only encounter 10. It can reach 11 by setting the
 -- second flag. Requiring this from 00 would exceed the allowance.
-realizeAll : TotalRealization B.composite silent
+realizeAll : TotalAfter (realize B.composite) silent
 realizeAll = totalAfterCompose (realize upper) (realize lower) {silent} {down}
   (λ _ → tt , tt , tt , tt , refl)
   (λ _ → (true , true) , second , refl , tt , refl)
@@ -139,7 +138,7 @@ lowerEmbedded = ((λ _ _ → idEquiv _ .snd) , (λ _ _ → idEquiv _ .snd)) ,
 
 -- Even with no work requested, reporting 00 after realizing 11
 -- would have to clear both flags.
-noInterpretation : (rel : TransitionCorrespondence lower) → WeakInterpretability lower rel → ⊥
+noInterpretation : (rel : TransitionCorrespondence lower) → (∀ r o f → PT.∥ Answer lower rel r o f ∥₁) → ⊥
 noInterpretation rel exists = PT.rec isProp⊥ (λ (h , _) → h .fst tt) (exists tt tt tt)
 
 noObservability :

@@ -54,17 +54,17 @@ private
   machine .Point K.observation = Category.ob Bottom
   machine .atPoint K.realization _ = true
   machine .atPoint K.observation c = c
-  flag = K.crossings machine
+  flag = FromBridge.crossings machine
 
-observeNow : TotalObservation flag (λ _ → Unit)
+observeNow : TotalObservation machine (λ _ → Unit)
 observeNow c = c , (λ x → x) , tt , c , refl
 
 -- Setting the flag is a bridge transition with no abstract effect.
-resume : StrongSpotTrip (reverseSkew flag) (K.reverseCorrespondence machine) (λ _ → Unit)
+resume : StrongSpotTrip (reverseSkew flag) (FromBridge.reverseCorrespondence machine) (λ _ → Unit)
 resume c = tt , tt , (refl , refl) , (λ _ → tt) , tt , (λ _ → tt) , refl , refl
 
 -- Reading the initialized flag uses the identity of the bridge.
-readBack : StrongSpotTrip flag (K.correspondence machine) (λ _ → Unit)
+readBack : StrongSpotTrip flag (FromBridge.correspondence machine) (λ _ → Unit)
 readBack _ = true , (λ x → x) , (refl , refl) , tt , tt , (λ x → x) , refl , refl
 
 -- An irreversible abstract prefix. The realization sets the flag

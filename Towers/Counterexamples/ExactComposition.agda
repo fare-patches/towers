@@ -29,7 +29,7 @@ open import Towers.Realizability using (StrongRealizability; liftAlong)
 open import Towers.Skew.Pair
 open import Towers.Skew.Slack using (After; bind)
 open import Towers.Skew.SpotTrip using (SameStateSpotTrip)
-open import Towers.Skew.Totality using (TotalObservation)
+open import Towers.Skew.Totality using (TotalAfter)
 
 open JourneyPair
 
@@ -55,8 +55,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     {middle : Test M} {first second combined : Test C} →
     ComposableTests {C = C} first second combined →
     StrongRealizability (converseSpan (observe L)) middle second →
-    TotalObservation U middle → TotalObservation L first →
-    TotalObservation composeExact combined
+    TotalAfter (observe U) middle → TotalAfter (observe L) first →
+    TotalAfter (observe composeExact) combined
   totalObservationExactCompose {middle} {first} {second} {combined}
     combine lifting hi lo c =
     bind C {S = first} {T = second} {U = combined} combine (lo c) finish

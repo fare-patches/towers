@@ -42,7 +42,6 @@ open import Cubical.Categories.Span.Base using (converseSpan; idSpan)
 open import Cubical.Categories.Functor.Modal using (SplitSurjectiveOb)
 open import Towers.Observability using (Observability)
 open import Towers.Realizability using (Realization)
-open import Towers.Skew.Pair
 open import Towers.Comma using (restrictedCommaCompose)
 open import Towers.Skew.Totality
 
@@ -124,20 +123,6 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C)
   totalAfterEquiv : TotalAfter I S ≃ SplitSurjectiveOb (Journey.homeLeg withSlack)
   totalAfterEquiv = equivΠCod λ a →
     isoToEquiv (compIso (afterPrefixIso I S a) (invIso (source a)))
-
--- Home is abstract for realization and concrete for observation.
--- In each direction choose a departure for every state at home.
-module _ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C) where
-  open JourneyPair
-
-  realizationEquiv : (S : Test A) →
-    TotalRealization I S ≃ SplitSurjectiveOb (Journey.homeLeg (withSlack (realize I) S))
-  realizationEquiv = totalAfterEquiv (realize I)
-
-  observationEquiv : (S : Test C) →
-    TotalObservation I S ≃
-    SplitSurjectiveOb (Journey.homeLeg (withSlack (observe I) S))
-  observationEquiv = totalAfterEquiv (observe I)
 
 -- What did the concrete computation do since our last observation?
 --
