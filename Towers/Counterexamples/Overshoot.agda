@@ -19,7 +19,7 @@ import Cubical.Categories.Span as S
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Realizability.Base using (WeakRealizability)
-open import Towers.Observation.Base using (Observability)
+open import Towers.Return using (Observability)
 open import Cubical.Categories.Functor.Modal using (SplitSurjectiveOb)
 open import Towers.Examples.Fixtures.Chain
 

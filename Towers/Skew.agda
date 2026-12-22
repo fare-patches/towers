@@ -63,19 +63,11 @@ open import Towers.Skew.Coherence.Composition public
 
 -- Can we get back, and what happened while we were away?
 --
--- Towers.Trips defines a Trip and its Answer. Skew.Trips applies
--- them to our two spans. Returnability lets us choose a safe point
--- within budget and account for the whole trip. Returning by
--- observation gives Observability, by realization Realizability.
+-- Skew.Base specializes Towers.Return to the marked bridge.
+-- For independent spans, Skew.Trips takes a correspondence as input.
 
-import Towers.Trips
 open import Towers.Skew.Trips public renaming
   (Observability to pairObservability; Realizability to pairRealizability)
-
-open import Towers.Implementation using (Computation)
-module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
-  Observability = pairObservability (crossings I) (correspondence I)
-  Realizability = pairRealizability (crossings I) (reverseCorrespondence I)
 
 -- Interpretability fixes both crossings. Every concrete transition
 -- between them must have exactly one abstract answer.

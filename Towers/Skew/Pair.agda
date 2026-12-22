@@ -23,6 +23,7 @@
 module Towers.Skew.Pair where
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Span.Base using (converseSpan)
@@ -75,3 +76,32 @@ module _ {ℓ} {A C : Computation {ℓ}} where
 
   realizeAligned : (I : Implementation A C) → realize (aligned I) ≡ I
   realizeAligned I = refl
+
+-- Independent spans need a rule relating the transitions on either side.
+-- A shared bridge already supplies one by projecting its transitions.
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : CrossingPair Home Away) where
+  open SkewView I
+
+  -- We left by x and return by y. What counts as evidence that h
+  -- at home accounts for f away? Both crossings fix states on both
+  -- sides, even when those states alone would not identify x or y.
+  TransitionCorrespondence : Type (ℓ-suc ℓ)
+  TransitionCorrespondence = (x : Going.ob) (y : Coming.ob) →
+    Home [ Going.homeState x , Coming.homeState y ] →
+    Away [ Going.awayState x , Coming.awayState y ] → Type ℓ
+
+  -- Fix both crossings. Bring home a transition h and the evidence
+  -- required by rel that h accounts for the transition f away.
+  -- Saving the whole answer records how we accounted for f as well as h.
+  Answer : TransitionCorrespondence → (x : Going.ob) (y : Coming.ob) →
+    Away [ Going.awayState x , Coming.awayState y ] → Type ℓ
+  Answer rel x y f = Σ[ h ∈ Home [ Going.homeState x , Coming.homeState y ] ]
+    rel x y h f
+
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) where
+  open Journey I
+  -- With one shared span, a transition g between witnesses tells us
+  -- both what happened away and what to bring home.
+  alignedCorrespondence : TransitionCorrespondence (aligned I)
+  alignedCorrespondence x y h f = Σ[ g ∈ B [ x , y ] ]
+    (awayTransition g ≡ f) × (homeTransition g ≡ h)

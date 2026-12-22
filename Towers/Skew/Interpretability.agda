@@ -35,7 +35,7 @@ open Strong public using
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- Some history arrow explains the concrete run from r to o.
   -- The proof hides the arrow. To record a chosen account, obtain
-  -- an actual Answer as in Towers.Trips. See HerlihyWing1990 §2.2.
+  -- an actual Answer as in Towers.Skew.Trips. See HerlihyWing1990 §2.2.
   WeakInterpretability = Pair.WeakInterpretability (crossings I) (correspondence I)
   -- If two history arrows explain the same run with the same endpoints,
   -- they report the same abstract effect. Agreement alone allows no answers.

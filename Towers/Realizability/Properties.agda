@@ -11,7 +11,7 @@ open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Realizability.Base
-open import Towers.Observation.Base using (Observability)
+open import Towers.Return using (Observability)
 
 open Category
 open Functor

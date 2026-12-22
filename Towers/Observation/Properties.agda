@@ -13,8 +13,7 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Realizability.Base
 open import Towers.Paths
-open import Cubical.Categories.Functor.Modal using (SplitFull)
-open import Towers.Observation.Base
+open import Towers.Return
 
 open Category
 open Functor
@@ -74,28 +73,48 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       ((λ i → VL.abstractTransition {y} {z} g ⋆⟨ M ⟩ b (~ i)) ▷
         sym (VL.abstractLeg .F-seq {y} {z} {v} g k))
 
--- Apply the shared trip laws with the same span in both directions.
--- A chosen lift supplies the whole answer, including its evidence.
-module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
-         {S : Test Away} where
-  open Journey I
-  private module T = Shared I
-
-  returnability→safePointReachability : Returnability I S → SafePointReachability I S
-  returnability→safePointReachability travel =
-    T.returnability→safePointReachability {alignedCorrespondence I} {S} (toShared I {S} travel)
-
-  safePointReachability→returnability :
-    SplitFull awayLeg → SafePointReachability I S → Returnability I S
-  safePointReachability→returnability chooseLift reach =
-    fromShared I {S} (T.safePointReachability→returnability {alignedCorrespondence I} {S}
-      (λ x y f → let g , p = chooseLift x y f in homeTransition g , g , p , refl) reach)
-
 module _ {ℓ} where
+  module RecoveryConditions {A C : Computation {ℓ}}
+                            (I : Implementation A C) where
+    open Implementation I
+    -- A reachable state need not itself be a safe point.
+    Reachable : Type ℓ
+    Reachable = Σ[ z ∈ Category.ob C ] Σ[ x ∈ B.ob ] C [ concreteState x , z ]
+
+    module AtTest (isSimple : Test C) where
+      RestrictedObservability : (valid : Category.ob A → Type ℓ) → Type ℓ
+      RestrictedObservability valid =
+        (x : B.ob) → valid (abstractState x) → ObservabilityFrom I isSimple x
+
+      BudgetedObservability : Test C → Type ℓ
+      BudgetedObservability budget =
+        Observability I (λ f → isSimple f × budget f)
+
+      -- One bound must cover the recovery cost for every prefix.
+      BoundedObservability : (∀ {x y} → C [ x , y ] → ℕ) → Type ℓ
+      BoundedObservability cost = Σ[ n ∈ ℕ ]
+        BudgetedObservability (within {C = C} cost n)
+
+      meaning : ∀ {z} → Recovery I isSimple z → Category.ob A
+      meaning r = abstractLeg ⟅ r .fst ⟆
+
+      -- E can be equality or equivalence modulo simple reductions.
+      UniqueUpTo : (Category.ob A → Category.ob A → Type ℓ) → Type ℓ
+      UniqueUpTo E = (x : B.ob) {z : Category.ob C} → C [ concreteState x , z ] →
+        (r s : Recovery I isSimple z) → E (meaning r) (meaning s)
+
+      -- Recovery may take different paths. From the same reachable
+      -- machine state, all simple recoveries must report the same
+      -- abstract meaning up to E. The result is deterministic up to E.
+      -- Called “Strong Observability” in Rideau2018Thesis, §3.2.5, pp. 64–65.
+      DeterministicObservability : (Category.ob A → Category.ob A → Type ℓ) → Type ℓ
+      DeterministicObservability E = Observability I isSimple × UniqueUpTo E
+
+    open AtTest public
 
   module RecoveryLaws {A C : Computation {ℓ}} (I : Implementation A C) where
     open Implementation I
-    open RecoveryConditions I using (Recovery; Reachable)
+    open RecoveryConditions I using (Reachable)
 
     module _ (isSimple : Test C) where
       open RecoveryConditions.AtTest I isSimple

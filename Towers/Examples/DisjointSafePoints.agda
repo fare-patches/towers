@@ -176,7 +176,7 @@ private
   bothFlags = returnabilityCompose layer layer down up
     reports (alignedCorrespondence flags) {idle}
     setSecond
-    (alignedObservability flags {idle} (observableId M idle refl))
+    (alignedReturnability flags {idle} (observableId M idle refl))
 
   initial : DirectionalSkewView.R.ob F.composite
   initial = ((((false , false) , mid) , first) , refl)

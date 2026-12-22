@@ -94,7 +94,7 @@ private
   setFlag : DirectPrefix flags anyStep false
   setFlag = true , (λ _ → tt) , tt
 
-  report = alignedObservability flags {anyStep}
+  report = alignedReturnability flags {anyStep}
     (observableId Bottom anyStep tt)
   check = spotTripFromTranslationBound (aligned flags) {alignedCorrespondence flags} {anyStep}
     {anyStep} report (λ _ _ _ _ _ _ → tt)

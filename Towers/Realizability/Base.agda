@@ -2,7 +2,7 @@
   Given a concrete representative, how closely can we follow a
   requested abstract transition? StrongRealizability matches the
   transition exactly. WeakRealizability allows any continuation.
-  Realizability (in Towers.Observation.Base) tests that continuation.
+  Realizability (in Towers.Return) tests that continuation.
 
   A debugger might have to stop just after a requested assignment,
   be allowed to continue to any later safe point, or have permission

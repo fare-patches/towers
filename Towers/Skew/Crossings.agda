@@ -9,7 +9,6 @@ open import Cubical.Categories.Span.Base using (span; converseSpan)
 open import Towers.Implementation
 open import Towers.Skew.Base public
 import Towers.Skew.Pair as Pair
-import Towers.Trips as Trips
 
 module Marked {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I public
@@ -28,13 +27,13 @@ module Marked {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   coming = Pair.observe crossings
 
   -- Marking changes only the endpoints. In either direction keep
-  -- the same witness transition and both projections as in Trips.
-  correspondence : Trips.Along.TransitionCorrespondence going coming
-  correspondence r o = Trips.alignedCorrespondence history
+  -- the same witness transition and both projections of the bridge.
+  correspondence : Pair.TransitionCorrespondence crossings
+  correspondence r o = Pair.alignedCorrespondence history
     (atPoint realization r) (atPoint observation o)
 
-  reverseCorrespondence : Trips.Along.TransitionCorrespondence coming going
-  reverseCorrespondence o r = Trips.alignedCorrespondence (converseSpan history)
+  reverseCorrespondence : Pair.TransitionCorrespondence (Pair.reverseSkew crossings)
+  reverseCorrespondence o r = Pair.alignedCorrespondence (converseSpan history)
     (atPoint observation o) (atPoint realization r)
 
 open Marked public using (crossings; correspondence; reverseCorrespondence)

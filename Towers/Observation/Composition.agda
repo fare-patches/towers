@@ -14,7 +14,7 @@ open import Cubical.WildCat.Bicategory.Decorated using (Decoration)
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Realizability
-open import Towers.Observation.Base
+open import Towers.Return
 open import Towers.Observation.Properties
 
 module _ {ℓ} where

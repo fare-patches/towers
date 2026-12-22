@@ -23,7 +23,7 @@ open import Cubical.Categories.Instances.FullSubcategory
 import Cubical.Categories.Span.Base as S
 open import Towers.Implementation
 open import Towers.Test
-import Towers.Observation.Base as Aligned
+import Towers.Return as Aligned
 open import Towers.Skew.Slack.Implementation
 open import Towers.Skew.Pair
 open import Towers.Skew.Trips
@@ -88,7 +88,7 @@ private
   -- can serve as the starting witness of the second.
   continue = continueAfterSlack (reverseSkew (aligned partial))
     {alignedCorrespondence (S.converseSpan partial)} {idle} {small} {small}
-    join (alignedObservability
+    join (alignedReturnability
       (S.converseSpan partial) {small} finish)
 
   -- We request a → b. Recovery contributes b → c.
@@ -118,7 +118,7 @@ private
 
   trips : ExactTrips (aligned partial) small small up down
   trips = storeBothRecoveries (aligned partial) small small up down
-    (alignedObservability partial {small} finish , alignedRealizability partial {small} finish)
+    (alignedReturnability partial {small} finish , alignedReturnability (S.converseSpan partial) {small} finish)
 
   observed = trips .fst (((a , (a , tt)) , ≤-refl) , tt) {b} zero-≤
   resumed = alignedSpotTripWithSlack (S.converseSpan partial) small small ids

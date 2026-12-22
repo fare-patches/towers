@@ -23,7 +23,7 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Implementation
 open import Towers.Skew.Base
-open import Towers.Trips using (alignedCorrespondence)
+open import Towers.Skew.Pair using (alignedCorrespondence)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I

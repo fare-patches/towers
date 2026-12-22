@@ -130,7 +130,7 @@ noExcursionThroughAbstract : ExcursionThroughAbstract paired → ⊥
 noExcursionThroughAbstract E =
   true≢false (Excursion.takeHome E true false tt)
 
-open import Towers.Observation.Base using (ObservabilityAndRealizability)
+open import Towers.Return using (ObservabilityAndRealizability)
 open import Towers.Progress.Base using (Progress; module Dynamics)
 open import Towers.Skew.Slack.Implementation using (withSlack)
 

@@ -17,6 +17,8 @@ module Towers.Skew.Base where
 
 open import Cubical.Foundations.Prelude
 open import Towers.Implementation
+open import Cubical.Categories.Span.Base using (converseSpan)
+import Towers.Return as Return
 
 data Kind : Type where
   realization observation : Kind
@@ -31,3 +33,14 @@ record SkewImplementation {ℓ} (A C : Computation {ℓ}) : Type (ℓ-suc ℓ) w
     -- evidence, for example that the slack fits a particular budget.
     Point : Kind → Type ℓ
     atPoint : (k : Kind) → Point k → B.ob
+
+-- Only the designated endpoints change. In either direction we use
+-- the transitions of the same bridge, including any unmarked states
+-- through which the trip passes.
+module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+  open SkewImplementation I
+  module Observe = Return.Between history (atPoint realization) (atPoint observation)
+  module Realize = Return.Between (converseSpan history) (atPoint observation) (atPoint realization)
+
+  Observability = Observe.Returnability
+  Realizability = Realize.Returnability
