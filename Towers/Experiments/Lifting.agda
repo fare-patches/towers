@@ -3,7 +3,7 @@
   and converting between representatives of the same abstract state.
   The two implications need not recover the original choices.
 -}
-module Towers.Lifting where
+module Towers.Experiments.Lifting where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -24,6 +24,14 @@ module Decomposition (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
   open ModalStrongRealizability D I
   open ModalFamily D using (bind; fmap)
   open Modality (ModalFamily.modalityAt D {ℓ}) using (◯)
+
+  -- Can we change representations without doing any abstract work?
+  -- Here the caller specifies both bridge states. A realization of
+  -- the identity could simply keep the original representation.
+  Convertibility : Type ℓ
+  Convertibility = (x y : B.ob) (p : abstractState x ≡ abstractState y) →
+    ◯ (Σ[ f ∈ B.Hom[ x , y ] ] abstractTransition {x} {y} f ≡
+      subst (λ a → A [ abstractState x , a ]) p (Category.id A))
 
   locallyTotal→convertible : ◯Full D abstractLeg → Convertibility
   locallyTotal→convertible locallyTotal x y p =
@@ -71,4 +79,4 @@ module Decomposition (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
 
 open Decomposition identityFamily public
 open Decomposition propTruncFamily public using () renaming
-  (decomposition to mereDecomposition)
+  (decomposition to mereDecomposition; Convertibility to isConvertible)

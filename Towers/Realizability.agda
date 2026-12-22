@@ -23,7 +23,6 @@ open import Cubical.Categories.Span.Base using (converseSpan)
 open import Cubical.Categories.Category
 open import Cubical.Modalities.Family
   using (ModalFamily; identityFamily; propTruncFamily)
-open import Cubical.Modalities.Modality using (Modality)
 open import Towers.Implementation
 open import Towers.Test
 
@@ -49,7 +48,6 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
 module ModalStrongRealizability (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
                     (I : Implementation A C) where
   open Implementation I
-  open Modality (ModalFamily.modalityAt D {ℓ}) using (◯)
 
   -- Select source requests and bound their machine implementations.
   StrongRealizability = Cross.◯Crossability I D
@@ -63,24 +61,13 @@ module ModalStrongRealizability (D : ModalFamily) {ℓ} {A C : Computation {ℓ}
   StrongRealizabilityForAllTransitions =
     StrongStepRealizability (anyTransition A)
 
-  -- Can we change representations without doing any abstract work?
-  -- Here the caller specifies both bridge states. A realization of
-  -- the identity could simply keep the original representation.
-  Convertibility : Type ℓ
-  Convertibility = (x y : B.ob) (p : abstractState x ≡ abstractState y) →
-    ◯ (Σ[ f ∈ B.Hom[ x , y ] ] abstractTransition {x} {y} f ≡
-      subst (λ a → A [ abstractState x , a ]) p (Category.id A))
-
--- StrongRealizability and Convertibility supply witnesses. Their is-prefixed
--- variants assert existence separately for each request.
+-- The is-prefixed variants assert existence separately for each request.
 open ModalStrongRealizability identityFamily public
-  using (StrongRealizability; StrongStepRealizability; StrongRealizabilityForAllTransitions
-        ; Convertibility)
+  using (StrongRealizability; StrongStepRealizability; StrongRealizabilityForAllTransitions)
 open ModalStrongRealizability propTruncFamily public using () renaming
   ( StrongRealizability to isStronglyRealizable
   ; StrongStepRealizability to isStrongStepRealizable
   ; StrongRealizabilityForAllTransitions to isStronglyRealizableForAllTransitions
-  ; Convertibility to isConvertible
   )
 
 open Category

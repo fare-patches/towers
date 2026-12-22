@@ -29,7 +29,6 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 - [x] [Return](Towers/Return.agda) — Returning after work Away, including any permitted continuation.
 - [x] [Observability](Towers/Observability.agda)
 - [x] [Realizability](Towers/Realizability.agda)
-- [ ] [Lifting](Towers/Lifting.agda)
 - [ ] [Paths](Towers/Paths.agda)
 - [ ] [Composition](Towers/Composition.agda)
 
@@ -79,6 +78,10 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 - [ ] [Skew](Towers/Skew.agda)
 
 ## 3. Optional reading
+
+### Lifting and conversion
+
+- [x] [Experiments.Lifting](Towers/Experiments/Lifting.agda)
 
 ### Parallel composition
 
