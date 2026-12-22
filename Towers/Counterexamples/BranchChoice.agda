@@ -149,3 +149,48 @@ arbitraryStartsFail stronglyRealizable
             {c} (≤-refl , zero-≤ , ≤-refl) tt*
 ... | (((w , y) , k) , _) , ((_ , g) , _) , _ , p , _ =
   noJoin y g (subst (λ z → M [ z , y ]) p k)
+
+-- Can we observe again by resuming and then observing? At a the
+-- machine can choose b or c. The abstract computation can only
+-- go to c. Resuming from a therefore commits us to c, whereas
+-- the machine run we have to explain may already have gone to b.
+import Towers.Skew.Base as Skew
+open import Cubical.Data.Bool using (Bool; true; false)
+
+module ResumeFirst where
+  open Skew.SkewImplementation using (bridgeSpan; RealizationPoint; ObservationPoint; realizeAt; observeAt; O)
+  private
+    endpoint : Bool → Point
+    endpoint false = b
+    endpoint true = c
+
+  layer : Skew.SkewImplementation C M
+  layer .bridgeSpan = S.converseSpan lower
+  layer .RealizationPoint = Bool
+  layer .realizeAt = endpoint
+  layer .ObservationPoint = Point
+  layer .observeAt x = x
+
+  -- Both realization points are terminal. Observing there takes
+  -- no extra work. At a we can observe but cannot resume in place.
+  observe : Skew.Observability layer anySlack
+  observe false {a} f = Cubical.Data.Empty.rec (¬-<-zero (f .fst))
+  observe false {b} f = b , Category.id C , Category.id M , tt ,
+    isProp× isProp≤ (isProp× isProp≤ isProp≤) _ _
+  observe false {c} f = Cubical.Data.Empty.rec (¬-<-zero (f .fst))
+  observe true {a} f = Cubical.Data.Empty.rec (¬-<-zero (f .snd .fst))
+  observe true {b} f = Cubical.Data.Empty.rec (¬-<-zero (f .snd .fst))
+  observe true {c} f = c , Category.id C , Category.id M , tt ,
+    isProp× isProp≤ (isProp× isProp≤ isProp≤) _ _
+
+  resume : Skew.Realizability layer (λ _ → Unit)
+  resume x {a} f = true , _ , (≤-refl , zero-≤ , ≤-refl) , tt , refl
+  resume x {b} f = false , _ , Category.id C , tt , refl
+  resume x {c} f = true , _ , Category.id C , tt , refl
+
+  -- No amount of extra machine work can join the two branches.
+  cannotObserveAgain : Observability (O.inducedSpan layer) anySlack → ⊥
+  cannotObserveAgain again with again a {b} (zero-≤ , ≤-refl , ≤-refl)
+  ... | a , _ , k , _ = ¬-<-zero (k .fst)
+  ... | b , g , _ = ¬-<-zero (g .snd .snd)
+  ... | c , _ , k , _ = ¬-<-zero (k .fst)

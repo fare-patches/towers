@@ -46,3 +46,19 @@ private
 
 skewSucceeds : Skew.Observability K.stack (λ _ → Unit)
 skewSucceeds = K.observabilityCompose {λ _ → Unit} upperObservable lowerObservable
+
+-- Both legs of upper are the same full inclusion. Starting at false,
+-- either side can visit true and return to false before reporting.
+-- Even with no visible effects, simulation needs a pair at true.
+open import Towers.Simulation using (Simulation)
+open import Towers.Interpretability using (WeakInterpretability)
+open import Cubical.Data.Empty using (isProp⊥)
+import Cubical.HITs.PropositionalTruncation as PT
+
+upperWeak : WeakInterpretability upper
+upperWeak x y f = PT.∣ f , refl ∣₁
+
+upperCannotSimulate : Simulation upper (λ _ → tt) (λ _ → tt) → ⊥
+upperCannotSimulate match = PT.rec isProp⊥
+  (λ { ((x , visible) , p , _) → subst Visible p visible })
+  (match (false , tt) {true} (λ _ → tt))

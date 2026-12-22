@@ -66,7 +66,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C)
   withSlack = restrictedCommaCompose (idSpan A) I S
 
   -- If we are already at a crossing point, we need no advance. This is
-  -- how insertLeft in Skew.Slack.Properties inserts an identity layer.
+  -- how insertLeft in Experiments.SlackIdentity inserts an identity layer.
   crossHere : (∀ {a} → S (Category.id A {a})) →
     Journey.B.ob I → Journey.B.ob withSlack
   crossHere ids x =

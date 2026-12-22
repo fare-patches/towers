@@ -9,7 +9,7 @@
   crossing point was the unset state, we may have lost it forever.
 
   This obstructs removal by a map of spans and can destroy full
-  faithfulness of both concrete legs. See Skew.Slack.Properties and
+  faithfulness of both concrete legs. See Experiments.SlackIdentity and
   Counterexamples.SkewInterpretability for the ambiguity of the flag.
 -}
 module Towers.Counterexamples.IdentityLayer where
@@ -32,7 +32,7 @@ open import Towers.Comma using (restrictedCommaCompose)
 open import Towers.Experiments.Independent.BoundedSpotTrips
 open import Towers.Experiments.Independent.Trips
 open import Towers.Experiments.Independent.BoundedTrips
-open import Towers.Skew.Slack.Properties using (insertRight)
+open import Towers.Experiments.SlackIdentity using (insertRight)
 
 open SpanMap
 open JourneyPair

@@ -10,7 +10,7 @@
   state and record whether we executed the store. The endpoint
   tells us where we observed. For realization use the start.
 
-  We use the same identity layer as the unitors in Slack.Properties.
+  We use the same identity layer as the unitors in Experiments.SlackIdentity.
   Those maps insert zero slack or forget the slack we had. Here we
   keep it. Slack.Span.withSlack puts the identity before the lower
   realization and withOutputSlack puts it after the lower observation.

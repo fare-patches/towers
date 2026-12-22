@@ -147,7 +147,7 @@ stuckStopsTooSoon D sound
 
 -- Both legs are fully faithful. Even ignoring every visible effect,
 -- there is no matching move for setting the flag.
-open import Towers.Experiments.Bisimulation
+open import Towers.Simulation
 open import Towers.Interpretability using (FaithfulInterpretability)
 open import Cubical.Data.Empty using (isProp⊥)
 import Cubical.HITs.PropositionalTruncation as PT

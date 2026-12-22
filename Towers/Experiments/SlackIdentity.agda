@@ -22,7 +22,7 @@
   removes. Baumann2025, §2.5, allows slack on removal via lax maps
   of spans. Here the slack must also pass a test.
 -}
-module Towers.Skew.Slack.Properties where
+module Towers.Experiments.SlackIdentity where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism using (Iso)

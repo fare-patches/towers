@@ -1,24 +1,25 @@
 {-
-  Can either computation follow every move of the other?
+  If Home makes a move, can Away match its effect and leave
+  the two computations related again? Simulation lets Home
+  choose the move. Bisimulation lets either side choose.
 
-  Consider a program that can set a flag and a machine that
-  represents only the unset flag. Every run between represented
-  states translates both ways. Setting the flag has no match.
-  See StoppedMachine in Counterexamples.TerminationSoundness.
+  At each bridge state we ask for a match for every transition,
+  including identities and composites. The matching move must
+  have the same effect. We choose the final pair in the bridge.
+  We need no bridge transition between the two pairs.
 
-  Interpretability fixes both bridge states before we ask about
-  a run. In a bisimulation we fix only the starting pair. Either
-  computation can move first. The other must match the effect
-  and end up related again. Here a move is any transition of the
-  computation, including identities and composites. To compare
-  individual instructions we would have to designate those steps.
+  WeakInterpretability of the reverse journey fixes both pairs
+  in advance and asks for a bridge transition. This helps only
+  if the destination has a representative. Observability can
+  carry us beyond that destination before reporting a result.
+  See Counterexamples.MissingLift and Counterexamples.Omission.
 
-  Suppose bridge transitions preserve the effects we care about,
-  and we have weak interpretability both ways. Then the missing
-  condition is exactly coverage of reachable destinations on both
-  sides. No need to represent states unreachable from the bridge.
+  If bridge transitions preserve effects and we have weak
+  interpretability in the required direction, simulation amounts
+  to coverage of reachable destinations. The same argument in
+  both directions characterizes bisimulation.
 -}
-module Towers.Experiments.Bisimulation where
+module Towers.Simulation where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -44,19 +45,19 @@ module _ {ℓ} {H K : Computation {ℓ}} (I : Journey H K) where
     Answer x {z} f = ∥ Σ[ y ∈ B.ob ] (homeState y ≡ z) ×
       (Σ[ g ∈ K [ awayState x , awayState y ] ] home f ≡ away g) ∥₁
 
-    Matches : Type ℓ
-    Matches = (x : B.ob) {z : Category.ob H} (f : H [ homeState x , z ]) → Answer x f
+    Simulation : Type ℓ
+    Simulation = (x : B.ob) {z : Category.ob H} (f : H [ homeState x , z ]) → Answer x f
 
     -- Forget the matching move and retain just its destination.
-    matches→coverage : Matches → CoversDestinations
-    matches→coverage match x f = PT.map (λ { (y , p , _) → y , p }) (match x f)
+    simulation→coverage : Simulation → CoversDestinations
+    simulation→coverage match x f = PT.map (λ { (y , p , _) → y , p }) (match x f)
 
     -- Once we know a destination, fullness supplies the bridge run.
     -- Its other projection gives the matching move.
-    coverage→matches : WeakInterpretability (converseSpan I) →
+    coverage→simulation : WeakInterpretability (converseSpan I) →
       (∀ {x y} (g : B [ x , y ]) → home (homeTransition g) ≡ away (awayTransition g)) →
-      CoversDestinations → Matches
-    coverage→matches full same cover x f =
+      CoversDestinations → Simulation
+    coverage→simulation full same cover x f =
       PT.rec squash₁ (λ { (y , p) → finish y p f }) (cover x f)
       where
       finish : (y : B.ob) {z : Category.ob H} (p : homeState y ≡ z)
@@ -73,15 +74,15 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- This tests the state relation represented by this bridge.
   -- A pointed comparison also needs an initial pair in the relation.
   Bisimulation : Type ℓ
-  Bisimulation = Matches I a c × Matches reverse c a
+  Bisimulation = Simulation I a c × Simulation reverse c a
 
   bisimulation→coverage : Bisimulation → CoversDestinations I × CoversDestinations reverse
   bisimulation→coverage (forth , back) =
-    matches→coverage I a c forth , matches→coverage reverse c a back
+    simulation→coverage I a c forth , simulation→coverage reverse c a back
 
   coverage→bisimulation : WeakInterpretability I → WeakInterpretability reverse →
     (∀ {x y} (g : B [ x , y ]) → a (abstractTransition g) ≡ c (concreteTransition g)) →
     CoversDestinations I × CoversDestinations reverse → Bisimulation
   coverage→bisimulation read write same (above , below) =
-    coverage→matches I a c write same above ,
-    coverage→matches reverse c a read (λ g → sym (same g)) below
+    coverage→simulation I a c write same above ,
+    coverage→simulation reverse c a read (λ g → sym (same g)) below

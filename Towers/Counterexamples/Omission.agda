@@ -8,7 +8,7 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Bool using (true; false; true≢false)
 open import Cubical.Data.Unit using (Unit; tt)
 open import Cubical.Data.Empty using (⊥; isProp⊥)
-open import Cubical.Data.Sigma using (snd; _,_)
+open import Cubical.Data.Sigma using (fst; snd; _,_)
 import Cubical.HITs.PropositionalTruncation as PT
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
@@ -44,3 +44,19 @@ crossingPointReachable x f = tt , true , tt
 noObservability : Observability silentOnly (λ _ → Unit) → ⊥
 noObservability recover with recover tt {tt} false
 ... | _ , _ , _ , _ , eq = true≢false eq
+
+-- Give both computations the same visible event. Each can match
+-- the other's event exactly. The bridge still records only the
+-- identity, so its concrete leg still fails fullness.
+open import Towers.Simulation using (Bisimulation)
+open import Towers.Interpretability using (WeakInterpretability)
+
+silentBridge : Implementation Events Events
+silentBridge = S.span Silent includeId includeId
+
+matchingEvents : Bisimulation silentBridge (λ f → f) (λ f → f)
+matchingEvents .fst x f = PT.∣ tt , refl , f , refl ∣₁
+matchingEvents .snd x f = PT.∣ tt , refl , f , refl ∣₁
+
+noInterpretation : WeakInterpretability silentBridge → ⊥
+noInterpretation = missing

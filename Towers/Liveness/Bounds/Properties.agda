@@ -173,9 +173,27 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 -- the lower account to the upper one. We can get one by observing
 -- the remaining work from the upper observation we just reached.
 -- This is an O → O guarantee. Skew observability starts at R.
-open import Towers.Skew.Base using (SkewImplementation)
+open import Towers.Skew.Base as Skew using (SkewImplementation)
 open import Towers.Skew.Composition using (module Stack)
 open import Towers.Observability using (Observability)
+open import Towers.Return using (Trip)
+
+-- Can we use R → O instead? Yes, if we can first reach R along
+-- the very run f we have to explain. A realization of the abstract
+-- identity may take a different branch (Counterexamples.BranchChoice).
+module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+  open SkewImplementation I
+  open Category C using (_⋆_)
+
+  observeAfterResume : {S : Test C} → Skew.Observability I S →
+    (o : O.ob) {z : Category.ob C} (f : C [ O.concreteState o , z ]) →
+    (r : R.ob) (resume : B [ observeAt o , realizeAt r ]) →
+    (rest : C [ R.concreteState r , z ]) →
+    concreteTransition resume ⋆ rest ≡ f → Trip O.inducedSpan S o f
+  observeAfterResume observe o f r resume rest prefix with observe r rest
+  ... | w , g , u , ok , eq = w , (resume B.⋆ g) , u , ok ,
+    Functor.F-seq concreteLeg resume g ∙ cong (concreteTransition resume ⋆_) eq ∙
+    sym (Category.⋆Assoc C _ rest u) ∙ cong (_⋆ u) prefix
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)
