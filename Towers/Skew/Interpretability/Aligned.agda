@@ -84,16 +84,3 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
     (isPropΠ2 λ _ _ → isPropIsEquiv _)
     (isPropΠ3 λ _ _ _ → isPropIsContr)
     alignedFaithful faithfulAligned
-
-faithfulInterpretabilityId : ∀ {ℓ} (C : Computation {ℓ}) →
-  FaithfulInterpretability (aligned (idImpl C)) (alignedCorrespondence (idImpl C))
-faithfulInterpretabilityId C = alignedFaithful (idImpl C) (Ordinary.faithfulInterpretabilityId {A = C})
-
-interpretabilityId : ∀ {ℓ} (C : Computation {ℓ}) →
-  Interpretability (aligned (idImpl C)) (alignedCorrespondence (idImpl C))
-interpretabilityId C = faithful→ordinary (aligned (idImpl C))
-  (alignedCorrespondence (idImpl C)) (faithfulInterpretabilityId C)
-
-weakInterpretabilityId : ∀ {ℓ} (C : Computation {ℓ}) →
-  WeakInterpretability (aligned (idImpl C)) (alignedCorrespondence (idImpl C))
-weakInterpretabilityId C = interpretabilityId C .fst

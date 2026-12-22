@@ -27,18 +27,15 @@ open import Towers.Counterexamples.Fixtures.Return using (Bottom; Label)
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Slack using (identitySlack)
-open import Towers.Skew.Interpretability.UniqueSlack
-open import Towers.Skew.Pair
-open import Towers.Skew.Trips
-open import Towers.Skew.Interpretability.ForPair
-open import Towers.Skew.Interpretability.Aligned
-open import Towers.Skew.Interpretability.Composition
-open import Towers.Skew.Interpretability.Strong
-open import Towers.Skew.Interpretability.StrongComposition
+open import Towers.Skew.Crossings hiding (correspondence)
+import Towers.Skew.Crossings as K
+import Towers.Skew.Composition as C
+open import Towers.Skew.Interpretability
+open import Towers.Skew.Interpretability.Strong using (strongInterpretabilityId)
 
 private
   layer = aligned (idImpl Bottom)
-  rel = alignedCorrespondence (idImpl Bottom)
+  strongLayer = strongInterpretabilityId Bottom
 
   -- Here a transition is determined by its endpoints. Thus we can
   -- specify slack by saying where the flag must end up.
@@ -55,23 +52,23 @@ private
   setFlag = λ ()
 
   module Stack (up : Test Bottom) where
-    open BudgetedPair layer layer up now public using (composite)
+    composite = C.Stack.stack layer layer up now
     open DirectionalSkewView composite public
-    correspondence = compositeCorrespondence layer layer up now rel rel
+    correspondence = K.correspondence composite
 
     -- The same starting witness and the very same machine identity
     -- are used in all three cases.
     start : R.ob
-    start = (((false , false) , idle) , refl)
+    start = false , false , idle , refl
 
     stop : ∀ {b} (slack : Bottom [ false , b ]) → up {false} {b} slack → O.ob
-    stop {b} slack ok = (((false , b) , slack) , ok)
+    stop {b} slack ok = false , b , slack , ok
 
     -- The lower layer reports the identity. The upper layer
     -- accounts for that identity followed by the chosen slack.
     report : ∀ {b} (slack : Bottom [ false , b ]) (ok : up {false} {b} slack) →
       correspondence start (stop {b} slack ok) slack idle
-    report slack ok = idle , (idle , refl , refl) , (slack , refl , refl)
+    report slack ok = ((slack , idle) , refl) , refl , refl
 
   -- All flag transitions with the same endpoints agree.
   flagProp : ∀ b → isProp (Label b)
@@ -92,17 +89,15 @@ private
   -- A policy may ask for an unreachable state. Uniqueness suffices.
   fixedPolicy : (choose : Bool → Bool) →
     StrongInterpretability (Stack.composite (policy choose))
-      (Stack.correspondence (policy choose)) (identitySlack Bottom) (identitySlack Bottom)
+      (identitySlack Bottom) (identitySlack Bottom)
   fixedPolicy choose =
-    strongInterpretabilityCompose layer layer (policy choose) now
-      (identitySlack Bottom) (identitySlack Bottom) rel rel
-      (((strongInterpretabilityId Bottom .fst .fst) , uniquePolicy choose) ,
-        faithfulInterpretabilityId Bottom)
-      (strongInterpretabilityId Bottom)
+    stackStrongInterpretability layer layer (policy choose) now
+      (identitySlack Bottom) (identitySlack Bottom)
+      ((strongLayer .fst .fst , uniquePolicy choose) , strongLayer .snd) strongLayer
 
 module ReadNow where
   open Stack now
-  strong : StrongInterpretability composite correspondence (identitySlack Bottom) (identitySlack Bottom)
+  strong : StrongInterpretability composite (identitySlack Bottom) (identitySlack Bottom)
   strong = fixedPolicy (λ x → x)
 
   reportsFalse : correspondence start (stop {false} idle refl) idle idle
@@ -110,7 +105,7 @@ module ReadNow where
 
 module FinishStore where
   open Stack finish
-  strong : StrongInterpretability composite correspondence (identitySlack Bottom) (identitySlack Bottom)
+  strong : StrongInterpretability composite (identitySlack Bottom) (identitySlack Bottom)
   strong = fixedPolicy (λ _ → true)
 
   reportsTrue : correspondence start (stop {true} setFlag refl) setFlag idle
@@ -119,9 +114,9 @@ module FinishStore where
 module AllowEither where
   open Stack either
 
-  faithful : FaithfulInterpretability composite correspondence
-  faithful = faithfulInterpretabilityCompose layer layer either now rel rel
-    (faithfulInterpretabilityId Bottom) (faithfulInterpretabilityId Bottom)
+  faithful : FaithfulInterpretability composite
+  faithful = stackFaithfulInterpretability layer layer either now
+    (strongLayer .snd) (strongLayer .snd)
 
   readNow finishStore : O.ob
   readNow = stop {false} idle tt
@@ -138,6 +133,6 @@ module AllowEither where
   ambiguousSlack (next , _) =
     true≢false (cong fst (next false (true , setFlag , tt) (false , idle , tt)))
 
-  notStrong : ∀ {up down : Test Bottom} → StrongInterpretability composite correspondence up down → ⊥
+  notStrong : ∀ {up down : Test Bottom} → StrongInterpretability composite up down → ⊥
   notStrong (((_ , unique) , _) , _) =
     true≢false (cong O.abstractState (isEmbedding→Inj unique finishStore readNow refl))

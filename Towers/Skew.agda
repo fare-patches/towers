@@ -63,7 +63,6 @@ open import Towers.Skew.Trips public renaming
 open import Towers.Skew.Interpretability public
 import Towers.Skew.Interpretability.ForPair
 import Towers.Skew.Interpretability.Aligned
-import Towers.Skew.Interpretability.Composition
 
 -- What must we remember for reflection?
 --
@@ -79,9 +78,7 @@ open import Towers.Skew.Slack.Properties public
 -- UniqueSlack accounts for the extra choice introduced by stacking.
 -- WithSlack shows what to save when that choice is ambiguous.
 
-open import Towers.Skew.Interpretability.UniqueSlack public
 import Towers.Skew.Interpretability.Strong
-import Towers.Skew.Interpretability.StrongComposition
 open import Towers.Skew.Interpretability.WithSlack public
 
 -- How much work may a switch require?

@@ -81,10 +81,7 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 - [ ] [Skew.Interpretability.ForPair](Towers/Skew/Interpretability/ForPair.agda)
 - [ ] [Skew.Interpretability.Aligned](Towers/Skew/Interpretability/Aligned.agda)
-- [ ] [Skew.Interpretability.Composition](Towers/Skew/Interpretability/Composition.agda)
-- [ ] [Skew.Interpretability.UniqueSlack](Towers/Skew/Interpretability/UniqueSlack.agda)
 - [ ] [Skew.Interpretability.Strong](Towers/Skew/Interpretability/Strong.agda)
-- [ ] [Skew.Interpretability.StrongComposition](Towers/Skew/Interpretability/StrongComposition.agda)
 - [ ] [Skew.Interpretability.WithSlack](Towers/Skew/Interpretability/WithSlack.agda)
 - [ ] [Skew.Interpretability](Towers/Skew/Interpretability.agda) — Check which properties of the whole bridge transfer to marked endpoints.
 

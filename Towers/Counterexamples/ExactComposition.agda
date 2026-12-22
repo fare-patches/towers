@@ -29,14 +29,20 @@ open import Towers.Realizability using (StrongRealizability; liftAlong)
 open import Towers.Skew.Pair
 open import Towers.Skew.Slack using (After; bind)
 open import Towers.Skew.SpotTrip using (SameStateSpotTrip)
-import Towers.Skew.Interpretability.StrongComposition as Exact
 open import Towers.Skew.Totality using (TotalObservation)
 
 open JourneyPair
 
+-- Force the two layers to meet without any slack.
+private
+  compose : ∀ {ℓ} {A M C : Computation {ℓ}} →
+    JourneyPair A M → JourneyPair M C → JourneyPair A C
+  compose U L .realize = realize U I⋆ realize L
+  compose U L .observe = observe L I⋆ observe U
+
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : JourneyPair A M) (L : JourneyPair M C) where
-  private composeExact = Exact.composeExact U L
+  private composeExact = compose U L
 
   private
     below = converseSpan (observe L)
@@ -83,7 +89,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
 private
   open import Towers.Counterexamples.Fixtures.TwoFlags
-  exact = Exact.composeExact upper lower
+  exact = compose upper lower
 
 -- The last component would identify the middle states 00 and 10.
 noExactObservation : SkewView.Coming.ob exact → ⊥

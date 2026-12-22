@@ -21,8 +21,9 @@
 
   Fix the tests for observation and realization. From each concrete
   state there must be at most one admissible way forward to an
-  observation and at most one way back to a realization. Neither
-  need exist. This lets us stack layers using the upper layer's
+  observation and at most one realization from which we could
+  have reached that state by admissible slack. Neither need exist.
+  This lets us stack layers using the upper layer's
   tests and retain the same guarantee with the lower layer's tests.
 
   With identity slack, endpoint uniqueness already implies slack
@@ -42,7 +43,6 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base using (Functor)
 open import Towers.Test
 open import Towers.Skew.Slack using (identitySlack)
-open import Towers.Skew.Interpretability.UniqueSlack
 open import Towers.Implementation
 import Towers.Interpretability as Ordinary
 import Towers.Skew.Crossings as Skew
@@ -55,6 +55,26 @@ open JourneyPair
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C) where
   open DirectionalSkewView I
+
+  -- Interrupt the machine at c. To observe, choose a point o and
+  -- advance to it. To reconstruct a realization, find a point r
+  -- from which we could have advanced to c. Both runs go forward.
+  NextObservation : Test C → Category.ob C → Type ℓ
+  NextObservation up c =
+    Σ[ o ∈ O.ob ] Σ[ u ∈ C [ c , O.concreteState o ] ] up u
+
+  PreviousRealization : Test C → Category.ob C → Type ℓ
+  PreviousRealization down c =
+    Σ[ r ∈ R.ob ] Σ[ d ∈ C [ R.concreteState r , c ] ] down d
+
+  -- Uniqueness includes the transition and the evidence for its budget.
+  UniqueSlack : Test C → Test C → Type ℓ
+  UniqueSlack up down =
+    (∀ c → isProp (NextObservation up c)) × (∀ c → isProp (PreviousRealization down c))
+
+  -- Availability is a separate guarantee. It supplies both choices.
+  TotalSlack : Test C → Test C → Type ℓ
+  TotalSlack up down = (∀ c → NextObservation up c) × (∀ c → PreviousRealization down c)
 
   -- A concrete state determines at most one witness of each kind.
   -- The two kinds need not give the same abstract state.
@@ -74,14 +94,14 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C) where
   -- See Examples.ObservationPolicies.
   StrongInterpretability : TransitionCorrespondence I → Test C → Test C → Type ℓ
   StrongInterpretability rel up down =
-    (UniqueEndpoints × UniqueSlack I up down) × FaithfulInterpretability I rel
+    (UniqueEndpoints × UniqueSlack up down) × FaithfulInterpretability I rel
 
   -- Once the caller supplies both endpoints, only the lift is needed.
   strong→faithful : {rel : TransitionCorrespondence I} {up down : Test C} →
     StrongInterpretability rel up down → FaithfulInterpretability I rel
   strong→faithful = snd
 
-  -- StrongComposition and WithSlack also ask whether we can recover
+  -- WithSlack asks whether we can recover
   -- transitions between two realizations or two observations.
   -- Neither test covers a transition from realization to observation.
   -- See Examples.DisjointSafePoints.

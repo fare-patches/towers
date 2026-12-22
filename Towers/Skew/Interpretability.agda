@@ -54,6 +54,11 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- Keep the guarantee about the effect alone.
   faithful→ordinary = Pair.faithful→ordinary (crossings I) (correspondence I)
 
+  -- Each direction has its own slack policy. A choice can be
+  -- unique without being available at every machine state.
+  UniqueSlack = Strong.UniqueSlack (crossings I)
+  TotalSlack = Strong.TotalSlack (crossings I)
+
   -- At known safe points we can also recover the endpoint witnesses.
   -- The two tests allow at most one slack choice in each direction.
   -- This concerns reconstruction. Keeping an earlier decision as a
@@ -156,19 +161,35 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
       (λ _ → refl)
       (isContrΣ (lo s v f) λ { (_ , l , _ , _) → hi r o ((d ⋆ L.abstractTransition l) ⋆ u) })
 
+  -- Keep the machine advance outside. The bytecode advance becomes
+  -- part of the marked point. No search for matching states is needed.
+  totalSlackCompose : (outerUp outerDown : Test C) →
+    TotalSlack U up down → TotalSlack L outerUp outerDown → TotalSlack stack outerUp outerDown
+  totalSlackCompose _ _ (next , prev) (next′ , prev′) .fst c with next′ c
+  ... | v , t = (v , next (L.abstractState (L.atPoint observation v))) , t
+  totalSlackCompose _ _ (next , prev) (next′ , prev′) .snd c with prev′ c
+  ... | s , t = (s , prev (L.abstractState (L.atPoint realization s))) , t
+
+  -- Group each machine point with its own advance first. Uniqueness
+  -- below then fixes the state where we apply uniqueness above.
+  uniqueSlackCompose : (outerUp outerDown : Test C) →
+    UniqueSlack U up down → UniqueSlack L outerUp outerDown → UniqueSlack stack outerUp outerDown
+  uniqueSlackCompose _ _ (next , prev) (next′ , prev′) =
+    (λ c → isPropRetract (λ { ((v , w) , t) → (v , t) , w })
+       (λ { ((v , t) , w) → (v , w) , t }) (λ _ → refl)
+       (isPropΣ (next′ c) λ x → next (L.abstractState (L.atPoint observation (x .fst))))) ,
+     (λ c → isPropRetract (λ { ((s , w) , t) → (s , t) , w })
+       (λ { ((s , t) , w) → (s , w) , t }) (λ _ → refl)
+       (isPropΣ (prev′ c) λ x → prev (L.abstractState (L.atPoint realization (x .fst)))))
+
   -- Recover the lower point from the machine state, then use the
   -- upper slack policy to recover the rest of the composite point.
   stackStrongInterpretability : (outerUp outerDown : Test C) →
     StrongInterpretability U up down → StrongInterpretability L outerUp outerDown →
     StrongInterpretability stack outerUp outerDown
   stackStrongInterpretability outerUp outerDown
-      ((_ , next , prev) , hi) (((r , o) , next′ , prev′) , lo) =
-    ((isEmbedding-∘ r (EmbeddingΣProp (λ s → prev (L.abstractState (L.atPoint realization s))) .snd) ,
-      isEmbedding-∘ o (EmbeddingΣProp (λ v → next (L.abstractState (L.atPoint observation v))) .snd)) ,
-     (λ c → isPropRetract (λ { ((v , w) , t) → (v , t) , w })
-       (λ { ((v , t) , w) → (v , w) , t }) (λ _ → refl)
-       (isPropΣ (next′ c) λ x → next (L.abstractState (L.atPoint observation (x .fst))))) ,
-     (λ c → isPropRetract (λ { ((s , w) , t) → (s , t) , w })
-       (λ { ((s , t) , w) → (s , w) , t }) (λ _ → refl)
-       (isPropΣ (prev′ c) λ x → prev (L.abstractState (L.atPoint realization (x .fst)))))) ,
+      ((_ , middle) , hi) (((r , o) , outer) , lo) =
+    ((isEmbedding-∘ r (EmbeddingΣProp (λ s → middle .snd (L.abstractState (L.atPoint realization s))) .snd) ,
+      isEmbedding-∘ o (EmbeddingΣProp (λ v → middle .fst (L.abstractState (L.atPoint observation v))) .snd)) ,
+     uniqueSlackCompose outerUp outerDown middle outer) ,
     stackFaithfulInterpretability hi lo
