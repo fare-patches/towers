@@ -4,6 +4,13 @@
 -}
 module Towers.Experiments.Parallel.Properties where
 
+-- TODO Prove that stacking commutes with independent parallel products.
+-- Compare stacking the two products with taking the product of the
+-- component stacks. Pair the common futures componentwise, even when
+-- opposite layers are ahead in different components. With pointwise
+-- budgets, show that the comparison also preserves realization and
+-- observation points in both directions. See Towers.Skew.Composition.
+
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Data.Empty using (⊥)
