@@ -15,7 +15,7 @@
   before seeing the run can fail even with unlimited slack
   (Counterexamples.BranchChoice).
 -}
-module Towers.Skew.Slack.Span where
+module Towers.Appendix.SlackSpan where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv

@@ -50,7 +50,7 @@ skewSucceeds = K.observabilityCompose {λ _ → Unit} upperObservable lowerObser
 -- Both legs of upper are the same full inclusion. Starting at false,
 -- either side can visit true and return to false before reporting.
 -- Even with no visible effects, simulation needs a pair at true.
-open import Towers.Simulation using (Simulation)
+open import Towers.Experiments.Simulation using (Simulation)
 open import Towers.Interpretability using (WeakInterpretability)
 open import Cubical.Data.Empty using (isProp⊥)
 import Cubical.HITs.PropositionalTruncation as PT

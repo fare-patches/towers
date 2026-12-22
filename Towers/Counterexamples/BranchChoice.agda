@@ -10,7 +10,7 @@
   The same fork explains two other failures. After choosing b
   there is no way to catch up with a request for c (Examples.Fixtures.Residual).
   Even for the identity implementation, attaching that advance to
-  the starting observation breaks the lifting property of Skew.Slack.Span.
+  the starting observation breaks the lifting property of Appendix.SlackSpan.
 -}
 module Towers.Counterexamples.BranchChoice where
 
@@ -28,7 +28,7 @@ open import Cubical.Data.Unit using (Unit; tt; tt*)
 open import Towers.Test using (Test)
 open import Towers.Realizability using (StrongRealizabilityForAllTransitions)
 open import Towers.Observability using (Observability)
-open import Towers.Skew.Slack.Span
+open import Towers.Appendix.SlackSpan
 open import Towers.Examples.Fixtures.Residual
 open import Towers.Progress.Base
 open import Towers.Examples.Fixtures.Chain using (Point; a; b; c; rankProgress)
@@ -132,7 +132,7 @@ crossingPointsLift =
   liftFromObservation upper anySlack tt identityObserves
 
 private
-  -- Neither terminal branch can reach the other. Even an unlimited
+  -- Neither branch can reach the other. Even an unlimited
   -- allowance for extra work cannot supply a common destination.
   noJoin : ∀ y → M [ b , y ] → M [ c , y ] → ⊥
   noJoin a f _ = ¬-<-zero (f .fst)
@@ -171,7 +171,7 @@ module ResumeFirst where
   layer .ObservationPoint = Point
   layer .observeAt x = x
 
-  -- Both realization points are terminal. Observing there takes
+  -- At b and c only the identity is possible. Observing there takes
   -- no extra work. At a we can observe but cannot resume in place.
   observe : Skew.Observability layer anySlack
   observe false {a} f = Cubical.Data.Empty.rec (¬-<-zero (f .fst))

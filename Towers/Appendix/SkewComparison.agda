@@ -16,7 +16,7 @@
   advance above, then use the same finishing step below. This time
   we may have to extend the abstract run. We keep that extension.
 -}
-module Towers.Skew.Comparison where
+module Towers.Appendix.SkewComparison where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma

@@ -12,7 +12,7 @@
 
   We use the same identity layer as the unitors in Experiments.SlackIdentity.
   Those maps insert zero slack or forget the slack we had. Here we
-  keep it. Slack.Span.withSlack puts the identity before the lower
+  keep it. Appendix.SlackSpan.withSlack puts the identity before the lower
   realization and withOutputSlack puts it after the lower observation.
   In each case the identity names the bytecode state used by the
   upper layer, so we can forget the upper witness instead.
@@ -40,7 +40,7 @@ open import Towers.Implementation
 import Towers.Interpretability as Ordinary
 open import Towers.Test
 open import Towers.Experiments.Independent.Pair
-open import Towers.Skew.Slack.Span using (withSlack; withOutputSlack)
+open import Towers.Appendix.SlackSpan using (withSlack; withOutputSlack)
 
 open Functor
 open JourneyPair

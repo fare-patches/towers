@@ -70,15 +70,15 @@ module Stack {ℓ} {A M C : Computation {ℓ}}
   -- Only the upper layer has to advance. At observation the roles
   -- are exchanged. See Niefield2012 for companion and conjoint.
   stack .RealizationPoint =
-    Σ[ s ∈ L.RealizationPoint ] Σ[ r ∈ U.RealizationPoint ]
-    Σ[ ul ∈ M [ U.R.concreteState r , L.R.abstractState s ] ] toRealization ul
+    Σ[ rL ∈ L.RealizationPoint ] Σ[ rU ∈ U.RealizationPoint ]
+    Σ[ ul ∈ M [ U.R.concreteState rU , L.R.abstractState rL ] ] toRealization ul
   stack .ObservationPoint =
-    Σ[ v ∈ L.ObservationPoint ] Σ[ o ∈ U.ObservationPoint ]
-    Σ[ lu ∈ M [ L.O.abstractState v , U.O.concreteState o ] ] toObservation lu
-  stack .realizeAt (s , r , ul , _) =
-    ((U.realizeAt r , L.realizeAt s) , _) , companion ul .snd
-  stack .observeAt (v , o , lu , _) =
-    ((U.observeAt o , L.observeAt v) , _) , conjoint lu .snd
+    Σ[ oL ∈ L.ObservationPoint ] Σ[ oU ∈ U.ObservationPoint ]
+    Σ[ lu ∈ M [ L.O.abstractState oL , U.O.concreteState oU ] ] toObservation lu
+  stack .realizeAt (rL , rU , ul , _) =
+    ((U.realizeAt rU , L.realizeAt rL) , _) , companion ul .snd
+  stack .observeAt (oL , oU , lu , _) =
+    ((U.observeAt oU , L.observeAt oL) , _) , conjoint lu .snd
 
   -- The upper bridge runs from u to u′, the lower from l to l′.
   -- We name each transition by its endpoints. For instance, ul
@@ -145,47 +145,47 @@ module Stack {ℓ} {A M C : Computation {ℓ}}
   -- the lower continuation k runs on the machine.
   observabilityCompose : {S : Test C} →
     Observability U toObservation → Observability L S → Observability stack S
-  observabilityCompose hi lo (s , r , ul , _) f with lo s f
-  ... | v , ll′ , k , sk , e with hi r (ul ⋆ L.abstractTransition ll′)
-  ... | o , uu′ , l′u′ , ok , eq =
-    (v , o , l′u′ , ok) , buildAbstractRoundtripViaConcrete ul l′u′ uu′ ll′ eq , k , sk , e
+  observabilityCompose hi lo (rL , rU , ul , _) f with lo rL f
+  ... | oL , ll′ , k , sk , e with hi rU (ul ⋆ L.abstractTransition ll′)
+  ... | oU , uu′ , l′u′ , ok , eq =
+    (oL , oU , l′u′ , ok) , buildAbstractRoundtripViaConcrete ul l′u′ uu′ ll′ eq , k , sk , e
 
   -- Realize above, then below, including the initial slack lu.
   -- The lower continuation stays in the realization point. Only k
   -- extends the request made of the abstract computation.
   realizabilityCompose : {S : Test A} →
     Realizability U S → Realizability L toRealization → Realizability stack S
-  realizabilityCompose hi lo (v , o , lu , _) f with hi o f
-  ... | r , uu′ , k , sk , e with lo v (lu ⋆ U.concreteTransition uu′)
-  ... | s , ll′ , u′l′ , ok , eq =
-    (s , r , u′l′ , ok) , buildConcreteRoundtripViaAbstract lu u′l′ uu′ ll′ eq , k , sk , e
+  realizabilityCompose hi lo (oL , oU , lu , _) f with hi oU f
+  ... | rU , uu′ , k , sk , e with lo oL (lu ⋆ U.concreteTransition uu′)
+  ... | rL , ll′ , u′l′ , ok , eq =
+    (rL , rU , u′l′ , ok) , buildConcreteRoundtripViaAbstract lu u′l′ uu′ ll′ eq , k , sk , e
 
   -- Every machine input must be covered. Only the middle states
   -- actually reported by L need an observation above. The extra
   -- work above stays in the composite crossing point.
   totalObservationFrom : {S : Test C} →
-    (∀ v → Departures U.observe toObservation (L.O.abstractState v)) →
+    (∀ oL → Departures U.observe toObservation (L.O.abstractState oL)) →
     TotalObservation L S → TotalObservation stack S
   totalObservationFrom hi lo c with lo c
-  ... | v , f , sf = (v , hi v) , f , sf
+  ... | oL , f , sf = (oL , hi oL) , f , sf
 
   totalObservationCompose : {S : Test C} →
     TotalObservation U toObservation → TotalObservation L S → TotalObservation stack S
-  totalObservationCompose {S} hi = totalObservationFrom {S} (λ v → hi (L.O.abstractState v))
+  totalObservationCompose {S} hi = totalObservationFrom {S} (λ oL → hi (L.O.abstractState oL))
 
   -- Going down, U chooses the middle state. The composite still
   -- lists the lower crossing first, just as it does on the way up.
   totalRealizationFrom : {S : Test A} →
     TotalRealization U S →
-    (∀ r → Departures L.realize toRealization (U.R.concreteState r)) →
+    (∀ rU → Departures L.realize toRealization (U.R.concreteState rU)) →
     TotalRealization stack S
   totalRealizationFrom hi lo a with hi a
-  ... | r , f , sf with lo r
-  ... | s , d , sd = (s , r , d , sd) , f , sf
+  ... | rU , f , sf with lo rU
+  ... | rL , d , sd = (rL , rU , d , sd) , f , sf
 
   totalRealizationCompose : {S : Test A} →
     TotalRealization U S → TotalRealization L toRealization → TotalRealization stack S
-  totalRealizationCompose {S} hi lo = totalRealizationFrom {S} hi (λ r → lo (U.R.concreteState r))
+  totalRealizationCompose {S} hi lo = totalRealizationFrom {S} hi (λ rU → lo (U.R.concreteState rU))
 
 open Stack public using (observabilityCompose; realizabilityCompose;
   totalObservationCompose; totalRealizationCompose)

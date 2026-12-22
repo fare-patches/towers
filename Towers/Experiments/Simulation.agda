@@ -17,7 +17,7 @@
   Bisimulation asks for both. Here moves include identities and
   composites. The labels specify which effects we distinguish.
 -}
-module Towers.Simulation where
+module Towers.Experiments.Simulation where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma

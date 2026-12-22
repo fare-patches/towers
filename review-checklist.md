@@ -37,12 +37,10 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 - [x] [Skew.Base](Towers/Skew/Base.agda) — Revisit the two totality definitions.
 - [x] [Skew.Composition](Towers/Skew/Composition.agda) — Revisit the totality composition laws.
-- [ ] [Skew.Comparison](Towers/Skew/Comparison.agda) — Complete a skew roundtrip to a regular run by eliminating slack.
 
 ### Slack
 
 - [ ] [Skew.Slack](Towers/Skew/Slack.agda) — Next observation and previous realization, with separate availability and uniqueness laws.
-- [ ] [Skew.Slack.Span](Towers/Skew/Slack/Span.agda)
 
 ### Interpretability
 
@@ -56,10 +54,6 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 ## 3. Additional properties (deferred)
 
 Resume at `Progress.Base`. Its definitions have been revised and still need review.
-
-### Simulation and bisimulation
-
-- [ ] [Simulation](Towers/Simulation.agda) — Match effects in one direction or both, choosing the destination.
 
 ### Progress, traces and liveness
 
@@ -76,6 +70,15 @@ Resume at `Progress.Base`. Its definitions have been revised and still need revi
 - [Liveness](Towers/Liveness.agda)
 
 ## 4. Optional reading
+
+### Appendix
+
+- [ ] [Appendix.SkewComparison](Towers/Appendix/SkewComparison.agda) — Complete a skew roundtrip to a regular run by eliminating slack.
+- [ ] [Appendix.SlackSpan](Towers/Appendix/SlackSpan.agda) — Include the advance to a crossing point in the span.
+
+### Simulation and bisimulation
+
+- [ ] [Experiments.Simulation](Towers/Experiments/Simulation.agda) — Match effects in one direction or both, choosing the destination.
 
 ### Inserting and removing identity layers
 
@@ -132,7 +135,7 @@ The associativity proof here covers the two independent journeys. Associativity 
 - [ ] [Counterexamples.Overshoot](Towers/Counterexamples/Overshoot.agda)
 - [ ] [Counterexamples.Skipped](Towers/Counterexamples/Skipped.agda)
 - [ ] [Counterexamples.Parity](Towers/Counterexamples/Parity.agda)
-- [ ] [Counterexamples.TerminationSoundness](Towers/Counterexamples/TerminationSoundness.agda)
+- [ ] [Counterexamples.HaltedSoundness](Towers/Counterexamples/HaltedSoundness.agda)
 - [ ] [Counterexamples.BranchChoice](Towers/Counterexamples/BranchChoice.agda)
 - [ ] [Counterexamples.ExactComposition](Towers/Counterexamples/ExactComposition.agda)
 - [ ] [Counterexamples.IdentityLayer](Towers/Counterexamples/IdentityLayer.agda)

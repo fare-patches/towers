@@ -10,7 +10,7 @@
   A decomposition need not determine a numerical count. If
   sending the same notification twice has the same effect as
   sending it once, that effect admits decompositions with
-  arbitrarily many sends. See Counterexamples.TerminationSoundness.
+  arbitrarily many sends. See Counterexamples.HaltedSoundness.
 -}
 module Towers.Progress.Measure where
 

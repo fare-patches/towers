@@ -34,7 +34,7 @@ open import Cubical.Categories.NaturalTransformation.Base
 open import Cubical.Categories.Span.Map using (SpanMap)
 open import Towers.Journey
 open import Towers.Test
-open import Towers.Skew.Slack.Span using (withSlack; withOutputSlack; crossHere)
+open import Towers.Appendix.SlackSpan using (withSlack; withOutputSlack; crossHere)
 
 open Functor
 open NatTrans

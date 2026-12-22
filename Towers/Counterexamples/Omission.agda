@@ -48,7 +48,7 @@ noObservability recover with recover tt {tt} false
 -- Give both computations the same visible event. Each can match
 -- the other's event exactly. The bridge still records only the
 -- identity, so its concrete leg still fails fullness.
-open import Towers.Simulation using (Bisimulation)
+open import Towers.Experiments.Simulation using (Bisimulation)
 open import Towers.Interpretability using (WeakInterpretability)
 
 silentBridge : Implementation Events Events

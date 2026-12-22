@@ -1,13 +1,13 @@
 {-
   What can we conclude when the concrete computation stops?
-  Three examples separate termination soundness from dead-end
+  Three examples separate halted soundness from dead-end
   freedom, liveness and the ability to translate transitions
   between represented states.
 
   First the concrete computation stops where we cannot observe
   it, although no abstract progress was required. Then a machine
   can keep ticking forever without advancing the abstract state.
-  Its termination guarantee is vacuous because it never stops.
+  Its halted soundness guarantee is vacuous because it never stops.
 
   Finally a machine represents only an unset flag. Every transition
   between represented states translates exactly in both directions,
@@ -16,7 +16,7 @@
   missing destination. This also rules out bisimulation for the
   given bridge, even if the observer ignores every effect.
 -}
-module Towers.Counterexamples.TerminationSoundness where
+module Towers.Counterexamples.HaltedSoundness where
 
 open import Cubical.Foundations.Prelude hiding (lower)
 open import Cubical.Data.Empty using (⊥)
@@ -30,7 +30,7 @@ open import Towers.Progress
 
 private
   -- The abstract computation never makes progress. The only concrete
-  -- step reaches an invisible terminal state. Dead-end freedom is vacuous.
+  -- step reaches an invisible halted state. Dead-end freedom is vacuous.
   abstractMotion : Progress Middle ℓ-zero
   abstractMotion .Progress.isProgress _ = ⊥
   abstractMotion .Progress.idIsNotProgress x = x
@@ -50,13 +50,13 @@ private
 deadEndFree : Composite.DeadEndFreedom
 deadEndFree _ (_ , _ , ())
 
--- Termination soundness would have to supply an observation of
+-- Halted soundness would have to supply an observation of
 -- the final concrete state true, which the composite lacks.
 unobservableStop : Composite.HaltedSoundness → ⊥
 unobservableStop sound = invisible (sound start {true} (λ _ → tt)
   (λ { (_ , _ , (n , _)) → n tt }) .fst)
 
--- The concrete event is always enabled, so termination soundness holds
+-- The concrete event is always enabled, so halted soundness holds
 -- vacuously. Its abstract effect is always the identity.
 open import Towers.Counterexamples.Fixtures.Events using (Events)
 open import Cubical.Data.Unit using (Unit)
@@ -132,22 +132,22 @@ stuckFullyFaithful _ _ = idEquiv _ .snd
 
 -- At false the concrete computation has nowhere to go. The
 -- abstract computation can still set the flag, so its only
--- possible interpretation cannot be terminal.
+-- possible interpretation cannot be halted.
 stuckStopsTooSoon : (D : Progress stopped ℓ-zero) →
   ImplementationProgress.HaltedSoundness stuck strict D → ⊥
 stuckStopsTooSoon D sound
-  with sound (false , tt) (Category.id stopped) terminal
+  with sound (false , tt) (Category.id stopped) halted
   where
-  terminal : Progress.Halted D (false , tt)
-  terminal ((true , ()) , f , p)
-  terminal ((false , tt) , f , p) = Progress.idIsNotProgress D
+  halted : Progress.Halted D (false , tt)
+  halted ((true , ()) , f , p)
+  halted ((false , tt) , f , p) = Progress.idIsNotProgress D
     {false , tt} (subst (Progress.isProgress D {false , tt} {false , tt})
       (funExt (λ ())) p)
 ... | ((false , tt) , _) , stop = stop (true , (λ ()) , (λ x → x) , tt)
 
 -- Both legs are fully faithful. Even ignoring every visible effect,
 -- there is no matching move for setting the flag.
-open import Towers.Simulation
+open import Towers.Experiments.Simulation
 open import Towers.Interpretability using (FaithfulInterpretability)
 open import Cubical.Data.Empty using (isProp⊥)
 import Cubical.HITs.PropositionalTruncation as PT

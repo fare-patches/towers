@@ -4,7 +4,7 @@
   the store, then read slot 3”. Include such plans in both
   journeys, keeping the original computations unchanged.
 
-  For states, Skew.Slack.Span.totalCrossabilityEquiv establishes
+  For states, Appendix.SlackSpan.totalCrossabilityEquiv establishes
   totality independently in each direction.
 
   For transitions, we prove here that observability and
@@ -27,7 +27,7 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Experiments.Independent.Pair
 open import Towers.Skew.Slack using (identitySlack)
-import Towers.Skew.Slack.Span as Span
+import Towers.Appendix.SlackSpan as Span
 open import Towers.Experiments.Independent.Trips
 open import Towers.Experiments.Independent.BoundedSpotTrips using (BoundedSpotTrip; spotTripAfterPrefix; alignedBoundedSpotTrip)
 
