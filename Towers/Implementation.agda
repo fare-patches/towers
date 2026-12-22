@@ -23,6 +23,12 @@ module _ {ℓ} where
   idImpl : (A : Computation {ℓ}) → Implementation A A
   idImpl = S.idSpan
 
+  -- Stack U : A ← B → M above L : M ← D → C. A state of the
+  -- composite pairs a state of B with a state of D that names the
+  -- same M-state. A transition pairs two runs that agree on the
+  -- entire M-transition, including its effects. This is the pullback
+  -- of the two middle legs. See Towers.Composition for what happens
+  -- when the layers can stop at different points.
   _I⋆_ : Implementation A M → Implementation M C → Implementation A C
   _I⋆_ = S.composeSpan
 

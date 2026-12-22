@@ -29,7 +29,8 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 - [x] [Return](Towers/Return.agda) — Returning after work Away, including any permitted continuation.
 - [x] [Observability](Towers/Observability.agda)
 - [x] [Realizability](Towers/Realizability.agda)
-- [ ] [Composition](Towers/Composition.agda)
+
+Regular composition is defined in `Implementation`. Its preservation proofs follow `Skew.Crossings` below.
 
 ### Progress, traces and liveness
 
@@ -39,7 +40,7 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 - [ ] [Progress.Properties](Towers/Progress/Properties.agda)
 - [Progress](Towers/Progress.agda)
 - [ ] [Trace](Towers/Trace.agda)
-- [ ] [Comma](Towers/Comma.agda) — Needed here by liveness and later by skew composition.
+- [ ] [Comma](Towers/Comma.agda) — Used by the liveness proofs.
 - [ ] [Liveness.Base](Towers/Liveness/Base.agda)
 - [ ] [Liveness.Trace](Towers/Liveness/Trace.agda)
 - [ ] [Liveness.Properties](Towers/Liveness/Properties.agda)
@@ -59,6 +60,7 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 - [ ] [Skew.Base](Towers/Skew/Base.agda)
 - [ ] [Skew.Composition](Towers/Skew/Composition.agda) — Build the composite bridge and its observation and realization points.
 - [ ] [Skew.Crossings](Towers/Skew/Crossings.agda)
+- [ ] [Composition](Towers/Composition.agda) — Recover the regular composition laws by eliminating slack.
 
 ### Slack and totality
 
