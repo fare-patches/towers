@@ -82,10 +82,6 @@ module _ {ℓ} where
     Reachable = Σ[ z ∈ Category.ob C ] Σ[ x ∈ B.ob ] C [ concreteState x , z ]
 
     module AtTest (isSimple : Test C) where
-      RestrictedObservability : (valid : Category.ob A → Type ℓ) → Type ℓ
-      RestrictedObservability valid =
-        (x : B.ob) → valid (abstractState x) → ObservabilityFrom I isSimple x
-
       BudgetedObservability : Test C → Type ℓ
       BudgetedObservability budget =
         Observability I (λ f → isSimple f × budget f)
@@ -122,10 +118,6 @@ module _ {ℓ} where
       private
         reach : Observability I isSimple → SafePointReachability I isSimple
         reach = returnability→safePointReachability I {isSimple}
-
-      restrict : Observability I isSimple → (valid : Category.ob A → Type ℓ) →
-        RestrictedObservability valid
-      restrict obs valid x _ = obs x
 
       forgetBound : (budget : Test C) →
         BudgetedObservability budget → Observability I isSimple

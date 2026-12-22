@@ -62,6 +62,12 @@ module Between {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
     Away [ awayState (depart x) , z ] → Recovery S z
 
   module _ {S : Test Away} where
+    -- Precompose the departure map with any function, keeping the same
+    -- returns. For example, use fst to require evidence at departure.
+    restrict : {D′ : Type ℓ} (select : D′ → D) → Returnability S →
+      (x : D′) → ReturnabilityFrom S (depart (select x))
+    restrict select travel x = travel (select x)
+
     -- Forget the bridge transition and keep the recovery.
     returnability→safePointReachability : Returnability S → SafePointReachability S
     returnability→safePointReachability travel x f with travel x f
@@ -85,7 +91,6 @@ open Simple public
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   -- Return from concrete execution to the abstract computation.
-  ObservabilityFrom = ReturnabilityFrom I
   Observability = Returnability I
 
   -- Exchange Home and Away to return from abstract execution.
