@@ -1,18 +1,20 @@
 {-
-  The source interpreter hands off to the machine via bytecode.
-  To resume, advance from the bytecode state the interpreter supplies
-  to one the machine accepts. To observe, advance from the state the
-  machine reports to one the interpreter understands.
+  When two implementation layers meet at the bytecode level, how far
+  apart can their accounts of the computation be?
 
-  A state of the composite bridge records the two bridge states and
-  that bytecode transition, including its direction. The two layers
-  must account for the same bytecode work. For a run from realization
-  to observation, the upper account therefore includes the initial
-  advance, the lower account, and the final advance, in that order.
+  To resume execution, we must be able to advance from the bytecode
+  state the upper layer supplies to one the lower layer accepts.
+  To observe execution, we must go the other way, from the state
+  the lower layer reports to one the upper layer understands.
+  Each advance must fit the budget for its direction.
 
-  A pair of observation points gives a composite observation point
-  if the advance between them fits the observation budget. The same
-  rule applies to realization points with their own budget.
+  For a run from realization to observation, the upper layer must
+  account for the initial advance, the work reported by the lower
+  layer and the final advance, in that order.
+
+  Between these points, either layer can be ahead. With parallel
+  tasks, each can be ahead on a different task. See Slack below
+  for how we could accommodate that case.
 -}
 module Towers.Skew.Composition where
 
@@ -37,8 +39,26 @@ private
     private variable
       a b c x y z : ob
 
-    -- At each safe point the upper layer names a state a and the
-    -- lower layer names x. The kind of point orients the slack.
+    -- The upper layer names state a and the lower layer names x.
+    -- Slack currently requires that one can advance to the other.
+    --
+    -- Suppose two workers independently compress two blocks of data.
+    -- The upper layer records only the first block as finished, the
+    -- lower only the second. Neither can reach the other's state
+    -- without undoing work. Yet each can finish the remaining block
+    -- and reach the same state z with both blocks compressed.
+    --
+    -- TODO Allow the bridge to record a common future a → z ← x,
+    -- including both transitions. This lets us combine the advances
+    -- for independent tasks even when they go in opposite directions.
+    --
+    -- Finishing both blocks gets us to z. It gives us no way to
+    -- reach x from a to resume, or a from x to observe. Keep the
+    -- directional requirements at the points where we need them.
+    -- For realization use a → x ← x, with the right leg an identity.
+    -- For observation use a → a ← x, with the left leg an identity.
+    -- These are the companion and conjoint cospans of Niefield2012.
+    -- See also Cicala2019 in towers.bib.
     data Slack (a x : ob) : Type ℓ where
       down : M [ a , x ] → Slack a x
       up   : M [ x , a ] → Slack a x
