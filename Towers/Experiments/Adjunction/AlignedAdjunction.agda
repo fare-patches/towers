@@ -25,9 +25,9 @@
   Excursion.before then fixes the answer on every lift.
 
   This constructs AdjunctionUpToSimple when we have both directions
-  and the prescribed advance. The crucial link to the
-  span is computes in Towers.Interpretation. On every witness
-  transition, translating one projection gives the other.
+  and the prescribed advance. Descent.computes ties the translation
+  to the span. On every witness transition, translating one projection
+  gives the other.
 -}
 module Towers.Experiments.Adjunction.AlignedAdjunction where
 
@@ -39,10 +39,10 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.NaturalTransformation.Base
 open import Cubical.Categories.Span.Base using (converseSpan)
+open import Cubical.Categories.Span.Descent using (module Descent; factor→locallyLeftUnique)
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Interpretability using (WeakInterpretability; Interpretability; FaithfulInterpretability; faithful→ordinary)
-open import Towers.Interpretation using (module Meaning)
 open import Towers.Skew.Pair
 open import Towers.Skew.Excursion
 open import Towers.Experiments.Adjunction.Base
@@ -77,22 +77,22 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
     (E : ExcursionThroughConcrete (aligned I)) → PreservesIdentities E →
     Interpretability I
   interpretabilityFromExcursion full E ids =
-    full , Meaning.necessary I (λ {x} {y} → E .takeHome x y)
+    full , factor→locallyLeftUnique I (λ {x} {y} → E .takeHome x y)
       (respectsSpanFromIdentities E ids)
 
   module _ (read : Interpretability I) where
-    private module U = Meaning.Descent I (read .fst) (read .snd)
+    private module U = Descent I (read .fst) (read .snd)
 
     -- Moving a switch appends or prepends a known witness transition.
     -- Interpret the composite in pieces, then use computes on that piece.
     observationFromInterpretability : ExcursionThroughConcrete (aligned I)
-    observationFromInterpretability .takeHome x y = U.interpret {x} {y}
+    observationFromInterpretability .takeHome x y = U.descendHom {x} {y}
     observationFromInterpretability .before {x} {y} g z f =
-      F-seq U.meaning {x} {y} {z} (concreteTransition g) f ∙
-      cong (A._⋆ U.interpret {y} {z} f) (U.computes g)
+      F-seq U.descend {x} {y} {z} (concreteTransition g) f ∙
+      cong (A._⋆ U.descendHom {y} {z} f) (U.computes g)
     observationFromInterpretability .after x {y} {z} g f =
-      F-seq U.meaning {x} {y} {z} f (concreteTransition g) ∙
-      cong (U.interpret {x} {y} f A.⋆_) (U.computes g)
+      F-seq U.descend {x} {y} {z} f (concreteTransition g) ∙
+      cong (U.descendHom {x} {y} f A.⋆_) (U.computes g)
 
     -- A round trip alone could hide two compensating errors.
     -- This one-way check ties the translation to the span itself.
@@ -111,7 +111,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
     uniqueTranslation x y = U.unique {x} {y}
 
     preservesIdentities : PreservesIdentities observationFromInterpretability
-    preservesIdentities x = F-id U.meaning {x}
+    preservesIdentities x = F-id U.descend {x}
 
     -- Thus checking only these immediate returns suffices to rule
     -- out any alternative translation of longer transitions.
@@ -125,14 +125,14 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
     -- back reads the other projection of that very same g.
     recoverConcrete : (write : Interpretability (converseSpan I)) →
       ∀ x y (f : C [ concreteState x , concreteState y ]) →
-      Meaning.Descent.interpret (converseSpan I) (write .fst) (write .snd)
-        {x} {y} (U.interpret {x} {y} f) ≡ f
+      Descent.descendHom (converseSpan I) (write .fst) (write .snd)
+        {x} {y} (U.descendHom {x} {y} f) ≡ f
     recoverConcrete write x y f =
       PT.rec (Category.isSetHom C _ _)
-        (λ { (g , p) → cong (D.interpret {x} {y})
-          (cong (U.interpret {x} {y}) (sym p) ∙ U.computes g) ∙ D.computes g ∙ p })
+        (λ { (g , p) → cong (D.descendHom {x} {y})
+          (cong (U.descendHom {x} {y}) (sym p) ∙ U.computes g) ∙ D.computes g ∙ p })
         (read .fst x y f)
-      where module D = Meaning.Descent (converseSpan I) (write .fst) (write .snd)
+      where module D = Descent (converseSpan I) (write .fst) (write .snd)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open Implementation I

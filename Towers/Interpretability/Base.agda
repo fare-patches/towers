@@ -81,8 +81,8 @@ module _ {ℓ} where
   SplitWeakInterpretability : Implementation A C → Type ℓ
   SplitWeakInterpretability I = SplitFull (Implementation.concreteLeg I)
 
-  -- All lifts agree on the abstract transition. Towers.Interpretation
-  -- recovers it without choosing a lift and proves it respects composition.
+  -- All lifts agree on the abstract transition, so we can recover it
+  -- without choosing a lift.
   Interpretability : Implementation A C → Type ℓ
   Interpretability I = WeakInterpretability I × isLocallyLeftUnique I
 

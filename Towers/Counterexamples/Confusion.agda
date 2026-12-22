@@ -16,11 +16,11 @@ open import Cubical.Data.Empty using (⊥)
 open import Cubical.Data.Sigma using (_,_)
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
+open import Cubical.Categories.Span.Descent using (module Descent)
 open import Towers.Interpretability using (Interpretability; FaithfulInterpretability; WeakInterpretability)
 open import Cubical.Categories.Span.Relation using (isLocallyLeftUnique)
 open import Cubical.Categories.Functor.Properties using (isFullyFaithful→Faithful)
 open import Cubical.HITs.PropositionalTruncation using (∣_∣₁)
-open import Towers.Interpretation using (module Meaning)
 open import Towers.Counterexamples.Fixtures.Events
 
 private
@@ -60,7 +60,7 @@ locallyInjective _ _ _ = refl
 notFullyFaithful : Functor.isFullyFaithful erase → ⊥
 notFullyFaithful h = nonfaithful (isFullyFaithful→Faithful {F = erase} h)
 
-interpretation = Meaning.Descent.meaning agreed full locallyInjective
+interpretation = Descent.descend agreed full locallyInjective
 
 -- Existence alone leaves the abstract event undecided.
 weakOnly : WeakInterpretability ambiguous
