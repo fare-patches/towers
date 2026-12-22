@@ -83,8 +83,13 @@ module Stack {ℓ} {A M C : Computation {ℓ}}
   -- We name each transition by its endpoints. For instance, ul
   -- goes from the upper account of M at u to the lower one at l.
   --
-  -- A roundtrip from A through C and back (R to O). In M the
-  -- upper run must equal the initial slack ul, followed by the
+  -- A roundtrip from A through C and back. This characterization
+  -- applies anywhere in B where the initial slack goes from upper
+  -- to lower and the final slack from lower to upper. Neither
+  -- endpoint needs to be a designated crossing point. In particular,
+  -- it applies to every run from R to O.
+  --
+  -- In M the upper run must equal the initial slack ul, followed by the
   -- lower run, followed by the final slack l′u′. This equality
   -- determines the entire transition between common futures.
   abstractRoundtripViaConcrete : ∀ {u u′ l l′}
@@ -107,10 +112,14 @@ module Stack {ℓ} {A M C : Computation {ℓ}}
   buildAbstractRoundtripViaConcrete ul l′u′ uu′ ll′ eq = ((uu′ , ll′) , c .fst) , c .snd
     where c = Iso.inv (abstractRoundtripViaConcrete ul l′u′ uu′ ll′) (sym eq)
 
-  -- A roundtrip from C through A and back (O to R). Exchange the
-  -- two layers and the roles of observation and realization. Time
-  -- still runs forward. Now the lower run includes the slack on
-  -- either side of the upper run.
+  -- A roundtrip from C through A and back. Exchange the roles of
+  -- the layers. Time still runs forward. The initial slack goes
+  -- from lower to upper and the final slack from upper to lower.
+  -- Again this applies anywhere in B with these endpoint conditions,
+  -- in particular to every run from O to R.
+  --
+  -- In M the lower run must equal the initial slack lu, followed by
+  -- the upper run, followed by the final slack u′l′.
   concreteRoundtripViaAbstract : ∀ {u u′ l l′}
     (lu : M [ L.abstractState l , U.concreteState u ])
     (u′l′ : M [ U.concreteState u′ , L.abstractState l′ ])
