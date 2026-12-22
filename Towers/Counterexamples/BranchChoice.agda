@@ -127,8 +127,8 @@ private
 identityObserves : Observability upper anySlack
 identityObserves x {z} f = z , f , Category.id M , tt , sym (Category.⋆IdR M f)
 
-safePointsLift : StrongRealizabilityFromSafePoints upper anySlack tt
-safePointsLift =
+crossingPointsLift : StrongRealizabilityFromCrossingPoints upper anySlack tt
+crossingPointsLift =
   liftFromObservation upper anySlack tt identityObserves
 
 private

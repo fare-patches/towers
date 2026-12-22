@@ -102,7 +102,7 @@ module _ {ℓ} where
 
   -- We can recover the bridge states at both safe points. This gives
   -- a partial functor without deciding which concrete states are safe.
-  -- See Skew.Interpretability.Strong.alignedStrongInterpretability
+  -- See Skew.Interpretability.Strong.simpleStrongInterpretability
   -- for the correspondence with the skew case under identity slack.
   StrongInterpretability : Implementation A C → Type ℓ
   StrongInterpretability I = FullEmbedding (Implementation.concreteLeg I)

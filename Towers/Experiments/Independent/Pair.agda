@@ -8,7 +8,7 @@
   both flags clear. Since the flags can only be set, even doing
   nothing on the machine leaves us with no explanation for the trip.
 
-  For a skew implementation, Skew.Crossings derives both journeys
+  For a skew implementation, Skew.Base derives both journeys
   from a shared bridge. Its transitions supply the explanations.
 -}
 module Towers.Experiments.Independent.Pair where
@@ -116,18 +116,18 @@ module BudgetedPair {ℓ} {A M C : Computation {ℓ}}
   composite .coming = restrictedCommaCompose (coming L) (coming U) observationSlack
 
 -- Only clients of independent journeys need this view of a skew implementation.
-import Towers.Skew.Crossings as K
+import Towers.Skew.Base as K
 
 module FromBridge {ℓ} {A C : Computation {ℓ}} (I : K.SkewImplementation A C) where
-  open K.SkewImplementation I
+  open K.SkewImplementation I using (bridgeSpan; realizeAt; observeAt)
   crossings : JourneyPair A C
   crossings .realize = K.realize I
   crossings .observe = K.observe I
 
   correspondence : TransitionCorrespondence crossings
   correspondence r o = alignedCorrespondence bridgeSpan
-    (atPoint K.realization r) (atPoint K.observation o)
+    (realizeAt r) (observeAt o)
 
   reverseCorrespondence : TransitionCorrespondence (reverseSkew crossings)
   reverseCorrespondence o r = alignedCorrespondence (converseSpan bridgeSpan)
-    (atPoint K.observation o) (atPoint K.realization r)
+    (observeAt o) (realizeAt r)

@@ -1,7 +1,7 @@
 {-
   Two flags can be set independently and never cleared. The upper
   layer uses 10 in both directions. The lower layer uses 00 as its
-  safe point for observation and 11 as its safe point for realization.
+  crossing point for observation and 11 as its crossing point for realization.
 -}
 module Towers.Counterexamples.Fixtures.TwoFlags where
 

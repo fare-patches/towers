@@ -6,7 +6,7 @@
   Take a flag that can be set but never cleared. Each identity layer
   can return immediately. Allow the middle transition to set the
   flag and a return may now have to report that change. If the only
-  safe point was the unset state, we may have lost it forever.
+  crossing point was the unset state, we may have lost it forever.
 
   This obstructs removal by a map of spans and can destroy full
   faithfulness of both concrete legs. See Skew.Slack.Properties and
@@ -127,7 +127,7 @@ noRightUnit J put drop =
 noRemoval : SpanMap (restrictedCommaCompose flags flags any) flags → ⊥
 noRemoval = noRightUnit flags (insertRight flags any tt)
 
--- With just one upper safe point, even an unlimited output budget
+-- With just one upper crossing point, even an unlimited output budget
 -- cannot fix the problem. The middle slack leaves that point forever.
 private
   fixed : Implementation Bottom Bottom

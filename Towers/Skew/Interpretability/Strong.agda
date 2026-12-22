@@ -1,7 +1,7 @@
 {-
   What must we save at the bottom of a tower to recover what
   happened at the top? With strong interpretability, the
-  concrete transition between safe points determines the abstract
+  concrete transition between crossing points determines the abstract
   transition, both endpoint witnesses and the evidence relating
   the transitions. No separate record of those choices is needed.
 
@@ -13,11 +13,9 @@
   representation as we compute and by reconstructing the witness
   when we reflect.
 
-  Why require unique slack? Aligned composition matches safe
-  points directly. Skew composition records a transition between
-  them. Even two identity layers can lose the ability to recover
-  their witnesses if a debugger can either read now or finish a
-  store first. See Examples.ObservationPolicies.
+  Why require unique slack? Even with two identity layers over a
+  one-bit flag, observing now and observing after setting the flag
+  can yield different answers. See Examples.ObservationPolicies.
 
   Fix the tests for observation and realization. From each concrete
   state there must be at most one admissible way forward to an
@@ -27,7 +25,7 @@
   tests and retain the same guarantee with the lower layer's tests.
 
   With identity slack, endpoint uniqueness already implies slack
-  uniqueness. For an aligned implementation this leaves precisely
+  uniqueness. For a simple implementation this leaves precisely
   full embedding of the concrete leg.
 -}
 module Towers.Skew.Interpretability.Strong where
@@ -40,18 +38,17 @@ open import Cubical.Functions.Embedding using
 open import Cubical.Foundations.Equiv using (_≃_; propBiimpl→Equiv; equivFun)
 open import Cubical.Categories.Span.Base using (converseSpan)
 open import Cubical.Categories.Category
-open import Cubical.Categories.Functor.Base using (Functor)
 open import Towers.Crossability using (Departures)
 open import Towers.Test
 open import Towers.Skew.Slack using (identitySlack)
 open import Towers.Implementation
 import Towers.Interpretability as Ordinary
-import Towers.Skew.Crossings as Skew
-open Skew using (SkewImplementation; module DirectionalSkewView; aligned; realization; observation)
+import Towers.Skew.Base as Skew
+open Skew using (SkewImplementation; fromSimple)
 open import Cubical.Foundations.Equiv using (isEquiv; idEquiv)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
-  open DirectionalSkewView I
+  open SkewImplementation I using (R; O)
 
   -- Interrupt the machine at c. To observe, choose a point o and
   -- advance to it. To reconstruct a realization, find a point r
@@ -84,7 +81,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   FaithfulInterpretability : Type ℓ
   FaithfulInterpretability = (r : R.ob) (o : O.ob) →
     isEquiv (SkewImplementation.concreteTransition I
-      {SkewImplementation.atPoint I realization r} {SkewImplementation.atPoint I observation o})
+      {SkewImplementation.realizeAt I r} {SkewImplementation.observeAt I o})
 
   -- A strong interpretation also recovers the two points from their
   -- machine states and makes each allowed slack choice unique.
@@ -92,8 +89,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   StrongInterpretability up down = (UniqueEndpoints × UniqueSlack up down) × FaithfulInterpretability
 
 module _ {ℓ} {A C : Computation {ℓ}} (S : SkewImplementation A C) where
-  open DirectionalSkewView S
-  -- With identity slack, keep only the safe point witness and
+  open SkewImplementation S using (R; O)
+  -- With identity slack, keep only the crossing point witness and
   -- the path identifying its concrete state with c. The identity
   -- transported along that path determines the transition and
   -- its evidence together, even if state equality has many proofs.
@@ -119,55 +116,41 @@ module _ {ℓ} {A C : Computation {ℓ}} (S : SkewImplementation A C) where
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   -- Both endpoint tests now check the same concrete projection.
-  alignedStrongInterpretability : Ordinary.StrongInterpretability I ≃
-    StrongInterpretability (aligned I) (identitySlack C) (identitySlack C)
-  alignedStrongInterpretability = ≃-×
+  simpleStrongInterpretability : Ordinary.StrongInterpretability I ≃
+    StrongInterpretability (fromSimple I) (identitySlack C) (identitySlack C)
+  simpleStrongInterpretability = ≃-×
     (propBiimpl→Equiv isPropIsEmbedding
       (isProp× (isProp× isPropIsEmbedding isPropIsEmbedding)
         (isProp× (isPropΠ λ _ → isPropIsProp) (isPropΠ λ _ → isPropIsProp)))
-      (λ e → (e , e) , uniqueIdentitySlack (aligned I) (e , e)) (λ h → h .fst .fst))
+      (λ e → (e , e) , uniqueIdentitySlack (fromSimple I) (e , e)) (λ h → h .fst .fst))
     (idEquiv _)
 
 strongInterpretabilityId : ∀ {ℓ} (C : Computation {ℓ}) →
-  StrongInterpretability (aligned (idImpl C))
+  StrongInterpretability (fromSimple (idImpl C))
     (identitySlack C) (identitySlack C)
-strongInterpretabilityId C = equivFun (alignedStrongInterpretability (idImpl C))
+strongInterpretabilityId C = equivFun (simpleStrongInterpretability (idImpl C))
   (Ordinary.strongInterpretabilityId {A = C})
 
--- The cospan O → B ← R. Both inclusions keep every bridge transition
--- between their points. Can two points of the same kind name the same
--- bridge state? They would name the same concrete state, so unique
--- endpoints already identify them. A witness can still serve both roles.
-module _ {ℓ} {A C : Computation {ℓ}} (I : Skew.SkewImplementation A C) where
-  private
-    module H = Skew.SkewImplementation I
+-- Both inclusions O → B ← R are fully faithful by construction.
+-- If the concrete state determines the crossing point, so does the
+-- bridge state. The set hypothesis makes all paths between the same
+-- two bridge states agree.
+module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
+  open SkewImplementation I
 
-  includePointFullyFaithful : (k : Skew.Kind) →
-    Functor.isFullyFaithful (Skew.At.includePoint I k)
-  includePointFullyFaithful k = Skew.At.includeFullyFaithful I k
+  FullEmbeddings = Ordinary.FullEmbedding R.include × Ordinary.FullEmbedding O.include
 
-  private
-    endpointEmbedding : UniqueEndpoints I → (k : Skew.Kind) →
-      isEmbedding (λ (x : H.Point k) → H.concreteState (H.atPoint k x))
-    endpointEmbedding endpoints Skew.realization = endpoints .fst
-    endpointEmbedding endpoints Skew.observation = endpoints .snd
+  uniqueEndpoints→fullEmbeddings : UniqueEndpoints I → isSet B.ob → FullEmbeddings
+  uniqueEndpoints→fullEmbeddings (r , o) setB =
+    (embed realizeAt r , R.includeFullyFaithful) ,
+    (embed observeAt o , O.includeFullyFaithful)
+    where
+    embed : {X : Type ℓ} (p : X → B.ob) →
+      isEmbedding (λ x → concreteState (p x)) → isEmbedding p
+    embed p e = injEmbedding setB
+      (λ {x} {y} q → isEmbedding→Inj {f = λ z → concreteState (p z)}
+        e x y (cong concreteState q))
 
-  atPointInjective : UniqueEndpoints I → (k : Skew.Kind) →
-    {x y : H.Point k} → H.atPoint k x ≡ H.atPoint k y → x ≡ y
-  atPointInjective endpoints k {x} {y} p =
-    isEmbedding→Inj {f = λ z → H.concreteState (H.atPoint k z)}
-      (endpointEmbedding endpoints k) x y (cong H.concreteState p)
-
-  -- Injectivity recovers an equality. An embedding must also recover
-  -- the particular path in B. When B.ob is a set all such paths agree.
-  uniqueEndpoints→fullEmbedding : UniqueEndpoints I → isSet H.B.ob →
-    (k : Skew.Kind) → Ordinary.FullEmbedding (Skew.At.includePoint I k)
-  uniqueEndpoints→fullEmbedding endpoints setB k =
-    injEmbedding {f = H.atPoint k} setB (atPointInjective endpoints k) ,
-    includePointFullyFaithful k
-
-  strong→includePointFullEmbedding : {up down : Test C} →
-    StrongInterpretability I up down → isSet H.B.ob →
-    (k : Skew.Kind) → Ordinary.FullEmbedding (Skew.At.includePoint I k)
-  strong→includePointFullEmbedding strong =
-    uniqueEndpoints→fullEmbedding (strong .fst .fst)
+  strong→fullEmbeddings : {up down : Test C} →
+    StrongInterpretability I up down → isSet B.ob → FullEmbeddings
+  strong→fullEmbeddings strong = uniqueEndpoints→fullEmbeddings (strong .fst .fst)

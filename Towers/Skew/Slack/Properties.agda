@@ -22,7 +22,7 @@
   away. Each gives the unique extension to the specified crossings.
 
   Why isn't the identity neutral here? The very same freedom to
-  stop before a safe point that makes withSlack useful also prevents
+  stop before a crossing point that makes withSlack useful also prevents
   us from simply erasing an identity layer. Inserting zero slack
   and then forgetting it recovers the crossing. Forgetting slack
   and then inserting an empty one need not recover the starting
@@ -51,7 +51,7 @@ open import Cubical.Categories.NaturalTransformation.Base
 open import Cubical.Categories.Span.Map using (SpanMap)
 open import Towers.Journey
 open import Towers.Test
-open import Towers.Skew.Slack.Span using (withSlack; withOutputSlack; alreadySafe)
+open import Towers.Skew.Slack.Span using (withSlack; withOutputSlack; crossHere)
 
 open Functor
 open NatTrans
@@ -69,7 +69,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) where
   -- Pair x with its home state and an empty prefix.
   insertLeft : (P : Test Home) → (∀ {x} → P (Home.id {x})) →
     SpanMap I (withSlack I P)
-  insertLeft P ids .map .F-ob = alreadySafe I P ids
+  insertLeft P ids .map .F-ob = crossHere I P ids
   insertLeft P ids .map .F-hom f =
     (homeTransition f , f) , Home.⋆IdL _ ∙ sym (Home.⋆IdR _)
   insertLeft P ids .map .F-id = ΣPathP

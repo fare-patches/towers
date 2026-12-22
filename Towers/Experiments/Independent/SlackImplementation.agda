@@ -89,7 +89,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : JourneyPair Home Away)
     Returnability enriched correspondenceWithSlack (identitySlack Away) →
     Returnability I rel S
   recoverReturnability ids travel x {z} f
-    with travel (Span.alreadySafe (going I) P ids x) f
+    with travel (Span.crossHere (going I) P ids x) f
   ... | (((_ , y) , k) , sk) , d , (p , q) , _ , answer , _ =
     let t , st , a = subst (λ (u : Σ[ b ∈ Category.ob Away ] Away [ z , b ]) →
           Σ[ t ∈ Away [ u .fst , SkewView.Coming.awayState I y ] ]

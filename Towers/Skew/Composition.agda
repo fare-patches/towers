@@ -16,6 +16,10 @@
   choosing a z that assumes its value could rule out a legitimate
   continuation. To keep every choice open, stop short of that input.
 
+  Even if each layer uses the same crossing points in both directions,
+  the two layers may stop at different points in the middle computation.
+  The extra work connecting those points is the slack.
+
   To resume execution, we need to get from the state a supplied by
   the upper layer to a state x accepted by the lower one. To observe,
   we need to get from x to a. Each advance must fit its own budget.
@@ -34,7 +38,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Span.Cospan
 open import Towers.Implementation
 open import Towers.Test using (Test; anyTransition)
-open import Towers.Skew.Base using (SkewImplementation; realization; observation; Observability; Realizability)
+open import Towers.Skew.Base using (SkewImplementation; Observability; Realizability)
 
 module Stack {ℓ} {A M C : Computation {ℓ}}
              (U : SkewImplementation A M) (L : SkewImplementation M C)
@@ -55,22 +59,20 @@ module Stack {ℓ} {A M C : Computation {ℓ}}
 
   -- In both directions the machine identifies the lower point first.
   -- Resume from the upper point and advance to the lower one.
-  stack .Point realization =
-    Σ[ s ∈ L.Point realization ] Σ[ r ∈ U.Point realization ]
-    Σ[ d ∈ M [ U.concreteState (U.atPoint realization r) ,
-                L.abstractState (L.atPoint realization s) ] ] toRealization d
+  stack .RealizationPoint =
+    Σ[ s ∈ L.RealizationPoint ] Σ[ r ∈ U.RealizationPoint ]
+    Σ[ d ∈ M [ U.R.concreteState r , L.R.abstractState s ] ] toRealization d
   -- Observe from the lower point and advance to the upper one.
-  stack .Point observation =
-    Σ[ v ∈ L.Point observation ] Σ[ o ∈ U.Point observation ]
-    Σ[ u ∈ M [ L.abstractState (L.atPoint observation v) ,
-                U.concreteState (U.atPoint observation o) ] ] toObservation u
+  stack .ObservationPoint =
+    Σ[ v ∈ L.ObservationPoint ] Σ[ o ∈ U.ObservationPoint ]
+    Σ[ u ∈ M [ L.O.abstractState v , U.O.concreteState o ] ] toObservation u
   -- At realization x is already at the common future, so the right
   -- leg is the identity. At observation a is there, so the left leg
   -- is the identity. See Niefield2012 for companion and conjoint.
-  stack .atPoint realization (s , r , d , _) =
-    ((U.atPoint realization r , L.atPoint realization s) , _) , companion d .snd
-  stack .atPoint observation (v , o , u , _) =
-    ((U.atPoint observation o , L.atPoint observation v) , _) , conjoint u .snd
+  stack .realizeAt (s , r , d , _) =
+    ((U.realizeAt r , L.realizeAt s) , _) , companion d .snd
+  stack .observeAt (v , o , u , _) =
+    ((U.observeAt o , L.observeAt v) , _) , conjoint u .snd
 
   -- The common future at the start is the lower state. At the end
   -- it is the upper state. Thus the lower run followed by u fixes

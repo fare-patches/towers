@@ -19,8 +19,7 @@ open import Towers.Implementation using (_I⋆_)
 open import Towers.Observability using (Observability)
 open import Towers.Counterexamples.Fixtures.Return
 
-import Towers.Skew.Base as Skew
-open import Towers.Skew.Crossings using (aligned)
+open import Towers.Skew.Base as Skew using (fromSimple)
 open import Towers.Skew.Composition using (module Stack)
 
 lowerObservable : Observability lower (λ _ → Unit)
@@ -43,7 +42,7 @@ compositeFails obs with obs start {true} (λ _ → tt)
 -- The same two observation procedures suffice when the upper
 -- continuation can be recorded in the composite observation point.
 private
-  module K = Stack (aligned upper) (aligned lower) (λ _ → Unit) (λ _ → Unit)
+  module K = Stack (fromSimple upper) (fromSimple lower) (λ _ → Unit) (λ _ → Unit)
 
 skewSucceeds : Skew.Observability K.stack (λ _ → Unit)
 skewSucceeds = K.observabilityCompose {λ _ → Unit} upperObservable lowerObservable

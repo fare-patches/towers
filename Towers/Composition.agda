@@ -27,7 +27,7 @@ open import Cubical.Foundations.Isomorphism using (Iso; iso; isoToIsEquiv)
 open import Cubical.Categories.Isomorphism using (pathToIso-Comm; pathToIso-Square)
 open import Cubical.Categories.Span.Cospan using (module CospanMaps)
 open import Cubical.Categories.Span.Map using (SpanMap; spanMap)
-open import Towers.Skew.Crossings using (aligned; SkewImplementation; realization; observation)
+open import Towers.Skew.Base using (fromSimple; SkewImplementation)
 open import Towers.Skew.Composition using (module Stack)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Span.Bicategory using (Spans)
@@ -80,18 +80,18 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       module U = Implementation U
       module L = Implementation L
       module D = Implementation (U I⋆ L)
-      module K = Stack (aligned U) (aligned L) (anyTransition M) (anyTransition M)
+      module K = Stack (fromSimple U) (fromSimple L) (anyTransition M) (anyTransition M)
       module S = SkewImplementation K.stack
       open CospanMaps M
       open Category M using (_⋆_)
       at : ∀ {a b} → a ≡ b → M [ a , b ]
       at = pathToMorphism {C = M}
 
-    start : D.B.ob → S.Point realization
+    start : D.B.ob → S.RealizationPoint
     start ((x , y) , p) = y , x , at p , tt*
 
     point : D.B.ob → S.B.ob
-    point x = S.atPoint realization (start x)
+    point x = S.realizeAt (start x)
 
     -- For fixed layer runs, agreement along the two endpoint paths
     -- is equivalent to commutativity of the square in the skew bridge.
@@ -170,10 +170,10 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     -- The same equality lets us start a realization from an observation
     -- point. Changing which layer supplies the common future is idle
     -- on both outside computations.
-    readPoint : D.B.ob → S.Point observation
+    readPoint : D.B.ob → S.ObservationPoint
     readPoint ((x , y) , p) = y , x , isIso.inv (pathToIso {C = M} p .snd) , tt*
 
-    switch : (x : D.B.ob) → S.B [ point x , S.atPoint observation (readPoint x) ]
+    switch : (x : D.B.ob) → S.B [ point x , S.observeAt (readPoint x) ]
     switch ((x , y) , p) = K.join (at p) u U.B.id L.B.id
       (U.concreteLeg .F-id ∙ sym (cong (_⋆ u) (cong (at p ⋆_) (L.abstractLeg .F-id) ∙
         M .⋆IdR _) ∙ isIso.ret (pathToIso {C = M} p .snd)))
@@ -185,7 +185,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     finish : {P : Test M} {Q : Test C} → StrongRealizability L P Q →
       (x : U.B.ob) (y : L.B.ob) (t : M [ L.abstractState y , U.concreteState x ]) → P t →
       Σ[ v ∈ L.B.ob ] Σ[ p ∈ U.concreteState x ≡ L.abstractState v ]
-      Σ[ k ∈ S.B [ S.atPoint observation (y , x , t , tt*) , point ((x , v) , p) ] ]
+      Σ[ k ∈ S.B [ S.observeAt (y , x , t , tt*) , point ((x , v) , p) ] ]
       Q (S.concreteTransition k) × (S.abstractTransition k ≡ A .id)
     finish lifting x y t ok with lifting y t ok
     ... | v , k , sk , q , e =
@@ -202,16 +202,16 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     -- Observe just d above, leaving the lower state alone. This turns
     -- arbitrary realization slack into observation slack we can finish.
     catchUp : {P : Test M} → Observability U P →
-      (r : S.Point realization) →
+      (r : S.RealizationPoint) →
       Σ[ x ∈ U.B.ob ] Σ[ t ∈ M [ L.abstractState (r .fst) , U.concreteState x ] ]
-      P t × S.B [ S.atPoint realization r , S.atPoint observation (r .fst , x , t , tt*) ]
+      P t × S.B [ S.realizeAt r , S.observeAt (r .fst , x , t , tt*) ]
     catchUp observe (y , a , d , _) with observe a d
     ... | x , h , t , ok , e = x , t , ok , K.join d t h L.B.id
       (e ∙ cong (_⋆ t) (sym (cong (d ⋆_) (L.abstractLeg .F-id) ∙ M .⋆IdR d)))
 
   private
     open Exact
-    module K = Stack (aligned U) (aligned L) (anyTransition M) (anyTransition M)
+    module K = Stack (fromSimple U) (fromSimple L) (anyTransition M) (anyTransition M)
     module S = SkewImplementation K.stack
     module VU = Implementation U
 
@@ -219,7 +219,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   -- restrict the resulting run to the two exact endpoints.
   observableCompose {isSimpleMU} {isSimpleML} {lowerSuffix} {liftedSuffix}
       compat combine hi lo lifting x f
-    with Stack.observabilityCompose (aligned U) (aligned L) isSimpleMU (anyTransition M)
+    with Stack.observabilityCompose (fromSimple U) (fromSimple L) isSimpleMU (anyTransition M)
            {lowerSuffix} hi lo (start x) f
   ... | (z , u , t , qt) , g , s , ss , e
     with finish {isSimpleML} {liftedSuffix} lifting u z t (compat t qt)

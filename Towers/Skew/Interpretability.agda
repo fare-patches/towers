@@ -26,29 +26,25 @@ open import Cubical.Categories.Category
 import Cubical.HITs.PropositionalTruncation as PT
 open import Towers.Implementation
 open import Towers.Test using (Test)
-open import Towers.Skew.Crossings
+open import Towers.Skew.Base
 open import Towers.Skew.Slack using (identitySlack)
 open import Towers.Skew.Composition using (module Stack)
 open import Towers.Skew.Interpretability.Strong public
-import Towers.Interpretability as Aligned
+import Towers.Interpretability as Ordinary
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I
-  open DirectionalSkewView I
-  private
-    start = atPoint realization
-    stop = atPoint observation
 
   -- Only ask for lifts from a realization to an observation.
   -- The bridge transition already carries the abstract answer.
   WeakInterpretability : Type ℓ
   WeakInterpretability = (r : R.ob) (o : O.ob) (f : C [ R.concreteState r , O.concreteState o ]) →
-    PT.∥ fiber (concreteTransition {start r} {stop o}) f ∥₁
+    PT.∥ fiber (concreteTransition {realizeAt r} {observeAt o}) f ∥₁
 
   -- Two bridge runs can explain the same machine run. Do they
   -- agree on what the user saw?
   Agreement : Type ℓ
-  Agreement = ∀ {r o} (g k : B [ start r , stop o ]) →
+  Agreement = ∀ {r o} (g k : B [ realizeAt r , observeAt o ]) →
     concreteTransition g ≡ concreteTransition k → abstractTransition g ≡ abstractTransition k
 
   Interpretability : Type ℓ
@@ -68,35 +64,35 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
       (isContr→isProp (ff r o .isEquiv.equiv-proof _) (g , p) (k , refl))
 
   -- A guarantee for every bridge transition applies in particular from R to O.
-  bridgeWeakInterpretability : Aligned.WeakInterpretability bridgeSpan → WeakInterpretability
-  bridgeWeakInterpretability ok r o = ok (start r) (stop o)
+  bridgeWeakInterpretability : Ordinary.WeakInterpretability bridgeSpan → WeakInterpretability
+  bridgeWeakInterpretability ok r o = ok (realizeAt r) (observeAt o)
 
-  bridgeInterpretability : Aligned.Interpretability bridgeSpan → Interpretability
+  bridgeInterpretability : Ordinary.Interpretability bridgeSpan → Interpretability
   bridgeInterpretability (exists , agree) = bridgeWeakInterpretability exists ,
-    λ {r} {o} → agree {start r} {stop o}
+    λ {r} {o} → agree {realizeAt r} {observeAt o}
 
-  bridgeFaithfulInterpretability : Aligned.FaithfulInterpretability bridgeSpan → FaithfulInterpretability I
-  bridgeFaithfulInterpretability ok r o = ok (start r) (stop o)
+  bridgeFaithfulInterpretability : Ordinary.FaithfulInterpretability bridgeSpan → FaithfulInterpretability I
+  bridgeFaithfulInterpretability ok r o = ok (realizeAt r) (observeAt o)
 
   -- With identity slack, recovering the bridge state suffices if
   -- it has at most one name of each kind. A point may still serve both.
   bridgeStrongInterpretability :
-    Aligned.StrongInterpretability bridgeSpan → ((k : Kind) → isEmbedding (atPoint k)) →
+    Ordinary.StrongInterpretability bridgeSpan → isEmbedding realizeAt → isEmbedding observeAt →
     StrongInterpretability I (identitySlack C) (identitySlack C)
-  bridgeStrongInterpretability (emb , ff) names =
+  bridgeStrongInterpretability (emb , ff) r o =
     (ends , uniqueIdentitySlack I ends) , bridgeFaithfulInterpretability ff
     where
     ends : UniqueEndpoints I
-    ends = isEmbedding-∘ {f = concreteState} {h = start} emb (names realization) ,
-           isEmbedding-∘ {f = concreteState} {h = stop} emb (names observation)
+    ends = isEmbedding-∘ {f = concreteState} {h = realizeAt} emb r ,
+           isEmbedding-∘ {f = concreteState} {h = observeAt} emb o
 
 -- When R and O both use all of B, these definitions agree directly.
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
-  alignedInterpretability : Aligned.Interpretability I ≃ Interpretability (aligned I)
-  alignedInterpretability = idEquiv _
+  simpleInterpretability : Ordinary.Interpretability I ≃ Interpretability (fromSimple I)
+  simpleInterpretability = idEquiv _
 
-  alignedFaithfulInterpretability : Aligned.FaithfulInterpretability I ≃ FaithfulInterpretability (aligned I)
-  alignedFaithfulInterpretability = idEquiv _
+  simpleFaithfulInterpretability : Ordinary.FaithfulInterpretability I ≃ FaithfulInterpretability (fromSimple I)
+  simpleFaithfulInterpretability = idEquiv _
 
 -- The lower layer explains the machine run. The upper layer must
 -- explain the resulting bytecode run with both advances included.
@@ -145,9 +141,9 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
   totalSlackCompose : (outerUp outerDown : Test C) →
     TotalSlack U up down → TotalSlack L outerUp outerDown → TotalSlack stack outerUp outerDown
   totalSlackCompose _ _ (next , prev) (next′ , prev′) .fst c with next′ c
-  ... | v , t = (v , next (L.abstractState (L.atPoint observation v))) , t
+  ... | v , t = (v , next (L.O.abstractState v)) , t
   totalSlackCompose _ _ (next , prev) (next′ , prev′) .snd c with prev′ c
-  ... | s , t = (s , prev (L.abstractState (L.atPoint realization s))) , t
+  ... | s , t = (s , prev (L.R.abstractState s)) , t
 
   -- Group each machine point with its own advance first. Uniqueness
   -- below then fixes the state where we apply uniqueness above.
@@ -156,10 +152,10 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
   uniqueSlackCompose _ _ (next , prev) (next′ , prev′) =
     (λ c → isPropRetract (λ { ((v , w) , t) → (v , t) , w })
        (λ { ((v , t) , w) → (v , w) , t }) (λ _ → refl)
-       (isPropΣ (next′ c) λ x → next (L.abstractState (L.atPoint observation (x .fst))))) ,
+       (isPropΣ (next′ c) λ x → next (L.O.abstractState (x .fst)))) ,
      (λ c → isPropRetract (λ { ((s , w) , t) → (s , t) , w })
        (λ { ((s , t) , w) → (s , w) , t }) (λ _ → refl)
-       (isPropΣ (prev′ c) λ x → prev (L.abstractState (L.atPoint realization (x .fst)))))
+       (isPropΣ (prev′ c) λ x → prev (L.R.abstractState (x .fst))))
 
   -- Recover the lower point from the machine state, then use the
   -- upper slack policy to recover the rest of the composite point.
@@ -168,7 +164,7 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
     StrongInterpretability stack outerUp outerDown
   stackStrongInterpretability outerUp outerDown
       ((_ , middle) , hi) (((r , o) , outer) , lo) =
-    ((isEmbedding-∘ r (EmbeddingΣProp (λ s → middle .snd (L.abstractState (L.atPoint realization s))) .snd) ,
-      isEmbedding-∘ o (EmbeddingΣProp (λ v → middle .fst (L.abstractState (L.atPoint observation v))) .snd)) ,
+    ((isEmbedding-∘ r (EmbeddingΣProp (λ s → middle .snd (L.R.abstractState s)) .snd) ,
+      isEmbedding-∘ o (EmbeddingΣProp (λ v → middle .fst (L.O.abstractState v)) .snd)) ,
      uniqueSlackCompose outerUp outerDown middle outer) ,
     stackFaithfulInterpretability hi lo

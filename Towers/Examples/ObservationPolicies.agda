@@ -27,12 +27,12 @@ open import Towers.Counterexamples.Fixtures.Return using (Bottom; Label)
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Slack using (identitySlack)
-open import Towers.Skew.Crossings
+open import Towers.Skew.Base
 import Towers.Skew.Composition as C
 open import Towers.Skew.Interpretability
 
 private
-  layer = aligned (idImpl Bottom)
+  layer = fromSimple (idImpl Bottom)
   strongLayer = strongInterpretabilityId Bottom
 
   -- Here a transition is determined by its endpoints. Thus we can
@@ -51,7 +51,7 @@ private
 
   module Stack (up : Test Bottom) where
     composite = C.Stack.stack layer layer up now
-    open DirectionalSkewView composite public
+    open SkewImplementation composite public using (R; O)
     faithful = stackFaithfulInterpretability layer layer up now (strongLayer .snd) (strongLayer .snd)
     report = interpret composite (faithful→ordinary composite faithful)
 

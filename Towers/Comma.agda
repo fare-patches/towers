@@ -1,5 +1,5 @@
 {-
-  Two layers can cooperate even when their safe points never
+  Two layers can cooperate even when their crossing points never
   coincide. The first layer supplies a state of the middle computation.
   The second may need a later state. We keep the transition between
   them, called the slack, as part of the composite witness.
@@ -62,7 +62,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   --
   -- P.π₁ selects x and P.π₂ selects y. The outer legs therefore
   -- relate φᵁ x in A to jᴸ y in C. They forget d, but the witness
-  -- retains it. Different ways of reaching the same safe point can
+  -- retains it. Different ways of reaching the same crossing point can
   -- have different effects.
   --
   -- How does this witness change over time? From ((x , y) , d)

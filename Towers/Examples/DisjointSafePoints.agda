@@ -1,5 +1,5 @@
 {-
-  Two layers with no common safe point can still observe and
+  Two layers with no common crossing point can still observe and
   realize through separate forward transitions. The composite
   can even cover all its inputs when one layer cannot cover all
   the intermediate states in isolation.
@@ -43,7 +43,7 @@ open import Towers.Experiments.Independent.BoundedTrips using (returnabilityComp
 import Towers.Experiments.Independent.WithSlack as E
 open import Towers.Return using (returnableId)
 open import Towers.Interpretability using (interpretabilityId)
-import Towers.Skew.Crossings as K
+import Towers.Skew.Base as K
 import Towers.Skew.Interpretability as I
 open import Towers.Skew.Composition using (module Stack)
 
@@ -186,7 +186,7 @@ bothFlagsReported :
 bothFlagsReported = refl
 
 private
-  flagImpl = K.aligned flags
+  flagImpl = K.fromSimple flags
   bridge = Stack.stack flagImpl flagImpl down up
   readLayer = I.bridgeInterpretability flagImpl (interpretabilityId {A = M})
 
@@ -203,7 +203,7 @@ module ParallelTasks where
   noObservation : M [ other , mid ] → ⊥
   noObservation f = f .snd tt
 
-  open K.SkewImplementation bridge using (B; atPoint)
+  open K.SkewImplementation bridge using (B; realizeAt; observeAt)
 
   finishFirst : M [ other , (true , true) ]
   finishFirst = (λ _ → tt) , (λ x → x)
@@ -214,13 +214,13 @@ module ParallelTasks where
   -- Start together at 00. While the upper layer sets the first
   -- flag and the lower sets the second, the common future advances
   -- from 00 to 11.
-  start : B [ atPoint K.realization
+  start : B [ realizeAt
     ((false , false) , (false , false) , Category.id M , refl) , inFlight ]
   start = ((first , ((λ ()) , (λ _ → tt))) , (first ⋆⟨ M ⟩ second)) , refl
 
   -- Both layers can finish. The common future already has both
   -- flags set, so it stays put as we reach the observation point.
-  finish : B [ inFlight , atPoint K.observation
+  finish : B [ inFlight , observeAt
     ((true , true) , (true , true) , Category.id M , refl) ]
   finish = ((second , finishFirst) , Category.id M) , refl
 

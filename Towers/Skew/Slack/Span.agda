@@ -3,7 +3,7 @@
   every concrete state we can advance a little and then observe
   the abstract computation. We can include the advance in the
   answer. Each concrete state gets a pair consisting of a transition
-  to a safe point and an observation there.
+  to a crossing point and an observation there.
   We prove that this preserves exactly the choices we had before.
   The same trick works for realization.
 
@@ -22,7 +22,7 @@
   For states this turns totality after slack into ordinary split
   totality. For transitions it turns Observability into Strong
   Realizability in the reverse direction when we start with an
-  observation at the current safe point. S must admit doing nothing.
+  observation at the current crossing point. S must admit doing nothing.
   Even if S admits every transition, committing to a later observation
   before we know the request can break the result
   (Towers.Counterexamples.BranchChoice).
@@ -73,9 +73,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C)
   -- the abstract computation when we realize and the concrete computation
   -- when we instantiate I below with the observation span.
   --
-  -- Suppose we know how to reach a safe point from b. Given a
+  -- Suppose we know how to reach a crossing point from b. Given a
   -- transition from a to b, prepend it to get a plan from a to
-  -- the same safe point. With a budget, the longer plan may fail
+  -- the same crossing point. With a budget, the longer plan may fail
   -- the test even when both pieces separately pass it.
   --
   -- With unrestricted slack transitions (one trivial proof per transition),
@@ -86,11 +86,11 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C)
   withSlack : Journey A C
   withSlack = restrictedCommaCompose (idSpan A) I S
 
-  -- If we are already at a safe point, we need no advance. This is
+  -- If we are already at a crossing point, we need no advance. This is
   -- how insertLeft in Skew.Slack.Properties inserts an identity layer.
-  alreadySafe : (∀ {a} → S (Category.id A {a})) →
+  crossHere : (∀ {a} → S (Category.id A {a})) →
     Journey.B.ob I → Journey.B.ob withSlack
-  alreadySafe ids x =
+  crossHere ids x =
     (((Journey.homeState I x , x) , Category.id A) , ids)
 
   private
@@ -120,7 +120,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C)
   -- witness contains both answers. Repackaging them is reversible.
   -- At each input, source and afterPrefixIso identify the stored
   -- plan with Skew.Slack.After applied to the original witnesses.
-  -- Thus alreadySafe corresponds to now. See Skew.Slack for bind.
+  -- Thus crossHere corresponds to now. See Skew.Slack for bind.
   totalAfterEquiv : TotalAfter I S ≃ SplitSurjectiveOb (Journey.homeLeg withSlack)
   totalAfterEquiv = equivΠCod λ a →
     isoToEquiv (compIso (afterPrefixIso I S a) (invIso (source a)))
@@ -154,20 +154,20 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
     module C = Category C
 
   -- Use the observation x we have here. Only the start must be
-  -- a safe point. For any concrete transition f ending at z, its
+  -- a crossing point. For any concrete transition f ending at z, its
   -- lift in P records how to reach an observation from z within S.
   -- Unit* imposes no further test on the resulting abstract transition.
-  StrongRealizabilityFromSafePoints : Type ℓ
-  StrongRealizabilityFromSafePoints = (x : V.B.ob) {z : C.ob}
+  StrongRealizabilityFromCrossingPoints : Type ℓ
+  StrongRealizabilityFromCrossingPoints = (x : V.B.ob) {z : C.ob}
     (f : C [ V.concreteState x , z ]) →
     Realization P (λ _ → Unit* {ℓ})
-      (alreadySafe (converseSpan I) S ids x) f
+      (crossHere (converseSpan I) S ids x) f
 
   -- Recovery k reaches observation y and passes S by sk. The concrete
   -- transition of g is f followed by k. This equality eq supplies the
   -- commuting square from the identity prefix at x to k at z.
   liftFromObservation :
-    Observability I S → StrongRealizabilityFromSafePoints
+    Observability I S → StrongRealizabilityFromCrossingPoints
   liftFromObservation obs x {z} f with obs x f
   ... | y , g , k , sk , eq =
     (((z , y) , k) , sk) ,
@@ -177,7 +177,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
   -- w and h with z and f. Transport k, its test evidence and the
   -- equation from the square together to recover the requested transition.
   observeFromLift :
-    StrongRealizabilityFromSafePoints → Observability I S
+    StrongRealizabilityFromCrossingPoints → Observability I S
   observeFromLift liftTransition x {z} f with liftTransition x f
   ... | (((w , y) , k) , sk) , ((h , g) , square) , _ , p , q =
     y , g , subst (λ (a : Σ[ b ∈ C.ob ] C [ V.concreteState x , b ]) →

@@ -6,7 +6,7 @@
   The first layer keeps its original budget. The second layer's
   advance counts against a separate budget in the middle computation.
 
-  Suppose a debugger can always reach a bytecode boundary within
+  Suppose compiled code always reaches a bytecode boundary within
   five machine instructions. From there a bytecode interpreter can
   always reach a source statement boundary within two bytecode steps.
   The machine can stop after those five instructions or fewer.
@@ -33,7 +33,7 @@ open import Cubical.Categories.Span.Base using (converseSpan; idSpan)
 open import Towers.Crossability using (Departures)
 open import Towers.Journey
 open import Towers.Test
-import Towers.Skew.Crossings as K
+import Towers.Skew.Base as K
 open import Towers.Skew.Composition using (module Stack)
 open import Towers.Skew.Slack using (After; now)
 open import Towers.Comma using (restrictedCommaCompose)

@@ -24,11 +24,11 @@ import Cubical.Categories.Span.Base as S
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Skew.Crossings
+open import Towers.Skew.Base
 open import Towers.Skew.Composition using (module Stack)
 open import Towers.Skew.Interpretability
 open import Towers.Experiments.Independent.SpotTrip
-open import Towers.Experiments.Independent.Pair using (module FromBridge)
+open import Towers.Experiments.Independent.Pair using (module FromBridge; reverseSkew)
 open FromBridge
 open import Towers.Skew.Slack using (identitySlack)
 open import Cubical.Functions.Embedding using (isEmbedding→Inj)
@@ -38,9 +38,9 @@ private
   any : Test Bottom
   any _ = Unit
   flags = idImpl Bottom
-  layer = aligned flags
+  layer = fromSimple flags
   composite = Stack.stack layer layer any any
-  open DirectionalSkewView composite using (R; O)
+  open SkewImplementation composite using (R; O)
 
   -- The lower point comes first in both cases. Slack runs from
   -- source to machine on resumption and from machine to source on inspection.
@@ -75,10 +75,10 @@ notStrong (((r , _) , _) , _) =
 -- At concrete true, a change from setFlag to changedR would have
 -- to clear the abstract flag. At concrete false, a change from
 -- changedO to unset would do the same. Neither concrete identity lifts.
-noRealizationLift : DirectionalSkewView.R composite [ setFlag , changedR ] → ⊥
+noRealizationLift : SkewImplementation.R composite [ setFlag , changedR ] → ⊥
 noRealizationLift (((f , _) , _) , _) = f tt
 
-noObservationLift : DirectionalSkewView.O composite [ changedO , unset ] → ⊥
+noObservationLift : SkewImplementation.O composite [ changedO , unset ] → ⊥
 noObservationLift (((f , _) , _) , _) = f tt
 
 realizationNotFullyFaithful : Functor.isFullyFaithful R.concreteLeg → ⊥
@@ -101,7 +101,7 @@ readBack (y , x , d , _) =
   (y , y , id , tt) , id , (refl , refl) , d , tt , (((d , id) , id) , refl) , refl , refl
   where id = Category.id Bottom {y}
 
-resume : StrongSpotTrip (crossings (reverseSkew composite)) (reverseCorrespondence composite) any
+resume : StrongSpotTrip (reverseSkew (crossings composite)) (reverseCorrespondence composite) any
 resume (y , x , d , _) =
   (x , x , id , tt) , id , (refl , refl) , d , tt , (((id , d) , id) , refl) , refl , refl
   where id = Category.id Bottom {x}

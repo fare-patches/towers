@@ -14,7 +14,7 @@ open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
 open import Towers.Implementation using (Implementation)
 open import Cubical.Categories.Functor.Properties using (isFullyFaithful→Full)
-open import Towers.Return using (SafePointReachability)
+open import Towers.Return using (CrossingPointReachability)
 open import Towers.Observability using (Observability)
 open import Towers.Counterexamples.Fixtures.Events
 
@@ -38,8 +38,8 @@ notFullyFaithful : Functor.isFullyFaithful includeId → ⊥
 notFullyFaithful h = missing (isFullyFaithful→Full {F = includeId} h)
 
 -- No continuation can undo the missing event.
-safePointReachable : SafePointReachability silentOnly (λ _ → Unit)
-safePointReachable x f = tt , true , tt
+crossingPointReachable : CrossingPointReachability silentOnly (λ _ → Unit)
+crossingPointReachable x f = tt , true , tt
 
 noObservability : Observability silentOnly (λ _ → Unit) → ⊥
 noObservability recover with recover tt {tt} false

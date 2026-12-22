@@ -13,7 +13,7 @@
   For example, suppose the source says x := x + 1 followed by y := x + 2.
   The first statement ends with STORE x and the second starts with LOAD x.
   The upper layer exposes the source state between those instructions.
-  The lower layer compiles them into one block with safe points only
+  The lower layer compiles them into one block with crossing points only
   at its entry and exit.
 
   To observe, pause the machine at block entry. Recover the bytecode
@@ -31,10 +31,10 @@
 module Towers.Skew where
 
 -- A single bridge supplies all four kinds of transition.
-open import Towers.Skew.Crossings public
+open import Towers.Skew.Base public
 open import Towers.Skew.Composition public
 
--- How far must we advance to reach a safe point? What information
+-- How far must we advance to reach a crossing point? What information
 -- can we recover if we keep that advance?
 open import Towers.Skew.Slack public
 open import Towers.Skew.Totality public

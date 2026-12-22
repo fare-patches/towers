@@ -28,7 +28,7 @@ open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span.Base as S
 open import Towers.Crossability using (Departures)
 open import Towers.Experiments.Independent.Pair
-import Towers.Skew.Crossings as K
+import Towers.Skew.Base as K
 open import Towers.Experiments.Independent.Trips
 open import Towers.Experiments.Independent.BoundedSpotTrips
 open import Towers.Implementation
@@ -51,10 +51,10 @@ private
   machine .bridgeSpan .S.Span.left .Functor.F-id = refl
   machine .bridgeSpan .S.Span.left .Functor.F-seq _ _ = refl
   machine .bridgeSpan .S.Span.right = 𝟙⟨ Bottom ⟩
-  machine .Point K.realization = Unit
-  machine .Point K.observation = Category.ob Bottom
-  machine .atPoint K.realization _ = true
-  machine .atPoint K.observation c = c
+  machine .RealizationPoint = Unit
+  machine .ObservationPoint = Category.ob Bottom
+  machine .realizeAt _ = true
+  machine .observeAt c = c
   flag = FromBridge.crossings machine
 
 observeNow : TotalObservation machine (λ _ → Unit)

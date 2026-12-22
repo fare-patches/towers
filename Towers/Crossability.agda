@@ -1,6 +1,20 @@
 {-
   Can we carry out a request made at Home by doing the work Away?
 
+  A crossing point is a place where we can switch computations.
+  It generalizes the familiar safe point of a simple implementation.
+  There, the same bridge state pairs a concrete state with an abstract
+  meaning, whether we are observing the machine or resuming it.
+
+  In a skew implementation, either crossing may take extra work.
+  We may have to advance the program to explain what the machine
+  did, or advance the machine to carry out a program request.
+  When stacking layers, we may even have to advance both accounts
+  of the middle computation to reach a common future.
+
+  We can then ask what a whole run between crossing points means
+  without assigning a current meaning to each intermediate state.
+
   The caller supplies a departure point and a transition at Home
   that passes the test P. Crossability lets us choose an arrival
   point and a bridge transition that does exactly what was requested
@@ -8,7 +22,7 @@
 
   We may first have to reach a departure point. For instance, we
   may have to finish a database transaction before we can switch.
-  SafePointReachability lets us do so after any run at Home from
+  CrossingPointReachability lets us do so after any run at Home from
   a designated starting point. Only the extra work must pass S.
 -}
 module Towers.Crossability where
@@ -53,8 +67,8 @@ module Between {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
   -- In a skew implementation we may have arrived by observation and
   -- need a realization point to leave. Only states reachable from
   -- the given starting points matter here. Compare Skew.Totality.
-  SafePointReachability : Test Home → Type ℓ
-  SafePointReachability S = (x : D) {z : Category.ob Home} →
+  CrossingPointReachability : Test Home → Type ℓ
+  CrossingPointReachability S = (x : D) {z : Category.ob Home} →
     Home [ homeState (depart x) , z ] → From.Departures I arrive S z
 
   -- P selects the requests we promise to handle. Apply the modality

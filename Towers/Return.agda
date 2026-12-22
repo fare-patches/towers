@@ -7,7 +7,7 @@
   adjustment. How much more work may we do before returning?
 
   The caller supplies the departure point and the transition f Away.
-  SafePointReachability lets us choose a return point and a
+  CrossingPointReachability lets us choose a return point and a
   continuation k that reaches it and passes the test S.
   Returnability also gives us a bridge transition that accounts
   for f followed by k. Its projection at Home tells us what to report.
@@ -60,7 +60,7 @@ module Between {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
   -- Exchange the computations, keeping the start and end of the run
   -- in the same order. See Counterexamples.Omission for why reaching
   -- a return point needn't suffice to explain the trip.
-  SafePointReachability = Cross.Between.SafePointReachability (converseSpan I) depart arrive
+  CrossingPointReachability = Cross.Between.CrossingPointReachability (converseSpan I) depart arrive
 
   -- Both tests apply to the same continuation. We may require, for
   -- instance, no further output and at most a hundred instructions.
@@ -83,17 +83,17 @@ module Between {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
     restrict select travel x = travel (select x)
 
     -- Forget the bridge transition and keep the recovery.
-    returnability→safePointReachability : Returnability S → SafePointReachability S
-    returnability→safePointReachability travel x f with travel x f
+    returnability→crossingPointReachability : Returnability S → CrossingPointReachability S
+    returnability→crossingPointReachability travel x f with travel x f
     ... | y , _ , k , sk , _ = y , k , sk
 
     -- Conversely, it suffices to lift between the designated endpoints.
     -- We need an actual lift for the trip, even if several would work.
-    safePointReachability→returnability :
+    crossingPointReachability→returnability :
       ((x : D) (y : R) (f : Away [ awayState (depart x) , awayState (arrive y) ]) →
         Σ[ g ∈ B [ depart x , arrive y ] ] awayTransition g ≡ f) →
-      SafePointReachability S → Returnability S
-    safePointReachability→returnability chooseLift reach x f with reach x f
+      CrossingPointReachability S → Returnability S
+    crossingPointReachability→returnability chooseLift reach x f with reach x f
     ... | y , k , sk with chooseLift x y (f ⋆⟨ Away ⟩ k)
     ... | g , p = y , g , k , sk , p
 

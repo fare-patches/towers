@@ -35,7 +35,7 @@ Observability = Returnability
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open Implementation I
 
-  -- A reachable state need not itself be a safe point.
+  -- A reachable state need not itself be a crossing point.
   Reachable : Type ℓ
   Reachable = Σ[ z ∈ Category.ob C ] Σ[ x ∈ B.ob ] C [ concreteState x , z ]
 
@@ -59,8 +59,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
     DeterministicObservability E = Observability I isSimple × UniqueUpTo E
 
     private
-      reach : Observability I isSimple → SafePointReachability I isSimple
-      reach = returnability→safePointReachability I {isSimple}
+      reach : Observability I isSimple → CrossingPointReachability I isSimple
+      reach = returnability→crossingPointReachability I {isSimple}
 
     -- We can already compute a report with Observability alone.
     -- It may depend on the run supplied as evidence of reachability.
