@@ -1,18 +1,16 @@
 {-
-  We left Home at a given point and took a transition f Away.
-  Can we get back? How much extra work may we do before we can
-  account at Home for the whole trip?
+  After doing some work Away, can we return Home and account
+  for everything we did since we left?
 
-  Suppose the bank ledger records a transfer as one operation.
-  We interrupt the database after it debits one account but before
-  it credits the other. There may be no ledger state corresponding
-  to what we see. We might allow the database to finish the transfer
-  or roll it back, but forbid it to begin another transfer.
+  We may have stopped in the middle of garbage collection,
+  with some objects moved and references to them still awaiting
+  adjustment. How much more work may we do before returning?
 
-  SafePointReachability lets us choose a return point and a permitted
-  continuation k to reach it. Returnability also supplies a bridge
-  transition accounting for f followed by k. Its projection at Home
-  tells us what to report on the ledger.
+  The caller supplies the departure point and the transition f Away.
+  SafePointReachability lets us choose a return point and a
+  continuation k that reaches it and passes the test S.
+  Returnability also gives us a bridge transition that accounts
+  for f followed by k. Its projection at Home tells us what to report.
 -}
 module Towers.Return where
 

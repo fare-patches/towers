@@ -1,22 +1,15 @@
 {-
   Can we carry out a request made at Home by doing the work Away?
-  We may care both about which requests we can handle and about
-  how much work we have to do to handle them.
 
-  Suppose Home is a bank ledger and Away is a database. A transfer
-  on the ledger may require several database writes. We might promise
-  to handle transfers between accounts at the same branch in at most
-  one database transaction.
+  The caller supplies a departure point and a transition at Home
+  that passes the test P. Crossability lets us choose an arrival
+  point and a bridge transition that does exactly what was requested
+  at Home. The work done Away must pass the test Q.
 
-  The caller supplies a departure point and a transition at Home.
-  P selects the requests we promise to handle. For each such request
-  we choose an arrival point and a bridge transition. Its effect at
-  Home must be exactly the request. Its effect Away must pass Q.
-
-  What if we have already done some work at Home and now want
-  to switch? SafePointReachability lets us advance to a point
-  where we can leave. Only the extra work must pass the test S.
-  We still need a separate explanation of the work already done.
+  We may first have to reach a departure point. For instance, we
+  may have to finish a database transaction before we can switch.
+  SafePointReachability lets us do so after any run at Home from
+  a designated starting point. Only the extra work must pass S.
 -}
 module Towers.Crossability where
 
