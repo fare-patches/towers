@@ -1,16 +1,11 @@
 {-
-  Each layer can preserve the possibility of progress while the
-  composite loses it. A layer may choose a different branch from
-  the one that made progress useful to its neighbour.
+  At a the machine can go to b or c. Once it has gone to b,
+  no amount of extra work can get it to c. Even for the identity
+  implementation, promising in advance to observe at b rules out
+  the request to go to c (Appendix.SlackSpan).
 
-  At a the middle computation can go to b or c. Only b counts as
-  abstract progress. The lower layer can reach only c from a.
-  All three states have representatives, including b.
-
-  The same fork explains two other failures. After choosing b
-  there is no way to catch up with a request for c (Examples.Fixtures.Residual).
-  Even for the identity implementation, attaching that advance to
-  the starting observation breaks the lifting property of Appendix.SlackSpan.
+  Conversely, a request to resume at a may commit us to c
+  when the machine run we need to explain already went to b.
 -}
 module Towers.Counterexamples.BranchChoice where
 
@@ -18,7 +13,7 @@ open import Cubical.Foundations.Prelude hiding (lower)
 open import Cubical.Foundations.HLevels
 open import Cubical.Data.Sigma
 open import Cubical.Data.Empty using (⊥)
-open import Cubical.Data.Nat using (ℕ; _+_)
+open import Cubical.Data.Nat using (ℕ)
 open import Cubical.Data.Nat.Order
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
@@ -30,8 +25,7 @@ open import Towers.Realizability using (StrongRealizabilityForAllTransitions)
 open import Towers.Observability using (Observability)
 open import Towers.Appendix.SlackSpan
 open import Towers.Examples.Fixtures.Residual
-open import Towers.Progress.Base
-open import Towers.Examples.Fixtures.Chain using (Point; a; b; c; rankProgress)
+open import Towers.Examples.Fixtures.Chain using (Point; a; b; c)
 
 private
   atB atC outsideB : Point → ℕ
@@ -69,51 +63,6 @@ private
   lower .S.Span.left .Functor.F-hom (p , q , _) = p , q , ≤-refl
   lower .S.Span.left .Functor.F-id = refl
   lower .S.Span.left .Functor.F-seq _ _ = refl
-
-  rank : Point → ℕ
-  rank x = atB x + atC x
-
-  bound : (x : Point) → rank x ≤ 1
-  bound a = zero-≤
-  bound b = ≤-refl
-  bound c = ≤-refl
-
-  -- P counts reaching b. Q counts reaching either endpoint. R counts
-  -- reaching c. The upper identity therefore changes the progress test.
-  P = rankProgress M atB fst 0
-  Q = rankProgress M rank (λ f → ≤-+-≤ (f .fst) (f .snd .fst)) 0
-  R = rankProgress C atC (λ f → f .snd .fst) 0
-
-  module Upper = ImplementationProgress upper P Q
-  module Lower = ImplementationProgress lower Q R
-  module Composite = ImplementationProgress (upper I⋆ lower) P R
-
-allObservable : (x : Point) → Implementation.Observations upper x ×
-  Implementation.Observations lower x × Implementation.Observations (upper I⋆ lower) x
-allObservable x = (x , refl) , (x , refl) , (((x , x) , refl) , refl)
-
-upperProgresses : Upper.JointProgress
-upperProgresses x {y} f p = y , f , ≤-+-≤ p (f .snd .fst) , p
-
-lowerProgresses : Lower.JointProgress
-lowerProgresses a _ _ = c , (≤-refl , zero-≤ , ≤-refl) , ≤-refl , ≤-refl
-lowerProgresses b {y} _ p = Cubical.Data.Empty.rec
-  (<-irrefl (≤-trans p (bound y)))
-lowerProgresses c {y} _ p = Cubical.Data.Empty.rec
-  (<-irrefl (≤-trans p (bound y)))
-
--- The abstract request enables progress at a. Any answer must
--- reach b, but the lower guard forbids entering b from a.
-compositeLosesProgress : Composite.JointProgress → ⊥
-compositeLosesProgress preserve
-  with preserve ((a , a) , refl) {b} (zero-≤ , ≤-refl , ≤-refl) ≤-refl
-... | ((x , y) , e) , ((_ , g) , _) , _ , p =
-  impossible y (subst (λ z → 1 ≤ atB z) e p) (g .snd .snd)
-  where
-  impossible : (z : Point) → 1 ≤ atB z → 1 ≤ outsideB z → ⊥
-  impossible a h _ = ¬-<-zero h
-  impossible b _ h = ¬-<-zero h
-  impossible c h _ = ¬-<-zero h
 
 -- The same state a admits both kinds of start. Observe a itself
 -- and we can follow either branch. Promise to observe b instead

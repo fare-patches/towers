@@ -1,6 +1,6 @@
 {-
   A lower transition skips the only progress the upper layer can observe.
-  Bounded liveness and joint progress can fail for the path pullback.
+  Bounded liveness can fail for the path pullback.
   Requiring synchronized observations also defeats bounded liveness
   for the skew stack. Compare Counterexamples.Parity.
 -}
@@ -22,7 +22,7 @@ open import Towers.Implementation
 open import Towers.Test
 import Cubical.Categories.Span as S
 open import Towers.Liveness
-open import Towers.Progress using (Progress; JointProgressFor)
+open import Towers.Progress using (Progress)
 
 private
   jump : Bool → Point
@@ -74,40 +74,6 @@ fails live with live (((a , tt) , false) , refl) {false} {true}
   ≤-refl zero-≤ ≤-refl
 ... | (((z , oz) , false) , e) , _ , _ , _ , p =
   ¬-<-zero (subst (λ w → 0 < height w) e p)
-... | (((z , oz) , true) , e) , _ = subst visible e oz
-
--- The same jump also defeats joint progress. Give the
--- top chain ranks 0,1,1 so no progress is requested from b.
-private
-  topRank : Point → ℕ
-  topRank a = 0
-  topRank b = 1
-  topRank c = 1
-
-  abstractProgress : Test M
-  abstractProgress {x} {y} _ = topRank x < topRank y
-  progress : Test C
-  progress {x} {y} _ = rank x < rank y
-
-upperProgresses :
-  JointProgressFor upper abstractProgress (Progress.isProgress P)
-upperProgresses (a , _) _ _ = (b , tt) , zero-≤ , ≤-refl , ≤-refl
-upperProgresses (b , _) {a} _ p = Cubical.Data.Empty.rec (¬-<-zero p)
-upperProgresses (b , _) {b} _ p = Cubical.Data.Empty.rec (<-irrefl p)
-upperProgresses (b , _) {c} _ p = Cubical.Data.Empty.rec (<-irrefl p)
-upperProgresses (c , ()) _ _
-
-lowerProgresses : JointProgressFor lower (Progress.isProgress P) progress
-lowerProgresses false _ _ = true , zero-≤ , ≤-sucℕ , ≤-sucℕ
-lowerProgresses true {a} _ p = Cubical.Data.Empty.rec (¬-<-zero p)
-lowerProgresses true {b} _ p =
-  Cubical.Data.Empty.rec (¬-<-zero (pred-≤-pred p))
-lowerProgresses true {c} _ p = Cubical.Data.Empty.rec (<-irrefl p)
-
-progressFails :
-  JointProgressFor (upper I⋆ lower) abstractProgress progress → ⊥
-progressFails ap with ap (((a , tt) , false) , refl) {b} zero-≤ ≤-refl
-... | ((_ , false) , _) , _ , p , _ = <-irrefl p
 ... | (((z , oz) , true) , e) , _ = subst visible e oz
 
 -- The lower layer skips b on its way to c. The bridge can

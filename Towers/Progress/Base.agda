@@ -124,20 +124,6 @@ module JourneyProgress {ℓ} {Home Away : Computation {ℓ}} (J : Journey Home A
       Home [ homeState x , z ] → H.Halted z →
       Σ[ d ∈ Destinations z ] K.Halted (awayState (d .fst))
 
--- Some composition proofs need a single run passing both tests.
--- Keep its two pieces of evidence together. Either test may also
--- constrain which endpoints the next layer can use.
-module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) where
-  open Journey I
-
-  -- The caller shows that P is possible. The implementation chooses
-  -- a run whose Home transition passes P and whose Away transition passes Q.
-  JointProgressFor : Test Home → Test Away → Type ℓ
-  JointProgressFor P Q =
-    ∀ (x : B.ob) {a} (h : Home [ homeState x , a ]) → P h →
-    Σ[ y ∈ B.ob ] Σ[ f ∈ B [ x , y ] ]
-      Q (awayTransition f) × P (homeTransition f)
-
 -- Preservation goes from abstract to concrete. Soundness reads
 -- the same property from concrete to abstract.
 module ImplementationProgress {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
@@ -157,5 +143,3 @@ module ImplementationProgress {ℓ} {A C : Computation {ℓ}} (I : Implementatio
   ProgressSoundness = Up.ProgressPreservation DA
   HaltedPreservation = Down.HaltedPreservation DC
   HaltedSoundness = Up.HaltedPreservation DA
-
-  JointProgress = JointProgressFor I (Progress.isProgress DA) (Progress.isProgress DC)
