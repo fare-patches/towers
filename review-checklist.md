@@ -1,7 +1,7 @@
 # Towers review checklist
 
 Read the first unchecked file in sections 1 and 2. Every local Agda
-import comes earlier in the list. Section 3 can wait.
+import comes earlier in the list. Sections 3 and 4 can wait.
 
 - Check a file once we have discussed it in this pass. A successful typecheck alone leaves it open.
 - A plain link indicates a file that only re-exports other modules. Review its exports with the preceding group.
@@ -32,27 +32,6 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 Regular composition is defined in `Implementation`. Its preservation proofs follow `Skew.Crossings` below.
 
-### Progress, traces and liveness
-
-- [ ] [Progress.Base](Towers/Progress/Base.agda)
-- [ ] [Progress.Measure](Towers/Progress/Measure.agda)
-- [ ] [Progress.Atomic](Towers/Progress/Atomic.agda)
-- [ ] [Progress.Properties](Towers/Progress/Properties.agda)
-- [Progress](Towers/Progress.agda)
-- [ ] [Trace](Towers/Trace.agda)
-- [ ] [Comma](Towers/Comma.agda) — Used by the liveness proofs.
-- [ ] [Liveness.Base](Towers/Liveness/Base.agda)
-- [ ] [Liveness.Trace](Towers/Liveness/Trace.agda)
-- [ ] [Liveness.Properties](Towers/Liveness/Properties.agda)
-- [ ] [Liveness.Bounds.Base](Towers/Liveness/Bounds/Base.agda)
-- [ ] [Liveness.Bounds.Properties](Towers/Liveness/Bounds/Properties.agda)
-- [Liveness.Bounds](Towers/Liveness/Bounds.agda)
-- [Liveness](Towers/Liveness.agda)
-
-### The category of implementations
-
-- [ ] [Category](Towers/Category.agda)
-
 ## 2. Skew implementations
 
 ### The bridge and its observation and realization points
@@ -65,6 +44,7 @@ Regular composition is defined in `Implementation`. Its preservation proofs foll
 ### Slack and totality
 
 - [ ] [Skew.Slack](Towers/Skew/Slack.agda)
+- [ ] [Comma](Towers/Comma.agda) — Used by skew totality, slack and liveness.
 - [ ] [Skew.Totality](Towers/Skew/Totality.agda)
 - [ ] [Skew.Slack.Span](Towers/Skew/Slack/Span.agda)
 - [ ] [Skew.Slack.Properties](Towers/Skew/Slack/Properties.agda)
@@ -78,7 +58,31 @@ Regular composition is defined in `Implementation`. Its preservation proofs foll
 
 - [ ] [Skew](Towers/Skew.agda)
 
-## 3. Optional reading
+### The category of implementations
+
+- [ ] [Category](Towers/Category.agda)
+
+## 3. Additional properties (deferred)
+
+Resume at `Progress.Base`. Its definitions have been revised and still need review.
+
+### Progress, traces and liveness
+
+- [ ] [Progress.Base](Towers/Progress/Base.agda)
+- [ ] [Progress.Measure](Towers/Progress/Measure.agda)
+- [ ] [Progress.Atomic](Towers/Progress/Atomic.agda)
+- [ ] [Progress.Properties](Towers/Progress/Properties.agda)
+- [Progress](Towers/Progress.agda)
+- [ ] [Trace](Towers/Trace.agda)
+- [ ] [Liveness.Base](Towers/Liveness/Base.agda)
+- [ ] [Liveness.Trace](Towers/Liveness/Trace.agda)
+- [ ] [Liveness.Properties](Towers/Liveness/Properties.agda)
+- [ ] [Liveness.Bounds.Base](Towers/Liveness/Bounds/Base.agda)
+- [ ] [Liveness.Bounds.Properties](Towers/Liveness/Bounds/Properties.agda)
+- [Liveness.Bounds](Towers/Liveness/Bounds.agda)
+- [Liveness](Towers/Liveness.agda)
+
+## 4. Optional reading
 
 ### Lifting and conversion
 
