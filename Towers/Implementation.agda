@@ -2,13 +2,10 @@
   A computation is a category whose objects are states and whose
   morphisms are transitions between those states.
 
-  An implementation of A in C is a span A ← B → C. We call B the
-  bridge between the abstract computation A and the concrete
-  computation C. Its two functors are φ (abstractLeg) and j (concreteLeg).
-
-  Each object x of B relates a concrete state j(x) to an abstract
-  state φ(x). Each morphism t of B relates a concrete effect j(t)
-  to its abstract interpretation φ(t).
+  A simple implementation of A in C is a span A ← B → C,
+  where B is a bridge computation and the two legs of the span
+  are the functors abstractLeg and concreteLeg relating
+  B's states and transitions to those of A and C, respectively.
 -}
 module Towers.Implementation where
 
