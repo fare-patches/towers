@@ -125,9 +125,9 @@ module FromBridge {ℓ} {A C : Computation {ℓ}} (I : K.SkewImplementation A C)
   crossings .observe = K.observe I
 
   correspondence : TransitionCorrespondence crossings
-  correspondence r o = alignedCorrespondence history
+  correspondence r o = alignedCorrespondence bridgeSpan
     (atPoint K.realization r) (atPoint K.observation o)
 
   reverseCorrespondence : TransitionCorrespondence (reverseSkew crossings)
-  reverseCorrespondence o r = alignedCorrespondence (converseSpan history)
+  reverseCorrespondence o r = alignedCorrespondence (converseSpan bridgeSpan)
     (atPoint K.observation o) (atPoint K.realization r)

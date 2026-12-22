@@ -14,13 +14,13 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 
   module At (k : Kind) where
     -- The two includeSpan maps form the cospan O → B ← R over A and C.
-    open InducedSpan history (atPoint k) public
+    open InducedSpan bridgeSpan (atPoint k) public
       renaming (induced to points; include to includePoint; inducedSpan to crossing)
 
   realize = At.crossing realization
   observe = converseSpan (At.crossing observation)
 
-open SkewImplementation using (history; Point; atPoint)
+open SkewImplementation using (bridgeSpan; Point; atPoint)
 
 -- View both sets of points in the same abstract-to-concrete direction.
 module DirectionalSkewView {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
@@ -33,17 +33,17 @@ module DirectionalSkewView {ℓ} {A C : Computation {ℓ}} (I : SkewImplementati
     open Category O public
     open Implementation (At.crossing I observation) public
 
--- For an aligned layer, take the original span as the whole history.
+-- For an aligned layer, take the original span as the bridge span.
 -- Each witness can serve either purpose, so even a mixed transition
 -- is precisely an original witness transition, with both projections.
 aligned : ∀ {ℓ} {A C : Computation {ℓ}} → Implementation A C → SkewImplementation A C
-aligned I .history = I
+aligned I .bridgeSpan = I
 aligned I .Point _ = Implementation.B.ob I
 aligned I .atPoint _ x = x
 
 -- Exchange the computations and the purposes of their safe points.
 reverseSkew : ∀ {ℓ} {A C : Computation {ℓ}} → SkewImplementation A C → SkewImplementation C A
-reverseSkew I .history = converseSpan (history I)
+reverseSkew I .bridgeSpan = converseSpan (bridgeSpan I)
 reverseSkew I .Point realization = Point I observation
 reverseSkew I .Point observation = Point I realization
 reverseSkew I .atPoint realization = atPoint I observation

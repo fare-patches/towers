@@ -1,10 +1,10 @@
 {-
   Fix the realization, the observation and the concrete transition
   between them. Interpretability says there is a transition in the
-  implementation's history accounting for that execution, and all
+  implementation's bridge accounting for that execution, and all
   such transitions agree on what happened abstractly.
 
-  If a service ends up idle after sending a receipt, its history
+  If a service ends up idle after sending a receipt, its bridge
   must settle whether it sent one receipt or two. Two witnesses may
   still group the machine writes differently. Faithful interpretability
   also settles that choice. Strong interpretability recovers the
@@ -21,7 +21,6 @@ open import Cubical.Foundations.Equiv using (isEquiv; fiber; _≃_; idEquiv)
 open import Cubical.Foundations.HLevels using (isContrΣ; isContrRetract; isPropΣ; isPropRetract)
 open import Cubical.Functions.Embedding using (isEmbedding; isEmbedding-∘; EmbeddingΣProp)
 open import Cubical.Foundations.Isomorphism using (Iso)
-open import Cubical.Categories.Span.Cospan using (module CospanMaps)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 import Cubical.HITs.PropositionalTruncation as PT
@@ -69,23 +68,23 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
       (isContr→isProp (ff r o .isEquiv.equiv-proof _) (g , p) (k , refl))
 
   -- A guarantee for every bridge transition applies in particular from R to O.
-  historyWeakInterpretability : Aligned.WeakInterpretability history → WeakInterpretability
-  historyWeakInterpretability ok r o = ok (start r) (stop o)
+  bridgeWeakInterpretability : Aligned.WeakInterpretability bridgeSpan → WeakInterpretability
+  bridgeWeakInterpretability ok r o = ok (start r) (stop o)
 
-  historyInterpretability : Aligned.Interpretability history → Interpretability
-  historyInterpretability (exists , agree) = historyWeakInterpretability exists ,
+  bridgeInterpretability : Aligned.Interpretability bridgeSpan → Interpretability
+  bridgeInterpretability (exists , agree) = bridgeWeakInterpretability exists ,
     λ {r} {o} → agree {start r} {stop o}
 
-  historyFaithfulInterpretability : Aligned.FaithfulInterpretability history → FaithfulInterpretability I
-  historyFaithfulInterpretability ok r o = ok (start r) (stop o)
+  bridgeFaithfulInterpretability : Aligned.FaithfulInterpretability bridgeSpan → FaithfulInterpretability I
+  bridgeFaithfulInterpretability ok r o = ok (start r) (stop o)
 
-  -- With identity slack, recovering the history witness suffices if
+  -- With identity slack, recovering the bridge state suffices if
   -- it has at most one name of each kind. A point may still serve both.
-  historyStrongInterpretability :
-    Aligned.StrongInterpretability history → ((k : Kind) → isEmbedding (atPoint k)) →
+  bridgeStrongInterpretability :
+    Aligned.StrongInterpretability bridgeSpan → ((k : Kind) → isEmbedding (atPoint k)) →
     StrongInterpretability I (identitySlack C) (identitySlack C)
-  historyStrongInterpretability (emb , ff) names =
-    (ends , uniqueIdentitySlack I ends) , historyFaithfulInterpretability ff
+  bridgeStrongInterpretability (emb , ff) names =
+    (ends , uniqueIdentitySlack I ends) , bridgeFaithfulInterpretability ff
     where
     ends : UniqueEndpoints I
     ends = isEmbedding-∘ {f = concreteState} {h = start} emb (names realization) ,
@@ -108,28 +107,6 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
     module L = SkewImplementation L
     open Stack U L up down
     open Category M using (_⋆_)
-
-    -- The common future at the start is the lower state. At the end
-    -- it is the upper state. Thus the lower run followed by u fixes
-    -- the entire run between common futures, even if neither layer
-    -- stays ahead throughout. If the two layers report middle runs
-    -- p and q respectively, they must agree that d ⋆ q ⋆ u ≡ p.
-    open CospanMaps M using (companionConjoint; Cell; companion; conjoint)
-
-    account : ∀ {a b x y} (d : M [ U.concreteState a , L.abstractState x ])
-      (u : M [ L.abstractState y , U.concreteState b ]) (w : U.B [ a , b ]) (l : L.B [ x , y ]) →
-      Iso (Cell (companion d) (conjoint u) (U.concreteTransition w) (L.abstractTransition l))
-          ((d ⋆ L.abstractTransition l) ⋆ u ≡ U.concreteTransition w)
-    account d u w l = companionConjoint d u (U.concreteTransition w) (L.abstractTransition l)
-
-    -- Pair the two layer runs with the induced run of common futures.
-    join : ∀ {a b x y} (d : M [ U.concreteState a , L.abstractState x ])
-      (u : M [ L.abstractState y , U.concreteState b ]) (w : U.B [ a , b ]) (l : L.B [ x , y ]) →
-      U.concreteTransition w ≡ (d ⋆ L.abstractTransition l) ⋆ u →
-      SkewImplementation.B stack [ (((a , x) , _) , companion d .snd) ,
-                                    (((b , y) , _) , conjoint u .snd) ]
-    join d u w l eq = ((w , l) , c .fst) , c .snd
-      where c = Iso.inv (account d u w l) (sym eq)
 
   stackWeakInterpretability : WeakInterpretability U → WeakInterpretability L →
     WeakInterpretability stack

@@ -12,7 +12,7 @@
   The machine can stop after those five instructions or fewer.
   The interpreter does the remaining work while the machine waits.
 
-  In the comma composite, the bytecode transition is the slack connecting
+  In the composite bridge, the bytecode transition is the slack connecting
   the two observations. We prove that giving an observation in each
   layer in turn is equivalent to giving one composite observation
   with that slack. For realization the layers trade places.

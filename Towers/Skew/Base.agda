@@ -1,19 +1,19 @@
 {-
-  A debugger can stop the machine where it knows how to read the
-  source variables. To resume after an edit, it may need a different
-  point where it knows how to put those variables back in registers.
+  An optimizing compiler may fuse the end of one source statement
+  with the beginning of the next. We can still observe the state
+  between them by doing some work in an interpreter. Resuming from
+  that state may require returning to the machine at a different point.
+  See Towers.Skew for an example.
 
-  Each state of the bridge B pairs a source state with a machine state.
-  An observation point (O) tells us where we can read the machine.
-  A realization point (R) tells us where we can resume execution.
-  The same bridge state can serve both purposes, either one, or neither.
+  The span A ← B → C pairs abstract and concrete states and relates
+  their transitions. In the same bridge B, we select where we can
+  resume (R) and where we can observe (O). A bridge state can serve
+  either purpose, both or neither.
 
-  A transition in B from a realization point to an observation point
-  records what the machine did and what that meant for the source program.
-
-  The bridge B of implementation I is the common apex of the span
-  A ← B → C and the cospan O → B ← R.
-  Skew.Crossings derives O and R from B and the two maps into it.
+  A transition in B from R to O records what the machine did and what
+  that meant for the source program. One from O to R records how the
+  machine carried out a source request. Skew.Crossings constructs
+  the two point categories and their inclusions O → B ← R.
 -}
 module Towers.Skew.Base where
 
@@ -28,8 +28,8 @@ data Kind : Type where
 record SkewImplementation {ℓ} (A C : Computation {ℓ}) : Type (ℓ-suc ℓ) where
   no-eta-equality
   field
-    history : Implementation A C
-  open Implementation history public
+    bridgeSpan : Implementation A C
+  open Implementation bridgeSpan public
   field
     -- Two ways to resume may name the same bridge state but carry different
     -- evidence, for example that the slack fits a particular budget.
@@ -41,8 +41,8 @@ record SkewImplementation {ℓ} (A C : Computation {ℓ}) : Type (ℓ-suc ℓ) w
 -- neither inspect the machine nor resume it.
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I
-  module Observe = Return.Between history (atPoint realization) (atPoint observation)
-  module Realize = Return.Between (converseSpan history) (atPoint observation) (atPoint realization)
+  module Observe = Return.Between bridgeSpan (atPoint realization) (atPoint observation)
+  module Realize = Return.Between (converseSpan bridgeSpan) (atPoint observation) (atPoint realization)
 
   Observability = Observe.Returnability
   Realizability = Realize.Returnability

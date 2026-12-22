@@ -1,13 +1,19 @@
 {-
-  Observability alone need not compose (Counterexamples.MissingLift).
-  With a shared simplicity test on the middle computation, strong
-  realizability of the lower layer lets it lift the simple suffix
-  chosen by the upper layer. The composite of two observable,
-  strongly realizable layers has both properties.
+  When we ask a compiled function to stop, the machine may reach
+  a bytecode boundary halfway through a source operation. The upper
+  layer can ask for a few more bytecode steps to finish that operation.
+  Can the lower layer execute exactly those steps?
 
-  In the other direction, a lower layer may run past the point
-  requested by the upper one. We use observation above to find a
-  stopping point and exact realization below to reach it.
+  Simple span composition requires both layers to agree on the middle
+  state. Observability alone can fail to compose (Counterexamples.MissingLift).
+  In observableCompose, strong realizability below lets the machine
+  execute the requested steps. Its budget must cover both the initial
+  stop and the extra work. In Skew.Composition, the observation point
+  itself can record the extra steps while the machine stays put.
+
+  In weaklyRealizableCompose, the lower layer may run past the point
+  requested by the upper one. Observe the extra work above, then
+  realize the resulting recovery steps exactly below.
 -}
 module Towers.Composition where
 

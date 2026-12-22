@@ -45,12 +45,12 @@ private
   -- but may only resume with the flag set.
   open K.SkewImplementation
   machine : K.SkewImplementation Silent Bottom
-  machine .history .S.Span.apex = Bottom
-  machine .history .S.Span.left .Functor.F-ob _ = tt
-  machine .history .S.Span.left .Functor.F-hom _ = tt
-  machine .history .S.Span.left .Functor.F-id = refl
-  machine .history .S.Span.left .Functor.F-seq _ _ = refl
-  machine .history .S.Span.right = 𝟙⟨ Bottom ⟩
+  machine .bridgeSpan .S.Span.apex = Bottom
+  machine .bridgeSpan .S.Span.left .Functor.F-ob _ = tt
+  machine .bridgeSpan .S.Span.left .Functor.F-hom _ = tt
+  machine .bridgeSpan .S.Span.left .Functor.F-id = refl
+  machine .bridgeSpan .S.Span.left .Functor.F-seq _ _ = refl
+  machine .bridgeSpan .S.Span.right = 𝟙⟨ Bottom ⟩
   machine .Point K.realization = Unit
   machine .Point K.observation = Category.ob Bottom
   machine .atPoint K.realization _ = true

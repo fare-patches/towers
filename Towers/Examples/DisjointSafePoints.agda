@@ -14,7 +14,7 @@
   even doing nothing would require an abstract transition from 11
   to 00. Even weak interpretability fails for every correspondence.
 
-  The comma composite stores these two slack transitions separately. Compare
+  The composite bridge stores these two slack transitions separately. Compare
   Counterexamples.ExactComposition, where equality loses both.
   Two identity layers also let us check what happens when each
   reports a different flag as set. Both can advance to 11, though
@@ -188,7 +188,7 @@ bothFlagsReported = refl
 private
   flagImpl = K.aligned flags
   bridge = Stack.stack flagImpl flagImpl down up
-  readLayer = I.historyInterpretability flagImpl (interpretabilityId {A = M})
+  readLayer = I.bridgeInterpretability flagImpl (interpretabilityId {A = M})
 
 -- Suppose each flag records completion of one independent task.
 -- Only the first is done above (10), only the second below (01).

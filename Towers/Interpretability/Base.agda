@@ -15,11 +15,10 @@
   between their concrete states implements an abstract transition
   between their abstract states. But you can't see any details.
 
-  Consider an abstract computation the specification of which being that
-  it will draw the silhouette of a dancer that keeps spinning at constant speed,
-  without specifying which way. A concrete computation could have the
+  Suppose the abstract specification asks us to draw the silhouette of a dancer
+  spinning at constant speed, without specifying which way. A concrete computation could have the
   same output as in Nobuyuki Kayahara's famous optical illusion and call it a day.
-  From your WeakInterpretability function, the bridge states and the concrete transaction,
+  From your WeakInterpretability function, the bridge states and the concrete transition,
   you might not be able to tell whether she was looking front left and spun a turn clockwise
   or looking back left and spun a turn counterclockwise. Your understanding of which way she
   turns might change as you keep watching, or disagree with that of other observers.
@@ -41,7 +40,7 @@
   It's the variant of Interpretability that most people will want by default.
 
   With SplitInterpretability, you additionally get a transcript of the dance,
-  includeing all abstract details, and any additional details the bridge records,.
+  including all abstract details and any additional details the bridge records.
   You can inspect that transcript or use it in other reflective computations.
 
   With FaithfulInterpretability, the concrete transition and the initial

@@ -134,9 +134,9 @@ strongInterpretabilityId : ∀ {ℓ} (C : Computation {ℓ}) →
 strongInterpretabilityId C = equivFun (alignedStrongInterpretability (idImpl C))
   (Ordinary.strongInterpretabilityId {A = C})
 
--- The cospan O → B ← R. Both inclusions keep every history transition
+-- The cospan O → B ← R. Both inclusions keep every bridge transition
 -- between their points. Can two points of the same kind name the same
--- history witness? They would name the same concrete state, so unique
+-- bridge state? They would name the same concrete state, so unique
 -- endpoints already identify them. A witness can still serve both roles.
 module _ {ℓ} {A C : Computation {ℓ}} (I : Skew.SkewImplementation A C) where
   private

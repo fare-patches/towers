@@ -1,37 +1,36 @@
 {-
-  How can we pause a machine, inspect the source computation and
-  resume when adjacent implementations have different safe points?
-  We can bridge the gap by advancing the middle computation.
+  Observability composes. So does Realizability. Two adjacent layers
+  can each keep their own budget for the extra work needed to stop.
 
-  Consider three computations and two implementations.
-  The upper layer implements source statements A in bytecode M.
-  The lower layer implements that bytecode M in machine code C.
+  In observabilityCompose, observe the machine first, then the bytecode.
+  The machine can stay put while the upper layer finishes observing.
+  The composite observation point records the extra bytecode work.
 
-  Suppose the source says x := x + 1 followed by y := x + 2.
-  The first statement ends with STORE x and the second starts
-  with LOAD x. The upper layer exposes the source state between
-  those instructions. The lower layer compiles them into one
-  block with safe points only at its entry and exit.
+  In realizabilityCompose, realize the source request in bytecode first,
+  then realize the bytecode in machine code. The composite realization
+  point records how far the lower layer advanced beyond that request.
 
-  Observe. Pause the machine at block entry. The lower layer
-  recovers the bytecode state just before STORE x. Execute STORE x
-  in the bytecode interpreter. Now the upper layer can report the
-  source state between statements, with x updated and y unchanged.
+  For example, suppose the source says x := x + 1 followed by y := x + 2.
+  The first statement ends with STORE x and the second starts with LOAD x.
+  The upper layer exposes the source state between those instructions.
+  The lower layer compiles them into one block with safe points only
+  at its entry and exit.
 
-  Resume. The upper layer realizes that source state as a bytecode
-  state just before LOAD x. Execute LOAD x in the interpreter.
-  Now the lower layer can install the resulting machine state
-  at block exit and resume there.
+  To observe, pause the machine at block entry. Recover the bytecode
+  state just before STORE x and execute STORE x in the interpreter.
+  We can now report the source state with x updated and y unchanged.
 
-  The machine skipped the block. The interpreter did its work.
-  STORE x was the observation slack and LOAD x the realization slack.
+  To resume, realize that source state just before LOAD x. Execute
+  LOAD x in the interpreter and install the resulting machine state
+  at block exit. The machine skipped the block. The interpreter did
+  its work. STORE x was observation slack and LOAD x realization slack.
 
-  Both switches use the same bridge. Experiments.Independent.Pair
+  Both operations use the same bridge. Experiments.Independent.Pair
   considers what happens if the two journeys have different bridges.
 -}
 module Towers.Skew where
 
--- A single history supplies all four kinds of transition.
+-- A single bridge supplies all four kinds of transition.
 open import Towers.Skew.Crossings public
 open import Towers.Skew.Composition public
 
