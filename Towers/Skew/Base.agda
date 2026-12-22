@@ -32,11 +32,17 @@ record SkewImplementation {ℓ} (A C : Computation {ℓ}) : Type (ℓ-suc ℓ) w
     realizeAt : RealizationPoint → B.ob
     observeAt : ObservationPoint → B.ob
 
-  -- O → B ← R. We specify where we can cross. Both inclusions
-  -- keep every bridge run between their points, so both are fully
-  -- faithful. A protocol that only accepts runs with a change log,
-  -- or distinguishes several ways to audit one run, would need
-  -- independent transition data. Here we only select the endpoints.
+  -- Why give only the crossing points of O → B ← R? Observability,
+  -- realizability and interpretability all ask about runs in B
+  -- between specified points. Even if we started with arbitrary
+  -- maps of spans, keeping just their object maps would leave the
+  -- same points and the same bridge runs to consider.
+  --
+  -- So O and R inherit all runs between their points directly from B.
+  -- Both inclusions are fully faithful by construction. Coherence
+  -- alone would allow an observation protocol to accept only runs
+  -- with a change log, or to distinguish several audits of one run.
+  -- Studying such protocols would call for separate transitions in O.
   module R where
     open InducedSpan bridgeSpan realizeAt public
     open Category induced public
