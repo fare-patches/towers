@@ -174,7 +174,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     readPoint ((x , y) , p) = y , x , isIso.inv (pathToIso {C = M} p .snd) , tt*
 
     switch : (x : D.B.ob) → S.B [ point x , S.observeAt (readPoint x) ]
-    switch ((x , y) , p) = K.join (at p) u U.B.id L.B.id
+    switch ((x , y) , p) = K.buildAbstractRoundtripViaConcrete (at p) u U.B.id L.B.id
       (U.concreteLeg .F-id ∙ sym (cong (_⋆ u) (cong (at p ⋆_) (L.abstractLeg .F-id) ∙
         M .⋆IdR _) ∙ isIso.ret (pathToIso {C = M} p .snd)))
       where u = isIso.inv (pathToIso {C = M} p .snd)
@@ -189,7 +189,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       Q (S.concreteTransition k) × (S.abstractTransition k ≡ A .id)
     finish lifting x y t ok with lifting y t ok
     ... | v , k , sk , q , e =
-      v , sym q , K.reverseJoin t (at (sym q)) U.B.id k proof , sk , U.abstractLeg .F-id
+      v , sym q , K.buildConcreteRoundtripViaAbstract t (at (sym q)) U.B.id k proof , sk , U.abstractLeg .F-id
       where
       proof : L.abstractTransition k ≡ (t ⋆ U.concreteTransition U.B.id) ⋆ at (sym q)
       proof = sym
@@ -206,7 +206,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       Σ[ x ∈ U.B.ob ] Σ[ t ∈ M [ L.abstractState (r .fst) , U.concreteState x ] ]
       P t × S.B [ S.realizeAt r , S.observeAt (r .fst , x , t , tt*) ]
     catchUp observe (y , a , d , _) with observe a d
-    ... | x , h , t , ok , e = x , t , ok , K.join d t h L.B.id
+    ... | x , h , t , ok , e = x , t , ok , K.buildAbstractRoundtripViaConcrete d t h L.B.id
       (e ∙ cong (_⋆ t) (sym (cong (d ⋆_) (L.abstractLeg .F-id) ∙ M .⋆IdR d)))
 
   private

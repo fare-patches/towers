@@ -108,7 +108,7 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
     WeakInterpretability stack
   stackWeakInterpretability hi lo (s , r , d , _) (v , o , u , _) f =
     PT.rec PT.squash₁ (λ { (l , pf) →
-      PT.map (λ { (w , eq) → join d u w l eq , pf })
+      PT.map (λ { (w , eq) → buildAbstractRoundtripViaConcrete d u w l eq , pf })
         (hi r o ((d ⋆ L.abstractTransition l) ⋆ u)) }) (lo s v f)
 
   -- Lower agreement fixes the middle transition, including both
@@ -118,9 +118,9 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
   stackInterpretability (_ , a) (_ , b) .snd {s , r , d , _} {v , o , u , _}
       (((w , l) , z) , h) (((t , m) , z′) , h′) p =
     a {r} {o} w t
-      (sym (Iso.fun (account d u w l) (z , h))
+      (sym (Iso.fun (abstractRoundtripViaConcrete d u w l) (z , h))
        ∙ cong (λ n → (d ⋆ n) ⋆ u) (b {s} {v} l m p)
-       ∙ Iso.fun (account d u t m) (z′ , h′))
+       ∙ Iso.fun (abstractRoundtripViaConcrete d u t m) (z′ , h′))
 
   -- Recover the lower lift first. It fixes the request for the upper lift.
   stackFaithfulInterpretability : FaithfulInterpretability U → FaithfulInterpretability L →
@@ -128,10 +128,10 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
   stackFaithfulInterpretability hi lo (s , r , d , _) (v , o , u , _) .isEquiv.equiv-proof f =
     isContrRetract
       (λ { ((((w , l) , z) , h) , pf) → (l , pf) , w ,
-        sym (Iso.fun (account d u w l) (z , h)) })
-      (λ { ((l , pf) , w , eq) → join d u w l eq , pf })
+        sym (Iso.fun (abstractRoundtripViaConcrete d u w l) (z , h)) })
+      (λ { ((l , pf) , w , eq) → buildAbstractRoundtripViaConcrete d u w l eq , pf })
       (λ { ((((w , l) , z) , h) , pf) i →
-        let c = Iso.ret (account d u w l) (z , h) i
+        let c = Iso.ret (abstractRoundtripViaConcrete d u w l) (z , h) i
         in (((w , l) , c .fst) , c .snd) , pf })
       (isContrΣ (lo s v .isEquiv.equiv-proof f) λ { (l , _) →
         hi r o .isEquiv.equiv-proof ((d ⋆ L.abstractTransition l) ⋆ u) })

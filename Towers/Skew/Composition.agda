@@ -50,88 +50,105 @@ module Stack {ℓ} {A M C : Computation {ℓ}}
   open SkewImplementation
   stack : SkewImplementation A C
 
-  -- The cospan a → z ← x records how the two middle states reach
-  -- a common future z (see Cicala2019). In rewriting terminology,
-  -- a and x are joinable. Confluence would guarantee this for every
-  -- pair reached from a common ancestor. We only need a join for
-  -- the pair we put in the bridge.
+  -- A composite bridge state consists of a state of each bridge,
+  -- a common future in M and two slack transitions leading from
+  -- the respective accounts of M to that future (see Cicala2019).
+  -- Neither account need be ahead of the other.
   --
-  -- Choosing z commits us to both advances. If either assumes a
-  -- value for an input still to come, we may rule out a legitimate
-  -- continuation. To keep every choice open, stop short of that input.
+  -- In rewriting terminology the two states in M are joinable.
+  -- Confluence would guarantee this for every pair reached from a
+  -- common ancestor. We only need a join for the pair we put in B.
+  --
+  -- Choosing the common future commits us to both advances. If
+  -- either assumes a value for an input still to come, we may rule
+  -- out a legitimate continuation. To keep every choice open, stop
+  -- short of that input.
   stack .bridgeSpan = composeViaCospan U.bridgeSpan L.bridgeSpan
 
-  -- In both directions the machine identifies the lower point first.
-  -- Resume from the upper point and advance to the lower one.
+  -- At realization the lower layer is already at the common future.
+  -- Only the upper layer has to advance. At observation the roles
+  -- are exchanged. See Niefield2012 for companion and conjoint.
   stack .RealizationPoint =
     Σ[ s ∈ L.RealizationPoint ] Σ[ r ∈ U.RealizationPoint ]
-    Σ[ d ∈ M [ U.R.concreteState r , L.R.abstractState s ] ] toRealization d
-  -- Observe from the lower point and advance to the upper one.
+    Σ[ ul ∈ M [ U.R.concreteState r , L.R.abstractState s ] ] toRealization ul
   stack .ObservationPoint =
     Σ[ v ∈ L.ObservationPoint ] Σ[ o ∈ U.ObservationPoint ]
-    Σ[ u ∈ M [ L.O.abstractState v , U.O.concreteState o ] ] toObservation u
-  -- At realization x is already at the common future, so the right
-  -- leg is the identity. At observation a is there, so the left leg
-  -- is the identity. See Niefield2012 for companion and conjoint.
-  stack .realizeAt (s , r , d , _) =
-    ((U.realizeAt r , L.realizeAt s) , _) , companion d .snd
-  stack .observeAt (v , o , u , _) =
-    ((U.observeAt o , L.observeAt v) , _) , conjoint u .snd
+    Σ[ lu ∈ M [ L.O.abstractState v , U.O.concreteState o ] ] toObservation lu
+  stack .realizeAt (s , r , ul , _) =
+    ((U.realizeAt r , L.realizeAt s) , _) , companion ul .snd
+  stack .observeAt (v , o , lu , _) =
+    ((U.observeAt o , L.observeAt v) , _) , conjoint lu .snd
 
-  -- The common future at the start is the lower state. At the end
-  -- it is the upper state. Thus the lower run followed by u fixes
-  -- the entire run between common futures, even if neither layer
-  -- stays ahead throughout. If the two layers report middle runs
-  -- p and q respectively, they must agree that d ⋆ q ⋆ u ≡ p.
-  account : ∀ {a b x y} (d : M [ U.concreteState a , L.abstractState x ])
-    (u : M [ L.abstractState y , U.concreteState b ]) (w : U.B [ a , b ]) (l : L.B [ x , y ]) →
-    Iso (Cell (companion d) (conjoint u) (U.concreteTransition w) (L.abstractTransition l))
-        ((d ⋆ L.abstractTransition l) ⋆ u ≡ U.concreteTransition w)
-  account d u w l = companionConjoint d u (U.concreteTransition w) (L.abstractTransition l)
+  -- The upper bridge runs from u to u′, the lower from l to l′.
+  -- We name each transition by its endpoints. For instance, ul
+  -- goes from the upper account of M at u to the lower one at l.
+  --
+  -- A roundtrip from A through C and back (R to O). In M the
+  -- upper run must equal the initial slack ul, followed by the
+  -- lower run, followed by the final slack l′u′. This equality
+  -- determines the entire transition between common futures.
+  abstractRoundtripViaConcrete : ∀ {u u′ l l′}
+    (ul : M [ U.concreteState u , L.abstractState l ])
+    (l′u′ : M [ L.abstractState l′ , U.concreteState u′ ])
+    (uu′ : U.B [ u , u′ ]) (ll′ : L.B [ l , l′ ]) →
+    Iso (Cell (companion ul) (conjoint l′u′) (U.concreteTransition uu′) (L.abstractTransition ll′))
+        ((ul ⋆ L.abstractTransition ll′) ⋆ l′u′ ≡ U.concreteTransition uu′)
+  abstractRoundtripViaConcrete ul l′u′ uu′ ll′ =
+    companionConjoint ul l′u′ (U.concreteTransition uu′) (L.abstractTransition ll′)
 
-  -- Pair the two layer runs with the induced run of common futures.
-  join : ∀ {a b x y} (d : M [ U.concreteState a , L.abstractState x ])
-    (u : M [ L.abstractState y , U.concreteState b ]) (w : U.B [ a , b ]) (l : L.B [ x , y ]) →
-    U.concreteTransition w ≡ (d ⋆ L.abstractTransition l) ⋆ u →
-    SkewImplementation.B stack [ (((a , x) , _) , companion d .snd) ,
-                                  (((b , y) , _) , conjoint u .snd) ]
-  join d u w l eq = ((w , l) , c .fst) , c .snd
-    where c = Iso.inv (account d u w l) (sym eq)
+  -- Use that equality to build a run in the composite bridge.
+  buildAbstractRoundtripViaConcrete : ∀ {u u′ l l′}
+    (ul : M [ U.concreteState u , L.abstractState l ])
+    (l′u′ : M [ L.abstractState l′ , U.concreteState u′ ])
+    (uu′ : U.B [ u , u′ ]) (ll′ : L.B [ l , l′ ]) →
+    U.concreteTransition uu′ ≡ (ul ⋆ L.abstractTransition ll′) ⋆ l′u′ →
+    SkewImplementation.B stack [ (((u , l) , _) , companion ul .snd) ,
+                                  (((u′ , l′) , _) , conjoint l′u′ .snd) ]
+  buildAbstractRoundtripViaConcrete ul l′u′ uu′ ll′ eq = ((uu′ , ll′) , c .fst) , c .snd
+    where c = Iso.inv (abstractRoundtripViaConcrete ul l′u′ uu′ ll′) (sym eq)
 
-  -- Going from O to R, the lower layer accounts for the upper run
-  -- with the observation slack before it and realization slack after it.
-  reverseAccount : ∀ {a b x y} (u : M [ L.abstractState x , U.concreteState a ])
-    (d : M [ U.concreteState b , L.abstractState y ]) (w : U.B [ a , b ]) (l : L.B [ x , y ]) →
-    Iso (Cell (conjoint u) (companion d) (U.concreteTransition w) (L.abstractTransition l))
-        ((u ⋆ U.concreteTransition w) ⋆ d ≡ L.abstractTransition l)
-  reverseAccount u d w l = conjointCompanion u d (U.concreteTransition w) (L.abstractTransition l)
+  -- A roundtrip from C through A and back (O to R). Exchange the
+  -- two layers and the roles of observation and realization. Time
+  -- still runs forward. Now the lower run includes the slack on
+  -- either side of the upper run.
+  concreteRoundtripViaAbstract : ∀ {u u′ l l′}
+    (lu : M [ L.abstractState l , U.concreteState u ])
+    (u′l′ : M [ U.concreteState u′ , L.abstractState l′ ])
+    (uu′ : U.B [ u , u′ ]) (ll′ : L.B [ l , l′ ]) →
+    Iso (Cell (conjoint lu) (companion u′l′) (U.concreteTransition uu′) (L.abstractTransition ll′))
+        ((lu ⋆ U.concreteTransition uu′) ⋆ u′l′ ≡ L.abstractTransition ll′)
+  concreteRoundtripViaAbstract lu u′l′ uu′ ll′ =
+    conjointCompanion lu u′l′ (U.concreteTransition uu′) (L.abstractTransition ll′)
 
-  -- Pair the runs from an observation point to a realization point.
-  reverseJoin : ∀ {a b x y} (u : M [ L.abstractState x , U.concreteState a ])
-    (d : M [ U.concreteState b , L.abstractState y ]) (w : U.B [ a , b ]) (l : L.B [ x , y ]) →
-    L.abstractTransition l ≡ (u ⋆ U.concreteTransition w) ⋆ d →
-    SkewImplementation.B stack [ (((a , x) , _) , conjoint u .snd) ,
-                                  (((b , y) , _) , companion d .snd) ]
-  reverseJoin u d w l eq = ((w , l) , c .fst) , c .snd
-    where c = Iso.inv (reverseAccount u d w l) (sym eq)
+  buildConcreteRoundtripViaAbstract : ∀ {u u′ l l′}
+    (lu : M [ L.abstractState l , U.concreteState u ])
+    (u′l′ : M [ U.concreteState u′ , L.abstractState l′ ])
+    (uu′ : U.B [ u , u′ ]) (ll′ : L.B [ l , l′ ]) →
+    L.abstractTransition ll′ ≡ (lu ⋆ U.concreteTransition uu′) ⋆ u′l′ →
+    SkewImplementation.B stack [ (((u , l) , _) , conjoint lu .snd) ,
+                                  (((u′ , l′) , _) , companion u′l′ .snd) ]
+  buildConcreteRoundtripViaAbstract lu u′l′ uu′ ll′ eq = ((uu′ , ll′) , c .fst) , c .snd
+    where c = Iso.inv (concreteRoundtripViaAbstract lu u′l′ uu′ ll′) (sym eq)
 
-  -- Observe below, then observe above, including the initial advance d.
-  -- The upper continuation u stays in the observation point. Only the
-  -- lower continuation k runs on the machine.
+  -- Observe below, then above, including the initial slack ul.
+  -- The upper continuation stays in the observation point. Only
+  -- the lower continuation k runs on the machine.
   observabilityCompose : {S : Test C} →
     Observability U toObservation → Observability L S → Observability stack S
-  observabilityCompose hi lo (s , r , d , _) f with lo s f
-  ... | v , l , k , sk , e with hi r (d ⋆ L.abstractTransition l)
-  ... | o , w , u , su , eq = (v , o , u , su) , join d u w l eq , k , sk , e
+  observabilityCompose hi lo (s , r , ul , _) f with lo s f
+  ... | v , ll′ , k , sk , e with hi r (ul ⋆ L.abstractTransition ll′)
+  ... | o , uu′ , l′u′ , ok , eq =
+    (v , o , l′u′ , ok) , buildAbstractRoundtripViaConcrete ul l′u′ uu′ ll′ eq , k , sk , e
 
-  -- Realize above, then realize below, including the initial advance u.
-  -- The lower continuation d stays in the realization point. Only k
+  -- Realize above, then below, including the initial slack lu.
+  -- The lower continuation stays in the realization point. Only k
   -- extends the request made of the abstract computation.
   realizabilityCompose : {S : Test A} →
     Realizability U S → Realizability L toRealization → Realizability stack S
-  realizabilityCompose hi lo (v , o , u , _) f with hi o f
-  ... | r , w , k , sk , e with lo v (u ⋆ U.concreteTransition w)
-  ... | s , l , d , sd , eq = (s , r , d , sd) , reverseJoin u d w l eq , k , sk , e
+  realizabilityCompose hi lo (v , o , lu , _) f with hi o f
+  ... | r , uu′ , k , sk , e with lo v (lu ⋆ U.concreteTransition uu′)
+  ... | s , ll′ , u′l′ , ok , eq =
+    (s , r , u′l′ , ok) , buildConcreteRoundtripViaAbstract lu u′l′ uu′ ll′ eq , k , sk , e
 
 open Stack public using (observabilityCompose; realizabilityCompose)
 
