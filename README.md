@@ -103,15 +103,6 @@ and [Writing in Towers](WRITING.md) for how I'm trying to (get my clanker to) ex
 
 ## Making of
 
-The near totality of the code in this repository was written by AI.
-I have fully reviewed the core development files as of v2, but
-I have so far left my clankers loose on the Appendix, Examples and Experiments.
-
-I am proud of the structure of the theory, its core constructions and their presentation.
-Even then, my attention is limited, and I may have overlooked problems
-in some of the less important definitions and theorems. I welcome feedback and improvements,
-and will gladly fix any issue that bothers you with this development.
-
 Modulo minor bugs, I had the essentials of the theory of straight implementations in 1999,
 their basic categorical variant in 2016, and an initial minimal formalization in 2019.
 But their much improved categorical formalization and the generalization to skew implementations
@@ -123,7 +114,7 @@ experiments that would have taken days by hand now take minutes.
 If anything, what limits development speed is that it takes hours for this meatbag
 to make sense of what the clankers do and check in minutes,
 and figure out how to explain to the clankers what I should have been asking right at the start.
-Ah, Clankers will also misunderstand requirements, take shortcuts, insert their prejudice,
+Ah, clankers will also misunderstand requirements, take shortcuts, insert their prejudice,
 and generate a lot of redundant nonsense—but with some persistence,
 I could eventually have them satisfy my desires and my sense of aesthetics.
 
@@ -134,6 +125,15 @@ from my AI assistants. It just takes time to identify computationally meaningful
 to name them with a coherent lexicon that guides the intuition rather than mislead it,
 and to organize them around enlightening explanations, all while
 aggressively pruning content that doesn't match that standard or isn't relevant or important enough.
+
+And so the near totality of the code in this repository was written by AI.
+I have fully reviewed the core development files as of v2, but
+I have so far left my clankers loose on the Appendix, Examples and Experiments.
+
+In the end, I am proud of the structure of the theory, its core constructions and their presentation.
+Even then, my attention is limited, and I may have overlooked problems
+in some of the less important definitions and theorems. I welcome feedback and improvements,
+and will gladly fix any issue that bothers you with this development.
 I leave you to judge whether I did a decent job—and invite you to help me improve it.
 
 ## Papers and talks by François-René Rideau
