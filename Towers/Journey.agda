@@ -1,10 +1,13 @@
 {-
+  A Journey lets us define properties once and use them
+  in both directions.
+
   Home is where we start and return. Away is where we do the work.
-  A debugger can leave the machine to run a statement in the source
-  interpreter, or leave the interpreter to run code on the machine.
+  Either the abstract or the concrete computation can be Home,
+  the other Away.
 
   In Home ← B → Away, each state of the bridge B pairs a state
-  at home with a state away.
+  at Home with a state Away.
   Each transition in B tells us what happened on both sides.
 -}
 module Towers.Journey where
