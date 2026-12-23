@@ -11,34 +11,41 @@ import comes earlier in the list. Sections 3 and 4 can wait.
 
 ### The bridge and its two views
 
-- [x] [Journey](Towers/Journey.agda)
+- [ ] [Journey](Towers/Journey.agda)
+  Header only — Explain why either computation can be Home. Drop the debugger example.
 - [ ] [Bridge](Towers/Bridge.agda)
 - [ ] [Straight.Base](Towers/Straight/Base.agda)
+  Header — Say that we can resume at the same bridge state.
 
 Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 ### Interpreting concrete runs
 
-- [x] [Straight.Interpretability.Base](Towers/Straight/Interpretability/Base.agda)
+- [ ] [Straight.Interpretability.Base](Towers/Straight/Interpretability/Base.agda)
+  Header only — Fix both endpoints in the dancer example. Distinguish mere existence from what can still be recovered.
 - [x] [Straight.Interpretability.Properties](Towers/Straight/Interpretability/Properties.agda)
 - [x] [Straight.Interpretability](Towers/Straight/Interpretability.agda) — Re-exports Base and Properties.
 
 ### Observing and realizing states and transitions
 
 - [x] [Test](Towers/Test.agda)
-- [x] [Crossability](Towers/Crossability.agda)
+- [ ] [Crossability](Towers/Crossability.agda)
+  Header only — Introduce the request and the two tests earlier.
 - [x] [Return](Towers/Return.agda) — Returning after work Away, including any permitted continuation.
 - [ ] [Straight.Return](Towers/Straight/Return.agda)
+  Header — Explain what we gain by allowing every bridge state at both ends.
 - [x] [Straight.Observability](Towers/Straight/Observability.agda)
 - [x] [Straight.Realizability](Towers/Straight/Realizability.agda)
-- [x] [Straight.Composition](Towers/Straight/Composition.agda)
+- [ ] [Straight.Composition](Towers/Straight/Composition.agda)
+  Header only — See whether the two examples can be shortened while keeping the different hypotheses clear.
 - [x] [Straight](Towers/Straight.agda)
 
 ## 2. Skew implementations
 
 ### The bridge and its observation and realization points
 
-- [x] [Skew.Base](Towers/Skew/Base.agda)
+- [ ] [Skew.Base](Towers/Skew/Base.agda)
+  Header only — Use “straight” consistently.
 - [x] [Skew.Composition](Towers/Skew/Composition.agda)
 
 ### Interpretability
@@ -57,13 +64,18 @@ Resume at `Progress.Base`. Its definitions have been revised and still need revi
 ### Progress, traces and liveness
 
 - [ ] [Progress.Base](Towers/Progress/Base.agda)
+  Header — Explain why progress survives prefixing and suffixing and what this rules out. Shorten the packet example.
 - [ ] [Progress.Measure](Towers/Progress/Measure.agda) — Numeric and atomic thresholds.
+  Header — Explain why no factorization of an identity may contain a counted event.
 - [ ] [Progress.Properties](Towers/Progress/Properties.agda)
+  Header — Make Observability explicit. Consider moving SkewHalting to Skew.Progress.
 - [ ] [Straight.Progress](Towers/Straight/Progress.agda) — Exact halting and progress laws for straight implementations.
 - [x] [Progress](Towers/Progress.agda)
 - [ ] [Straight.Liveness.Base](Towers/Straight/Liveness/Base.agda)
+  Header — Distinguish some qualifying boundary from a particular event and from the ability to stop there.
 - [ ] [Straight.Liveness.Trace](Towers/Straight/Liveness/Trace.agda) — Includes Trace and the two formulations of liveness.
 - [ ] [Straight.Liveness.Properties](Towers/Straight/Liveness/Properties.agda)
+  Header — Explain what the comma composite remembers about unfinished work.
 - [ ] [Skew.Liveness](Towers/Skew/Liveness.agda) — Bounded liveness for the skew stack.
 - [ ] [Straight.Liveness.Bounds.Base](Towers/Straight/Liveness/Bounds/Base.agda)
 - [ ] [Straight.Liveness.Bounds.Properties](Towers/Straight/Liveness/Bounds/Properties.agda)
