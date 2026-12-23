@@ -22,10 +22,11 @@ _CliffsNotes_: To compose A ← B₁ → M ← B₂ → C, Clanky tells me the m
   the comma category (B₁ × B₂) ↓ Δ_M as the new bridge (up to common torture of notation).
   You're welcome. (No, I can't speak Category Theory black speech, either).
 
-_AI Warning_: As of v2, GPT 6.3 Astra wrote much of this code, in close interaction with me,
+_AI Warning_: As of v2, GPT 6.3 Astra wrote almost all this code, in close interaction with me,
   with additional reviews by Claude Opus 5.5 then 5.6.
-  I spent days and nights reviewing and refactoring the core—but
-  not the Appendix, Examples and Experiments.
+  I have extensively reviewed the core and relentless had the AI
+  simplify and refactor it to my specifications—but
+  I didn't give the same scrutiny to the Appendix, Examples and Experiments.
   See [Making of](#making-of).
 
 ## Overview
@@ -67,8 +68,7 @@ Together with implementations and their interpretation,
 I study various properties that one may require from their implementations
 to ensure their correctness, usability and adequacy for various tasks.
 Also included are several examples, counter-examples (to plausible conjectures),
-and even some half-baked experiments (only one at the moment of writing)
-that I haven't yet bothered to clean up.
+and even some half-baked experiments that I haven't yet bothered to clean up.
 
 Many interesting properties of implementations are asymmetrical:
 in soundness properties like [Interpretability](Towers/Straight/Interpretability.agda),
@@ -125,7 +125,7 @@ I could eventually have them satisfy my desires and my sense of aesthetics.
 
 After a couple days of chaotic initial developments in search of the right definitions,
 it still took me many days and nights to refactor the theory and clean up the sloppy mess into
-a nicely factored set of constructions I am proud of—there again with massive help
+a nicely factored set of constructions that satisfy me—there again with massive help
 from my AI assistants. It just takes time to identify computationally meaningful definitions,
 to name them with a coherent lexicon that guides the intuition rather than misleads it,
 and to organize them around enlightening explanations, all while
