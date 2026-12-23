@@ -15,7 +15,37 @@ too, but they can wait until after the core review.
   [spans series](https://github.com/fare-patches/cubical/tree/spans).
   Keep reviews small and link the roadmap and downstream uses.
 
+## During the review
+
+- [ ] Expose `ObservationPointReachability` and `RealizationPointReachability`
+  in [Skew.Base](Towers/Skew/Base.agda) using [Return](Towers/Return.agda).
+  Finish the Realizability comment. Reaching a point gives us a state
+  where we can switch levels. A roundtrip also accounts for the run
+  from the previous crossing. Show how totality and returnability each
+  imply the corresponding reachability property.
+
+- [ ] Work out the disconnected islands example in Skew.Base. A JIT
+  can take over from an interpreter after a stretch of code it cannot
+  execute. Exhibit realization point reachability without realizability.
+  Distinguish initializing a fresh machine from resuming a particular
+  suspended machine whose past we must respect.
+
+- [ ] Revisit the dancer in [Interpretability.Base](Towers/Interpretability/Base.agda).
+  The caller may care which way she spins even if the machine draws
+  the same silhouette either way. What can the bridge states retain?
+  For weak interpretability, give an example where two abstract runs
+  remain possible even with both bridge endpoints fixed.
+
+- [ ] Revisit [bounded liveness](Towers/Liveness/Bounds/Base.agda).
+  Can we drop `BoundedLivenessAtObservation` and its composition theorem,
+  keeping the extra requirement local to [Skipped](Towers/Counterexamples/Skipped.agda)
+  and [Parity](Towers/Counterexamples/Parity.agda)?
+
 ## After the mathematical review
+
+- [ ] After merging `skew-implementation` into master, update the thesis
+  against the merged definitions and proofs. Revisit the progress
+  preservation and dead-end freedom diagrams in particular.
 
 - [ ] **After merging `skew-implementation`**, email Roland Baumann.
   Link the merged work and ask how his lax maps for removing identity
@@ -24,6 +54,28 @@ too, but they can wait until after the core review.
   especially §2.5.
 
 ## Questions to revisit
+
+- [ ] When can we stitch partial implementations of the same program
+  into a complete one? Let an interpreter handle the gaps between
+  compiled fragments. Which transitions must the components cover?
+  Prove that switching preserves the effects already produced and
+  neither duplicates nor loses them. When does the whole satisfy
+  realizability even if the individual components do not?
+
+- [ ] Can we bound the cost of crossing itself independently of the
+  slack needed to reach a crossing point? For instance, the machine
+  may already be stopped while copying its state is expensive.
+
+- [ ] Given liveness and observability, when can a later observation
+  certify the progress already experienced? Allow a separate budget
+  for observation. What ensures that its account agrees with the
+  earlier progress, even if the machine has since committed to a branch?
+
+- [ ] Which reflective operations rely on the synchronous interface of
+  a straight implementation? In particular, when can we observe and
+  resume at the same bridge state without advancing either computation?
+  Check what it takes to stop at the first event of interest when
+  `StrongLiveness` supplies some progressing boundary.
 
 - [ ] When can an observer stand by an earlier choice? Suppose two
   overlapping writes set a register to 1 and 2. Either order may explain
