@@ -49,7 +49,7 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 ### Comparing the two interfaces
 
-- [ ] [Straight.AsSkew](Towers/Straight/AsSkew.agda)
+- [x] [Straight.AsSkew](Towers/Straight/AsSkew.agda)
 
 ## 3. Additional properties (deferred)
 
