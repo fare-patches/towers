@@ -1,16 +1,13 @@
 {-
-  Liveness can equivalently be expressed in terms of infinite
-  execution traces. If every step of an infinite concrete trace
-  makes progress, some finite prefix must account for abstract
-  progress, allowing for slack in the ordinary case.
+  All three variants of Liveness can equivalently be expressed
+  in terms of infinite execution traces.
 
-  The prefixes of a trace form a productive family. Conversely,
-  the evidence of productivity supplies everything we need to
-  construct an infinite trace within the family.
+  Every infinite concrete execution taking the designated steps
+  must have a finite prefix accounting for the desired abstract
+  accomplishment, allowing for slack in the ordinary case.
 
-  For StrongStepLiveness and StrongLiveness, use the designated
-  concrete steps as the trace boundaries. Grouping several steps
-  together may hide one of these boundaries. See Liveness.Atomic.
+  The equivalence requires no axiom of choice. The evidence
+  of productivity already supplies the next step.
 -}
 module Towers.Liveness.Trace where
 
@@ -37,52 +34,59 @@ private
 -- Keep each step and its index. Different prefixes may compose
 -- to the same transition, even at different times.
 record Trace {ℓ} (C : Computation {ℓ}) (x : Category.ob C)
-             (atomic : Test C)
+             (stepTest : Test C)
              : Type ℓ where
   no-eta-equality
   field
     state : ℕ → Category.ob C
     initial : x ≡ state zero
     step : (n : ℕ) → C [ state n , state (suc n) ]
-    advances : (n : ℕ) → atomic (step n)
+    advances : (n : ℕ) → stepTest (step n)
 
-  chain : Infinite.Chain (Steps.Step C x atomic) x
+  chain : Infinite.Chain (Steps.Step C x stepTest) x
   chain .Infinite.Chain.state = state
   chain .Infinite.Chain.initial = initial
   chain .Infinite.Chain.step n = step n , advances n
 
-  prefix = Steps.prefix C x atomic chain
+  -- The prefix at index n is the composite of the first n steps.
+  prefix = Steps.prefix C x stepTest chain
 
 module _ {ℓ} {C : Computation {ℓ}} {x : Category.ob C}
-         {atomic : Test C} where
-  private module S = Steps C x atomic
+         {stepTest : Test C} where
+  private module S = Steps C x stepTest
 
-  module _ (t : Trace C x atomic) where
+  module _ (t : Trace C x stepTest) where
     -- Keep the index even when two prefixes have the same composite transition.
     Occurs : AcceptablePrefixes C x
     Occurs {y} f = S.Occurs (Trace.chain t) y f
 
+    -- Every trace starts with the empty prefix at index zero.
     occursId : Occurs (Category.id C)
     occursId = S.starts (Trace.chain t)
 
-    productiveTrace : Productive C x atomic Occurs
+    -- The occurrence tells us where to look for the next step, even
+    -- when the same transition occurs several times with different successors.
+    productiveTrace : Productive C x stepTest Occurs
     productiveTrace f p =
       let z , (g , q) , u = S.extend (Trace.chain t) f p in z , g , q , u
 
-  module Unfold (future : AcceptablePrefixes C x) (root : future (Category.id C))
-                (next : Productive C x atomic future) where
+  module Unfold (prefixes : AcceptablePrefixes C x) (root : prefixes (Category.id C))
+                (next : Productive C x stepTest prefixes) where
     private
-      module U = S.Unfold (λ y f → future {y} f) root
+      module U = S.Unfold (λ y f → prefixes {y} f) root
         (λ f p → let z , g , q , u = next f p in z , (g , q) , u)
       module T = Infinite.Chain U.chain
 
-    trace : Trace C x atomic
+    -- Start with the empty prefix and repeatedly take the step
+    -- supplied by next for the prefix constructed so far.
+    trace : Trace C x stepTest
     trace .Trace.state = T.state
     trace .Trace.initial = T.initial
     trace .Trace.step n = T.step n .fst
     trace .Trace.advances n = T.step n .snd
 
-    included : ∀ {y} {f : C [ x , y ]} → Occurs trace f → future f
+    -- Every prefix we reach this way belongs to the original family.
+    included : ∀ {y} {f : C [ x , y ]} → Occurs trace f → prefixes f
     included {y} {f} = U.included {y} {f}
 
 -- The same proof works for either choice of starting points,
@@ -91,14 +95,21 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
          (P : Test A) (Q : Test C) (x : Bridge.B.ob I) where
   open Bridge I
 
+  -- On every trace of Q-steps from the concrete state of x, exhibit
+  -- a finite prefix and a bridge run from x that accounts for it
+  -- and accomplishes the abstract goal P.
   TraceLivenessAt : Type ℓ
   TraceLivenessAt = (t : Trace C (concreteState x) Q) → Accomplishment I P x (Occurs t)
 
+  -- To use liveness on a trace, take its productive family of prefixes.
+  -- Conversely, a productive family may branch. Unfolding follows just
+  -- one branch, but any accomplishment on it also serves for the family.
+  -- This proves both implications without identifying families with traces.
   traceAt : (StrongStepLivenessAt I P Q x → TraceLivenessAt) ×
             (TraceLivenessAt → StrongStepLivenessAt I P Q x)
   traceAt .fst live t = live (Occurs t) (occursId t) (productiveTrace t)
-  traceAt .snd live future root next =
-    let module U = Unfold {C = C} {x = concreteState x} {atomic = Q} future root next
+  traceAt .snd live prefixes root next =
+    let module U = Unfold {C = C} {x = concreteState x} {stepTest = Q} prefixes root next
         y , f , occurrence , p = live U.trace
     in y , f , U.included occurrence , p
 
@@ -108,27 +119,38 @@ module TracesFrom {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
 
   module _ (P : Test A) (Q : Test C) where
 
-    StepTraceLiveness : Type ℓ
-    StepTraceLiveness = (r : D) → TraceLivenessAt I P Q (depart r)
+    -- Require the goal P on every trace of Q-steps from every departure.
+    StrongStepTraceLiveness : Type ℓ
+    StrongStepTraceLiveness = (r : D) → TraceLivenessAt I P Q (depart r)
 
-    stepTraceLiveness : (StrongStepLiveness P Q → StepTraceLiveness) ×
-                            (StepTraceLiveness → StrongStepLiveness P Q)
-    stepTraceLiveness .fst live r = fst (traceAt I P Q (depart r)) (live r)
-    stepTraceLiveness .snd live r = snd (traceAt I P Q (depart r)) (live r)
+    -- Apply traceAt separately at each departure. In both directions
+    -- the bridge run ends exactly at a concrete step boundary.
+    strongStepTraceLiveness :
+      (StrongStepLiveness P Q → StrongStepTraceLiveness) ×
+      (StrongStepTraceLiveness → StrongStepLiveness P Q)
+    strongStepTraceLiveness .fst live r = fst (traceAt I P Q (depart r)) (live r)
+    strongStepTraceLiveness .snd live r = snd (traceAt I P Q (depart r)) (live r)
 
   -- Strong liveness is the same theorem with progress as the goal.
   StrongTraceLiveness : Progress A ℓ → Test C → Type ℓ
-  StrongTraceLiveness P = StepTraceLiveness (isProgress P)
+  StrongTraceLiveness P = StrongStepTraceLiveness (isProgress P)
 
+  -- Taking abstract progress as the goal leaves the caller free
+  -- to choose which concrete steps delimit the prefixes.
   strongTraceLiveness : (P : Progress A ℓ) (Q : Test C) →
     (StrongLiveness P Q → StrongTraceLiveness P Q) ×
     (StrongTraceLiveness P Q → StrongLiveness P Q)
-  strongTraceLiveness P = stepTraceLiveness (isProgress P)
+  strongTraceLiveness P = strongStepTraceLiveness (isProgress P)
 
   module _ (P : Progress A ℓ) (Q : Progress C ℓ) where
+    -- The trace starts after a possibly empty concrete run from departure.
+    -- Each new step must make concrete progress.
     TraceLiveness : Type ℓ
     TraceLiveness = (s : Start) → TraceLivenessAt withSlack (isProgress P) (isProgress Q) (start s)
 
+    -- Apply traceAt to the bridge with slack. In either formulation,
+    -- abstract progress may already have occurred before the trace began
+    -- or partway through a step. The remaining concrete work is slack.
     traceLiveness : (Liveness P Q → TraceLiveness) × (TraceLiveness → Liveness P Q)
     traceLiveness .fst live s = fst (traceAt withSlack (isProgress P) (isProgress Q) (start s)) (live s)
     traceLiveness .snd live s = snd (traceAt withSlack (isProgress P) (isProgress Q) (start s)) (live s)
