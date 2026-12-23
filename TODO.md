@@ -64,14 +64,11 @@ too, but they can wait until after the core review.
 
 ## Questions to revisit
 
-- [ ] Define a least observable point in [Skew.Slack](Towers/Skew/Slack.agda).
-  Given a machine state, can we observe at a point from which every
-  other admissible observation point is reachable? Compare this with
-  requiring the chosen advance `f` to be a prefix of every admissible
-  advance `g`, so that `f ⋆ h ≡ g` for some `h`. The distinction matters
-  when two routes to the same state have different effects. Should
-  leastness select among observations that already pass a simplicity
-  test, or serve as the test itself?
+- [ ] [EarliestObservation](Towers/Appendix/EarliestObservation.agda)
+  compares the chosen advance with every way to reach an observation
+  point. What survives if we compare only advances that pass the test?
+  What if we require only reachability of the other observation points
+  without accounting for the effects of the runs that reach them?
 
 - [ ] When can we stitch partial implementations of the same program
   into a complete one? Let an interpreter handle the gaps between
