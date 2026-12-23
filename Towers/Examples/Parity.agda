@@ -109,10 +109,10 @@ runningPreservationFails keep with keep (((0 , tt) , (0 , tt)) , refl)
 
 -- At even ticks the lower layer records the entire concrete run.
 -- Its intermediate and concrete progress tests agree by definition.
-lowerStrong : StrongLiveness lower Q R
+lowerStrong : StrongLiveness lower Q (λ {x} {y} → Progress.isProgress R {x} {y})
 lowerStrong = stronglyLiveId C R
 
-layersLive : Liveness upper P Q × StrongLiveness lower Q R
+layersLive : Liveness upper P Q × StrongLiveness lower Q (λ {x} {y} → Progress.isProgress R {x} {y})
 layersLive = upperLive , lowerStrong
 
 -- From zero the concrete computation can keep advancing by two.

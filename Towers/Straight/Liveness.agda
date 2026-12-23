@@ -1,18 +1,19 @@
 {-
-  A strongly live upper layer and a live lower layer have a live
-  straight composite. Each time the lower layer makes intermediate
-  progress, we can start again at the resulting bridge state.
-  Eventually the upper layer accounts for a whole intermediate
-  prefix, so both layers agree on where it ends.
+  StrongStepPreservation composes when the two layers agree on
+  what counts as an intermediate step. Each time the lower layer
+  completes one such step, we can invoke it again. The upper layer
+  thus sees an execution made of the very steps it expects.
 
-  The lower layer may leave concrete work outstanding. If it too
-  has StrongLiveness, the composite has StrongLiveness.
+  For StrongLiveness the lower layer may report any intermediate
+  progress. The upper layer must accept those transitions as steps,
+  even if they group several intermediate instructions together.
+  The lower layer may also leave concrete slack if we only ask for
+  ordinary Liveness of the straight composite.
 
   With ordinary Liveness in both layers, the upper layer may
   account for only part of an intermediate transition. The layers
   may never synchronize again (Examples.Parity). Skew composition
   lets us keep the outstanding intermediate work in the bridge.
-  See stackLiveness below and the bounds in Towers.Skew.Liveness.
 -}
 module Towers.Straight.Liveness where
 
@@ -23,7 +24,6 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Straight.Base
 open import Cubical.Data.Nat using (ℕ)
-open import Cubical.Data.Sum using (inl)
 open import Cubical.Categories.Span.Cospan using (module CospanMaps)
 open import Cubical.Foundations.Isomorphism using (Iso)
 open import Towers.Test using (Test)
@@ -39,14 +39,15 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C) where
 open Progress using (isProgress; transˡ)
 
 module _ {ℓ} (X : Computation {ℓ}) where
-  stronglyLiveId : (P : Progress X ℓ) → StrongLiveness (idImpl X) P P
+  -- The first progressing step suffices for the identity.
+  stronglyLiveId : (P : Progress X ℓ) → StrongLiveness (idImpl X) P (isProgress P)
   stronglyLiveId P x T i more with more (Category.id X) i
   ... | y , g , pg , tg = y , g , subst T (Category.⋆IdL X g) tg , pg
 
 private
   module _ {ℓ} {A M C : Computation {ℓ}} (U : StraightImplementation A M)
            (L : StraightImplementation M C)
-           (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) where
+           (P : Test A) (Q : Test M) (R : Test C) where
     module VU = Bridge U
     module VL = Bridge L
 
@@ -58,26 +59,30 @@ private
         Σ[ u ∈ VU.B.ob ] Σ[ h ∈ VU.B.Hom[ x , u ] ]
         Σ[ v ∈ M [ m , VU.concreteState u ] ]
           PathP (λ i → M [ p i , VU.concreteState u ]) (VU.concreteTransition h) v ×
-          T v × isProgress P (VU.abstractTransition h)
+          T v × P (VU.abstractTransition h)
 
       exact : (T : AcceptableFuture M (VU.concreteState x)) →
         Hit U P x T → Result refl T
       exact T (u , h , t , ph) = u , h , VU.concreteTransition h , refl , t , ph
 
-      strong : StrongLivenessAt U P Q x → ∀ {m} (p : VU.concreteState x ≡ m)
+      strong : StrongStepPreservationAt U P Q x → ∀ {m} (p : VU.concreteState x ≡ m)
         (T : AcceptableFuture M m) → T (Category.id M) → Productive M _ Q T →
         Result p T
       strong hi = J (λ m p → (T : AcceptableFuture M m) → T (Category.id M) →
         Productive M _ Q T → Result p T)
         (λ T r n → exact T (hi T r n))
 
-    module ObservedFutures (x : VL.B.ob)
+    -- Each member of S keeps the lower bridge run that accounts
+    -- for an acceptable concrete prefix in T. To extend it by one
+    -- intermediate step, apply the lower guarantee to the remaining
+    -- concrete execution (Tail). This makes S productive.
+    module IntermediateFutures (x : VL.B.ob)
       (T : AcceptableFuture C (VL.concreteState x))
       (root : T (Category.id C))
       (next : Productive C _ R T) where
       F = VL.abstractLeg
       -- Use equality of endpoint/transition pairs so we can transport the
-      -- upper observation evidence without assuming it is unique.
+      -- upper bridge evidence without assuming it is unique.
       Arr = Σ[ m ∈ Category.ob M ] M [ F ⟅ x ⟆ , m ]
       image : (y : VL.B.ob) → VL.B.Hom[ x , y ] → Arr
       image y f = F ⟅ y ⟆ , Functor.F-hom F {x} {y} f
@@ -113,8 +118,10 @@ private
         where
         Extend : Arr → Type ℓ
         Extend (m , v) = Σ[ n ∈ Category.ob M ] Σ[ w ∈ M [ m , n ] ]
-          isProgress Q w × S (v ⋆⟨ M ⟩ w)
+          Q w × S (v ⋆⟨ M ⟩ w)
 
+      -- The upper layer selects a prefix in S. Its membership
+      -- supplies the matching lower run for the straight composite.
       finish : ∀ u (p : VU.concreteState u ≡ F ⟅ x ⟆) → At.Result u p S →
         Hit (U I⋆ L) P ((u , x) , p) T
       finish u p (w , h , v , e , (y , g , tg , eq) , ph) =
@@ -126,52 +133,62 @@ private
     -- Only the lower layer needs to restart. The upper guarantee
     -- is used once, at the given starting point.
     composeAt : (u : VU.B.ob) (x : VL.B.ob) (p : VU.concreteState u ≡ VL.abstractState x) →
-      StrongLivenessAt U P Q u → StrongLiveness L Q R →
-      StrongLivenessAt (U I⋆ L) P R ((u , x) , p)
+      StrongStepPreservationAt U P Q u → StrongStepPreservation L Q R →
+      StrongStepPreservationAt (U I⋆ L) P R ((u , x) , p)
     composeAt u x p hi lo T root next =
       finish u p (At.strong u hi p S start
         (step λ y f tf → lo y (Tail y f) (here y f tf) (more y f)))
-      where open ObservedFutures x T root next
+      where open IntermediateFutures x T root next
 
 module _ {ℓ} {A M C : Computation {ℓ}} (U : StraightImplementation A M)
          (L : StraightImplementation M C)
-         (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) where
-  stronglyLiveCompose :
-    StrongLiveness U P Q → StrongLiveness L Q R →
+         (P : Test A) (Q : Test M) (R : Test C) where
+  -- P and R select abstract and concrete steps. Q is both the
+  -- accomplishment of the lower layer and the step of the upper.
+  strongStepPreservationCompose :
+    StrongStepPreservation U P Q → StrongStepPreservation L Q R →
+    StrongStepPreservation (U I⋆ L) P R
+  strongStepPreservationCompose hi lo ((u , x) , p) = composeAt U L P Q R u x p (hi u) lo
+
+module _ {ℓ} {A M C : Computation {ℓ}} (U : StraightImplementation A M)
+         (L : StraightImplementation M C)
+         (P : Progress A ℓ) (Q : Progress M ℓ) where
+  -- Every intermediate transition supplied by the lower layer
+  -- must be an admissible boundary for the upper layer.
+  stronglyLiveCompose : (R : Test C) →
+    StrongLiveness U P (isProgress Q) → StrongLiveness L Q R →
     StrongLiveness (U I⋆ L) P R
-  stronglyLiveCompose hi lo ((u , x) , p) = composeAt U L P Q R u x p (hi u) lo
+  stronglyLiveCompose = strongStepPreservationCompose U L (isProgress P) (isProgress Q)
 
   -- Carry the concrete slack in the lower layer during the proof,
   -- then put it back on the composite.
-  liveCompose :
-    StrongLiveness U P Q → Liveness L Q R → Liveness (U I⋆ L) P R
-  liveCompose hi lo ((((u , x) , p) , c) , r) T root more
-    with composeAt U (From.withSlack L (λ y → y)) P Q R u ((x , c) , r) p
+  liveCompose : (R : Progress C ℓ) →
+    StrongLiveness U P (isProgress Q) → Liveness L Q R → Liveness (U I⋆ L) P R
+  liveCompose R hi lo ((((u , x) , p) , c) , r) T root more
+    with composeAt U (From.withSlack L (λ y → y)) (isProgress P) (isProgress Q) (isProgress R) u ((x , c) , r) p
       (hi u) lo T root more
   ... | ((w , ((z , b) , s)) , path) , ((h , ((g , f) , low)) , match) , tf , ph =
     ((((w , z) , path) , b) , s) , ((((h , g) , match) , f) , low) , tf , ph
 
 module _ {ℓ} (C : Computation {ℓ}) (Q : Progress C ℓ) where
   liveId : Liveness (idImpl C) Q Q
-  liveId = strong→live (idImpl C) Q Q (stronglyLiveId C Q)
+  liveId = strong→live (idImpl C) Q Q (isProgress Q)
+    (λ f p → single f p) (stronglyLiveId C Q)
 
 module _ {ℓ} (C : Computation {ℓ}) where
+  -- The final boundary already accounts for the entire measured run.
   measuredStrongLiveId :
-    (μ : ProgressMeasure C) (t : ℕ) (S : Progress C ℓ) →
+    (μ : ProgressMeasure C) (t : ℕ) (S : Test C) →
     MeasuredStrongLiveness (idImpl C) (atLeast μ t) μ t S
-  measuredStrongLiveId μ t S x {f = f} s pf = _ , f , last s , lift pf
-    where
-    last : ∀ {n y} {u : C [ x , y ]}
-      (t : Count.Segment C S x n u) →
-      Count.At C S x t u
-    last Count.start = refl
-    last (Count.next _ _ _) = inl refl
+  measuredStrongLiveId μ t S x {f = f} s pf = _ , f , Count.last C S x s , lift pf
 
+  -- The same amount of work suffices on both sides.
   boundedLiveId : (Q : Progress C ℓ) →
     BoundedLiveness (idImpl C) Q Q
   boundedLiveId Q x d f q = _ , (d ⋆⟨ C ⟩ f) , Category.id C ,
     sym (Category.⋆IdR C _) , transˡ Q d f q
 
+  -- Every goal keeps its own bound.
   uniformLiveId : (Q : ℕ → Progress C ℓ) →
     UniformLiveness (idImpl C) Q Q
   uniformLiveId Q n = n , boundedLiveId (Q n)
@@ -193,7 +210,7 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
     Skew.Liveness stack P R
   stackLiveness P Q R hi lo (((rL , rU , d , _) , c) , r) T root more
     with composeAt (From.withSlack U.bridgeSpan U.realizeAt)
-      (From.withSlack L.bridgeSpan (λ y → y)) P Q R
+      (From.withSlack L.bridgeSpan (λ y → y)) (isProgress P) (isProgress Q) (isProgress R)
       ((U.realizeAt rU , L.R.abstractState rL) , d) ((L.realizeAt rL , c) , r)
       refl (hi ((rU , L.R.abstractState rL) , d)) lo T root more
   ... | ((((w , m) , e) , ((z , b) , s)) , path) ,

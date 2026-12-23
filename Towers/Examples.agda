@@ -44,9 +44,12 @@ import Towers.Examples.DisjointCrossingPoints
 -- Even an identity layer can allow extra work that changes the answer.
 import Towers.Examples.IdentityLayer
 
--- When does machine activity tell us anything about program progress?
+-- When does concrete activity tell us anything about abstract progress?
 
--- A machine can keep ticking without ever advancing the program.
+-- Grouping atomic steps can hide every subsequent safe point.
+import Towers.Examples.AtomicSteps
+
+-- Concrete ticks can continue forever without abstract progress.
 import Towers.Examples.HaltedSoundness
 -- A single transition can skip the only observable sign of progress.
 import Towers.Examples.Skipped

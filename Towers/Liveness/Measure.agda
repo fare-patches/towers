@@ -25,7 +25,7 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Nat using (ℕ; zero; suc)
 open import Cubical.Data.Empty using (⊥)
 open import Cubical.Data.Sigma
-open import Cubical.Data.Sum using (_⊎_)
+open import Cubical.Data.Sum using (_⊎_; inl)
 open import Cubical.Data.Unit using (Unit*; tt*)
 open import Towers.Test using (Test)
 open import Cubical.Data.Nat.Order using (_≤_; ≤-trans; ¬-<-zero)
@@ -103,17 +103,17 @@ module _ {ℓ} (C : Computation {ℓ}) (atomic : Test C) where
   atomicProgress exclude n .Progress.transˡ = prepend (suc n)
   atomicProgress exclude n .Progress.transʳ = append (suc n)
 
--- Counting progressing steps requires a chosen decomposition.
+-- Counting designated steps requires a chosen decomposition.
 -- Two decompositions of the same transition may give different counts.
 module _ {ℓ} where
   open Progress using (isProgress)
 
-  module Count (C : Computation {ℓ}) (step : Progress C ℓ)
+  module Count (C : Computation {ℓ}) (step : Test C)
                (x : Category.ob C) where
     data Segment : ℕ → {y : Category.ob C} → C [ x , y ] → Type ℓ where
       start : Segment zero (Category.id C)
       next : ∀ {n y z} {f : C [ x , y ]} (s : Segment n f)
-        (g : C [ y , z ]) → isProgress step g → Segment (suc n) (f ⋆⟨ C ⟩ g)
+        (g : C [ y , z ]) → step g → Segment (suc n) (f ⋆⟨ C ⟩ g)
 
     private Arr = Σ[ y ∈ Category.ob C ] C [ x , y ]
     -- At records which prefix ends at a boundary of this decomposition.
@@ -121,12 +121,17 @@ module _ {ℓ} where
     At start {z} u = Path Arr (x , Category.id C) (z , u)
     At (next {f = f} s g _) {z} u = Path Arr (_ , f ⋆⟨ C ⟩ g) (z , u) ⊎ At s u
 
+    -- The end of the whole segment is always a supplied boundary.
+    last : ∀ {n y} {f : C [ x , y ]} (s : Segment n f) → At s f
+    last start = refl
+    last (next _ _ _) = inl refl
+
   module _ (C : Computation {ℓ}) (atomic : Test C)
            (exclude : ∀ {x} → ContainsAtLeast C atomic 1
              (Category.id C {x}) → ⊥) where
     -- Each step contains a designated occurrence. Keep one per step.
     segment→contains : ∀ {n x y} {f : C [ x , y ]} →
-      Count.Segment C (atomicProgress C atomic exclude 0) x n f →
+      Count.Segment C (isProgress (atomicProgress C atomic exclude 0)) x n f →
       ContainsAtLeast C atomic n f
     segment→contains Count.start = tt*
     segment→contains (Count.next {n} {f = f} s g step) =

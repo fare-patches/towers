@@ -39,11 +39,11 @@ module _ {ℓ} where
     -- For example, each step may emit a packet and Q may require ten.
     LongEnough : Progress C ℓ → Progress C ℓ → Type (ℓ-suc ℓ)
     LongEnough S Q = (x : Category.ob C) (T : AcceptableFuture C x) →
-      T (Category.id C) → Productive C x S T →
+      T (Category.id C) → Productive C x (isProgress S) T →
       Σ[ z ∈ Category.ob C ] Σ[ f ∈ C [ x , z ] ] T f × isProgress Q f
 
   private
-    module _ (C : Computation {ℓ}) (step : Progress C ℓ)
+    module _ (C : Computation {ℓ}) (step : Test C)
              (x : Category.ob C) where
       open Count C step x
       Arr = Σ[ y ∈ Category.ob C ] C [ x , y ]
@@ -66,10 +66,10 @@ module _ {ℓ} where
   -- another factorization with a different number of steps.
   countDiverges : (C : Computation {ℓ}) (S : Progress C ℓ) (n : ℕ) →
     (x : Category.ob C) (T : AcceptableFuture C x) →
-    T (Category.id C) → Productive C x S T →
+    T (Category.id C) → Productive C x (isProgress S) T →
     Σ[ y ∈ Category.ob C ] Σ[ f ∈ C [ x , y ] ]
-      T f × Count.Segment C S x n f
-  countDiverges C S n x T i more with productivePrefix C S x T i more n
+      T f × Count.Segment C (isProgress S) x n f
+  countDiverges C S n x T i more with productivePrefix C (isProgress S) x T i more n
   ... | y , f , s , tf , _ = y , f , tf , s
 
   module _ (C : Computation {ℓ}) (atomic : Test C)
@@ -104,38 +104,53 @@ module _ {ℓ} where
     UniformLiveness : (ℕ → Progress A ℓ) → (ℕ → Progress C ℓ) → Type ℓ
     UniformLiveness P Q = (n : ℕ) → Σ[ m ∈ ℕ ] BoundedLiveness (P n) (Q m)
 
-    -- Within n + 1 progressing steps, the abstract goal must be met
+    -- Within n + 1 designated concrete steps, the abstract goal must be met
     -- at one of the supplied boundaries.
-    BoundedStrongLiveness : Progress A ℓ → Progress C ℓ → ℕ → Type ℓ
-    BoundedStrongLiveness P S n = (r : D) {y : Category.ob C}
+    BoundedStrongStepPreservation : Test A → Test C → ℕ → Type ℓ
+    BoundedStrongStepPreservation P S n = (r : D) {y : Category.ob C}
       {f : C [ concreteState (depart r) , y ]}
       (s : Count.Segment C S (concreteState (depart r)) (suc n) f) →
       Hit I P (depart r) (Count.At C S (concreteState (depart r)) s)
 
-    -- Measure the composite transition of a segment of progressing steps.
+    BoundedStrongLiveness : Progress A ℓ → Test C → ℕ → Type ℓ
+    BoundedStrongLiveness P = BoundedStrongStepPreservation (isProgress P)
+
+    -- Measure the composite transition of a segment of designated steps.
     MeasuredStrongLiveness :
-      Progress A ℓ → ProgressMeasure C → ℕ → Progress C ℓ → Type ℓ
+      Progress A ℓ → ProgressMeasure C → ℕ → Test C → Type ℓ
     MeasuredStrongLiveness P μ t S =
       (r : D) {n : ℕ} {y : Category.ob C}
       {f : C [ concreteState (depart r) , y ]}
       (s : Count.Segment C S (concreteState (depart r)) n f) → suc t ≤ measure μ f →
-      Hit I P (depart r) (Count.At C S (concreteState (depart r)) s)
+      Hit I (isProgress P) (depart r) (Count.At C S (concreteState (depart r)) s)
 
     measured→counted :
       (P : Progress A ℓ) (μ : ProgressMeasure C) (t : ℕ)
-      (S : Progress C ℓ) (n : ℕ) →
+      (S : Test C) (n : ℕ) →
       (∀ {x y} {f : C [ x , y ]} → Count.Segment C S x (suc n) f →
         suc t ≤ measure μ f) →
       MeasuredStrongLiveness P μ t S → BoundedStrongLiveness P S n
     measured→counted P μ t S n long hit x s = hit x s (long s)
 
-    boundedStrongLive→strongLive :
-      (P : Progress A ℓ) (S : Progress C ℓ) (n : ℕ) →
-      BoundedStrongLiveness P S n → StrongLiveness P S
-    boundedStrongLive→strongLive P S n b x T i more
+    -- A productive family supplies as many steps as the bound requests.
+    boundedStep→step : (P : Test A) (S : Test C) (n : ℕ) →
+      BoundedStrongStepPreservation P S n → StrongStepPreservation P S
+    boundedStep→step P S n b x T i more
       with productivePrefix C S (concreteState (depart x)) T i more (suc n)
     ... | y , f , s , tf , incl with b x s
     ... | z , g , at , pg = z , g , incl at , pg
+
+    boundedStrongLive→strongLive :
+      (P : Progress A ℓ) (S : Test C) (n : ℕ) →
+      BoundedStrongLiveness P S n → StrongLiveness P S
+    boundedStrongLive→strongLive P = boundedStep→step (isProgress P)
+
+    boundedStep→boundedStrongLive :
+      (a : Test A) (c : Test C) (P : Progress A ℓ) (n : ℕ) →
+      (∀ {x y} (f : A [ x , y ]) → a f → isProgress P f) →
+      BoundedStrongStepPreservation a c n → BoundedStrongLiveness P c n
+    boundedStep→boundedStrongLive a c P n advances b r s =
+      let y , f , t , p = b r s in y , f , t , advances (abstractTransition f) p
 
     -- LongEnough supplies the concrete prefix to which the bound applies.
     boundedLive→live : (P : Progress A ℓ) (Q S : Progress C ℓ) →
