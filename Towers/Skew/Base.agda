@@ -26,7 +26,6 @@ open import Cubical.Categories.Span.Map using (module InducedSpan)
 open import Towers.Implementation
 open import Towers.Test using (Test)
 import Towers.Return as Return
-open import Towers.Crossability using (TotalCrossability)
 
 record SkewImplementation {ℓ} (A C : Computation {ℓ}) : Type (ℓ-suc ℓ) where
   no-eta-equality
@@ -88,11 +87,6 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   module Observe = Return.Between bridgeSpan realizeAt observeAt
   module Realize = Return.Between (converseSpan bridgeSpan) observeAt realizeAt
 
-  -- Totality lets us start anywhere, even without a record of
-  -- how we got there.
-  TotalObservationReachability = TotalCrossability (SkewImplementation.observe I)
-  TotalRealizationReachability = TotalCrossability (SkewImplementation.realize I)
-
   -- Reachability starts from a known crossing point. After running
   -- on one side we can reach a point where we can switch sides.
   -- For example, a JIT may accept the state an interpreter reaches
@@ -112,19 +106,11 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   Realizability = Realize.Returnability
 
   module _ {S : Test C} where
-    totalObservationReachability→observationReachability :
-      TotalObservationReachability S → ObservationReachability S
-    totalObservationReachability→observationReachability total _ {z} _ = total z
-
     observability→observationReachability :
       Observability S → ObservationReachability S
     observability→observationReachability = Observe.returnability→crossingPointReachability {S}
 
   module _ {S : Test A} where
-    totalRealizationReachability→realizationReachability :
-      TotalRealizationReachability S → RealizationReachability S
-    totalRealizationReachability→realizationReachability total _ {z} _ = total z
-
     realizability→realizationReachability :
       Realizability S → RealizationReachability S
     realizability→realizationReachability = Realize.returnability→crossingPointReachability {S}

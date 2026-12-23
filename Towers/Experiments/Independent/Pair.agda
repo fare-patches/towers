@@ -107,7 +107,8 @@ open import Towers.Test using (Test)
 open import Cubical.Categories.Span.Comma using (restrictedCommaCompose)
 open import Cubical.Foundations.Equiv using (_≃_; equivFun)
 open import Cubical.Foundations.Isomorphism using (iso; isoToEquiv)
-open import Towers.Crossability using (Departures; TotalCrossability)
+open import Towers.Crossability using (Departures)
+open import Towers.Appendix.Totality using (TotalCrossability)
 
 -- The first journey may leave us short of the point where the
 -- second can start. Keep the middle transition as slack. Only

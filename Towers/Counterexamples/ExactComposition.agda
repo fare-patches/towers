@@ -28,7 +28,7 @@ open import Towers.Test
 open import Towers.Realizability using (StrongRealizability; liftAlong)
 open import Towers.Experiments.Independent.Pair
 open import Towers.Experiments.Independent.SpotTrip using (SameStateSpotTrip)
-open import Towers.Crossability using (TotalCrossability)
+open import Towers.Appendix.Totality using (TotalCrossability)
 
 open JourneyPair
 

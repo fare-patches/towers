@@ -23,7 +23,8 @@ open import Cubical.Foundations.Isomorphism
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
-open import Towers.Crossability using (Departures; TotalCrossability)
+open import Towers.Crossability using (Departures)
+open import Towers.Appendix.Totality using (TotalCrossability)
 open import Towers.Implementation
 open import Towers.Test
 open import Cubical.Data.Unit using (Unit*; tt*)

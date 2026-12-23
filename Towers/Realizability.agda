@@ -32,10 +32,6 @@ open import Towers.Return using (Returnability; returnableId)
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open Implementation I
 
-  -- From any abstract state, you can advance within budget
-  -- to a realization point.
-  TotalRealizationReachability = Cross.TotalCrossability I
-
   -- We choose an abstract transition. Realizability supplies a
   -- concrete run that implements it, allowing some further abstract work.
   -- To execute that run we assume we control how the machine resumes.

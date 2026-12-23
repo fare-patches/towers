@@ -15,7 +15,7 @@
   before the store (Examples.ObservationPolicies).
 
   Uniqueness alone gives no guarantee that we can reach an
-  observation point. See Observability and TotalObservationReachability.
+  observation point. See ObservationReachability.
 -}
 module Towers.Skew.Interpretability.Strong where
 

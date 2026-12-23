@@ -32,6 +32,7 @@ open import Towers.Implementation
 open import Towers.Test
 open import Towers.Skew.Slack using (identitySlack)
 open import Towers.Skew.Base
+open import Towers.Appendix.Totality using (TotalObservationReachability)
 import Towers.Skew.Composition as C
 open import Towers.Skew.Interpretability
 

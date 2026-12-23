@@ -25,18 +25,18 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 ### Observing and realizing states and transitions
 
 - [x] [Test](Towers/Test.agda)
-- [x] [Crossability](Towers/Crossability.agda) — Revisit TotalCrossability and totalCrossabilityId.
+- [x] [Crossability](Towers/Crossability.agda)
 - [x] [Return](Towers/Return.agda) — Returning after work Away, including any permitted continuation.
-- [x] [Observability](Towers/Observability.agda) — Revisit TotalObservationReachability.
-- [x] [Realizability](Towers/Realizability.agda) — Revisit TotalRealizationReachability.
+- [x] [Observability](Towers/Observability.agda)
+- [x] [Realizability](Towers/Realizability.agda)
 - [ ] [Composition](Towers/Composition.agda) — When do observability and weak realizability survive ordinary span composition?
 
 ## 2. Skew implementations
 
 ### The bridge and its observation and realization points
 
-- [x] [Skew.Base](Towers/Skew/Base.agda) — Revisit the two totality definitions.
-- [x] [Skew.Composition](Towers/Skew/Composition.agda) — Revisit the totality composition laws.
+- [x] [Skew.Base](Towers/Skew/Base.agda)
+- [x] [Skew.Composition](Towers/Skew/Composition.agda)
 
 ### Slack
 
@@ -73,6 +73,7 @@ Resume at `Progress.Base`. Its definitions have been revised and still need revi
 
 ### Appendix
 
+- [ ] [Appendix.Totality](Towers/Appendix/Totality.agda) — Reach a crossing point from any state, even an unreachable one.
 - [ ] [Appendix.BoundedObservability](Towers/Appendix/BoundedObservability.agda) — Add the two machine costs of observing a straight composite.
 - [ ] [Appendix.EarliestObservation](Towers/Appendix/EarliestObservation.agda) — Observe without ruling out any other observation. Derive split weak interpretability and prove composition.
 - [ ] [Appendix.SkewComparison](Towers/Appendix/SkewComparison.agda) — Complete a skew roundtrip to a regular run by eliminating slack.
