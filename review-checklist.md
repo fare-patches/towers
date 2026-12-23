@@ -19,8 +19,7 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 ### Interpreting concrete runs
 
-- [ ] [Straight.Interpretability](Towers/Straight/Interpretability.agda)
-  Header only — Fix both endpoints in the dancer example. Distinguish mere existence from what can still be recovered.
+- [x] [Straight.Interpretability](Towers/Straight/Interpretability.agda)
 
 ### Observing and realizing states and transitions
 
