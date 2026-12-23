@@ -1,11 +1,15 @@
 {-
-  Once a computation halts, every continuation leaves it halted.
-  We can therefore let a halted machine run far enough to observe
-  it. If machine halting implies program halting at observation
-  points, the resulting roundtrip explains where the program stopped.
+  Once a computation has halted, no continuation can make
+  progress. Otherwise that continuation would itself constitute
+  evidence that the computation was still Running.
 
-  Towers.Straight.Progress asks when we can dispense with that
-  final continuation.
+  A halted machine may nevertheless take further stuttering
+  steps. Observability lets us use such steps to reach an
+  observation point and account for the entire machine run.
+
+  Thus, to establish HaltedSoundness, it suffices to show
+  that whenever the machine has halted at an observation point,
+  the corresponding abstract computation has halted too.
 -}
 module Towers.Progress.Properties where
 
@@ -74,10 +78,11 @@ module _ {ℓ} where
     ... | trip@(o , _ , k , _ , _) =
       trip , (λ p → stop (_ , k , p)) , agree o (haltedAfter C DC k stop)
 
-    -- The bridge laws suffice even if the machine halted
-    -- somewhere we could not cross.
-    runningPreservation→haltedSoundness : {S : Test C} → Skew.Observability I S →
-      OnBridge.ProgressPreservation → OnBridge.RunningPreservation → HaltedSoundness S
-    runningPreservation→haltedSoundness {S} obs preserve keep =
-      haltedSound {S} obs λ o → ProgressLaws.haltedAt bridgeSpan DA DC preserve
-        (ProgressLaws.runningPreservation→progressRealizable bridgeSpan DA keep) (observeAt o)
+    -- At the observation point, any remaining program work would
+    -- give us a bridge run that advances the program and hence the
+    -- machine. That contradicts the machine having halted.
+    progressRealizability→haltedSoundness : {S : Test C} → Skew.Observability I S →
+      OnBridge.ProgressPreservation → OnBridge.ProgressRealizability → HaltedSoundness S
+    progressRealizability→haltedSoundness {S} obs preserve advance =
+      haltedSound {S} obs λ o →
+        ProgressLaws.haltedAt bridgeSpan DA DC preserve advance (observeAt o)

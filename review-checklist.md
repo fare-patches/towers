@@ -53,14 +53,13 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 ## 3. Additional properties (deferred)
 
-Resume at `Progress.Properties`.
+Resume at `Straight.Progress`.
 
 ### Progress, traces and liveness
 
 - [x] [Progress.Base](Towers/Progress/Base.agda)
 - [x] [Progress.Measure](Towers/Progress/Measure.agda) — Numeric and atomic thresholds.
-- [ ] [Progress.Properties](Towers/Progress/Properties.agda)
-  Header — Make Observability explicit. Consider moving SkewHalting to Skew.Progress.
+- [x] [Progress.Properties](Towers/Progress/Properties.agda)
 - [ ] [Straight.Progress](Towers/Straight/Progress.agda) — Exact halting and progress laws for straight implementations.
 - [x] [Progress](Towers/Progress.agda)
 - [ ] [Straight.Liveness.Base](Towers/Straight/Liveness/Base.agda)
