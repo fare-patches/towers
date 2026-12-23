@@ -16,7 +16,6 @@ with additional reviews by Claude Opus 5.5 then 5.6.
 
 I have fully reviewed the core development files as of v2, but
 I have so far left the clankers loose on the Appendix, Examples and Experiments.
-See the [review checklist](review-checklist.md) for the status of each file.
 
 I am proud of the structure of the theory, its core constructions and their presentation.
 Even then, my attention is limited, and I may have may failed to look into enough detail

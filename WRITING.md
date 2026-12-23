@@ -54,20 +54,10 @@ from necessity, and sufficient conditions from necessary ones. Don't
 quietly assume an operational protocol that the formalism leaves
 unspecified.
 
-### Example
-
-[Skew.Interpretability](Towers/Skew/Interpretability.agda) requires us
-to interpret only roundtrips from realization to observation. Yet all
-six variants of interpretability still compose. The header explains
-why the lower layer's answer, together with the slack at both ends,
-gives the upper layer exactly the kind of roundtrip it can interpret.
-
-The individual grades of interpretability are explained where they
-are defined.
-
 ## Name and explain constructions where they appear
 
 Name public operations for what they do in a computation.
+Try to fit in the existing lexicon and not needlessly introduce new words.
 Give the categorical name in a comment beside the construction.
 Introduce the general abstraction into the proof when it makes the proof easier to
 follow or lets several results share an argument.
@@ -125,18 +115,6 @@ we start and return. Away is where we do the requested work.
 For example, a debugger can run machine code and return to the
 source program, or run a source statement in an interpreter and
 resume the machine. State which side is Home before explaining a trip.
-
-In [Crossability](Towers/Crossability.agda), a `Crossing` accounts for
-the requested transition itself. A `Trip` also allows a continuation.
-In [Return](Towers/Return.agda), the caller supplies the departure point
-and the transition away. We choose a return point and a continuation
-that passes the test. The bridge must account for the whole trip.
-
-Use `converseSpan` to exchange the roles of a straight implementation.
-For a [skew implementation](Towers/Skew/Base.agda), `Observe` departs
-from a realization point and returns to an observation point.
-`Realize` exchanges their roles. Time still runs forward. Check which
-hypotheses hold in the new direction.
 
 Use Abstract and Concrete when the distinction matters. For example,
 [strong step realizability](Towers/Straight/Realizability.agda) asks how to
