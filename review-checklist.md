@@ -51,9 +51,9 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 - [x] [Straight.AsSkew](Towers/Straight/AsSkew.agda)
 
-## 3. Additional properties (deferred)
+## 3. Additional properties
 
-Resume at `Straight.Liveness`. The ordinary liveness simplification changed `Liveness.Base`, `Trace`, `Atomic`, `Bounds` and their re-export after review. Check `PrefixOf` alongside `afterAdvance` in `Straight.Liveness`.
+Core review complete. Optional reading starts with `Appendix.ObservationEmbedding`.
 
 ### Progress, traces and liveness
 
@@ -67,7 +67,7 @@ Resume at `Straight.Liveness`. The ordinary liveness simplification changed `Liv
 - [x] [Liveness.Bounds](Towers/Liveness/Bounds.agda) — Bounds on step liveness and progress.
 - [x] [Liveness](Towers/Liveness.agda) — Shared interface for a bridge and its starting points.
 - [x] [Skew.Liveness](Towers/Skew/Liveness.agda) — Bounded and uniform liveness for the skew stack.
-- [ ] [Straight.Liveness](Towers/Straight/Liveness.agda) — Straight composition and skew stacking with a lower layer live from every bridge state.
+- [x] [Straight.Liveness](Towers/Straight/Liveness.agda) — Straight composition and skew stacking with a lower layer live from bridge states reachable from realization points.
 
 ## 4. Optional reading
 

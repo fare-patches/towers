@@ -1,19 +1,23 @@
 {-
   StrongStepLiveness composes when the two layers agree on
-  what counts as an intermediate step. Each time the lower layer
-  completes one such step, we can invoke it again. The upper layer
-  thus sees an execution made of the very steps it expects.
+  what counts as an intermediate step. The upper layer may
+  need many such steps to accomplish one abstract step.
+  We invoke its guarantee once and the lower guarantee as
+  many times as needed.
 
-  For StrongLiveness the lower layer may report any intermediate
-  progress. The upper layer must accept those transitions as steps,
-  even if they group several intermediate instructions together.
-  The lower layer may also leave concrete slack if we only ask for
-  ordinary Liveness of the straight composite.
+  For ordinary Liveness of the straight composite, the lower
+  layer may leave concrete slack. The upper layer must still
+  account for abstract progress at an intermediate boundary
+  supplied by the lower layer.
 
-  With ordinary Liveness in both layers, the upper layer may
-  account for only part of an intermediate transition. The layers
-  may never synchronize again (Examples.Parity). Skew composition
-  lets us keep the outstanding intermediate work in the bridge.
+  Ordinary Liveness of both layers alone does not suffice.
+  In Towers.Examples.Parity, layersLive and exactFails show
+  that even a strongly live lower layer can skip every later
+  safe point of the upper layer.
+
+  Skew composition lets us keep the intervening work as slack.
+  To supply further intermediate progress, the lower layer need
+  only be live at bridge states reachable from a realization point.
 -}
 module Towers.Straight.Liveness where
 
@@ -36,6 +40,7 @@ open import Towers.Liveness public
 open ProgressMeasure using (moreThan)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C) where
+  -- Every bridge state is a possible departure in a straight implementation.
   open FromPoints I (λ x → x) public
 
 open Progress using (isProgress; transˡ)
@@ -73,6 +78,7 @@ private
         Σ[ z ∈ Category.ob C ] Σ[ f ∈ C [ c , z ] ] Σ[ e ∈ C [ y , z ] ]
           T f × (d ⋆ f ≡ k ⋆ e)
 
+      -- At departure the entire advance d is still outstanding.
       initial : Whole (Category.id C)
       initial = c , Category.id C , d , root , ⋆IdR d ∙ sym (⋆IdL d)
 
@@ -90,12 +96,6 @@ private
         ((y , z) , s ⋆ e) , ((g , f) ,
           eq ∙ cong (_⋆ e) p ∙ ⋆Assoc (concreteTransition g) s e) , tf , pg
 
-  -- The lower layer must be able to start again at every bridge state.
-  lowerLive : ∀ {ℓ} {M C : Computation {ℓ}} (L : Bridge M C)
-    (Q : Progress M ℓ) (R : Progress C ℓ) →
-    Liveness L Q R → StrongLiveness (withSlack L) Q (isProgress R)
-  lowerLive L Q R lo ((y , c) , d) = afterAdvance L (λ z → z) Q R lo y c d
-
   module _ {ℓ} {A M C : Computation {ℓ}} (U : StraightImplementation A M)
            (L : StraightImplementation M C)
            (P : Test A) (Q : Test M) (R : Test C) where
@@ -105,6 +105,8 @@ private
     -- A transition from the lower interpretation may start at a state
     -- only path-equal to the initial concrete state of the upper layer.
     module At (x : VU.B.ob) where
+      -- Keep the upper run and its intermediate transition viewed
+      -- from the lower starting state m. The path p relates the two starts.
       Result : ∀ {m} → VU.concreteState x ≡ m → AcceptablePrefixes M m → Type ℓ
       Result {m} p T =
         Σ[ u ∈ VU.B.ob ] Σ[ h ∈ VU.B.Hom[ x , u ] ]
@@ -112,10 +114,13 @@ private
           PathP (λ i → M [ p i , VU.concreteState u ]) (VU.concreteTransition h) v ×
           T v × P (VU.abstractTransition h)
 
+      -- When the starts coincide, use the upper projection directly.
       exact : (T : AcceptablePrefixes M (VU.concreteState x)) →
         Accomplishment U P x T → Result refl T
       exact T (u , h , t , ph) = u , h , VU.concreteTransition h , refl , t , ph
 
+      -- Transport the accomplishment along the equality of starting
+      -- states supplied by straight composition.
       strong : StrongStepLivenessAt U P Q x → ∀ {m} (p : VU.concreteState x ≡ m)
         (T : AcceptablePrefixes M m) → T (Category.id M) → Productive M _ Q T →
         Result p T
@@ -127,7 +132,7 @@ private
     -- for an acceptable concrete prefix in T. To extend it by one
     -- intermediate step, apply the lower guarantee to the remaining
     -- concrete execution (Tail). This makes S productive.
-    module IntermediateFutures (x : VL.B.ob)
+    module IntermediatePrefixes (x : VL.B.ob)
       (T : AcceptablePrefixes C (VL.concreteState x))
       (root : T (Category.id C))
       (next : Productive C _ R T) where
@@ -135,30 +140,40 @@ private
       -- Use equality of endpoint/transition pairs so we can transport the
       -- upper bridge evidence without assuming it is unique.
       Arr = Σ[ m ∈ Category.ob M ] M [ F ⟅ x ⟆ , m ]
+      -- Project a lower bridge run to the intermediate run seen above.
       image : (y : VL.B.ob) → VL.B.Hom[ x , y ] → Arr
       image y f = F ⟅ y ⟆ , Functor.F-hom F {x} {y} f
 
+      -- An intermediate prefix carries the lower run that produced it.
       S : AcceptablePrefixes M (F ⟅ x ⟆)
       S {m} u = Σ[ y ∈ VL.B.ob ] Σ[ f ∈ VL.B.Hom[ x , y ] ]
         T (VL.concreteTransition f) × (image y f ≡ (m , u))
 
+      -- The empty lower run projects to the empty run on both sides.
       start : S (Category.id M)
       start = x , Category.id VL.B ,
         subst T (sym (Functor.F-id VL.concreteLeg {x})) root ,
          (λ i → _ , Functor.F-id F {x} i)
 
+      -- After f, admit precisely the continuations that keep the
+      -- whole concrete run in T.
       Tail : (y : VL.B.ob) → VL.B.Hom[ x , y ] →
         AcceptablePrefixes C (VL.concreteState y)
       Tail y f g = T (VL.concreteTransition f ⋆⟨ C ⟩ g)
 
+      -- An acceptable run can be continued by the empty transition.
       here : ∀ y f → T (VL.concreteTransition f) → Tail y f (Category.id C)
       here y f = subst T (sym (Category.⋆IdR C (VL.concreteTransition f)))
 
+      -- Extend the whole run using productivity of T, then regroup
+      -- the last step with the continuation.
       more : ∀ y f → Productive C _ R (Tail y f)
       more y f g t with next (VL.concreteTransition f ⋆⟨ C ⟩ g) t
       ... | z , h , rh , th = z , h , rh ,
         subst T (Category.⋆Assoc C (VL.concreteTransition f) g h) th
 
+      -- Ask for another intermediate step starting at the end of f.
+      -- Appending its bridge run keeps the new prefix in S.
       step : (∀ y f → T (VL.concreteTransition f) → Accomplishment L Q y (Tail y f)) →
         Productive M _ Q S
       step hit u (y , f , tf , eq) with hit y f tf
@@ -167,6 +182,7 @@ private
           (z , (f ⋆⟨ VL.B ⟩ g) , subst T (sym (Functor.F-seq VL.concreteLeg f g)) tg ,
             (λ i → _ , Functor.F-seq F {x} {y} {z} f g i)))
         where
+        -- Transport the extension together with its new endpoint.
         Extend : Arr → Type ℓ
         Extend (m , v) = Σ[ n ∈ Category.ob M ] Σ[ w ∈ M [ m , n ] ]
           Q w × S (v ⋆⟨ M ⟩ w)
@@ -181,15 +197,16 @@ private
           e (λ i → eq (~ i) .snd)) ,
         tg , ph
 
-    -- Only the lower layer needs to restart. The upper guarantee
-    -- is used once, at the given starting point.
+    -- The upper guarantee is used once. Each subsequent request to
+    -- the lower layer comes with the run from x to its new start y.
     composeAt : (u : VU.B.ob) (x : VL.B.ob) (p : VU.concreteState u ≡ VL.abstractState x) →
-      StrongStepLivenessAt U P Q u → StrongStepLiveness L Q R →
+      StrongStepLivenessAt U P Q u →
+      ((y : VL.B.ob) → VL.B.Hom[ x , y ] → StrongStepLivenessAt L Q R y) →
       StrongStepLivenessAt (U I⋆ L) P R ((u , x) , p)
     composeAt u x p hi lo T root next =
       finish u p (At.strong u hi p S start
-        (step λ y f tf → lo y (Tail y f) (here y f tf) (more y f)))
-      where open IntermediateFutures x T root next
+        (step λ y f tf → lo y f (Tail y f) (here y f tf) (more y f)))
+      where open IntermediatePrefixes x T root next
 
 module _ {ℓ} {A M C : Computation {ℓ}} (U : StraightImplementation A M)
          (L : StraightImplementation M C)
@@ -199,7 +216,7 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : StraightImplementation A M)
   strongStepLivenessCompose :
     StrongStepLiveness U P Q → StrongStepLiveness L Q R →
     StrongStepLiveness (U I⋆ L) P R
-  strongStepLivenessCompose hi lo ((u , x) , p) = composeAt U L P Q R u x p (hi u) lo
+  strongStepLivenessCompose hi lo ((u , x) , p) = composeAt U L P Q R u x p (hi u) (λ y _ → lo y)
 
 module _ {ℓ} {A M C : Computation {ℓ}} (U : StraightImplementation A M)
          (L : StraightImplementation M C)
@@ -211,26 +228,23 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : StraightImplementation A M)
     StrongLiveness (U I⋆ L) P R
   stronglyLiveCompose = strongStepLivenessCompose U L (isProgress P) (isProgress Q)
 
-  -- Carry the concrete slack in the lower layer during the proof,
-  -- then put it back on the composite.
+  -- The lower layer may run ahead concretely. The upper layer must
+  -- match a whole intermediate prefix so the two bridge runs compose.
+  -- See Towers.Examples.Parity.exactFails for failure without this match.
   liveCompose : (R : Progress C ℓ) →
     StrongLiveness U P (isProgress Q) → Liveness L Q R → Liveness (U I⋆ L) P R
   liveCompose R hi lo ((u , x) , p) T root more =
     finish (composeAt U (withSlack L) (isProgress P) (isProgress Q) (isProgress R)
       u ((x , Bridge.concreteState L x) , Category.id C) p (hi u)
-      (lowerLive L Q R lo) T root more)
+      (λ { ((y , c) , d) _ → afterAdvance L (λ z → z) Q R lo y c d }) T root more)
     where
+    -- Return the lower layer’s outstanding concrete work as slack
+    -- after the composite accomplishment.
     finish : Accomplishment (U I⋆ withSlack L) (isProgress P)
       ((u , ((x , Bridge.concreteState L x) , Category.id C)) , p) T →
       Accomplishment (U I⋆ L) (isProgress P) ((u , x) , p) (PrefixOf C _ T)
     finish (((w , ((z , b) , s)) , path) , ((h , ((g , f) , low)) , match) , tf , ph) =
       ((w , z) , path) , ((h , g) , match) , (b , f , s , tf , sym (Category.⋆IdL C f) ∙ low) , ph
-
-module _ {ℓ} (C : Computation {ℓ}) (Q : Progress C ℓ) where
-  -- Any progressing transition serves as its own first step.
-  liveId : Liveness (idImpl C) Q Q
-  liveId = strong→live (idImpl C) Q Q (isProgress Q)
-    (λ f p → _ , f , Category.id C , p , sym (Category.⋆IdR C f)) (stronglyLiveId C Q)
 
 module _ {ℓ} (C : Computation {ℓ}) where
   -- The final boundary already accounts for the entire measured run.
@@ -244,14 +258,25 @@ module _ {ℓ} (C : Computation {ℓ}) where
     BoundedLiveness (idImpl C) Q Q
   boundedLiveId Q x f q = _ , f , Category.id C , sym (Category.⋆IdR C f) , q
 
+  -- The first concrete prefix meeting Q also meets the abstract goal.
+  liveId : (Q : Progress C ℓ) → Liveness (idImpl C) Q Q
+  liveId Q = stepBound→live (idImpl C) Q Q (boundedLiveId Q)
+
   -- Every goal keeps its own bound.
   uniformLiveId : (Q : ℕ → Progress C ℓ) →
     UniformLiveness (idImpl C) Q Q
   uniformLiveId Q n = n , boundedLiveId (Q n)
 
--- For the skew stack the upper layer need only be live from its
--- realization points. The lower layer must be live from every
--- bridge state, as it is for a live straight implementation.
+module _ {ℓ} {M C : Computation {ℓ}} (L : SkewImplementation M C) where
+  open SkewImplementation L
+
+  -- Keep the run from the original realization point. Its endpoint
+  -- may serve as the start of another liveness argument even if it
+  -- offers no interface for realizing a new intermediate request.
+  reached : (Σ[ r ∈ R.ob ] Σ[ y ∈ B.ob ] B.Hom[ realizeAt r , y ]) → B.ob
+  reached (_ , y , _) = y
+
+-- Skew composition can retain intermediate slack as well.
 module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
          (L : SkewImplementation M C) (up down : Test M) where
   private
@@ -260,17 +285,23 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
     open Stack U L up down
     open CospanMaps M using (companion; companionCompanion)
 
+  -- Invoke the upper layer at its realization point. Each time it
+  -- needs another intermediate step, the lower bridge run identifies
+  -- a reachable state at which we can apply the lower guarantee again.
   stackLiveness :
     (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) →
-    Skew.Liveness U P Q → Liveness L.bridgeSpan Q R →
+    Skew.Liveness U P Q → From.Liveness L.bridgeSpan (reached L) Q R →
     Skew.Liveness stack P R
   stackLiveness P Q R hi lo (rL , rU , d , ok) T root more =
     finish (composeAt (withSlack U.bridgeSpan)
       (withSlack L.bridgeSpan) (isProgress P) (isProgress Q) (isProgress R)
       ((U.realizeAt rU , L.R.abstractState rL) , d) ((L.realizeAt rL , L.R.concreteState rL) , Category.id C)
       refl (afterAdvance U.bridgeSpan U.realizeAt P Q hi rU (L.R.abstractState rL) d)
-      (lowerLive L.bridgeSpan Q R lo) T root more)
+      (λ { ((y , c) , e) ((g , _) , _) →
+        afterAdvance L.bridgeSpan (reached L) Q R lo (rL , y , g) c e }) T root more)
     where
+    -- Keep intermediate slack in the stacked bridge and return the
+    -- remaining concrete work as slack after the abstract progress.
     finish : Accomplishment (withSlack U.bridgeSpan I⋆ withSlack L.bridgeSpan) (isProgress P)
       ((((U.realizeAt rU , L.R.abstractState rL) , d) ,
         ((L.realizeAt rL , L.R.concreteState rL) , Category.id C)) , refl) T →
