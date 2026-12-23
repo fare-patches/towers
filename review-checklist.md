@@ -40,7 +40,7 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 ### Interpretability
 
-- [ ] [Skew.Interpretability.Strong](Towers/Skew/Interpretability/Strong.agda) — Includes UniqueNextObservation and its composition law.
+- [x] [Skew.Interpretability.Strong](Towers/Skew/Interpretability/Strong.agda)
 - [ ] [Skew.Interpretability](Towers/Skew/Interpretability.agda) — Restrict to R → O, then check which hypotheses composition uses.
 
 ### Public interface
