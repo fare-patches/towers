@@ -34,7 +34,7 @@ open import Towers.Experiments.Independent.BoundedSpotTrips
 open import Towers.Straight.Base
 open import Towers.Straight.Realizability using (weaklyRealizableId)
 open import Towers.Straight.Return using (returnableId)
-open import Towers.Test using (Test)
+open import Towers.Test using (Test; undoable)
 open import Towers.Experiments.Independent.SpotTrip
 open import Towers.Appendix.Totality using (TotalObservationReachability)
 open import Towers.Examples.Fixtures.Return using (Bottom)
@@ -107,6 +107,11 @@ private
 
   notify : Test Events
   notify f = f ≡ false
+
+-- We are already back at the original state. No subsequent
+-- transition can erase the notification from the run.
+notificationNotUndoable : undoable Events {tt} {tt} false → ⊥
+notificationNotUndoable (g , eq) = true≢false (sym eq)
 
 -- The state is unchanged. An ordinary return can faithfully report
 -- the notification if both budgets permit it.

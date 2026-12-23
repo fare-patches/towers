@@ -25,10 +25,21 @@ module _ {ℓ} where
 
   module _ (X : Computation {ℓ}) (D : Progress X ℓ) where
     open Progress D
+    -- If we can make progress after f, we could already make progress
+    -- before it. Apply this and haltedAfter in both directions when
+    -- the two states are mutually reachable.
+    runningBefore : ∀ {x y} → X [ x , y ] → Running y → Running x
+    runningBefore f (z , g , p) = z , f ⋆⟨ X ⟩ g , transˡ f g p
+
     -- Following a transition from a halted state still leaves us halted.
     haltedAfter : ∀ {x y} → X [ x , y ] → Halted x → Halted y
-    haltedAfter f stop (z , g , adv) =
-      stop (z , (f ⋆⟨ X ⟩ g) , transˡ f g adv)
+    haltedAfter f stop running = stop (runningBefore f running)
+
+    -- Any progress made on the way to the observation point would
+    -- still count after undoing the advance, even though we did nothing.
+    undoableStutters : ∀ {x y} (f : X [ x , y ]) → undoable X f → isStuttering f
+    undoableStutters f (g , eq) p =
+      idIsNotProgress (subst isProgress eq (transʳ f g p))
 
   module ProgressLaws {A C : Computation {ℓ}} (I : Bridge A C)
     (DA : Progress A ℓ) where

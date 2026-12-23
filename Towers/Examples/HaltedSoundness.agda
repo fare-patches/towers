@@ -1,12 +1,13 @@
 {-
   What can we conclude when the concrete computation stops?
-  Three examples separate halted soundness from running
+  These examples separate halted soundness from running
   preservation, liveness and the ability to translate transitions
   between represented states.
 
   First the concrete computation stops where we cannot observe
-  it, although no abstract progress was required. Then a machine
-  can keep ticking forever without advancing the abstract state.
+  it, although no abstract progress was required. Even an undoable
+  detour to a safe point need not make the halt itself safe.
+  A machine can keep ticking forever without advancing the abstract state.
   Its halted soundness guarantee is vacuous because it never stops.
 
   Finally a machine represents only an unset flag. Every transition
@@ -27,6 +28,8 @@ open import Towers.Examples.Fixtures.Return
 open import Towers.Straight.Base
 import Cubical.Categories.Span as S
 open import Towers.Progress
+open import Towers.Test using (undoable)
+open import Towers.Straight.Observability using (Observability)
 open import Towers.Straight.Progress using (module StraightProgress)
 
 private
@@ -56,6 +59,18 @@ preservesRunning _ (_ , _ , ())
 unobservableStop : Composite.HaltedSoundness → ⊥
 unobservableStop sound = invisible (sound start {true} (λ _ → tt)
   (λ { (_ , _ , (n , _)) → n tt }) .fst)
+
+-- The upper layer alone can clear the flag to observe and then
+-- restore it. Neither change counts as progress in Middle.
+observeAndUndo : Observability upper (λ {x} {y} → undoable Middle {x} {y})
+observeAndUndo x f =
+  (false , tt) , (λ _ → tt) , (λ _ → tt) , ((λ _ → tt) , refl) , refl
+
+-- The set flag is reachable and halted, yet only a clear flag is safe.
+haltedOutsideSafePoints :
+  StraightProgress.HaltedObservable upper abstractMotion abstractMotion → ⊥
+haltedOutsideSafePoints safe with safe (false , tt) {true} (λ _ → tt) (λ { (_ , _ , p) → p })
+... | (y , v) , q = subst Visible q v
 
 -- The concrete event is always enabled, so halted soundness holds
 -- vacuously. Its abstract effect is always the identity.

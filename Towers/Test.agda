@@ -43,6 +43,26 @@ module _ {ℓ} where
   noSlack C {x} {y} f =
     Σ[ p ∈ y ≡ x ] PathP (λ i → C [ x , p i ]) f (Category.id C)
 
+  -- We may advance to observe, provided we can then undo the advance.
+  -- Returning to the original state alone could leave a visible effect.
+  -- We only need the identity in the order in which we take the steps.
+  undoable : (C : Computation {ℓ}) → Test C
+  undoable C {x} {y} f = Σ[ g ∈ C [ y , x ] ] (f ⋆⟨ C ⟩ g) ≡ Category.id C
+
+  noSlack→undoable : (C : Computation {ℓ}) → ∀ {x y} (f : C [ x , y ]) →
+    noSlack C f → undoable C f
+  noSlack→undoable C {x} f (p , q) =
+    transport (λ i → undoable C {x} {p (~ i)} (q (~ i)))
+      (Category.id C , Category.⋆IdR C (Category.id C))
+
+  -- Inserting the observation detour after any prefix preserves
+  -- everything the computation records about that prefix.
+  undoRestoresRun : (C : Computation {ℓ}) → ∀ {x y z}
+    (p : C [ x , y ]) (f : C [ y , z ]) (u : undoable C f) →
+    ((p ⋆⟨ C ⟩ f) ⋆⟨ C ⟩ fst u) ≡ p
+  undoRestoresRun C p f (g , eq) = Category.⋆Assoc C p f g ∙
+    cong (λ k → p ⋆⟨ C ⟩ k) eq ∙ Category.⋆IdR C p
+
   -- A transition passes within cost n if its cost is at most n.
   within : {C : Computation {ℓ}} → (∀ {x y} → C [ x , y ] → ℕ) → ℕ → Test C
   within cost n f = Lift ℓ (cost f ≤ n)
@@ -77,6 +97,12 @@ module _ {ℓ} {C : Computation {ℓ}} where
   -- The same test applies to both parts and to the whole, as with no I/O.
   ClosureUnderComposition : Test C → Type ℓ
   ClosureUnderComposition S = ComposableTests S S S
+
+  -- Undo the steps in reverse order.
+  undoableCompose : ClosureUnderComposition (undoable C)
+  undoableCompose f g (r , eq) u =
+    (fst u ⋆⟨ C ⟩ r) , sym (Category.⋆Assoc C (f ⋆⟨ C ⟩ g) (fst u) r) ∙
+    cong (λ k → k ⋆⟨ C ⟩ r) (undoRestoresRun C f g u) ∙ eq
 
 module _ {ℓ} where
 
