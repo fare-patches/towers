@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 version=2.8.0
-revision=0e213c019387833394c4f13da09932ae84188e91
+revision=70b59ad27b096d40e5b2d1b29c06798d790ecf69
 compiler=env/agda-$version-linux-x86_64
 cubical=env/cubical-$revision
 mkdir -p env
@@ -38,7 +38,7 @@ fi
 
 if [[ ! -d $cubical ]]; then
   download "https://codeload.github.com/fare-patches/cubical/tar.gz/$revision" \
-    b4f43ddbed9705b5c0e828d5374a84883ef5fe602f8265c05db39cc1ae124e71
+    4dc976a68153f66964db734edd0efc72d169cc1afdbc1764c383a0701be9bec1
   mkdir "$tmp/cubical"
   tar -xzf "$tmp/archive" --strip-components=1 -C "$tmp/cubical"
   test -f "$tmp/cubical/cubical.agda-lib"
