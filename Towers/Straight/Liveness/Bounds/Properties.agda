@@ -159,7 +159,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     ((w , z) , e) , ((h , g) , square) , s , eq , p
 
   uniformLiveCompose :
-    (F : Thresholds A) (G : Thresholds M) (H : Thresholds C) →
+    (F : ℕ → Progress A ℓ) (G : ℕ → Progress M ℓ) (H : ℕ → Progress C ℓ) →
     UniformLiveness U F G → UniformLiveness L G H →
     UniformLiveness (commaCompose U L) F H
   uniformLiveCompose F G H hi lo n with hi n

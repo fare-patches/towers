@@ -54,9 +54,10 @@ module _ {ℓ} where
     -- In a straight bridge both endpoints range over all bridge states.
     BoundedLiveness = SkewBoundedLiveness (fromStraight I)
 
-    -- A bound for each demanded abstract threshold. Thresholds can
-    -- come from lengths or from factorization counts.
-    UniformLiveness : Thresholds A → Thresholds C → Type ℓ
+    -- For each abstract goal P n, find a concrete threshold Q m
+    -- that suffices to reach it. The proof needs no ordering of
+    -- the goals or thresholds by their indices.
+    UniformLiveness : (ℕ → Progress A ℓ) → (ℕ → Progress C ℓ) → Type ℓ
     UniformLiveness P Q = (n : ℕ) → Σ[ m ∈ ℕ ] BoundedLiveness (P n) (Q m)
 
     -- The chosen observable prefix must occur at an actual segment boundary.

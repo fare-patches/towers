@@ -1,16 +1,23 @@
 {-
-  Has this run done at least n + 1 units of work?
+  We can measure progress by how much work a computation
+  has accomplished. Each positive threshold gives us a
+  corresponding notion of Progress.
 
   Sometimes we can compute a number, such as a byte count.
-  Sometimes we can exhibit n + 1 occurrences of a chosen step
-  in a decomposition of the run. Either gives a progress test
-  at each positive threshold. Extending a run at either end
-  must preserve the evidence that it passed the threshold.
+  Sometimes we can exhibit a decomposition of the transition
+  containing at least n occurrences of some chosen atomic event.
 
-  A decomposition need not determine a numerical count. If
-  sending the same notification twice has the same effect as
-  sending it once, that effect admits decompositions with
-  arbitrarily many sends. See Examples.HaltedSoundness.
+  In either case, extending the computation at either end
+  must preserve whatever progress we have already established.
+
+  In particular, no decomposition of an identity transition
+  may contain a counted event, lest doing nothing count
+  as progress.
+
+  A single transition may admit decompositions containing
+  arbitrarily many counted events. For instance, sending the
+  same notification twice may have the same effect as sending
+  it once. See Examples.HaltedSoundness.
 -}
 module Towers.Progress.Measure where
 
@@ -25,11 +32,6 @@ open import Cubical.Categories.Category
 open import Towers.Bridge
 open import Towers.Progress.Base using (Progress)
 
--- The interface used by uniform liveness. Each threshold is
--- independent. No assumption of additivity or a largest count.
-Thresholds : ∀ {ℓ} → Computation {ℓ} → Type (ℓ-suc ℓ)
-Thresholds {ℓ} C = ℕ → Progress C ℓ
-
 -- A numerical measure gives thresholds by comparing with a bound.
 record ProgressMeasure {ℓ} (C : Computation {ℓ}) : Type ℓ where
   no-eta-equality
@@ -42,7 +44,7 @@ record ProgressMeasure {ℓ} (C : Computation {ℓ}) : Type ℓ where
       measure d ≤ measure (d ⋆⟨ C ⟩ f)
 
   -- Index zero asks for at least one unit, as in atomicProgress.
-  atLeast : Thresholds C
+  atLeast : ℕ → Progress C ℓ
   atLeast n .Progress.isProgress f = Lift ℓ (suc n ≤ measure f)
   atLeast n .Progress.idIsNotProgress {x} p =
     ¬-<-zero (subst (suc n ≤_) (measureId {x}) (lower p))
@@ -92,7 +94,7 @@ module _ {ℓ} (C : Computation {ℓ}) (atomic : Test C) where
   -- Zero includes every identity. For positive thresholds it suffices
   -- to exclude even one occurrence in any factorization of an identity.
   atomicProgress : (∀ {x} → ContainsAtLeast 1 (C.id {x}) → ⊥) →
-    Thresholds C
+    ℕ → Progress C ℓ
   atomicProgress exclude n .Progress.isProgress = ContainsAtLeast (suc n)
   atomicProgress exclude n .Progress.idIsNotProgress
     (a , b , p , g , q , _ , step , eq) =
