@@ -1,5 +1,11 @@
 {-
-  Can we carry out a request made at Home by doing the work Away?
+  Crossability lets us carry out a request made at Home
+  by doing the work Away.
+
+  The caller supplies a departure point and a transition at Home
+  that passes the test P. We choose an arrival point and a bridge
+  transition that does exactly what was requested at Home.
+  The work done Away must pass the test Q.
 
   A crossing point is a place where we can switch computations.
   It generalizes the familiar safe point of a straight implementation.
@@ -10,17 +16,10 @@
   In a skew implementation, either crossing may take extra work.
   We may have to advance the program to explain what the machine
   did, or advance the machine to carry out a program request.
-  When stacking layers, we may even have to advance both accounts
-  of the middle computation to reach a common future.
 
   The two computations may never synchronize at all. Yet by comparing
   whole runs between crossing points, we can still recognize that
   they implement the same computation.
-
-  The caller supplies a departure point and a transition at Home
-  that passes the test P. Crossability lets us choose an arrival
-  point and a bridge transition that does exactly what was requested
-  at Home. The work done Away must pass the test Q.
 
   We may first have to reach a departure point. For instance, we
   may have to finish a database transaction before we can switch.

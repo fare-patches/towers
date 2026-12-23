@@ -24,8 +24,7 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 ### Observing and realizing states and transitions
 
 - [x] [Test](Towers/Test.agda)
-- [ ] [Crossability](Towers/Crossability.agda)
-  Header only — Introduce the request and the two tests earlier.
+- [x] [Crossability](Towers/Crossability.agda)
 - [ ] [Return](Towers/Return.agda) — Returning after work Away, including any permitted continuation.
   Header only — Lead with what we can account for on returning Home.
 - [ ] [Straight.Return](Towers/Straight/Return.agda)
