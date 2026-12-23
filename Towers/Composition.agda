@@ -22,8 +22,6 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Path using (compPathP-diagonal)
 open import Cubical.Data.Sigma
 open import Cubical.Data.Unit using (tt*)
-open import Cubical.Data.Nat using (ℕ; _+_)
-open import Cubical.Data.Nat.Order using (_≤_)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
@@ -98,23 +96,3 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       ◁ (λ i → (move i ⋆⟨ M ⟩ d) ⋆⟨ M ⟩ suffix (~ i)) ▷
       (cong (λ a → a ⋆⟨ M ⟩ VL.abstractTransition l) (sym overshoot) ∙
        sym (VL.abstractLeg .F-seq g l))
-
-module _ {ℓ} where
-  -- Only the two suffixes contribute to the cost after interruption.
-  module _ {A M C : Computation {ℓ}} (U : Implementation A M)
-    (L : Implementation M C) (cost : ∀ {x y} → C [ x , y ] → ℕ) where
-    private
-      budget = within {C = C} cost
-
-    boundedObservableCompose :
-      (subadditive : ∀ {x y z} (s : C [ x , y ]) (t : C [ y , z ]) →
-        cost (s ⋆⟨ C ⟩ t) ≤ cost s + cost t) →
-      (isSimpleM : Test M) (r l : ℕ) →
-      Observability U isSimpleM →
-      Observability L (budget r) →
-      StrongRealizability L isSimpleM (budget l) →
-      Observability (U I⋆ L) (budget (r + l))
-    boundedObservableCompose subadditive isSimpleM r l =
-      observableCompose U L {isSimpleM} {isSimpleM}
-        {budget r} {budget l} {budget (r + l)} (λ _ p → p)
-        (withinCompose {C = C} cost subadditive r l)

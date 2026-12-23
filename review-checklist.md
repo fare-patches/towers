@@ -73,6 +73,7 @@ Resume at `Progress.Base`. Its definitions have been revised and still need revi
 
 ### Appendix
 
+- [ ] [Appendix.BoundedObservability](Towers/Appendix/BoundedObservability.agda) — Add the two machine costs of observing a straight composite.
 - [ ] [Appendix.SkewComparison](Towers/Appendix/SkewComparison.agda) — Complete a skew roundtrip to a regular run by eliminating slack.
 - [ ] [Appendix.SlackSpan](Towers/Appendix/SlackSpan.agda) — Include the advance to a crossing point in the span.
 
