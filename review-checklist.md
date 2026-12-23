@@ -12,7 +12,7 @@ import comes earlier in the list. Sections 3 and 4 can wait.
 ### The bridge and its two views
 
 - [x] [Journey](Towers/Journey.agda)
-- [ ] [Bridge](Towers/Bridge.agda)
+- [x] [Bridge](Towers/Bridge.agda)
 - [ ] [Straight.Base](Towers/Straight/Base.agda)
   Header — Say that we can resume at the same bridge state.
 
