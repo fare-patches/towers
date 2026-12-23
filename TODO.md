@@ -71,6 +71,11 @@ too, but they can wait until after the core review.
   resume at the same bridge state without advancing either computation?
   Check what it takes to stop at the first event of interest when
   `StrongLiveness` supplies some progressing boundary.
+  Prove what lets us alternate abstract and concrete execution, and
+  identify any extra hypotheses. If these operations justify a separate
+  `Straight` API, keep `StraightImplementation` definitionally equal to
+  `Implementation` and move [Composition](Towers/Composition.agda) to
+  `Towers/Straight/Composition.agda`.
 
 - [ ] When can an observer stand by an earlier choice? Suppose two
   overlapping writes set a register to 1 and 2. Either order may explain
