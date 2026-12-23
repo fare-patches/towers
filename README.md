@@ -100,29 +100,6 @@ For these, I developed a vocabulary in terms of home computation, away computati
 trips that are goings from home to away and comings from away to home,
 excursions into the away computation, and roundtrips that come back after an excursion.
 
-### Liveness in a tower
-
-[Liveness](Towers/Liveness/Base.agda) promises one abstract accomplishment
-per departure if the concrete computation keeps making progress.
-In a straight implementation, every bridge state is a possible departure.
-In a skew implementation, the resulting bridge state need not be a realization
-point from which we can ask for progress again.
-
-Suppose a hundred intermediate instructions suffice for one abstract instruction.
-If the lower layer eventually accomplishes those hundred instructions,
-the stack eventually accomplishes the abstract instruction, however long it takes.
-This is [`stackBoundedOverLive`](Towers/Skew/Liveness.agda).
-If the upper layer supplies a bound for each abstract goal and the lower layer
-eventually meets each requested bound, `stackUniformOverLive` gives liveness
-for each abstract goal separately.
-
-Without an upper bound, `stackLiveness` asks the lower layer for liveness
-at every bridge state reachable from a realization point.
-It gives the stack liveness from its realization points.
-We can use that result directly as the upper premise of `stackLiveness`
-or the lower premise of `stackBoundedOverLive`. To use it as the lower
-premise of `stackLiveness`, we still have to establish liveness at reachable states.
-
 ### Witnesses and Metaprogramming
 
 These theories and proofs are developed in Cubical Agda, a system that leverages the
