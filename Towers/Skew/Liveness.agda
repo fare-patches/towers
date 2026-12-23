@@ -2,16 +2,16 @@
   BoundedLiveness and UniformLiveness compose for skew
   implementations without any additional hypotheses.
 
-  Suppose the upper implementation requires a hundred
-  intermediate instructions to accomplish one abstract
-  instruction. If the lower implementation guarantees
-  those hundred intermediate instructions within a million
-  concrete instructions, the composite inherits that bound.
+  Suppose a hundred intermediate instructions suffice for
+  one abstract instruction. If the lower layer eventually
+  accomplishes those hundred instructions, the stack eventually
+  accomplishes the abstract instruction. If a million concrete
+  instructions suffice below, the stack inherits that bound.
 
-  With a bound above, ordinary Liveness below suffices for
-  ordinary Liveness of the stack. If neither layer supplies
-  a bound, stackLiveness asks the lower layer for progress
-  again at each reachable bridge state.
+  Without an upper bound, stackLiveness uses a stronger lower
+  guarantee. The lower layer must supply progress from every
+  bridge state reachable from a realization point. The stack
+  promises progress from its realization points.
 -}
 module Towers.Skew.Liveness where
 
@@ -40,9 +40,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- so we may be unable to invoke the same guarantee there.
   open FromPoints bridgeSpan realizeAt public
 
-  -- Keep the run from the original realization point. Its endpoint
-  -- may serve as the start of another liveness argument even if it
-  -- offers no interface for realizing a new intermediate request.
+  -- reached selects the endpoint of a bridge run from a realization
+  -- point. This endpoint can serve as a departure for liveness even
+  -- when it cannot serve as a realization point.
   reached : (Σ[ r ∈ R.ob ] Σ[ y ∈ B.ob ] B.Hom[ realizeAt r , y ]) → B.ob
   reached (_ , y , _) = y
 
@@ -72,14 +72,18 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       (((w , v) , L.abstractState v) , companion t .snd) ,
       (((h , g) , cell .fst) , cell .snd) , tf , p
       where
+      -- The factorization in M makes the two runs compatible
+      -- with the initial slack d and the final slack t.
       cell = Iso.inv (companionCompanion d t (U.concreteTransition h) (L.abstractTransition g)) middle
 
-  -- If R suffices for Q and Q suffices for P, then R suffices for P.
+  -- When concrete work R suffices for intermediate progress Q and
+  -- Q suffices for abstract progress P, the stack guarantees P within R.
   stackBoundedLiveness :
     (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) →
     BoundedLiveness U P Q → BoundedLiveness L Q R →
     BoundedLiveness stack P R
-  -- Keep the concrete slack after the lower accomplishment.
+  -- Take T to consist of prefixes of f. The lower layer supplies
+  -- one such prefix and applyBound preserves its remaining slack.
   stackBoundedLiveness P Q R hi lo r f rf with lo (r .fst) f rf
   ... | v , g , e , eq , q with applyBound {P} {Q} hi r
     (λ {y} k → Σ[ s ∈ C [ y , _ ] ] f ≡ (k ⋆⟨ C ⟩ s)) (v , g , (e , eq) , q)
@@ -97,8 +101,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   ... | m , u with lo m
   ... | k , l = k , stackBoundedLiveness (F n) (G m) (H k) u l
 
-  -- A bound above lets us use ordinary liveness below, even when
-  -- the lower layer can make no promise about how long Q will take.
+  -- If Q suffices for P, the stack eventually accomplishes P whenever
+  -- the lower layer eventually accomplishes Q. No concrete bound is needed.
   stackBoundedOverLive :
     (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) →
     BoundedLiveness U P Q → Liveness L Q R → Liveness stack P R
@@ -106,8 +110,9 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   stackBoundedOverLive P Q R hi lo r T root more =
     applyBound {P} {Q} hi r (PrefixOf C _ T) (lo (r .fst) T root more)
 
-  -- The stack eventually accomplishes each requested amount of
-  -- abstract progress, with no bound on the concrete work required.
+  -- If the lower layer eventually meets each intermediate bound,
+  -- the stack is live for each abstract goal separately. The goals
+  -- need not all be met by a single bridge run.
   stackUniformOverLive :
     (F : ℕ → Progress A ℓ) (G : ℕ → Progress M ℓ) (R : Progress C ℓ) →
     UniformLiveness U F G → ((m : ℕ) → Liveness L (G m) R) →
@@ -119,7 +124,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   -- With no bound above, liveness at reachable lower bridge states
   -- suffices for liveness from the stack's realization points.
   -- The result can serve as the upper premise of stackLiveness again.
-  -- Using it below requires a separate guarantee at reachable states.
+  -- As a lower premise it suffices for stackBoundedOverLive.
+  -- Using it below in stackLiveness requires the stronger guarantee.
   stackLiveness :
     (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) →
     Liveness U P Q → From.Liveness L.bridgeSpan (reached L) Q R →
@@ -134,8 +140,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       (λ { ((y , c) , e) ((g , _) , _) →
         afterAdvance L.bridgeSpan (reached L) Q R lo (rL , y , g) c e }) T root more)
     where
-    -- Keep intermediate slack in the stacked bridge and return the
-    -- remaining concrete work as slack after the abstract progress.
+    -- An accomplishment on the two bridges with slack gives a run
+    -- of the skew stack accounting for a prefix of the concrete work.
     finish : Accomplishment (composeSpan (withSlack U.bridgeSpan) (withSlack L.bridgeSpan)) (isProgress P)
       ((((U.realizeAt rU , L.R.abstractState rL) , d) ,
         ((L.realizeAt rL , L.R.concreteState rL) , Category.id C)) , refl) T →
@@ -148,6 +154,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       let t , square = subst (λ a → Σ[ t ∈ M [ U.concreteState w , a .fst ] ]
             (d ⋆⟨ M ⟩ a .snd) ≡ (U.concreteTransition h ⋆⟨ M ⟩ t))
             (λ i → path i , match i) (e , upper)
+          -- The square justifies pairing h and g in the stacked bridge.
           cell = Iso.inv (companionCompanion d t (U.concreteTransition h)
             (L.abstractTransition g)) square
       in (((w , z) , L.abstractState z) , companion t .snd) ,

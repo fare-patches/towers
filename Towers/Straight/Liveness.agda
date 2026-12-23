@@ -1,14 +1,8 @@
 {-
   StrongStepLiveness composes when the two layers agree on
-  what counts as an intermediate step. The upper layer may
-  need many such steps to accomplish one abstract step.
-  We invoke its guarantee once and the lower guarantee as
-  many times as needed.
-
-  For ordinary Liveness of the straight composite, the lower
-  layer may leave concrete slack. The upper layer must still
-  account for abstract progress at an intermediate boundary
-  supplied by the lower layer.
+  what counts as an intermediate step. For ordinary Liveness
+  of the straight composite, the lower layer may leave concrete
+  slack if the upper layer guarantees StrongLiveness.
 
   Ordinary Liveness of both layers alone does not suffice.
   In Towers.Examples.Parity, layersLive and exactFails show
@@ -46,7 +40,7 @@ module _ {ℓ} (X : Computation {ℓ}) where
 module _ {ℓ} {A M C : Computation {ℓ}} (U : StraightImplementation A M)
          (L : StraightImplementation M C)
          (P : Test A) (Q : Test M) (R : Test C) where
-  -- An R-step execution eventually accomplishes P when both layers
+  -- Every infinite run of R-steps eventually accomplishes P when both layers
   -- agree on the intermediate step Q.
   strongStepLivenessCompose :
     StrongStepLiveness U P Q → StrongStepLiveness L Q R →
@@ -62,6 +56,7 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : StraightImplementation A M)
   stronglyLiveCompose : (R : Test C) →
     StrongLiveness U P (isProgress Q) → StrongLiveness L Q R →
     StrongLiveness (U I⋆ L) P R
+  -- Take abstract and intermediate progress as the two step tests.
   stronglyLiveCompose = strongStepLivenessCompose U L (isProgress P) (isProgress Q)
 
   -- StrongLiveness above and ordinary Liveness below suffice for
@@ -76,11 +71,13 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : StraightImplementation A M)
       u ((x , Bridge.concreteState L x) , Category.id C) p (hi u)
       (λ { ((y , c) , d) _ → afterAdvance L (λ z → z) Q R lo y c d }) T root more)
     where
-    -- Return the lower layer’s outstanding concrete work as slack
-    -- after the composite accomplishment.
+    -- An accomplishment with slack in the lower bridge gives an
+    -- accomplishment on a prefix of the original concrete execution.
     finish : Accomplishment (U I⋆ withSlack L) (isProgress P)
       ((u , ((x , Bridge.concreteState L x) , Category.id C)) , p) T →
       Accomplishment (U I⋆ L) (isProgress P) ((u , x) , p) (PrefixOf C _ T)
+    -- The lower run starts with no advance. Its final slack s is
+    -- exactly the suffix left over after the composite bridge run.
     finish (((w , ((z , b) , s)) , path) , ((h , ((g , f) , low)) , match) , tf , ph) =
       ((w , z) , path) , ((h , g) , match) , (b , f , s , tf , sym (Category.⋆IdL C f) ∙ low) , ph
 
@@ -97,8 +94,9 @@ module _ {ℓ} (C : Computation {ℓ}) where
     BoundedLiveness (idImpl C) Q Q
   boundedLiveId Q x f q = _ , f , Category.id C , sym (Category.⋆IdR C f) , q
 
-  -- The first concrete prefix meeting Q also meets the abstract goal.
+  -- The identity is live for any shared notion of progress Q.
   liveId : (Q : Progress C ℓ) → Liveness (idImpl C) Q Q
+  -- One progressing concrete step meets the identity bound.
   liveId Q = stepBound→live (idImpl C) Q Q (boundedLiveId Q)
 
   -- Every goal keeps its own bound.

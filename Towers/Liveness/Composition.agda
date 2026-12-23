@@ -1,12 +1,11 @@
 {-
-  To establish liveness through two layers, the upper layer may
-  need many intermediate steps to accomplish one abstract step.
-  The lower layer must therefore keep supplying steps from the
-  bridge states it reaches.
+  A guarantee of one intermediate step can suffice for an abstract
+  accomplishment that takes many such steps, provided the lower
+  layer offers the same guarantee wherever its bridge run ends.
 
-  Both straight and skew composition use this argument. When a
-  concrete computation runs ahead, the bridge can record the
-  outstanding work as slack.
+  Both straight and skew implementations use this composition
+  theorem. We also show that liveness still accounts for progress
+  since departure when the concrete computation has run ahead.
 -}
 module Towers.Liveness.Composition where
 
@@ -23,10 +22,11 @@ open import Towers.Liveness.Base
 open import Towers.Liveness.Progress using (Progress)
 open Progress using (isProgress; transˡ)
 
--- Composition may invoke a layer after its concrete computation
--- has already advanced by d. The comma span records d at the start
--- and the remaining slack at the end. It is local to the proof.
+-- A state of withSlack pairs a bridge state with the concrete
+-- advance beyond it. A run accounts for the old advance and fresh
+-- concrete work by a bridge run followed by the remaining slack.
 withSlack : ∀ {ℓ} {A C : Computation {ℓ}} → Bridge A C → Bridge A C
+-- The identity span supplies the actual concrete state at each end.
 withSlack {C = C} I = commaCompose I (idSpan C)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
@@ -44,8 +44,11 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
   -- counts as progress from departure.
   afterAdvance live r c d T root more = finish (live r Whole initial next)
     where
+    -- x is the concrete state before the advance d to c.
     x = concreteState (depart r)
-    -- A prefix k of the whole run leaves e outstanding at boundary f.
+
+    -- The supplied prefixes f start at c. Whole also admits earlier
+    -- prefixes k from x, including those ending partway through d.
     Whole : AcceptablePrefixes C x
     Whole {y} k =
       Σ[ z ∈ Category.ob C ] Σ[ f ∈ C [ c , z ] ] Σ[ e ∈ C [ y , z ] ]
@@ -106,18 +109,19 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : Bridge A M)
         Productive M _ Q T → Result p T)
         (λ T r n → exact T (hi T r n))
 
-    -- Each member of S keeps the lower bridge run that accounts
-    -- for an acceptable concrete prefix in T. To extend it by one
-    -- intermediate step, apply the lower guarantee to the remaining
-    -- concrete execution (Tail). This makes S productive.
+    -- From the concrete execution T, collect the intermediate prefixes
+    -- the upper layer can use. Each retains the lower run that produced it.
     module IntermediatePrefixes (x : VL.B.ob)
       (T : AcceptablePrefixes C (VL.concreteState x))
       (root : T (Category.id C))
       (next : Productive C _ R T) where
+      -- The lower layer's abstract leg projects into the intermediate computation.
       F = VL.abstractLeg
-      -- Use equality of endpoint/transition pairs so we can transport the
-      -- upper bridge evidence without assuming it is unique.
+
+      -- Keep an intermediate run together with its endpoint so that
+      -- changing the endpoint also transports the run.
       Arr = Σ[ m ∈ Category.ob M ] M [ F ⟅ x ⟆ , m ]
+
       -- Project a lower bridge run to the intermediate run seen above.
       image : (y : VL.B.ob) → VL.B.Hom[ x , y ] → Arr
       image y f = F ⟅ y ⟆ , Functor.F-hom F {x} {y} f
@@ -161,7 +165,7 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : Bridge A M)
           (z , (f ⋆⟨ VL.B ⟩ g) , subst T (sym (Functor.F-seq VL.concreteLeg f g)) tg ,
             (λ i → _ , Functor.F-seq F {x} {y} {z} f g i)))
         where
-        -- Transport the extension together with its new endpoint.
+        -- An extension consists of a Q-step and the resulting prefix in S.
         Extend : Arr → Type ℓ
         Extend (m , v) = Σ[ n ∈ Category.ob M ] Σ[ w ∈ M [ m , n ] ]
           Q w × S (v ⋆⟨ M ⟩ w)
@@ -176,7 +180,7 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : Bridge A M)
           e (λ i → eq (~ i) .snd)) ,
         tg , ph
 
-  -- The composite accomplishes P on an execution of R-steps if the
+  -- The composite accomplishes P on every infinite run of R-steps if the
   -- upper layer accomplishes P on Q-steps and the lower layer can
   -- supply another Q-step at every bridge state reachable from x.
   composeAt : (u : VU.B.ob) (x : VL.B.ob) (p : VU.concreteState u ≡ VL.abstractState x) →
