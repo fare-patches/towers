@@ -22,6 +22,8 @@ open import Cubical.Foundations.Path using (compPathP-diagonal)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
+open import Cubical.Categories.Span.Base using (idSpan)
+open import Cubical.Categories.Span.Comma using (commaCompose)
 open import Towers.Straight.Base
 open import Cubical.Data.Nat using (ℕ)
 open import Cubical.Categories.Span.Cospan using (module CospanMaps)
@@ -36,7 +38,7 @@ open ProgressMeasure using (moreThan)
 module _ {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C) where
   open FromPoints I (λ x → x) public
 
-open Progress using (isProgress)
+open Progress using (isProgress; transˡ)
 
 module _ {ℓ} (X : Computation {ℓ}) where
   -- The first progressing step suffices for the identity.
@@ -45,6 +47,55 @@ module _ {ℓ} (X : Computation {ℓ}) where
   ... | y , g , pg , tg = y , g , subst T (Category.⋆IdL X g) tg , pg
 
 private
+  -- Composition may invoke a layer after its concrete computation
+  -- has already advanced by d. The comma span records d at the start
+  -- and the remaining slack at the end. It is local to the proof.
+  withSlack : ∀ {ℓ} {A C : Computation {ℓ}} → Bridge A C → Bridge A C
+  withSlack {C = C} I = commaCompose I (idSpan C)
+
+  module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
+           {D : Type ℓ} (depart : D → Bridge.B.ob I)
+           (P : Progress A ℓ) (Q : Progress C ℓ) where
+    open Bridge I
+    open Category C using (_⋆_; ⋆IdL; ⋆IdR; ⋆Assoc)
+
+    -- Any progress after d also counts from departure. We can therefore
+    -- use ordinary liveness even when some work is already behind us.
+    afterAdvance : From.Liveness I depart P Q → (r : D) (c : Category.ob C)
+      (d : C [ concreteState (depart r) , c ]) →
+      StrongStepLivenessAt (withSlack I) (isProgress P) (isProgress Q) ((depart r , c) , d)
+    afterAdvance live r c d T root more = finish (live r Whole initial next)
+      where
+      x = concreteState (depart r)
+      -- A prefix k of the whole run leaves e outstanding at boundary f.
+      Whole : AcceptablePrefixes C x
+      Whole {y} k =
+        Σ[ z ∈ Category.ob C ] Σ[ f ∈ C [ c , z ] ] Σ[ e ∈ C [ y , z ] ]
+          T f × (d ⋆ f ≡ k ⋆ e)
+
+      initial : Whole (Category.id C)
+      initial = c , Category.id C , d , root , ⋆IdR d ∙ sym (⋆IdL d)
+
+      -- Include the outstanding e in the next progressing step.
+      next : Productive C x (isProgress Q) Whole
+      next k (z , f , e , tf , eq) with more f tf
+      ... | w , h , q , th =
+        w , e ⋆ h , transˡ Q e h q , w , f ⋆ h , Category.id C , th ,
+        (sym (⋆Assoc d f h) ∙ cong (_⋆ h) eq ∙ ⋆Assoc k e h ∙ sym (⋆IdR _))
+
+      -- Concatenate both pieces of slack after the accomplishment.
+      finish : Accomplishment I (isProgress P) (depart r) (PrefixOf C x Whole) →
+        Accomplishment (withSlack I) (isProgress P) ((depart r , c) , d) T
+      finish (y , g , (_ , k , s , (z , f , e , tf , eq) , p) , pg) =
+        ((y , z) , s ⋆ e) , ((g , f) ,
+          eq ∙ cong (_⋆ e) p ∙ ⋆Assoc (concreteTransition g) s e) , tf , pg
+
+  -- The lower layer must be able to start again at every bridge state.
+  lowerLive : ∀ {ℓ} {M C : Computation {ℓ}} (L : Bridge M C)
+    (Q : Progress M ℓ) (R : Progress C ℓ) →
+    Liveness L Q R → StrongLiveness (withSlack L) Q (isProgress R)
+  lowerLive L Q R lo ((y , c) , d) = afterAdvance L (λ z → z) Q R lo y c d
+
   module _ {ℓ} {A M C : Computation {ℓ}} (U : StraightImplementation A M)
            (L : StraightImplementation M C)
            (P : Test A) (Q : Test M) (R : Test C) where
@@ -164,11 +215,16 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : StraightImplementation A M)
   -- then put it back on the composite.
   liveCompose : (R : Progress C ℓ) →
     StrongLiveness U P (isProgress Q) → Liveness L Q R → Liveness (U I⋆ L) P R
-  liveCompose R hi lo ((((u , x) , p) , c) , r) T root more
-    with composeAt U (From.withSlack L (λ y → y)) (isProgress P) (isProgress Q) (isProgress R) u ((x , c) , r) p
-      (hi u) lo T root more
-  ... | ((w , ((z , b) , s)) , path) , ((h , ((g , f) , low)) , match) , tf , ph =
-    ((((w , z) , path) , b) , s) , ((((h , g) , match) , f) , low) , tf , ph
+  liveCompose R hi lo ((u , x) , p) T root more =
+    finish (composeAt U (withSlack L) (isProgress P) (isProgress Q) (isProgress R)
+      u ((x , Bridge.concreteState L x) , Category.id C) p (hi u)
+      (lowerLive L Q R lo) T root more)
+    where
+    finish : Accomplishment (U I⋆ withSlack L) (isProgress P)
+      ((u , ((x , Bridge.concreteState L x) , Category.id C)) , p) T →
+      Accomplishment (U I⋆ L) (isProgress P) ((u , x) , p) (PrefixOf C _ T)
+    finish (((w , ((z , b) , s)) , path) , ((h , ((g , f) , low)) , match) , tf , ph) =
+      ((w , z) , path) , ((h , g) , match) , (b , f , s , tf , sym (Category.⋆IdL C f) ∙ low) , ph
 
 module _ {ℓ} (C : Computation {ℓ}) (Q : Progress C ℓ) where
   -- Any progressing transition serves as its own first step.
@@ -208,19 +264,26 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
     (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) →
     Skew.Liveness U P Q → Liveness L.bridgeSpan Q R →
     Skew.Liveness stack P R
-  stackLiveness P Q R hi lo (((rL , rU , d , _) , c) , r) T root more
-    with composeAt (From.withSlack U.bridgeSpan U.realizeAt)
-      (From.withSlack L.bridgeSpan (λ y → y)) (isProgress P) (isProgress Q) (isProgress R)
-      ((U.realizeAt rU , L.R.abstractState rL) , d) ((L.realizeAt rL , c) , r)
-      refl (hi ((rU , L.R.abstractState rL) , d)) lo T root more
-  ... | ((((w , m) , e) , ((z , b) , s)) , path) ,
-        ((((h , u) , upper) , ((g , f) , low)) , match) , tf , ph =
-    -- Transport the remaining intermediate work to the endpoint
-    -- reached by the lower layer. That endpoint is our common future.
-    let t , square = subst (λ a → Σ[ t ∈ M [ U.concreteState w , a .fst ] ]
-          (d ⋆⟨ M ⟩ a .snd) ≡ (U.concreteTransition h ⋆⟨ M ⟩ t))
-          (λ i → path i , match i) (e , upper)
-        cell = Iso.inv (companionCompanion d t (U.concreteTransition h)
-          (L.abstractTransition g)) square
-    in (((((w , z) , L.abstractState z) , companion t .snd) , b) , s) ,
-       (((((h , g) , cell .fst) , cell .snd) , f) , low) , tf , ph
+  stackLiveness P Q R hi lo (rL , rU , d , ok) T root more =
+    finish (composeAt (withSlack U.bridgeSpan)
+      (withSlack L.bridgeSpan) (isProgress P) (isProgress Q) (isProgress R)
+      ((U.realizeAt rU , L.R.abstractState rL) , d) ((L.realizeAt rL , L.R.concreteState rL) , Category.id C)
+      refl (afterAdvance U.bridgeSpan U.realizeAt P Q hi rU (L.R.abstractState rL) d)
+      (lowerLive L.bridgeSpan Q R lo) T root more)
+    where
+    finish : Accomplishment (withSlack U.bridgeSpan I⋆ withSlack L.bridgeSpan) (isProgress P)
+      ((((U.realizeAt rU , L.R.abstractState rL) , d) ,
+        ((L.realizeAt rL , L.R.concreteState rL) , Category.id C)) , refl) T →
+      Accomplishment (SkewImplementation.bridgeSpan stack) (isProgress P)
+        (SkewImplementation.realizeAt stack (rL , rU , d , ok)) (PrefixOf C _ T)
+    finish (((((w , m) , e) , ((z , b) , s)) , path) ,
+        ((((h , u) , upper) , ((g , f) , low)) , match) , tf , ph) =
+      -- Transport the remaining intermediate work to the endpoint
+      -- reached by the lower layer. That endpoint is our common future.
+      let t , square = subst (λ a → Σ[ t ∈ M [ U.concreteState w , a .fst ] ]
+            (d ⋆⟨ M ⟩ a .snd) ≡ (U.concreteTransition h ⋆⟨ M ⟩ t))
+            (λ i → path i , match i) (e , upper)
+          cell = Iso.inv (companionCompanion d t (U.concreteTransition h)
+            (L.abstractTransition g)) square
+      in (((w , z) , L.abstractState z) , companion t .snd) ,
+         (((h , g) , cell .fst) , cell .snd) , (b , f , s , tf , sym (Category.⋆IdL C f) ∙ low) , ph

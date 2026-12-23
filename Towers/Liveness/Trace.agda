@@ -89,8 +89,6 @@ module _ {ℓ} {C : Computation {ℓ}} {x : Category.ob C}
     included : ∀ {y} {f : C [ x , y ]} → Occurs trace f → prefixes f
     included {y} {f} = U.included {y} {f}
 
--- The same proof works for either choice of starting points,
--- including starts that carry outstanding concrete work.
 module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
          (P : Test A) (Q : Test C) (x : Bridge.B.ob I) where
   open Bridge I
@@ -143,14 +141,18 @@ module TracesFrom {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
   strongTraceLiveness P = strongStepTraceLiveness (isProgress P)
 
   module _ (P : Progress A ℓ) (Q : Progress C ℓ) where
-    -- The trace starts after a possibly empty concrete run from departure.
-    -- Each new step must make concrete progress.
+    -- The trace starts at departure. Abstract progress may occur
+    -- partway through one of its concrete steps.
     TraceLiveness : Type ℓ
-    TraceLiveness = (s : Start) → TraceLivenessAt withSlack (isProgress P) (isProgress Q) (start s)
+    TraceLiveness = (r : D) (t : Trace C (Bridge.concreteState I (depart r)) (isProgress Q)) →
+      Accomplishment I (isProgress P) (depart r) (PrefixOf C _ (Occurs t))
 
-    -- Apply traceAt to the bridge with slack. In either formulation,
-    -- abstract progress may already have occurred before the trace began
-    -- or partway through a step. The remaining concrete work is slack.
+    -- Transfer the occurrence of the supplied boundary. The bridge
+    -- run and the slack leading to that boundary stay the same.
     traceLiveness : (Liveness P Q → TraceLiveness) × (TraceLiveness → Liveness P Q)
-    traceLiveness .fst live s = fst (traceAt withSlack (isProgress P) (isProgress Q) (start s)) (live s)
-    traceLiveness .snd live s = snd (traceAt withSlack (isProgress P) (isProgress Q) (start s)) (live s)
+    traceLiveness .fst live r t = live r (Occurs t) (occursId t) (productiveTrace t)
+    traceLiveness .snd live r T root next =
+      let module U = Unfold {C = C} {x = Bridge.concreteState I (depart r)}
+                       {stepTest = isProgress Q} T root next
+          y , g , (z , f , e , occurrence , eq) , p = live r U.trace
+      in y , g , (z , f , e , U.included occurrence , eq) , p

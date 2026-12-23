@@ -11,7 +11,7 @@ open import Towers.Liveness.Bounds public
 
 module FromPoints {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
          {D : Type ℓ} (depart : D → Bridge.B.ob I) where
-  open From I depart public hiding (withSlack; Start; start)
+  open From I depart public
   open TracesFrom I depart public
   open AtomicFrom I depart public
   open BoundsFrom I depart public

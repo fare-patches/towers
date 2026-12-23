@@ -125,9 +125,9 @@ open import Towers.Straight.Liveness using (Liveness)
 
 -- The family containing every transition can always take another event.
 spinIsNotLive : Liveness spin strict event → ⊥
-spinIsNotLive live with live ((tt , tt) , true) (λ _ → Unit) tt
+spinIsNotLive live with live tt (λ _ → Unit) tt
                      (λ _ _ → tt , false , tick , tt)
-... | _ , _ , _ , _ , progress = progress
+... | _ , _ , _ , (_ , progress) = progress
 
 open import Cubical.Categories.Instances.FullSubcategory
   using (FullSubcategory; FullInclusion)

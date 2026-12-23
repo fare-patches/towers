@@ -53,7 +53,7 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 ## 3. Additional properties (deferred)
 
-Resume at `Skew.Liveness`.
+Resume at `Skew.Liveness`. The ordinary liveness simplification changed `Liveness.Base`, `Trace`, `Atomic`, `Bounds` and their re-export after review. Check `PrefixOf` alongside `afterAdvance` in `Straight.Liveness`.
 
 ### Progress, traces and liveness
 

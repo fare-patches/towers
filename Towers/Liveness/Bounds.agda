@@ -30,7 +30,7 @@ open import Towers.Liveness.Measure using (ProgressMeasure; eventProgress; Conta
 open import Towers.Liveness.Base
 
 open ProgressMeasure using (measure)
-open Progress using (isProgress; transˡ)
+open Progress using (isProgress)
 
 module _ {ℓ} where
 
@@ -168,15 +168,15 @@ module _ {ℓ} where
     boundedStep→boundedStrongLive a c P n advances b r s =
       let y , f , t , p = b r s in y , f , t , advances (abstractTransition f) p
 
-    -- LongEnough supplies fresh work f meeting Q. Include any initial
-    -- advance d before applying the bound from the departure point.
+    -- LongEnough supplies a concrete prefix meeting Q. Apply the bound
+    -- to that prefix and keep the slack after abstract progress.
     boundedLive→live : (P : Progress A ℓ) (Q S : Progress C ℓ) →
       BoundedLiveness P Q →
       LongEnough C S Q → Liveness P S
-    boundedLive→live P Q S live enough ((x , c) , d) T root more
-      with enough c T root more
-    ... | z , f , tf , q with live x (d ⋆⟨ C ⟩ f) (transˡ Q d f q)
-    ... | y , g , e , eq , pg = ((y , z) , e) , ((g , f) , eq) , tf , pg
+    boundedLive→live P Q S live enough x T root more
+      with enough (concreteState (depart x)) T root more
+    ... | z , f , tf , q with live x f q
+    ... | y , g , e , eq , pg = y , g , (z , f , e , tf , eq) , pg
 
     -- When Q itself defines concrete progress, the first progressing
     -- step already meets the bound.

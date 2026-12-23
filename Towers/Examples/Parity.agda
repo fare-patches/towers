@@ -116,11 +116,11 @@ layersLive = upperLive , lowerStrong
 -- From zero the concrete computation can keep advancing by two.
 -- No positive tick can be a safe point of the straight composite.
 exactFails : Liveness (upper I⋆ lower) P R → ⊥
-exactFails live with live (((((0 , tt) , (0 , tt)) , refl) , (0 , tt)) , ≤-refl)
+exactFails live with live (((0 , tt) , (0 , tt)) , refl)
   (λ _ → Unit) tt
   (λ { {n , en} _ _ → (suc (suc n) , en) , ≤-suc ≤-sucℕ , ≤-refl , tt })
-... | (((((zero , _) , _) , _) , _) , _) , _ , _ , p = ¬-<-zero p
-... | (((((suc n , v) , (_ , en)) , e) , _) , _) , _ = disjoint n v (subst Even (sym e) en)
+... | (((zero , _) , _) , _) , _ , _ , p = ¬-<-zero p
+... | (((suc n , v) , (_ , en)) , e) , _ = disjoint n v (subst Even (sym e) en)
 
 open import Towers.Test using (Test; anyTransition)
 open import Towers.Straight.AsSkew using (fromStraight)

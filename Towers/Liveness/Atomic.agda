@@ -41,37 +41,23 @@ module AtomicFrom {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
   -- for the original run, with the suffix as concrete slack.
   strong→live : (P : Progress A ℓ) (Q : Progress C ℓ) (step : Test C) →
     StartsWithStep C step Q → StrongLiveness P step → Liveness P Q
-  strong→live P Q step split strong ((r , c) , d) T root more =
-    finish (strong r Prefix initial next)
+  strong→live P Q step split strong r T root more =
+    strong r (PrefixOf C x T) initial next
     where
-    x = depart r
-    -- The run since departure consists of the initial advance d
-    -- followed by an acceptable f. The prefix g leaves e outstanding.
-    Prefix : AcceptablePrefixes C (concreteState x)
-    Prefix {y} g =
-      Σ[ z ∈ Category.ob C ] Σ[ f ∈ C [ c , z ] ] Σ[ e ∈ C [ y , z ] ]
-        T f × ((d ⋆⟨ C ⟩ f) ≡ (g ⋆⟨ C ⟩ e))
+    x = concreteState (depart r)
 
-    -- Before we expose any steps, all of d is still outstanding.
-    initial : Prefix (Category.id C)
-    initial = c , Category.id C , d , root ,
-      Category.⋆IdR C d ∙ sym (Category.⋆IdL C d)
+    -- The empty prefix leaves no outstanding work.
+    initial : PrefixOf C x T (Category.id C)
+    initial = x , Category.id C , Category.id C , root , sym (Category.⋆IdL C _)
 
     -- We may be unable to split e alone. Productivity supplies fresh
     -- progress h, and prefixing h with e preserves progress. So we
     -- can always split off a step k from their composite.
-    next : Productive C (concreteState x) step Prefix
+    next : Productive C x step (PrefixOf C x T)
     next g (z , f , e , tf , p) with more f tf
     ... | w , h , q , th
       with split (e ⋆⟨ C ⟩ h) (transˡ Q e h q)
     ... | v , k , s , pk , eq =
       v , k , pk , w , (f ⋆⟨ C ⟩ h) , s , th ,
-      (sym (Category.⋆Assoc C d f h) ∙ cong (λ u → u ⋆⟨ C ⟩ h) p ∙
-       Category.⋆Assoc C g e h ∙ cong (λ u → g ⋆⟨ C ⟩ u) eq ∙ sym (Category.⋆Assoc C g k s))
-
-    -- Keep the abstract accomplishment at the exposed boundary.
-    -- The original execution has already advanced beyond it by e.
-    finish : Accomplishment I (isProgress P) x Prefix →
-      Accomplishment withSlack (isProgress P) ((x , c) , d) T
-    finish (y , g , (z , f , e , tf , p) , pg) =
-      ((y , z) , e) , ((g , f) , p) , tf , pg
+      (cong (λ u → u ⋆⟨ C ⟩ h) p ∙ Category.⋆Assoc C g e h ∙
+       cong (λ u → g ⋆⟨ C ⟩ u) eq ∙ sym (Category.⋆Assoc C g k s))

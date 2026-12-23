@@ -22,13 +22,11 @@ module Towers.Liveness.Base where
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
-open import Cubical.Categories.Span.Base using (idSpan)
 open import Towers.Bridge
 open import Towers.Test using (Test)
 open import Towers.Liveness.Progress using (Progress)
-open import Cubical.Categories.Span.Comma
 
-open Progress using (isProgress; transˡ)
+open Progress using (isProgress)
 
 module _ {ℓ} where
   module _ (C : Computation {ℓ}) (x : Category.ob C) where
@@ -37,6 +35,13 @@ module _ {ℓ} where
     -- when several prefixes have the same composite transition.
     AcceptablePrefixes : Type (ℓ-suc ℓ)
     AcceptablePrefixes = ∀ {y} → C [ x , y ] → Type ℓ
+
+    -- A run g may end between supplied boundaries. Keep the supplied
+    -- prefix f and the slack e that takes g to that boundary.
+    PrefixOf : AcceptablePrefixes → AcceptablePrefixes
+    PrefixOf T {y} g =
+      Σ[ z ∈ Category.ob C ] Σ[ f ∈ C [ x , z ] ] Σ[ e ∈ C [ y , z ] ]
+        T f × (f ≡ (g ⋆⟨ C ⟩ e))
 
     -- A productive execution can take another designated step after
     -- every acceptable prefix and still stay within the family.
@@ -93,21 +98,10 @@ module From {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
     let y , f , t , p = hit r T root more
     in y , f , t , advances (abstractTransition f) p
 
-  -- Remember how far the concrete computation has run from r. A transition
-  -- of the comma span accounts for the old slack followed by fresh
-  -- work as a bridge run followed by new slack.
-  withSlack = commaCompose I (idSpan C)
-
-  -- At the start of the liveness argument the concrete computation
-  -- may already have advanced from departure r to state c by d.
-  Start = Σ[ rc ∈ D × Category.ob C ] C [ concreteState (depart (fst rc)) , snd rc ]
-
-  -- Pair the bridge state at departure with that advance.
-  start : Start → Bridge.B.ob withSlack
-  start ((r , c) , d) = ((depart r , c) , d)
-
-  -- If concrete progress continues, some prefix of the whole run
-  -- accounts for abstract progress. It may end between two supplied
-  -- boundaries. The remaining concrete work becomes the new slack.
+  -- Start at departure. If concrete progress continues, some prefix
+  -- accounts for abstract progress. It may end partway through a
+  -- concrete step, leaving the rest of that step as slack.
   Liveness : Progress A ℓ → Progress C ℓ → Type (ℓ-suc ℓ)
-  Liveness P Q = (s : Start) → StrongStepLivenessAt withSlack (isProgress P) (isProgress Q) (start s)
+  Liveness P Q = (r : D) (T : AcceptablePrefixes C (concreteState (depart r))) →
+    T (Category.id C) → Productive C _ (isProgress Q) T →
+    Accomplishment I (isProgress P) (depart r) (PrefixOf C _ T)
