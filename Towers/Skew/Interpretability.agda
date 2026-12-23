@@ -28,7 +28,7 @@ open import Cubical.Categories.Category
 import Cubical.HITs.PropositionalTruncation as PT
 open import Towers.Implementation
 open import Towers.Test using (Test)
-open import Towers.Test public using (identitySlack)
+open import Towers.Test public using (noSlack)
 open import Towers.Skew.Base
 open import Towers.Skew.Composition using (module Stack)
 open import Towers.Skew.Interpretability.Strong public
@@ -110,9 +110,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- realization point even when several lead to the same machine state.
   bridgeStrongInterpretability :
     Ordinary.StrongInterpretability bridgeSpan → isEmbedding observeAt →
-    StrongInterpretability I (identitySlack C)
+    StrongInterpretability I (noSlack C)
   bridgeStrongInterpretability (emb , ff) o =
-    uniqueIdentitySlack I (isEmbedding-∘ {f = concreteState} {h = observeAt} emb o) ,
+    uniqueImmediateObservation I (isEmbedding-∘ {f = concreteState} {h = observeAt} emb o) ,
     bridgeFaithfulInterpretability ff
 
 -- When R and O both use all of B, these definitions agree directly.

@@ -61,25 +61,25 @@ realizationAmbiguous agree = true≢false (agree setFlag changedR refl)
 observationAmbiguous : LeftUnique (S.converseSpan (observe composite)) → ⊥
 observationAmbiguous agree = true≢false (agree changedO unset refl)
 
-strongLayer : StrongInterpretability layer (identitySlack Bottom)
+strongLayer : StrongInterpretability layer (noSlack Bottom)
 strongLayer = strongInterpretabilityId Bottom
 
 -- Keep both ways of resuming at true. If we always observe immediately,
 -- remembering which way we resumed suffices for strong interpretation.
 module ImmediateObservation where
-  stack = Stack.stack layer layer (identitySlack Bottom) any
+  stack = Stack.stack layer layer (noSlack Bottom) any
 
   ambiguousStart : LeftUnique (realize stack) → ⊥
   ambiguousStart agree = true≢false (agree setFlag changedR refl)
 
-  strong : StrongInterpretability stack (identitySlack Bottom)
-  strong = stackStrongInterpretability layer layer (identitySlack Bottom) any
-    (identitySlack Bottom) strongLayer strongLayer
+  strong : StrongInterpretability stack (noSlack Bottom)
+  strong = stackStrongInterpretability layer layer (noSlack Bottom) any
+    (noSlack Bottom) strongLayer strongLayer
 
 -- If we observe the machine immediately, both reports of false are admissible.
-notStrong : StrongInterpretability composite (identitySlack Bottom) → ⊥
+notStrong : StrongInterpretability composite (noSlack Bottom) → ⊥
 notStrong (unique , _) =
-  observationAmbiguous (λ x y p → cong O.abstractState (isEmbedding→Inj (uniqueIdentitySlack→embedding composite unique) x y p))
+  observationAmbiguous (λ x y p → cong O.abstractState (isEmbedding→Inj (uniqueImmediateObservation→embedding composite unique) x y p))
 
 -- The failure goes beyond ambiguity of states.
 -- At concrete true, a change from setFlag to changedR would have

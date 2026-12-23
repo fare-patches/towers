@@ -74,7 +74,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : JourneyPair Home Away) where
   WeakSpotTrip Q S = SpotTrip (λ _ _ h _ → Q h) S
 
   StrongSpotTrip : TransitionCorrespondence I → Test Home → Type ℓ
-  StrongSpotTrip rel Q = SpotTrip (withShortTranslation I rel Q) (identitySlack Away)
+  StrongSpotTrip rel Q = SpotTrip (withShortTranslation I rel Q) (noSlack Away)
 
   -- A pending request needs the same starting state in Away. This
   -- alone says nothing about which effects occurred on the way back.
@@ -92,16 +92,16 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : JourneyPair Home Away) where
   -- If we drop the correspondence, we can always supply the identity
   -- at equal states. This tells us nothing about what h implements.
   sameStateEquiv : (Q : Test Home) →
-    SameStateSpotTrip Q ≃ WeakSpotTrip Q (identitySlack Away)
+    SameStateSpotTrip Q ≃ WeakSpotTrip Q (noSlack Away)
   sameStateEquiv Q = isoToEquiv (iso add forget restore (λ _ → refl))
     where
-    add : SameStateSpotTrip Q → WeakSpotTrip Q (identitySlack Away)
+    add : SameStateSpotTrip Q → WeakSpotTrip Q (noSlack Away)
     add back x =
       let y , p , h , qh = back x
           d , q = identityAlong Away p .fst
       in y , d , (p , (λ i → q (~ i))) , h , qh
 
-    forget : WeakSpotTrip Q (identitySlack Away) → SameStateSpotTrip Q
+    forget : WeakSpotTrip Q (noSlack Away) → SameStateSpotTrip Q
     forget back x =
       let y , _ , (p , _) , h , qh = back x
       in y , p , h , qh

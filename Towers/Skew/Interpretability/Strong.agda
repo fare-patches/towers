@@ -76,7 +76,7 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
 
 module _ {ℓ} {A C : Computation {ℓ}} (S : SkewImplementation A C) where
   open SkewImplementation S using (O)
-  -- With identity slack, keep only the crossing point witness and
+  -- With no slack, keep only the crossing point witness and
   -- the path identifying its concrete state with c. The identity
   -- transported along that path determines the transition and
   -- its evidence together, even if state equality has many proofs.
@@ -86,36 +86,36 @@ module _ {ℓ} {A C : Computation {ℓ}} (S : SkewImplementation A C) where
     obs : ∀ c → Type ℓ
     obs c = Σ[ w ∈ (Σ[ o ∈ O.ob ] O.concreteState o ≡ c) ] idle (w .snd)
 
-  uniqueIdentitySlack : isEmbedding O.concreteState → UniqueNextObservation S (identitySlack C)
-  uniqueIdentitySlack eo c = isPropRetract
-    {A = NextObservation S (identitySlack C) c} {B = obs c}
+  uniqueImmediateObservation : isEmbedding O.concreteState → UniqueNextObservation S (noSlack C)
+  uniqueImmediateObservation eo c = isPropRetract
+    {A = NextObservation S (noSlack C) c} {B = obs c}
     (λ (o , f , p , q) → ((o , p) , f , λ i → q (~ i)))
     (λ ((o , p) , f , q) → o , f , p , λ i → q (~ i))
     (λ _ → refl) (isPropΣ (isEmbedding→hasPropFibers eo c) (λ _ → isPropSinglP))
 
-  -- With identity slack, each observation point over c gives an
+  -- With no slack, each observation point over c gives an
   -- admissible observation from c. A policy requiring further work
   -- may instead rule out all immediate observations at c.
-  uniqueIdentitySlack→embedding :
-    UniqueNextObservation S (identitySlack C) → isEmbedding O.concreteState
-  uniqueIdentitySlack→embedding unique = hasPropFibers→isEmbedding λ c →
-    isPropRetract {A = fiber O.concreteState c} {B = NextObservation S (identitySlack C) c}
+  uniqueImmediateObservation→embedding :
+    UniqueNextObservation S (noSlack C) → isEmbedding O.concreteState
+  uniqueImmediateObservation→embedding unique = hasPropFibers→isEmbedding λ c →
+    isPropRetract {A = fiber O.concreteState c} {B = NextObservation S (noSlack C) c}
       (λ { (o , p) → o , _ , p , λ i → transport-filler
         (λ j → C [ c , p (~ j) ]) (Category.id C) (~ i) })
       (λ { (o , _ , p , _) → o , p }) (λ _ → refl) (unique c)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   -- In a straight implementation every bridge state is an observation
-  -- point, and identity slack adds no further choice.
+  -- point, and noSlack allows only the identity transition.
   simpleStrongInterpretability : Ordinary.StrongInterpretability I ≃
-    StrongInterpretability (fromSimple I) (identitySlack C)
+    StrongInterpretability (fromSimple I) (noSlack C)
   simpleStrongInterpretability = ≃-×
     (propBiimpl→Equiv isPropIsEmbedding (isPropΠ λ _ → isPropIsProp)
-      (uniqueIdentitySlack (fromSimple I)) (uniqueIdentitySlack→embedding (fromSimple I)))
+      (uniqueImmediateObservation (fromSimple I)) (uniqueImmediateObservation→embedding (fromSimple I)))
     (idEquiv _)
 
 strongInterpretabilityId : ∀ {ℓ} (C : Computation {ℓ}) →
-  StrongInterpretability (fromSimple (idImpl C)) (identitySlack C)
+  StrongInterpretability (fromSimple (idImpl C)) (noSlack C)
 strongInterpretabilityId C = equivFun (simpleStrongInterpretability (idImpl C))
   (Ordinary.strongInterpretabilityId {A = C})
 
@@ -126,8 +126,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I
 
   strong→fullEmbedding :
-    StrongInterpretability I (identitySlack C) → isSet B.ob → Ordinary.FullEmbedding O.include
+    StrongInterpretability I (noSlack C) → isSet B.ob → Ordinary.FullEmbedding O.include
   strong→fullEmbedding (unique , _) setB =
     injEmbedding setB (λ {x} {y} q →
-      isEmbedding→Inj (uniqueIdentitySlack→embedding I unique) x y (cong concreteState q)) ,
+      isEmbedding→Inj (uniqueImmediateObservation→embedding I unique) x y (cong concreteState q)) ,
     O.includeFullyFaithful

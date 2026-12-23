@@ -103,7 +103,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   alignedStrongSpotTrip : (Q : Test A) → (∀ {x} → Q (Category.id A {x})) →
     StrongSpotTrip (aligned I) (alignedCorrespondence I) Q
   alignedStrongSpotTrip Q ids =
-    alignedBoundedSpotTrip Q (identitySlack C) ids (refl , refl)
+    alignedBoundedSpotTrip Q (noSlack C) ids (refl , refl)
 
 open TripBudget
 

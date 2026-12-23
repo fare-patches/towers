@@ -58,7 +58,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : JourneyPair Home Away)
   -- The external recovery is now the identity. The original answer
   -- still covers f followed by k.
   storeRecovery : Returnability I rel S →
-    Returnability enriched correspondenceWithSlack (identitySlack Away)
+    Returnability enriched correspondenceWithSlack (noSlack Away)
   storeRecovery travel (((_ , x) , p) , _) {z} f with travel x f
   ... | y , k , sk , h , e =
     (((z , y) , k) , sk) , Category.id Away , (refl , refl) ,
@@ -69,7 +69,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : JourneyPair Home Away)
   -- external recovery d with doing nothing at z. Move the stored
   -- recovery k and its answer back to z together.
   recoverReturnability : (∀ {z} → P (Category.id Home {z})) →
-    Returnability enriched correspondenceWithSlack (identitySlack Away) →
+    Returnability enriched correspondenceWithSlack (noSlack Away) →
     Returnability I rel S
   recoverReturnability ids travel x {z} f
     with travel (Span.crossHere (going I) P ids x) f
@@ -86,7 +86,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : JourneyPair Home Away)
   -- See Counterexamples.IdentityLayer.slackCannotStayIdle.
   spotTrip : {Q T : Test Home} → ComposableTests {C = Home} P Q T →
     BoundedSpotTrip I rel Q S →
-    BoundedSpotTrip enriched correspondenceWithSlack T (identitySlack Away)
+    BoundedSpotTrip enriched correspondenceWithSlack T (noSlack Away)
   spotTrip {Q} {T} join back (((_ , x) , p) , sp)
     with spotTripAfterPrefix I {rel} {P} {Q} {T} {S} join (x , p , sp) back
   ... | (y , k , sk , h , _ , e) , short =
@@ -103,8 +103,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C)
 
   ExactTrips : Type ℓ
   ExactTrips =
-    Observability skew (correspondenceWithSlack I P S up) (identitySlack C) ×
-    Realizability skew (correspondenceWithSlack (reverseSkew I) S P down) (identitySlack A)
+    Observability skew (correspondenceWithSlack I P S up) (noSlack C) ×
+    Realizability skew (correspondenceWithSlack (reverseSkew I) S P down) (noSlack A)
 
   storeBothRecoveries : Observability I up S × Realizability I down P → ExactTrips
   storeBothRecoveries (obs , real) =
@@ -123,12 +123,12 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
          (P : Test Home) (S : Test Away) where
   alignedSpotTripWithSlack : (∀ {z} → S (Category.id Away {z})) →
     BoundedSpotTrip (withSlack (aligned I) P S)
-      (correspondenceWithSlack (aligned I) P S (alignedCorrespondence I)) P (identitySlack Away)
+      (correspondenceWithSlack (aligned I) P S (alignedCorrespondence I)) P (noSlack Away)
   alignedSpotTripWithSlack ids =
-    spotTrip (aligned I) P S (alignedCorrespondence I) {identitySlack Home} {P}
-      join (alignedBoundedSpotTrip I (identitySlack Home) S (refl , refl) ids)
+    spotTrip (aligned I) P S (alignedCorrespondence I) {noSlack Home} {P}
+      join (alignedBoundedSpotTrip I (noSlack Home) S (refl , refl) ids)
     where
-    join : ComposableTests {C = Home} P (identitySlack Home) P
+    join : ComposableTests {C = Home} P (noSlack Home) P
     join {y = y} p h sp (e , q) =
       subst (λ (u : Σ[ b ∈ Category.ob Home ] Home [ y , b ]) →
         P (p ⋆⟨ Home ⟩ u .snd)) (λ i → e (~ i) , q (~ i))

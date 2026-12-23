@@ -80,7 +80,7 @@ private
 
 slackCannotStayIdle : BoundedSpotTripAt enriched
   (correspondenceWithSlack B.composite idle idle flagCorrespondence)
-  idle (identitySlack Bottom) stillChanged → ⊥
+  idle (noSlack Bottom) stillChanged → ⊥
 slackCannotStayIdle ((((_ , (((v , o) , u) , _)) , k) , _) , d , _ , _ , p , _) =
   subst Label (sym p) (u (k (d tt)))
 

@@ -42,8 +42,8 @@ module _ {ℓ} where
   -- The endpoint path is part of the witness. When objects do not form
   -- a set, distinct paths can identify f with the identity, so this test
   -- need not be a proposition.
-  identitySlack : (C : Computation {ℓ}) → Test C
-  identitySlack C {x} {y} f =
+  noSlack : (C : Computation {ℓ}) → Test C
+  noSlack C {x} {y} f =
     Σ[ p ∈ y ≡ x ] PathP (λ i → C [ x , p i ]) f (Category.id C)
 
   -- A transition passes within cost n if its cost is at most n.

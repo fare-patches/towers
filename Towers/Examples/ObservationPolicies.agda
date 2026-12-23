@@ -83,15 +83,15 @@ private
   -- A policy may ask for an unreachable state. Uniqueness suffices.
   fixedPolicy : (choose : Bool → Bool) →
     StrongInterpretability (Stack.composite (policy choose))
-      (identitySlack Bottom)
+      (noSlack Bottom)
   fixedPolicy choose =
     stackStrongInterpretability layer layer (policy choose) now
-      (identitySlack Bottom)
+      (noSlack Bottom)
       (uniquePolicy choose , strongLayer .snd) strongLayer
 
 module ReadNow where
   open Stack now
-  strong : StrongInterpretability composite (identitySlack Bottom)
+  strong : StrongInterpretability composite (noSlack Bottom)
   strong = fixedPolicy (λ x → x)
 
   reportsFalse : report start (stop {false} idle refl) idle ≡ idle
@@ -99,7 +99,7 @@ module ReadNow where
 
 module FinishStore where
   open Stack finish
-  strong : StrongInterpretability composite (identitySlack Bottom)
+  strong : StrongInterpretability composite (noSlack Bottom)
   strong = fixedPolicy (λ _ → true)
 
   reportsTrue : report start (stop {true} setFlag refl) idle ≡ setFlag
@@ -109,7 +109,7 @@ module FinishStore where
 -- work cannot clear the flag to meet this observation policy.
 module RequireClear where
   open Stack (policy (λ _ → false))
-  strong : StrongInterpretability composite (identitySlack Bottom)
+  strong : StrongInterpretability composite (noSlack Bottom)
   strong = fixedPolicy (λ _ → false)
 
   noObservation : (S : Test Bottom) → NextObservation composite S true → ⊥
@@ -137,10 +137,10 @@ module AllowEither where
   ambiguousSlack next =
     true≢false (cong fst (next false (true , setFlag , tt) (false , idle , tt)))
 
-  notStrong : StrongInterpretability composite (identitySlack Bottom) → ⊥
+  notStrong : StrongInterpretability composite (noSlack Bottom) → ⊥
   notStrong (unique , _) =
     true≢false (cong O.abstractState
-      (isEmbedding→Inj (uniqueIdentitySlack→embedding composite unique) finishStore readNow refl))
+      (isEmbedding→Inj (uniqueImmediateObservation→embedding composite unique) finishStore readNow refl))
 
   -- Keep the very same composite, including both observations of false.
   -- Require the machine to finish the store before we observe it.
