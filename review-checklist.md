@@ -53,7 +53,7 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 ## 3. Additional properties (deferred)
 
-Resume at `Liveness.Trace`.
+Resume at `Liveness.Bounds`.
 
 ### Progress, traces and liveness
 
@@ -62,7 +62,7 @@ Resume at `Liveness.Trace`.
 - [x] [Skew.Progress](Towers/Skew/Progress.agda) — Halting with observation slack.
 - [x] [Straight.Progress](Towers/Straight/Progress.agda) — Exact halting and progress laws for straight implementations.
 - [x] [Liveness.Base](Towers/Liveness/Base.agda) — Ordinary and strong liveness from chosen starting points.
-- [ ] [Liveness.Trace](Towers/Liveness/Trace.agda) — Trace characterizations of both guarantees.
+- [x] [Liveness.Trace](Towers/Liveness/Trace.agda) — Trace characterizations of both guarantees.
 - [ ] [Liveness.Bounds](Towers/Liveness/Bounds.agda) — Bounds and when they imply liveness.
 - [ ] [Liveness](Towers/Liveness.agda) — Shared interface for a bridge and its starting points.
 - [ ] [Straight.Liveness](Towers/Straight/Liveness.agda) — Composition when every bridge state permits a restart.
