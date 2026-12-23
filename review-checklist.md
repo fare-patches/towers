@@ -53,7 +53,7 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 ## 3. Additional properties (deferred)
 
-Resume at `Liveness.Atomic` to recheck atomic refinement.
+Resume at `Liveness.Bounds`.
 
 ### Progress, traces and liveness
 
@@ -63,7 +63,7 @@ Resume at `Liveness.Atomic` to recheck atomic refinement.
 - [x] [Straight.Progress](Towers/Straight/Progress.agda) — Exact halting and progress laws for straight implementations.
 - [x] [Liveness.Base](Towers/Liveness/Base.agda) — Step liveness and progress from chosen starting points.
 - [x] [Liveness.Trace](Towers/Liveness/Trace.agda) — Trace characterizations of step liveness and progress.
-- [ ] [Liveness.Atomic](Towers/Liveness/Atomic.agda) — Refine grouped transitions and recover ordinary liveness.
+- [x] [Liveness.Atomic](Towers/Liveness/Atomic.agda) — Recover ordinary liveness by exposing one step at a time.
 - [ ] [Liveness.Bounds](Towers/Liveness/Bounds.agda) — Bounds on step liveness and progress.
 - [x] [Liveness](Towers/Liveness.agda) — Shared interface for a bridge and its starting points.
 - [ ] [Skew.Liveness](Towers/Skew/Liveness.agda) — Bounded and uniform liveness for the skew stack.

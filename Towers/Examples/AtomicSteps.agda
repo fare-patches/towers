@@ -11,7 +11,7 @@
 module Towers.Examples.AtomicSteps where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Data.Nat using (ℕ; zero; suc; _+_; +-suc)
+open import Cubical.Data.Nat using (ℕ; zero; suc; _+_)
 open import Cubical.Data.Nat.Order
 open import Cubical.Data.Sigma
 open import Cubical.Data.Unit using (Unit; tt)
@@ -67,21 +67,13 @@ strong : StrongLiveness impl P one
 strong = step→strong impl (λ {x} {y} → two {x} {y}) one P
   (λ {x} {y} → atomAdvances {x} {y}) singleStep
 
--- The witness k of suc m ≤ n counts the ticks after the first.
-block : (k : ℕ) {m n : ℕ} (f : m ≤ n) → k + suc m ≡ n → Block C one {m} {n} f
-block zero f path = single f path
-block (suc k) {m} {n} f path =
-  let p : suc (suc m) ≤ n
-      p = k , +-suc k (suc m) ∙ path
-      g = ≤-trans ≤-sucℕ p
-  in subst (λ h → Block C one {m} {n} h) (isProp≤ (≤-trans ≤-sucℕ g) f)
-       (first ≤-sucℕ refl (block k {suc m} {n} g (snd p)))
-
-ticks : Decomposes C one Q
-ticks f (k , path) = block k f path
+-- Progress from m to n gives us suc m ≤ n directly. Take the
+-- first tick and leave that proof as the remaining transition.
+firstTick : StartsWithStep C one Q
+firstTick {m} f p = suc m , ≤-sucℕ , p , refl , isProp≤ _ _
 
 live : Liveness impl P Q
-live = strong→live impl P Q one ticks strong
+live = strong→live impl P Q one firstTick strong
 
 -- A productive family containing zero and all the odd boundaries.
 oddOnly : AcceptablePrefixes C 0

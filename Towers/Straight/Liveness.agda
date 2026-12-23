@@ -171,9 +171,10 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : StraightImplementation A M)
     ((((w , z) , path) , b) , s) , ((((h , g) , match) , f) , low) , tf , ph
 
 module _ {ℓ} (C : Computation {ℓ}) (Q : Progress C ℓ) where
+  -- Any progressing transition serves as its own first step.
   liveId : Liveness (idImpl C) Q Q
   liveId = strong→live (idImpl C) Q Q (isProgress Q)
-    (λ f p → single f p) (stronglyLiveId C Q)
+    (λ f p → _ , f , Category.id C , p , sym (Category.⋆IdR C f)) (stronglyLiveId C Q)
 
 module _ {ℓ} (C : Computation {ℓ}) where
   -- The final boundary already accounts for the entire measured run.

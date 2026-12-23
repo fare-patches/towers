@@ -136,8 +136,7 @@ module _ {ℓ} where
     -- decomposition of f may have a different length.
     --
     -- When building a finite prefix of an execution, we start empty
-    -- and append each new step at the end. Liveness.Atomic.Block
-    -- exposes the first step instead, so we can execute it next.
+    -- and append each new step at the end.
     data Segment : ℕ → {y : Category.ob C} → C [ x , y ] → Type ℓ where
       -- Before the first step the accumulated transition is the identity.
       start : Segment zero (Category.id C)
