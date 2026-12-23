@@ -29,7 +29,7 @@ open import Cubical.Categories.Category
 open import Towers.Test
 open import Towers.Crossability using (Departures)
 open import Towers.Skew.Composition using (module Stack)
-open import Towers.Implementation
+open import Towers.Straight.Base
 import Towers.Interpretability as Ordinary
 import Towers.Skew.Base as Skew
 open Skew using (SkewImplementation; fromSimple)
@@ -104,7 +104,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (S : SkewImplementation A C) where
         (λ j → C [ c , p (~ j) ]) (Category.id C) (~ i) })
       (λ { (o , _ , p , _) → o , p }) (λ _ → refl) (unique c)
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C) where
   -- In a straight implementation every bridge state is an observation
   -- point, and noSlack allows only the identity transition.
   simpleStrongInterpretability : Ordinary.StrongInterpretability I ≃

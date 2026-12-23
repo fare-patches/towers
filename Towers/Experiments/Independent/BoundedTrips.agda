@@ -23,7 +23,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Data.Unit using (Unit*; tt*)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
-open import Towers.Implementation
+open import Towers.Straight.Base
 open import Towers.Test
 open import Towers.Experiments.Independent.Pair
 open import Towers.Experiments.Independent.Trips

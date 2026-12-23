@@ -17,7 +17,7 @@ open import Cubical.Data.Empty using (⊥)
 open import Cubical.Data.Sum using (_⊎_; inl; inr)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
-open import Towers.Implementation
+open import Towers.Bridge
 open import Towers.Test
 open import Towers.Straight.Realizability
 open import Towers.Straight.Observability using (Observability)
@@ -27,8 +27,8 @@ open import Towers.Experiments.Parallel.Base
 module _ {ℓ} where
 
   module ComponentLaws {Index : Type ℓ} (A C : Index → Computation {ℓ})
-    (I : (i : Index) → Implementation (A i) (C i)) where
-    private module Part (i : Index) = Implementation (I i)
+    (I : (i : Index) → Bridge (A i) (C i)) where
+    private module Part (i : Index) = Bridge (I i)
     open Components A C I
 
     recover : (Q : (i : Index) → Test (C i)) →

@@ -13,14 +13,14 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Modalities.Family
   using (ModalFamily; identityFamily; propTruncFamily)
 open import Cubical.Modalities.Modality using (Modality)
-open import Towers.Implementation
+open import Towers.Bridge
 open import Cubical.Categories.Functor.Modal using (◯SurjectiveOb; ◯Full)
 open import Towers.Straight.Realizability
   using (Realization; module ModalStrongRealizability)
 
 module Decomposition (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
-                     (I : Implementation A C) where
-  open Implementation I
+                     (I : Bridge A C) where
+  open Bridge I
   open ModalStrongRealizability D I
   open ModalFamily D using (bind; fmap)
   open Modality (ModalFamily.modalityAt D {ℓ}) using (◯)

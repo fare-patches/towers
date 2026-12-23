@@ -18,8 +18,8 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Data.Nat using (ℕ)
 open import Cubical.Categories.Category
-open import Cubical.Categories.Span.Base using (converseSpan)
-open import Towers.Implementation
+open import Cubical.Categories.Span.Base using (converseSpan; idSpan)
+open import Towers.Bridge
 open import Towers.Test
 
 import Towers.Crossability as Cross
@@ -120,11 +120,11 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) where
 -- On either side of the identity bridge, return immediately after f.
 -- The test need only accept doing nothing.
 returnableId : ∀ {ℓ} (X : Computation {ℓ}) (S : Test X) →
-  (∀ {x} → S (Category.id X {x})) → Returnability (idImpl X) S
+  (∀ {x} → S (Category.id X {x})) → Returnability (idSpan X) S
 returnableId X S idle x {z} f = z , f , Category.id X , idle , sym (Category.⋆IdR X f)
 
 -- Require a return in each direction, with a separate test for each.
 ObservabilityAndRealizability : ∀ {ℓ} {A C : Computation {ℓ}} →
-  Implementation A C → Test A → Test C → Type ℓ
+  Bridge A C → Test A → Test C → Type ℓ
 ObservabilityAndRealizability I P S =
   Returnability I S × Returnability (converseSpan I) P

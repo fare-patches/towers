@@ -31,7 +31,7 @@ open import Towers.Experiments.Independent.Pair
 import Towers.Skew.Base as K
 open import Towers.Experiments.Independent.Trips
 open import Towers.Experiments.Independent.BoundedSpotTrips
-open import Towers.Implementation
+open import Towers.Straight.Base
 open import Towers.Straight.Realizability using (weaklyRealizableId)
 open import Towers.Return using (returnableId)
 open import Towers.Test using (Test)

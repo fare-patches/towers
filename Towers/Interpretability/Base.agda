@@ -62,7 +62,7 @@ open import Cubical.Functions.Embedding using (isEmbedding)
 open import Cubical.Categories.Functor.Base using (Functor)
 open import Cubical.Categories.Functor.Modal using (SplitFull)
 open import Cubical.Categories.Span.Relation using (isLocallyLeftUnique)
-open import Towers.Implementation
+open import Towers.Bridge
 
 module _ {ℓ} where
   private variable
@@ -72,28 +72,28 @@ module _ {ℓ} where
   -- given bridge states that projects to it. Fullness says a lift exists.
   -- Compare the existence of a legal sequential account in HerlihyWing1990
   -- §2.2, subject there to real-time order.
-  WeakInterpretability : Implementation A C → Type ℓ
-  WeakInterpretability I = Functor.isFull (Implementation.concreteLeg I)
+  WeakInterpretability : Bridge A C → Type ℓ
+  WeakInterpretability I = Functor.isFull (Bridge.concreteLeg I)
 
   -- Choose a lift for each input. The choice for a whole dance needn't
   -- agree with the composite of the choices for its parts.
-  SplitWeakInterpretability : Implementation A C → Type ℓ
-  SplitWeakInterpretability I = SplitFull (Implementation.concreteLeg I)
+  SplitWeakInterpretability : Bridge A C → Type ℓ
+  SplitWeakInterpretability I = SplitFull (Bridge.concreteLeg I)
 
   -- All lifts agree on the abstract transition, so we can recover it
   -- without choosing a lift.
-  Interpretability : Implementation A C → Type ℓ
+  Interpretability : Bridge A C → Type ℓ
   Interpretability I = WeakInterpretability I × isLocallyLeftUnique I
 
   -- Choose a lift as well. Different transcripts must now describe
   -- the same abstract transition, though they can still differ in detail.
-  SplitInterpretability : Implementation A C → Type ℓ
+  SplitInterpretability : Bridge A C → Type ℓ
   SplitInterpretability I = SplitWeakInterpretability I × isLocallyLeftUnique I
 
   -- The lift itself is unique. Full faithfulness gives us its inverse
   -- on transitions for each pair of bridge states.
-  FaithfulInterpretability : Implementation A C → Type ℓ
-  FaithfulInterpretability I = Functor.isFullyFaithful (Implementation.concreteLeg I)
+  FaithfulInterpretability : Bridge A C → Type ℓ
+  FaithfulInterpretability I = Functor.isFullyFaithful (Bridge.concreteLeg I)
 
   -- A full embedding also lets us recover each state known to be in
   -- the image of the functor.
@@ -104,5 +104,5 @@ module _ {ℓ} where
   -- a partial functor without deciding which concrete states are safe.
   -- See Skew.Interpretability.Strong.simpleStrongInterpretability
   -- for the correspondence with the skew case when no slack is allowed.
-  StrongInterpretability : Implementation A C → Type ℓ
-  StrongInterpretability I = FullEmbedding (Implementation.concreteLeg I)
+  StrongInterpretability : Bridge A C → Type ℓ
+  StrongInterpretability I = FullEmbedding (Bridge.concreteLeg I)

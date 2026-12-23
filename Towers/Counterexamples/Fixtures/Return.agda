@@ -14,7 +14,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Instances.FullSubcategory
   using (FullInclusion; FullSubcategory)
-open import Towers.Implementation
+open import Towers.Straight.Base
 import Cubical.Categories.Span as S
 
 -- The preorder on two objects induced by implication between their labels.
@@ -49,7 +49,7 @@ Visible : Bool → Type₀
 Visible false = Unit
 Visible true = ⊥
 
-lower : Implementation Middle Bottom
+lower : StraightImplementation Middle Bottom
 lower .S.Span.apex = Bottom
 lower .S.Span.right = 𝟙⟨ _ ⟩
 lower .S.Span.left .Functor.F-ob x = x
@@ -57,12 +57,12 @@ lower .S.Span.left .Functor.F-hom _ _ = tt
 lower .S.Span.left .Functor.F-id = refl
 lower .S.Span.left .Functor.F-seq _ _ = refl
 
-upper : Implementation Middle Middle
+upper : StraightImplementation Middle Middle
 upper = S.span (FullSubcategory Middle Visible)
   (FullInclusion _ _) (FullInclusion _ _)
 
 private
-  module VC = Implementation (upper I⋆ lower)
+  module VC = StraightImplementation (upper I⋆ lower)
 
 start : VC.B.ob
 start = ((false , tt) , false) , refl

@@ -15,7 +15,7 @@ open import Cubical.Foundations.Path using (compPathP-diagonal)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
-open import Towers.Implementation
+open import Towers.Straight.Base
 open import Towers.Progress.Base using (Progress)
 open import Cubical.Categories.Span.Comma
 open import Towers.Liveness.Base
@@ -29,12 +29,12 @@ module _ {ℓ} where
     stronglyLiveId P x T i more with more (Category.id X) i
     ... | y , g , pg , tg = y , g , subst T (Category.⋆IdL X g) tg , pg
 
-  module _ {A M C : Computation {ℓ}} (U : Implementation A M)
-           (L : Implementation M C)
+  module _ {A M C : Computation {ℓ}} (U : Bridge A M)
+           (L : Bridge M C)
            (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) where
     private
-      module VU = Implementation U
-      module VL = Implementation L
+      module VU = Bridge U
+      module VL = Bridge L
 
       -- A transition from the lower interpretation may start at a state
       -- only path-equal to the upper concrete source.
@@ -118,11 +118,11 @@ module _ {ℓ} where
       where open ObservedFutures x T root next
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : Implementation A M) (L : Implementation M C)
+         (U : Bridge A M) (L : Bridge M C)
          (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) where
   private
-    module VU = Implementation U
-    module VL = Implementation L
+    module VU = Bridge U
+    module VL = Bridge L
 
   -- The proof for exact boundaries applies to states that already
   -- include the slack. Reattach the middle residual at the matched target.
@@ -141,8 +141,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     in ((((w , z) , end .fst) , b) , s)
        , ((((h , g) , end .snd) , f) , low) , tf , ph
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
-  open Implementation I
+module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C) where
+  open Bridge I
 
   -- Completing the residual preserves progress of the fresh step.
   strong→live : (P : Progress A ℓ) (Q : Progress C ℓ) →

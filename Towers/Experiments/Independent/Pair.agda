@@ -18,7 +18,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Span.Base using (converseSpan)
-open import Towers.Implementation
+open import Towers.Bridge
 
 record JourneyPair {ℓ} (Home Away : Computation {ℓ}) : Type (ℓ-suc ℓ) where
   -- Reversing twice gives the original pair by definitional equality.
@@ -58,9 +58,9 @@ open JourneyPair public renaming (going to realize; coming to observe)
 -- R.concreteState r is where concrete work starts, O.concreteState o
 -- where we read the result. Orient both spans alike to name their legs.
 private
-  module DirectionalCrossing {ℓ} {A C : Computation {ℓ}} (J : Implementation A C) where
-    open Category (Implementation.B J) public
-    open Implementation J public
+  module DirectionalCrossing {ℓ} {A C : Computation {ℓ}} (J : Bridge A C) where
+    open Category (Bridge.B J) public
+    open Bridge J public
 
 module DirectionalSkewView {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C) where
   R O : Computation {ℓ}
@@ -70,7 +70,7 @@ module DirectionalSkewView {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C)
   module O = DirectionalCrossing (converseSpan (observe I))
 
 module _ {ℓ} {A C : Computation {ℓ}} where
-  aligned : Implementation A C → JourneyPair A C
+  aligned : Bridge A C → JourneyPair A C
   aligned I .going = I
   aligned I .coming = converseSpan I
 

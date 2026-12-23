@@ -24,7 +24,7 @@ open import Cubical.Data.Unit using (tt)
 open import Cubical.Data.Bool using (false; true)
 open import Cubical.Data.Sigma
 open import Towers.Counterexamples.Fixtures.Return
-open import Towers.Implementation
+open import Towers.Straight.Base
 import Cubical.Categories.Span as S
 open import Towers.Progress
 open import Towers.Straight.Progress using (module StraightProgress)
@@ -80,7 +80,7 @@ private
   tick : Progress.isProgress event {tt} {tt} false
   tick = containsStep Events (λ f → f ≡ false) {tt} {tt} false refl
 
-  spin : Implementation Bottom Events
+  spin : StraightImplementation Bottom Events
   spin .S.Span.apex = Events
   spin .S.Span.right = 𝟙⟨ Events ⟩
   spin .S.Span.left .Functor.F-ob _ = false
@@ -123,12 +123,12 @@ open import Cubical.Foundations.Equiv using (idEquiv)
 module StoppedMachine where
   stopped = FullSubcategory Bottom Visible
 
-  stuck : Implementation Bottom stopped
+  stuck : StraightImplementation Bottom stopped
   stuck = S.span stopped (FullInclusion _ _) (𝟙⟨ stopped ⟩)
 
 open StoppedMachine
 
-stuckFullyFaithful : Functor.isFullyFaithful (Implementation.concreteLeg stuck)
+stuckFullyFaithful : Functor.isFullyFaithful (StraightImplementation.concreteLeg stuck)
 stuckFullyFaithful _ _ = idEquiv _ .snd
 
 -- At false the concrete computation has nowhere to go. The

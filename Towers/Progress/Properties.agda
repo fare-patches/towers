@@ -14,7 +14,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Data.Unit using (tt*)
 open import Cubical.Data.Sum using (inl; inr)
 open import Cubical.Categories.Category
-open import Towers.Implementation
+open import Towers.Straight.Base
 open import Towers.Test
 import Towers.Skew.Base as Skew
 open import Towers.Progress.Base
@@ -28,9 +28,9 @@ module _ {ℓ} where
     haltedAfter f stop (z , g , adv) =
       stop (z , (f ⋆⟨ X ⟩ g) , transˡ f g adv)
 
-  module ProgressLaws {A C : Computation {ℓ}} (I : Implementation A C)
+  module ProgressLaws {A C : Computation {ℓ}} (I : Bridge A C)
     (DA : Progress A ℓ) where
-    open Implementation I
+    open Bridge I
     open LegProgress abstractLeg DA using (ProgressRealizability)
     open JourneyProgress I DA using (RunningPreservation)
     private module P = Progress DA
@@ -58,7 +58,7 @@ module _ {ℓ} where
     private
       module P = Progress DA
       module Q = Progress DC
-      module Bridge = ImplementationProgress bridgeSpan DA DC
+      module OnBridge = ImplementationProgress bridgeSpan DA DC
 
     -- The machine may halt between crossing points. Keep the roundtrip
     -- that explains the run, including any stuttering needed to observe.
@@ -79,7 +79,7 @@ module _ {ℓ} where
     -- The ordinary bridge laws suffice even if the machine halted
     -- somewhere we could not cross.
     runningPreservation→haltedSoundness : {S : Test C} → Skew.Observability I S →
-      Bridge.ProgressPreservation → Bridge.RunningPreservation → HaltedSoundness S
+      OnBridge.ProgressPreservation → OnBridge.RunningPreservation → HaltedSoundness S
     runningPreservation→haltedSoundness {S} obs preserve keep =
       haltedSound {S} obs λ o → ProgressLaws.haltedAt bridgeSpan DA DC preserve
         (ProgressLaws.runningPreservation→progressRealizable bridgeSpan DA keep) (observeAt o)

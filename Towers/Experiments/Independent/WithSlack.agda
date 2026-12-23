@@ -36,7 +36,7 @@ open import Cubical.Functions.Embedding using (isEmbedding; ×Monotone↪)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span.Base as S
-open import Towers.Implementation
+open import Towers.Bridge
 import Towers.Interpretability as Ordinary
 open import Towers.Test
 open import Towers.Experiments.Independent.Pair
@@ -67,10 +67,10 @@ private
 -- The choice of upper layer plays no part in either computation.
 module _ {ℓ} {M C : Computation {ℓ}} (L : JourneyPair M C) where
   RealizationContext : Test M → Computation {ℓ}
-  RealizationContext down = Implementation.B (withSlack (realize L) down)
+  RealizationContext down = Bridge.B (withSlack (realize L) down)
 
   ObservationContext : Test M → Computation {ℓ}
-  ObservationContext up = Implementation.B (withOutputSlack (observe L) up)
+  ObservationContext up = Bridge.B (withOutputSlack (observe L) up)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : JourneyPair A M) (L : JourneyPair M C)
@@ -102,10 +102,10 @@ module _ {ℓ} {A M C : Computation {ℓ}}
       ΣPathP (ΣPathP (refl , Upper.O.concreteLeg .F-seq f g) ,
         isProp→PathP (λ _ → Category.isSetHom M _ _) _ _)
 
-  realizationWithSlack : Implementation A (RealizationContext L down)
+  realizationWithSlack : Bridge A (RealizationContext L down)
   realizationWithSlack = S.span Both.R Both.R.abstractLeg retainDown
 
-  observationWithSlack : Implementation A (ObservationContext L up)
+  observationWithSlack : Bridge A (ObservationContext L up)
   observationWithSlack = S.span Both.O Both.O.abstractLeg retainUp
 
   -- Lifting a transition only needs full faithfulness above.

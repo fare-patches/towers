@@ -25,7 +25,7 @@ open import Cubical.Data.Unit using (tt*)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Span.Base using (converseSpan)
 open import Cubical.HITs.PropositionalTruncation as PT using (∥_∥₁)
-open import Towers.Implementation
+open import Towers.Bridge
 open import Towers.Straight.Realizability using
   (StrongRealizabilityForAllTransitions; Realization; Realizability)
 open import Towers.Test using (anyTransition; Test; ClosureUnderComposition)
@@ -35,8 +35,8 @@ open import Towers.Appendix.SlackSpan using (withSlack; HasResiduals; realizeAft
 Effect : ∀ {ℓ} → Computation {ℓ} → Type ℓ → Type ℓ
 Effect C E = ∀ {x y} → C [ x , y ] → E
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
-  open Implementation I
+module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C) where
+  open Bridge I
 
   module _ {E : Type ℓ} (abstractEffect : Effect A E) (concreteEffect : Effect C E) where
     -- The caller chooses f. We may choose any final pair over its
@@ -86,7 +86,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
       abstractEffect h ≡ concreteEffect g → Realization I (anyTransition C) x h)
       p (λ h eq → let k , a , _ = recordPair x y h g eq in y , k , tt* , refl , a) f e
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
+module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
          {E : Type ℓ} (a : Effect A E) (c : Effect C E) where
   -- A common mistake is to assume a related pair must be a crossing
   -- point. Simulation lets us ask for another match there. Whether we
@@ -103,7 +103,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
 -- If advances on either end are silent we can report exactly the
 -- effect of f. Merely calling the advances silent supplies no such
 -- square. See delayedCannotSimulate in Counterexamples.BranchChoice.
-module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
+module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
          (S : Test A) {E : Type ℓ} (a : Effect A E) (c : Effect C E) where
   private module A = Category A
 
@@ -119,4 +119,4 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
     silent : PreservesEffects (withSlack I S) a c
     silent {(((_ , x) , p) , sp)} {(((_ , y) , q) , sq)} ((f , u) , square) =
       sym (after f q sq) ∙ sym (cong (λ h → a h) square) ∙
-      before p (Implementation.abstractTransition I {x} {y} u) sp ∙ same u
+      before p (Bridge.abstractTransition I {x} {y} u) sp ∙ same u

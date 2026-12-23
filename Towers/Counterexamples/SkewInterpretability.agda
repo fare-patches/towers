@@ -22,7 +22,7 @@ open import Cubical.Data.Empty using (⊥)
 open import Cubical.Categories.Category
 import Cubical.Categories.Span.Base as S
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
-open import Towers.Implementation
+open import Towers.Straight.Base
 open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Composition using (module Stack)

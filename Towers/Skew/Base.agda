@@ -23,15 +23,15 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Categories.Category using (Category)
 open import Cubical.Categories.Span.Base using (converseSpan)
 open import Cubical.Categories.Span.Map using (module InducedSpan)
-open import Towers.Implementation
+open import Towers.Bridge
 open import Towers.Test using (Test)
 import Towers.Return as Return
 
 record SkewImplementation {ℓ} (A C : Computation {ℓ}) : Type (ℓ-suc ℓ) where
   no-eta-equality
   field
-    bridgeSpan : Implementation A C
-  open Implementation bridgeSpan public
+    bridgeSpan : Bridge A C
+  open Bridge bridgeSpan public
 
   -- Two crossing points may name the same bridge state and carry
   -- different evidence that the work fits the allowed budget.
@@ -57,12 +57,12 @@ record SkewImplementation {ℓ} (A C : Computation {ℓ}) : Type (ℓ-suc ℓ) w
   module R where
     open InducedSpan bridgeSpan realizeAt public
     open Category induced public
-    open Implementation inducedSpan public
+    open Bridge inducedSpan public
 
   module O where
     open InducedSpan bridgeSpan observeAt public
     open Category induced public
-    open Implementation inducedSpan public
+    open Bridge inducedSpan public
 
   R = R.induced
   O = O.induced
@@ -75,10 +75,10 @@ record SkewImplementation {ℓ} (A C : Computation {ℓ}) : Type (ℓ-suc ℓ) w
 open SkewImplementation public using (realize; observe)
 
 -- Every state of a simple bridge serves both purposes.
-fromSimple : ∀ {ℓ} {A C : Computation {ℓ}} → Implementation A C → SkewImplementation A C
+fromSimple : ∀ {ℓ} {A C : Computation {ℓ}} → Bridge A C → SkewImplementation A C
 fromSimple I .SkewImplementation.bridgeSpan = I
-fromSimple I .SkewImplementation.RealizationPoint = Implementation.B.ob I
-fromSimple I .SkewImplementation.ObservationPoint = Implementation.B.ob I
+fromSimple I .SkewImplementation.RealizationPoint = Bridge.B.ob I
+fromSimple I .SkewImplementation.ObservationPoint = Bridge.B.ob I
 fromSimple I .SkewImplementation.realizeAt x = x
 fromSimple I .SkewImplementation.observeAt x = x
 

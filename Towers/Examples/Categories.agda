@@ -27,7 +27,7 @@ open import Cubical.WildCat.Base using (WildCatIso; wildiso)
 open import Cubical.WildCat.Bicategory
 open import Cubical.WildCat.Bicategory.Decorated
 open import Cubical.WildCat.Bicategory.Homotopy
-open import Towers.Implementation
+open import Towers.Straight.Base
 
 import Cubical.Categories.Span.Split as L
 open import Cubical.Categories.Span.Choices using (SpansWithChoices)
@@ -46,7 +46,7 @@ module _ {ℓ : Level} where
   private variable
     A B C : Computation {ℓ}
 
-  module Forgetful {P : (X Y : Computation {ℓ}) → Implementation X Y → Type ℓ}
+  module Forgetful {P : (X Y : Computation {ℓ}) → StraightImplementation X Y → Type ℓ}
     (D : Decoration (Spans ℓ ℓ) (λ X → X) P) where
     open Decoration D
 
@@ -56,13 +56,13 @@ module _ {ℓ : Level} where
     category : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
     category = homotopyCategory bicategory
 
-    arrow : (f : Implementation A B) → P A B f →
+    arrow : (f : StraightImplementation A B) → P A B f →
       Category.Hom[_,_] category A B
     arrow f p = SQ.[ f , p ]
 
     -- The identity span map works in both directions between any two
     -- decorations of the same implementation, even when p and q differ.
-    forgetWitnesses : (f : Implementation A B) (p q : P A B f) →
+    forgetWitnesses : (f : StraightImplementation A B) (p q : P A B f) →
       arrow f p ≡ arrow f q
     forgetWitnesses f p q = SQ.eq/ _ _ (wildiso i i law law)
       where
@@ -73,7 +73,7 @@ module _ {ℓ : Level} where
       arrow (idImpl A) (id₁ᴰ A) ≡ Category.id category {A}
     arrowId A = refl
 
-    arrowSeq : (f : Implementation A B) (g : Implementation B C)
+    arrowSeq : (f : StraightImplementation A B) (g : StraightImplementation B C)
                 (p : P A B f) (q : P B C g) →
       arrow (f I⋆ g) (comp₁ᴰ A B C {f} {g} p q) ≡
       Category._⋆_ category (arrow f p) (arrow g q)
@@ -103,7 +103,7 @@ module _ {ℓ : Level} where
     open SimpleComputation
 
     ObservabilityAndStrongRealizability : (A C : SimpleComputation {ℓ}) →
-      Implementation (base A) (base C) → Type ℓ
+      StraightImplementation (base A) (base C) → Type ℓ
     ObservabilityAndStrongRealizability A C I =
       Observability I (simple C) × StrongRealizability I (simple A) (simple C)
 

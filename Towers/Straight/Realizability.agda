@@ -23,14 +23,14 @@ open import Cubical.Categories.Span.Base using (converseSpan)
 open import Cubical.Categories.Category
 open import Cubical.Modalities.Family
   using (ModalFamily; identityFamily; propTruncFamily)
-open import Towers.Implementation
+open import Towers.Straight.Base
 open import Towers.Test
 
 import Towers.Crossability as Cross
 open import Towers.Return using (Returnability; returnableId)
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
-  open Implementation I
+module _ {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C) where
+  open StraightImplementation I
 
   -- We choose an abstract transition. Realizability supplies a
   -- concrete run that implements it, allowing some further abstract work.
@@ -50,8 +50,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
 -- Apply the modality to each answer, so a mere lift of each transition
 -- does not require choosing a single function that supplies all lifts.
 module ModalStrongRealizability (D : ModalFamily) {ℓ} {A C : Computation {ℓ}}
-                    (I : Implementation A C) where
-  open Implementation I
+                    (I : StraightImplementation A C) where
+  open StraightImplementation I
 
   -- Select source requests and bound their machine implementations.
   StrongRealizability = Cross.◯Crossability I D
@@ -76,8 +76,8 @@ open ModalStrongRealizability propTruncFamily public using () renaming
 
 open Category
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
-  open Implementation I
+module _ {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C) where
+  open StraightImplementation I
 
   liftAlong : {isSimpleA : Test A} {isSimpleC : Test C} →
     StrongRealizability I isSimpleA isSimpleC →
@@ -105,7 +105,7 @@ module _ {ℓ} (X : Computation {ℓ}) where
   stronglyRealizableAllId = stronglyRealizableId (anyTransition X)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-    (U : Implementation A M) (L : Implementation M C) where
+    (U : StraightImplementation A M) (L : StraightImplementation M C) where
 
   stronglyRealizableCompose :
     {isSimpleA : Test A} {isSimpleMU isSimpleML : Test M} {isSimpleC : Test C} →
@@ -118,7 +118,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     with hi x h ph
   ... | u , f , qf , eq
     with liftAlong L {isSimpleML} {isSimpleC} lo y (sym p)
-      (Implementation.concreteTransition U f) (compat _ qf)
+      (StraightImplementation.concreteTransition U f) (compat _ qf)
   ... | v , g , sg , q , e = ((u , v) , sym q) , ((f , g) , λ i → e (~ i)) ,
     sg , eq
 

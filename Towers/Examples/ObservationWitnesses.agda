@@ -16,12 +16,12 @@ open import Cubical.Categories.Instances.FullSubcategory
 open import Cubical.Foundations.Equiv using (idEquiv)
 open import Cubical.Data.Sigma
 import Cubical.Categories.Span as S
-open import Towers.Implementation using (Implementation; Computation)
+open import Towers.Bridge using (Bridge; Computation)
 open import Cubical.Categories.Span.Relation using (LeftUnique)
 open import Towers.Interpretability using (FaithfulInterpretability; StrongInterpretability; observationUnique)
 
 module _ {ℓ} (X : Computation {ℓ}) where
-  observe : Type ℓ → Implementation X X
+  observe : Type ℓ → Bridge X X
   observe D = S.span (FullSubcategory X (λ _ → D))
     (FullInclusion X _) (FullInclusion X _)
 

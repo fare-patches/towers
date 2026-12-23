@@ -1,0 +1,34 @@
+{-
+  A straight implementation uses every bridge state as a safe point.
+  We can resume from the very correspondence we just observed.
+  Stacking two such implementations requires them to agree on the
+  middle state at each safe point and on the entire run between them.
+-}
+module Towers.Straight.Base where
+
+open import Cubical.Foundations.Prelude
+import Cubical.Categories.Span.Base as S
+open import Towers.Bridge public
+
+module _ {ℓ} where
+  StraightImplementation : Computation {ℓ} → Computation {ℓ} → Type (ℓ-suc ℓ)
+  StraightImplementation = Bridge
+
+  module StraightImplementation {A C : Computation {ℓ}} (I : StraightImplementation A C) =
+    Bridge I
+
+  private variable
+    A M C : Computation {ℓ}
+
+  idImpl : (A : Computation {ℓ}) → StraightImplementation A A
+  idImpl = S.idSpan
+
+  -- Stack U : A ← B → M above L : M ← D → C. A state of the
+  -- composite pairs a state of B with a state of D that names the
+  -- same M-state. A transition pairs two runs that agree on the
+  -- entire M-transition, including its effects. This is the pullback
+  -- of the two middle legs. See Towers.Straight.Composition for what happens
+  -- when the layers can stop at different points.
+  _I⋆_ : StraightImplementation A M → StraightImplementation M C →
+         StraightImplementation A C
+  _I⋆_ = S.composeSpan

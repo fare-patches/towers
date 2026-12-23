@@ -30,7 +30,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Data.Empty using (⊥)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
-open import Towers.Implementation
+open import Towers.Bridge
 open import Towers.Test
 open import Towers.Return using (Trip)
 
@@ -105,9 +105,9 @@ module JourneyProgress {ℓ} {Home Away : Computation {ℓ}} (J : Journey Home A
     ProgressPreservation = (x y : B.ob) (u : B [ x , y ]) →
       H.isProgress (homeTransition u) → K.isProgress (awayTransition u)
 
-module ImplementationProgress {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
+module ImplementationProgress {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
                               (DA : Progress A ℓ) (DC : Progress C ℓ) where
-  open Implementation I
+  open Bridge I
   open LegProgress abstractLeg DA public using (ProgressRealizability; RunningUntilProgress)
 
   module Down = JourneyProgress I DA

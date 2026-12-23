@@ -27,7 +27,7 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
-open import Towers.Implementation
+open import Towers.Straight.Base
 open import Towers.Progress.Base using (Progress)
 open import Cubical.Categories.Span.Comma
 
@@ -47,8 +47,8 @@ module _ {ℓ} where
       Σ[ z ∈ Category.ob C ] Σ[ g ∈ C [ y , z ] ]
         isProgress progress g × acceptableFuture (f ⋆⟨ C ⟩ g)
 
-  module _ {A C : Computation {ℓ}} (I : Implementation A C) where
-    open Implementation I
+  module _ {A C : Computation {ℓ}} (I : Bridge A C) where
+    open Bridge I
     Hit : Progress A ℓ → (x : B.ob) → AcceptableFuture C (concreteState x) → Type ℓ
     Hit progress x acceptableFuture =
       Σ[ y ∈ B.ob ] Σ[ f ∈ B.Hom[ x , y ] ]
@@ -69,6 +69,6 @@ module _ {ℓ} where
   -- The machine may already have gone further. The initial slack
   -- followed by some acceptable transition must factor into a run
   -- accounting for abstract progress followed by new concrete slack.
-  Liveness : {A C : Computation {ℓ}} → Implementation A C →
+  Liveness : {A C : Computation {ℓ}} → Bridge A C →
     Progress A ℓ → Progress C ℓ → Type (ℓ-suc ℓ)
   Liveness {C = C} I = StrongLiveness (commaCompose I (idImpl C))

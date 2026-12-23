@@ -12,7 +12,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Functions.Embedding using (isEmbedding; isEmbedding→hasPropFibers)
 import Cubical.HITs.PropositionalTruncation as PT
-open import Towers.Implementation
+open import Towers.Bridge
 open import Towers.Test
 import Towers.Return as Simple
 open import Towers.Experiments.Independent.Pair

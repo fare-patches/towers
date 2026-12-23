@@ -22,7 +22,7 @@ open import Cubical.Data.Unit using (Unit*; tt*)
 open import Towers.Test using (Test)
 open import Cubical.Data.Nat.Order using (_≤_; ≤-trans; ¬-<-zero)
 open import Cubical.Categories.Category
-open import Towers.Implementation
+open import Towers.Bridge
 open import Towers.Progress.Base using (Progress)
 
 -- The interface used by uniform liveness. Each threshold is

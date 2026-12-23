@@ -34,7 +34,7 @@ open import Cubical.Data.Unit using (Unit; tt)
 open import Cubical.Categories.Category
 open import Towers.Counterexamples.Fixtures.Events using (Silent)
 open import Towers.Counterexamples.Fixtures.TwoFlags
-open import Towers.Implementation
+open import Towers.Straight.Base
 open import Towers.Test
 open import Towers.Experiments.Independent.Pair
 open import Towers.Appendix.Totality using (TotalCrossability)

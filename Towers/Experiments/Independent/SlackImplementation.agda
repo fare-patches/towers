@@ -23,7 +23,7 @@ module Towers.Experiments.Independent.SlackImplementation where
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
-open import Towers.Implementation
+open import Towers.Bridge
 open import Towers.Test
 open import Towers.Experiments.Independent.Pair
 import Towers.Appendix.SlackSpan as Span

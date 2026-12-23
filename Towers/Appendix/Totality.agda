@@ -14,7 +14,7 @@ module Towers.Appendix.Totality where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Categories.Category
-open import Towers.Implementation
+open import Towers.Straight.Base
 open import Towers.Test using (Test)
 open import Towers.Crossability using (Departures)
 open import Towers.Skew.Base

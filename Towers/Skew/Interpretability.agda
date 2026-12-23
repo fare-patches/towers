@@ -23,13 +23,13 @@ open import Cubical.Foundations.Isomorphism using (Iso)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 import Cubical.HITs.PropositionalTruncation as PT
-open import Towers.Implementation
+open import Towers.Bridge
 open import Towers.Test using (Test)
 open import Towers.Test public using (noSlack)
 open import Towers.Skew.Base
 open import Towers.Skew.Composition using (module Stack)
 open import Towers.Skew.Interpretability.Strong public
-import Towers.Interpretability as Ordinary
+import Towers.Interpretability.Base as Ordinary
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I
@@ -113,7 +113,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     bridgeFaithfulInterpretability ff
 
 -- When R and O both use all of B, these definitions agree directly.
-module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C) where
   simpleWeakInterpretability : Ordinary.WeakInterpretability I ≃ WeakInterpretability (fromSimple I)
   simpleWeakInterpretability = idEquiv _
 

@@ -34,7 +34,7 @@ open import Cubical.Foundations.Isomorphism using (Iso)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Span.Cospan
-open import Towers.Implementation
+open import Towers.Bridge
 open import Towers.Test using (Test; anyTransition)
 open import Towers.Skew.Base using (SkewImplementation; Observability; Realizability)
 

@@ -5,7 +5,7 @@
 
   The difficulty is synchronization. When we stack two straight
   implementations, both layers must agree on the states and transitions
-  of the middle computation. See _I⋆_ in Towers.Implementation.
+  of the middle computation. See _I⋆_ in Towers.Straight.Base.
 
   The two composition theorems below make different demands on the
   upper and lower layers. In particular, the lower layer must be
@@ -37,7 +37,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Data.Unit using (tt*)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
-open import Towers.Implementation
+open import Towers.Straight.Base
 open import Towers.Test
 open import Towers.Straight.Realizability
 open import Towers.Return using (extendAlong)
@@ -47,9 +47,9 @@ open Category
 open Functor
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-    (U : Implementation A M) (L : Implementation M C) where
-  private module VU = Implementation U
-  private module VL = Implementation L
+    (U : StraightImplementation A M) (L : StraightImplementation M C) where
+  private module VU = StraightImplementation U
+  private module VL = StraightImplementation L
 
   -- The concrete suffix first restores lower observability, then
   -- realizes the middle suffix requested by the upper implementation.

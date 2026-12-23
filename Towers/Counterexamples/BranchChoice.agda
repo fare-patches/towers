@@ -18,7 +18,7 @@ open import Cubical.Data.Nat.Order
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
-open import Towers.Implementation
+open import Towers.Straight.Base
 open import Cubical.Data.Unit using (Unit; tt; tt*)
 open import Towers.Test using (Test)
 open import Towers.Straight.Realizability using (StrongRealizabilityForAllTransitions)
@@ -58,7 +58,7 @@ private
   C = fork outsideB
   upper = idImpl M
 
-  lower : Implementation M C
+  lower : Bridge M C
   lower .S.Span.apex = C
   lower .S.Span.right = 𝟙⟨ C ⟩
   lower .S.Span.left .Functor.F-ob x = x

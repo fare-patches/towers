@@ -12,7 +12,7 @@ open import Cubical.Data.Sigma using (fst; snd; _,_)
 import Cubical.HITs.PropositionalTruncation as PT
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
-open import Towers.Implementation using (Implementation)
+open import Towers.Bridge using (Bridge)
 open import Cubical.Categories.Functor.Properties using (isFullyFaithful→Full)
 open import Towers.Return using (CrossingPointReachability)
 open import Towers.Straight.Observability using (Observability)
@@ -25,7 +25,7 @@ private
   includeId .Functor.F-id = refl
   includeId .Functor.F-seq _ _ = refl
 
-  silentOnly : Implementation Silent Events
+  silentOnly : Bridge Silent Events
   silentOnly = S.span Silent 𝟙⟨ Silent ⟩ includeId
 
 faithful : Functor.isFaithful includeId
@@ -51,7 +51,7 @@ noObservability recover with recover tt {tt} false
 open import Towers.Appendix.Simulation using (Bisimulation; SplitSimulation; splitSimulation→simulation)
 open import Towers.Interpretability using (WeakInterpretability)
 
-silentBridge : Implementation Events Events
+silentBridge : Bridge Events Events
 silentBridge = S.span Silent includeId includeId
 
 chooseMatch : SplitSimulation silentBridge (λ f → f) (λ f → f)

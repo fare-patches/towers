@@ -13,7 +13,7 @@ open import Cubical.Data.Empty using (⊥)
 open import Cubical.Categories.Category using (Category)
 open import Cubical.Data.Sigma
 import Cubical.Categories.Span as S
-open import Towers.Implementation using (Implementation; Computation)
+open import Towers.Bridge using (Bridge; Computation)
 open import Towers.Examples.ObservationWitnesses using (observe)
 
 module _ (X : Computation {ℓ-zero}) (x : Category.ob X) where
@@ -24,7 +24,7 @@ module _ (X : Computation {ℓ-zero}) (x : Category.ob X) where
     act : observe X Bool ≡ observe X Bool → Bool
     act p = transport (λ i → Category.ob (S.Span.apex (p i))) (x , false) .snd
 
-  notSetImplementations : isSet (Implementation X X) → ⊥
+  notSetImplementations : isSet (Bridge X X) → ⊥
   notSetImplementations set = true≢false
     (sym (uaβ notEquiv false) ∙ cong act (set _ _ swap refl) ∙
      transportRefl false)

@@ -34,7 +34,7 @@ But what kind of correspondence?
 
 ### Straight Implementations and Skew Implementations
 
-I start with a simple notion of straight [implementation](Towers/Implementation.agda)
+I start with a simple notion of straight [implementation](Towers/Straight/Base.agda)
 where safe points in $C$ reversibly yield a synchronous interpretation of its structure
 into that of $A$. Straight implementations offer a sequential ("single-threaded") model
 that is great to reason about simple compilers and interpreters. But when composing

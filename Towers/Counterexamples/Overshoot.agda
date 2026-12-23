@@ -16,7 +16,7 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Instances.FullSubcategory
   using (FullInclusion; FullSubcategory)
 import Cubical.Categories.Span as S
-open import Towers.Implementation
+open import Towers.Straight.Base
 open import Towers.Test
 open import Towers.Straight.Observability using (Observability)
 open import Towers.Straight.Realizability using (WeakRealizability)
@@ -25,7 +25,7 @@ open import Towers.Examples.Fixtures.Chain
 
 private
   top = FullSubcategory M visible
-  upper : Implementation top M
+  upper : StraightImplementation top M
   upper = S.span top 𝟙⟨ top ⟩ (FullInclusion M visible)
 
   -- Intersect the orders a < b < c and b < a < c. This leaves
@@ -45,7 +45,7 @@ private
   bottom .Category.⋆Assoc _ _ _ = isProp× isProp≤ isProp≤ _ _
   bottom .Category.isSetHom = isProp→isSet (isProp× isProp≤ isProp≤)
 
-  lower : Implementation M bottom
+  lower : StraightImplementation M bottom
   lower .S.Span.apex = bottom
   lower .S.Span.right = 𝟙⟨ bottom ⟩
   lower .S.Span.left .Functor.F-ob x = x
@@ -62,8 +62,8 @@ private
   endRank b = zero-≤
   endRank c = ≤-refl
 
-bothTotal : SplitSurjectiveOb (Implementation.abstractLeg upper) ×
-            SplitSurjectiveOb (Implementation.abstractLeg lower)
+bothTotal : SplitSurjectiveOb (StraightImplementation.abstractLeg upper) ×
+            SplitSurjectiveOb (StraightImplementation.abstractLeg lower)
 bothTotal = (λ x → x , refl) , (λ x → x , refl)
 
 upperPrefix : WeakRealizability upper

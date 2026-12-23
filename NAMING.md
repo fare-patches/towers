@@ -2,7 +2,7 @@
 
 ## Entry points
 
-* [`Implementation A C`](Towers/Implementation.agda)
+* [`StraightImplementation A C`](Towers/Straight/Base.agda)
   a simple notion of Implementation of an **abstract** computation `A` (notionally above)
   using a **concrete** computation `C` (notionally below), encoded as a single span of functors
   for both observations (going up) and realizations (going down),

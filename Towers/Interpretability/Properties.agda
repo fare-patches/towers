@@ -21,7 +21,7 @@ open import Cubical.Categories.Instances.PathPullback
   using (module PathPullback)
 open import Cubical.Categories.Span.Bicategory using (Spans)
 open import Cubical.WildCat.Bicategory.Decorated using (Decoration)
-open import Towers.Implementation
+open import Towers.Straight.Base
 open import Cubical.Categories.Functor.Properties using (isFullyFaithful→Faithful)
 import Cubical.Categories.Span.Relation as R
 open import Cubical.Modalities.Family using (propTruncFamily; identityFamily)
@@ -35,14 +35,14 @@ module _ {ℓ} where
   weakInterpretabilityId : WeakInterpretability (idImpl A)
   weakInterpretabilityId {A = A} = R.TotalityLaws.locallyRightTotalId propTruncFamily {A = A}
 
-  weakInterpretabilityCompose : (U : Implementation A M) (L : Implementation M C) →
+  weakInterpretabilityCompose : (U : StraightImplementation A M) (L : StraightImplementation M C) →
     WeakInterpretability U → WeakInterpretability L → WeakInterpretability (U I⋆ L)
   weakInterpretabilityCompose = R.TotalityLaws.locallyRightTotalCompose propTruncFamily
 
   interpretabilityId : Interpretability (idImpl A)
   interpretabilityId {A = A} = weakInterpretabilityId {A = A} , R.locallyLeftUniqueId {A = A}
 
-  interpretabilityCompose : (U : Implementation A M) (L : Implementation M C) →
+  interpretabilityCompose : (U : StraightImplementation A M) (L : StraightImplementation M C) →
     Interpretability U → Interpretability L → Interpretability (U I⋆ L)
   interpretabilityCompose U L (u , a) (l , b) =
     weakInterpretabilityCompose U L u l , R.locallyLeftUniqueCompose U L a b
@@ -52,7 +52,7 @@ module _ {ℓ} where
   splitWeakInterpretabilityId : SplitWeakInterpretability (idImpl A)
   splitWeakInterpretabilityId {A = A} = R.TotalityLaws.locallyRightTotalId identityFamily {A = A}
 
-  splitWeakInterpretabilityCompose : (U : Implementation A M) (L : Implementation M C) →
+  splitWeakInterpretabilityCompose : (U : StraightImplementation A M) (L : StraightImplementation M C) →
     SplitWeakInterpretability U → SplitWeakInterpretability L →
     SplitWeakInterpretability (U I⋆ L)
   splitWeakInterpretabilityCompose = R.TotalityLaws.locallyRightTotalCompose identityFamily
@@ -60,13 +60,13 @@ module _ {ℓ} where
   splitInterpretabilityId : SplitInterpretability (idImpl A)
   splitInterpretabilityId {A = A} = splitWeakInterpretabilityId {A = A} , R.locallyLeftUniqueId {A = A}
 
-  splitInterpretabilityCompose : (U : Implementation A M) (L : Implementation M C) →
+  splitInterpretabilityCompose : (U : StraightImplementation A M) (L : StraightImplementation M C) →
     SplitInterpretability U → SplitInterpretability L → SplitInterpretability (U I⋆ L)
   splitInterpretabilityCompose U L (u , a) (l , b) =
     splitWeakInterpretabilityCompose U L u l , R.locallyLeftUniqueCompose U L a b
 
-  module _ (I : Implementation A C) where
-    open Implementation I
+  module _ (I : StraightImplementation A C) where
+    open StraightImplementation I
 
     -- Keep the choice or keep the agreement.
     split→splitWeak : SplitInterpretability I → SplitWeakInterpretability I
@@ -95,31 +95,31 @@ module _ {ℓ} where
   strongInterpretabilityId .fst x y = idEquiv _ .snd
   strongInterpretabilityId .snd x y = idEquiv _ .snd
 
-  strongInterpretabilityCompose : (U : Implementation A M) (L : Implementation M C) →
+  strongInterpretabilityCompose : (U : StraightImplementation A M) (L : StraightImplementation M C) →
     StrongInterpretability U → StrongInterpretability L →
     StrongInterpretability (U I⋆ L)
   strongInterpretabilityCompose U L hi lo =
     isEmbedding-∘ (lo .fst) (P.embedding₂ (hi .fst)) ,
     R.fullyFaithfulRightCompose U L (hi .snd) (lo .snd)
-    where module P = PathPullback (Implementation.concreteLeg U) (Implementation.abstractLeg L)
+    where module P = PathPullback (StraightImplementation.concreteLeg U) (StraightImplementation.abstractLeg L)
 
-  strong→faithful : (I : Implementation A C) →
+  strong→faithful : (I : StraightImplementation A C) →
     StrongInterpretability I → FaithfulInterpretability I
   strong→faithful I = snd
 
   faithfulInterpretabilityId : FaithfulInterpretability (idImpl A)
   faithfulInterpretabilityId x y = idEquiv _ .snd
 
-  faithfulInterpretabilityCompose : (U : Implementation A M) (L : Implementation M C) →
+  faithfulInterpretabilityCompose : (U : StraightImplementation A M) (L : StraightImplementation M C) →
     FaithfulInterpretability U → FaithfulInterpretability L → FaithfulInterpretability (U I⋆ L)
   faithfulInterpretabilityCompose = R.fullyFaithfulRightCompose
 
-  observationUnique : (I : Implementation A C) → isEmbedding (Implementation.concreteState I) →
-    (c : Category.ob C) → isProp (Implementation.Observations I c)
+  observationUnique : (I : StraightImplementation A C) → isEmbedding (StraightImplementation.concreteState I) →
+    (c : Category.ob C) → isProp (StraightImplementation.Observations I c)
   observationUnique I h = isEmbedding→hasPropFibers h
 
-  embedding→injective : (I : Implementation A C) → isEmbedding (Implementation.concreteState I) → R.LeftUnique I
-  embedding→injective I h x y e = cong (Functor.F-ob (Implementation.abstractLeg I))
+  embedding→injective : (I : StraightImplementation A C) → isEmbedding (StraightImplementation.concreteState I) → R.LeftUnique I
+  embedding→injective I h x y e = cong (Functor.F-ob (StraightImplementation.abstractLeg I))
     (isEmbedding→Inj h x y e)
 
 module _ {ℓ} where

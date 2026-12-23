@@ -24,7 +24,7 @@ open import Cubical.Data.Nat.Order
 open import Cubical.Categories.Category
 open import Cubical.Categories.Instances.FullSubcategory
 import Cubical.Categories.Span.Base as S
-open import Towers.Implementation
+open import Towers.Straight.Base
 open import Towers.Test
 import Towers.Straight.Observability as Aligned
 open import Towers.Experiments.Independent.SlackImplementation
@@ -40,7 +40,7 @@ private
   endpoint b = ⊥
   endpoint c = Unit
 
-  partial : Implementation M M
+  partial : Bridge M M
   partial = S.span (FullSubcategory M endpoint)
         (FullInclusion M endpoint) (FullInclusion M endpoint)
 
@@ -160,7 +160,7 @@ module AccumulatingSlack where
   silent f = f .fst ≡ 0
 
   layer = Slack.withSlack (idImpl jobs) silent
-  private module L = Implementation layer
+  private module L = Bridge layer
 
   -- Leave the previous advance p outstanding and do the requested f.
   commute : Slack.HasResiduals (idImpl jobs) silent

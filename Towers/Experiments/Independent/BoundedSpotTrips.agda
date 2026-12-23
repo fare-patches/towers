@@ -26,7 +26,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Crossability using (Departures)
-open import Towers.Implementation
+open import Towers.Bridge
 open import Towers.Test
 open import Towers.Experiments.Independent.Pair
 open import Towers.Experiments.Independent.BoundedTrips using (BoundedReturnability; BoundedTrips; TripBudget; BoundsTranslations)
@@ -89,7 +89,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C) where
     BoundedSpotTrip I up reportA recoverC ×
     BoundedSpotTrip (reverseSkew I) down reportC recoverA
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C) where
   private module V = Journey I
 
   -- Both directions can immediately reuse the given representative.

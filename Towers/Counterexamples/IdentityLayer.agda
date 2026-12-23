@@ -25,7 +25,7 @@ open import Cubical.Categories.Functors.Constant using (Constant)
 import Cubical.Categories.Span.Base as S
 open import Cubical.Categories.Span.Map using (SpanMap)
 open import Towers.Counterexamples.Fixtures.Return using (Bottom; Label)
-open import Towers.Implementation
+open import Towers.Straight.Base
 open import Towers.Test
 open import Towers.Experiments.Independent.Pair
 open import Cubical.Categories.Span.Comma using (restrictedCommaCompose)
@@ -108,13 +108,13 @@ bothReturnsAllowFlagChange =
 -- A right unit J would have to reproduce the identity span. In
 -- particular, some witness would end at true. Its incoming slack can
 -- always be replaced by a transition from false, keeping that target.
-noRightUnit : (J : Implementation Bottom Bottom) →
+noRightUnit : (J : Bridge Bottom Bottom) →
   SpanMap flags (restrictedCommaCompose flags J any) →
   SpanMap (restrictedCommaCompose flags J any) flags → ⊥
 noRightUnit J put drop =
   let w = put .map ⟅ true ⟆
       y = w .fst .fst .snd
-      z : Implementation.B.ob (restrictedCommaCompose flags J any)
+      z : Bridge.B.ob (restrictedCommaCompose flags J any)
       z = (((false , y) , (λ ())) , tt)
       e = (λ i → put .leg₂ (~ i) ⟅ true ⟆) ∙
           (λ i → drop .leg₂ (~ i) ⟅ z ⟆) ∙
@@ -129,7 +129,7 @@ noRemoval = noRightUnit flags (insertRight flags any tt)
 -- With just one upper crossing point, even an unlimited output budget
 -- cannot fix the problem. The middle slack leaves that point forever.
 private
-  fixed : Implementation Bottom Bottom
+  fixed : Bridge Bottom Bottom
   fixed = S.span Bottom (𝟙⟨ Bottom ⟩) (Constant Bottom Bottom false)
 
   module F = BudgetedPair (aligned fixed) layer any any

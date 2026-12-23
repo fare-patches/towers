@@ -25,7 +25,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Isomorphism using (pathToIso-Comm)
 open import Cubical.Categories.Span.Cospan using (module PullbackToCospan)
-open import Towers.Implementation
+open import Towers.Straight.Base
 open import Towers.Test
 open import Towers.Straight.Observability using (Observability)
 open import Towers.Straight.Realizability using (StrongRealizability)
@@ -36,13 +36,13 @@ open Category hiding (_⋆_)
 open Functor
 
 module Exact {ℓ} {A M C : Computation {ℓ}}
-             (U : Implementation A M) (L : Implementation M C) where
+             (U : StraightImplementation A M) (L : StraightImplementation M C) where
   -- The bridge is independent of the tests on crossing points.
   -- Accept all slack here and test only what we need to execute.
   private
-    module U = Implementation U
-    module L = Implementation L
-    module D = Implementation (U I⋆ L)
+    module U = StraightImplementation U
+    module L = StraightImplementation L
+    module D = StraightImplementation (U I⋆ L)
     module K = Stack (fromSimple U) (fromSimple L) (anyTransition M) (anyTransition M)
     module S = SkewImplementation K.stack
     open Category M using (_⋆_)

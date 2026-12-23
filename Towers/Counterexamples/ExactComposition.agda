@@ -23,7 +23,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Span.Base using (converseSpan)
-open import Towers.Implementation
+open import Towers.Straight.Base
 open import Towers.Test
 open import Towers.Straight.Realizability using (StrongRealizability; liftAlong)
 open import Towers.Experiments.Independent.Pair

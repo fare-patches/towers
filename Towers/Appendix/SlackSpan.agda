@@ -30,7 +30,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Crossability using (Departures)
 open import Towers.Appendix.Totality using (TotalCrossability)
-open import Towers.Implementation
+open import Towers.Bridge
 open import Towers.Test
 open import Cubical.Data.Unit using (Unit*; tt*)
 open import Cubical.Categories.Span.Base using (converseSpan; idSpan)
@@ -122,14 +122,14 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C)
 -- already promises to go to b cannot honor a request to go to c.
 -- See arbitraryStartsFail in Towers.Counterexamples.BranchChoice.
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
+module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
          (S : Test C) (ids : ∀ {c} → S (Category.id C {c})) where
   private
     -- Here P takes requests in C and answers in A. Its first projection
     -- records exactly the requested concrete transition f. The second
     -- records the change g of observations, including recovery.
     P = withSlack (converseSpan I) S
-    module V = Implementation I
+    module V = Bridge I
     module C = Category C
 
   -- Use the observation x we have here. Only the start must be
@@ -171,8 +171,8 @@ open CospanMaps public using (Residual; residualId)
 
 -- Can we still honor every request after committing to an advance?
 -- Only advances ending at a represented state can occur in withSlack.
-module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) (S : Test A) where
-  open Implementation I
+module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C) (S : Test A) where
+  open Bridge I
   private module A = Category A
 
   HasResiduals : Type ℓ

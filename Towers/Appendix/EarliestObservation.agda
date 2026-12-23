@@ -19,7 +19,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base using (Functor)
 open import Cubical.Categories.Span.Cospan using (module CospanMaps)
-open import Towers.Implementation
+open import Towers.Bridge
 open import Towers.Test using (Test)
 open import Towers.Skew.Base
 open import Towers.Skew.Composition using (module Stack)

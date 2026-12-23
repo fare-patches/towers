@@ -14,7 +14,7 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Nat using (ℕ; zero; suc)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
-open import Towers.Implementation
+open import Towers.Straight.Base
 open import Towers.Progress.Base using (Progress)
 open import Towers.Liveness.Base
 open import Cubical.Categories.Span.Comma
@@ -87,10 +87,10 @@ module _ {ℓ} {C : Computation {ℓ}} {x : Category.ob C}
       (cong (λ f → visit n .fst , f) (sym (agrees n)) ∙ p)
       (visit n .snd .snd)
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
+module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
          (abstractProgress : Progress A ℓ)
          (concreteProgress : Progress C ℓ) where
-  open Implementation I
+  open Bridge I
 
   StrongTraceLiveness : Type ℓ
   StrongTraceLiveness = (x : B.ob) (t : Trace C (concreteState x) concreteProgress) →
@@ -107,7 +107,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
         y , f , occurrence , p = live x U.trace
     in y , f , U.included occurrence , p
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
+module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
          (P : Progress A ℓ) (Q : Progress C ℓ) where
   TraceLiveness : Type ℓ
   TraceLiveness = StrongTraceLiveness (commaCompose I (idImpl C)) P Q

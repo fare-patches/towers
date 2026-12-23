@@ -15,14 +15,14 @@ module Towers.Appendix.BoundedObservability where
 open import Cubical.Data.Nat using (ℕ; _+_)
 open import Cubical.Data.Nat.Order using (_≤_)
 open import Cubical.Categories.Category
-open import Towers.Implementation
+open import Towers.Straight.Base
 open import Towers.Test using (Test; within; withinCompose)
 open import Towers.Straight.Observability using (Observability)
 open import Towers.Straight.Realizability using (StrongRealizability)
 open import Towers.Straight.Composition using (observableCompose)
 
-module _ {ℓ} {A M C : Computation {ℓ}} (U : Implementation A M)
-  (L : Implementation M C) (cost : ∀ {x y} → C [ x , y ] → ℕ) where
+module _ {ℓ} {A M C : Computation {ℓ}} (U : StraightImplementation A M)
+  (L : StraightImplementation M C) (cost : ∀ {x y} → C [ x , y ] → ℕ) where
   private
     budget = within {C = C} cost
 

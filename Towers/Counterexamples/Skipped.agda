@@ -17,7 +17,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Instances.FullSubcategory
   using (FullInclusion; FullSubcategory)
-open import Towers.Implementation
+open import Towers.Straight.Base
 open import Towers.Test
 import Cubical.Categories.Span as S
 open import Towers.Liveness
@@ -33,7 +33,7 @@ private
 
   C = chain rank
 
-  lower : Implementation M C
+  lower : StraightImplementation M C
   lower .S.Span.apex = C
   lower .S.Span.right = 𝟙⟨ _ ⟩
   lower .S.Span.left .Functor.F-ob x = jump x
@@ -41,7 +41,7 @@ private
   lower .S.Span.left .Functor.F-id = refl
   lower .S.Span.left .Functor.F-seq _ _ = refl
 
-  upper : Implementation M M
+  upper : StraightImplementation M M
   upper = S.span (FullSubcategory M visible)
     (FullInclusion _ _) (FullInclusion _ _)
 

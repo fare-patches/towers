@@ -17,7 +17,7 @@ open import Cubical.Data.Nat using (ℕ; zero; suc)
 open import Cubical.Data.Nat.Order using (_≤_)
 open import Cubical.Data.Sum using (_⊎_; inl; inr)
 open import Cubical.Categories.Category
-open import Towers.Implementation
+open import Towers.Bridge
 open import Towers.Skew.Base using (SkewImplementation; fromSimple)
 open import Towers.Progress.Base using (Progress)
 open import Towers.Progress.Measure
@@ -61,8 +61,8 @@ module _ {ℓ} where
         ((d ⋆⟨ C ⟩ f) ≡ (concreteTransition g ⋆⟨ C ⟩ e)) ×
           isProgress P (abstractTransition g)
 
-  module _ {A C : Computation {ℓ}} (I : Implementation A C) where
-    open Implementation I
+  module _ {A C : Computation {ℓ}} (I : Bridge A C) where
+    open Bridge I
 
     -- In a simple bridge both endpoints range over all bridge states.
     BoundedLiveness = SkewBoundedLiveness (fromSimple I)

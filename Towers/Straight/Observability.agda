@@ -24,18 +24,18 @@ module Towers.Straight.Observability where
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
-open import Towers.Implementation
+open import Towers.Straight.Base
 open import Towers.Test
 open import Towers.Return
 
 -- The machine has already run. We must accept its past, including
 -- any effects it has produced. We can choose how to continue within
 -- the observation budget, but must explain the entire run.
-Observability : ∀ {ℓ} {A C : Computation {ℓ}} → Implementation A C → Test C → Type ℓ
+Observability : ∀ {ℓ} {A C : Computation {ℓ}} → StraightImplementation A C → Test C → Type ℓ
 Observability = Returnability
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
-  open Implementation I
+module _ {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C) where
+  open StraightImplementation I
 
   -- A reachable state need not itself be a crossing point.
   Reachable : Type ℓ

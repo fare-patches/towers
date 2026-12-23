@@ -10,14 +10,14 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
-open import Towers.Implementation
+open import Towers.Bridge
 open import Towers.Test
 
 module _ {ℓ} where
 
   module Components {Index : Type ℓ} (A C : Index → Computation {ℓ})
-    (I : (i : Index) → Implementation (A i) (C i)) where
-    private module Part (i : Index) = Implementation (I i)
+    (I : (i : Index) → Bridge (A i) (C i)) where
+    private module Part (i : Index) = Bridge (I i)
 
     product : (Index → Computation {ℓ}) → Computation {ℓ}
     product X .Category.ob = (i : Index) → Category.ob (X i)
@@ -42,7 +42,7 @@ module _ {ℓ} where
     productFunctor X Y F .Functor.F-seq f g =
       funExt λ i → Functor.F-seq (F i) (f i) (g i)
 
-    independent : Implementation (product A) (product C)
+    independent : Bridge (product A) (product C)
     independent = S.span (product Part.B)
       (productFunctor Part.B A Part.abstractLeg) (productFunctor Part.B C Part.concreteLeg)
 

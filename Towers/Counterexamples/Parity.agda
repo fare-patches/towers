@@ -17,7 +17,7 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Instances.FullSubcategory
   using (FullInclusion; FullSubcategory)
 import Cubical.Categories.Span as S
-open import Towers.Implementation
+open import Towers.Straight.Base
 open import Towers.Progress.Base using (Progress)
 open import Cubical.Categories.Span.Comma
 open import Towers.Liveness
@@ -26,8 +26,8 @@ open import Towers.Examples.Fixtures.Chain using (chain; rankProgress)
 private
   -- The historical formulation starts at a simultaneous observation.
   -- Keep it here solely to exhibit the composition failure.
-  module _ {A C : Computation {ℓ-zero}} (I : Implementation A C) where
-    open Implementation I
+  module _ {A C : Computation {ℓ-zero}} (I : StraightImplementation A C) where
+    open StraightImplementation I
 
     Aligned : Progress A ℓ-zero → Progress C ℓ-zero → Type₁
     Aligned P S = (x : B.ob) (T : AcceptableFuture C (concreteState x)) →
@@ -56,10 +56,10 @@ private
   A = FullSubcategory M Visible
   C = FullSubcategory M Even
 
-  upper : Implementation A M
+  upper : StraightImplementation A M
   upper = S.span A 𝟙⟨ A ⟩ (FullInclusion M Visible)
 
-  lower : Implementation M C
+  lower : StraightImplementation M C
   lower = S.span C (FullInclusion M Even) 𝟙⟨ C ⟩
 
   P : Progress A ℓ-zero

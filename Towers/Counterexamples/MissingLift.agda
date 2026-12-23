@@ -15,7 +15,7 @@ open import Cubical.Data.Bool using (Bool; false; true)
 open import Cubical.Data.Empty using (⊥; isProp⊥)
 open import Cubical.Data.Unit using (Unit; tt; isPropUnit)
 open import Cubical.Data.Sigma
-open import Towers.Implementation using (_I⋆_)
+open import Towers.Straight.Base using (_I⋆_)
 open import Towers.Straight.Observability using (Observability)
 open import Towers.Counterexamples.Fixtures.Return
 
@@ -69,7 +69,7 @@ upperCannotSimulate match = PT.rec isProp⊥
 -- can serve both purposes. The identity relation still relates
 -- every state to itself and is a bisimulation.
 module Alternating where
-  open import Towers.Implementation using (idImpl)
+  open import Towers.Straight.Base using (idImpl)
   open import Towers.Appendix.Simulation using (Bisimulation)
   open import Cubical.Data.Bool using (true≢false)
   open Skew.SkewImplementation

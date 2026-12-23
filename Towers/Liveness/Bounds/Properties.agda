@@ -18,7 +18,7 @@ open import Cubical.Data.Nat.Order using (_≤_)
 open import Cubical.Data.Sum using (inl; inr)
 open import Cubical.Data.Unit using (tt*)
 open import Cubical.Categories.Category
-open import Towers.Implementation
+open import Towers.Straight.Base
 open import Towers.Progress.Base using (Progress)
 open import Towers.Progress.Measure
 open import Towers.Test using (Test)
@@ -84,8 +84,8 @@ module _ {ℓ} where
         (suc n) x T root more
     ... | y , f , tf , s = y , f , tf , segment→contains s
 
-  module _ {A C : Computation {ℓ}} (I : Implementation A C) where
-    open Implementation I
+  module _ {A C : Computation {ℓ}} (I : Bridge A C) where
+    open Bridge I
 
     measured→counted :
       (P : Progress A ℓ) (μ : ProgressMeasure C) (t : ℕ)
@@ -103,7 +103,7 @@ module _ {ℓ} where
     ... | y , f , s , tf , incl with b x s
     ... | z , g , at , pg = z , g , incl at , pg
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C) where
 
   -- Enough new input eventually accumulates from any current state.
   boundedLive→live : (P : Progress A ℓ) (Q S : Progress C ℓ) →
@@ -145,9 +145,9 @@ module _ {ℓ} (C : Computation {ℓ}) where
   uniformLiveId Q n = n , boundedLiveId (Q n)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : Implementation A M) (L : Implementation M C) where
+         (U : Bridge A M) (L : Bridge M C) where
   private
-    module VL = Implementation L
+    module VL = Bridge L
 
   boundedLiveCompose :
     (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) →
