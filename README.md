@@ -22,8 +22,10 @@ _CliffsNotes_: To compose A ← B₁ → M ← B₂ → C, Clanky tells me the m
   the comma category (B₁ × B₂) ↓ Δ_M as the new bridge (up to common torture of notation).
   You're welcome. (No, I can't speak Category Theory black speech, either).
 
-_AI Warning_: GPT 6.3 Astra wrote much of this code, with reviews by Claude Opus 5.5 then 5.6.
-  I have fully reviewed the core as of v2, but not the Appendix, Examples and Experiments.
+_AI Warning_: As of v2, GPT 6.3 Astra wrote much of this code, in close interaction with me,
+  with additional reviews by Claude Opus 5.5 then 5.6.
+  I spent days and nights reviewing and refactoring the core—but
+  not the Appendix, Examples and Experiments.
   See [Making of](#making-of).
 
 ## Overview
@@ -39,14 +41,14 @@ But what kind of correspondence?
 
 ### Straight Implementations and Skew Implementations
 
-I start with a simple notion of straight [implementation](Towers/Straight/Base.agda) where
+I start with a simple notion of [straight implementation](Towers/Straight/Base.agda) where
 safe points in $C$ yield a synchronous interpretation of its structure into that of $A$.
 Straight implementations are great to reason about simple compilers and interpreters.
 But when composing implementations, safe points of one layer must align with those of the next
 for the interpretation to still be recoverable. This requirement only works
 if there's a single author or team of coordinated authors across all layers.
 
-I then introduce a notion of [skew implementation](Towers/Skew.agda)
+I then introduce a notion of [skew implementation](Towers/Skew/Base.agda)
 that lifts the limits of the previous notion when composing implementations:
 instead of requiring aligned “safe points”, skew implementations support
 arbitrary “crossing points”, where each crossing may carry forward slack.
