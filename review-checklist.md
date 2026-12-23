@@ -53,12 +53,12 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 ## 3. Additional properties (deferred)
 
-Resume at `Liveness.Measure`. Recheck the step tests and atomic refinement.
+Resume at `Liveness.Base`. Recheck the step tests and atomic refinement.
 
 ### Progress, traces and liveness
 
 - [x] [Liveness.Progress](Towers/Liveness/Progress.agda) — Progress and its general laws.
-- [ ] [Liveness.Measure](Towers/Liveness/Measure.agda) — Numeric and atomic thresholds, counting steps and their boundaries.
+- [x] [Liveness.Measure](Towers/Liveness/Measure.agda) — Numeric and event thresholds, counting steps and their boundaries.
 - [x] [Skew.Progress](Towers/Skew/Progress.agda) — Halting with observation slack.
 - [x] [Straight.Progress](Towers/Straight/Progress.agda) — Exact halting and progress laws for straight implementations.
 - [ ] [Liveness.Base](Towers/Liveness/Base.agda) — Step preservation and liveness from chosen starting points.

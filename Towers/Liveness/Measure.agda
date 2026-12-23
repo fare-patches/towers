@@ -110,19 +110,19 @@ module _ {ℓ} (C : Computation {ℓ}) (event : Test C) where
     a , b , p , h , (q C.⋆ g) , prev , step ,
     (sym (C.⋆Assoc (p C.⋆ h) q g) ∙ cong (C._⋆ g) eq)
 
-  -- atomicProgress exclude n requires at least n + 1 occurrences.
+  -- eventProgress exclude n requires at least n + 1 occurrences.
   -- The caller must rule out even one occurrence inside an identity.
   -- For example, if incrementing a register and decrementing it again
   -- leaves no trace, counting increments would let us claim arbitrary
   -- progress for the identity by repeating that pair.
-  atomicProgress : (∀ {x} → ContainsAtLeast 1 (C.id {x}) → ⊥) →
+  eventProgress : (∀ {x} → ContainsAtLeast 1 (C.id {x}) → ⊥) →
     ℕ → Progress C ℓ
-  atomicProgress exclude n .Progress.isProgress = ContainsAtLeast (suc n)
-  atomicProgress exclude n .Progress.idIsNotProgress
+  eventProgress exclude n .Progress.isProgress = ContainsAtLeast (suc n)
+  eventProgress exclude n .Progress.idIsNotProgress
     (a , b , p , g , q , _ , step , eq) =
     exclude (a , b , p , g , q , tt* , step , eq)
-  atomicProgress exclude n .Progress.transˡ = prepend (suc n)
-  atomicProgress exclude n .Progress.transʳ = append (suc n)
+  eventProgress exclude n .Progress.transˡ = prepend (suc n)
+  eventProgress exclude n .Progress.transʳ = append (suc n)
 
 -- We may want to inspect an execution after each instruction.
 -- A run of ten instructions that sends three packets has ten

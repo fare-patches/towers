@@ -38,7 +38,9 @@ open Progress using (isProgress; transˡ)
 
 module _ {ℓ} where
   module _ (C : Computation {ℓ}) (x : Category.ob C) where
-    -- Membership may record which occurrence of a transition was reached.
+    -- Which finite runs from x are we considering? For a given trace,
+    -- membership can supply the index at which a prefix ends, even
+    -- when several prefixes have the same composite transition.
     AcceptableFuture : Type (ℓ-suc ℓ)
     AcceptableFuture = ∀ {y} → C [ x , y ] → Type ℓ
 
@@ -52,12 +54,17 @@ module _ {ℓ} where
 
   module _ {A C : Computation {ℓ}} (I : Bridge A C) where
     open Bridge I
+    -- Exhibit a bridge run whose concrete transition belongs to the
+    -- family and whose abstract transition accomplishes the goal.
     Hit : Test A → (x : B.ob) → AcceptableFuture C (concreteState x) → Type ℓ
     Hit goal x acceptableFuture =
       Σ[ y ∈ B.ob ] Σ[ f ∈ B.Hom[ x , y ] ]
         acceptableFuture (concreteTransition f) ×
         goal (abstractTransition {x} {y} f)
 
+    -- Starting at x, consider any family containing the empty run
+    -- and supplying another Q-step after each prefix. Some prefix
+    -- in that family must admit a bridge run accomplishing P.
     StrongStepPreservationAt : Test A → Test C → B.ob → Type (ℓ-suc ℓ)
     StrongStepPreservationAt P Q x = (T : AcceptableFuture C (concreteState x)) →
       T (Category.id C) → Productive C _ Q T → Hit P x T
@@ -81,6 +88,8 @@ module From {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
   StrongLiveness : Progress A ℓ → Test C → Type (ℓ-suc ℓ)
   StrongLiveness P = StrongStepPreservation (isProgress P)
 
+  -- If each abstract step counts as progress, keep the same bridge
+  -- run and the same concrete boundary. Only the goal changes.
   step→strong : (a : Test A) (c : Test C) (P : Progress A ℓ) →
     (∀ {x y} (f : A [ x , y ]) → a f → isProgress P f) →
     StrongStepPreservation a c → StrongLiveness P c
@@ -92,10 +101,17 @@ module From {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
   -- of the comma span accounts for the old slack followed by fresh
   -- work as a bridge run followed by new slack.
   withSlack = commaCompose I (idSpan C)
+
+  -- At the start of the liveness argument the concrete computation
+  -- may already have advanced from departure r to state c by d.
   Start = Σ[ rc ∈ D × Category.ob C ] C [ concreteState (depart (fst rc)) , snd rc ]
 
+  -- Pair the bridge state at departure with that advance.
   start : Start → Bridge.B.ob withSlack
   start ((r , c) , d) = ((depart r , c) , d)
 
+  -- If concrete progress continues, some prefix of the whole run
+  -- accounts for abstract progress. It may end between two supplied
+  -- boundaries. The remaining concrete work becomes the new slack.
   Liveness : Progress A ℓ → Progress C ℓ → Type (ℓ-suc ℓ)
   Liveness P Q = (s : Start) → StrongStepPreservationAt withSlack (isProgress P) (isProgress Q) (start s)

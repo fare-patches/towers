@@ -83,7 +83,7 @@ open import Cubical.Categories.Category using (Category)
 private
   -- No factorization of the identity contains the idempotent event.
   event : Progress Events ℓ-zero
-  event = atomicProgress Events (λ f → f ≡ false) exclude 0
+  event = eventProgress Events (λ f → f ≡ false) exclude 0
     where
     exclude : ∀ {x} →
       ContainsAtLeast Events (λ f → f ≡ false) 1

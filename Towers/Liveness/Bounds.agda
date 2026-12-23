@@ -26,7 +26,7 @@ open import Cubical.Categories.Category
 open import Towers.Bridge
 open import Towers.Liveness.Progress using (Progress)
 open import Towers.Liveness.Measure public using (module Count; segment→contains)
-open import Towers.Liveness.Measure using (ProgressMeasure; atomicProgress; ContainsAtLeast)
+open import Towers.Liveness.Measure using (ProgressMeasure; eventProgress; ContainsAtLeast)
 open import Towers.Liveness.Base
 
 open ProgressMeasure using (measure)
@@ -77,10 +77,10 @@ module _ {ℓ} where
              (Category.id C {x}) → ⊥) where
     -- If each step contains a counted event, every finite event
     -- threshold is eventually met, even if a step contains many events.
-    atomicDiverges : (n : ℕ) → LongEnough C
-      (atomicProgress C event exclude 0) (atomicProgress C event exclude n)
-    atomicDiverges n x T root more
-      with countDiverges C (atomicProgress C event exclude 0)
+    eventDiverges : (n : ℕ) → LongEnough C
+      (eventProgress C event exclude 0) (eventProgress C event exclude n)
+    eventDiverges n x T root more
+      with countDiverges C (eventProgress C event exclude 0)
         (suc n) x T root more
     ... | y , f , tf , s = y , f , tf , segment→contains C event s
 
