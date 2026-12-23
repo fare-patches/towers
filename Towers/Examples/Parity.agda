@@ -134,7 +134,7 @@ module _ (up down : Test M) where
     up down P Q R hi lo
 
   skewLive : Skew.Liveness K.stack P R
-  skewLive = stackLiveness (fromStraight upper) (fromStraight lower)
+  skewLive = Skew.stackLiveness (fromStraight upper) (fromStraight lower)
     up down P Q R upperLive (λ { (_ , y , _) → lowerLive y })
 
 import Towers.Skew.Progress as SP

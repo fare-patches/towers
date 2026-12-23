@@ -53,7 +53,7 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 ## 3. Additional properties
 
-Core review complete. Resume at `Appendix.Totality`.
+The original core review is complete. Recheck the shared composition proof and the new skew results, then resume at `Appendix.Totality`.
 
 ### Progress, traces and liveness
 
@@ -66,8 +66,9 @@ Core review complete. Resume at `Appendix.Totality`.
 - [x] [Liveness.Atomic](Towers/Liveness/Atomic.agda) — Recover ordinary liveness by exposing one step at a time.
 - [x] [Liveness.Bounds](Towers/Liveness/Bounds.agda) — Bounds on step liveness and progress.
 - [x] [Liveness](Towers/Liveness.agda) — Shared interface for a bridge and its starting points.
-- [x] [Skew.Liveness](Towers/Skew/Liveness.agda) — Bounded and uniform liveness for the skew stack.
-- [x] [Straight.Liveness](Towers/Straight/Liveness.agda) — Straight composition and skew stacking with a lower layer live from bridge states reachable from realization points.
+- [ ] [Liveness.Composition](Towers/Liveness/Composition.agda) — Shared proofs extracted from Straight.Liveness.
+- [ ] [Skew.Liveness](Towers/Skew/Liveness.agda) — Recheck stackLiveness and the two new results with a bound above and ordinary liveness below.
+- [x] [Straight.Liveness](Towers/Straight/Liveness.agda) — Straight composition and identity laws. Shared proofs and skew stacking moved out after review.
 
 ## 4. Optional reading
 
