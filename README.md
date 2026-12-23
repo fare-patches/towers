@@ -10,53 +10,21 @@ as a runtime protocol to actually compute with these implementations.
 
 As compared to previous approaches, my skew implementations:
 
-  - use two independent interfaces to cross from one computation to the other and back,
-    kept coherent by being part of a common bridge
-  - compose those co-spans of spans of functors by retaining a common future,
-    without requiring either intermediate computation to be ahead of the other,
-  - and so do not require synchronized observation points where the semantics match.
+  - use two separate interfaces to cross from one computation to the other and back,
+    kept coherent by being part of a common bridge,
+  - compose by recording a common future of the intermediate computation,
+    without requiring either layer to be ahead of the other,
+  - and therefore do not require synchronized observation points where the semantics match.
 
 This theory builds on [Cubical with spans and comma categories](https://github.com/fare-patches/cubical/tree/spans).
 
-_CliffsNotes_: Clanky tells me the magic trick was to use the comma object (R × O) ↓ Δ.
+_CliffsNotes_: To compose A ← B₁ → M ← B₂ → C, Clanky tells me the magic trick was to use
+  the comma category (B₁ × B₂) ↓ Δ_M as the new bridge.
   You're welcome. (No, I can't speak Category Theory black speech, either).
 
-## Preface and AI Warning
-
-This repository was developed with the help of GPT 6.3 Astra,
-with additional reviews by Claude Opus 5.5 then 5.6.
-
-I have fully reviewed the core development files as of v2, but
-I have so far left the clankers loose on the Appendix, Examples and Experiments.
-
-I am proud of the structure of the theory, its core constructions and their presentation.
-Even then, my attention is limited, and I may have overlooked into enough detail
-at some of the less important definitions and theorems. I welcome feedback and improvements,
-and will gladly fix any issue that bothers you with this development.
-
-Modulo minor bugs I had the essentials of the theory of straight implementations in 1999,
-their basic categorical variant in 2016, and an initial minimal formalization in 2019.
-But their much improved categorical formalization and the generalization to skew implementations
-were crucially made possible by AI technology in 2026, thanks to its ability
-to rapidly make experiments and refactor code, to search and digest extant literature.
-
-Clankers explore new ideas at blazing speed, with Agda keeping them consistent;
-experiments that would have taken days by hand now take minutes.
-If anything, what limits development speed is that it takes hours for this meatbag
-to make sense of what the clankers do and check in minutes,
-and figure out how to explain to the clankers what I should have been asking right at the start.
-Ah, Clankers will also misunderstand requirements, take shortcuts, insert their prejudice,
-and generate a lot of redundant nonsense—but with some persistence,
-you may eventually have them satisfy your desires and your sense of aesthetics.
-
-After a couple days of chaotic initial developments in search of the right definitions,
-it still took me many days and nights to refactor the theory and cleani up the sloppy mess into
-a nicely factored set of constructions I am proud of—there again with massive help
-from my AI assistants. It just takes time to identify computationally meaningful definitions,
-to name them with a coherent lexicon that guides the intuition rather than mislead it,
-and to organize them around enlightening explanations, all while
-aggressively pruning content that doesn't match that standard or isn't relevant or important enough.
-I leave you judge of whether I did a decent job—and invite you to help me improve it.
+_AI Warning_: GPT 6.3 Astra wrote much of this code, with reviews by Claude Opus 5.5 then 5.6.
+  I have fully reviewed the core as of v2, but not the Appendix, Examples and Experiments.
+  See [Making of](#Making of).
 
 ## Overview
 
@@ -80,7 +48,7 @@ for the interpretation to still be recoverable. This requirement only works
 if there's a single author or team of coordinated authors across all layers.
 
 I then introduce a notion of [skew implementation](Towers/Skew.agda)
-that lifts limits of the previous notion when composing implementations:
+that lifts the limits of the previous notion when composing implementations:
 instead of requiring aligned “safe points”, skew implementations support
 arbitrary “crossing points”, where each crossing may carry forward slack.
 An interpretation can then be extracted from the composition of
@@ -95,8 +63,8 @@ weaker and more complex.
 Together with implementations and their interpretation,
 I study various properties that one may require from their implementations
 to ensure their correctness, usability and adequacy for various tasks.
-Also included are several examples, counter-examples (to obviously conjectured non-theorems),
-and even a few half-baked experiments that I haven't yet bothered to clear up.
+Also included are several examples, counter-examples (to plausible conjectures),
+and even some half-baked experiments that I haven't yet bothered to clean up.
 
 Many interesting properties of implementations are asymmetrical:
 in soundness properties like [Interpretability](Towers/Straight/Interpretability.agda),
@@ -106,19 +74,15 @@ and which is the concrete one that must fulfill it.
 
 But many other interesting properties of implementations are symmetrical:
 you can exchange the roles of the abstract and concrete implementations,
-and you exchange realizability and observability.
+if you also exchange realizability and observability.
 For these, I developed a vocabulary in terms of home computation, away computation,
-trips that are goings from home to away and comings from away to home,
-excursions into the away computation, and roundtrips that come back after an excursion.
+trips that are crossing to the other computations, and roundtrips that come back home.
 
 ### Witnesses and Metaprogramming
 
-These theories and proofs are developed in Cubical Agda, a system that leverages the
-*univalence* of Homotopy Type Theory, a style of logic systems that does not casually
-discard the proofs of theorems as irrelevant, and especially not proofs of equivalences.
-
-There is a very *practical* reason why univalence matters:
-your equivalence proofs are no longer just certificates to hang on a wall, but
+These theories and proofs are developed in Cubical Agda, a system that does not
+casually discard the proofs of theorems as irrelevant. And thanks to univalence,
+proofs of equivalence is not just certificates to hang on a wall, but
 tools to consistently transform entire programs, data structures and with them
 the proofs of their properties, that in turn are tools!
 
@@ -137,6 +101,43 @@ and points out where the hypotheses differ.
 
 See [Naming in Towers](NAMING.md) for conventions and potential ambiguities
 and [Writing in Towers](WRITING.md) for how I'm trying to (get my clanker to) explain it all.
+
+## Making of
+
+This repository was developed with the help of GPT 6.3 Astra,
+with additional reviews by Claude Opus 5.5 then 5.6.
+
+I have fully reviewed the core development files as of v2, but
+I have so far left the clankers loose on the Appendix, Examples and Experiments.
+
+I am proud of the structure of the theory, its core constructions and their presentation.
+Even then, my attention is limited, and I may have overlooked problems
+in some of the less important definitions and theorems. I welcome feedback and improvements,
+and will gladly fix any issue that bothers you with this development.
+
+Modulo minor bugs I had the essentials of the theory of straight implementations in 1999,
+their basic categorical variant in 2016, and an initial minimal formalization in 2019.
+But their much improved categorical formalization and the generalization to skew implementations
+were crucially made possible by AI technology in 2026, thanks to its ability
+to rapidly make experiments and refactor code, to search and digest extant literature.
+
+Clankers explore new ideas at blazing speed, with Agda keeping them consistent;
+experiments that would have taken days by hand now take minutes.
+If anything, what limits development speed is that it takes hours for this meatbag
+to make sense of what the clankers do and check in minutes,
+and figure out how to explain to the clankers what I should have been asking right at the start.
+Ah, Clankers will also misunderstand requirements, take shortcuts, insert their prejudice,
+and generate a lot of redundant nonsense—but with some persistence,
+you may eventually have them satisfy your desires and your sense of aesthetics.
+
+After a couple days of chaotic initial developments in search of the right definitions,
+it still took me many days and nights to refactor the theory and clean up the sloppy mess into
+a nicely factored set of constructions I am proud of—there again with massive help
+from my AI assistants. It just takes time to identify computationally meaningful definitions,
+to name them with a coherent lexicon that guides the intuition rather than mislead it,
+and to organize them around enlightening explanations, all while
+aggressively pruning content that doesn't match that standard or isn't relevant or important enough.
+I leave you to judge whether I did a decent job—and invite you to help me improve it.
 
 ## Papers and talks by François-René Rideau
 
