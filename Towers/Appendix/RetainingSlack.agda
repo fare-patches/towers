@@ -1,12 +1,19 @@
 {-
-  A concrete run alone may leave the upper computation ambiguous.
-  Keep the lower bridge run and the way both layers advance to
-  their common future. If the upper concrete leg is a full embedding,
-  we can reconstruct the entire composite run from this record.
+  To reconstruct a roundtrip from realization to observation,
+  keep the two crossing points and the lower bridge run. If the
+  upper layer satisfies FaithfulInterpretability, we can recover
+  the entire roundtrip, even how the common future advanced.
 
-  The record works even between crossings. It includes the motion
-  of the common future and both commuting squares. No uniqueness of
-  slack or interpretation hypothesis on the lower layer is needed.
+  Between arbitrary bridge states we may need a longer log.
+  Keep the lower bridge run, the upper run's intermediate projection
+  and how both layers advance to their common future, including
+  how that future itself advances. Straight.StrongInterpretability
+  of the upper bridge then lets us recover the entire composite run.
+
+  We can omit the intermediate projection if the final upper slack
+  can be cancelled. See Examples.SkewInterpretability.LostEvent
+  for a failure of cancellation. We never need the lower layer to
+  interpret a concrete run. We kept its bridge run.
 -}
 module Towers.Appendix.RetainingSlack where
 
@@ -76,3 +83,50 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : Bridge A M) (L : Bridge M C) whe
         arcs = λ (s : (Category.ob M × L.B.ob) × Category.ob M) →
           M [ s .fst .fst , s .snd ] × M [ L.abstractState (s .fst .snd) , s .snd ]
     in keep _ arcs (states .snd) , faithfulRecord ff
+
+import Towers.Skew.Interpretability as Skew
+open import Towers.Skew.Base using (SkewImplementation)
+open import Towers.Skew.Composition using (module Stack)
+open import Towers.Test using (Test)
+
+module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
+         (L : SkewImplementation M C) (up down : Test M) where
+  private
+    module L = SkewImplementation L
+    module K = SkewImplementation (Stack.stack U L up down)
+
+    -- Expose the lower bridge itself as the concrete computation.
+    logged : SkewImplementation M L.B
+    logged .SkewImplementation.bridgeSpan = S.span L.B L.abstractLeg (𝟙⟨ L.B ⟩)
+    logged .SkewImplementation.RealizationPoint = L.RealizationPoint
+    logged .SkewImplementation.ObservationPoint = L.ObservationPoint
+    logged .SkewImplementation.realizeAt = L.realizeAt
+    logged .SkewImplementation.observeAt = L.observeAt
+
+  -- For fixed crossing points the lower bridge run determines the
+  -- composite roundtrip. The two slack transitions come with the points.
+  recoverRoundtrip : Skew.FaithfulInterpretability U → (r : K.R.ob) (o : K.O.ob) →
+    isEquiv (λ (g : K.B [ K.realizeAt r , K.observeAt o ]) → g .fst .fst .snd)
+  -- Apply composition to the logged layer. Its concrete leg is the
+  -- identity, so its interpretation just returns the supplied run.
+  recoverRoundtrip hi = Skew.stackFaithfulInterpretability U logged up down hi
+    (λ _ _ → idEquiv _ .snd)
+
+open import Cubical.Categories.Morphism using (isMonic)
+import Cubical.HITs.PropositionalTruncation as PT
+
+module _ {ℓ} {M : Computation {ℓ}} where
+  open Category M
+
+  -- Given the initial upper slack p and the common future's advance h,
+  -- recover the intermediate projection f from p ⋆ h ≡ f ⋆ q.
+  -- The log must come from a run. Cancellation alone cannot make an
+  -- arbitrary transition factor through the final upper slack q.
+  recoverProjection : ∀ {a b z w} (p : Hom[ a , z ]) (h : Hom[ z , w ])
+    (q : Hom[ b , w ]) → isMonic M q →
+    PT.∥ Σ[ f ∈ Hom[ a , b ] ] p ⋆ h ≡ f ⋆ q ∥₁ →
+    Σ[ f ∈ Hom[ a , b ] ] p ⋆ h ≡ f ⋆ q
+  -- The square fixes f uniquely, so mere existence suffices.
+  recoverProjection p h q cancel = PT.rec
+    (λ { (f , e) (g , d) → Σ≡Prop (λ _ → isSetHom _ _) (cancel (sym e ∙ d)) })
+    (λ x → x)

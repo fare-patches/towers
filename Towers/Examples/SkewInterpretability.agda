@@ -162,3 +162,33 @@ open import Towers.Appendix.RetainingSlack
 embeddingsWithFlagSlack : Straight.StrongInterpretability (recorded flags flags)
 -- Only the upper identity layer has to reconstruct a missing state.
 embeddingsWithFlagSlack = strongRecord flags flags (Straight.strongInterpretabilityId {A = Bottom})
+
+-- Away from roundtrips, forgetting the upper projection can erase
+-- an event. Even two identity layers suffice.
+module LostEvent where
+  open import Towers.Examples.Fixtures.Events using (Events)
+  open import Cubical.Categories.Span.Cospan using (composeViaCospan)
+  private
+    module K = Bridge (composeViaCospan (S.idSpan Events) (S.idSpan Events))
+
+    -- Both layers start in sync. At the end the lower layer is still
+    -- in sync with the common future. The upper slack records an event.
+    start finish : K.B.ob
+    start = ((tt , tt) , tt) , true , true
+    finish = ((tt , tt) , tt) , false , true
+
+    -- The lower run and the common future both record the event.
+    -- The upper run can omit it or include it. A second occurrence
+    -- leaves no trace in Events, so the final slack hides the difference.
+    once twice : K.B [ start , finish ]
+    once  = ((true  , false) , false) , refl
+    twice = ((false , false) , false) , refl
+
+  -- The shorter log keeps the lower run and the common future's advance.
+  log : K.B [ start , finish ] → Events [ tt , tt ] × Events [ tt , tt ]
+  log (((_ , g) , h) , _) = g , h
+
+  -- With even the endpoints fixed, that log fails to determine the run.
+  indistinguishable : (log once ≡ log twice) × ((once ≡ twice) → ⊥)
+  -- The upper projections differ on whether the event occurred.
+  indistinguishable = refl , λ p → true≢false (cong (λ g → g .fst .fst .fst) p)
