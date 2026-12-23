@@ -36,8 +36,7 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 ### The bridge and its observation and realization points
 
-- [ ] [Skew.Base](Towers/Skew/Base.agda)
-  Header only — Recheck the distinction now that the conversion lives in Straight.AsSkew.
+- [x] [Skew.Base](Towers/Skew/Base.agda)
 - [ ] [Skew.Composition](Towers/Skew/Composition.agda)
   Header only — Lead with reconciliation through a common future.
 

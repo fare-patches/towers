@@ -1,21 +1,23 @@
 {-
-  Skew implementations generalize straight implementations.
+  Skew implementations generalize straight implementations
+  by allowing observation and realization at different points.
 
-  In a straight implementation, the two computations synchronize at
-  safe points where the same correspondence serves both directions.
-  A skew implementation allows two coherent relations, one for
-  observation and one for realization. Each allows forward-only
-  computational slack. The two computations may never synchronize,
-  yet still recognizably implement the same computation.
+  In a straight implementation, the two computations synchronize
+  at safe points where the same correspondence serves both
+  directions. In a skew implementation, the two computations
+  may never synchronize, yet still recognizably implement
+  the same computation.
 
-  We ensure coherence by deriving both relations from a common
-  bridge B. We distinguish two kinds of crossing point in B
-  (see Towers.Crossability). A bridge state may serve for
-  observation (O), realization (R), both or neither.
+  We specify which states of the bridge B serve as observation
+  points (O) and which as realization points (R).
+  A bridge state may serve either role, both or neither.
+  Both crossings allow forward-only computational slack.
+  Deriving both relations from B ensures their coherence.
 
-  A run in B from R to O is a roundtrip from the abstract
-  computation A through the concrete computation C and back.
-  A run in B from O to R is a roundtrip from C through A and back.
+  A run in B from R to O can be seen as a roundtrip from the
+  abstract computation A through the concrete computation C and back.
+  A run in B from O to R can likewise be seen as a roundtrip
+  from C through A and back.
 -}
 module Towers.Skew.Base where
 
