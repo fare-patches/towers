@@ -55,3 +55,37 @@ module _ (X : Computation {ℓ-suc ℓ-zero}) (x : Category.ob X) where
   notSetComparisons set = true≢false
     (sym (uaβ notEquiv false) ∙ cong act (set _ _ swap refl) ∙
      transportRefl false)
+
+-- Even a unique immediate observation can miss a loop of bridge
+-- states. Let B carry an extra type, ignored by both legs. At every
+-- crossing we choose Bool. The machine determines the crossing point
+-- exactly, but swapping the two bits gives a loop in B that cannot
+-- come from a loop of observation points.
+import Towers.Skew.Base as Skew
+import Towers.Skew.Interpretability.Strong as Strong
+open import Towers.Test using (noSlack)
+open import Towers.Interpretability using (FullEmbedding)
+open import Cubical.Foundations.Equiv using (idEquiv; isEquiv)
+
+module _ (X : Computation {ℓ-suc ℓ-zero}) (x : Category.ob X) where
+  open Skew.SkewImplementation hiding (observe)
+
+  private
+    fixed : Skew.SkewImplementation X X
+    fixed .bridgeSpan = observe X Type₀
+    fixed .ObservationPoint = Category.ob X
+    fixed .RealizationPoint = Category.ob X
+    fixed .observeAt y = y , Bool
+    fixed .realizeAt y = y , Bool
+
+  strongWithUnusedType : Strong.StrongInterpretability fixed (noSlack X)
+  strongWithUnusedType =
+    Strong.uniqueImmediateObservation fixed (λ _ _ → idEquiv _ .snd) ,
+    λ _ _ → idEquiv _ .snd
+
+  noFullEmbedding : FullEmbedding (O.include fixed) → ⊥
+  noFullEmbedding (emb , _) with emb x x .isEquiv.equiv-proof (λ i → x , ua notEquiv i) .fst
+  ... | p , e = true≢false
+    (sym (uaβ notEquiv false) ∙
+     cong (λ q → transport (λ i → snd (q i)) false) (sym e) ∙
+     transportRefl false)

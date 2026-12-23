@@ -1,21 +1,20 @@
 {-
-  When we resume the machine we keep the realization point r.
-  It records the choices we made, including any work we did
-  between layers before handing control to the machine.
+  With StrongInterpretability, the state of the concrete computation
+  uniquely determines the observable state of the entire tower it
+  implements, including how to advance at each level to observe it,
+  whenever such an observation is possible.
 
-  Faithful interpretability lets us reconstruct a bridge run from
-  r, the machine run and the final observation point o. Strong
-  interpretability also makes the observation procedure unambiguous.
-  Given a machine state, at most one way of advancing to an observation
-  point meets the chosen policy.
+  FaithfulInterpretability already lets us reconstruct the bridge
+  transition, hence also the abstract transition, given the realization
+  point we started from, the observation point we ended at and the
+  concrete transition between them.
 
-  For example, a pending store may change the value of a flag.
-  We can require the machine to finish the store before reading
-  the flag, even if several observations would have been possible
-  before the store (Examples.ObservationPolicies).
+  StrongInterpretability additionally requires that from any concrete
+  state there be at most one admissible way to advance to an observation
+  point, including the choice of that point itself.
 
-  Uniqueness alone gives no guarantee that we can reach an
-  observation point. See ObservationReachability.
+  ObservationReachability guarantees that we can reach such a point
+  after any concrete run from a realization point.
 -}
 module Towers.Skew.Interpretability.Strong where
 
@@ -23,7 +22,8 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Foundations.HLevels using (isPropΠ; isPropRetract; isPropΣ)
 open import Cubical.Functions.Embedding using
-  (isEmbedding; isPropIsEmbedding; isEmbedding→hasPropFibers; hasPropFibers→isEmbedding; isEmbedding→Inj; injEmbedding)
+  (isEmbedding; isPropIsEmbedding; isEmbedding→hasPropFibers; hasPropFibers→isEmbedding
+  ; hasPropFibersOfImage→isEmbedding)
 open import Cubical.Foundations.Equiv using (_≃_; propBiimpl→Equiv; equivFun; isEquiv; idEquiv; fiber)
 open import Cubical.Categories.Category
 open import Towers.Test
@@ -119,15 +119,41 @@ strongInterpretabilityId : ∀ {ℓ} (C : Computation {ℓ}) →
 strongInterpretabilityId C = equivFun (simpleStrongInterpretability (idImpl C))
   (Ordinary.strongInterpretabilityId {A = C})
 
--- Both inclusions are fully faithful by construction. With immediate
--- observation, strong interpretability also makes O → B a full embedding
--- when bridge states form a set.
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I
 
+  -- If an advance is admissible for one observation point, it is
+  -- admissible for every point at the same machine state. Uniqueness
+  -- therefore identifies the points, even when equality has many proofs.
+  uniqueNextObservation→injective : {S : Test C} → UniqueNextObservation I S →
+    {c : Category.ob C} {o o′ : O.ob} (k : C [ c , O.concreteState o ]) →
+    S k → O.concreteState o ≡ O.concreteState o′ → o ≡ o′
+  uniqueNextObservation→injective {S} unique {c} {o} {o′} k sk p =
+    cong fst (unique c (o , k , sk)
+      (o′ , subst (λ z → Σ[ f ∈ C [ c , z ] ] S f) p (k , sk)))
+
+  -- Every observation point must be usable from somewhere. We need
+  -- neither immediate observation nor uniqueness of bridge runs.
+  -- For an embedding we must also account for equalities in B. It
+  -- suffices that these be unique between observed states. See
+  -- Counterexamples.ObservationWitnesses for what can go wrong.
+  uniqueNextObservation→fullEmbedding : {S : Test C} → UniqueNextObservation I S →
+    ((o : O.ob) → Σ[ c ∈ Category.ob C ] Σ[ k ∈ C [ c , O.concreteState o ] ] S k) →
+    ((o o′ : O.ob) → isProp (observeAt o ≡ observeAt o′)) →
+    Ordinary.FullEmbedding O.include
+  uniqueNextObservation→fullEmbedding {S} unique usable paths =
+    hasPropFibersOfImage→isEmbedding {f = observeAt} point , O.includeFullyFaithful
+    where
+    point : ∀ o → isProp (fiber observeAt (observeAt o))
+    point o (u , p) (v , q) with usable u
+    ... | c , k , sk = Σ≡Prop (λ x → paths x o)
+      (uniqueNextObservation→injective {S} unique {c} {u} {v} k sk
+        (cong concreteState (p ∙ sym q)))
+
+  -- With no slack every point admits its identity transition.
   strong→fullEmbedding :
     StrongInterpretability I (noSlack C) → isSet B.ob → Ordinary.FullEmbedding O.include
   strong→fullEmbedding (unique , _) setB =
-    injEmbedding setB (λ {x} {y} q →
-      isEmbedding→Inj (uniqueImmediateObservation→embedding I unique) x y (cong concreteState q)) ,
-    O.includeFullyFaithful
+    uniqueNextObservation→fullEmbedding {noSlack C} unique
+      (λ o → O.concreteState o , Category.id C , refl , refl)
+      (λ o o′ → setB (observeAt o) (observeAt o′))
