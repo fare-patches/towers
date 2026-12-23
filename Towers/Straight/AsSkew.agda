@@ -1,6 +1,11 @@
 {-
   A straight implementation is a skew implementation in which
   every bridge state serves for both observation and realization.
+  At a safe point we can observe and resume at the same bridge
+  state. The identity there projects to identities on both sides,
+  so inserting this roundtrip leaves the run unchanged.
+  See Towers.Appendix.Simulation for a game that uses this ability.
+
   The first five grades of interpretability then agree by definition.
   With noSlack, observing a machine state means reading it where
   it stands. Uniqueness of that observation is then exactly the

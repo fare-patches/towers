@@ -31,6 +31,28 @@ open import Towers.Straight.Realizability using
 open import Towers.Test using (anyTransition; Test; ComposableTests)
 open import Towers.Appendix.SlackSpan using (withSlack; HasResiduals; realizeAfterSlack)
 
+-- A metacomputation can play the following game. Starting from
+-- a related pair of states, the challenger chooses a program move.
+-- We answer with a machine move of the same visible effect and
+-- a new related pair. The challenger can immediately play again
+-- from that pair. In the bisimulation game the challenger can
+-- also choose which side to play on at each round.
+--
+-- SplitSimulation gives us a strategy for answering program moves.
+-- Simulation only says an answer exists. To play either side we
+-- need a strategy in each direction.
+--
+-- A straight implementation lets us use the safe point at the end
+-- of one round as the starting point of the next without advancing
+-- either computation (see Towers.Straight.AsSkew). If the challenger
+-- also demands a bridge run implementing the exact program move,
+-- StrongRealizabilityForAllTransitions supplies it. PreservesEffects
+-- ensures the machine move passes the game's effect check.
+--
+-- In a skew implementation we may have to advance the program
+-- before we can realize again. A choice the challenger could make
+-- at the observation point may already be lost by then.
+
 -- Label each transition by what the observer can distinguish.
 Effect : ∀ {ℓ} → Computation {ℓ} → Type ℓ → Type ℓ
 Effect C E = ∀ {x y} → C [ x , y ] → E
