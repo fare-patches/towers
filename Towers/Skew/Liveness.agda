@@ -1,14 +1,15 @@
 {-
-  The concrete computation can advance the abstract computation
-  without stopping for an observation. We start at a realization point.
-  After enough new concrete work, some prefix of the whole run
-  must account for abstract progress. The remaining work becomes
-  the new slack. This lets us stack bounds even when the two layers
-  never observe at the same intermediate state.
+  BoundedLiveness and UniformLiveness compose for skew
+  implementations without any additional hypotheses.
 
-  Each layer supplies its bound once. The resulting bridge state
-  need not be a realization point from which we could invoke the
-  same guarantee again.
+  Suppose the upper implementation requires a hundred
+  intermediate instructions to accomplish one abstract
+  instruction. If the lower implementation guarantees
+  those hundred intermediate instructions within a million
+  concrete instructions, the composite inherits that bound.
+
+  Neither implementation needs to support repeated invocation
+  of its guarantee from the resulting bridge state.
 -}
 module Towers.Skew.Liveness where
 
