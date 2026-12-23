@@ -112,7 +112,7 @@ module _ {ℓ} where
     BoundedStrongStepPreservation P S n = (r : D) {y : Category.ob C}
       {f : C [ concreteState (depart r) , y ]}
       (s : Count.Segment C S (concreteState (depart r)) (suc n) f) →
-      Hit I P (depart r) (Count.At C S (concreteState (depart r)) s)
+      Accomplishment I P (depart r) (Count.At C S (concreteState (depart r)) s)
 
     BoundedStrongLiveness : Progress A ℓ → Test C → ℕ → Type ℓ
     BoundedStrongLiveness P = BoundedStrongStepPreservation (isProgress P)
@@ -124,7 +124,7 @@ module _ {ℓ} where
       (r : D) {n : ℕ} {y : Category.ob C}
       {f : C [ concreteState (depart r) , y ]}
       (s : Count.Segment C S (concreteState (depart r)) n f) → suc t ≤ measure μ f →
-      Hit I (isProgress P) (depart r) (Count.At C S (concreteState (depart r)) s)
+      Accomplishment I (isProgress P) (depart r) (Count.At C S (concreteState (depart r)) s)
 
     measured→counted :
       (P : Progress A ℓ) (μ : ProgressMeasure C) (t : ℕ)

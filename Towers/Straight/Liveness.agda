@@ -62,7 +62,7 @@ private
           T v × P (VU.abstractTransition h)
 
       exact : (T : AcceptableFuture M (VU.concreteState x)) →
-        Hit U P x T → Result refl T
+        Accomplishment U P x T → Result refl T
       exact T (u , h , t , ph) = u , h , VU.concreteTransition h , refl , t , ph
 
       strong : StrongStepPreservationAt U P Q x → ∀ {m} (p : VU.concreteState x ≡ m)
@@ -108,7 +108,7 @@ private
       ... | z , h , rh , th = z , h , rh ,
         subst T (Category.⋆Assoc C (VL.concreteTransition f) g h) th
 
-      step : (∀ y f → T (VL.concreteTransition f) → Hit L Q y (Tail y f)) →
+      step : (∀ y f → T (VL.concreteTransition f) → Accomplishment L Q y (Tail y f)) →
         Productive M _ Q S
       step hit u (y , f , tf , eq) with hit y f tf
       ... | z , g , tg , qg = subst Extend eq
@@ -123,7 +123,7 @@ private
       -- The upper layer selects a prefix in S. Its membership
       -- supplies the matching lower run for the straight composite.
       finish : ∀ u (p : VU.concreteState u ≡ F ⟅ x ⟆) → At.Result u p S →
-        Hit (U I⋆ L) P ((u , x) , p) T
+        Accomplishment (U I⋆ L) P ((u , x) , p) T
       finish u p (w , h , v , e , (y , g , tg , eq) , ph) =
         ((w , y) , sym (cong fst eq)) ,
         ((h , g) , compPathP-diagonal (λ i j → M [ p i , eq (~ j) .fst ])

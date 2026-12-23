@@ -56,8 +56,8 @@ module _ {ℓ} where
     open Bridge I
     -- Exhibit a bridge run whose concrete transition belongs to the
     -- family and whose abstract transition accomplishes the goal.
-    Hit : Test A → (x : B.ob) → AcceptableFuture C (concreteState x) → Type ℓ
-    Hit goal x acceptableFuture =
+    Accomplishment : Test A → (x : B.ob) → AcceptableFuture C (concreteState x) → Type ℓ
+    Accomplishment goal x acceptableFuture =
       Σ[ y ∈ B.ob ] Σ[ f ∈ B.Hom[ x , y ] ]
         acceptableFuture (concreteTransition f) ×
         goal (abstractTransition {x} {y} f)
@@ -67,7 +67,7 @@ module _ {ℓ} where
     -- in that family must admit a bridge run accomplishing P.
     StrongStepPreservationAt : Test A → Test C → B.ob → Type (ℓ-suc ℓ)
     StrongStepPreservationAt P Q x = (T : AcceptableFuture C (concreteState x)) →
-      T (Category.id C) → Productive C _ Q T → Hit P x T
+      T (Category.id C) → Productive C _ Q T → Accomplishment P x T
 
 -- Every bridge state can serve as a starting point in a straight
 -- implementation. In a skew one, depart selects the realization points.

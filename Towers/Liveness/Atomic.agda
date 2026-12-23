@@ -75,8 +75,8 @@ module AtomicFrom {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
       (sym (Category.⋆Assoc C d f h) ∙ cong (λ u → u ⋆⟨ C ⟩ h) p ∙
        Category.⋆Assoc C g e h ∙ cong (λ u → g ⋆⟨ C ⟩ u) eq ∙ sym (Category.⋆Assoc C g k s))
 
-    finish : Hit I (isProgress P) x Prefix →
-      Hit withSlack (isProgress P) ((x , c) , d) T
+    finish : Accomplishment I (isProgress P) x Prefix →
+      Accomplishment withSlack (isProgress P) ((x , c) , d) T
     finish (y , g , (z , f , e , tf , p) , pg) =
       ((y , z) , e) , ((g , f) , p) , tf , pg
 

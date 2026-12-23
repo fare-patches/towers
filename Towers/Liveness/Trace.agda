@@ -92,7 +92,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
   open Bridge I
 
   TraceLivenessAt : Type ℓ
-  TraceLivenessAt = (t : Trace C (concreteState x) Q) → Hit I P x (Occurs t)
+  TraceLivenessAt = (t : Trace C (concreteState x) Q) → Accomplishment I P x (Occurs t)
 
   traceAt : (StrongStepPreservationAt I P Q x → TraceLivenessAt) ×
             (TraceLivenessAt → StrongStepPreservationAt I P Q x)
