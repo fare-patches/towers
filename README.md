@@ -187,7 +187,7 @@ AGDA=agda-2.8 ./check-pinned.sh
 ### With an existing Agda library registry
 
 Use Agda 2.8.0. Register `cubical.agda-lib` from the
-[pinned Cubical revision](https://github.com/fare-patches/cubical/tree/70b59ad27b096d40e5b2d1b29c06798d790ecf69) in your Agda libraries file.
+[pinned Cubical revision](https://github.com/fare-patches/cubical/tree/9cc3d411429fbdc128a0b9106e677f97bbcb07ae) in your Agda libraries file.
 Cubical is the only dependency. From the repository root, run
 
 ```sh

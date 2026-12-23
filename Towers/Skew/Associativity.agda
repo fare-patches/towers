@@ -1,20 +1,21 @@
 {-
-  Stacking three skew implementations gives the same bridge runs
-  whichever two layers we compose first. Each interface keeps its
-  own common future. Regrouping changes neither future, nor the
-  advances leading to it, nor the budgets at the crossings.
-  Given the same three procedures, we also get the same chosen
-  observations and realizations.
+  We can compose three skew implementations in either order
+  and get the same answers to the same requests for observation
+  or realization, provided we use the same procedures at each layer.
+
+  Each intermediate computation has its own common future.
+  Regrouping the layers merely rearranges how we store those futures,
+  the advances leading to them and the evidence that the advances
+  fit their respective budgets at the crossings.
 -}
 module Towers.Skew.Associativity where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism using (Iso; iso)
-open import Cubical.Foundations.HLevels using (isSet×)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
-open import Cubical.Categories.Span.Base using (SpanIso; spanIso)
+open import Cubical.Categories.Span.Cospan using (module CospanAssoc)
 open import Towers.Bridge
 open import Towers.Test
 open import Towers.Skew.Base
@@ -33,47 +34,11 @@ module Regroup {ℓ} {A M N C : Computation {ℓ}}
     module Left = SkewImplementation X.stack
     module Right = SkewImplementation Y.stack
 
-    -- Each square equates a pair of intermediate transitions.
-    -- Once their sides agree, the evidence of commutation agrees too.
-    square : (D : Computation {ℓ}) → ∀ {a b c d}
-      {f g : D [ a , b ] × D [ c , d ]} → isProp (f ≡ g)
-    square D = isSet× (Category.isSetHom D) (Category.isSetHom D) _ _
-
-  -- Keep the three local states u, v, l and the two futures m, n.
-  -- The advances p, q and commuting squares s, t stay at their interfaces.
-  regroup : Functor Left.B Right.B
-  regroup .F-ob ((((((u , v) , m) , p) , l) , n) , q) =
-    ((u , (((v , l) , n) , q)) , m) , p
-  regroup .F-hom ((((((f , g) , i) , s) , h) , j) , t) =
-    ((f , (((g , h) , j) , t)) , i) , s
-  regroup .F-id = ΣPathP
-    (ΣPathP (ΣPathP (refl , ΣPathP (refl , isProp→PathP (λ _ → square N) _ _)) , refl) ,
-     isProp→PathP (λ _ → square M) _ _)
-  regroup .F-seq _ _ = ΣPathP
-    (ΣPathP (ΣPathP (refl , ΣPathP (refl , isProp→PathP (λ _ → square N) _ _)) , refl) ,
-     isProp→PathP (λ _ → square M) _ _)
-
-  -- Put the upper two layers together again.
-  undo : Functor Right.B Left.B
-  undo .F-ob (((u , (((v , l) , n) , q)) , m) , p) =
-    (((((u , v) , m) , p) , l) , n) , q
-  undo .F-hom (((f , (((g , h) , j) , t)) , i) , s) =
-    (((((f , g) , i) , s) , h) , j) , t
-  undo .F-id = ΣPathP
-    (ΣPathP (ΣPathP (ΣPathP (refl , isProp→PathP (λ _ → square M) _ _) , refl) , refl) ,
-     isProp→PathP (λ _ → square N) _ _)
-  undo .F-seq _ _ = ΣPathP
-    (ΣPathP (ΣPathP (ΣPathP (refl , isProp→PathP (λ _ → square M) _ _) , refl) , refl) ,
-     isProp→PathP (λ _ → square N) _ _)
-
-  -- The bridge isomorphism preserves both outside projections.
-  bridgeAssoc : SpanIso Left.bridgeSpan Right.bridgeSpan
-  -- Repacking twice restores every field, including the squares.
-  bridgeAssoc = spanIso regroup undo
-    (Functor≡ (λ _ → refl) (λ _ → refl))
-    (Functor≡ (λ _ → refl) (λ _ → refl))
-    (Functor≡ (λ _ → refl) (λ _ → refl))
-    (Functor≡ (λ _ → refl) (λ _ → refl))
+  -- Each intermediate computation retains its own cospan.
+  open CospanAssoc (SkewImplementation.bridgeSpan U)
+                   (SkewImplementation.bridgeSpan V)
+                   (SkewImplementation.bridgeSpan L)
+    public using (regroup; undo) renaming (assoc to bridgeAssoc)
 
   -- Each realization keeps the same two downward advances and certificates.
   realizationAssoc : Iso Left.RealizationPoint Right.RealizationPoint

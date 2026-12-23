@@ -1,7 +1,5 @@
 # Towers TODO
 
-Track the mathematical review in the [review checklist](review-checklist.md).
-
 ## Cubical
 
 - [ ] **Weekly while open**, check [agda/cubical#1351](https://github.com/agda/cubical/pull/1351)
