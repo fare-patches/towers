@@ -29,7 +29,7 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 - [x] [Return](Towers/Return.agda) — Returning after work Away, including any permitted continuation.
 - [x] [Observability](Towers/Observability.agda)
 - [x] [Realizability](Towers/Realizability.agda)
-- [ ] [Composition](Towers/Composition.agda) — When do observability and weak realizability survive ordinary span composition?
+- [x] [Composition](Towers/Composition.agda)
 
 ## 2. Skew implementations
 
