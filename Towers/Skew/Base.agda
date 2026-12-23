@@ -24,6 +24,7 @@ open import Cubical.Categories.Category using (Category)
 open import Cubical.Categories.Span.Base using (converseSpan)
 open import Cubical.Categories.Span.Map using (module InducedSpan)
 open import Towers.Implementation
+open import Towers.Test using (Test)
 import Towers.Return as Return
 open import Towers.Crossability using (TotalCrossability)
 
@@ -87,21 +88,43 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   module Observe = Return.Between bridgeSpan realizeAt observeAt
   module Realize = Return.Between (converseSpan bridgeSpan) observeAt realizeAt
 
-  -- These searches start anywhere. The two roundtrips below
-  -- start at a specified crossing and must account for the run.
+  -- Totality lets us start anywhere, even without a record of
+  -- how we got there.
   TotalObservation = TotalCrossability (SkewImplementation.observe I)
   TotalRealization = TotalCrossability (SkewImplementation.realize I)
 
-  -- Observability: given a concrete computation that was running autonomously,
-  -- we can stop it (virtually as a thought experiment, or actually via a reflective API)
-  -- after a simple enough transition, we can retrieve an abstract computation point
+  -- Reachability starts from a known crossing point. After running
+  -- on one side we can reach a point where we can switch sides.
+  -- For example, a JIT may accept the state an interpreter reaches
+  -- after executing code the JIT cannot compile.
+  ObservationPointReachability = Observe.CrossingPointReachability
+  RealizationPointReachability = Realize.CrossingPointReachability
+
+  -- Observability also supplies a bridge run from the realization
+  -- point where the machine started. Its abstract transition tells
+  -- us what the machine accomplished up to the observation point.
   Observability = Observe.Returnability
 
-  -- Realizability: given an abstract computation that was running autonomously,
-  -- we can stop it (virtually as a thought experiment, or actually via a reflective API)
-  -- after a simple enough abstract transition, we can cross into the concrete computation,
-  -- and reinterpret
-  -- TODO: in practice we often only want RealizationPointReachability without realizability:
-  -- the concrete computation only implements disconnected "islands" of the abstract semantics,
-  -- and can represent enough states to be useful, but without transitions between those islands.
+  -- Realizability also supplies a bridge run from the observation
+  -- point where the abstract computation started. Its concrete
+  -- transition accounts for the whole run up to the realization
+  -- point, including the work we did before switching sides.
   Realizability = Realize.Returnability
+
+  module _ {S : Test C} where
+    totalObservation→observationPointReachability :
+      TotalObservation S → ObservationPointReachability S
+    totalObservation→observationPointReachability total _ {z} _ = total z
+
+    observability→observationPointReachability :
+      Observability S → ObservationPointReachability S
+    observability→observationPointReachability = Observe.returnability→crossingPointReachability {S}
+
+  module _ {S : Test A} where
+    totalRealization→realizationPointReachability :
+      TotalRealization S → RealizationPointReachability S
+    totalRealization→realizationPointReachability total _ {z} _ = total z
+
+    realizability→realizationPointReachability :
+      Realizability S → RealizationPointReachability S
+    realizability→realizationPointReachability = Realize.returnability→crossingPointReachability {S}

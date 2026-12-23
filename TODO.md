@@ -17,13 +17,6 @@ too, but they can wait until after the core review.
 
 ## During the review
 
-- [ ] Expose `ObservationPointReachability` and `RealizationPointReachability`
-  in [Skew.Base](Towers/Skew/Base.agda) using [Return](Towers/Return.agda).
-  Finish the Realizability comment. Reaching a point gives us a state
-  where we can switch levels. A roundtrip also accounts for the run
-  from the previous crossing. Show how totality and returnability each
-  imply the corresponding reachability property.
-
 - [ ] Work out the disconnected islands example in Skew.Base. A JIT
   can take over from an interpreter after a stretch of code it cannot
   execute. Exhibit realization point reachability without realizability.
@@ -36,17 +29,10 @@ too, but they can wait until after the core review.
   For weak interpretability, give an example where two abstract runs
   remain possible even with both bridge endpoints fixed.
 
-- [ ] Under what conditions does `RunningPreservation` compose? The
-  lower layer might advance the middle computation in a way that
-  never advances the source program.
-
 - [ ] When we introduce `Straight/`, move the laws requiring observation
   exactly where the machine halted there, including `HaltedIsSafe`
-  (`HaltedObservable`), `SafeBeforeStuttering` and their uses. For skew
-  implementations, prove that Observability suffices to report an
-  abstract halt after admissible slack if, at observation points,
-  a running program always admits concrete progress.
-  A halted machine can still stutter.
+  (`HaltedObservable`), `SafeBeforeStuttering` and their uses. Keep the skew result in
+  `SkewHalting`, which allows the machine to stutter after halting.
 
 ## After the mathematical review
 

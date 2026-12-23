@@ -79,8 +79,9 @@ module LegProgress {ℓ} {B X : Computation {ℓ}} (leg : Functor B X)
 
   -- Starting with work to do, a bridge run must accomplish some
   -- of it or leave us able to make progress. We get evidence either way.
-  NoPrematureHalting : Type ℓ
-  NoPrematureHalting = (x y : Category.ob B) (u : B [ x , y ]) →
+  -- A computation may still stutter forever.
+  RunningUntilProgress : Type ℓ
+  RunningUntilProgress = (x y : Category.ob B) (u : B [ x , y ]) →
     Running (state x) → isProgress (transition u) ⊎ Running (state y)
 
   -- A reachable halted state must itself be safe. Supply a bridge
@@ -130,7 +131,7 @@ module JourneyProgress {ℓ} {Home Away : Computation {ℓ}} (J : Journey Home A
 module ImplementationProgress {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
                               (DA : Progress A ℓ) (DC : Progress C ℓ) where
   open Implementation I
-  open LegProgress abstractLeg DA public using (ProgressRealizability; NoPrematureHalting)
+  open LegProgress abstractLeg DA public using (ProgressRealizability; RunningUntilProgress)
   open LegProgress concreteLeg DC public using (SafeBeforeStuttering)
     renaming (HaltedIsSafe to HaltedObservable)
 
@@ -146,6 +147,5 @@ module ImplementationProgress {ℓ} {A C : Computation {ℓ}} (I : Implementatio
     Progress.Running DC (concreteState x) → Progress.Running DA (abstractState x)
 
   ProgressPreservation = Down.ProgressPreservation DC
-  ProgressSoundness = Up.ProgressPreservation DA
   HaltedPreservation = Down.HaltedPreservation DC
   HaltedSoundness = Up.HaltedPreservation DA
