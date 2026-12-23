@@ -101,12 +101,10 @@ too, but they can wait until after the core review.
   interruption point. Check how the two ways of removing successive
   identity layers interact with regrouping.
 
-- [ ] Investigate confluence for short advances only if a protocol needs to
-  honor requests from a state already passed. Given a short advance `p`
-  and a request `f` from the same state, when can we find remaining work
-  `g` and a short overshoot `q` such that `p ⋆ g ≡ f ⋆ q`, including
-  observable side effects? Can a forward compiler choose these
-  [residuals](Towers/Examples/Fixtures/Residual.agda) coherently?
+- [ ] Can a forward compiler choose [residuals](Towers/Appendix/SlackSpan.agda)
+  coherently when requests are split or combined? The proof in
+  [Simulation](Towers/Appendix/Simulation.agda) handles one request
+  at a time. It allows different choices for a composite request.
 
 ## Bibliography
 

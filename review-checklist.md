@@ -78,10 +78,7 @@ Resume at `Progress.Base`. Its definitions have been revised and still need revi
 - [ ] [Appendix.EarliestObservation](Towers/Appendix/EarliestObservation.agda) — Observe without ruling out any other observation. Derive split weak interpretability and prove composition.
 - [ ] [Appendix.SkewComparison](Towers/Appendix/SkewComparison.agda) — Complete a skew roundtrip to a regular run by eliminating slack.
 - [ ] [Appendix.SlackSpan](Towers/Appendix/SlackSpan.agda) — Include the advance to a crossing point in the span.
-
-### Simulation and bisimulation
-
-- [ ] [Experiments.Simulation](Towers/Experiments/Simulation.agda) — Match effects in one direction or both, choosing the destination.
+- [ ] [Appendix.Simulation](Towers/Appendix/Simulation.agda) — Compare simulation with exact realization and identify when slack preserves future choices.
 
 ### Inserting and removing identity layers
 

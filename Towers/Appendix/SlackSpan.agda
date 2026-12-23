@@ -31,7 +31,7 @@ open import Cubical.Data.Unit using (Unit*; tt*)
 open import Cubical.Categories.Span.Base using (converseSpan; idSpan)
 open import Cubical.Categories.Functor.Modal using (SplitSurjectiveOb)
 open import Towers.Observability using (Observability)
-open import Towers.Realizability using (Realization)
+open import Towers.Realizability using (Realization; Realizability; StrongRealizabilityForAllTransitions)
 open import Cubical.Categories.Span.Comma using (restrictedCommaCompose)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C) where
@@ -158,3 +158,61 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
       Σ[ d ∈ C [ a .fst , V.concreteState y ] ]
         S d × (V.concreteTransition g ≡ a .snd C.⋆ d))
       (λ i → p i , q i) (k , sk , sym (C.⋆IdL (V.concreteTransition g)) ∙ square)
+
+module _ {ℓ} (C : Computation {ℓ}) where
+  private module C = Category C
+
+  -- From a we have taken p to x, but the request f leads to b.
+  -- Choose a common destination y, the work g still needed from x,
+  -- and the allowed overshoot q from b. Q tests q. The equality checks
+  -- the effects as well as the common endpoint.
+  Residual : Test C → ∀ {a x b} → C [ a , x ] → C [ a , b ] → Type ℓ
+  Residual Q {a} {x} {b} p f =
+    Σ[ y ∈ C.ob ] Σ[ g ∈ C [ x , y ] ] Σ[ q ∈ C [ b , y ] ]
+      Q q × (p C.⋆ g ≡ f C.⋆ q)
+
+  -- With no prior advance we can simply do the requested work.
+  residualId : (Q : Test C) → (∀ {b} → Q (C.id {b})) →
+    ∀ {a b} (f : C [ a , b ]) → Residual Q C.id f
+  residualId Q ids f = _ , f , C.id , ids , C.⋆IdL f ∙ sym (C.⋆IdR f)
+
+-- Can we still honor every request after committing to an advance?
+-- Only advances ending at a represented state can occur in withSlack.
+module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) (S : Test A) where
+  open Implementation I
+  private module A = Category A
+
+  HasResiduals : Type ℓ
+  HasResiduals = (x : B.ob) {a b : A.ob} (p : A [ a , abstractState x ]) →
+    S p → (f : A [ a , b ]) → Residual A S p f
+
+  -- Start with the advance p. Realize the remaining work g.
+  -- The overshoot q allowed by the residual and the extra work k
+  -- taken by the implementation must together fit the next allowance.
+  realizeAfterSlack : ClosureUnderComposition {C = A} S → HasResiduals →
+    Realizability I S → StrongRealizabilityForAllTransitions (withSlack I S)
+  realizeAfterSlack join residual run (((a , x) , p) , sp) {b} f _
+    with residual x p sp f
+  ... | z , g , q , sq , square with run x g
+  ... | y , u , k , sk , e =
+    (((b , y) , q A.⋆ k) , join q k sq sk) ,
+    ((f , u) , cong (p A.⋆_) e ∙ sym (A.⋆Assoc p g k) ∙
+      cong (A._⋆ k) square ∙ A.⋆Assoc f q k) , tt* , refl , refl
+
+  -- Conversely, the square of any exact lift supplies a residual.
+  -- This direction needs no closure law on the budget.
+  exact→residuals : StrongRealizabilityForAllTransitions (withSlack I S) → HasResiduals
+  exact→residuals liftAll x {a} {b} p sp f
+    with liftAll (((a , x) , p) , sp) {b} f tt*
+  ... | (((w , y) , q) , sq) , ((h , u) , square) , _ , e , r =
+    subst (λ (t : Σ[ z ∈ A.ob ] A [ a , z ]) → Residual A S p (t .snd))
+      (λ i → e i , r i) (abstractState y , abstractTransition u , q , sq , square)
+
+  -- If doing nothing is allowed, start with an empty advance to
+  -- recover ordinary realizability. Together with exact→residuals
+  -- this gives the converse of realizeAfterSlack for such tests.
+  exact→realizability : (∀ {a} → S (A.id {a})) →
+    StrongRealizabilityForAllTransitions (withSlack I S) → Realizability I S
+  exact→realizability ids liftAll =
+    observeFromLift (converseSpan I) S ids
+      (λ x f → liftAll (crossHere I S ids x) f tt*)

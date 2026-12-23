@@ -29,22 +29,7 @@ open import Towers.Experiments.Independent.Trips
 
 open JourneyPair
 
-module _ {ℓ} (C : Computation {ℓ}) where
-  private module C = Category C
-
-  -- From a we have taken p to x, but the request f leads to b.
-  -- Choose a common destination y, the work g still needed from x,
-  -- and the allowed overshoot q from b. Q tests q. The equality checks
-  -- the effects as well as the common endpoint.
-  Residual : Test C → ∀ {a x b} → C [ a , x ] → C [ a , b ] → Type ℓ
-  Residual Q {a} {x} {b} p f =
-    Σ[ y ∈ C.ob ] Σ[ g ∈ C [ x , y ] ] Σ[ q ∈ C [ b , y ] ]
-      Q q × (p C.⋆ g ≡ f C.⋆ q)
-
-  -- With no prior advance we can simply do the requested work.
-  residualId : (Q : Test C) → (∀ {b} → Q (C.id {b})) →
-    ∀ {a b} (f : C [ a , b ]) → Residual Q C.id f
-  residualId Q ids f = _ , f , C.id , ids , C.⋆IdL f ∙ sym (C.⋆IdR f)
+open import Towers.Appendix.SlackSpan public using (Residual; residualId)
 
 -- The square lives entirely in Away. Exchange the spans to use
 -- the same argument for an abstract request instead of a concrete one.

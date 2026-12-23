@@ -24,7 +24,9 @@ open import Towers.Test using (Test)
 open import Towers.Realizability using (StrongRealizabilityForAllTransitions)
 open import Towers.Observability using (Observability)
 open import Towers.Appendix.SlackSpan
-open import Towers.Examples.Fixtures.Residual
+open import Towers.Appendix.Simulation using (Simulation; Bisimulation)
+open import Cubical.Data.Empty using (isProp⊥)
+import Cubical.HITs.PropositionalTruncation as PT
 open import Towers.Examples.Fixtures.Chain using (Point; a; b; c)
 
 private
@@ -99,6 +101,16 @@ arbitraryStartsFail stronglyRealizable
 ... | (((w , y) , k) , _) , ((_ , g) , _) , _ , p , _ =
   noJoin y g (subst (λ z → M [ z , y ]) p k)
 
+-- This failure survives forgetting all effects and bridge transitions.
+-- From the pair (a , b) a request for c needs a machine destination
+-- reachable from b that can also represent c. There is none.
+delayedCannotSimulate : Simulation delayed (λ _ → tt) (λ _ → tt) → ⊥
+delayedCannotSimulate match = PT.rec isProp⊥
+  (λ { ((((w , y) , k) , _) , p , g , _) →
+    noJoin y g (subst (λ z → M [ z , y ]) p k) })
+  (match (((a , b) , (zero-≤ , ≤-refl , ≤-refl)) , tt)
+    {c} (≤-refl , zero-≤ , ≤-refl))
+
 -- Can we observe again by resuming and then observing? At a the
 -- machine can choose b or c. The abstract computation can only
 -- go to c. Resuming from a therefore commits us to c, whereas
@@ -143,3 +155,27 @@ module ResumeFirst where
   ... | a , _ , k , _ = ¬-<-zero (k .fst)
   ... | b , g , _ = ¬-<-zero (g .snd .snd)
   ... | c , _ , k , _ = ¬-<-zero (k .fst)
+
+  -- At a we may observe, but the only resumption points are b and c.
+  -- The machine admits a → b. The program cannot enter b from a.
+  -- Thus even with both roundtrips above the observation relation
+  -- does not support starting the matching game from every report.
+  cannotResumeHere : (r : Bool) → endpoint r ≡ a → ⊥
+  cannotResumeHere false p = ¬-<-zero (subst (λ z → 1 ≤ atB z) p ≤-refl)
+  cannotResumeHere true p = ¬-<-zero (subst (λ z → 1 ≤ atC z) p ≤-refl)
+
+  cannotMatchMachine : Simulation (Skew.observe layer) (λ _ → tt) (λ _ → tt) → ⊥
+  cannotMatchMachine match = PT.rec isProp⊥
+    (λ { (y , p , g , _) → ¬-<-zero (subst (λ z → 1 ≤ outsideB z) p (g .snd .snd)) })
+    (match a {b} (zero-≤ , ≤-refl , ≤-refl))
+
+  noBisimulation : Bisimulation (O.inducedSpan layer) (λ _ → tt) (λ _ → tt) → ⊥
+  noBisimulation both = cannotMatchMachine (both .snd)
+
+  -- Read the same pair the other way round. Suppose the specification
+  -- M permits b or c and the implementation C chooses c. Every machine
+  -- move is allowed, even though cannotMatchMachine above rules out
+  -- matching every request from M. This distinction matters when the
+  -- specification leaves the choice to the implementation.
+  everyMachineMoveAllowed : Simulation (S.converseSpan lower) (λ _ → tt) (λ _ → tt)
+  everyMachineMoveAllowed x {y} (p , q , _) = PT.∣ y , refl , (p , q , ≤-refl) , refl ∣₁
