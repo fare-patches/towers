@@ -1,12 +1,18 @@
 {-
-  In a straight implementation every bridge state can serve as
-  the starting point for another run. Each time the lower layer
-  makes progress in the intermediate computation, we can apply its
-  liveness guarantee again, as often as the upper layer needs.
+  A strongly live upper layer and a live lower layer have a live
+  straight composite. Each time the lower layer makes intermediate
+  progress, we can start again at the resulting bridge state.
+  Eventually the upper layer accounts for a whole intermediate
+  prefix, so both layers agree on where it ends.
 
-  Strong liveness composes by span composition. For ordinary
-  liveness the intermediate computation may already have run ahead.
-  The comma composite remembers that outstanding work.
+  The lower layer may leave concrete work outstanding. If it too
+  has StrongLiveness, the composite has StrongLiveness.
+
+  With ordinary Liveness in both layers, the upper layer may
+  account for only part of an intermediate transition. The layers
+  may never synchronize again (Examples.Parity). Skew composition
+  lets us keep the outstanding intermediate work in the bridge.
+  See stackLiveness below and the bounds in Towers.Skew.Liveness.
 -}
 module Towers.Straight.Liveness where
 
@@ -18,7 +24,12 @@ open import Cubical.Categories.Functor.Base
 open import Towers.Straight.Base
 open import Cubical.Data.Nat using (ℕ)
 open import Cubical.Data.Sum using (inl)
-open import Cubical.Categories.Span.Comma
+open import Cubical.Categories.Span.Cospan using (module CospanMaps)
+open import Cubical.Foundations.Isomorphism using (Iso)
+open import Towers.Test using (Test)
+open import Towers.Skew.Base using (SkewImplementation)
+open import Towers.Skew.Composition using (module Stack)
+import Towers.Skew.Liveness as Skew
 open import Towers.Liveness public
 open ProgressMeasure using (atLeast)
 
@@ -27,124 +38,118 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C) where
 
 open Progress using (isProgress; transˡ)
 
-module _ {ℓ} where
+module _ {ℓ} (X : Computation {ℓ}) where
+  stronglyLiveId : (P : Progress X ℓ) → StrongLiveness (idImpl X) P P
+  stronglyLiveId P x T i more with more (Category.id X) i
+  ... | y , g , pg , tg = y , g , subst T (Category.⋆IdL X g) tg , pg
 
-  module _ (X : Computation {ℓ}) where
-    stronglyLiveId : (P : Progress X ℓ) → StrongLiveness (idImpl X) P P
-    stronglyLiveId P x T i more with more (Category.id X) i
-    ... | y , g , pg , tg = y , g , subst T (Category.⋆IdL X g) tg , pg
-
-  module _ {A M C : Computation {ℓ}} (U : StraightImplementation A M)
+private
+  module _ {ℓ} {A M C : Computation {ℓ}} (U : StraightImplementation A M)
            (L : StraightImplementation M C)
            (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) where
-    private
-      module VU = Bridge U
-      module VL = Bridge L
+    module VU = Bridge U
+    module VL = Bridge L
 
-      -- A transition from the lower interpretation may start at a state
-      -- only path-equal to the initial concrete state of the upper layer.
-      module At (x : VU.B.ob) where
-        Result : ∀ {m} → VU.concreteState x ≡ m → AcceptableFuture M m → Type ℓ
-        Result {m} p T =
-          Σ[ u ∈ VU.B.ob ] Σ[ h ∈ VU.B.Hom[ x , u ] ]
-          Σ[ v ∈ M [ m , VU.concreteState u ] ]
-            PathP (λ i → M [ p i , VU.concreteState u ]) (VU.concreteTransition h) v ×
-            T v × isProgress P (VU.abstractTransition h)
+    -- A transition from the lower interpretation may start at a state
+    -- only path-equal to the initial concrete state of the upper layer.
+    module At (x : VU.B.ob) where
+      Result : ∀ {m} → VU.concreteState x ≡ m → AcceptableFuture M m → Type ℓ
+      Result {m} p T =
+        Σ[ u ∈ VU.B.ob ] Σ[ h ∈ VU.B.Hom[ x , u ] ]
+        Σ[ v ∈ M [ m , VU.concreteState u ] ]
+          PathP (λ i → M [ p i , VU.concreteState u ]) (VU.concreteTransition h) v ×
+          T v × isProgress P (VU.abstractTransition h)
 
-        exact : (T : AcceptableFuture M (VU.concreteState x)) →
-          Hit U P x T → Result refl T
-        exact T (u , h , t , ph) = u , h , VU.concreteTransition h , refl , t , ph
+      exact : (T : AcceptableFuture M (VU.concreteState x)) →
+        Hit U P x T → Result refl T
+      exact T (u , h , t , ph) = u , h , VU.concreteTransition h , refl , t , ph
 
-        strong : StrongLiveness U P Q → ∀ {m} (p : VU.concreteState x ≡ m)
-          (T : AcceptableFuture M m) → T (Category.id M) → Productive M _ Q T →
-          Result p T
-        strong hi = J (λ m p → (T : AcceptableFuture M m) → T (Category.id M) →
-          Productive M _ Q T → Result p T)
-          (λ T r n → exact T (hi x T r n))
+      strong : StrongLivenessAt U P Q x → ∀ {m} (p : VU.concreteState x ≡ m)
+        (T : AcceptableFuture M m) → T (Category.id M) → Productive M _ Q T →
+        Result p T
+      strong hi = J (λ m p → (T : AcceptableFuture M m) → T (Category.id M) →
+        Productive M _ Q T → Result p T)
+        (λ T r n → exact T (hi T r n))
 
-      module ObservedFutures (x : VL.B.ob)
-        (T : AcceptableFuture C (VL.concreteState x))
-        (root : T (Category.id C))
-        (next : Productive C _ R T) where
-        F = VL.abstractLeg
-        -- Use equality of endpoint/transition pairs so we can transport the
-        -- upper observation evidence without assuming it is unique.
-        Arr = Σ[ m ∈ Category.ob M ] M [ F ⟅ x ⟆ , m ]
-        image : (y : VL.B.ob) → VL.B.Hom[ x , y ] → Arr
-        image y f = F ⟅ y ⟆ , Functor.F-hom F {x} {y} f
+    module ObservedFutures (x : VL.B.ob)
+      (T : AcceptableFuture C (VL.concreteState x))
+      (root : T (Category.id C))
+      (next : Productive C _ R T) where
+      F = VL.abstractLeg
+      -- Use equality of endpoint/transition pairs so we can transport the
+      -- upper observation evidence without assuming it is unique.
+      Arr = Σ[ m ∈ Category.ob M ] M [ F ⟅ x ⟆ , m ]
+      image : (y : VL.B.ob) → VL.B.Hom[ x , y ] → Arr
+      image y f = F ⟅ y ⟆ , Functor.F-hom F {x} {y} f
 
-        S : AcceptableFuture M (F ⟅ x ⟆)
-        S {m} u = Σ[ y ∈ VL.B.ob ] Σ[ f ∈ VL.B.Hom[ x , y ] ]
-          T (VL.concreteTransition f) × (image y f ≡ (m , u))
+      S : AcceptableFuture M (F ⟅ x ⟆)
+      S {m} u = Σ[ y ∈ VL.B.ob ] Σ[ f ∈ VL.B.Hom[ x , y ] ]
+        T (VL.concreteTransition f) × (image y f ≡ (m , u))
 
-        start : S (Category.id M)
-        start = x , Category.id VL.B ,
-          subst T (sym (Functor.F-id VL.concreteLeg {x})) root ,
-           (λ i → _ , Functor.F-id F {x} i)
+      start : S (Category.id M)
+      start = x , Category.id VL.B ,
+        subst T (sym (Functor.F-id VL.concreteLeg {x})) root ,
+         (λ i → _ , Functor.F-id F {x} i)
 
-        Tail : (y : VL.B.ob) → VL.B.Hom[ x , y ] →
-          AcceptableFuture C (VL.concreteState y)
-        Tail y f g = T (VL.concreteTransition f ⋆⟨ C ⟩ g)
+      Tail : (y : VL.B.ob) → VL.B.Hom[ x , y ] →
+        AcceptableFuture C (VL.concreteState y)
+      Tail y f g = T (VL.concreteTransition f ⋆⟨ C ⟩ g)
 
-        here : ∀ y f → T (VL.concreteTransition f) → Tail y f (Category.id C)
-        here y f = subst T (sym (Category.⋆IdR C (VL.concreteTransition f)))
+      here : ∀ y f → T (VL.concreteTransition f) → Tail y f (Category.id C)
+      here y f = subst T (sym (Category.⋆IdR C (VL.concreteTransition f)))
 
-        more : ∀ y f → Productive C _ R (Tail y f)
-        more y f g t with next (VL.concreteTransition f ⋆⟨ C ⟩ g) t
-        ... | z , h , rh , th = z , h , rh ,
-          subst T (Category.⋆Assoc C (VL.concreteTransition f) g h) th
+      more : ∀ y f → Productive C _ R (Tail y f)
+      more y f g t with next (VL.concreteTransition f ⋆⟨ C ⟩ g) t
+      ... | z , h , rh , th = z , h , rh ,
+        subst T (Category.⋆Assoc C (VL.concreteTransition f) g h) th
 
-        step : (∀ y f → T (VL.concreteTransition f) → Hit L Q y (Tail y f)) →
-          Productive M _ Q S
-        step hit u (y , f , tf , eq) with hit y f tf
-        ... | z , g , tg , qg = subst Extend eq
-          (F ⟅ z ⟆ , Functor.F-hom F {y} {z} g , qg ,
-            (z , (f ⋆⟨ VL.B ⟩ g) , subst T (sym (Functor.F-seq VL.concreteLeg f g)) tg ,
-              (λ i → _ , Functor.F-seq F {x} {y} {z} f g i)))
-          where
-          Extend : Arr → Type ℓ
-          Extend (m , v) = Σ[ n ∈ Category.ob M ] Σ[ w ∈ M [ m , n ] ]
-            isProgress Q w × S (v ⋆⟨ M ⟩ w)
+      step : (∀ y f → T (VL.concreteTransition f) → Hit L Q y (Tail y f)) →
+        Productive M _ Q S
+      step hit u (y , f , tf , eq) with hit y f tf
+      ... | z , g , tg , qg = subst Extend eq
+        (F ⟅ z ⟆ , Functor.F-hom F {y} {z} g , qg ,
+          (z , (f ⋆⟨ VL.B ⟩ g) , subst T (sym (Functor.F-seq VL.concreteLeg f g)) tg ,
+            (λ i → _ , Functor.F-seq F {x} {y} {z} f g i)))
+        where
+        Extend : Arr → Type ℓ
+        Extend (m , v) = Σ[ n ∈ Category.ob M ] Σ[ w ∈ M [ m , n ] ]
+          isProgress Q w × S (v ⋆⟨ M ⟩ w)
 
-        finish : ∀ u (p : VU.concreteState u ≡ F ⟅ x ⟆) → At.Result u p S →
-          Hit (U I⋆ L) P ((u , x) , p) T
-        finish u p (w , h , v , e , (y , g , tg , eq) , ph) =
-          ((w , y) , sym (cong fst eq)) ,
-          ((h , g) , compPathP-diagonal (λ i j → M [ p i , eq (~ j) .fst ])
-            e (λ i → eq (~ i) .snd)) ,
-          tg , ph
+      finish : ∀ u (p : VU.concreteState u ≡ F ⟅ x ⟆) → At.Result u p S →
+        Hit (U I⋆ L) P ((u , x) , p) T
+      finish u p (w , h , v , e , (y , g , tg , eq) , ph) =
+        ((w , y) , sym (cong fst eq)) ,
+        ((h , g) , compPathP-diagonal (λ i j → M [ p i , eq (~ j) .fst ])
+          e (λ i → eq (~ i) .snd)) ,
+        tg , ph
 
-    stronglyLiveCompose :
-      StrongLiveness U P Q → StrongLiveness L Q R →
-      StrongLiveness (U I⋆ L) P R
-    stronglyLiveCompose hi lo ((u , x) , p) T root next =
+    -- Only the lower layer needs to restart. The upper guarantee
+    -- is used once, at the given starting point.
+    composeAt : (u : VU.B.ob) (x : VL.B.ob) (p : VU.concreteState u ≡ VL.abstractState x) →
+      StrongLivenessAt U P Q u → StrongLiveness L Q R →
+      StrongLivenessAt (U I⋆ L) P R ((u , x) , p)
+    composeAt u x p hi lo T root next =
       finish u p (At.strong u hi p S start
         (step λ y f tf → lo y (Tail y f) (here y f tf) (more y f)))
       where open ObservedFutures x T root next
 
-module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : StraightImplementation A M) (L : StraightImplementation M C)
+module _ {ℓ} {A M C : Computation {ℓ}} (U : StraightImplementation A M)
+         (L : StraightImplementation M C)
          (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) where
-  private
-    module VU = Bridge U
-    module VL = Bridge L
+  stronglyLiveCompose :
+    StrongLiveness U P Q → StrongLiveness L Q R →
+    StrongLiveness (U I⋆ L) P R
+  stronglyLiveCompose hi lo ((u , x) , p) = composeAt U L P Q R u x p (hi u) lo
 
-  -- The proof for exact boundaries applies to states that already
-  -- include the slack. Reattach the intermediate residual at the matched target.
+  -- Carry the concrete slack in the lower layer during the proof,
+  -- then put it back on the composite.
   liveCompose :
-    Liveness U P Q → Liveness L Q R →
-    Liveness (commaCompose U L) P R
-  liveCompose hi lo ((((x , y) , d) , c) , r) T root more
-    with stronglyLiveCompose (commaCompose U (idImpl M))
-      (commaCompose L (idImpl C)) P Q R hi lo
-      ((((x , VL.abstractState y) , d) , ((y , c) , r)) , refl) T root more
-  ... | ((((w , m) , e) , ((z , b) , s)) , path) ,
-        ((((h , u) , up) , ((g , f) , low)) , match) , tf , ph =
-    let end = subst (λ a → Σ[ t ∈ M [ VU.concreteState w , a .fst ] ]
-                    (d ⋆⟨ M ⟩ a .snd) ≡ (VU.concreteTransition h ⋆⟨ M ⟩ t))
-                    (λ i → path i , match i) (e , up)
-    in ((((w , z) , end .fst) , b) , s)
-       , ((((h , g) , end .snd) , f) , low) , tf , ph
+    StrongLiveness U P Q → Liveness L Q R → Liveness (U I⋆ L) P R
+  liveCompose hi lo ((((u , x) , p) , c) , r) T root more
+    with composeAt U (From.withSlack L (λ y → y)) P Q R u ((x , c) , r) p
+      (hi u) lo T root more
+  ... | ((w , ((z , b) , s)) , path) , ((h , ((g , f) , low)) , match) , tf , ph =
+    ((((w , z) , path) , b) , s) , ((((h , g) , match) , f) , low) , tf , ph
 
 module _ {ℓ} (C : Computation {ℓ}) (Q : Progress C ℓ) where
   liveId : Liveness (idImpl C) Q Q
@@ -171,25 +176,34 @@ module _ {ℓ} (C : Computation {ℓ}) where
     UniformLiveness (idImpl C) Q Q
   uniformLiveId Q n = n , boundedLiveId (Q n)
 
-module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : StraightImplementation A M) (L : StraightImplementation M C) where
+-- For the skew stack the upper layer need only be live from its
+-- realization points. The lower layer must be live from every
+-- bridge state, as it is for a live straight implementation.
+module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
+         (L : SkewImplementation M C) (up down : Test M) where
   private
-    module VL = Bridge L
+    module U = SkewImplementation U
+    module L = SkewImplementation L
+    open Stack U L up down
+    open CospanMaps M using (companion; companionCompanion)
 
-  boundedLiveCompose :
+  stackLiveness :
     (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) →
-    BoundedLiveness U P Q → BoundedLiveness L Q R →
-    BoundedLiveness (commaCompose U L) P R
-  boundedLiveCompose P Q R hi lo ((x , y) , d) r f rf with lo y r f rf
-  ... | z , g , s , eq , q with hi x d (VL.abstractTransition g) q
-  ... | w , h , e , square , p =
-    ((w , z) , e) , ((h , g) , square) , s , eq , p
-
-  uniformLiveCompose :
-    (F : ℕ → Progress A ℓ) (G : ℕ → Progress M ℓ) (H : ℕ → Progress C ℓ) →
-    UniformLiveness U F G → UniformLiveness L G H →
-    UniformLiveness (commaCompose U L) F H
-  uniformLiveCompose F G H hi lo n with hi n
-  ... | m , upper with lo m
-  ... | k , lowerLive = k , boundedLiveCompose (F n) (G m) (H k)
-    upper lowerLive
+    Skew.Liveness U P Q → Liveness L.bridgeSpan Q R →
+    Skew.Liveness stack P R
+  stackLiveness P Q R hi lo (((rL , rU , d , _) , c) , r) T root more
+    with composeAt (From.withSlack U.bridgeSpan U.realizeAt)
+      (From.withSlack L.bridgeSpan (λ y → y)) P Q R
+      ((U.realizeAt rU , L.R.abstractState rL) , d) ((L.realizeAt rL , c) , r)
+      refl (hi ((rU , L.R.abstractState rL) , d)) lo T root more
+  ... | ((((w , m) , e) , ((z , b) , s)) , path) ,
+        ((((h , u) , upper) , ((g , f) , low)) , match) , tf , ph =
+    -- Transport the remaining intermediate work to the endpoint
+    -- reached by the lower layer. That endpoint is our common future.
+    let t , square = subst (λ a → Σ[ t ∈ M [ U.concreteState w , a .fst ] ]
+          (d ⋆⟨ M ⟩ a .snd) ≡ (U.concreteTransition h ⋆⟨ M ⟩ t))
+          (λ i → path i , match i) (e , upper)
+        cell = Iso.inv (companionCompanion d t (U.concreteTransition h)
+          (L.abstractTransition g)) square
+    in (((((w , z) , L.abstractState z) , companion t .snd) , b) , s) ,
+       (((((h , g) , cell .fst) , cell .snd) , f) , low) , tf , ph

@@ -1,10 +1,13 @@
 {-
-  Above, observe zero and the odds. Below, visit the evens. Every two
-  middle ticks suffice for upper progress. After zero the observations
-  can stay one tick apart forever without coinciding again.
+  The upper layer visits zero and the odd intermediate ticks.
+  The lower layer visits the even ticks. Every two ticks suffice
+  for upper progress, yet the layers never meet again after zero.
   Each layer preserves Running, but their straight composite cannot
   return with progress even from the empty prefix.
-  The skew stack retains the bound for any choice of slack tests.
+  Even strong liveness of the lower layer leaves the straight
+  composite unable to account for any abstract progress.
+  The skew stack remains live and retains the bound for any
+  choice of slack tests.
 -}
 module Towers.Examples.Parity where
 
@@ -21,31 +24,11 @@ open import Cubical.Categories.Instances.FullSubcategory
 import Cubical.Categories.Span as S
 open import Towers.Straight.Base
 open import Towers.Liveness.Progress using (Progress; module JourneyProgress)
-open import Cubical.Categories.Span.Comma
 open import Towers.Straight.Liveness
 import Towers.Skew.Liveness as Skew
 open import Towers.Examples.Fixtures.Chain using (chain; rankProgress)
 
 private
-  -- The historical formulation starts at a simultaneous observation.
-  -- Keep it here solely to exhibit the composition failure.
-  module _ {A C : Computation {ℓ-zero}} (I : StraightImplementation A C) where
-    open StraightImplementation I
-
-    Aligned : Progress A ℓ-zero → Progress C ℓ-zero → Type₁
-    Aligned P S = (x : B.ob) (T : AcceptableFuture C (concreteState x)) →
-      T (Category.id C) → Productive C _ S T →
-      (∀ {y z} (f : C [ concreteState x , y ]) (g : C [ y , z ]) →
-        T (f ⋆⟨ C ⟩ g) → T f) → Hit I P x T
-
-    aligned : (P : Progress A ℓ-zero) (Q : Progress C ℓ-zero) →
-      Liveness I P Q → Aligned P Q
-    aligned P Q live x T root more cut
-      with live ((x , concreteState x) , Category.id C) T root more
-    ... | ((y , z) , e) , ((g , f) , square) , tf , pg =
-      y , g , cut (concreteTransition g) e
-        (subst T (sym (Category.⋆IdL C f) ∙ square) tf) , pg
-
   Even : ℕ → Type₀
   Even zero = Unit
   Even (suc zero) = ⊥
@@ -101,21 +84,21 @@ private
   evenAtLeast (suc (suc n)) with evenAtLeast n
   ... | k , e , p = suc (suc k) , e , suc-≤-suc (suc-≤-suc p)
 
--- After any middle prefix, advance to a strictly later odd tick.
+-- After any intermediate prefix, advance to a strictly later odd tick.
 upperPreservesRunning : JourneyProgress.RunningPreservation upper P
 upperPreservesRunning x _ {n} f with evenAtLeast n
 ... | k , e , p =
   ((suc k , e) , ≤-suc (≤-trans f p) , ≤-suc p , tt* , isProp≤ _ _) ,
   suc-≤-suc (≤-trans f p)
 
--- The machine visits even ticks. Two more ticks always suffice.
+-- The concrete computation visits even ticks. Two more ticks always suffice.
 lowerPreservesRunning : JourneyProgress.RunningPreservation lower Q
 lowerPreservesRunning x _ {n , e} f =
   ((suc (suc n) , e) , ≤-suc (≤-suc f) , ≤-suc ≤-sucℕ , tt* , isProp≤ _ _) ,
   suc-≤-suc (suc-≤-suc f)
 
--- The program can advance from zero to one. Ask for any progress
--- from the shared start, before the machine has even taken a step.
+-- The abstract computation can advance from zero to one. Ask for any progress
+-- from the shared start, before any concrete step.
 -- A return at zero makes no progress. A later return would require
 -- an intermediate tick that is both odd and even.
 runningPreservationFails : JourneyProgress.RunningPreservation (upper I⋆ lower) P → ⊥
@@ -124,29 +107,22 @@ runningPreservationFails keep with keep (((0 , tt) , (0 , tt)) , refl)
 ... | ((((zero , _) , _) , _) , _) , p = ¬-<-zero p
 ... | ((((suc n , v) , (_ , en)) , e) , _) , _ = disjoint n v (subst Even (sym e) en)
 
-staggeredBound : BoundedLiveness (commaCompose upper lower) P R
-staggeredBound = boundedLiveCompose upper lower P Q R hi lo
+-- At even ticks the lower layer records the entire concrete run.
+-- Its intermediate and concrete progress tests agree by definition.
+lowerStrong : StrongLiveness lower Q R
+lowerStrong = stronglyLiveId C R
 
-staggeredLive : Liveness (commaCompose upper lower) P R
-staggeredLive = liveCompose upper lower P Q R upperLive lowerLive
+layersLive : Liveness upper P Q × StrongLiveness lower Q R
+layersLive = upperLive , lowerStrong
 
--- Both original layers are live even in the old sense.
-layersLive : Aligned upper P Q ×
-             Aligned lower Q R
-layersLive = aligned upper P Q upperLive ,
-             aligned lower Q R lowerLive
-
--- All bottom transitions from zero form a prefix-closed productive family.
-alignedFails : Aligned (upper I⋆ lower) P R → ⊥
-alignedFails live with live (((0 , tt) , (0 , tt)) , refl) (λ _ → Unit) tt
-  (λ { {n , en} _ _ → (suc (suc n) , en) , ≤-suc ≤-sucℕ , ≤-refl , tt })
-  (λ _ _ _ → tt)
-... | (((zero , _) , _) , _) , _ , _ , p = ¬-<-zero p
-... | (((suc n , v) , (_ , en)) , e) , _ = disjoint n v (subst Even (sym e) en)
-
--- Changing only the property cannot repair exact span composition.
+-- From zero the concrete computation can keep advancing by two.
+-- No positive tick can be a safe point of the straight composite.
 exactFails : Liveness (upper I⋆ lower) P R → ⊥
-exactFails live = alignedFails (aligned (upper I⋆ lower) P R live)
+exactFails live with live (((((0 , tt) , (0 , tt)) , refl) , (0 , tt)) , ≤-refl)
+  (λ _ → Unit) tt
+  (λ { {n , en} _ _ → (suc (suc n) , en) , ≤-suc ≤-sucℕ , ≤-refl , tt })
+... | (((((zero , _) , _) , _) , _) , _) , _ , _ , p = ¬-<-zero p
+... | (((((suc n , v) , (_ , en)) , e) , _) , _) , _ = disjoint n v (subst Even (sym e) en)
 
 open import Towers.Test using (Test)
 open import Towers.Straight.AsSkew using (fromStraight)
@@ -160,4 +136,5 @@ module _ (up down : Test M) where
     up down P Q R hi lo
 
   skewLive : Skew.Liveness K.stack P R
-  skewLive = Skew.stepBound→live K.stack P R skewBound
+  skewLive = stackLiveness (fromStraight upper) (fromStraight lower)
+    up down P Q R upperLive lowerLive

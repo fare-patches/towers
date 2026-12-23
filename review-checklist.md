@@ -65,8 +65,8 @@ Resume at `Straight.Liveness`.
 - [x] [Liveness.Trace](Towers/Liveness/Trace.agda) — Trace characterizations of both guarantees.
 - [x] [Liveness.Bounds](Towers/Liveness/Bounds.agda) — Bounds and when they imply liveness.
 - [x] [Liveness](Towers/Liveness.agda) — Shared interface for a bridge and its starting points.
-- [ ] [Straight.Liveness](Towers/Straight/Liveness.agda) — Composition when every bridge state permits a restart.
 - [ ] [Skew.Liveness](Towers/Skew/Liveness.agda) — Bounded and uniform liveness for the skew stack.
+- [ ] [Straight.Liveness](Towers/Straight/Liveness.agda) — Straight composition and skew stacking with a lower layer live from every bridge state.
 
 ## 4. Optional reading
 
