@@ -87,10 +87,13 @@ module JourneyProgress {ℓ} {Home Away : Computation {ℓ}} (J : Journey Home A
   open Journey J
   private module H = Progress DH
 
-  -- Whatever prefix we take Away, we can return with progress at
-  -- Home. Count the whole trip, including work in the prefix.
-  -- A machine can tick forever without advancing the program.
-  -- Conversely, a compiler can eliminate all the machine work.
+  -- If we can make progress at Home when we leave, then after any
+  -- run Away we can still complete a roundtrip that makes progress
+  -- at Home. The work already done may suffice.
+  --
+  -- Only progress at Home counts here. A machine can tick forever
+  -- without advancing the program. Conversely, a compiler can
+  -- eliminate all the machine work needed to advance the program.
   RunningPreservation : Type ℓ
   RunningPreservation = (x : B.ob) → H.Running (homeState x) →
     {z : Category.ob Away} (f : Away [ awayState x , z ]) →
@@ -113,9 +116,13 @@ module ImplementationProgress {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
   module Down = JourneyProgress I DA
   open Down public using (RunningPreservation)
 
-  -- Once the program has halted, the machine must have no more
-  -- progress available. In the positive direction we ask for
-  -- evidence of work the program can do whenever the machine can.
+  -- At a given bridge state, if the machine can make progress,
+  -- the program must also be able to make progress. In particular,
+  -- once the program has halted, the machine can only stutter.
+  --
+  -- Unlike RunningPreservation, this compares the two states at
+  -- a single point. We needn't extend an arbitrary machine run
+  -- or even show that the two possible moves correspond.
   RunningSoundness : Type ℓ
   RunningSoundness = (x : B.ob) →
     Progress.Running DC (concreteState x) → Progress.Running DA (abstractState x)
