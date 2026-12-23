@@ -1,14 +1,14 @@
 {-
-  Observation points already inherit every bridge transition between
-  them. The inclusion O → B is therefore fully faithful. Can two
-  observation points still name the same bridge state?
+  Observation points inherit all bridge transitions between
+  them. The inclusion O → B is therefore fully faithful.
 
-  If we can reach one of them by an admissible advance, the same
-  advance reaches the other. UniqueNextObservation then identifies
-  the two points. To obtain an embedding on objects we also need
-  to account for the ways of identifying their bridge states.
-  It suffices that each point be usable from somewhere and that
-  equality between observed bridge states be a proposition.
+  UniqueNextObservation also ensures that the concrete state
+  determines the observation point, provided that point can
+  actually be used.
+
+  We establish sufficient conditions for the inclusion O → B
+  to be a full embedding. Examples.ObservationWitnesses shows
+  why StrongInterpretability alone does not suffice.
 -}
 module Towers.Appendix.ObservationEmbedding where
 
@@ -23,6 +23,8 @@ open import Towers.Test using (Test)
 open import Towers.Skew.Base
 open import Towers.Skew.Interpretability using (UniqueNextObservation; StrongInterpretability; noSlack)
 
+-- For any two states, F induces equivalences both on the ways
+-- of identifying them and on the transitions between them.
 FullEmbedding : ∀ {ℓ} {A C : Computation {ℓ}} → Functor A C → Type ℓ
 FullEmbedding F = isEmbedding (Functor.F-ob F) × Functor.isFullyFaithful F
 
@@ -30,12 +32,12 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I
 
   -- If an advance is admissible for one observation point, it is
-  -- admissible for every point at the same machine state. Uniqueness
+  -- admissible for every point at the same concrete state. Uniqueness
   -- therefore identifies the points, even when equality has many proofs.
-  uniqueNextObservation→injective : {S : Test C} → UniqueNextObservation I S →
+  uniqueNextObservation→uniqueObservationPoint : {S : Test C} → UniqueNextObservation I S →
     {c : Category.ob C} {o o′ : O.ob} (k : C [ c , O.concreteState o ]) →
     S k → O.concreteState o ≡ O.concreteState o′ → o ≡ o′
-  uniqueNextObservation→injective {S} unique {c} {o} {o′} k sk p =
+  uniqueNextObservation→uniqueObservationPoint {S} unique {c} {o} {o′} k sk p =
     cong fst (unique c (o , k , sk)
       (o′ , subst (λ z → Σ[ f ∈ C [ c , z ] ] S f) p (k , sk)))
 
@@ -54,7 +56,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     point : ∀ o → isProp (fiber observeAt (observeAt o))
     point o (u , p) (v , q) with usable u
     ... | c , k , sk = Σ≡Prop (λ x → paths x o)
-      (uniqueNextObservation→injective {S} unique {c} {u} {v} k sk
+      (uniqueNextObservation→uniqueObservationPoint {S} unique {c} {u} {v} k sk
         (cong concreteState (p ∙ sym q)))
 
   -- With no slack every point admits its identity transition.

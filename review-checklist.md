@@ -53,7 +53,7 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 ## 3. Additional properties
 
-Core review complete. Optional reading starts with `Appendix.ObservationEmbedding`.
+Core review complete. Resume at `Appendix.Totality`.
 
 ### Progress, traces and liveness
 
@@ -73,7 +73,7 @@ Core review complete. Optional reading starts with `Appendix.ObservationEmbeddin
 
 ### Appendix
 
-- [ ] [Appendix.ObservationEmbedding](Towers/Appendix/ObservationEmbedding.agda) — When the inclusion of observation points embeds objects.
+- [x] [Appendix.ObservationEmbedding](Towers/Appendix/ObservationEmbedding.agda) — When the inclusion of observation points embeds objects.
 - [ ] [Appendix.Totality](Towers/Appendix/Totality.agda) — Reach a crossing point from any state, even an unreachable one.
 - [ ] [Appendix.BoundedObservability](Towers/Appendix/BoundedObservability.agda) — Add the two concrete costs of observing a straight composite.
 - [ ] [Appendix.EarliestObservation](Towers/Appendix/EarliestObservation.agda) — Observe without ruling out any other observation. Derive split weak interpretability and prove composition.
