@@ -18,7 +18,7 @@ open import Cubical.Data.Sigma
 import Cubical.Categories.Span as S
 open import Towers.Bridge using (Bridge; Computation)
 open import Cubical.Categories.Span.Relation using (LeftUnique)
-open import Towers.Interpretability using (FaithfulInterpretability; StrongInterpretability; observationUnique)
+open import Towers.Straight.Interpretability using (FaithfulInterpretability; StrongInterpretability; observationUnique)
 
 module _ {ℓ} (X : Computation {ℓ}) where
   observe : Type ℓ → Bridge X X

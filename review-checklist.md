@@ -19,15 +19,16 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 ### Interpreting concrete runs
 
-- [x] [Interpretability.Base](Towers/Interpretability/Base.agda)
-- [x] [Interpretability.Properties](Towers/Interpretability/Properties.agda)
-- [x] [Interpretability](Towers/Interpretability.agda) — Re-exports Base and Properties.
+- [x] [Straight.Interpretability.Base](Towers/Straight/Interpretability/Base.agda)
+- [x] [Straight.Interpretability.Properties](Towers/Straight/Interpretability/Properties.agda)
+- [x] [Straight.Interpretability](Towers/Straight/Interpretability.agda) — Re-exports Base and Properties.
 
 ### Observing and realizing states and transitions
 
 - [x] [Test](Towers/Test.agda)
 - [x] [Crossability](Towers/Crossability.agda)
 - [x] [Return](Towers/Return.agda) — Returning after work Away, including any permitted continuation.
+- [ ] [Straight.Return](Towers/Straight/Return.agda)
 - [x] [Straight.Observability](Towers/Straight/Observability.agda)
 - [x] [Straight.Realizability](Towers/Straight/Realizability.agda)
 - [x] [Straight.Composition](Towers/Straight/Composition.agda)
@@ -60,13 +61,14 @@ Resume at `Progress.Base`. Its definitions have been revised and still need revi
 - [ ] [Progress.Properties](Towers/Progress/Properties.agda)
 - [ ] [Straight.Progress](Towers/Straight/Progress.agda) — Exact halting and progress laws for straight implementations.
 - [x] [Progress](Towers/Progress.agda)
-- [ ] [Liveness.Base](Towers/Liveness/Base.agda)
-- [ ] [Liveness.Trace](Towers/Liveness/Trace.agda) — Includes Trace and the two formulations of liveness.
-- [ ] [Liveness.Properties](Towers/Liveness/Properties.agda)
-- [ ] [Liveness.Bounds.Base](Towers/Liveness/Bounds/Base.agda)
-- [ ] [Liveness.Bounds.Properties](Towers/Liveness/Bounds/Properties.agda) — Includes bounded liveness for the skew stack.
-- [x] [Liveness.Bounds](Towers/Liveness/Bounds.agda)
-- [x] [Liveness](Towers/Liveness.agda)
+- [ ] [Straight.Liveness.Base](Towers/Straight/Liveness/Base.agda)
+- [ ] [Straight.Liveness.Trace](Towers/Straight/Liveness/Trace.agda) — Includes Trace and the two formulations of liveness.
+- [ ] [Straight.Liveness.Properties](Towers/Straight/Liveness/Properties.agda)
+- [ ] [Skew.Liveness](Towers/Skew/Liveness.agda) — Bounded liveness for the skew stack.
+- [ ] [Straight.Liveness.Bounds.Base](Towers/Straight/Liveness/Bounds/Base.agda)
+- [ ] [Straight.Liveness.Bounds.Properties](Towers/Straight/Liveness/Bounds/Properties.agda)
+- [x] [Straight.Liveness.Bounds](Towers/Straight/Liveness/Bounds.agda)
+- [x] [Straight.Liveness](Towers/Straight/Liveness.agda)
 
 ## 4. Optional reading
 

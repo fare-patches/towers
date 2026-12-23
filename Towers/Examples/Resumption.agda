@@ -33,7 +33,7 @@ open import Towers.Experiments.Independent.Trips
 open import Towers.Experiments.Independent.BoundedSpotTrips
 open import Towers.Straight.Base
 open import Towers.Straight.Realizability using (weaklyRealizableId)
-open import Towers.Return using (returnableId)
+open import Towers.Straight.Return using (returnableId)
 open import Towers.Test using (Test)
 open import Towers.Experiments.Independent.SpotTrip
 open import Towers.Appendix.Totality using (TotalObservationReachability)

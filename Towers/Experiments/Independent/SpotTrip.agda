@@ -26,7 +26,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Towers.Journey
 open import Towers.Test
-import Towers.Return as Simple
+import Towers.Straight.Return as Simple
 open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Experiments.Independent.Pair
 open import Towers.Experiments.Independent.Trips

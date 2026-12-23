@@ -17,7 +17,7 @@ open import Cubical.Data.Sigma using (_,_)
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
 open import Cubical.Categories.Span.Descent using (module Descent)
-open import Towers.Interpretability using (Interpretability; FaithfulInterpretability; WeakInterpretability)
+open import Towers.Straight.Interpretability using (Interpretability; FaithfulInterpretability; WeakInterpretability)
 open import Cubical.Categories.Span.Relation using (isLocallyLeftUnique)
 open import Cubical.Categories.Functor.Properties using (isFullyFaithful→Faithful)
 open import Cubical.HITs.PropositionalTruncation using (∣_∣₁)

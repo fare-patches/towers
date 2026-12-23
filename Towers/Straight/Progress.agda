@@ -114,6 +114,12 @@ module _ {ℓ} where
     haltedSoundId : HaltedSoundness
     haltedSoundId x {z} f stop = (z , refl) , stop
 
+    -- RunningUntilProgress already supplies the choice the proof needs.
+    runningPreservationId : RunningUntilProgress → RunningPreservation
+    runningPreservationId keep x running f with keep x _ f running
+    ... | inl pf = (_ , _ , Category.id X , tt* , refl) , Progress.transʳ D f _ pf
+    ... | inr (y , g , pg) = (y , _ , g , tt* , refl) , Progress.transˡ D f g pg
+
   -- The upper layer can advance the program after any middle
   -- prefix. Observe the machine to obtain that prefix, then ask the
   -- lower layer to execute the chosen continuation exactly. Merely

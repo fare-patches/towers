@@ -48,11 +48,11 @@ open import Cubical.WildCat.Bicategory.Decorated using (Decoration)
 open import Cubical.Functions.Embedding using (isEmbedding-∘)
 open import Cubical.Modalities.Family using (propTruncFamily; identityFamily)
 import Cubical.Categories.Span.Relation as R
-open import Towers.Interpretability
+open import Towers.Straight.Interpretability
 open import Towers.Straight.Base
 open import Towers.Test
 open import Towers.Straight.Realizability
-open import Towers.Return using (extendAlong)
+open import Towers.Straight.Return using (extendAlong)
 open import Towers.Straight.Observability
 
 module _ {ℓ} where

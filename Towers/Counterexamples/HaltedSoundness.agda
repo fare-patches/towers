@@ -106,7 +106,7 @@ spinViolatesRunningPreservation : Spin.RunningPreservation → ⊥
 spinViolatesRunningPreservation keep =
   spinCannotAdvance (ProgressLaws.runningPreservation→progressRealizable spin strict keep)
 
-open import Towers.Liveness.Base using (Liveness)
+open import Towers.Straight.Liveness.Base using (Liveness)
 
 -- The family containing every transition can always take another event.
 spinIsNotLive : Liveness spin strict event → ⊥
@@ -149,7 +149,7 @@ stuckStopsTooSoon D sound
 -- Both legs are fully faithful. Even ignoring every visible effect,
 -- there is no matching move for setting the flag.
 open import Towers.Appendix.Simulation
-open import Towers.Interpretability using (FaithfulInterpretability)
+open import Towers.Straight.Interpretability using (FaithfulInterpretability)
 open import Cubical.Data.Empty using (isProp⊥)
 import Cubical.HITs.PropositionalTruncation as PT
 

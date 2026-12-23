@@ -20,7 +20,8 @@ open import Cubical.Categories.Instances.FullSubcategory
 open import Towers.Straight.Base
 open import Towers.Test
 import Cubical.Categories.Span as S
-open import Towers.Liveness
+open import Towers.Straight.Liveness
+open import Towers.Skew.Liveness using (SkewBoundedLiveness; stackBoundedLiveness)
 open import Towers.Progress using (Progress)
 
 private

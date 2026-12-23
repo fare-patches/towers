@@ -37,7 +37,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span.Base as S
 open import Towers.Bridge
-import Towers.Interpretability as Ordinary
+import Towers.Straight.Interpretability as Ordinary
 open import Towers.Test
 open import Towers.Experiments.Independent.Pair
 open import Towers.Appendix.SlackSpan using (withSlack; withOutputSlack)

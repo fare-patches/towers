@@ -8,7 +8,7 @@
   A hit on that trace is a hit in the family. We never need a
   trace that visits every branch.
 -}
-module Towers.Liveness.Trace where
+module Towers.Straight.Liveness.Trace where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Nat using (ℕ; zero; suc)
@@ -16,7 +16,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Towers.Straight.Base
 open import Towers.Progress.Base using (Progress)
-open import Towers.Liveness.Base
+open import Towers.Straight.Liveness.Base
 open import Cubical.Categories.Span.Comma
 
 open Progress using (isProgress)
@@ -87,7 +87,7 @@ module _ {ℓ} {C : Computation {ℓ}} {x : Category.ob C}
       (cong (λ f → visit n .fst , f) (sym (agrees n)) ∙ p)
       (visit n .snd .snd)
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
+module _ {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C)
          (abstractProgress : Progress A ℓ)
          (concreteProgress : Progress C ℓ) where
   open Bridge I
@@ -107,7 +107,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
         y , f , occurrence , p = live x U.trace
     in y , f , U.included occurrence , p
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
+module _ {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C)
          (P : Progress A ℓ) (Q : Progress C ℓ) where
   TraceLiveness : Type ℓ
   TraceLiveness = StrongTraceLiveness (commaCompose I (idImpl C)) P Q

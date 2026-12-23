@@ -31,7 +31,7 @@ open import Towers.Experiments.Independent.SpotTrip
 open import Towers.Experiments.Independent.Pair using (module FromBridge; reverseSkew)
 open FromBridge
 open import Cubical.Functions.Embedding using (isEmbedding→Inj)
-import Towers.Interpretability as Ordinary
+import Towers.Straight.Interpretability as Ordinary
 
 private
   any : Test Bottom

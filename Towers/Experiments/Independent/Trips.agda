@@ -14,7 +14,7 @@ open import Cubical.Functions.Embedding using (isEmbedding; isEmbedding→hasPro
 import Cubical.HITs.PropositionalTruncation as PT
 open import Towers.Bridge
 open import Towers.Test
-import Towers.Return as Simple
+import Towers.Straight.Return as Simple
 open import Towers.Experiments.Independent.Pair
 open Towers.Experiments.Independent.Pair public using (TransitionCorrespondence; Answer; alignedCorrespondence)
 

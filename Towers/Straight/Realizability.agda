@@ -26,8 +26,7 @@ open import Cubical.Modalities.Family
 open import Towers.Straight.Base
 open import Towers.Test
 
-import Towers.Crossability as Cross
-open import Towers.Return using (Returnability; returnableId)
+open import Towers.Straight.Return using (module Cross; Returnability; returnableId)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C) where
   open StraightImplementation I

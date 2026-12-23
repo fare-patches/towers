@@ -95,8 +95,7 @@ module Between {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
   -- Supply a crossing for every selected request.
   Crossability = ◯Crossability identityFamily
 
--- In a simple implementation we may depart and arrive at any bridge state.
-module Simple {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) =
-  Between I (λ x → x) (λ y → y)
-
-open Simple public
+-- A journey may already have the desired departure points as its
+-- objects, as happens for the observation and realization spans.
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) where
+  open From I (λ x → x) public

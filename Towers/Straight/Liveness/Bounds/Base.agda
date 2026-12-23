@@ -9,7 +9,7 @@
   requires an answer at one of the supplied boundaries. A bound
   indexed by n allows n + 1 steps.
 -}
-module Towers.Liveness.Bounds.Base where
+module Towers.Straight.Liveness.Bounds.Base where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -17,11 +17,12 @@ open import Cubical.Data.Nat using (ℕ; zero; suc)
 open import Cubical.Data.Nat.Order using (_≤_)
 open import Cubical.Data.Sum using (_⊎_; inl; inr)
 open import Cubical.Categories.Category
-open import Towers.Bridge
-open import Towers.Skew.Base using (SkewImplementation; fromSimple)
+open import Towers.Straight.Base
+open import Towers.Skew.Base using (fromSimple)
+open import Towers.Skew.Liveness using (SkewBoundedLiveness)
 open import Towers.Progress.Base using (Progress)
 open import Towers.Progress.Measure
-open import Towers.Liveness.Base
+open import Towers.Straight.Liveness.Base
 
 open ProgressMeasure using (measure; atLeast)
 open Progress using (isProgress)
@@ -47,21 +48,7 @@ module _ {ℓ} where
       T (Category.id C) → Productive C x S T →
       Σ[ z ∈ Category.ob C ] Σ[ f ∈ C [ x , z ] ] T f × isProgress Q f
 
-  module _ {A C : Computation {ℓ}} (I : SkewImplementation A C) where
-    open SkewImplementation I
-
-    -- The program can make progress while the machine keeps running.
-    -- Only fresh work f counts toward the threshold. Some prefix of
-    -- d ⋆ f must account for abstract progress, leaving the suffix e.
-    SkewBoundedLiveness : Progress A ℓ → Progress C ℓ → Type ℓ
-    SkewBoundedLiveness P Q = (r : R.ob) {c z : Category.ob C}
-      (d : C [ R.concreteState r , c ]) (f : C [ c , z ]) → isProgress Q f →
-      Σ[ y ∈ B.ob ] Σ[ g ∈ B.Hom[ realizeAt r , y ] ]
-      Σ[ e ∈ C [ concreteState y , z ] ]
-        ((d ⋆⟨ C ⟩ f) ≡ (concreteTransition g ⋆⟨ C ⟩ e)) ×
-          isProgress P (abstractTransition g)
-
-  module _ {A C : Computation {ℓ}} (I : Bridge A C) where
+  module _ {A C : Computation {ℓ}} (I : StraightImplementation A C) where
     open Bridge I
 
     -- In a simple bridge both endpoints range over all bridge states.

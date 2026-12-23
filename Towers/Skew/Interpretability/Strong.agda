@@ -30,7 +30,7 @@ open import Towers.Test
 open import Towers.Crossability using (Departures)
 open import Towers.Skew.Composition using (module Stack)
 open import Towers.Straight.Base
-import Towers.Interpretability as Ordinary
+import Towers.Straight.Interpretability as Ordinary
 import Towers.Skew.Base as Skew
 open Skew using (SkewImplementation; fromSimple)
 

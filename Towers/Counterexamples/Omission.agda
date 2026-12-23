@@ -14,7 +14,7 @@ open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span as S
 open import Towers.Bridge using (Bridge)
 open import Cubical.Categories.Functor.Properties using (isFullyFaithful→Full)
-open import Towers.Return using (CrossingPointReachability)
+open import Towers.Straight.Return using (CrossingPointReachability)
 open import Towers.Straight.Observability using (Observability)
 open import Towers.Counterexamples.Fixtures.Events
 
@@ -49,7 +49,7 @@ noObservability recover with recover tt {tt} false
 -- the other's event exactly. The bridge still records only the
 -- identity, so its concrete leg still fails fullness.
 open import Towers.Appendix.Simulation using (Bisimulation; SplitSimulation; splitSimulation→simulation)
-open import Towers.Interpretability using (WeakInterpretability)
+open import Towers.Straight.Interpretability using (WeakInterpretability)
 
 silentBridge : Bridge Events Events
 silentBridge = S.span Silent includeId includeId

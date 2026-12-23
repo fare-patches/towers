@@ -21,7 +21,7 @@ open import Towers.Bridge
 open import Towers.Test
 open import Towers.Straight.Realizability
 open import Towers.Straight.Observability using (Observability)
-open import Towers.Return using (extendAlong)
+open import Towers.Straight.Return using (extendAlong)
 open import Towers.Experiments.Parallel.Base
 
 module _ {ℓ} where

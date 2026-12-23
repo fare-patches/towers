@@ -26,7 +26,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Towers.Straight.Base
 open import Towers.Test
-open import Towers.Return
+open import Towers.Straight.Return
 
 -- The machine has already run. We must accept its past, including
 -- any effects it has produced. We can choose how to continue within

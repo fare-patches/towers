@@ -8,7 +8,7 @@
   each bridge state. Now we can apply the strong theorem and
   keep the remaining bytecode work in the comma composite.
 -}
-module Towers.Liveness.Properties where
+module Towers.Straight.Liveness.Properties where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Path using (compPathP-diagonal)
@@ -18,7 +18,7 @@ open import Cubical.Categories.Functor.Base
 open import Towers.Straight.Base
 open import Towers.Progress.Base using (Progress)
 open import Cubical.Categories.Span.Comma
-open import Towers.Liveness.Base
+open import Towers.Straight.Liveness.Base
 
 open Progress using (isProgress; transˡ)
 
@@ -29,8 +29,8 @@ module _ {ℓ} where
     stronglyLiveId P x T i more with more (Category.id X) i
     ... | y , g , pg , tg = y , g , subst T (Category.⋆IdL X g) tg , pg
 
-  module _ {A M C : Computation {ℓ}} (U : Bridge A M)
-           (L : Bridge M C)
+  module _ {A M C : Computation {ℓ}} (U : StraightImplementation A M)
+           (L : StraightImplementation M C)
            (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) where
     private
       module VU = Bridge U
@@ -118,7 +118,7 @@ module _ {ℓ} where
       where open ObservedFutures x T root next
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : Bridge A M) (L : Bridge M C)
+         (U : StraightImplementation A M) (L : StraightImplementation M C)
          (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) where
   private
     module VU = Bridge U
@@ -141,7 +141,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     in ((((w , z) , end .fst) , b) , s)
        , ((((h , g) , end .snd) , f) , low) , tf , ph
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C) where
   open Bridge I
 
   -- Completing the residual preserves progress of the fresh step.

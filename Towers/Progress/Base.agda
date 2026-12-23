@@ -20,7 +20,7 @@
   counting whatever the run has already accomplished?
   ProgressRealizability and RunningPreservation ask these two questions.
   Neither guarantees that the machine will ever take the opportunity.
-  See Towers.Liveness for that question.
+  See Towers.Straight.Liveness for that question.
 -}
 module Towers.Progress.Base where
 
@@ -32,7 +32,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Bridge
 open import Towers.Test
-open import Towers.Return using (Trip)
+import Towers.Return as Return
 
 private variable
   ℓ ℓ' : Level
@@ -94,7 +94,7 @@ module JourneyProgress {ℓ} {Home Away : Computation {ℓ}} (J : Journey Home A
   RunningPreservation : Type ℓ
   RunningPreservation = (x : B.ob) → H.Running (homeState x) →
     {z : Category.ob Away} (f : Away [ awayState x , z ]) →
-    Σ[ trip ∈ Trip J (anyTransition Away) x f ]
+    Σ[ trip ∈ Return.To.Trip J (λ y → y) (anyTransition Away) x f ]
       H.isProgress (homeTransition (trip .snd .fst))
 
   module _ (DK : Progress Away ℓ) where

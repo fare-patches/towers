@@ -41,8 +41,8 @@ open import Towers.Appendix.Totality using (TotalCrossability)
 open import Towers.Experiments.Independent.Trips
 open import Towers.Experiments.Independent.BoundedTrips using (returnabilityCompose; BoundsTranslations; boundsTranslationsCompose)
 import Towers.Experiments.Independent.WithSlack as E
-open import Towers.Return using (returnableId)
-open import Towers.Interpretability using (interpretabilityId)
+open import Towers.Straight.Return using (returnableId)
+open import Towers.Straight.Interpretability using (interpretabilityId)
 import Towers.Skew.Base as K
 import Towers.Skew.Interpretability as I
 open import Towers.Skew.Composition using (module Stack)

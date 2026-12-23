@@ -20,7 +20,8 @@ import Cubical.Categories.Span as S
 open import Towers.Straight.Base
 open import Towers.Progress.Base using (Progress)
 open import Cubical.Categories.Span.Comma
-open import Towers.Liveness
+open import Towers.Straight.Liveness
+open import Towers.Skew.Liveness using (SkewBoundedLiveness; stackBoundedLiveness)
 open import Towers.Examples.Fixtures.Chain using (chain; rankProgress)
 
 private

@@ -8,7 +8,7 @@
   middle work suffices, then ask the lower layer how much
   concrete work supplies that much middle work.
 -}
-module Towers.Liveness.Bounds.Properties where
+module Towers.Straight.Liveness.Bounds.Properties where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -22,9 +22,9 @@ open import Towers.Straight.Base
 open import Towers.Progress.Base using (Progress)
 open import Towers.Progress.Measure
 open import Towers.Test using (Test)
-open import Towers.Liveness.Base
+open import Towers.Straight.Liveness.Base
 open import Cubical.Categories.Span.Comma
-open import Towers.Liveness.Bounds.Base
+open import Towers.Straight.Liveness.Bounds.Base
 
 open ProgressMeasure using (measure; atLeast)
 open Progress using (transˡ)
@@ -84,7 +84,7 @@ module _ {ℓ} where
         (suc n) x T root more
     ... | y , f , tf , s = y , f , tf , segment→contains s
 
-  module _ {A C : Computation {ℓ}} (I : Bridge A C) where
+  module _ {A C : Computation {ℓ}} (I : StraightImplementation A C) where
     open Bridge I
 
     measured→counted :
@@ -103,7 +103,7 @@ module _ {ℓ} where
     ... | y , f , s , tf , incl with b x s
     ... | z , g , at , pg = z , g , incl at , pg
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C) where
+module _ {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C) where
 
   -- Enough new input eventually accumulates from any current state.
   boundedLive→live : (P : Progress A ℓ) (Q S : Progress C ℓ) →
@@ -145,7 +145,7 @@ module _ {ℓ} (C : Computation {ℓ}) where
   uniformLiveId Q n = n , boundedLiveId (Q n)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : Bridge A M) (L : Bridge M C) where
+         (U : StraightImplementation A M) (L : StraightImplementation M C) where
   private
     module VL = Bridge L
 
@@ -166,34 +166,3 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   ... | m , upper with lo m
   ... | k , lowerLive = k , boundedLiveCompose (F n) (G m) (H k)
     upper lowerLive
-
-open import Cubical.Foundations.Isomorphism using (Iso)
-open import Cubical.Categories.Span.Cospan using (module CospanMaps)
-
-open import Towers.Skew.Base using (SkewImplementation)
-open import Towers.Skew.Composition using (module Stack)
-
-module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : SkewImplementation A M) (L : SkewImplementation M C)
-         (up down : Test M) where
-  private
-    module U = SkewImplementation U
-    module L = SkewImplementation L
-    open Stack U L up down
-    open CospanMaps M using (companion; companionCompanion)
-
-  -- The upper layer accounts for a prefix of the middle run.
-  -- Keep the rest t in the final bridge state. Neither layer
-  -- needs to run further to reach an observation point.
-  stackBoundedLiveness :
-    (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) →
-    SkewBoundedLiveness U P Q → SkewBoundedLiveness L Q R →
-    SkewBoundedLiveness stack P R
-  stackBoundedLiveness P Q R hi lo (s , r , d , _) prefix f rf
-    with lo s prefix f rf
-  ... | v , g , e , eq , q with hi r d (L.abstractTransition g) q
-  ... | w , h , t , middle , p =
-    (((w , v) , L.abstractState v) , companion t .snd) ,
-    (((h , g) , cell .fst) , cell .snd) , e , eq , p
-    where
-    cell = Iso.inv (companionCompanion d t (U.concreteTransition h) (L.abstractTransition g)) middle

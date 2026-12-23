@@ -29,7 +29,7 @@ open import Towers.Test public using (noSlack)
 open import Towers.Skew.Base
 open import Towers.Skew.Composition using (module Stack)
 open import Towers.Skew.Interpretability.Strong public
-import Towers.Interpretability.Base as Ordinary
+import Towers.Straight.Interpretability.Base as Ordinary
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I

@@ -62,7 +62,7 @@ Also included are several examples, counter-examples (to obviously conjectured n
 and even a few half-baked experiments that I haven't yet bothered to clear up.
 
 Many interesting properties of implementations are asymmetrical:
-in soundness properties like [Interpretability](Towers/Interpretability/Base.agda),
+in soundness properties like [Interpretability](Towers/Straight/Interpretability/Base.agda),
 it is very important to distinguish
 which is the abstract computation that provides a specification,
 and which is the concrete one that must fulfill it.

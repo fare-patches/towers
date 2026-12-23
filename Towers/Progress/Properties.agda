@@ -11,10 +11,8 @@ module Towers.Progress.Properties where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
-open import Cubical.Data.Unit using (tt*)
-open import Cubical.Data.Sum using (inl; inr)
 open import Cubical.Categories.Category
-open import Towers.Straight.Base
+open import Towers.Bridge
 open import Towers.Test
 import Towers.Skew.Base as Skew
 open import Towers.Progress.Base
@@ -83,12 +81,3 @@ module _ {ℓ} where
     runningPreservation→haltedSoundness {S} obs preserve keep =
       haltedSound {S} obs λ o → ProgressLaws.haltedAt bridgeSpan DA DC preserve
         (ProgressLaws.runningPreservation→progressRealizable bridgeSpan DA keep) (observeAt o)
-
-  module _ (X : Computation {ℓ}) (D : Progress X ℓ) where
-    open ImplementationProgress (idImpl X) D D
-
-    -- RunningUntilProgress already supplies the choice the proof needs.
-    runningPreservationId : RunningUntilProgress → RunningPreservation
-    runningPreservationId keep x running f with keep x _ f running
-    ... | inl pf = (_ , _ , Category.id X , tt* , refl) , Progress.transʳ D f _ pf
-    ... | inr (y , g , pg) = (y , _ , g , tt* , refl) , Progress.transˡ D f g pg

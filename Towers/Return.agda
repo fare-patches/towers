@@ -18,8 +18,8 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Data.Nat using (ℕ)
 open import Cubical.Categories.Category
-open import Cubical.Categories.Span.Base using (converseSpan; idSpan)
-open import Towers.Bridge
+open import Cubical.Categories.Span.Base using (converseSpan)
+open import Towers.Journey
 open import Towers.Test
 
 import Towers.Crossability as Cross
@@ -96,35 +96,3 @@ module Between {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
     crossingPointReachability→returnability chooseLift reach x f with reach x f
     ... | y , k , sk with chooseLift x y (f ⋆⟨ Away ⟩ k)
     ... | g , p = y , g , k , sk , p
-
--- In a simple implementation we may leave and return at any bridge state.
-module Simple {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) =
-  Between I (λ x → x) (λ y → y)
-
-open Simple public
-
--- When two layers meet, one may name the starting state differently.
--- Transport the request along their agreement p, keeping its end fixed.
-module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) where
-  open Journey I
-
-  extendAlong : {isSimple : Test Away} → Returnability I isSimple →
-    (x : B.ob) {m z : Category.ob Away} (p : awayState x ≡ m) (h : Away [ m , z ]) →
-    Σ[ y ∈ B.ob ] Σ[ g ∈ B [ x , y ] ] Σ[ k ∈ Away [ z , awayState y ] ]
-      isSimple k × PathP (λ i → Away [ p i , awayState y ]) (awayTransition g) (h ⋆⟨ Away ⟩ k)
-  extendAlong {isSimple} ext x {z = z} = J (λ m p → (h : Away [ m , z ]) →
-    Σ[ y ∈ B.ob ] Σ[ g ∈ B [ x , y ] ] Σ[ k ∈ Away [ z , awayState y ] ]
-      isSimple k × PathP (λ i → Away [ p i , awayState y ]) (awayTransition g) (h ⋆⟨ Away ⟩ k))
-    (ext x)
-
--- On either side of the identity bridge, return immediately after f.
--- The test need only accept doing nothing.
-returnableId : ∀ {ℓ} (X : Computation {ℓ}) (S : Test X) →
-  (∀ {x} → S (Category.id X {x})) → Returnability (idSpan X) S
-returnableId X S idle x {z} f = z , f , Category.id X , idle , sym (Category.⋆IdR X f)
-
--- Require a return in each direction, with a separate test for each.
-ObservabilityAndRealizability : ∀ {ℓ} {A C : Computation {ℓ}} →
-  Bridge A C → Test A → Test C → Type ℓ
-ObservabilityAndRealizability I P S =
-  Returnability I S × Returnability (converseSpan I) P
