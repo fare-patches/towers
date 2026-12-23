@@ -2,8 +2,8 @@
   Stack two identity layers for a flag that can be set but never
   cleared. Keep realization immediate. Change only when we observe.
   Reading the flag now and always finishing the store before reading
-  it are both strongly interpretable policies. Allowing either choice loses
-  strong interpretability, although each choice still gives a unique answer.
+  it are both strongly interpretable policies. Allowing either choice
+  in the middle layer makes immediate observation of the machine ambiguous.
 
   Start with the flag unset. The machine does nothing. Reading now
   reports false. Finishing the store in the middle computation reports
@@ -56,7 +56,7 @@ private
   module Stack (up : Test Bottom) where
     composite = C.Stack.stack layer layer up now
     open SkewImplementation composite public using (R; O)
-    faithful = stackFaithfulInterpretability layer layer up now (strongLayer .snd .snd) (strongLayer .snd .snd)
+    faithful = stackFaithfulInterpretability layer layer up now (strongLayer .snd) (strongLayer .snd)
     report = interpret composite (faithful→ordinary composite faithful)
 
     -- The same starting witness and the very same machine identity
@@ -87,7 +87,7 @@ private
   fixedPolicy choose =
     stackStrongInterpretability layer layer (policy choose) now
       (identitySlack Bottom)
-      (strongLayer .fst , uniquePolicy choose , strongLayer .snd .snd) strongLayer
+      (uniquePolicy choose , strongLayer .snd) strongLayer
 
 module ReadNow where
   open Stack now
@@ -137,6 +137,24 @@ module AllowEither where
   ambiguousSlack next =
     true≢false (cong fst (next false (true , setFlag , tt) (false , idle , tt)))
 
-  notStrong : ∀ {up : Test Bottom} → StrongInterpretability composite up → ⊥
+  notStrong : StrongInterpretability composite (identitySlack Bottom) → ⊥
   notStrong (unique , _) =
-    true≢false (cong O.abstractState (isEmbedding→Inj unique finishStore readNow refl))
+    true≢false (cong O.abstractState
+      (isEmbedding→Inj (uniqueIdentitySlack→embedding composite unique) finishStore readNow refl))
+
+  -- Keep the very same composite, including both observations of false.
+  -- Require the machine to finish the store before we observe it.
+  -- At true the middle layer can only report true.
+  alwaysFinish : TotalObservation composite finish
+  alwaysFinish c = (true , true , (λ x → x) , tt) , (λ _ → tt) , refl
+
+  private
+    forced : ∀ c (x : NextObservation composite finish c) → alwaysFinish c ≡ x
+    forced c ((false , _) , _ , p) = Cubical.Data.Empty.rec (true≢false p)
+    forced c ((true , false , d , _) , _) = Cubical.Data.Empty.rec (d tt)
+    forced c ((true , true , d , tt) , f , p) i =
+      (true , true , isPropΠ (λ _ → isPropUnit) (λ x → x) d i , tt) ,
+      isPropΠ (λ _ → isPropUnit) (λ _ → tt) f i , isSetBool _ _ refl p i
+
+  strongAfterStore : StrongInterpretability composite finish
+  strongAfterStore = (λ c → isContr→isProp (alwaysFinish c , forced c)) , faithful

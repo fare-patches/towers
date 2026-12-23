@@ -5,7 +5,7 @@
   WeakInterpretability promises that some bridge run explains it.
   Interpretability determines its abstract effect. FaithfulInterpretability
   determines the bridge run itself. StrongInterpretability also lets
-  us recover o from the final machine state if such a point exists.
+  us determine how to reach o when the policy permits an observation.
   We supply the realization point r we kept when we resumed.
 
   A split guarantee also supplies a particular bridge run. We can
@@ -21,7 +21,7 @@ module Towers.Skew.Interpretability where
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv using (isEquiv; fiber; _≃_; idEquiv)
 open import Cubical.Foundations.HLevels using (isContrΣ; isContrRetract)
-open import Cubical.Functions.Embedding using (isEmbedding; isEmbedding-∘; EmbeddingΣProp)
+open import Cubical.Functions.Embedding using (isEmbedding; isEmbedding-∘)
 open import Cubical.Foundations.Isomorphism using (Iso)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
@@ -112,10 +112,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     Ordinary.StrongInterpretability bridgeSpan → isEmbedding observeAt →
     StrongInterpretability I (identitySlack C)
   bridgeStrongInterpretability (emb , ff) o =
-    unique , uniqueIdentitySlack I unique , bridgeFaithfulInterpretability ff
-    where
-    unique : UniqueObservationPoints I
-    unique = isEmbedding-∘ {f = concreteState} {h = observeAt} emb o
+    uniqueIdentitySlack I (isEmbedding-∘ {f = concreteState} {h = observeAt} emb o) ,
+    bridgeFaithfulInterpretability ff
 
 -- When R and O both use all of B, these definitions agree directly.
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
@@ -189,27 +187,12 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
       (isContrΣ (lo s v .isEquiv.equiv-proof f) λ { (l , _) →
         hi r o .isEquiv.equiv-proof ((d ⋆ L.abstractTransition l) ⋆ u) })
 
-  -- The machine state fixes the lower observation point. From its
-  -- middle state there is at most one admissible upper observation.
-  stackUniqueObservationPoints :
-    UniqueSlack U up → UniqueObservationPoints L → UniqueObservationPoints stack
-  stackUniqueObservationPoints middle lowerUnique =
-    isEmbedding-∘ lowerUnique (EmbeddingΣProp (λ v → middle (L.O.abstractState v)) .snd)
-
-  -- The upper layer only needs to account faithfully for the run
-  -- and determine the observation from the lower layer's answer.
-  stackStrongFrom : (outerUp : Test C) →
-    UniqueSlack U up → FaithfulInterpretability U → StrongInterpretability L outerUp →
-    StrongInterpretability stack outerUp
-  stackStrongFrom outerUp middle hi (unique , outer , lo) =
-    stackUniqueObservationPoints middle unique ,
-    uniqueSlackCompose U L up down outerUp middle outer ,
-    stackFaithfulInterpretability hi lo
-
+  -- The lower layer determines how to observe the machine. The
+  -- upper layer determines how to observe the resulting middle state.
   -- The realization point already records the initial slack.
-  -- The composition law works for any test on that slack.
   stackStrongInterpretability : (outerUp : Test C) →
     StrongInterpretability U up → StrongInterpretability L outerUp →
     StrongInterpretability stack outerUp
-  stackStrongInterpretability outerUp (_ , middle , hi) =
-    stackStrongFrom outerUp middle hi
+  stackStrongInterpretability outerUp (middle , hi) (outer , lo) =
+    uniqueSlackCompose U L up down outerUp middle outer ,
+    stackFaithfulInterpretability hi lo

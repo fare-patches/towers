@@ -5,14 +5,14 @@
 
   Faithful interpretability lets us reconstruct a bridge run from
   r, the machine run and the final observation point o. Strong
-  interpretability lets us recover o from the final machine state
-  when we know that state admits an observation point.
+  interpretability also makes the observation procedure unambiguous.
+  Given a machine state, at most one way of advancing to an observation
+  point meets the chosen policy.
 
-  Why also require unique observation slack? When we stack layers,
-  the composite observation point records the work done in the
-  middle computation. If we could read a flag either now or after
-  finishing a store, the same machine state could yield two
-  composite observation points (Examples.ObservationPolicies).
+  For example, a pending store may change the value of a flag.
+  We can require the machine to finish the store before reading
+  the flag, even if several observations would have been possible
+  before the store (Examples.ObservationPolicies).
 
   Uniqueness alone gives no guarantee that we can reach an
   observation point. See Observability and TotalObservation.
@@ -21,10 +21,10 @@ module Towers.Skew.Interpretability.Strong where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
-open import Cubical.Foundations.HLevels using (isProp×; isPropΠ; isPropRetract; isPropΣ)
+open import Cubical.Foundations.HLevels using (isPropΠ; isPropRetract; isPropΣ)
 open import Cubical.Functions.Embedding using
-  (isEmbedding; isPropIsEmbedding; isEmbedding→hasPropFibers; isEmbedding→Inj; injEmbedding)
-open import Cubical.Foundations.Equiv using (_≃_; propBiimpl→Equiv; equivFun; isEquiv; isPropIsEquiv)
+  (isEmbedding; isPropIsEmbedding; isEmbedding→hasPropFibers; hasPropFibers→isEmbedding; isEmbedding→Inj; injEmbedding)
+open import Cubical.Foundations.Equiv using (_≃_; propBiimpl→Equiv; equivFun; isEquiv; idEquiv; fiber)
 open import Cubical.Categories.Category
 open import Towers.Test
 open import Towers.Skew.Slack
@@ -36,10 +36,6 @@ open Skew using (SkewImplementation; fromSimple)
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I using (R; O)
 
-  -- At most one observation point lies over each machine state.
-  UniqueObservationPoints : Type ℓ
-  UniqueObservationPoints = isEmbedding O.concreteState
-
   -- A machine run between these two points determines exactly one
   -- bridge transition. We only ask this of runs from R to O.
   FaithfulInterpretability : Type ℓ
@@ -50,7 +46,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- The caller supplies r, so we impose no uniqueness test on resumption.
   StrongInterpretability : Test C → Type ℓ
   StrongInterpretability up =
-    UniqueObservationPoints × UniqueSlack I up × FaithfulInterpretability
+    UniqueSlack I up × FaithfulInterpretability
 
 module _ {ℓ} {A C : Computation {ℓ}} (S : SkewImplementation A C) where
   open SkewImplementation S using (O)
@@ -64,44 +60,48 @@ module _ {ℓ} {A C : Computation {ℓ}} (S : SkewImplementation A C) where
     obs : ∀ c → Type ℓ
     obs c = Σ[ w ∈ (Σ[ o ∈ O.ob ] O.concreteState o ≡ c) ] idle (w .snd)
 
-  uniqueIdentitySlack : UniqueObservationPoints S → UniqueSlack S (identitySlack C)
+  uniqueIdentitySlack : isEmbedding O.concreteState → UniqueSlack S (identitySlack C)
   uniqueIdentitySlack eo c = isPropRetract
     {A = NextObservation S (identitySlack C) c} {B = obs c}
     (λ (o , f , p , q) → ((o , p) , f , λ i → q (~ i)))
     (λ ((o , p) , f , q) → o , f , p , λ i → q (~ i))
     (λ _ → refl) (isPropΣ (isEmbedding→hasPropFibers eo c) (λ _ → isPropSinglP))
 
+  -- With identity slack, each observation point over c gives an
+  -- admissible observation from c. A policy requiring further work
+  -- may instead rule out all immediate observations at c.
+  uniqueIdentitySlack→embedding :
+    UniqueSlack S (identitySlack C) → isEmbedding O.concreteState
+  uniqueIdentitySlack→embedding unique = hasPropFibers→isEmbedding λ c →
+    isPropRetract {A = fiber O.concreteState c} {B = NextObservation S (identitySlack C) c}
+      (λ { (o , p) → o , _ , p , λ i → transport-filler
+        (λ j → C [ c , p (~ j) ]) (Category.id C) (~ i) })
+      (λ { (o , _ , p , _) → o , p }) (λ _ → refl) (unique c)
+
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   -- In a straight implementation every bridge state is an observation
   -- point, and identity slack adds no further choice.
   simpleStrongInterpretability : Ordinary.StrongInterpretability I ≃
     StrongInterpretability (fromSimple I) (identitySlack C)
-  simpleStrongInterpretability = propBiimpl→Equiv
-    (isProp× isPropIsEmbedding faithful)
-    (isProp× isPropIsEmbedding (isProp× (isPropΠ λ _ → isPropIsProp) faithful))
-    (λ { (e , ff) → e , uniqueIdentitySlack (fromSimple I) e , ff })
-    (λ { (e , _ , ff) → e , ff })
-    where
-    faithful : isProp (FaithfulInterpretability (fromSimple I))
-    faithful = isPropΠ λ _ → isPropΠ λ _ → isPropIsEquiv _
+  simpleStrongInterpretability = ≃-×
+    (propBiimpl→Equiv isPropIsEmbedding (isPropΠ λ _ → isPropIsProp)
+      (uniqueIdentitySlack (fromSimple I)) (uniqueIdentitySlack→embedding (fromSimple I)))
+    (idEquiv _)
 
 strongInterpretabilityId : ∀ {ℓ} (C : Computation {ℓ}) →
   StrongInterpretability (fromSimple (idImpl C)) (identitySlack C)
 strongInterpretabilityId C = equivFun (simpleStrongInterpretability (idImpl C))
   (Ordinary.strongInterpretabilityId {A = C})
 
--- Both inclusions are fully faithful by construction. Uniqueness of
--- observation points also makes the inclusion of O a full embedding
+-- Both inclusions are fully faithful by construction. With immediate
+-- observation, strong interpretability also makes O → B a full embedding
 -- when bridge states form a set.
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I
 
-  uniqueObservationPoints→fullEmbedding :
-    UniqueObservationPoints I → isSet B.ob → Ordinary.FullEmbedding O.include
-  uniqueObservationPoints→fullEmbedding unique setB =
+  strong→fullEmbedding :
+    StrongInterpretability I (identitySlack C) → isSet B.ob → Ordinary.FullEmbedding O.include
+  strong→fullEmbedding (unique , _) setB =
     injEmbedding setB (λ {x} {y} q →
-      isEmbedding→Inj unique x y (cong concreteState q)) , O.includeFullyFaithful
-
-  strong→fullEmbedding : {up : Test C} →
-    StrongInterpretability I up → isSet B.ob → Ordinary.FullEmbedding O.include
-  strong→fullEmbedding strong = uniqueObservationPoints→fullEmbedding (strong .fst)
+      isEmbedding→Inj (uniqueIdentitySlack→embedding I unique) x y (cong concreteState q)) ,
+    O.includeFullyFaithful

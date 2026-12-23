@@ -77,10 +77,10 @@ module ImmediateObservation where
   strong = stackStrongInterpretability layer layer (identitySlack Bottom) any
     (identitySlack Bottom) strongLayer strongLayer
 
--- Allowing both observations of false destroys uniqueness at the end.
-notStrong : ∀ {up : Test Bottom} → StrongInterpretability composite up → ⊥
+-- If we observe the machine immediately, both reports of false are admissible.
+notStrong : StrongInterpretability composite (identitySlack Bottom) → ⊥
 notStrong (unique , _) =
-  observationAmbiguous (λ x y p → cong O.abstractState (isEmbedding→Inj unique x y p))
+  observationAmbiguous (λ x y p → cong O.abstractState (isEmbedding→Inj (uniqueIdentitySlack→embedding composite unique) x y p))
 
 -- The failure goes beyond ambiguity of states.
 -- At concrete true, a change from setFlag to changedR would have
@@ -101,7 +101,7 @@ observationNotFullyFaithful ff = noObservationLift (invEq (_ , ff changedO unset
 -- With both points supplied the bridge run is nevertheless unique.
 compositeFaithful : FaithfulInterpretability composite
 compositeFaithful = stackFaithfulInterpretability layer layer any any
-  (strongLayer .snd .snd) (strongLayer .snd .snd)
+  (strongLayer .snd) (strongLayer .snd)
 
 compositeInterpretable : Interpretability composite
 compositeInterpretable = faithful→ordinary composite compositeFaithful
