@@ -49,7 +49,7 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 ### Public interface
 
-- [ ] [Skew](Towers/Skew.agda)
+- [x] [Skew](Towers/Skew.agda)
 
 ## 3. Additional properties (deferred)
 
