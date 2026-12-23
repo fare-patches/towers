@@ -25,8 +25,7 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 - [x] [Test](Towers/Test.agda)
 - [x] [Crossability](Towers/Crossability.agda)
-- [ ] [Return](Towers/Return.agda) — Returning after work Away, including any permitted continuation.
-  Header only — Lead with what we can account for on returning Home.
+- [x] [Return](Towers/Return.agda) — Returning after work Away, including any permitted continuation.
 - [ ] [Straight.Return](Towers/Straight/Return.agda)
   Header — Explain what we gain by allowing every bridge state at both ends.
 - [x] [Straight.Observability](Towers/Straight/Observability.agda)

@@ -1,15 +1,17 @@
 {-
-  After doing some work Away, can we return Home and account
-  for everything we did since we left?
+  Returnability lets us return Home after any amount of work Away
+  and account for everything we did since we left.
 
-  We may have stopped in the middle of garbage collection,
-  with some objects moved and references to them still awaiting
-  adjustment. How much more work may we do before returning?
+  The Away computation may have to perform an extra transition
+  (the "slack") to reach a crossing point before returning.
+  It may need to restore a data structure invariant, finish a
+  transaction, exit a critical section, complete a garbage collection
+  cycle, etc.
 
   The caller supplies the departure point and the transition f Away.
   CrossingPointReachability lets us choose a return point and a
-  continuation k that reaches it and passes the test S.
-  Returnability also gives us a bridge transition that accounts
+  slack transition k that reaches it and passes the test S.
+  Returnability additionally supplies a bridge transition accounting
   for f followed by k. Its projection at Home tells us what to report.
 -}
 module Towers.Return where
