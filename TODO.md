@@ -35,6 +35,20 @@ too, but they can wait until after the core review.
   against the merged definitions and proofs. Revisit the progress
   preservation and dead-end freedom diagrams in particular.
 
+- [ ] In the thesis, discuss what the metacomputation can do after
+  observing a running machine. Observation and realization needn't
+  appear as events in the computation being observed.
+  In a straight implementation the caller can resume at the very same
+  bridge state, treating the continuation as part of the same run or
+  as a new run. What commitments must the caller remember across calls?
+  In a skew implementation an observation point needn't be a realization
+  point. The caller may realize afresh from the observed abstract state,
+  allowing for further abstract slack, or observe non-destructively
+  while the original machine continues. In the latter case, what makes
+  the observation valid for the run that actually continues? Even silent
+  slack on a copy can commit to a branch the machine never takes.
+  Decide later which distinctions also merit comments in Towers.
+
 - [ ] **After merging `skew-implementation`**, email Roland Baumann.
   Link the merged work and ask how his lax maps for removing identity
   layers interact with our tests on admissible slack. See
