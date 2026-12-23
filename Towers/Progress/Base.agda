@@ -8,8 +8,12 @@
   the send with doing nothing, no progress test can tell them apart.
 
   We choose what counts as progress at each level. Doing nothing
-  never counts. Once a run has made progress, adding more steps
-  before or after it must preserve that fact.
+  never counts. Suppose sending a packet counts as progress.
+  We may have no control over how much work the machine does
+  before sending it, or how far it runs afterwards before we
+  regain control. The whole run must still count as progress.
+  This is why we allow arbitrary transitions before (transˡ)
+  and after (transʳ) a transition that makes progress.
 
   If a program has work to do, can its implementation advance it?
   Can we extend any machine run to one that advances the program,
