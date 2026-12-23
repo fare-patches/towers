@@ -1,7 +1,7 @@
 {-
   What can we conclude when the concrete computation stops?
-  Three examples separate halted soundness from dead-end
-  freedom, liveness and the ability to translate transitions
+  Three examples separate halted soundness from running
+  preservation, liveness and the ability to translate transitions
   between represented states.
 
   First the concrete computation stops where we cannot observe
@@ -30,7 +30,7 @@ open import Towers.Progress
 
 private
   -- The abstract computation never makes progress. The only concrete
-  -- step reaches an invisible halted state. Dead-end freedom is vacuous.
+  -- step reaches an invisible halted state. RunningPreservation is vacuous.
   abstractMotion : Progress Middle ℓ-zero
   abstractMotion .Progress.isProgress _ = ⊥
   abstractMotion .Progress.idIsNotProgress x = x
@@ -47,8 +47,8 @@ private
 
 -- The premise asks for abstract progress. abstractMotion makes
 -- that premise impossible, regardless of what happens below.
-deadEndFree : Composite.DeadEndFreedom
-deadEndFree _ (_ , _ , ())
+preservesRunning : Composite.RunningPreservation
+preservesRunning _ (_ , _ , ())
 
 -- Halted soundness would have to supply an observation of
 -- the final concrete state true, which the composite lacks.
@@ -89,10 +89,10 @@ private
 
   module Spin = ImplementationProgress spin strict event
 
--- The machine can always tick. This preserves Running even though
--- no bridge run can advance the program.
-spinPreservesRunning : Spin.RunningPreservation
-spinPreservesRunning x _ = tt , false , tick
+-- The machine can always tick and the program can always set its
+-- flag. No machine run ever sets it.
+spinRunningSound : Spin.RunningSoundness
+spinRunningSound x _ = true , (λ ()) , (λ x → x) , tt
 
 spinCannotAdvance : Spin.ProgressRealizability → ⊥
 spinCannotAdvance advance with advance tt (true , (λ ()) , (λ x → x) , tt)
@@ -101,9 +101,9 @@ spinCannotAdvance advance with advance tt (true , (λ ()) , (λ x → x) , tt)
 haltedSound : Spin.HaltedSoundness
 haltedSound x f stop = Cubical.Data.Empty.rec (stop (tt , false , tick))
 
-spinViolatesDeadEndFreedom : Spin.DeadEndFreedom → ⊥
-spinViolatesDeadEndFreedom free =
-  spinCannotAdvance (ProgressLaws.deadEndFree→progressRealizable spin strict free)
+spinViolatesRunningPreservation : Spin.RunningPreservation → ⊥
+spinViolatesRunningPreservation keep =
+  spinCannotAdvance (ProgressLaws.runningPreservation→progressRealizable spin strict keep)
 
 open import Towers.Liveness.Base using (Liveness)
 

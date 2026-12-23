@@ -18,7 +18,7 @@
   If a program has work to do, can its implementation advance it?
   Can we extend any machine run to one that advances the program,
   counting whatever the run has already accomplished?
-  ProgressRealizability and DeadEndFreedom ask these two questions.
+  ProgressRealizability and RunningPreservation ask these two questions.
   Neither guarantees that the machine will ever take the opportunity.
   See Towers.Liveness for that question.
 -}
@@ -102,19 +102,16 @@ module JourneyProgress {ℓ} {Home Away : Computation {ℓ}} (J : Journey Home A
 
   -- Whatever prefix we take Away, we can return with progress at
   -- Home. Count the whole trip, including work in the prefix.
-  DeadEndFreedom : Type ℓ
-  DeadEndFreedom = (x : B.ob) → H.Running (homeState x) →
+  -- A machine can tick forever without advancing the program.
+  -- Conversely, a compiler can eliminate all the machine work.
+  RunningPreservation : Type ℓ
+  RunningPreservation = (x : B.ob) → H.Running (homeState x) →
     {z : Category.ob Away} (f : Away [ awayState x , z ]) →
     Σ[ trip ∈ Trip J (anyTransition Away) x f ]
       H.isProgress (homeTransition (trip .snd .fst))
 
   module _ (DK : Progress Away ℓ) where
     private module K = Progress DK
-
-    -- If Home can advance, supply a possible advance Away.
-    -- The two advances need not be projections of the same run.
-    RunningPreservation : Type ℓ
-    RunningPreservation = (x : B.ob) → H.Running (homeState x) → K.Running (awayState x)
 
     -- Here the caller supplies a particular bridge run.
     ProgressPreservation : Type ℓ
@@ -128,8 +125,8 @@ module JourneyProgress {ℓ} {Home Away : Computation {ℓ}} (J : Journey Home A
       Home [ homeState x , z ] → H.Halted z →
       Σ[ d ∈ Destinations z ] K.Halted (awayState (d .fst))
 
--- Preservation goes from abstract to concrete. Soundness reads
--- the same property from concrete to abstract.
+-- For individual transitions and halted states, reversing the
+-- journey exchanges preservation and soundness.
 module ImplementationProgress {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
                               (DA : Progress A ℓ) (DC : Progress C ℓ) where
   open Implementation I
@@ -139,10 +136,15 @@ module ImplementationProgress {ℓ} {A C : Computation {ℓ}} (I : Implementatio
 
   module Down = JourneyProgress I DA
   module Up = JourneyProgress (converseSpan I) DC
-  open Down public using (DeadEndFreedom)
+  open Down public using (RunningPreservation)
 
-  RunningPreservation = Down.RunningPreservation DC
-  RunningSoundness = Up.RunningPreservation DA
+  -- Once the program has halted, the machine must have no more
+  -- progress available. In the positive direction we ask for
+  -- evidence of work the program can do whenever the machine can.
+  RunningSoundness : Type ℓ
+  RunningSoundness = (x : B.ob) →
+    Progress.Running DC (concreteState x) → Progress.Running DA (abstractState x)
+
   ProgressPreservation = Down.ProgressPreservation DC
   ProgressSoundness = Up.ProgressPreservation DA
   HaltedPreservation = Down.HaltedPreservation DC

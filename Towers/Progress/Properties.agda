@@ -1,19 +1,18 @@
 {-
-  Can a machine halt while its program still has work to do?
-  RunningPreservation rules this out at an observation point.
-  HaltedObservable supplies that point wherever the machine halts.
+  Suppose the program can make progress. Can the machine lose
+  that opportunity? Observe after any machine run. If the program
+  has already advanced, we are done. If it still has work to do,
+  ProgressRealizability supplies a way to advance it.
 
-  Can a machine run into a dead end? For this question we only
-  count progress in the program. Observe after the machine prefix.
-  Either we have made progress already or we can still realize it.
+  Conversely, apply RunningPreservation to the empty machine run
+  to get ProgressRealizability.
 -}
 module Towers.Progress.Properties where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Data.Unit using (tt*)
-open import Cubical.Data.Empty using (⊥)
-open import Cubical.Data.Sum using (_⊎_; inl; inr)
+open import Cubical.Data.Sum using (inl; inr)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
@@ -34,20 +33,20 @@ module _ {ℓ} where
     (DA : Progress A ℓ) where
     open Implementation I
     open LegProgress abstractLeg DA using (ProgressRealizability; NoPrematureHalting)
-    open JourneyProgress I DA using (DeadEndFreedom)
+    open JourneyProgress I DA using (RunningPreservation)
     private module P = Progress DA
 
     -- Choose the empty prefix. The returned trip supplies the run.
-    deadEndFree→progressRealizable : DeadEndFreedom → ProgressRealizability
-    deadEndFree→progressRealizable free x running with free x running (Category.id C)
+    runningPreservation→progressRealizable : RunningPreservation → ProgressRealizability
+    runningPreservation→progressRealizable keep x running with keep x running (Category.id C)
     ... | (y , u , _) , p = y , u , p
 
     -- Observe the prefix first. If the observation still leaves
     -- work to do, append a bridge run that advances the program.
-    observableProgressRealizable→deadEndFree : {isSimple : Test C} →
+    observableProgressRealizable→runningPreservation : {isSimple : Test C} →
       Observability I isSimple → NoPrematureHalting →
-      ProgressRealizability → DeadEndFreedom
-    observableProgressRealizable→deadEndFree recov keep adv x pa f
+      ProgressRealizability → RunningPreservation
+    observableProgressRealizable→runningPreservation recov keep adv x pa f
       with recov x f
     ... | y , u , g , _ , e with keep x y u pa
     ... | inl done = (y , u , g , tt* , e) , done
@@ -60,17 +59,20 @@ module _ {ℓ} where
 
     module _ (DC : Progress C ℓ) where
       private module Q = Progress DC
-      open ImplementationProgress I DA DC hiding (ProgressRealizability; NoPrematureHalting; DeadEndFreedom)
+      open ImplementationProgress I DA DC hiding (ProgressRealizability; NoPrematureHalting; RunningPreservation)
 
-      -- A halted machine cannot supply the advance promised by
-      -- RunningPreservation for a running program.
+      -- A compiler may eliminate work. To infer a program halt here,
+      -- we require that every program advance along the bridge also
+      -- counts as machine progress.
       runningPreservation→haltedSoundness : HaltedObservable →
-        RunningPreservation → HaltedSoundness
-      runningPreservation→haltedSoundness obs adv x {z} f stop = oz , noStep
+        ProgressPreservation → RunningPreservation → HaltedSoundness
+      runningPreservation→haltedSoundness obs preserve keep x {z} f stop = oz , noStep
         where
         oz = obs x f stop
         noStep : P.Halted (abstractState (oz .fst))
-        noStep running = subst Q.Halted (sym (oz .snd)) stop (adv (oz .fst) running)
+        noStep running with runningPreservation→progressRealizable keep (oz .fst) running
+        ... | y , u , p = subst Q.Halted (sym (oz .snd)) stop
+          (concreteState y , concreteTransition u , preserve (oz .fst) y u p)
 
       -- The recovery suffix can only stutter once the machine has halted.
       haltedObservable : {isSimple : Test C} →
@@ -79,37 +81,6 @@ module _ {ℓ} where
       ... | y , _ , g , _ , _ =
         back g (λ pg → stop (concreteState y , g , pg)) (y , refl)
 
-      -- Only this converse needs a choice between running and halted.
-      -- A unique observation identifies the meaning at the starting point.
-      haltedSoundness→runningPreservation :
-        (∀ c → isProp (Observations c)) →
-        (∀ c → Q.Running c ⊎ Q.Halted c) →
-        HaltedSoundness → RunningPreservation
-      haltedSoundness→runningPreservation uniq decide sound x running
-        with decide (concreteState x)
-      ... | inl advance = advance
-      ... | inr stop = Cubical.Data.Empty.rec
-        (subst (λ v → P.Halted (abstractState (v .fst)))
-          (uniq (concreteState x) (blocked .fst) (x , refl))
-          (blocked .snd) running)
-        where blocked = sound x (Category.id C) stop
-
-      -- This route needs the extra guarantee that each progressing
-      -- machine run we observe also advances the program.
-      haltedSoundness→deadEndFree : {isSimple : Test C} →
-        Observability I isSimple → NoPrematureHalting →
-        (∀ c → isProp (Observations c)) →
-        (∀ c → Q.Running c ⊎ Q.Halted c) →
-        ProgressSoundness → HaltedSoundness → DeadEndFreedom
-      haltedSoundness→deadEndFree {isSimple} recov keep uniq decide sound halted =
-        observableProgressRealizable→deadEndFree {isSimple} recov keep advance
-        where
-        advance : ProgressRealizability
-        advance x running with haltedSoundness→runningPreservation uniq decide halted x running
-        ... | z , f , pf with recov x f
-        ... | y , u , g , _ , e = y , u , sound x y u
-          (subst Q.isProgress (sym e) (Q.transʳ f g pf))
-
   module _ (X : Computation {ℓ}) (D : Progress X ℓ) where
     open ImplementationProgress (idImpl X) D D
 
@@ -117,8 +88,8 @@ module _ {ℓ} where
     haltedSoundId x {z} f stop = (z , refl) , stop
 
     -- NoPrematureHalting already supplies the choice the proof needs.
-    deadEndFreeId : NoPrematureHalting → DeadEndFreedom
-    deadEndFreeId keep x running f with keep x _ f running
+    runningPreservationId : NoPrematureHalting → RunningPreservation
+    runningPreservationId keep x running f with keep x _ f running
     ... | inl pf = (_ , _ , Category.id X , tt* , refl) , Progress.transʳ D f _ pf
     ... | inr (y , g , pg) = (y , _ , g , tt* , refl) , Progress.transˡ D f g pg
 
@@ -128,12 +99,6 @@ module _ {ℓ} where
     module Upper = ImplementationProgress U DA DM
     module Lower = ImplementationProgress L DM DC
     module Composite = ImplementationProgress (U I⋆ L) DA DC
-    -- A running middle state is enough to invoke the lower guarantee.
-    -- We need no agreement on which transition to take.
-    runningPreservationCompose : Upper.RunningPreservation →
-      Lower.RunningPreservation → Composite.RunningPreservation
-    runningPreservationCompose hi lo ((x , y) , p) running =
-      lo y (subst (Progress.Running DM) p (hi x running))
 
     -- For a given composite run, the two layers already agree on
     -- the middle transition, including the paths at its endpoints.

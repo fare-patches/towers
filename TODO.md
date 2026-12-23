@@ -36,19 +36,17 @@ too, but they can wait until after the core review.
   For weak interpretability, give an example where two abstract runs
   remain possible even with both bridge endpoints fixed.
 
-- [ ] Revisit `DeadEndFreedom` in [Progress.Properties](Towers/Progress/Properties.agda).
-  With Observability and NoPrematureHalting, it is equivalent to
-  ProgressRealizability. Which formulation do we use? Check the spinning
-  machine in [HaltedSoundness](Towers/Counterexamples/HaltedSoundness.agda)
-  against both RunningSoundness and HaltedSoundness. Can we drop
-  `haltedSoundness→deadEndFree` and its detour through decidability?
+- [ ] Under what conditions does `RunningPreservation` compose? The
+  lower layer might advance the middle computation in a way that
+  never advances the source program.
 
 - [ ] When we introduce `Straight/`, move the laws requiring observation
   exactly where the machine halted there, including `HaltedIsSafe`
   (`HaltedObservable`), `SafeBeforeStuttering` and their uses. For skew
-  implementations, prove that Observability and RunningPreservation
-  at observation points suffice to report an abstract halt after
-  admissible slack. A halted machine can still stutter.
+  implementations, prove that Observability suffices to report an
+  abstract halt after admissible slack if, at observation points,
+  a running program always admits concrete progress.
+  A halted machine can still stutter.
 
 ## After the mathematical review
 
