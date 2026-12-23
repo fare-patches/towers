@@ -10,7 +10,8 @@
   Fix the realization and observation, including both slack transitions, and
   every intervening transition has a unique interpretation. Neither
   concrete leg even lifts all identities between its own witnesses.
-  Thus interpretability requires neither leg to be a full embedding.
+  Treating every bridge state as a safe point would therefore lose
+  even WeakInterpretability.
 -}
 module Towers.Examples.SkewInterpretability where
 
@@ -18,7 +19,8 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Data.Unit using (Unit; tt)
 open import Cubical.Data.Bool using (true; false; true≢false)
-open import Cubical.Data.Empty using (⊥)
+open import Cubical.Data.Empty using (⊥; isProp⊥)
+import Cubical.HITs.PropositionalTruncation as PT
 open import Cubical.Categories.Category
 import Cubical.Categories.Span.Base as S
 open import Towers.Examples.Fixtures.Return using (Bottom)
@@ -98,7 +100,18 @@ realizationNotFullyFaithful ff = noRealizationLift (invEq (_ , ff setFlag change
 observationNotFullyFaithful : Functor.isFullyFaithful O.concreteLeg → ⊥
 observationNotFullyFaithful ff = noObservationLift (invEq (_ , ff changedO unset) (Category.id Bottom {false}))
 
--- With both points supplied the bridge run is nevertheless unique.
+-- A straight interpretation would also have to explain doing nothing
+-- between two realization points over true. Going from setFlag to
+-- changedR would clear the source flag, which the program cannot do.
+bridgeNotWeaklyInterpretable :
+  Straight.WeakInterpretability (SkewImplementation.bridgeSpan composite) → ⊥
+bridgeNotWeaklyInterpretable liftRun =
+  PT.rec isProp⊥ (λ w → noRealizationLift (fst w))
+    (liftRun (SkewImplementation.realizeAt composite setFlag)
+             (SkewImplementation.realizeAt composite changedR)
+             (Category.id Bottom {true}))
+
+-- From a realization point to an observation point the lift is unique.
 compositeFaithful : FaithfulInterpretability composite
 compositeFaithful = stackFaithfulInterpretability layer layer any any
   (strongLayer .snd) (strongLayer .snd)

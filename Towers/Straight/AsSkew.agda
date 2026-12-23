@@ -6,16 +6,15 @@
   so inserting this roundtrip leaves the run unchanged.
   See Towers.Appendix.Simulation for a game that uses this ability.
 
-  The first five grades of interpretability then agree by definition.
-  With noSlack, observing a machine state means reading it where
-  it stands. Uniqueness of that observation is then exactly the
-  uniqueness of the bridge state over it.
+  For any slack budget, straight Observability and Realizability
+  each coincide by definition with their skew counterparts.
+  Even in a straight implementation, reaching a safe point may
+  take extra work. See Towers.Examples.Endpoints.
 
-  We can also start with a skew implementation and ask what follows
-  from interpreting its entire bridge. Each lift between fixed
-  endpoints still works for a roundtrip from realization to
-  observation. For the strong grade we must also ensure that
-  distinct observation points cannot name the same bridge state.
+  The first five grades of Interpretability also agree by definition.
+  For StrongInterpretability we prove the equivalence with noSlack.
+  At most one immediate observation is possible precisely when
+  each machine state has at most one bridge state over it.
 -}
 module Towers.Straight.AsSkew where
 
@@ -23,10 +22,13 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv using (_≃_; idEquiv; propBiimpl→Equiv; equivFun; fiber)
 open import Cubical.Foundations.HLevels using (isPropΠ; isPropΣ; isPropRetract)
 open import Cubical.Functions.Embedding using
-  (isEmbedding; isEmbedding-∘; isPropIsEmbedding; isEmbedding→hasPropFibers; hasPropFibers→isEmbedding)
+  (isEmbedding; isPropIsEmbedding; isEmbedding→hasPropFibers; hasPropFibers→isEmbedding)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category using (Category; _[_,_])
 open import Towers.Straight.Base
+open import Towers.Test using (Test)
+import Towers.Straight.Observability as Straight
+import Towers.Straight.Realizability as Straight
 import Towers.Straight.Interpretability as Straight
 open import Towers.Skew.Base
 open import Towers.Skew.Interpretability
@@ -69,49 +71,27 @@ module _ {ℓ} {A C : Computation {ℓ}} (S : SkewImplementation A C) where
         (λ j → C [ c , p (~ j) ]) (Category.id C) (~ i) })
       (λ { (o , _ , p , _) → o , p }) (λ _ → refl) (unique c)
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
-  open SkewImplementation I
-
-  -- A guarantee for every bridge transition applies in particular from R to O.
-  bridgeWeakInterpretability : Straight.WeakInterpretability bridgeSpan → WeakInterpretability I
-  bridgeWeakInterpretability ok r o = ok (realizeAt r) (observeAt o)
-
-  bridgeInterpretability : Straight.Interpretability bridgeSpan → Interpretability I
-  bridgeInterpretability (exists , agree) = bridgeWeakInterpretability exists ,
-    λ {r} {o} → agree {realizeAt r} {observeAt o}
-
-  bridgeSplitWeakInterpretability : Straight.SplitWeakInterpretability bridgeSpan → SplitWeakInterpretability I
-  bridgeSplitWeakInterpretability choose r o = choose (realizeAt r) (observeAt o)
-
-  bridgeSplitInterpretability : Straight.SplitInterpretability bridgeSpan → SplitInterpretability I
-  bridgeSplitInterpretability (choose , agree) = bridgeSplitWeakInterpretability choose ,
-    λ {r} {o} → agree {realizeAt r} {observeAt o}
-
-  bridgeFaithfulInterpretability : Straight.FaithfulInterpretability bridgeSpan → FaithfulInterpretability I
-  bridgeFaithfulInterpretability ok r o = ok (realizeAt r) (observeAt o)
-
-  -- Only observation points need unique names. We supply the
-  -- realization point even when several lead to the same machine state.
-  bridgeStrongInterpretability :
-    Straight.StrongInterpretability bridgeSpan → isEmbedding observeAt →
-    StrongInterpretability I (noSlack C)
-  bridgeStrongInterpretability (emb , ff) o =
-    uniqueImmediateObservation I (isEmbedding-∘ {f = concreteState} {h = observeAt} emb o) ,
-    bridgeFaithfulInterpretability ff
-
 -- When R and O both use all of B, these definitions agree directly.
 module _ {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C) where
+  straightObservability : (S : Test C) →
+    Straight.Observability I S ≃ Observability (fromStraight I) S
+  straightObservability S = idEquiv _
+
+  straightRealizability : (S : Test A) →
+    Straight.Realizability I S ≃ Realizability (fromStraight I) S
+  straightRealizability S = idEquiv _
+
   straightWeakInterpretability : Straight.WeakInterpretability I ≃ WeakInterpretability (fromStraight I)
   straightWeakInterpretability = idEquiv _
 
   straightSplitWeakInterpretability : Straight.SplitWeakInterpretability I ≃ SplitWeakInterpretability (fromStraight I)
   straightSplitWeakInterpretability = idEquiv _
 
-  straightSplitInterpretability : Straight.SplitInterpretability I ≃ SplitInterpretability (fromStraight I)
-  straightSplitInterpretability = idEquiv _
-
   straightInterpretability : Straight.Interpretability I ≃ Interpretability (fromStraight I)
   straightInterpretability = idEquiv _
+
+  straightSplitInterpretability : Straight.SplitInterpretability I ≃ SplitInterpretability (fromStraight I)
+  straightSplitInterpretability = idEquiv _
 
   straightFaithfulInterpretability : Straight.FaithfulInterpretability I ≃ FaithfulInterpretability (fromStraight I)
   straightFaithfulInterpretability = idEquiv _

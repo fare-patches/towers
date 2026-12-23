@@ -188,7 +188,8 @@ bothFlagsReported = refl
 private
   flagImpl = AsSkew.fromStraight flags
   bridge = Stack.stack flagImpl flagImpl down up
-  readLayer = AsSkew.bridgeInterpretability flagImpl (interpretabilityId {A = M})
+  readLayer : I.Interpretability flagImpl
+  readLayer = interpretabilityId {A = M}
 
 -- Suppose each flag records completion of one independent task.
 -- Only the first is done above (10), only the second below (01).
