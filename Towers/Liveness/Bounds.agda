@@ -30,7 +30,7 @@ open import Towers.Liveness.Measure using (ProgressMeasure; eventProgress; Conta
 open import Towers.Liveness.Base
 
 open ProgressMeasure using (measure)
-open Progress using (isProgress)
+open Progress using (isProgress; transˡ)
 
 module _ {ℓ} where
 
@@ -47,10 +47,14 @@ module _ {ℓ} where
              (x : Category.ob C) where
       open Count C step x
       Arr = Σ[ y ∈ Category.ob C ] C [ x , y ]
+      -- Move membership along an equality of endpoints and runs.
       along : (T : AcceptablePrefixes C x) {a b : Arr} →
         T (a .snd) → a ≡ b → T (b .snd)
       along T t p = subst (λ a → T (a .snd)) p t
 
+      -- The bound may be met at any of the supplied boundaries.
+      -- Keep evidence that each one belongs to T, so we can use
+      -- whichever prefix the bounded liveness proof returns.
       productivePrefix : (T : AcceptablePrefixes C x) → T (Category.id C) →
         Productive C x step T →
         (n : ℕ) → Σ[ y ∈ Category.ob C ] Σ[ f ∈ C [ x , y ] ]
@@ -62,14 +66,14 @@ module _ {ℓ} where
       ... | z , g , pg , tg = z , _ , next s g pg , tg ,
         λ { (inl p) → along T tg p ; (inr at) → incl at }
 
-  -- A segment retains its exact boundaries, even if its composite transition has
-  -- another factorization with a different number of steps.
-  countDiverges : (C : Computation {ℓ}) (S : Progress C ℓ) (n : ℕ) →
+  -- A productive family supplies a segment of any requested length.
+  -- Its composite may also admit shorter or longer factorizations.
+  segmentOfLength : (C : Computation {ℓ}) (S : Progress C ℓ) (n : ℕ) →
     (x : Category.ob C) (T : AcceptablePrefixes C x) →
     T (Category.id C) → Productive C x (isProgress S) T →
     Σ[ y ∈ Category.ob C ] Σ[ f ∈ C [ x , y ] ]
       T f × Count.Segment C (isProgress S) x n f
-  countDiverges C S n x T i more with productivePrefix C (isProgress S) x T i more n
+  segmentOfLength C S n x T i more with productivePrefix C (isProgress S) x T i more n
   ... | y , f , s , tf , _ = y , f , tf , s
 
   module _ (C : Computation {ℓ}) (event : Test C)
@@ -80,7 +84,7 @@ module _ {ℓ} where
     eventDiverges : (n : ℕ) → LongEnough C
       (eventProgress C event exclude 0) (eventProgress C event exclude n)
     eventDiverges n x T root more
-      with countDiverges C (eventProgress C event exclude 0)
+      with segmentOfLength C (eventProgress C event exclude 0)
         (suc n) x T root more
     ... | y , f , tf , s = y , f , tf , segment→contains C event s
 
@@ -89,16 +93,16 @@ module _ {ℓ} where
     open Bridge I
     open From I depart
 
-    -- Work already done in d may contribute to the abstract goal.
-    -- Only fresh work f counts toward the threshold. Some prefix of
-    -- d ⋆ f must account for abstract progress, leaving the suffix e.
+    -- Once a concrete run from departure meets Q, some prefix must
+    -- account for abstract progress P. The rest e is concrete slack.
+    -- If only the latest part meets Q, the whole run does too, since
+    -- prefixing a progressing transition preserves progress.
     BoundedLiveness : Progress A ℓ → Progress C ℓ → Type ℓ
-    BoundedLiveness P Q = (r : D) {c z : Category.ob C}
-      (d : C [ concreteState (depart r) , c ]) (f : C [ c , z ]) → isProgress Q f →
+    BoundedLiveness P Q = (r : D) {z : Category.ob C}
+      (f : C [ concreteState (depart r) , z ]) → isProgress Q f →
       Σ[ y ∈ B.ob ] Σ[ g ∈ B.Hom[ depart r , y ] ]
       Σ[ e ∈ C [ concreteState y , z ] ]
-        ((d ⋆⟨ C ⟩ f) ≡ (concreteTransition g ⋆⟨ C ⟩ e)) ×
-          isProgress P (abstractTransition g)
+        (f ≡ (concreteTransition g ⋆⟨ C ⟩ e)) × isProgress P (abstractTransition g)
 
     -- For each abstract goal P n, find a concrete threshold Q m
     -- that suffices to reach it. The proof needs no ordering of
@@ -114,10 +118,14 @@ module _ {ℓ} where
       (s : Count.Segment C S (concreteState (depart r)) (suc n) f) →
       Accomplishment I P (depart r) (Count.At C S (concreteState (depart r)) s)
 
+    -- Allow any abstract progress at the chosen boundary, keeping
+    -- the same limit of n + 1 concrete steps.
     BoundedStrongLiveness : Progress A ℓ → Test C → ℕ → Type ℓ
     BoundedStrongLiveness P = BoundedStrongStepLiveness (isProgress P)
 
-    -- Measure the composite transition of a segment of designated steps.
+    -- Once the whole segment measures more than t, some supplied
+    -- boundary must account for abstract progress, however many
+    -- concrete steps the segment contains.
     MeasuredStrongLiveness :
       Progress A ℓ → ProgressMeasure C → ℕ → Test C → Type ℓ
     MeasuredStrongLiveness P μ t S =
@@ -126,6 +134,8 @@ module _ {ℓ} where
       (s : Count.Segment C S (concreteState (depart r)) n f) → suc t ≤ measure μ f →
       Accomplishment I (isProgress P) (depart r) (Count.At C S (concreteState (depart r)) s)
 
+    -- Convert a bound on measured work to a step count when every
+    -- segment of n + 1 steps exceeds the measurement threshold t.
     measured→counted :
       (P : Progress A ℓ) (μ : ProgressMeasure C) (t : ℕ)
       (S : Test C) (n : ℕ) →
@@ -142,11 +152,15 @@ module _ {ℓ} where
     ... | y , f , s , tf , incl with b x s
     ... | z , g , at , pg = z , g , incl at , pg
 
+    -- Ask the productive family for n + 1 steps and keep the boundary
+    -- where the bounded guarantee supplies abstract progress.
     boundedStrongLive→strongLive :
       (P : Progress A ℓ) (S : Test C) (n : ℕ) →
       BoundedStrongLiveness P S n → StrongLiveness P S
     boundedStrongLive→strongLive P = boundedStep→step (isProgress P)
 
+    -- If the requested abstract step always makes progress, the same
+    -- concrete bound and the same boundary witness that progress.
     boundedStep→boundedStrongLive :
       (a : Test A) (c : Test C) (P : Progress A ℓ) (n : ℕ) →
       (∀ {x y} (f : A [ x , y ]) → a f → isProgress P f) →
@@ -154,15 +168,18 @@ module _ {ℓ} where
     boundedStep→boundedStrongLive a c P n advances b r s =
       let y , f , t , p = b r s in y , f , t , advances (abstractTransition f) p
 
-    -- LongEnough supplies the concrete prefix to which the bound applies.
+    -- LongEnough supplies fresh work f meeting Q. Include any initial
+    -- advance d before applying the bound from the departure point.
     boundedLive→live : (P : Progress A ℓ) (Q S : Progress C ℓ) →
       BoundedLiveness P Q →
       LongEnough C S Q → Liveness P S
     boundedLive→live P Q S live enough ((x , c) , d) T root more
       with enough c T root more
-    ... | z , f , tf , q with live x d f q
+    ... | z , f , tf , q with live x (d ⋆⟨ C ⟩ f) (transˡ Q d f q)
     ... | y , g , e , eq , pg = ((y , z) , e) , ((g , f) , eq) , tf , pg
 
+    -- When Q itself defines concrete progress, the first progressing
+    -- step already meets the bound.
     stepBound→live : (P : Progress A ℓ) (Q : Progress C ℓ) →
       BoundedLiveness P Q → Liveness P Q
     stepBound→live P Q live =

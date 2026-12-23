@@ -25,7 +25,7 @@ open import Cubical.Categories.Span.Cospan using (module CospanMaps)
 open import Towers.Skew.Base using (SkewImplementation)
 open import Towers.Skew.Composition using (module Stack)
 
-open Progress using (isProgress)
+open Progress using (isProgress; transˡ)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I
@@ -41,22 +41,27 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     open Stack U L up down
     open CospanMaps M using (companion; companionCompanion)
 
-  -- The upper layer accounts for a prefix of the intermediate run.
+  -- The lower layer supplies intermediate progress. Prefixing it
+  -- with the initial slack d still meets the upper layer's bound.
+  -- The upper layer accounts for a prefix of that whole run.
   -- Keep the rest t in the final bridge state. Neither layer
   -- needs to run further to reach an observation point.
   stackBoundedLiveness :
     (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) →
     BoundedLiveness U P Q → BoundedLiveness L Q R →
     BoundedLiveness stack P R
-  stackBoundedLiveness P Q R hi lo (s , r , d , _) prefix f rf
-    with lo s prefix f rf
-  ... | v , g , e , eq , q with hi r d (L.abstractTransition g) q
+  stackBoundedLiveness P Q R hi lo (s , r , d , _) f rf
+    with lo s f rf
+  ... | v , g , e , eq , q with hi r (d ⋆⟨ M ⟩ L.abstractTransition g)
+    (transˡ Q d (L.abstractTransition g) q)
   ... | w , h , t , middle , p =
     (((w , v) , L.abstractState v) , companion t .snd) ,
     (((h , g) , cell .fst) , cell .snd) , e , eq , p
     where
     cell = Iso.inv (companionCompanion d t (U.concreteTransition h) (L.abstractTransition g)) middle
 
+  -- Ask the upper layer how much intermediate work suffices for n,
+  -- then the lower layer how much concrete work suffices for that.
   stackUniformLiveness :
     (F : ℕ → Progress A ℓ) (G : ℕ → Progress M ℓ) (H : ℕ → Progress C ℓ) →
     UniformLiveness U F G → UniformLiveness L G H →

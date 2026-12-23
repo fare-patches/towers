@@ -36,7 +36,7 @@ open ProgressMeasure using (moreThan)
 module _ {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C) where
   open FromPoints I (λ x → x) public
 
-open Progress using (isProgress; transˡ)
+open Progress using (isProgress)
 
 module _ {ℓ} (X : Computation {ℓ}) where
   -- The first progressing step suffices for the identity.
@@ -186,8 +186,7 @@ module _ {ℓ} (C : Computation {ℓ}) where
   -- The same amount of work suffices on both sides.
   boundedLiveId : (Q : Progress C ℓ) →
     BoundedLiveness (idImpl C) Q Q
-  boundedLiveId Q x d f q = _ , (d ⋆⟨ C ⟩ f) , Category.id C ,
-    sym (Category.⋆IdR C _) , transˡ Q d f q
+  boundedLiveId Q x f q = _ , f , Category.id C , sym (Category.⋆IdR C f) , q
 
   -- Every goal keeps its own bound.
   uniformLiveId : (Q : ℕ → Progress C ℓ) →

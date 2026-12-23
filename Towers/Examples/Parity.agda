@@ -56,16 +56,14 @@ private
   R = rankProgress C fst (λ f → f) 1
 
   hi : BoundedLiveness upper P Q
-  hi (zero , _) d f q =
-    (1 , tt) , zero-≤ , ≤-trans ≤-sucℕ
-      (≤-trans (suc-≤-suc (suc-≤-suc d)) q) , isProp≤ _ _ , ≤-refl
-  hi (suc n , en) d f q =
+  hi (zero , _) f q =
+    (1 , tt) , zero-≤ , ≤-trans ≤-sucℕ q , isProp≤ _ _ , ≤-refl
+  hi (suc n , en) f q =
     (suc (suc (suc n)) , en) , ≤-suc ≤-sucℕ ,
-    ≤-trans (suc-≤-suc (suc-≤-suc d)) q , isProp≤ _ _ , ≤-sucℕ
+    q , isProp≤ _ _ , ≤-sucℕ
 
   lo : BoundedLiveness lower Q R
-  lo x {z = z} d f r = z , ≤-trans d f , ≤-refl , isProp≤ _ _ ,
-    ≤-trans (suc-≤-suc (suc-≤-suc d)) r
+  lo x {z = z} f r = z , f , ≤-refl , isProp≤ _ _ , r
 
   disjoint : (n : ℕ) → Even n → Even (suc n) → ⊥
   disjoint zero _ ()

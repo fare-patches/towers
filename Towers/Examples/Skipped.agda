@@ -53,25 +53,23 @@ private
   R = rankProgress C rank (λ f → f) 1
 
 lo : BoundedLiveness lower Q R
-lo x {z = z} d f r = z , ≤-trans d f , ≤-refl , isProp≤ _ _ ,
-  ≤-trans (suc-≤-suc (suc-≤-suc d)) r
+lo x {z = z} f r = z , f , ≤-refl , isProp≤ _ _ , r
 
 hi : BoundedLiveness upper P Q
-hi (a , _) {z = z} d f q = (b , tt) , zero-≤ ,
-  ≤-trans ≤-sucℕ (≤-trans (suc-≤-suc (suc-≤-suc d)) q) ,
+hi (a , _) {z = z} f q = (b , tt) , zero-≤ ,
+  ≤-trans ≤-sucℕ q ,
   isProp≤ _ _ , ≤-refl
-hi (b , _) {z = z} d f q = Cubical.Data.Empty.rec
-  (<-irrefl (≤-trans (≤-trans (suc-≤-suc (suc-≤-suc d)) q) (bound z)))
+hi (b , _) {z = z} f q = Cubical.Data.Empty.rec
+  (<-irrefl (≤-trans q (bound z)))
   where
   bound : (w : Point) → height w ≤ 2
   bound a = zero-≤
   bound b = ≤-sucℕ
   bound c = ≤-refl
-hi (c , ()) d f q
+hi (c , ()) f q
 
 fails : BoundedLiveness (upper I⋆ lower) P R → ⊥
-fails live with live (((a , tt) , false) , refl) {false} {true}
-  ≤-refl zero-≤ ≤-refl
+fails live with live (((a , tt) , false) , refl) {true} zero-≤ ≤-refl
 ... | (((z , oz) , false) , e) , _ , _ , _ , p =
   ¬-<-zero (subst (λ w → 0 < height w) e p)
 ... | (((z , oz) , true) , e) , _ = subst visible e oz
