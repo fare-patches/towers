@@ -43,10 +43,12 @@ But what kind of correspondence?
 
 I start with a simple notion of [straight implementation](Towers/Straight/Base.agda) where
 safe points in $C$ yield a synchronous interpretation of its structure into that of $A$.
-Straight implementations are great to reason about simple compilers and interpreters.
-But when composing implementations, safe points of one layer must align with those of the next
-for the interpretation to still be recoverable. This requirement only works
-if there's a single author or team of coordinated authors across all layers.
+Straight implementations are great for reasoning about simple compilers and interpreters.
+But when composing implementations, we may find that the safe points of one layer
+never coincide with those of the next. We can still interpret transitions
+between composite safe points—but what good is that if we can never reach one?
+Aligning those safe points might require a single author, or
+a team of coordinated authors across all layers.
 
 I then introduce a notion of [skew implementation](Towers/Skew/Base.agda)
 that lifts the limits of the previous notion when composing implementations:
@@ -65,7 +67,8 @@ Together with implementations and their interpretation,
 I study various properties that one may require from their implementations
 to ensure their correctness, usability and adequacy for various tasks.
 Also included are several examples, counter-examples (to plausible conjectures),
-and even some half-baked experiments that I haven't yet bothered to clean up.
+and even some half-baked experiments (only one at the moment of writing)
+that I haven't yet bothered to clean up.
 
 Many interesting properties of implementations are asymmetrical:
 in soundness properties like [Interpretability](Towers/Straight/Interpretability.agda),
@@ -85,7 +88,7 @@ These theories and proofs are developed in Cubical Agda, a system that does not
 casually discard the proofs of theorems as irrelevant. And thanks to univalence,
 proofs of equivalence are not just certificates to hang on a wall, but
 tools to consistently transform entire programs, data structures and with them
-the proofs of their properties, that in turn are tools!
+the proofs of their properties, which in turn are tools!
 
 Implementations developed and proven correct in this style could then have
 the proofs of their correctness used to automatically derive the code to
@@ -109,7 +112,7 @@ Modulo minor bugs, I had the essentials of the theory of straight implementation
 their basic categorical variant in 2016, and an initial minimal formalization in 2019.
 But their much improved categorical formalization and the generalization to skew implementations
 were crucially made possible by AI technology in 2026, thanks to its ability
-to rapidly make experiments and refactor code, to search and digest extant literature.
+to rapidly conduct experiments and refactor code, to search and digest extant literature.
 
 Clankers explore new ideas at blazing speed, with Agda keeping them consistent;
 experiments that would have taken days by hand now take minutes.
@@ -124,11 +127,11 @@ After a couple days of chaotic initial developments in search of the right defin
 it still took me many days and nights to refactor the theory and clean up the sloppy mess into
 a nicely factored set of constructions I am proud of—there again with massive help
 from my AI assistants. It just takes time to identify computationally meaningful definitions,
-to name them with a coherent lexicon that guides the intuition rather than mislead it,
+to name them with a coherent lexicon that guides the intuition rather than misleads it,
 and to organize them around enlightening explanations, all while
 aggressively pruning content that doesn't match that standard or isn't relevant or important enough.
 
-And so the near totality of the code in this repository was written by AI.
+And so nearly all the code in this repository was written by AI.
 I have fully reviewed the core development files as of v2, but
 I have so far left my clankers loose on the Appendix, Examples and Experiments.
 
