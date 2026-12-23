@@ -1,13 +1,13 @@
 {-
   In a straight implementation we can resume at the very bridge
-  state where we observed the machine. If the run so far has yet
-  to advance the program, we can use ProgressRealizability there
-  whenever the program still has work to do.
+  state where we observed the concrete computation. If the run so far has yet
+  to advance the abstract computation, we can use ProgressRealizability there
+  whenever the abstract computation still has work to do.
 
-  Halting poses a separate question. The machine may have no work
+  Halting poses a separate question. The concrete computation may have no work
   left and still need a few stuttering steps to reach an observation
-  point. Here we ask for a corresponding program state exactly where
-  the machine halted. SkewHalting in Towers.Skew.Progress
+  point. Here we ask for a corresponding abstract state exactly where
+  the concrete computation halted. SkewHalting in Towers.Skew.Progress
   allows those extra steps.
 -}
 module Towers.Straight.Progress where
@@ -61,8 +61,8 @@ module StraightProgress {ℓ} {A C : Computation {ℓ}} (I : StraightImplementat
   open JourneyHalting (converseSpan I) DC DA public
     renaming (HaltedPreservation to HaltedSoundness)
 
-  -- At the halted machine state, any remaining program work would
-  -- give a bridge run that advances the machine, a contradiction.
+  -- At the halted concrete state, any remaining abstract work would
+  -- give a bridge run that advances the concrete computation, a contradiction.
   progressRealizability→haltedSoundness : HaltedObservable →
     ProgressPreservation → ProgressRealizability → HaltedSoundness
   progressRealizability→haltedSoundness obs preserve advance x f stop with obs x f stop
@@ -78,7 +78,7 @@ module _ {ℓ} where
 
     -- RunningPreservation gives ProgressRealizability on the empty
     -- prefix. For the converse, observe the given prefix. If it leaves
-    -- work to do, append a bridge run that advances the program.
+    -- work to do, append a bridge run that advances the abstract computation.
     observableProgressRealizable→runningPreservation : {isSimple : Test C} →
       Observability I isSimple → RunningUntilProgress →
       ProgressRealizability → RunningPreservation

@@ -25,6 +25,7 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Nat using (ℕ; zero; suc)
 open import Cubical.Data.Empty using (⊥)
 open import Cubical.Data.Sigma
+open import Cubical.Data.Sum using (_⊎_)
 open import Cubical.Data.Unit using (Unit*; tt*)
 open import Towers.Test using (Test)
 open import Cubical.Data.Nat.Order using (_≤_; ≤-trans; ¬-<-zero)
@@ -101,3 +102,38 @@ module _ {ℓ} (C : Computation {ℓ}) (atomic : Test C) where
     exclude (a , b , p , g , q , tt* , step , eq)
   atomicProgress exclude n .Progress.transˡ = prepend (suc n)
   atomicProgress exclude n .Progress.transʳ = append (suc n)
+
+-- Counting progressing steps requires a chosen decomposition.
+-- Two decompositions of the same transition may give different counts.
+module _ {ℓ} where
+  open Progress using (isProgress)
+
+  module Count (C : Computation {ℓ}) (step : Progress C ℓ)
+               (x : Category.ob C) where
+    data Segment : ℕ → {y : Category.ob C} → C [ x , y ] → Type ℓ where
+      start : Segment zero (Category.id C)
+      next : ∀ {n y z} {f : C [ x , y ]} (s : Segment n f)
+        (g : C [ y , z ]) → isProgress step g → Segment (suc n) (f ⋆⟨ C ⟩ g)
+
+    private Arr = Σ[ y ∈ Category.ob C ] C [ x , y ]
+    -- At records which prefix ends at a boundary of this decomposition.
+    At : ∀ {n y} {f : C [ x , y ]} → Segment n f → ∀ {z} → C [ x , z ] → Type ℓ
+    At start {z} u = Path Arr (x , Category.id C) (z , u)
+    At (next {f = f} s g _) {z} u = Path Arr (_ , f ⋆⟨ C ⟩ g) (z , u) ⊎ At s u
+
+  module _ (C : Computation {ℓ}) (atomic : Test C)
+           (exclude : ∀ {x} → ContainsAtLeast C atomic 1
+             (Category.id C {x}) → ⊥) where
+    -- Each step contains a designated occurrence. Keep one per step.
+    segment→contains : ∀ {n x y} {f : C [ x , y ]} →
+      Count.Segment C (atomicProgress C atomic exclude 0) x n f →
+      ContainsAtLeast C atomic n f
+    segment→contains Count.start = tt*
+    segment→contains (Count.next {n} {f = f} s g step) =
+      let a , b , p , h , q , _ , t , e = step
+          prev = append C atomic n f p (segment→contains s)
+          more = addStep C atomic {n} {f = f ⋆⟨ C ⟩ p} h prev t
+          eq = cong (λ u → u ⋆⟨ C ⟩ q) (Category.⋆Assoc C f p h) ∙
+               Category.⋆Assoc C f (p ⋆⟨ C ⟩ h) q ∙ cong (λ u → f ⋆⟨ C ⟩ u) e
+      in subst (ContainsAtLeast C atomic (suc n)) eq
+           (append C atomic (suc n) ((f ⋆⟨ C ⟩ p) ⋆⟨ C ⟩ h) q more)

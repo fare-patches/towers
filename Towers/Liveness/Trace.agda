@@ -83,7 +83,7 @@ module _ {ℓ} {C : Computation {ℓ}} {x : Category.ob C}
     included {y} {f} = U.included {y} {f}
 
 -- The same proof works for either choice of starting points,
--- including starts that carry outstanding machine work.
+-- including starts that carry outstanding concrete work.
 module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
          (P : Progress A ℓ) (Q : Progress C ℓ) (x : Bridge.B.ob I) where
   open Bridge I

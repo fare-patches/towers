@@ -1,11 +1,11 @@
 {-
   In a straight implementation every bridge state can serve as
   the starting point for another run. Each time the lower layer
-  makes progress in the middle computation, we can apply its
+  makes progress in the intermediate computation, we can apply its
   liveness guarantee again, as often as the upper layer needs.
 
   Strong liveness composes by span composition. For ordinary
-  liveness the middle computation may already have run ahead.
+  liveness the intermediate computation may already have run ahead.
   The comma composite remembers that outstanding work.
 -}
 module Towers.Straight.Liveness where
@@ -42,7 +42,7 @@ module _ {ℓ} where
       module VL = Bridge L
 
       -- A transition from the lower interpretation may start at a state
-      -- only path-equal to the upper concrete source.
+      -- only path-equal to the initial concrete state of the upper layer.
       module At (x : VU.B.ob) where
         Result : ∀ {m} → VU.concreteState x ≡ m → AcceptableFuture M m → Type ℓ
         Result {m} p T =
@@ -130,7 +130,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     module VL = Bridge L
 
   -- The proof for exact boundaries applies to states that already
-  -- include the slack. Reattach the middle residual at the matched target.
+  -- include the slack. Reattach the intermediate residual at the matched target.
   liveCompose :
     Liveness U P Q → Liveness L Q R →
     Liveness (commaCompose U L) P R

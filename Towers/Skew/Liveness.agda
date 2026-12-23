@@ -1,10 +1,10 @@
 {-
-  A machine can advance the program without stopping to observe it.
-  Start at a realization point and allow the machine to run ahead.
-  Once it has done enough fresh work, some prefix of the whole run
-  must account for program progress. The remaining work becomes
+  The concrete computation can advance the abstract computation
+  without stopping for an observation. We start at a realization point.
+  After enough new concrete work, some prefix of the whole run
+  must account for abstract progress. The remaining work becomes
   the new slack. This lets us stack bounds even when the two layers
-  never observe at the same middle state.
+  never observe at the same intermediate state.
 
   Each layer supplies its bound once. The resulting bridge state
   need not be a realization point from which we could invoke the
@@ -41,7 +41,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     open Stack U L up down
     open CospanMaps M using (companion; companionCompanion)
 
-  -- The upper layer accounts for a prefix of the middle run.
+  -- The upper layer accounts for a prefix of the intermediate run.
   -- Keep the rest t in the final bridge state. Neither layer
   -- needs to run further to reach an observation point.
   stackBoundedLiveness :

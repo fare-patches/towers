@@ -58,12 +58,12 @@ Resume at `Liveness.Bounds`.
 ### Progress, traces and liveness
 
 - [x] [Liveness.Progress](Towers/Liveness/Progress.agda) — Progress and its general laws.
-- [x] [Liveness.Measure](Towers/Liveness/Measure.agda) — Numeric and atomic thresholds.
+- [x] [Liveness.Measure](Towers/Liveness/Measure.agda) — Numeric and atomic thresholds, counting steps and their boundaries.
 - [x] [Skew.Progress](Towers/Skew/Progress.agda) — Halting with observation slack.
 - [x] [Straight.Progress](Towers/Straight/Progress.agda) — Exact halting and progress laws for straight implementations.
 - [x] [Liveness.Base](Towers/Liveness/Base.agda) — Ordinary and strong liveness from chosen starting points.
 - [x] [Liveness.Trace](Towers/Liveness/Trace.agda) — Trace characterizations of both guarantees.
-- [ ] [Liveness.Bounds](Towers/Liveness/Bounds.agda) — Bounds and when they imply liveness.
+- [x] [Liveness.Bounds](Towers/Liveness/Bounds.agda) — Bounds and when they imply liveness.
 - [ ] [Liveness](Towers/Liveness.agda) — Shared interface for a bridge and its starting points.
 - [ ] [Straight.Liveness](Towers/Straight/Liveness.agda) — Composition when every bridge state permits a restart.
 - [ ] [Skew.Liveness](Towers/Skew/Liveness.agda) — Bounded and uniform liveness for the skew stack.
@@ -74,7 +74,7 @@ Resume at `Liveness.Bounds`.
 
 - [ ] [Appendix.ObservationEmbedding](Towers/Appendix/ObservationEmbedding.agda) — When the inclusion of observation points embeds objects.
 - [ ] [Appendix.Totality](Towers/Appendix/Totality.agda) — Reach a crossing point from any state, even an unreachable one.
-- [ ] [Appendix.BoundedObservability](Towers/Appendix/BoundedObservability.agda) — Add the two machine costs of observing a straight composite.
+- [ ] [Appendix.BoundedObservability](Towers/Appendix/BoundedObservability.agda) — Add the two concrete costs of observing a straight composite.
 - [ ] [Appendix.EarliestObservation](Towers/Appendix/EarliestObservation.agda) — Observe without ruling out any other observation. Derive split weak interpretability and prove composition.
 - [ ] [Appendix.SkewComparison](Towers/Appendix/SkewComparison.agda) — Complete a skew roundtrip to a straight run by eliminating slack.
 - [ ] [Appendix.SlackSpan](Towers/Appendix/SlackSpan.agda) — Include the advance to a crossing point in the span.

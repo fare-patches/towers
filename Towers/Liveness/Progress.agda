@@ -59,7 +59,7 @@ record Progress (A : Category ℓ ℓ') ℓa :
   Halted x = Running x → ⊥
 
 -- These questions concern just one leg. For example, can the
--- bridge advance the source program? Counting machine steps would
+-- bridge advance the abstract computation? Counting concrete steps would
 -- add an unrelated requirement when the compiler eliminates work.
 module LegProgress {ℓ} {B X : Computation {ℓ}} (leg : Functor B X)
                    (D : Progress X ℓ) where
@@ -88,9 +88,9 @@ module JourneyProgress {ℓ} {Home Away : Computation {ℓ}} (J : Journey Home A
   -- run Away we can still complete a roundtrip that makes progress
   -- at Home. The work already done may suffice.
   --
-  -- Only progress at Home counts here. A machine can tick forever
-  -- without advancing the program. Conversely, a compiler can
-  -- eliminate all the machine work needed to advance the program.
+  -- Only progress at Home counts here. Concrete steps may continue forever
+  -- without abstract progress. Conversely, a compiler can
+  -- eliminate all the concrete work needed to advance the abstract computation.
   RunningPreservation : Type ℓ
   RunningPreservation = (x : B.ob) → H.Running (homeState x) →
     {z : Category.ob Away} (f : Away [ awayState x , z ]) →
@@ -113,12 +113,12 @@ module ImplementationProgress {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
   module Down = JourneyProgress I DA
   open Down public using (RunningPreservation)
 
-  -- At a given bridge state, if the machine can make progress,
-  -- the program must also be able to make progress. In particular,
-  -- once the program has halted, the machine can only stutter.
+  -- At a given bridge state, if the concrete computation can make progress,
+  -- the abstract computation must also be able to make progress. In particular,
+  -- after an abstract halt only concrete stuttering is possible.
   --
   -- Unlike RunningPreservation, this compares the two states at
-  -- a single point. We needn't extend an arbitrary machine run
+  -- a single point. We needn't extend an arbitrary concrete run
   -- or even show that the two possible moves correspond.
   RunningSoundness : Type ℓ
   RunningSoundness = (x : B.ob) →
@@ -162,9 +162,9 @@ module _ {ℓ} where
       private module Q = Progress DC
       open ImplementationProgress I DA DC using (ProgressPreservation)
 
-      -- A compiler may eliminate work. To infer a program halt here,
-      -- we require that every program advance along the bridge also
-      -- counts as machine progress.
+      -- A compiler may eliminate work. To infer an abstract halt here,
+      -- we require that every abstract advance along the bridge also
+      -- counts as concrete progress.
       haltedAt : ProgressPreservation → ProgressRealizability →
         (x : B.ob) → Q.Halted (concreteState x) → P.Halted (abstractState x)
       haltedAt preserve advance x stop running with advance x running

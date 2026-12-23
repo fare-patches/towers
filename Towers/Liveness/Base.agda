@@ -1,18 +1,18 @@
 {-
   Liveness means that "good things happen eventually".
-  If the machine keeps making progress, the program must
-  eventually make progress too.
+  If the concrete computation keeps making progress,
+  the abstract computation must eventually make progress too.
 
-  We start at a realization point and let the machine run on
-  its own. No one has to stop it or ask for an observation.
-  By the time we check, the machine may already have run past
-  the point at which the program made progress.
+  We let the concrete computation run from a realization
+  point. No one has to stop it or ask for an observation.
+  By the time we check, the concrete computation may have advanced
+  beyond the point of abstract progress.
 
   StrongLiveness requires a bridge run ending at one of the
   boundaries of the supplied execution. Liveness allows the
-  remaining machine work up to that boundary to count as slack.
+  remaining concrete work up to that boundary to count as slack.
   Neither guarantee singles out the first event of interest or
-  gives us a way to stop the machine there.
+  gives us a way to stop the concrete computation there.
 
   Towers.Liveness.Trace proves that productive families and
   infinite traces give equivalent formulations of both guarantees.
@@ -65,7 +65,7 @@ module From {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
   StrongLiveness : Progress A ℓ → Progress C ℓ → Type (ℓ-suc ℓ)
   StrongLiveness P Q = (r : D) → StrongLivenessAt I P Q (depart r)
 
-  -- Remember how far the machine has already run from r. A transition
+  -- Remember how far the concrete computation has run from r. A transition
   -- of the comma span accounts for the old slack followed by fresh
   -- work as a bridge run followed by new slack.
   withSlack = commaCompose I (idSpan C)
