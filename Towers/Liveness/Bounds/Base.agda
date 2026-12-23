@@ -63,8 +63,6 @@ module _ {ℓ} where
           isProgress P (abstractTransition g)
 
     -- The program can make progress while the machine keeps running.
-    -- The suffix e may already contain irreversible choices. Accounting
-    -- for progress gives us no control over those choices.
     SkewBoundedLiveness = BoundedLivenessTo (λ x → x)
 
     -- Ask for this only if the prefix must end where we can observe.

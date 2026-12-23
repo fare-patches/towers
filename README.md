@@ -32,15 +32,15 @@ An implementation is a correspondence between an abstract computation $A$
 and a concrete computation $C$ that preserves the structure of those states and transitions.
 But what kind of correspondence?
 
-### Ordinary Implementations and Skew Implementations
+### Straight Implementations and Skew Implementations
 
-I start with a simple notion of [implementation](Towers/Implementation.agda)
-where safe points in $C$ yield an interpretation of its structure into that of $A$.
-This notion is sufficient to model simple compilers and interpreters;
-but when composing implementations, safe points of one layer must align
-with those of the next for the interpretation to still be recoverable.
-This requirement only works if there's a single author or team of coordinated authors
-across all layers.
+I start with a simple notion of straight [implementation](Towers/Implementation.agda)
+where safe points in $C$ reversibly yield a synchronous interpretation of its structure
+into that of $A$. Straight implementations offer a sequential ("single-threaded") model
+that is great to reason about simple compilers and interpreters. But when composing
+implementations, safe points of one layer must align with those of the next
+for the interpretation to still be recoverable. This requirement only works
+if there's a single author or team of coordinated authors across all layers.
 
 I then introduce a notion of [skew implementation](Towers/Skew.agda)
 that lifts limits of the previous notion when composing implementations:
@@ -48,6 +48,10 @@ instead of requiring aligned “safe points”, skew implementations support
 arbitrary “crossing points”, where each crossing may carry forward slack.
 An interpretation can then be extracted from the composition of
 Implementations developed by independent teams without coordination.
+The tradeoff is that the correspondence between the computations is not synchronous,
+and so in exchange for being able to adequately reason about the implementation
+of concurrent programs, the reflective API for manipulating programs is both
+weaker and more complex.
 
 ### Properties of Implementations
 

@@ -3,12 +3,16 @@
 ## Entry points
 
 * [`Implementation A C`](Towers/Implementation.agda)
-  a simple notion of Implementation of an abstract computation `A` (notionally above)
-  using a concrete computation `C` (notionally below), encoded as a single span of functors
-  for both observations (going up) and realizations (going down).
+  a simple notion of Implementation of an **abstract** computation `A` (notionally above)
+  using a **concrete** computation `C` (notionally below), encoded as a single span of functors
+  for both observations (going up) and realizations (going down),
+  with a **bridge** `B` in the middle as the apex of the span.
 * [`SkewImplementation A C`](Towers/Skew/Base.agda)
-  selects realization and observation safe points in a common history.
-  They can differ when adjacent layers switch at different points.
+  selects realization and observation points as subspans `R` and `O` embedded in bridge `B`,
+  forming a co-span with `B` as its apex.
+  Instead of instant reversible observations and realizations,
+  there is now **slack** always going forward between an observation point and its interpretation
+  (or between a realization point and its implementation).
 
 ## Principles
 
@@ -18,8 +22,10 @@ and [module guidelines](https://github.com/agda/cubical/blob/cd2edd6d92eab909f2d
 * When the domain or codomain of an implementation, call a category a **computation**,
   its objects **states** and its morphisms **transitions**. Use **transition**
   even for a composite. Distinct sequences can have the same composite.
-* Call a state where we can switch levels a **safe point**. Specify
-  **safe point for observation** or **safe point for realization** when
+* Call a state where we can switch levels a **safe point** when you can reversibly
+  observe things both ways (in the simple implementation paradigm), but **crossing point**
+  in general in the skew implementation paradigm where there is no such reversibility.
+  **observation point** and **realization point** if the bridge
   the distinction matters. A witness relates states at the two levels.
 * Use camelCase. CapitalizeTypes, start terms and lemmas with lowercase,
   and prefix propositional properties with `is`. For existence properties,

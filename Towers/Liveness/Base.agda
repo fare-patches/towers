@@ -1,19 +1,25 @@
 {-
-  Can a machine keep making progress forever while its program
-  makes none? Suppose the machine sends packets in batches and
-  the program counts complete records. A batch may end halfway
-  through a record.
+  Liveness: "good things happen eventually"
+  If the concrete computation makes enough progress, then
+  the abstract computation will make progress, too.
+  The progress is evidenced by the new concrete computation
+  being in the future of a realization of a abstract transition
+  that experienced progress from the previous abstract state.
 
-  StrongLiveness asks for abstract progress at a boundary chosen
-  from the supplied run. Liveness lets us account for an initial
-  partial record and leave another for next time. The part left
-  over is concrete slack. It can be an arbitrary transition here.
+  Now Liveness by itself does not allow you to stop precisely
+  at a point of interest where some atomic progress event happened:
+  it only requires the abstract progress to have happened in the past.
+  Once you experience it, you may request the concrete computation to stop,
+  and observe from there; but you may then be well past the point of interest.
+  To stop at a precise moment in the progress, you need StrongLiveness,
+  and a simple implementation (a skew implementation won't do).
 
-  We describe possible futures by their prefixes. The caller
-  supplies the empty prefix and a way to extend each accepted
-  prefix by a progressing step. Liveness.Trace proves that asking
-  for a result for every such family and for every infinite trace
-  give the same guarantee.
+  StrongLiveness asks for abstract progress at boundary chosen
+  from the supplied run, which in simple implementations allows you
+  to stop at the precise concrete transition that triggered your interest.
+
+  Liveness.Trace proves that asking for a result for every productive family
+  and for every infinite trace give the same guarantee.
 -}
 module Towers.Liveness.Base where
 
