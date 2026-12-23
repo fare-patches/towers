@@ -58,6 +58,7 @@ module Towers.Straight.Interpretability.Base where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
+open import Cubical.Functions.Embedding using (isEmbedding)
 open import Cubical.Categories.Functor.Base using (Functor)
 open import Cubical.Categories.Functor.Modal using (SplitFull)
 open import Cubical.Categories.Span.Relation using (isLocallyLeftUnique)
@@ -99,4 +100,4 @@ module _ {ℓ} where
   -- See Straight.AsSkew.straightStrongInterpretability
   -- for the correspondence with the skew case when no slack is allowed.
   StrongInterpretability : StraightImplementation A C → Type ℓ
-  StrongInterpretability I = FullEmbedding (Bridge.concreteLeg I)
+  StrongInterpretability I = isEmbedding (Bridge.concreteState I) × FaithfulInterpretability I

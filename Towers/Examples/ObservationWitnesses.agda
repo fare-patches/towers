@@ -92,9 +92,10 @@ module _ (X : Computation {ℓ-suc ℓ-zero}) (x : Category.ob X) where
 -- exactly, but swapping the two bits gives a loop in B that cannot
 -- come from a loop of observation points.
 import Towers.Skew.Base as Skew
-import Towers.Skew.Interpretability.Strong as Strong
+import Towers.Skew.Interpretability as SkewInterpretability
+open import Towers.Straight.AsSkew using (uniqueImmediateObservation)
 open import Towers.Test using (noSlack)
-open import Towers.Bridge using (FullEmbedding)
+open import Towers.Appendix.ObservationEmbedding using (FullEmbedding)
 open import Cubical.Foundations.Equiv using (isEquiv)
 
 module _ (X : Computation {ℓ-suc ℓ-zero}) (x : Category.ob X) where
@@ -108,9 +109,9 @@ module _ (X : Computation {ℓ-suc ℓ-zero}) (x : Category.ob X) where
     fixed .observeAt y = y , Bool
     fixed .realizeAt y = y , Bool
 
-  strongWithUnusedType : Strong.StrongInterpretability fixed (noSlack X)
+  strongWithUnusedType : SkewInterpretability.StrongInterpretability fixed (noSlack X)
   strongWithUnusedType =
-    Strong.uniqueImmediateObservation fixed (λ _ _ → idEquiv _ .snd) ,
+    uniqueImmediateObservation fixed (λ _ _ → idEquiv _ .snd) ,
     λ _ _ → idEquiv _ .snd
 
   noFullEmbedding : FullEmbedding (O.include fixed) → ⊥

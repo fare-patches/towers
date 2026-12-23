@@ -17,7 +17,7 @@ module Towers.Skew.Interpretability where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv using (isEquiv; fiber)
-open import Cubical.Foundations.HLevels using (isContrΣ; isContrRetract)
+open import Cubical.Foundations.HLevels using (isContrΣ; isContrRetract; isPropRetract; isPropΣ)
 open import Cubical.Foundations.Isomorphism using (Iso)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
@@ -25,9 +25,9 @@ import Cubical.HITs.PropositionalTruncation as PT
 open import Towers.Bridge
 open import Towers.Test using (Test)
 open import Towers.Test public using (noSlack)
-open import Towers.Skew.Base
+open import Towers.Skew.Base using (SkewImplementation)
 open import Towers.Skew.Composition using (module Stack)
-open import Towers.Skew.Interpretability.Strong public
+open import Towers.Crossability using (Departures)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I
@@ -58,6 +58,30 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   SplitInterpretability : Type ℓ
   SplitInterpretability = SplitWeakInterpretability × Agreement
 
+  -- A machine run between these two points determines exactly one
+  -- bridge transition. We only ask this of runs from R to O.
+  FaithfulInterpretability : Type ℓ
+  FaithfulInterpretability = (r : R.ob) (o : O.ob) →
+    isEquiv (concreteTransition {realizeAt r} {observeAt o})
+
+  -- From c, choose an observation point, the machine transition
+  -- reaching it and evidence that this transition passes the test.
+  NextObservation : Test C → Category.ob C → Type ℓ
+  NextObservation = Departures observe
+
+  -- All three must be unique together, including the evidence.
+  -- A state with no admissible observation satisfies this condition.
+  UniqueNextObservation : Test C → Type ℓ
+  UniqueNextObservation up = ∀ c → isProp (NextObservation up c)
+
+  -- When observation is possible, the machine state determines how
+  -- to advance and what to report at each level of the tower.
+  -- ObservationReachability supplies existence after a machine run
+  -- from a realization point. The caller already knows that point.
+  StrongInterpretability : Test C → Type ℓ
+  StrongInterpretability up =
+    UniqueNextObservation up × FaithfulInterpretability
+
   split→splitWeak : SplitInterpretability → SplitWeakInterpretability
   split→splitWeak = fst
 
@@ -74,13 +98,13 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     PT.rec→Set (Category.isSetHom A) (λ w → abstractTransition (w .fst))
       (λ p q → agree {r} {o} (p .fst) (q .fst) (p .snd ∙ sym (q .snd))) (exists r o f)
 
-  faithful→split : FaithfulInterpretability I → SplitInterpretability
+  faithful→split : FaithfulInterpretability → SplitInterpretability
   faithful→split ff .fst r o f = ff r o .isEquiv.equiv-proof f .fst
   faithful→split ff .snd {r} {o} g k p =
     cong (λ w → abstractTransition (w .fst))
       (isContr→isProp (ff r o .isEquiv.equiv-proof _) (g , p) (k , refl))
 
-  faithful→ordinary : FaithfulInterpretability I → Interpretability
+  faithful→ordinary : FaithfulInterpretability → Interpretability
   faithful→ordinary ff = split→ordinary (faithful→split ff)
 
 module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
@@ -138,6 +162,15 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
       (isContrΣ (lo s v .isEquiv.equiv-proof f) λ { (l , _) →
         hi r o .isEquiv.equiv-proof ((d ⋆ L.abstractTransition l) ⋆ u) })
 
+  -- Group each machine point with its own advance first. Uniqueness
+  -- below then fixes the state where we apply uniqueness above.
+  uniqueNextObservationCompose : (outerUp : Test C) →
+    UniqueNextObservation U up → UniqueNextObservation L outerUp → UniqueNextObservation stack outerUp
+  uniqueNextObservationCompose _ hi lo c =
+    isPropRetract (λ { ((v , w) , t) → (v , t) , w })
+      (λ { ((v , t) , w) → (v , w) , t }) (λ _ → refl)
+      (isPropΣ (lo c) λ x → hi (L.O.abstractState (x .fst)))
+
   -- The lower layer determines how to observe the machine. The
   -- upper layer determines how to observe the resulting middle state.
   -- The realization point already records the initial slack.
@@ -145,5 +178,5 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
     StrongInterpretability U up → StrongInterpretability L outerUp →
     StrongInterpretability stack outerUp
   stackStrongInterpretability outerUp (middle , hi) (outer , lo) =
-    uniqueNextObservationCompose U L up down outerUp middle outer ,
+    uniqueNextObservationCompose outerUp middle outer ,
     stackFaithfulInterpretability hi lo

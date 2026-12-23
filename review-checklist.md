@@ -52,7 +52,6 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 ### Interpretability
 
-- [x] [Skew.Interpretability.Strong](Towers/Skew/Interpretability/Strong.agda)
 - [x] [Skew.Interpretability](Towers/Skew/Interpretability.agda)
 
 ### Public interface
@@ -92,6 +91,7 @@ Resume at `Progress.Base`. Its definitions have been revised and still need revi
 
 ### Appendix
 
+- [ ] [Appendix.ObservationEmbedding](Towers/Appendix/ObservationEmbedding.agda) — When the inclusion of observation points embeds objects.
 - [ ] [Appendix.Totality](Towers/Appendix/Totality.agda) — Reach a crossing point from any state, even an unreachable one.
 - [ ] [Appendix.BoundedObservability](Towers/Appendix/BoundedObservability.agda) — Add the two machine costs of observing a straight composite.
 - [ ] [Appendix.EarliestObservation](Towers/Appendix/EarliestObservation.agda) — Observe without ruling out any other observation. Derive split weak interpretability and prove composition.

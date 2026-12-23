@@ -15,10 +15,12 @@
 module Towers.Straight.AsSkew where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Foundations.Equiv using (_≃_; idEquiv; propBiimpl→Equiv; equivFun)
-open import Cubical.Foundations.HLevels using (isPropΠ)
-open import Cubical.Functions.Embedding using (isEmbedding; isEmbedding-∘; isPropIsEmbedding)
+open import Cubical.Foundations.Equiv using (_≃_; idEquiv; propBiimpl→Equiv; equivFun; fiber)
+open import Cubical.Foundations.HLevels using (isPropΠ; isPropΣ; isPropRetract)
+open import Cubical.Functions.Embedding using
+  (isEmbedding; isEmbedding-∘; isPropIsEmbedding; isEmbedding→hasPropFibers; hasPropFibers→isEmbedding)
 open import Cubical.Data.Sigma
+open import Cubical.Categories.Category using (Category; _[_,_])
 open import Towers.Straight.Base
 import Towers.Straight.Interpretability as Straight
 open import Towers.Skew.Base
@@ -31,6 +33,36 @@ fromStraight I .SkewImplementation.RealizationPoint = Bridge.B.ob I
 fromStraight I .SkewImplementation.ObservationPoint = Bridge.B.ob I
 fromStraight I .SkewImplementation.realizeAt x = x
 fromStraight I .SkewImplementation.observeAt x = x
+
+module _ {ℓ} {A C : Computation {ℓ}} (S : SkewImplementation A C) where
+  open SkewImplementation S using (O)
+  -- With no slack, keep only the crossing point witness and
+  -- the path identifying its concrete state with c. The identity
+  -- transported along that path determines the transition and
+  -- its evidence together, even if state equality has many proofs.
+  private
+    idle : ∀ {x y} (p : y ≡ x) → Type ℓ
+    idle {x} p = singlP (λ i → C [ x , p (~ i) ]) (Category.id C)
+    obs : ∀ c → Type ℓ
+    obs c = Σ[ w ∈ (Σ[ o ∈ O.ob ] O.concreteState o ≡ c) ] idle (w .snd)
+
+  uniqueImmediateObservation : isEmbedding O.concreteState → UniqueNextObservation S (noSlack C)
+  uniqueImmediateObservation eo c = isPropRetract
+    {A = NextObservation S (noSlack C) c} {B = obs c}
+    (λ (o , f , p , q) → ((o , p) , f , λ i → q (~ i)))
+    (λ ((o , p) , f , q) → o , f , p , λ i → q (~ i))
+    (λ _ → refl) (isPropΣ (isEmbedding→hasPropFibers eo c) (λ _ → isPropSinglP))
+
+  -- With no slack, each observation point over c gives an
+  -- admissible observation from c. A policy requiring further work
+  -- may instead rule out all immediate observations at c.
+  uniqueImmediateObservation→embedding :
+    UniqueNextObservation S (noSlack C) → isEmbedding O.concreteState
+  uniqueImmediateObservation→embedding unique = hasPropFibers→isEmbedding λ c →
+    isPropRetract {A = fiber O.concreteState c} {B = NextObservation S (noSlack C) c}
+      (λ { (o , p) → o , _ , p , λ i → transport-filler
+        (λ j → C [ c , p (~ j) ]) (Category.id C) (~ i) })
+      (λ { (o , _ , p , _) → o , p }) (λ _ → refl) (unique c)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I

@@ -27,7 +27,7 @@ open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Composition using (module Stack)
 open import Towers.Skew.Interpretability
-open import Towers.Straight.AsSkew using (fromStraight; strongInterpretabilityId)
+open import Towers.Straight.AsSkew using (fromStraight; strongInterpretabilityId; uniqueImmediateObservation→embedding)
 open import Towers.Experiments.Independent.SpotTrip
 open import Towers.Experiments.Independent.Pair using (module FromBridge; reverseSkew)
 open FromBridge

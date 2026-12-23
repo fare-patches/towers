@@ -34,7 +34,7 @@ open import Towers.Skew.Base
 open import Towers.Appendix.Totality using (TotalObservationReachability)
 import Towers.Skew.Composition as C
 open import Towers.Skew.Interpretability
-open import Towers.Straight.AsSkew using (fromStraight; strongInterpretabilityId)
+open import Towers.Straight.AsSkew using (fromStraight; strongInterpretabilityId; uniqueImmediateObservation→embedding)
 
 private
   layer = fromStraight (idImpl Bottom)
