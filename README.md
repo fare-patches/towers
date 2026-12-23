@@ -18,7 +18,7 @@ I have fully reviewed the core development files as of v2, but
 I have so far left the clankers loose on the Appendix, Examples and Experiments.
 
 I am proud of the structure of the theory, its core constructions and their presentation.
-Even then, my attention is limited, and I may have may failed to look into enough detail
+Even then, my attention is limited, and I may have overlooked into enough detail
 at some of the less important definitions and theorems. I welcome feedback and improvements,
 and will gladly fix any issue that bothers you with this development.
 
