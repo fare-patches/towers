@@ -62,14 +62,25 @@ realizationAmbiguous agree = true≢false (agree setFlag changedR refl)
 observationAmbiguous : LeftUnique (S.converseSpan (observe composite)) → ⊥
 observationAmbiguous agree = true≢false (agree changedO unset refl)
 
--- Identity slack gives strong interpretability. Composing with
--- unrestricted slack makes the starting point ambiguous.
-strongLayer : StrongInterpretability layer (identitySlack Bottom) (identitySlack Bottom)
+strongLayer : StrongInterpretability layer (identitySlack Bottom)
 strongLayer = strongInterpretabilityId Bottom
 
-notStrong : ∀ {up down : Test Bottom} → StrongInterpretability composite up down → ⊥
-notStrong (((r , _) , _) , _) =
-  realizationAmbiguous (λ x y p → cong R.abstractState (isEmbedding→Inj r x y p))
+-- Keep both ways of resuming at true. If we always observe immediately,
+-- remembering which way we resumed suffices for strong interpretation.
+module ImmediateObservation where
+  stack = Stack.stack layer layer (identitySlack Bottom) any
+
+  ambiguousStart : LeftUnique (realize stack) → ⊥
+  ambiguousStart agree = true≢false (agree setFlag changedR refl)
+
+  strong : StrongInterpretability stack (identitySlack Bottom)
+  strong = stackStrongInterpretability layer layer (identitySlack Bottom) any
+    (identitySlack Bottom) strongLayer strongLayer
+
+-- Allowing both observations of false destroys uniqueness at the end.
+notStrong : ∀ {up : Test Bottom} → StrongInterpretability composite up → ⊥
+notStrong (unique , _) =
+  observationAmbiguous (λ x y p → cong O.abstractState (isEmbedding→Inj unique x y p))
 
 -- The failure goes beyond ambiguity of states.
 -- At concrete true, a change from setFlag to changedR would have
@@ -90,7 +101,7 @@ observationNotFullyFaithful ff = noObservationLift (invEq (_ , ff changedO unset
 -- With both points supplied the bridge run is nevertheless unique.
 compositeFaithful : FaithfulInterpretability composite
 compositeFaithful = stackFaithfulInterpretability layer layer any any
-  (strongLayer .snd) (strongLayer .snd)
+  (strongLayer .snd .snd) (strongLayer .snd .snd)
 
 compositeInterpretable : Interpretability composite
 compositeInterpretable = faithful→ordinary composite compositeFaithful

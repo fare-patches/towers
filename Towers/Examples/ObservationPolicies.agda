@@ -56,7 +56,7 @@ private
   module Stack (up : Test Bottom) where
     composite = C.Stack.stack layer layer up now
     open SkewImplementation composite public using (R; O)
-    faithful = stackFaithfulInterpretability layer layer up now (strongLayer .snd) (strongLayer .snd)
+    faithful = stackFaithfulInterpretability layer layer up now (strongLayer .snd .snd) (strongLayer .snd .snd)
     report = interpret composite (faithful→ordinary composite faithful)
 
     -- The same starting witness and the very same machine identity
@@ -75,26 +75,23 @@ private
   -- The policy fixes the next flag. The return to the machine
   -- uses no slack. Once the two flags are fixed, the transition
   -- and the evidence that it passes the test are unique.
-  uniquePolicy : (choose : Bool → Bool) → UniqueSlack layer (policy choose) now
-  uniquePolicy choose .fst c x y =
+  uniquePolicy : (choose : Bool → Bool) → UniqueSlack layer (policy choose)
+  uniquePolicy choose c x y =
     Σ≡Prop (λ _ → isPropΣ (isPropΠ λ _ → flagProp _) λ _ → isSetBool _ _)
       (sym (x .snd .snd) ∙ y .snd .snd)
-  uniquePolicy choose .snd c x y =
-    Σ≡Prop (λ _ → isPropΣ (isPropΠ λ _ → flagProp _) λ _ → isSetBool _ _)
-      (x .snd .snd ∙ sym (y .snd .snd))
 
   -- A policy may ask for an unreachable state. Uniqueness suffices.
   fixedPolicy : (choose : Bool → Bool) →
     StrongInterpretability (Stack.composite (policy choose))
-      (identitySlack Bottom) (identitySlack Bottom)
+      (identitySlack Bottom)
   fixedPolicy choose =
     stackStrongInterpretability layer layer (policy choose) now
-      (identitySlack Bottom) (identitySlack Bottom)
-      ((strongLayer .fst .fst , uniquePolicy choose) , strongLayer .snd) strongLayer
+      (identitySlack Bottom)
+      (strongLayer .fst , uniquePolicy choose , strongLayer .snd .snd) strongLayer
 
 module ReadNow where
   open Stack now
-  strong : StrongInterpretability composite (identitySlack Bottom) (identitySlack Bottom)
+  strong : StrongInterpretability composite (identitySlack Bottom)
   strong = fixedPolicy (λ x → x)
 
   reportsFalse : report start (stop {false} idle refl) idle ≡ idle
@@ -102,7 +99,7 @@ module ReadNow where
 
 module FinishStore where
   open Stack finish
-  strong : StrongInterpretability composite (identitySlack Bottom) (identitySlack Bottom)
+  strong : StrongInterpretability composite (identitySlack Bottom)
   strong = fixedPolicy (λ _ → true)
 
   reportsTrue : report start (stop {true} setFlag refl) idle ≡ setFlag
@@ -112,7 +109,7 @@ module FinishStore where
 -- work cannot clear the flag to meet this observation policy.
 module RequireClear where
   open Stack (policy (λ _ → false))
-  strong : StrongInterpretability composite (identitySlack Bottom) (identitySlack Bottom)
+  strong : StrongInterpretability composite (identitySlack Bottom)
   strong = fixedPolicy (λ _ → false)
 
   noObservation : (S : Test Bottom) → NextObservation composite S true → ⊥
@@ -136,10 +133,10 @@ module AllowEither where
   total c = c , Category.id Bottom , tt
 
   -- Allowing either report fails the upper uniqueness premise already.
-  ambiguousSlack : UniqueSlack layer either now → ⊥
-  ambiguousSlack (next , _) =
+  ambiguousSlack : UniqueSlack layer either → ⊥
+  ambiguousSlack next =
     true≢false (cong fst (next false (true , setFlag , tt) (false , idle , tt)))
 
-  notStrong : ∀ {up down : Test Bottom} → StrongInterpretability composite up down → ⊥
-  notStrong (((_ , unique) , _) , _) =
+  notStrong : ∀ {up : Test Bottom} → StrongInterpretability composite up → ⊥
+  notStrong (unique , _) =
     true≢false (cong O.abstractState (isEmbedding→Inj unique finishStore readNow refl))

@@ -1,13 +1,11 @@
 {-
-  A machine has reached c. Where can we next observe it? From
-  which realization could it have reached c? Both transitions
-  go forward. The second question concerns the past, even when
-  executing the machine backwards would be impossible.
+  From a machine state c, how far may we advance to observe the program?
+  We may be allowed to read a flag immediately or to finish a pending
+  store first. The two observations can report different values.
 
-  UniqueSlack says that each question has at most one answer.
-  An answer includes the crossing point, the transition and the
-  evidence that it passes its test. There may be no answer at all
-  (Examples.ObservationPolicies).
+  UniqueSlack allows at most one observation point, advance and proof
+  that the advance passes the test. TotalObservation supplies an answer
+  at every state. Neither implies the other (Examples.ObservationPolicies).
 -}
 module Towers.Skew.Slack where
 
@@ -32,27 +30,13 @@ identitySlack C {x} {y} f =
   Σ[ p ∈ y ≡ x ] PathP (λ i → C [ x , p i ]) f (Category.id C)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
-  open SkewImplementation I using (R)
-
   NextObservation : Test C → Category.ob C → Type ℓ
   NextObservation = Departures (Skew.observe I)
 
-  -- Why look back? Suppose we know where the lower layer resumed.
-  -- That fixes a middle state c. The upper layer may have realized
-  -- the program earlier and advanced to c before handing over.
-  -- The composite realization point records both the upper point
-  -- and that advance. If two such histories fit c, the same machine
-  -- state can stand for two different composite realization points.
-  -- This is why stackUniqueEndpoints in Skew.Interpretability needs
-  -- uniqueness of PreviousRealization in the upper layer.
-  PreviousRealization : Test C → Category.ob C → Type ℓ
-  PreviousRealization down c =
-    Σ[ r ∈ R.ob ] Σ[ d ∈ C [ R.concreteState r , c ] ] down d
-
-  -- Uniqueness includes the transition and the evidence for its budget.
-  UniqueSlack : Test C → Test C → Type ℓ
-  UniqueSlack up down =
-    (∀ c → isProp (NextObservation up c)) × (∀ c → isProp (PreviousRealization down c))
+  -- We keep the realization point chosen on resumption. Only the
+  -- observation must be unambiguous when we reconstruct the run.
+  UniqueSlack : Test C → Type ℓ
+  UniqueSlack up = ∀ c → isProp (NextObservation up c)
 
 module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
          (L : SkewImplementation M C) (up down : Test M) where
@@ -62,12 +46,9 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
 
   -- Group each machine point with its own advance first. Uniqueness
   -- below then fixes the state where we apply uniqueness above.
-  uniqueSlackCompose : (outerUp outerDown : Test C) →
-    UniqueSlack U up down → UniqueSlack L outerUp outerDown → UniqueSlack stack outerUp outerDown
-  uniqueSlackCompose _ _ (next , prev) (next′ , prev′) =
-    (λ c → isPropRetract (λ { ((v , w) , t) → (v , t) , w })
-       (λ { ((v , t) , w) → (v , w) , t }) (λ _ → refl)
-       (isPropΣ (next′ c) λ x → next (L.O.abstractState (x .fst)))) ,
-     (λ c → isPropRetract (λ { ((s , w) , t) → (s , t) , w })
-       (λ { ((s , t) , w) → (s , w) , t }) (λ _ → refl)
-       (isPropΣ (prev′ c) λ x → prev (L.R.abstractState (x .fst))))
+  uniqueSlackCompose : (outerUp : Test C) →
+    UniqueSlack U up → UniqueSlack L outerUp → UniqueSlack stack outerUp
+  uniqueSlackCompose _ hi lo c =
+    isPropRetract (λ { ((v , w) , t) → (v , t) , w })
+      (λ { ((v , t) , w) → (v , w) , t }) (λ _ → refl)
+      (isPropΣ (lo c) λ x → hi (L.O.abstractState (x .fst)))
