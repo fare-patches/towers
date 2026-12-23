@@ -13,8 +13,7 @@ import comes earlier in the list. Sections 3 and 4 can wait.
 
 - [x] [Journey](Towers/Journey.agda)
 - [x] [Bridge](Towers/Bridge.agda)
-- [ ] [Straight.Base](Towers/Straight/Base.agda)
-  Header — Say that we can resume at the same bridge state.
+- [x] [Straight.Base](Towers/Straight/Base.agda)
 
 Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 

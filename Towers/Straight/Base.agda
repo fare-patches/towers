@@ -1,8 +1,13 @@
 {-
-  A straight implementation uses every bridge state as a safe point.
-  We can resume from the very correspondence we just observed.
-  Stacking two such implementations requires them to agree on the
-  middle state at each safe point and on the entire run between them.
+  A straight implementation offers a synchronous interface
+  between the abstract and concrete computations.
+  Every bridge state is a safe point at which we can observe
+  and resume without advancing either computation.
+
+  When composing two straight implementations, the two layers
+  must agree on the state of the intermediate computation at
+  each composite safe point, and on everything the intermediate
+  computation distinguishes about transitions between such points.
 -}
 module Towers.Straight.Base where
 
