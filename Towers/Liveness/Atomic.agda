@@ -23,7 +23,10 @@ open import Towers.Liveness.Trace using (Trace)
 open Progress using (isProgress; transˡ)
 
 -- A progressing transition may group several atomic steps together.
--- Retain their order and the equality with the transition they implement.
+-- A Block exposes the first step so Refine can emit it immediately.
+-- It must be nonempty so that every old transition advances the index
+-- in the refined trace. Count.Segment in Liveness.Measure builds a
+-- prefix from the other end, starting with the empty execution.
 module _ {ℓ} (C : Computation {ℓ}) (step : Test C) where
   data Block : ∀ {x y} → C [ x , y ] → Type ℓ where
     single : ∀ {x y} (f : C [ x , y ]) → step f → Block f

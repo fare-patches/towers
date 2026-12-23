@@ -72,15 +72,17 @@ module _ {ℓ} where
   countDiverges C S n x T i more with productivePrefix C (isProgress S) x T i more n
   ... | y , f , s , tf , _ = y , f , tf , s
 
-  module _ (C : Computation {ℓ}) (atomic : Test C)
-           (exclude : ∀ {x} → ContainsAtLeast C atomic 1
+  module _ (C : Computation {ℓ}) (event : Test C)
+           (exclude : ∀ {x} → ContainsAtLeast C event 1
              (Category.id C {x}) → ⊥) where
+    -- If each step contains a counted event, every finite event
+    -- threshold is eventually met, even if a step contains many events.
     atomicDiverges : (n : ℕ) → LongEnough C
-      (atomicProgress C atomic exclude 0) (atomicProgress C atomic exclude n)
+      (atomicProgress C event exclude 0) (atomicProgress C event exclude n)
     atomicDiverges n x T root more
-      with countDiverges C (atomicProgress C atomic exclude 0)
+      with countDiverges C (atomicProgress C event exclude 0)
         (suc n) x T root more
-    ... | y , f , tf , s = y , f , tf , segment→contains C atomic exclude s
+    ... | y , f , tf , s = y , f , tf , segment→contains C event s
 
   module BoundsFrom {A C : Computation {ℓ}} (I : Bridge A C)
            {D : Type ℓ} (depart : D → Bridge.B.ob I) where

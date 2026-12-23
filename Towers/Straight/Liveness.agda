@@ -31,7 +31,7 @@ open import Towers.Skew.Base using (SkewImplementation)
 open import Towers.Skew.Composition using (module Stack)
 import Towers.Skew.Liveness as Skew
 open import Towers.Liveness public
-open ProgressMeasure using (atLeast)
+open ProgressMeasure using (moreThan)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C) where
   open FromPoints I (λ x → x) public
@@ -179,7 +179,7 @@ module _ {ℓ} (C : Computation {ℓ}) where
   -- The final boundary already accounts for the entire measured run.
   measuredStrongLiveId :
     (μ : ProgressMeasure C) (t : ℕ) (S : Test C) →
-    MeasuredStrongLiveness (idImpl C) (atLeast μ t) μ t S
+    MeasuredStrongLiveness (idImpl C) (moreThan μ t) μ t S
   measuredStrongLiveId μ t S x {f = f} s pf = _ , f , Count.last C S x s , lift pf
 
   -- The same amount of work suffices on both sides.

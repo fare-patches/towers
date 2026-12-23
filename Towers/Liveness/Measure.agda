@@ -5,14 +5,14 @@
 
   Sometimes we can compute a number, such as a byte count.
   Sometimes we can exhibit a decomposition of the transition
-  containing at least n occurrences of some chosen atomic event.
+  containing at least n occurrences of some chosen event.
 
   In either case, extending the computation at either end
   must preserve whatever progress we have already established.
 
-  In particular, no decomposition of an identity transition
-  may contain a counted event, lest doing nothing count
-  as progress.
+  To use event counts as progress, we must also rule out
+  counted events in any decomposition of an identity transition.
+  Otherwise doing nothing could count as progress.
 
   A single transition may admit decompositions containing
   arbitrarily many counted events. For instance, sending the
@@ -53,21 +53,22 @@ record ProgressMeasure {ℓ} (C : Computation {ℓ}) : Type ℓ where
     append : ∀ {a b c} (d : C [ a , b ]) (f : C [ b , c ]) →
       measure d ≤ measure (d ⋆⟨ C ⟩ f)
 
-  -- atLeast n requires at least n + 1 units. We start with one
+  -- moreThan n requires at least n + 1 units. We start with one
   -- because a threshold of zero would count doing nothing as progress.
-  atLeast : ℕ → Progress C ℓ
-  atLeast n .Progress.isProgress f = Lift ℓ (suc n ≤ measure f)
-  atLeast n .Progress.idIsNotProgress {x} p =
+  moreThan : ℕ → Progress C ℓ
+  moreThan n .Progress.isProgress f = Lift ℓ (suc n ≤ measure f)
+  moreThan n .Progress.idIsNotProgress {x} p =
     ¬-<-zero (subst (suc n ≤_) (measureId {x}) (lower p))
-  atLeast n .Progress.transˡ d f p =
+  moreThan n .Progress.transˡ d f p =
     lift (≤-trans (lower p) (prepend d f))
-  atLeast n .Progress.transʳ d f p =
+  moreThan n .Progress.transʳ d f p =
     lift (≤-trans (lower p) (append d f))
 
--- Suppose we count packets. The test atomic recognizes the act
+-- Suppose we count packets. The test event recognizes the act
 -- of sending one packet. Other work may occur before, between
--- and after the sends we count.
-module _ {ℓ} (C : Computation {ℓ}) (atomic : Test C) where
+-- and after the sends we count. Sending a packet may itself take
+-- several atomic steps.
+module _ {ℓ} (C : Computation {ℓ}) (event : Test C) where
   private module C = Category C
 
   -- ContainsAtLeast n f exhibits n occurrences in a decomposition of f.
@@ -79,16 +80,16 @@ module _ {ℓ} (C : Computation {ℓ}) (atomic : Test C) where
   ContainsAtLeast (suc n) {x} {y} f =
     Σ[ a ∈ C.ob ] Σ[ b ∈ C.ob ]
     Σ[ p ∈ C [ x , a ] ] Σ[ g ∈ C [ a , b ] ] Σ[ q ∈ C [ b , y ] ]
-      ContainsAtLeast n p × atomic g × (((p C.⋆ g) C.⋆ q) ≡ f)
+      ContainsAtLeast n p × event g × (((p C.⋆ g) C.⋆ q) ≡ f)
 
   -- Appending a selected event raises the guaranteed count from n to n + 1.
   addStep : ∀ {n x y z} {f : C [ x , y ]} (g : C [ y , z ]) →
-    ContainsAtLeast n f → atomic g → ContainsAtLeast (suc n) (f C.⋆ g)
+    ContainsAtLeast n f → event g → ContainsAtLeast (suc n) (f C.⋆ g)
   addStep {f = f} g prev step =
     _ , _ , f , g , C.id , prev , step , C.⋆IdR _
 
   -- An event counts as one occurrence even with no surrounding work.
-  containsStep : ∀ {x y} (g : C [ x , y ]) → atomic g → ContainsAtLeast 1 g
+  containsStep : ∀ {x y} (g : C [ x , y ]) → event g → ContainsAtLeast 1 g
   containsStep g step = _ , _ , C.id , g , C.id , tt* , step ,
     (C.⋆IdR _ ∙ C.⋆IdL g)
 
@@ -128,13 +129,15 @@ module _ {ℓ} (C : Computation {ℓ}) (atomic : Test C) where
 -- instruction boundaries after the start. Knowing where it sent
 -- the packets alone would leave other boundaries unknown.
 module _ {ℓ} where
-  open Progress using (isProgress)
-
   module Count (C : Computation {ℓ}) (step : Test C)
                (x : Category.ob C) where
     -- Segment n f gives exactly n consecutive steps starting at x.
     -- Every step passes the test and their composite is f. Another
     -- decomposition of f may have a different length.
+    --
+    -- When building a finite prefix of an execution, we start empty
+    -- and append each new step at the end. Liveness.Atomic.Block
+    -- exposes the first step instead, so we can execute it next.
     data Segment : ℕ → {y : Category.ob C} → C [ x , y ] → Type ℓ where
       -- Before the first step the accumulated transition is the identity.
       start : Segment zero (Category.id C)
@@ -158,21 +161,22 @@ module _ {ℓ} where
     last start = refl
     last (next _ _ _) = inl refl
 
-  module _ (C : Computation {ℓ}) (atomic : Test C)
-           (exclude : ∀ {x} → ContainsAtLeast C atomic 1
-             (Category.id C {x}) → ⊥) where
+  module _ (C : Computation {ℓ}) (event : Test C) where
+    -- Counting needs no assumption about identities. We need exclude
+    -- only when we turn the count into a notion of progress.
+    --
     -- If each of n steps contains at least one counted event, the
     -- whole run contains at least n. In the last step p ⋆ h ⋆ q,
     -- carry the previous count through p, count h, then append q.
     segment→contains : ∀ {n x y} {f : C [ x , y ]} →
-      Count.Segment C (isProgress (atomicProgress C atomic exclude 0)) x n f →
-      ContainsAtLeast C atomic n f
+      Count.Segment C (ContainsAtLeast C event 1) x n f →
+      ContainsAtLeast C event n f
     segment→contains Count.start = tt*
     segment→contains (Count.next {n} {f = f} s g step) =
       let a , b , p , h , q , _ , t , e = step
-          prev = append C atomic n f p (segment→contains s)
-          more = addStep C atomic {n} {f = f ⋆⟨ C ⟩ p} h prev t
+          prev = append C event n f p (segment→contains s)
+          more = addStep C event {n} {f = f ⋆⟨ C ⟩ p} h prev t
           eq = cong (λ u → u ⋆⟨ C ⟩ q) (Category.⋆Assoc C f p h) ∙
                Category.⋆Assoc C f (p ⋆⟨ C ⟩ h) q ∙ cong (λ u → f ⋆⟨ C ⟩ u) e
-      in subst (ContainsAtLeast C atomic (suc n)) eq
-           (append C atomic (suc n) ((f ⋆⟨ C ⟩ p) ⋆⟨ C ⟩ h) q more)
+      in subst (ContainsAtLeast C event (suc n)) eq
+           (append C event (suc n) ((f ⋆⟨ C ⟩ p) ⋆⟨ C ⟩ h) q more)
