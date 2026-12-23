@@ -51,7 +51,7 @@ that lifts the limits of the previous notion when composing implementations:
 instead of requiring aligned “safe points”, skew implementations support
 arbitrary “crossing points”, where each crossing may carry forward slack.
 An interpretation can then be extracted from the composition of
-Implementations developed by independent teams without coordination on safe points.
+implementations developed by independent teams without coordination on safe points.
 The tradeoff is that the correspondence between the computations is not synchronous,
 and so in exchange for being able to adequately reason about the implementation
 of concurrent programs, the reflective API for manipulating programs is both
@@ -72,10 +72,10 @@ which is the abstract computation that provides a specification,
 and which is the concrete one that must fulfill it.
 
 But many other interesting properties of implementations are symmetrical:
-you can exchange the roles of the abstract and concrete implementations,
+you can exchange the roles of the abstract and concrete computations,
 if you also exchange realizability and observability.
 For these, I developed a vocabulary in terms of home computation, away computation,
-trips that are crossing to the other computations, and roundtrips that come back home.
+trips that cross to the other computation, and roundtrips that come back home.
 
 ### Witnesses and Metaprogramming
 
@@ -103,18 +103,16 @@ and [Writing in Towers](WRITING.md) for how I'm trying to (get my clanker to) ex
 
 ## Making of
 
-This repository was developed with the help of GPT 6.3 Astra,
-with additional reviews by Claude Opus 5.5 then 5.6.
-
+The near totality of the code in this repository was written by AI.
 I have fully reviewed the core development files as of v2, but
-I have so far left the clankers loose on the Appendix, Examples and Experiments.
+I have so far left my clankers loose on the Appendix, Examples and Experiments.
 
 I am proud of the structure of the theory, its core constructions and their presentation.
 Even then, my attention is limited, and I may have overlooked problems
 in some of the less important definitions and theorems. I welcome feedback and improvements,
 and will gladly fix any issue that bothers you with this development.
 
-Modulo minor bugs I had the essentials of the theory of straight implementations in 1999,
+Modulo minor bugs, I had the essentials of the theory of straight implementations in 1999,
 their basic categorical variant in 2016, and an initial minimal formalization in 2019.
 But their much improved categorical formalization and the generalization to skew implementations
 were crucially made possible by AI technology in 2026, thanks to its ability
@@ -127,7 +125,7 @@ to make sense of what the clankers do and check in minutes,
 and figure out how to explain to the clankers what I should have been asking right at the start.
 Ah, Clankers will also misunderstand requirements, take shortcuts, insert their prejudice,
 and generate a lot of redundant nonsense—but with some persistence,
-you may eventually have them satisfy your desires and your sense of aesthetics.
+I could eventually have them satisfy my desires and my sense of aesthetics.
 
 After a couple days of chaotic initial developments in search of the right definitions,
 it still took me many days and nights to refactor the theory and clean up the sloppy mess into
