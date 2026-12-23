@@ -36,12 +36,6 @@ module LegHalting {ℓ} {B X : Computation {ℓ}} (leg : Functor B X) (D : Progr
   HaltedIsSafe = (x : Category.ob B) {z : Category.ob X} →
     X [ state x , z ] → Halted z → fiber state z
 
-  -- A sufficient condition for recovery from a halted state to
-  -- imply safety there. Only safety travels back along the run.
-  SafeBeforeStuttering : Type ℓ
-  SafeBeforeStuttering = ∀ {x y} (f : X [ x , y ]) →
-    isStuttering f → fiber state y → fiber state x
-
 module JourneyHalting {ℓ} {Home Away : Computation {ℓ}} (J : Journey Home Away)
          (DH : Progress Home ℓ) (DK : Progress Away ℓ) where
   open Journey J
@@ -60,27 +54,21 @@ module StraightProgress {ℓ} {A C : Computation {ℓ}} (I : StraightImplementat
                         (DA : Progress A ℓ) (DC : Progress C ℓ) where
   open StraightImplementation I
   open ImplementationProgress I DA DC public
-  open ProgressLaws I DA using (runningPreservation→progressRealizable)
   private module Q = Progress DC
 
-  open LegHalting concreteLeg DC public using (SafeBeforeStuttering)
+  open LegHalting concreteLeg DC public
     renaming (HaltedIsSafe to HaltedObservable)
   open JourneyHalting I DA DC public using (HaltedPreservation)
   open JourneyHalting (converseSpan I) DC DA public
     renaming (HaltedPreservation to HaltedSoundness)
 
-  runningPreservation→haltedSoundness : HaltedObservable →
-    ProgressPreservation → RunningPreservation → HaltedSoundness
-  runningPreservation→haltedSoundness obs preserve keep x f stop with obs x f stop
-  ... | y , e = (y , e) , ProgressLaws.haltedAt I DA DC preserve
-    (runningPreservation→progressRealizable keep) y (subst Q.Halted (sym e) stop)
-
-  -- The recovery suffix can only stutter once the machine has halted.
-  haltedObservable : {isSimple : Test C} →
-    Observability I isSimple → SafeBeforeStuttering → HaltedObservable
-  haltedObservable recover back x f stop with recover x f
-  ... | y , _ , g , _ , _ =
-    back g (λ pg → stop (concreteState y , g , pg)) (y , refl)
+  -- At the halted machine state, any remaining program work would
+  -- give a bridge run that advances the machine, a contradiction.
+  progressRealizability→haltedSoundness : HaltedObservable →
+    ProgressPreservation → ProgressRealizability → HaltedSoundness
+  progressRealizability→haltedSoundness obs preserve advance x f stop with obs x f stop
+  ... | y , e = (y , e) , ProgressLaws.haltedAt I DA DC preserve advance
+    y (subst Q.Halted (sym e) stop)
 
 module _ {ℓ} where
   module _ {A C : Computation {ℓ}} (I : StraightImplementation A C) (DA : Progress A ℓ) where
