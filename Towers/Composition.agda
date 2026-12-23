@@ -1,20 +1,33 @@
 {-
-  To stack two simple implementations, match their states and
-  transitions in the middle computation. See _I⋆_ in Towers.Implementation.
+  Two observable implementations can have an unobservable composite.
+  Two weakly realizable implementations can likewise fail to realize
+  a request together, even with unlimited overshoot.
 
-  Why might two observable layers fail to give an observable stack?
-  Suppose machine code stops at a bytecode boundary halfway through
-  a source operation. The upper layer needs a few more bytecode steps
-  to report a source state. The lower layer may have no way to execute
-  exactly those steps. See Counterexamples.MissingLift.
+  The difficulty is synchronization. When we stack two straight
+  implementations, both layers must agree on the states and transitions
+  of the middle computation. See _I⋆_ in Towers.Implementation.
 
-  In observableCompose, strong realizability below lets the machine
-  execute the requested steps. Its budget must cover both the initial
-  stop and the extra work.
+  The two composition theorems below make different demands on the
+  upper and lower layers. In particular, the lower layer must be
+  able to do extra work on behalf of the upper layer.
 
-  In weaklyRealizableCompose, the lower layer may run past the point
-  requested by the upper one. Observe the extra work above, then
-  realize the resulting recovery steps exactly below.
+  For observableCompose, suppose both layers are observable.
+  The machine may stop halfway through a source operation. To report
+  a source state, the upper layer may need a few more bytecode steps.
+  We ask the lower layer for StrongRealizability so the machine can
+  execute exactly those steps. The composite budget must cover both
+  stages of stopping. See Counterexamples.MissingLift.
+
+  For weaklyRealizableCompose, suppose both layers are weakly realizable.
+  The machine may run past the bytecode state the upper layer requested.
+  We ask the upper layer for Observability to account for the overshoot,
+  and the lower layer for StrongRealizability to execute exactly the
+  extra steps needed to finish observing. See Counterexamples.Overshoot.
+
+  In both proofs the lower layer must accept every extra bytecode
+  transition the upper layer allows itself when observing.
+  Towers.Skew.Composition shows how to avoid this requirement by
+  recording the extra work in the composite crossing point.
 -}
 module Towers.Composition where
 
