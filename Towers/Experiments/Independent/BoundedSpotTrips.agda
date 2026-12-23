@@ -32,7 +32,6 @@ open import Towers.Experiments.Independent.Pair
 open import Towers.Experiments.Independent.BoundedTrips using (BoundedReturnability; BoundedTrips; TripBudget; BoundsTranslations)
 open import Towers.Experiments.Independent.Trips
 open import Towers.Experiments.Independent.SpotTrip
-open import Towers.Skew.Slack using (identitySlack)
 
 open JourneyPair
 

@@ -29,7 +29,6 @@ open import Towers.Test
 import Towers.Return as Simple
 open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Experiments.Independent.Pair
-open import Towers.Skew.Slack using (identitySlack)
 open import Towers.Experiments.Independent.Trips
 
 open JourneyPair

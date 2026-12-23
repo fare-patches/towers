@@ -27,7 +27,8 @@ open import Cubical.Functions.Embedding using
 open import Cubical.Foundations.Equiv using (_≃_; propBiimpl→Equiv; equivFun; isEquiv; idEquiv; fiber)
 open import Cubical.Categories.Category
 open import Towers.Test
-open import Towers.Skew.Slack
+open import Towers.Crossability using (Departures)
+open import Towers.Skew.Composition using (module Stack)
 open import Towers.Implementation
 import Towers.Interpretability as Ordinary
 import Towers.Skew.Base as Skew
@@ -43,10 +44,35 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     isEquiv (SkewImplementation.concreteTransition I
       {SkewImplementation.realizeAt I r} {SkewImplementation.observeAt I o})
 
+  -- From c, choose an observation point, the machine transition
+  -- reaching it and evidence that this transition passes the test.
+  NextObservation : Test C → Category.ob C → Type ℓ
+  NextObservation = Departures (Skew.observe I)
+
+  -- All three must be unique together, including the evidence.
+  -- A state with no admissible observation satisfies this condition.
+  UniqueNextObservation : Test C → Type ℓ
+  UniqueNextObservation up = ∀ c → isProp (NextObservation up c)
+
   -- The caller supplies r, so we impose no uniqueness test on resumption.
   StrongInterpretability : Test C → Type ℓ
   StrongInterpretability up =
-    UniqueSlack I up × FaithfulInterpretability
+    UniqueNextObservation up × FaithfulInterpretability
+
+module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
+         (L : SkewImplementation M C) (up down : Test M) where
+  private
+    module L = SkewImplementation L
+    open Stack U L up down
+
+  -- Group each machine point with its own advance first. Uniqueness
+  -- below then fixes the state where we apply uniqueness above.
+  uniqueNextObservationCompose : (outerUp : Test C) →
+    UniqueNextObservation U up → UniqueNextObservation L outerUp → UniqueNextObservation stack outerUp
+  uniqueNextObservationCompose _ hi lo c =
+    isPropRetract (λ { ((v , w) , t) → (v , t) , w })
+      (λ { ((v , t) , w) → (v , w) , t }) (λ _ → refl)
+      (isPropΣ (lo c) λ x → hi (L.O.abstractState (x .fst)))
 
 module _ {ℓ} {A C : Computation {ℓ}} (S : SkewImplementation A C) where
   open SkewImplementation S using (O)
@@ -60,7 +86,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (S : SkewImplementation A C) where
     obs : ∀ c → Type ℓ
     obs c = Σ[ w ∈ (Σ[ o ∈ O.ob ] O.concreteState o ≡ c) ] idle (w .snd)
 
-  uniqueIdentitySlack : isEmbedding O.concreteState → UniqueSlack S (identitySlack C)
+  uniqueIdentitySlack : isEmbedding O.concreteState → UniqueNextObservation S (identitySlack C)
   uniqueIdentitySlack eo c = isPropRetract
     {A = NextObservation S (identitySlack C) c} {B = obs c}
     (λ (o , f , p , q) → ((o , p) , f , λ i → q (~ i)))
@@ -71,7 +97,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (S : SkewImplementation A C) where
   -- admissible observation from c. A policy requiring further work
   -- may instead rule out all immediate observations at c.
   uniqueIdentitySlack→embedding :
-    UniqueSlack S (identitySlack C) → isEmbedding O.concreteState
+    UniqueNextObservation S (identitySlack C) → isEmbedding O.concreteState
   uniqueIdentitySlack→embedding unique = hasPropFibers→isEmbedding λ c →
     isPropRetract {A = fiber O.concreteState c} {B = NextObservation S (identitySlack C) c}
       (λ { (o , p) → o , _ , p , λ i → transport-filler

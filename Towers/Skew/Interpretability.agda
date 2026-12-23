@@ -28,8 +28,8 @@ open import Cubical.Categories.Category
 import Cubical.HITs.PropositionalTruncation as PT
 open import Towers.Implementation
 open import Towers.Test using (Test)
+open import Towers.Test public using (identitySlack)
 open import Towers.Skew.Base
-open import Towers.Skew.Slack public
 open import Towers.Skew.Composition using (module Stack)
 open import Towers.Skew.Interpretability.Strong public
 import Towers.Interpretability as Ordinary
@@ -194,5 +194,5 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
     StrongInterpretability U up → StrongInterpretability L outerUp →
     StrongInterpretability stack outerUp
   stackStrongInterpretability outerUp (middle , hi) (outer , lo) =
-    uniqueSlackCompose U L up down outerUp middle outer ,
+    uniqueNextObservationCompose U L up down outerUp middle outer ,
     stackFaithfulInterpretability hi lo

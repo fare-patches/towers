@@ -26,7 +26,6 @@ open import Cubical.Categories.Category
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Experiments.Independent.Pair
-open import Towers.Skew.Slack using (identitySlack)
 import Towers.Appendix.SlackSpan as Span
 open import Towers.Experiments.Independent.Trips
 open import Towers.Experiments.Independent.BoundedSpotTrips using (BoundedSpotTrip; spotTripAfterPrefix; alignedBoundedSpotTrip)

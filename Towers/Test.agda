@@ -20,6 +20,7 @@
 module Towers.Test where
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Data.Sigma using (Σ-syntax)
 open import Cubical.Data.Unit using (Unit*)
 open import Cubical.Data.Nat using (ℕ; _+_)
 open import Cubical.Data.Nat.Order using (_≤_; ≤-trans; ≤-+-≤)
@@ -35,6 +36,15 @@ module _ {ℓ} where
   -- Use this when we impose no restriction on the transition.
   anyTransition : (C : Computation {ℓ}) → Test C
   anyTransition _ _ = Unit* {ℓ}
+
+  -- No advance. Even when the two states agree, a transition
+  -- between them might still emit an event. Require the identity.
+  -- The endpoint path is part of the witness. When objects do not form
+  -- a set, distinct paths can identify f with the identity, so this test
+  -- need not be a proposition.
+  identitySlack : (C : Computation {ℓ}) → Test C
+  identitySlack C {x} {y} f =
+    Σ[ p ∈ y ≡ x ] PathP (λ i → C [ x , p i ]) f (Category.id C)
 
   -- A transition passes within cost n if its cost is at most n.
   within : {C : Computation {ℓ}} → (∀ {x y} → C [ x , y ] → ℕ) → ℕ → Test C

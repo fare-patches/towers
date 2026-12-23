@@ -67,7 +67,6 @@ compositeCannotStayIdle : BoundedSpotTripAt B.composite flagCorrespondence idle 
 compositeCannotStayIdle ((((v , o) , u) , _) , d , _ , _ , p , _) =
   subst Label (sym p) (u (d tt))
 
-open import Towers.Skew.Slack using (identitySlack)
 open import Towers.Experiments.Independent.SlackImplementation using (withSlack; correspondenceWithSlack)
 
 -- Add no new slack to either crossing. Can we now promise that an

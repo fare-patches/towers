@@ -38,13 +38,9 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 - [x] [Skew.Base](Towers/Skew/Base.agda)
 - [x] [Skew.Composition](Towers/Skew/Composition.agda)
 
-### Slack
-
-- [ ] [Skew.Slack](Towers/Skew/Slack.agda) — Why reconstructing composite observation points requires unique slack.
-
 ### Interpretability
 
-- [ ] [Skew.Interpretability.Strong](Towers/Skew/Interpretability/Strong.agda)
+- [ ] [Skew.Interpretability.Strong](Towers/Skew/Interpretability/Strong.agda) — Includes UniqueNextObservation and its composition law.
 - [ ] [Skew.Interpretability](Towers/Skew/Interpretability.agda) — Restrict to R → O, then check which hypotheses composition uses.
 
 ### Public interface

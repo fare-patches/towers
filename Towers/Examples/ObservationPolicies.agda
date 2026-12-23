@@ -30,7 +30,6 @@ open import Cubical.Categories.Category
 open import Towers.Counterexamples.Fixtures.Return using (Bottom; Label)
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Skew.Slack using (identitySlack)
 open import Towers.Skew.Base
 open import Towers.Appendix.Totality using (TotalObservationReachability)
 import Towers.Skew.Composition as C
@@ -76,7 +75,7 @@ private
   -- The policy fixes the next flag. The return to the machine
   -- uses no slack. Once the two flags are fixed, the transition
   -- and the evidence that it passes the test are unique.
-  uniquePolicy : (choose : Bool → Bool) → UniqueSlack layer (policy choose)
+  uniquePolicy : (choose : Bool → Bool) → UniqueNextObservation layer (policy choose)
   uniquePolicy choose c x y =
     Σ≡Prop (λ _ → isPropΣ (isPropΠ λ _ → flagProp _) λ _ → isSetBool _ _)
       (sym (x .snd .snd) ∙ y .snd .snd)
@@ -134,7 +133,7 @@ module AllowEither where
   total c = c , Category.id Bottom , tt
 
   -- Allowing either report fails the upper uniqueness premise already.
-  ambiguousSlack : UniqueSlack layer either → ⊥
+  ambiguousSlack : UniqueNextObservation layer either → ⊥
   ambiguousSlack next =
     true≢false (cong fst (next false (true , setFlag , tt) (false , idle , tt)))
 

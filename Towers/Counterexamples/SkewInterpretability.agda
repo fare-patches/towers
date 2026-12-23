@@ -30,7 +30,6 @@ open import Towers.Skew.Interpretability
 open import Towers.Experiments.Independent.SpotTrip
 open import Towers.Experiments.Independent.Pair using (module FromBridge; reverseSkew)
 open FromBridge
-open import Towers.Skew.Slack using (identitySlack)
 open import Cubical.Functions.Embedding using (isEmbedding→Inj)
 import Towers.Interpretability as Ordinary
 
