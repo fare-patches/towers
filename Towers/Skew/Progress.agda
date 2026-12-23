@@ -1,21 +1,16 @@
 {-
-  RunningPreservation lets the concrete computation run as far as
-  it likes from a realization point with abstract work left. We can
-  still extend that run to account for abstract progress, possibly
-  progress already made. If there is more abstract work, we can
-  resume from the resulting bridge state.
+  RunningPreservation and HaltedSoundness are two complementary
+  guarantees about progress in a skew implementation.
 
-  Once a computation has halted, no continuation can make
-  progress. Otherwise that continuation would itself constitute
-  evidence that the computation was still Running.
+  If the abstract computation has work left, the concrete computation
+  can still accomplish abstract progress, however far it has run.
+  RunningPreservation composes provided the lower implementation
+  supports Observability and Realizability.
 
-  A halted concrete computation may nevertheless take further stuttering
-  steps. Observability lets us use such steps to reach an
-  observation point and account for the entire concrete run.
-
-  Thus, to establish HaltedSoundness, it suffices to show
-  that whenever the concrete computation has halted at an observation point,
-  the corresponding abstract computation has halted too.
+  If the concrete computation has halted, we can observe that
+  the abstract computation has halted too. We establish sufficient
+  conditions for HaltedSoundness even when the concrete computation
+  halts between crossing points.
 -}
 module Towers.Skew.Progress where
 
@@ -127,8 +122,11 @@ module SkewHalting {ℓ} {A C : Computation {ℓ}} (I : Skew.SkewImplementation 
     Q.Halted z → Σ[ trip ∈ Skew.Observe.Trip I S (realizeAt r) f ]
       Q.isStuttering (trip .snd .snd .fst) × P.Halted (O.abstractState (trip .fst))
 
-  -- Once the concrete computation halts, it stays halted through the observing
-  -- suffix. We only need agreement about halting at the endpoint.
+  -- Observability lets us reach an observation point after the halt.
+  -- This continuation can only stutter. If it made progress, or if
+  -- we could make progress afterwards, the concrete computation would
+  -- still have been Running where we supposed it had halted.
+  -- It therefore suffices to check halting at observation points.
   haltedSound : {S : Test C} → Skew.Observability I S →
     ((o : O.ob) → Q.Halted (O.concreteState o) → P.Halted (O.abstractState o)) →
     HaltedSoundness S

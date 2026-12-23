@@ -53,19 +53,19 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 ## 3. Additional properties (deferred)
 
-Resume at `Skew.Progress` for the new composition theorem, then `Liveness.Base`. Recheck the step tests and atomic refinement.
+Resume at `Liveness.Base`. Recheck the step tests and atomic refinement.
 
 ### Progress, traces and liveness
 
 - [x] [Liveness.Progress](Towers/Liveness/Progress.agda) — Progress and its general laws.
 - [x] [Liveness.Measure](Towers/Liveness/Measure.agda) — Numeric and event thresholds, counting steps and their boundaries.
-- [ ] [Skew.Progress](Towers/Skew/Progress.agda) — Running preservation under stacking and halting with observation slack.
+- [x] [Skew.Progress](Towers/Skew/Progress.agda) — Running preservation under stacking and halting with observation slack.
 - [x] [Straight.Progress](Towers/Straight/Progress.agda) — Exact halting and progress laws for straight implementations.
 - [ ] [Liveness.Base](Towers/Liveness/Base.agda) — Step liveness and progress from chosen starting points.
 - [ ] [Liveness.Trace](Towers/Liveness/Trace.agda) — Trace characterizations of step liveness and progress.
 - [ ] [Liveness.Atomic](Towers/Liveness/Atomic.agda) — Refine grouped transitions and recover ordinary liveness.
 - [ ] [Liveness.Bounds](Towers/Liveness/Bounds.agda) — Bounds on step liveness and progress.
-- [ ] [Liveness](Towers/Liveness.agda) — Shared interface for a bridge and its starting points.
+- [x] [Liveness](Towers/Liveness.agda) — Shared interface for a bridge and its starting points.
 - [ ] [Skew.Liveness](Towers/Skew/Liveness.agda) — Bounded and uniform liveness for the skew stack.
 - [ ] [Straight.Liveness](Towers/Straight/Liveness.agda) — Straight composition and skew stacking with a lower layer live from every bridge state.
 
