@@ -25,7 +25,8 @@ import Cubical.Categories.Span.Base as S
 open import Towers.Straight.Base
 open import Towers.Test
 import Towers.Straight as Straight
-open import Towers.Appendix.SlackSpan using (module Store; Residual; continueAfterSlack)
+open import Towers.Appendix.SlackSpan using (Residual; continueAfterSlack)
+open import Towers.Appendix.StoredContinuations using (module Store)
 open import Towers.Straight.AsSkew using (fromStraight)
 import Towers.Skew.Base as K
 open import Towers.Examples.Fixtures.Chain

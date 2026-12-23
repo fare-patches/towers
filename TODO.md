@@ -92,11 +92,6 @@
   of one interval. What guarantees a compatible next endpoint?
   Compare HerlihyWing1990 and Golab2011 in [towers.bib](towers.bib).
 
-- [x] Prove [associativity of skew composition](Towers/Skew/Associativity.agda).
-  Regrouping three layers preserves the bridge up to isomorphism,
-  both kinds of crossing points and the answers chosen by the same
-  observation and realization procedures.
-
 - [ ] Which laws hold when we insert or remove an identity layer?
   [Forgetting slack](Towers/Appendix/SlackIdentity.agda) can lose the
   interruption point. Check how the two ways of removing successive
