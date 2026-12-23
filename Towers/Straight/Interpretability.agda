@@ -1,5 +1,8 @@
 {-
-  The main soundness property of an implementation is some form of Interpretability:
+  Interpretability and its variants ensure a concrete transition between two safe points
+  can be interpreted as an abstract transition that the concrete transition "implements".
+
+  The main soundness property of an implementation is some variant of Interpretability:
   Every sequence of observable effects from executing the concrete computation
   (inputs, outputs, printouts, packets emitted or received, missiles launched, etc.)
   must be interpretable as a valid effect that could have been observed
@@ -13,34 +16,26 @@
   WeakInterpretability means that given initial and final bridge states,
   there always exists some explanation of how a concrete transition
   between their concrete states implements an abstract transition
-  between their abstract states. But you can't see any details.
-
-  Suppose the abstract specification asks us to draw the silhouette of a dancer
-  spinning at constant speed, without specifying which way. A concrete computation could have the
-  same output as in Nobuyuki Kayahara's famous optical illusion and call it a day.
-  From your WeakInterpretability function, the bridge states and the concrete transition,
-  you might not be able to tell whether she was looking front left and spun a turn clockwise
-  or looking back left and spun a turn counterclockwise. Your understanding of which way she
-  turns might change as you keep watching, or disagree with that of other observers.
-  Either reading is legitimate. The implementation itself needn't remember which is which,
-  because you only asked for WeakInterpretability.
+  between their abstract states. But you aren't given a corresponding bridge transition.
+  If you need to recover the abstract transition itself, this guarantee alone won't suffice.
 
   With SplitWeakInterpretability, given the two bridge states and the concrete transition,
-  you get a bridge transition explaining what you saw.
-  Different choices of SplitWeakInterpretability may give different explanations.
-  If you want to know later which one you got, you may have to remember it.
-  And if you interpret the last frame of one clip differently
-  when it becomes the first frame of the next, your two explanations needn't fit together.
-  See Observability for how to carry the previous interpretation forward.
+  you get a bridge transition explaining what you saw,
+  from which you can extract the abstract transition.
+  But it may be any of many that are possible.
+  It might not vary consistently across many calls across the execution of a computation.
+  Agda guarantees that the same function applied to the same arguments will give the same answer.
+  But different proofs may give different answers. And even with the same proof,
+  interpreting two successive transitions separately may give a different answer
+  from interpreting their composite. See Towers.Examples.TurnCount.
 
   With vanilla Interpretability, everyone who agrees on the initial and final bridge states
   agrees on what the concrete transition means.
-  Assuming the abstract transition identifies which way the dancer spun,
-  we can recover that direction.
   It's the variant of Interpretability that most people will want by default.
 
-  With SplitInterpretability, you additionally get a transcript of the dance,
-  including all abstract details, and any additional details from the bridge records.
+  With SplitInterpretability, you additionally get a transcript of the bridge transition;
+  that transcript may not be canonical, but from it you can extract the canonical abstract
+  transition, as well as details from the concrete transition.
   You can inspect that transcript or use it in other reflective computations.
 
   With FaithfulInterpretability, the concrete transition and the initial
@@ -53,6 +48,12 @@
   from the concrete transition alone, provided both endpoints are safe
   points. You needn't even remember the initial and final bridge states.
   Again, we need no separate SplitStrongInterpretability.
+
+  Except with StrongInterpretability, do not lose your bridge state.
+  And whenever you have a choice of interpretations, remember which
+  interpretation strategy you chose. That proof is the function you'll call.
+  Merely prove that such a strategy exists, and you may be left with
+  a certificate to hang on the wall.
 -}
 module Towers.Straight.Interpretability where
 

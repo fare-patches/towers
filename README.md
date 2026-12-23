@@ -5,21 +5,24 @@ It builds on [Cubical with spans and comma categories](https://github.com/fare-p
 
 ## AI Warning
 
-This repository was developed with the help of GPT 6.3 Astra with reviews by Claude Opus 5.5.
+This repository was developed with the help of GPT 6.3 Astra,
+with additional reviews by Claude Opus 5.5 then 5.6.
 I had fully reviewed an earlier simpler version of the repository
-(at 0e4d7bd6d43c0951881932f6cced9ae26dd97f8c, PR #1) that only contained
-the straight implementations, not the skew implementations.
-Since then, my clankers have significantly refactored the repository, and
-though I spent days refining what the formalization should or shouldn't be like,
-there is still much to clean up the slop.
-Often it would take GPT only minutes for GPT to prove something,
-but hours to explain to me what it had done, so I could understand
-what was right or wrong about the definitions, and
-give human names and computationally meaningful explanations to the right part
-while fixing or discarding the wrong parts.
-
-The current status of this repository is mixed. While I am proud of the overall formalism,
-the current files are a big mess that need to be refactored.
+(v1, 0e4d7bd6d43c0951881932f6cced9ae26dd97f8c).
+Since then, I have used my clankers to massively rewrite the repository
+to include "skew" implementations that generalize the previous "straight" ones.
+After a couple days of chaotic initial developments in search of the right definitions,
+I have spent a lot of time refactoring and cleaning up the sloppy mess into
+a nicely factored set of constructions I am proud of,
+with enlightening names and explanations that carry computational meaning,
+while pruning what doesn't match that standard.
+However, it takes hours for this meatbag to make sense of what the clankers do and check in minutes,
+and figure out how to explain to the clankers what I should have been asking right at the start.
+Thus I focused my limited attention on the core, and have so far left the clankers loose
+on the Appendix, Examples and Experiments.
+Even many core file have been touched since I reviewed them, hopefully lightly.
+Be careful thus of the status of this repository. I welcome feedback and improvements,
+and will gladly fix any issue that bothers you with this development.
 
 ## Overview
 
