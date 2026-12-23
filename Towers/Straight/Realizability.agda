@@ -1,6 +1,7 @@
 {-
-  Can you choose an abstract transition and force the concrete computation
-  to behave as if that transition were in its past?
+  Realizability and its variants are the ability for the user
+  to start from an abstract state and after some acceptable transition slack
+  to find a concrete state from which to resume using the concrete computation.
 
   With WeakRealizability, you can, but the computation may have gone
   arbitrarily far beyond that transition by the time you regain control.
