@@ -107,9 +107,6 @@ at each level. The difference is which endpoints we consider.
   run at a realization point and report its result at an observation point.
   The run may pass through states where we can do neither.
 
-Only the [independent journeys experiment](Towers/Experiments/Independent/Pair.agda)
-needs a separate rule relating transitions on the two sides.
-
 Use *transition* for what a computation does. When explaining an
 *effect*, say what a user could observe. Two transitions can leave the
 machine in the same state even though only one emitted a byte.
@@ -136,10 +133,10 @@ and the transition away. We choose a return point and a continuation
 that passes the test. The bridge must account for the whole trip.
 
 Use `converseSpan` to exchange the roles of a straight implementation.
-For a pair of independent journeys,
-[`reverseSkew`](Towers/Experiments/Independent/Pair.agda)
-also exchanges observation and realization points. Time still runs
-forward. Check which hypotheses hold in the new direction.
+For a [skew implementation](Towers/Skew/Base.agda), `Observe` departs
+from a realization point and returns to an observation point.
+`Realize` exchanges their roles. Time still runs forward. Check which
+hypotheses hold in the new direction.
 
 Use Abstract and Concrete when the distinction matters. For example,
 [strong step realizability](Towers/Straight/Realizability.agda) asks how to

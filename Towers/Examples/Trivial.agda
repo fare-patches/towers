@@ -106,3 +106,25 @@ module CoreDump {ℓ} (A : Computation {ℓ}) (states : isGroupoid (Category.ob 
       (subst (Progress.isStuttering D) (sym (Functor.F-id restore {x}))
         (Progress.idIsNotProgress D)) p
       (subst (Progress.isProgress D) (sym eq) (Progress.transʳ D f k step))
+
+-- Even exact realization can leave us unable to change representation.
+-- The abstract computation has one state, represented by either bit.
+module OneWay where
+  open import Cubical.Data.Bool using (false; true)
+  open import Cubical.Data.Unit using (tt; isSetUnit*)
+  open import Towers.Examples.Fixtures.Return using (Bottom)
+  open import Towers.Appendix.Lifting using (Convertibility)
+  open import Towers.Straight.Realizability using (StrongRealizabilityForAllTransitions)
+
+  -- The concrete bit can be set but cannot be cleared.
+  flags = implementsUnit Bottom
+
+  -- Every abstract request can be fulfilled exactly.
+  exact : StrongRealizabilityForAllTransitions flags
+  -- Stay with whichever representation the caller supplied.
+  exact x {tt*} f _ = x , Category.id Bottom , tt* , refl , isSetUnit* tt* tt* refl f
+
+  -- Requiring a particular final representation can be impossible.
+  cannotConvert : Convertibility flags → ⊥
+  -- Converting true to false would require clearing the bit.
+  cannotConvert convert = convert true false refl .fst tt

@@ -1,6 +1,7 @@
 {-
   Inserting an identity layer and then forgetting it recovers the
-  original crossing. What happens in the opposite order?
+  original crossing. In the opposite order we can lose the
+  original starting point.
 
   Suppose we interrupt a copy and keep a plan to finish it before
   observing the heap. Forget the prefix and we still know what heap
@@ -22,7 +23,7 @@
   removes. Baumann2025, §2.5, allows slack on removal via lax maps
   of spans. Here the slack must also pass a test.
 -}
-module Towers.Experiments.SlackIdentity where
+module Towers.Appendix.SlackIdentity where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Isomorphism using (Iso)

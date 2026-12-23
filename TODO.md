@@ -1,8 +1,6 @@
 # Towers TODO
 
 Track the mathematical review in the [review checklist](review-checklist.md).
-Agda checks the [independent journeys](Towers/Experiments/Independent/)
-too, but they can wait until after the core review.
 
 ## Cubical
 
@@ -96,14 +94,13 @@ too, but they can wait until after the core review.
   of one interval. What guarantees a compatible next endpoint?
   Compare HerlihyWing1990 and Golab2011 in [towers.bib](towers.bib).
 
-- [ ] Prove associativity of [skew composition](Towers/Skew/Composition.agda).
-  When we regroup three layers, can we recover the same bridge runs,
-  observation points and realization points, including both advances?
-  The [existing proof](Towers/Experiments/Independent/Associativity.agda)
-  treats the two journeys independently.
+- [x] Prove [associativity of skew composition](Towers/Skew/Associativity.agda).
+  Regrouping three layers preserves the bridge up to isomorphism,
+  both kinds of crossing points and the answers chosen by the same
+  observation and realization procedures.
 
 - [ ] Which laws hold when we insert or remove an identity layer?
-  [Forgetting slack](Towers/Experiments/SlackIdentity.agda) can lose the
+  [Forgetting slack](Towers/Appendix/SlackIdentity.agda) can lose the
   interruption point. Check how the two ways of removing successive
   identity layers interact with regrouping.
 

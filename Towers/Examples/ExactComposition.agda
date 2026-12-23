@@ -26,25 +26,17 @@ open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Straight.Base
 open import Towers.Test
 open import Towers.Straight.Realizability using (StrongRealizability; liftAlong)
-open import Towers.Experiments.Independent.Pair
-open import Towers.Experiments.Independent.SpotTrip using (SameStateSpotTrip)
 open import Towers.Appendix.Totality using (TotalCrossability)
 
-open JourneyPair
-
--- Force the two layers to meet without any slack.
-private
-  -- Require literal agreement of intermediate states in each direction.
-  compose : ∀ {ℓ} {A M C : Computation {ℓ}} →
-    JourneyPair A M → JourneyPair M C → JourneyPair A C
-  compose U L .realize = realize U I⋆ realize L
-  compose U L .observe = observe L I⋆ observe U
+open import Towers.Skew.Base
+open import Towers.Appendix.ReturnCosts using (module Resume)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
-         (U : JourneyPair A M) (L : JourneyPair M C) where
-  private composeExact = compose U L
-
+         (U : SkewImplementation A M) (L : SkewImplementation M C) where
   private
+    observation = observe L I⋆ observe U
+    realization = realize U I⋆ realize L
+
     below = converseSpan (observe L)
     module VL = Journey below
 
@@ -55,7 +47,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     ComposableTests {C = C} first second combined →
     StrongRealizability (converseSpan (observe L)) middle second →
     TotalCrossability (observe U) middle → TotalCrossability (observe L) first →
-    TotalCrossability (observe composeExact) combined
+    TotalCrossability observation combined
   -- Reach the lower point first, then lift the upper advance exactly below.
   totalObservationReachabilityExactCompose combine lifting hi lo c with lo c
   ... | v , f , sf with hi (VL.homeState v)
@@ -70,8 +62,11 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     {middle : Test M} {first second combined : Test C} →
     ComposableTests {C = C} first second combined →
     StrongRealizability (realize L) middle second →
-    SameStateSpotTrip (reverseSkew U) middle → SameStateSpotTrip (reverseSkew L) first →
-    SameStateSpotTrip (reverseSkew composeExact) combined
+    Resume.SameStateSpotTrip U middle → Resume.SameStateSpotTrip L first →
+    (x : Journey.B.ob observation) →
+    Σ[ y ∈ Journey.B.ob realization ]
+      (Journey.homeState realization y ≡ Journey.awayState observation x) ×
+      (Σ[ h ∈ C [ Journey.homeState observation x , Journey.awayState realization y ] ] combined h)
   -- Lift the extra intermediate work before combining the concrete costs.
   sameStateSpotTripExactCompose {middle} {second = second}
     combine liftMiddle hi lo
@@ -79,21 +74,20 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   ... | r , e , d , sd | s , q , g , sg
     with liftAlong (realize L) {middle} {second} liftMiddle s (q ∙ p) d sd
   ... | w , k , sk , match , _ =
-    ((r , w) , sym match) , e , (g ⋆⟨ C ⟩ SkewView.Going.awayTransition L k) ,
+    ((r , w) , sym match) , e , (g ⋆⟨ C ⟩ Journey.awayTransition (realize L) k) ,
     combine g _ sg sk
 
-private
-  open import Towers.Examples.Fixtures.TwoFlags
-  exact = compose upper lower
+open import Towers.Examples.Fixtures.TwoFlags
+
 
 -- The last component would identify the intermediate states 00 and 10.
-noExactObservation : SkewView.Coming.ob exact → ⊥
+noExactObservation : Journey.B.ob (observe lower I⋆ observe upper) → ⊥
 -- Project the alleged equality to the first flag.
 noExactObservation z =
   true≢false (sym (cong (λ (x : Category.ob M) → x .fst) (z .snd)))
 
 -- In the opposite direction it would identify 10 and 11.
-noExactRealization : SkewView.Going.ob exact → ⊥
+noExactRealization : Journey.B.ob (realize upper I⋆ realize lower) → ⊥
 -- Project to the second flag instead.
 noExactRealization z =
   true≢false (sym (cong (λ (x : Category.ob M) → x .snd) (z .snd)))

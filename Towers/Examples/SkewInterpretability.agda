@@ -30,9 +30,7 @@ open import Towers.Skew.Base
 open import Towers.Skew.Composition using (module Stack)
 open import Towers.Skew.Interpretability
 open import Towers.Straight.AsSkew using (fromStraight; strongInterpretabilityId; uniqueImmediateObservation→embedding)
-open import Towers.Experiments.Independent.SpotTrip
-open import Towers.Experiments.Independent.Pair using (module FromBridge; reverseSkew)
-open FromBridge
+open import Towers.Appendix.ReturnCosts
 open import Cubical.Functions.Embedding using (isEmbedding→Inj)
 import Towers.Straight.Interpretability as Straight
 
@@ -143,27 +141,24 @@ compositeInterpretable : Interpretability composite
 compositeInterpretable = faithful→ordinary composite compositeFaithful
 
 -- Returning immediately accounts for the incoming slack d.
-readBack : StrongSpotTrip (crossings composite) (correspondence composite) any
+readBack : Report.StrongSpotTrip composite any
 -- Keep the concrete bit fixed and account for d above.
 readBack (y , x , d , _) =
-  (y , y , id , tt) , id , (refl , refl) , d , tt , (((d , id) , id) , refl) , refl , refl
+  (y , y , id , tt) , (((d , id) , id) , refl) , tt , refl , refl
   where id = Category.id Bottom {y}
 
 -- Resuming instead carries out the observation advance on the concrete side.
-resume : StrongSpotTrip (reverseSkew (crossings composite)) (reverseCorrespondence composite) any
+resume : Resume.StrongSpotTrip composite any
 -- Keep the abstract bit fixed and use d below.
 resume (y , x , d , _) =
-  (x , x , id , tt) , id , (refl , refl) , d , tt , (((id , d) , id) , refl) , refl , refl
+  (x , x , id , tt) , (((id , d) , id) , refl) , tt , refl , refl
   where id = Category.id Bottom {x}
 
--- The same composite becomes unambiguous in both directions if we
--- keep the lower witness and its slack. From false, staying at false
--- and setting the flag are now two distinct requests.
-open import Towers.Experiments.Independent.WithSlack using (realizationWithSlack; observationWithSlack; strongWithSlack)
+-- Keep both advances and the lower bridge state. Now even the
+-- two reports at false have distinct records.
+open import Towers.Appendix.RetainingSlack
 
--- With the advances part of the input, both directions are strong.
-embeddingsWithFlagSlack :
-  Straight.StrongInterpretability (realizationWithSlack (crossings layer) (crossings layer) any any) ×
-  Straight.StrongInterpretability (observationWithSlack (crossings layer) (crossings layer) any any)
--- Apply the result for spans retaining slack to the two identity layers.
-embeddingsWithFlagSlack = strongWithSlack (crossings layer) (crossings layer) any any (Straight.strongInterpretabilityId {A = Bottom} , Straight.strongInterpretabilityId {A = Bottom})
+-- The record suffices for runs anywhere in the bridge.
+embeddingsWithFlagSlack : Straight.StrongInterpretability (recorded flags flags)
+-- Only the upper identity layer has to reconstruct a missing state.
+embeddingsWithFlagSlack = strongRecord flags flags (Straight.strongInterpretabilityId {A = Bottom})

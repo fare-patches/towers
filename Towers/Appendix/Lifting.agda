@@ -3,7 +3,7 @@
   and converting between representatives of the same abstract state.
   The two implications need not recover the original choices.
 -}
-module Towers.Experiments.Lifting where
+module Towers.Appendix.Lifting where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma

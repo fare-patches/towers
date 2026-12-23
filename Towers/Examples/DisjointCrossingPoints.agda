@@ -8,8 +8,8 @@
   Going up sets the first flag. Coming down sets the second.
   Compare Examples.ExactComposition.
 
-  These first two spans for the lower layer are independent.
-  They illustrate the danger of checking only the crossings.
+  Both lower crossings separately have fully faithful concrete
+  legs with unique endpoints. Checking them separately misses a fault.
   Even an idle concrete run from realization to observation would
   require an impossible abstract run from 11 to 00.
 
@@ -20,42 +20,29 @@
 module Towers.Examples.DisjointCrossingPoints where
 
 open import Cubical.Foundations.Prelude hiding (lower)
-open import Cubical.Foundations.Equiv using (idEquiv)
+open import Cubical.Foundations.Equiv using (idEquiv; propBiimpl→isEquiv)
 open import Cubical.Data.Sigma
 open import Cubical.HITs.PropositionalTruncation using (∣_∣₁)
 open import Cubical.Data.Sum using (_⊎_; inl; inr)
 open import Cubical.Data.Bool using (true; false; true≢false)
 open import Cubical.Data.Empty using (⊥; isProp⊥)
 import Cubical.HITs.PropositionalTruncation as PT
-open import Cubical.Data.Unit using (Unit; tt)
+open import Cubical.Data.Unit using (Unit; tt; isPropUnit)
 open import Cubical.Categories.Category
 open import Towers.Examples.Fixtures.Events using (Silent)
 open import Towers.Examples.Fixtures.TwoFlags
 open import Towers.Straight.Base
 open import Towers.Test
-open import Towers.Experiments.Independent.Pair
-open import Towers.Appendix.Totality using (TotalCrossability)
-open import Towers.Experiments.Independent.Trips
-open import Towers.Experiments.Independent.BoundedTrips using (returnabilityCompose; BoundsTranslations; boundsTranslationsCompose)
-import Towers.Experiments.Independent.WithSlack as E
+open import Towers.Appendix.Totality
 open import Towers.Straight.Return using (returnableId)
-open import Towers.Straight.Interpretability using (interpretabilityId)
+open import Towers.Straight.Interpretability using (interpretabilityId; StrongInterpretability)
 import Towers.Skew.Base as K
 import Towers.Straight.AsSkew as AsSkew
 import Towers.Skew.Interpretability as I
 open import Towers.Skew.Composition using (module Stack)
 
-open JourneyPair
-
-private
-  -- The upper layer does no work in M. The lower one can represent
-  -- both flag changes by the sole transition of Silent.
-  realizeUpper : TransitionCorrespondence (reverseSkew upper)
-  realizeUpper _ _ h _ = Category.id M {mid} ≡ h
-
-  -- The lower relation accepts any intermediate run between its endpoints.
-  realizeLower : TransitionCorrespondence (reverseSkew lower)
-  realizeLower _ _ _ _ = Unit
+open import Towers.Appendix.ReturnCosts
+open import Cubical.Foundations.HLevels using (isPropΠ; isProp×)
 
 -- Observation can set only the first flag, realization only the second.
 -- The upper layer changes neither flag. The lower layer must
@@ -66,7 +53,7 @@ private
   down {x} {y} _ = x .fst ≡ y .fst
   idle {x} {y} _ = x ≡ y
 
-  module B = BudgetedPair upper lower up down
+  module B = Stack upper lower up down
 
   -- Permit work that splits into an up phase followed by a down phase.
   twoFlags : Test M
@@ -96,25 +83,14 @@ private
   second : M [ mid , (true , true) ]
   second = (λ x → x) , (λ _ → tt)
 
--- The outside request has a realization even though neither flag
--- changes in the upper layer.
-compositeRealization : ∀ o r f → Answer (reverseSkew B.composite)
-  (compositeCorrespondence (reverseSkew lower) (reverseSkew upper) down up
-    realizeLower realizeUpper) o r f
--- Use the identity at 10 between the two advances.
-compositeRealization o r f = tt , Category.id M {mid} , refl , tt
-
--- The upper work is idle. Combining its allowance with up and
--- then down permits the lower layer to set both flags.
-compositeRealizationIsSimple :
-  BoundsTranslations (reverseSkew B.composite)
-    (compositeCorrespondence (reverseSkew lower) (reverseSkew upper) down up
-      realizeLower realizeUpper) silent silent
--- Combine the allowances in execution order, inserting the idle upper run.
-compositeRealizationIsSimple =
-  boundsTranslationsCompose (reverseSkew lower) (reverseSkew upper) down up
-    realizeLower realizeUpper {silent} {idle} {up} {twoFlags} {silent}
-    addIdle allowBoth (λ _ _ _ _ _ _ → tt) (λ _ _ _ _ _ _ → refl)
+-- Returning from 00 to 11 accounts for the two advances even
+-- though the two outside computations have only empty runs.
+compositeRealization : Resume.SpotTrip B.stack silent silent
+-- Use the upper identity and the lower run that sets both flags.
+compositeRealization (l , u , p , _) =
+  (tt , tt , second , refl) ,
+  B.buildConcreteRoundtripViaAbstract p second tt
+    ((p ⋆⟨ M ⟩ Category.id M) ⋆⟨ M ⟩ second) refl , tt , tt
 
 -- Neither individual allowance admits the entire change from 00 to 11.
 neitherAllowanceAlone :
@@ -125,98 +101,75 @@ neitherAllowanceAlone (inr p) = true≢false (sym p)
 
 -- Even an unlimited prefix cannot get from 11 back to 10. Going up
 -- we only encounter 00, which can reach 10 by setting the first flag.
-noUpperCoverage : (S : Test M) → TotalCrossability (observe upper) S → ⊥
+noUpperCoverage : (S : Test M) → TotalObservationReachability upper S → ⊥
 -- Ask for coverage at 11 and inspect the second bit.
 noUpperCoverage S cover with cover (true , true)
 ... | _ , f , _ = f .snd tt
 
--- The lower layer reports only 00. It suffices to get from there
--- to 10. The impossible request to observe 11 never arises.
-observeAll : TotalCrossability (observe B.composite) silent
--- Supply first as the intermediate advance.
-observeAll = totalCrossabilityCompose (observe lower) (observe upper) {silent} {up}
-  (λ _ → tt , tt , tt)
-  (λ _ → tt , first , refl)
+-- Only 00 is reported below, so reaching 10 from 11 never arises.
+observeAll : TotalObservationReachability B.stack silent
+-- Supply first at the only lower report.
+observeAll = totalObservationReachabilityFrom upper lower up down {silent}
+  (λ _ → tt , first , refl) (λ _ → tt , tt , tt)
 
--- Going down we only encounter 10. It can reach 11 by setting the
--- second flag. Requiring this from 00 would exceed the allowance.
-realizeAll : TotalCrossability (realize B.composite) silent
--- Supply second as the intermediate advance.
-realizeAll = totalCrossabilityCompose (realize upper) (realize lower) {silent} {down}
-  (λ _ → tt , tt , tt)
-  (λ _ → tt , second , refl)
+-- Only 10 is requested above. The second flag takes us to 11.
+realizeAll : TotalRealizationReachability B.stack silent
+-- Use the upper point and supply second as intermediate slack.
+realizeAll = totalRealizationReachabilityFrom upper lower up down {silent}
+  (λ _ → tt , tt , tt) (λ _ → tt , second , refl)
 
--- Each side sees the entire concrete computation faithfully.
--- They nevertheless disagree on the meaning of its sole state.
-lowerEmbedded : E.BothLegsFullEmbeddings lower
--- Both concrete projections are identities on Silent.
-lowerEmbedded = ((λ _ _ → idEquiv _ .snd) , (λ _ _ → idEquiv _ .snd)) ,
-  (λ _ _ → idEquiv _ .snd) , (λ _ _ → idEquiv _ .snd)
+private module Lower = K.SkewImplementation lower
 
--- Even with no work requested, reporting 00 after realizing 11
--- would have to clear both flags.
-noInterpretation : (rel : TransitionCorrespondence lower) → (∀ r o f → PT.∥ Answer lower rel r o f ∥₁) → ⊥
--- Extract the forbidden change of the first bit from any answer.
-noInterpretation rel exists = PT.rec isProp⊥ (λ (h , _) → h .fst tt) (exists tt tt tt)
+-- Each crossing alone recovers its state and every run between such states.
+lowerEmbedded : StrongInterpretability Lower.R.inducedSpan ×
+  StrongInterpretability Lower.O.inducedSpan
+-- Both maps on states are identities on Unit. Each endomorphism
+-- of 11 or 00 is equal to the empty run at that point.
+lowerEmbedded =
+  ((λ _ _ → idEquiv _ .snd) , λ _ _ →
+    propBiimpl→isEquiv (isProp× (isPropΠ λ _ → isPropUnit) (isPropΠ λ _ → isPropUnit))
+      isPropUnit (λ _ → Category.id M)) ,
+  ((λ _ _ → idEquiv _ .snd) , λ _ _ →
+    propBiimpl→isEquiv (isProp× (isPropΠ λ _ → isProp⊥) (isPropΠ λ _ → isProp⊥))
+      isPropUnit (λ _ → Category.id M))
 
--- Even arbitrary concrete slack cannot restore observability below.
-noObservability :
-  (rel : TransitionCorrespondence lower) (S : Test Silent) →
-  Observability lower rel S → ⊥
--- Observe the only concrete run. Its explanation would still go from 11 to 00.
-noObservability rel S report with report tt {tt} tt
-... | _ , _ , _ , h , _ = h .fst tt
+-- No interpretation of an idle concrete run can clear both flags.
+noInterpretation : I.WeakInterpretability lower → ⊥
+-- Even a mere lift would have to clear the first flag.
+noInterpretation exists = PT.rec isProp⊥ (λ (h , _) → h .fst tt) (exists tt tt tt)
 
--- Two identity layers on M. The realization slack sets the first
--- flag. After no concrete work, observation sets the second flag.
--- The abstract effect must include both changes.
+-- No continuation can restore observability.
+noObservability : (S : Test Silent) → K.Observability lower S → ⊥
+-- The only observation is still 00.
+noObservability S report with report tt {tt} tt
+... | _ , h , _ = h .fst tt
+
 private
   flags = idImpl M
-  layer = aligned flags
-  module F = BudgetedPair layer layer down up
-
-  reports = alignedCorrespondence flags
-
-  -- Both projections of the identity bridge give the same transition.
-  preserves : (P : Test M) → BoundsTranslations layer reports P P
-  -- Transport the test along the equality of the two projections.
-  preserves P r o h f (g , p , q) pf = subst P (sym p ∙ q) pf
-
-  -- Allow the returning run to set the second bit.
-  setSecond : Observability layer reports down
-  -- Return immediately through the identity bridge.
-  setSecond = returnAtSafePoint layer {reports} {down}
-    (λ _ _ → idEquiv _ .snd)
-    (λ r o f → f , f , refl , refl)
-    (λ r {z} f → (z .fst , true) , ((λ x → x) , (λ _ → tt)) , refl ,
-      ∣ (z .fst , true) , refl ∣₁)
-
-  -- The two returns together can change both bits.
-  bothFlags : Observability F.composite
-    (compositeCorrespondence layer layer down up
-      reports reports) idle
-  bothFlags = returnabilityCompose layer layer down up
-    reports reports {idle}
-    setSecond
-    (alignedReturnability flags {idle} (returnableId M idle refl))
-
-  -- Begin with the first change already recorded as slack.
-  initial : DirectionalSkewView.R.ob F.composite
-  initial = ((((false , false) , mid) , first) , refl)
-
--- The composite report includes the work at both ends.
-bothFlagsReported :
-  let _ , _ , _ , h , _ = bothFlags initial {mid} (Category.id M)
-  in h ≡ (first ⋆⟨ M ⟩ second)
--- Evaluate the chosen returns on the empty request.
-bothFlagsReported = refl
-
-private
   flagImpl = AsSkew.fromStraight flags
-  bridge = Stack.stack flagImpl flagImpl down up
-  -- The identity layer interprets a run by that same run.
+  module F = Stack flagImpl flagImpl down up
+  bridge = F.stack
   readLayer : I.Interpretability flagImpl
   readLayer = interpretabilityId {A = M}
+
+  -- Set the second flag before reporting, leaving the first alone.
+  setSecond : K.Observability flagImpl down
+  setSecond x {z} f = (z .fst , true) , (f .fst , (λ _ → tt)) ,
+    ((λ x → x) , (λ _ → tt)) , refl , refl
+
+  -- The lower observer takes no extra steps.
+  bothFlags : K.Observability bridge idle
+  bothFlags = F.observabilityCompose {idle} setSecond (returnableId M idle refl)
+
+  initial : K.SkewImplementation.R.ob bridge
+  initial = mid , (false , false) , first , refl
+
+-- The chosen observer reports both changes for an idle concrete run.
+bothFlagsReported :
+  let _ , (((h , _) , _) , _) , _ = bothFlags initial {mid} (Category.id M)
+  in h ≡ (first ⋆⟨ M ⟩ second)
+-- Evaluate the observer at the departure carrying the first change.
+bothFlagsReported = refl
 
 -- Suppose each flag records completion of one independent task.
 -- Only the first is done above (10), only the second below (01).
@@ -273,9 +226,8 @@ bothSlackTransitionsObserved = refl
 -- In F the realization slack sets the first flag and the observation
 -- slack the second. The same allowance covers every idle transition.
 bothSlackTransitionsBounded :
-  BoundsTranslations F.composite
-    (compositeCorrespondence layer layer down up reports reports) idle twoFlags
--- Compose the translation bounds, allowing both changes.
-bothSlackTransitionsBounded = boundsTranslationsCompose layer layer down up
-  reports reports {idle} {idle} {up} {twoFlags} {twoFlags}
-  addIdle allowBoth (preserves twoFlags) (preserves idle)
+  Report.BoundsTranslations bridge idle twoFlags
+-- The individual identity layers preserve any test on their runs.
+bothSlackTransitionsBounded = translationsCompose flagImpl flagImpl down up
+  {idle} {idle} {up} {twoFlags} {twoFlags} addIdle allowBoth
+  (λ _ _ _ p → p) (λ _ _ _ p → p)

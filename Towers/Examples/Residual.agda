@@ -25,11 +25,9 @@ import Cubical.Categories.Span.Base as S
 open import Towers.Straight.Base
 open import Towers.Test
 import Towers.Straight as Straight
-open import Towers.Experiments.Independent.SlackImplementation
-open import Towers.Experiments.Independent.Pair
-open import Towers.Experiments.Independent.Trips
-open import Towers.Experiments.Independent.BoundedSpotTrips
-open import Towers.Examples.Fixtures.Residual
+open import Towers.Appendix.SlackSpan using (module Store; Residual; continueAfterSlack)
+open import Towers.Straight.AsSkew using (fromStraight)
+import Towers.Skew.Base as K
 open import Towers.Examples.Fixtures.Chain
 
 private
@@ -65,9 +63,6 @@ private
   slack : M [ b , c ]
   slack = ≤-sucℕ
 
-  -- The representative reached by that extra work.
-  atEnd : Journey.B.ob partial
-  atEnd = (c , tt)
 
 -- We cannot report b itself.
 unobservable : Journey.Origins partial b → ⊥
@@ -79,80 +74,49 @@ unrealizable : Journey.Origins (S.converseSpan partial) b → ⊥
 -- Both legs use the same inclusion.
 unrealizable = unobservable
 
--- Starting at the supplied representative costs nothing in either direction.
-immediate : BoundedSpotTrip (aligned partial) (alignedCorrespondence partial) idle idle
--- Use the straight trip with identity advances on both sides.
-immediate = alignedBoundedSpotTrip partial idle idle refl refl
-
--- Pay for the initial slack exactly once.
-tripBound : near b c
--- Prepend the advance b → c to the immediate trip at c.
-tripBound = spotTripAfterPrefix (aligned partial) {alignedCorrespondence partial}
-  {small} {idle}
-  {small} {idle} (λ {x} {y} {z} f g sf p →
-    subst (near x) p sf)
-  {b} (atEnd , slack , tt) immediate .snd
-
+-- The first request ends at b. The return has already taken us to c.
 private
-  -- An idle prefix consumes none of the allowance.
-  join : ComposableTests {C = M} idle small small
-  -- Identify the two starting positions before applying the bound.
-  join {x} {y} {z} f g p sg = subst (λ w → near w z) (sym p) sg
+  first = finish (a , tt) {b} zero-≤
 
-  -- Reverse the straight implementation to handle both requests in
-  -- the realization direction. The destination of the first request
-  -- can serve as the starting witness of the second.
-  continue = continueAfterSlack (reverseSkew (aligned partial))
-    {alignedCorrespondence (S.converseSpan partial)} {idle} {small} {small}
-    join (alignedReturnability
-      (S.converseSpan partial) {small} finish)
+  -- The next request is precisely the continuation we just performed.
+  -- Its residual leaves the empty run at c on both sides of the square.
+  remaining : Residual M idle {b} {c} {c} (first .snd .snd .fst) slack
+  remaining = c , ≤-refl , ≤-refl , refl , isProp≤ _ _
 
-  -- We request a → b. Recovery contributes b → c.
-  start = continue (a , tt) {a} {b} ≤-refl zero-≤
-    (residualId M idle {a} {b} refl zero-≤)
+  -- Feed only the remaining leg of the square to the implementation.
+  result = continueAfterSlack partial (λ x → x) {idle} {small} {small}
+    (λ {x} {y} {z} _ _ p sg → subst (λ w → near w z) (sym p) sg)
+    (first .fst) (finish (first .fst)) {b} {c} (first .snd .snd .fst) slack remaining
 
-  -- Reuse the destination and overshoot returned by start.
-  -- Both paths already end at c, so both continuations can be empty.
-  result =
-    let nextWitness , _ , overshoot , _ = start
-    in continue nextWitness {b} {c} overshoot slack
-         (c , ≤-refl , ≤-refl , refl , isProp≤ _ _)
-
--- Requesting b → c next requires no further work.
+-- The second request requires no further bridge work.
 secondRequestNeedsNoWork : result .snd .fst ≡ Category.id M {c}
 -- Both continuations are endomorphisms of c in a preorder.
 secondRequestNeedsNoWork = isProp≤ _ _
 
--- A concrete transition to b stores b → c in the observation apex. The
--- opposite switch immediately realizes c and retains precisely this slack.
+-- Now let the implementation retain the overshoot instead of
+-- having the caller calculate how much work remains.
 private
-  -- The small allowance includes every identity.
-  ids : ∀ {x} → small (Category.id M {x})
-  -- No identity has endpoints a and c.
-  ids {a} = tt
-  ids {b} = tt
-  ids {c} = tt
+  module Plan = Store (fromStraight partial) small small
+  module Stored = K.SkewImplementation Plan.stored
 
-  up = alignedCorrespondence partial
-  down = alignedCorrespondence (S.converseSpan partial)
+  -- Start with neither computation ahead.
+  initial : Stored.R.ob
+  initial = a , ((a , tt) , a , ≤-refl , tt) , ≤-refl , refl , refl
 
-  -- Store the continuation in both directions of travel.
-  trips : ExactTrips (aligned partial) small small up down
-  trips = storeBothRecoveries (aligned partial) small small up down
-    (alignedReturnability partial {small} finish , alignedReturnability (S.converseSpan partial) {small} finish)
+  -- Observe a → b and immediately resume without further abstract work.
+  observed = Plan.storeObservation finish initial {b} zero-≤
+  resumed = Plan.storeRealization finish (observed .fst) {c} (Category.id M {c})
 
-  observed = trips .fst (((a , (a , tt)) , ≤-refl) , tt) {b} zero-≤
-  resumed = alignedSpotTripWithSlack (S.converseSpan partial) small small ids
-    (observed .fst)
-
--- Observation at b retains exactly the remaining step to c.
-storedSlack : observed .fst .fst .snd ≡ slack
--- Evaluate the destination chosen by finish.
+-- The stored concrete continuation is precisely b → c.
+storedSlack : observed .fst .snd .snd .fst ≡ slack
+-- Read the advance at the lower interface.
 storedSlack = refl
 
--- Resumption accounts for the very same step.
-resumedTransition : let _ , _ , _ , h , _ = resumed in h ≡ slack
--- Read the transition from the reversed trip.
+-- The continuation is charged once when we resume.
+resumedTransition :
+  Stored.concreteTransition {Stored.observeAt (observed .fst)} {Stored.realizeAt (resumed .fst)}
+    (resumed .snd .fst) ≡ slack
+-- Project the new bridge run, including the incoming advance.
 resumedTransition = refl
 
 -- What if the caller never asks for the work we did in advance?

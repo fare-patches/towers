@@ -38,6 +38,7 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 - [x] [Skew.Base](Towers/Skew/Base.agda)
 - [x] [Skew.Composition](Towers/Skew/Composition.agda)
+- [ ] [Skew.Associativity](Towers/Skew/Associativity.agda) — Regroup three layers and compare the chosen returns.
 
 ### Interpretability
 
@@ -82,39 +83,18 @@ The original core review is complete. Recheck the shared composition proof and t
 - [ ] [Appendix.SlackSpan](Towers/Appendix/SlackSpan.agda) — Include the advance to a crossing point in the span.
 - [ ] [Appendix.Simulation](Towers/Appendix/Simulation.agda) — Compare simulation with exact realization and identify when slack preserves future choices.
 
-### Inserting and removing identity layers
-
-- [ ] [Experiments.SlackIdentity](Towers/Experiments/SlackIdentity.agda) — Optional comparisons with identity layers.
-
-### Lifting and conversion
-
-- [x] [Experiments.Lifting](Towers/Experiments/Lifting.agda)
+- [ ] [Appendix.ReturnCosts](Towers/Appendix/ReturnCosts.agda) — Bound the chosen return or every explanation of a run.
+- [ ] [Appendix.RetainingSlack](Towers/Appendix/RetainingSlack.agda) — Recover the composite run from the lower run and the common future.
+- [ ] [Appendix.SlackIdentity](Towers/Appendix/SlackIdentity.agda) — Insert or forget an identity layer.
+- [x] [Appendix.Lifting](Towers/Appendix/Lifting.agda)
 
 ### Parallel composition
 
-- [ ] [Experiments.Parallel.Base](Towers/Experiments/Parallel/Base.agda)
-- [ ] [Experiments.Parallel.Properties](Towers/Experiments/Parallel/Properties.agda)
-- [x] [Experiments.Parallel](Towers/Experiments/Parallel.agda)
-
-### Independent journeys
-
-These modules allow the two directions to use different bridges.
-Skew implementations and their composition do not depend on them.
-The associativity proof here covers the two independent journeys. Associativity of the composite bridge remains open.
-
-- [ ] [Experiments.Independent.Pair](Towers/Experiments/Independent/Pair.agda)
-- [ ] [Experiments.Independent.Trips](Towers/Experiments/Independent/Trips.agda)
-- [ ] [Experiments.Independent.WithSlack](Towers/Experiments/Independent/WithSlack.agda)
-- [ ] [Experiments.Independent.SpotTrip](Towers/Experiments/Independent/SpotTrip.agda)
-- [ ] [Experiments.Independent.BoundedTrips](Towers/Experiments/Independent/BoundedTrips.agda)
-- [ ] [Experiments.Independent.BoundedSpotTrips](Towers/Experiments/Independent/BoundedSpotTrips.agda)
-- [ ] [Experiments.Independent.SlackImplementation](Towers/Experiments/Independent/SlackImplementation.agda)
-- [ ] [Experiments.Independent.Associativity](Towers/Experiments/Independent/Associativity.agda)
+- [ ] [Experiments.Parallel](Towers/Experiments/Parallel.agda) — Review the definitions and proofs now in the former index.
 
 ### Shared fixtures
 
 - [ ] [Examples.Fixtures.Chain](Towers/Examples/Fixtures/Chain.agda)
-- [ ] [Examples.Fixtures.Residual](Towers/Examples/Fixtures/Residual.agda)
 - [ ] [Examples.Fixtures.Events](Towers/Examples/Fixtures/Events.agda)
 - [ ] [Examples.Fixtures.Return](Towers/Examples/Fixtures/Return.agda)
 - [ ] [Examples.Fixtures.TwoFlags](Towers/Examples/Fixtures/TwoFlags.agda)

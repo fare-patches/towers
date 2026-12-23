@@ -61,7 +61,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C)
   withSlack = restrictedCommaCompose (idSpan A) I S
 
   -- If we are already at a crossing point, we need no advance. This is
-  -- how insertLeft in Experiments.SlackIdentity inserts an identity layer.
+  -- how insertLeft in Appendix.SlackIdentity inserts an identity layer.
   crossHere : (∀ {a} → S (Category.id A {a})) →
     Journey.B.ob I → Journey.B.ob withSlack
   -- Pair x with the identity and its admission by ids.
@@ -167,6 +167,28 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
 open import Cubical.Categories.Span.Cospan using (module CospanMaps)
 open CospanMaps public using (Residual; residualId)
 
+import Towers.Return as Return
+
+module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
+         {R : Type ℓ} (arrive : R → Journey.B.ob I) where
+  open Journey I
+  private module D = Category Away
+
+  -- We already ran p when asked to run f. If they have a common
+  -- future, charge the extra work after f and the cost of returning
+  -- from that future against separate allowances Q and S.
+  continueAfterSlack : {Q S T : Test Away} → ComposableTests {C = Away} Q S T →
+    (x : B.ob) → Return.To.ReturnabilityFrom I arrive S x →
+    {a b : D.ob} (p : Away [ a , awayState x ]) (f : Away [ a , b ]) →
+    Residual Away Q p f →
+    Σ[ y ∈ R ] Σ[ g ∈ B [ x , arrive y ] ] Σ[ extra ∈ Away [ b , awayState (arrive y) ] ]
+      T extra × (p D.⋆ awayTransition g ≡ f D.⋆ extra)
+  -- Run only the remainder g after p, then append the return slack k.
+  continueAfterSlack join x travel p f (_ , g , q , sq , e) with travel g
+  ... | y , h , k , sk , eq =
+    y , h , q D.⋆ k , join q k sq sk ,
+    (cong (p D.⋆_) eq ∙ sym (D.⋆Assoc p g k) ∙ cong (D._⋆ k) e ∙ D.⋆Assoc f q k)
+
 -- A residual reconciles a prior commitment with a new request.
 -- Only advances ending at a represented state can occur in withSlack.
 module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C) (S : Test A) where
@@ -219,3 +241,79 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C) (S : Test A) where
   exact→realizability ids liftAll =
     observeFromLift (converseSpan I) S ids
       (λ x f → liftAll (crossHere I S ids x) f tt*)
+
+-- We can retain both continuations in one bridge. Insert an identity
+-- layer on each side. The upper interface stores the abstract advance
+-- on realization, the lower one the concrete advance on observation.
+-- Neither outside computation has to advance again to cross.
+import Towers.Skew.Base as K
+open import Towers.Skew.Composition using (module Stack)
+open import Towers.Straight.AsSkew using (fromStraight)
+open import Towers.Straight.Return using (returnableId)
+
+module Store {ℓ} {A C : Computation {ℓ}} (I : K.SkewImplementation A C)
+    (P : Test A) (S : Test C) where
+  private
+    module Top = Stack (fromStraight (idSpan A)) I (noSlack A) P
+    module Both = Stack Top.stack (fromStraight (idSpan C)) S (noSlack C)
+
+  -- The outer endpoints name where the caller stopped. The crossing
+  -- points retain the plan for reaching the original interface.
+  stored = Both.stack
+
+  -- Observation consumes no further concrete slack at the outer interface.
+  storeObservation : K.Observability I S → K.Observability stored (noSlack C)
+  -- The lower identity records the request. The original observer
+  -- chooses the continuation that the stack stores at its endpoint.
+  storeObservation obs = Both.observabilityCompose {noSlack C}
+    (Top.observabilityCompose {S} (returnableId A (noSlack A) (refl , refl)) obs)
+    (returnableId C (noSlack C) (refl , refl))
+
+  -- Realization similarly stores the remaining abstract work.
+  storeRealization : K.Realizability I P → K.Realizability stored (noSlack A)
+  -- This time the upper identity accepts the request exactly.
+  storeRealization run = Both.realizabilityCompose {noSlack A}
+    (Top.realizabilityCompose {noSlack A} (returnableId A (noSlack A) (refl , refl)) run)
+    (returnableId C (noSlack C) (refl , refl))
+
+  private
+    module I = K.SkewImplementation I
+
+    -- The outer layer returned after an empty advance e. Move the
+    -- stored continuation k back to the actual end of the request f.
+    unpack : (D : Computation {ℓ}) (T : Test D) {x y z w : Category.ob D}
+      (f : D [ x , y ]) (e : D [ y , z ]) → noSlack D e →
+      (k : D [ z , w ]) → T k → (g : D [ x , w ]) →
+      ((f ⋆⟨ D ⟩ e) ⋆⟨ D ⟩ k) ≡ g →
+      Σ[ d ∈ D [ y , w ] ] T d × (g ≡ f ⋆⟨ D ⟩ d)
+    -- Transport the budget and equation together, then erase the identity.
+    unpack D T f e (p , q) k sk g eq =
+      let d , sd , r = transport (λ i → Σ[ t ∈ D [ p i , _ ] ]
+            T t × (((f ⋆⟨ D ⟩ q i) ⋆⟨ D ⟩ t) ≡ g)) (k , sk , eq)
+      in d , sd , sym r ∙ cong (λ h → h ⋆⟨ D ⟩ d) (Category.⋆IdR D f)
+
+  -- If realization can start without an advance, the stored observer
+  -- suffices to recover an observer with the original concrete budget.
+  recoverObservation : (∀ {x} → P (Category.id A {x})) →
+    K.Observability stored (noSlack C) → K.Observability I S
+  -- The lower roundtrip equation accounts for the original concrete
+  -- run followed by the stored continuation. Keep the inner bridge run.
+  recoverObservation ids obs r f with obs
+    (I.R.concreteState r , (r , I.R.abstractState r , Category.id A , ids) ,
+      Category.id C , refl , refl) f
+  ... | (_ , (o , _) , k , sk) , (((t@(((a , g) , _) , _) , h) , m) , sq) , e , se , eq =
+    let p = Iso.fun (Both.abstractRoundtripViaConcrete (Category.id C) k t h) (m , sq)
+    in o , g , unpack C S f e se k sk (I.concreteTransition g)
+      (cong (λ v → v ⋆⟨ C ⟩ k) (sym eq ∙ sym (Category.⋆IdL C h)) ∙ p)
+
+  -- Dually an empty observation advance lets us recover realizability.
+  recoverRealization : (∀ {x} → S (Category.id C {x})) →
+    K.Realizability stored (noSlack A) → K.Realizability I P
+  -- Use the upper roundtrip equation to recover the abstract continuation.
+  recoverRealization ids run o f with run
+    (I.O.concreteState o , (o , I.O.abstractState o , Category.id A , refl , refl) ,
+      Category.id C , ids) f
+  ... | (_ , (r , _ , k , sk) , _) , ((((((h , g) , m) , sq) , _) , _) , _) , e , se , eq =
+    let p = Iso.fun (Top.concreteRoundtripViaAbstract (Category.id A) k h g) (m , sq)
+    in r , g , unpack A P f e se k sk (I.abstractTransition g)
+      (cong (λ v → v ⋆⟨ A ⟩ k) (sym eq ∙ sym (Category.⋆IdL A h)) ∙ p)

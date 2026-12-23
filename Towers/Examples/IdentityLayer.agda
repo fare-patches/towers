@@ -9,7 +9,7 @@
   crossing point was the unset state, we may have lost it forever.
 
   This obstructs removal by a map of spans and can destroy full
-  faithfulness of both concrete legs. See Experiments.SlackIdentity and
+  faithfulness of both concrete legs. See Appendix.SlackIdentity and
   Examples.SkewInterpretability for the ambiguity of the flag.
 -}
 module Towers.Examples.IdentityLayer where
@@ -27,15 +27,15 @@ open import Cubical.Categories.Span.Map using (SpanMap)
 open import Towers.Examples.Fixtures.Return using (Bottom; Label)
 open import Towers.Straight.Base
 open import Towers.Test
-open import Towers.Experiments.Independent.Pair
 open import Cubical.Categories.Span.Comma using (restrictedCommaCompose)
-open import Towers.Experiments.Independent.BoundedSpotTrips
-open import Towers.Experiments.Independent.Trips
-open import Towers.Experiments.Independent.BoundedTrips
-open import Towers.Experiments.SlackIdentity using (insertRight)
 
 open SpanMap
-open JourneyPair
+open import Towers.Appendix.SlackIdentity using (insertRight)
+open import Towers.Appendix.ReturnCosts
+open import Towers.Skew.Base
+open import Towers.Skew.Composition using (module Stack)
+open import Towers.Straight.AsSkew using (fromStraight)
+open import Towers.Straight.Return using (returnableId)
 
 module FlagLayer where
   any idle : Test Bottom
@@ -43,76 +43,53 @@ module FlagLayer where
   idle {x} {y} _ = x ≡ y
 
   flags = idImpl Bottom
-  layer = aligned flags
-  rel = alignedCorrespondence flags
-  module B = BudgetedPair layer layer any any
-  -- The two identity layers use the same relation in either direction.
-  flagCorrespondence = compositeCorrespondence layer layer any any rel rel
+  layer = fromStraight flags
+  module B = Stack layer layer any any
+  module Both = SkewImplementation B.stack
 
-  -- Start at abstract false and realize concrete true. The middle
-  -- transition sets the flag before any further work is requested.
-  changed : DirectionalSkewView.R.ob B.composite
-  -- Let the intermediate advance set the flag between the layers.
-  changed = (((false , true) , (λ ())) , tt)
+  -- Set the flag while crossing from abstract false to concrete true.
+  changed : Both.R.ob
+  changed = true , false , (λ ()) , tt
 
 open FlagLayer
 
--- Each layer alone meets the idle budget. The composite must allow
--- the flag change already present in the realization witness.
-idleLayer : BoundedSpotTrip layer rel idle idle
--- Use the empty run at the current flag.
-idleLayer = alignedBoundedSpotTrip flags idle idle refl refl
+-- Each constituent alone can return immediately without changing a bit.
+idleLayer : Report.SpotTrip layer idle idle
+-- Take the empty bridge run.
+idleLayer x = x , Category.id Bottom , refl , refl
 
--- An idle abstract report would have to leave false unchanged.
--- The observation starts with a flag already set.
-compositeCannotStayIdle : BoundedSpotTripAt B.composite flagCorrespondence idle idle changed → ⊥
--- After the advance, an idle return would have to clear the flag.
-compositeCannotStayIdle ((((v , o) , u) , _) , d , _ , _ , p , _) =
-  subst Label (sym p) (u (d tt))
+-- No return from changed can report an unchanged abstract bit.
+-- Even the concrete budget is irrelevant.
+compositeCannotStayIdle : Report.SpotTripAt B.stack idle any changed → ⊥
+-- The lower run and observation advance both preserve true.
+-- An idle abstract report would identify that result with false.
+compositeCannotStayIdle ((l , u , d , _) , (((f , g) , _) , _) , p , _) =
+  subst Label (sym p) (d (g tt))
 
-open import Towers.Experiments.Independent.SlackImplementation using (withSlack; correspondenceWithSlack)
-
--- Adding an idle prefix cannot undo a change already recorded inside
--- the original composite.
 private
-  enriched = withSlack B.composite idle idle
-  -- We can retain this mismatch even with an empty outside advance.
-  stillChanged : SkewView.Going.ob enriched
-  stillChanged = (((false , changed) , Category.id Bottom) , refl)
+  -- A layer that reports the entire input can return with no further work.
+  copy : (P : Test Bottom) → Report.BoundedTrips layer P P idle
+  copy P x {z} f pf = (z , f , Category.id Bottom , refl , refl) , pf
 
--- The abstract report must still include the original flag change.
-slackCannotStayIdle : BoundedSpotTripAt enriched
-  (correspondenceWithSlack B.composite idle idle flagCorrespondence)
-  idle (noSlack Bottom) stillChanged → ⊥
--- Carry evidence of true through d, k and u. The idle report would
--- transport it back to false.
-slackCannotStayIdle ((((_ , (((v , o) , u) , _)) , k) , _) , d , _ , _ , p , _) =
-  subst Label (sym p) (u (k (d tt)))
+  -- Allow the incoming advance in the output budget. Either direction
+  -- can then return without additional work on the side we just left.
+  report : Report.BoundedTrips B.stack idle any idle
+  report = reportCompose layer layer any any {idle} {idle} {idle} {any} {any}
+    (λ _ _ _ _ → tt) (λ x {z} f p → (z , f , Category.id Bottom , tt , refl) , p)
+    (copy idle)
 
--- Allow the incoming slack in the output budget and the same two
--- layers work for every realization witness.
-private
-  outer middle : TripBudget Bottom
-  outer = budget idle any idle
-  middle = budget any idle any
+  resume : Resume.BoundedTrips B.stack idle any idle
+  resume = resumeCompose layer layer any any {idle} {idle} {idle} {any} {any}
+    (λ _ _ _ _ → tt) (copy idle)
+    (λ x {z} f p → (z , f , Category.id Bottom , tt , refl) , p)
 
-  innerTrip = boundedReturnabilityId Bottom any any tt
-  outerTrip = boundedReturnabilityId Bottom idle idle refl
-
-  -- Allow the intermediate flag to change on either return.
-  both : BoundedTrips B.composite flagCorrespondence flagCorrespondence outer outer
-  -- Compose each direction with the more permissive inner budget.
-  both = boundedTripsCompose layer layer rel rel rel rel
-    outer middle middle outer (λ _ _ _ _ → tt) (λ _ _ _ _ → tt)
-    (innerTrip , outerTrip) (outerTrip , innerTrip)
-
--- The resulting immediate trips may account for a flag change.
+-- Immediately switching back can account for the whole flag change.
 bothReturnsAllowFlagChange :
-  BoundedSpotTrips B.composite flagCorrespondence flagCorrespondence any idle any idle
--- Specialize both return guarantees to empty incoming runs.
+  Report.SpotTrip B.stack any idle × Resume.SpotTrip B.stack any idle
+-- Apply each guarantee to the empty request.
 bothReturnsAllowFlagChange =
-  trips→spotTrips B.composite flagCorrespondence flagCorrespondence
-  outer outer refl refl both
+  Report.immediate B.stack {idle} {idle} {any} refl report ,
+  Resume.immediate B.stack {idle} {idle} {any} refl resume
 
 -- A right unit J would have to reproduce the identity span. In
 -- particular, some witness would end at true. Its incoming slack can
@@ -146,20 +123,18 @@ private
   fixed : Bridge Bottom Bottom
   fixed = S.span Bottom (𝟙⟨ Bottom ⟩) (Constant Bottom Bottom false)
 
-  module F = BudgetedPair (aligned fixed) layer any any
+  module F = Stack (fromStraight fixed) layer any any
 
   -- The intermediate advance sets the flag beyond the upper image.
-  escaped : DirectionalSkewView.R.ob F.composite
-  escaped = (((false , true) , (λ ())) , tt)
+  escaped : SkewImplementation.R.ob F.stack
+  escaped = true , false , (λ ()) , tt
 
 -- Before stacking, we can return immediately.
-fixedReturns : BoundedSpotTrip (aligned fixed) (alignedCorrespondence fixed) any any
--- Take the empty trip of the straight span.
-fixedReturns = alignedBoundedSpotTrip fixed any any tt tt
+fixedReturns : Report.SpotTrip (fromStraight fixed) any any
+-- Take the empty bridge run at each flag.
+fixedReturns x = x , Category.id Bottom , tt , tt
 
--- After stacking, no choice of correspondence restores a return.
-noReturnAfterEscape : (rel : TransitionCorrespondence F.composite) →
-  BoundedSpotTripAt F.composite rel any any escaped → ⊥
--- Both the continuation d and the crossing u preserve a set bit.
--- Together they would have to clear it.
-noReturnAfterEscape rel ((((v , o) , u) , _) , d , _) = u (d tt)
+-- After stacking, even unlimited slack cannot get back to false.
+noReturnAfterEscape : Report.SpotTripAt F.stack any any escaped → ⊥
+-- The lower run d and the observation advance u would have to clear the bit.
+noReturnAfterEscape ((v , o , u , _) , (((_ , d) , _) , _) , _) = u (d tt)
