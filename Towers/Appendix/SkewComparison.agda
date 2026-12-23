@@ -1,6 +1,6 @@
 {-
   When can we turn a particular skew roundtrip into a run of
-  the regular composite U I⋆ L?
+  the straight composite U I⋆ L?
 
   Call a bridge state exact when the two layers agree on the
   middle state, with the equality supplied as part of the data.
@@ -29,7 +29,8 @@ open import Towers.Straight.Base
 open import Towers.Test
 open import Towers.Straight.Observability using (Observability)
 open import Towers.Straight.Realizability using (StrongRealizability)
-open import Towers.Skew.Base using (fromSimple; SkewImplementation)
+open import Towers.Skew.Base using (SkewImplementation)
+open import Towers.Straight.AsSkew using (fromStraight)
 open import Towers.Skew.Composition using (module Stack)
 
 open Category hiding (_⋆_)
@@ -43,7 +44,7 @@ module Exact {ℓ} {A M C : Computation {ℓ}}
     module U = StraightImplementation U
     module L = StraightImplementation L
     module D = StraightImplementation (U I⋆ L)
-    module K = Stack (fromSimple U) (fromSimple L) (anyTransition M) (anyTransition M)
+    module K = Stack (fromStraight U) (fromStraight L) (anyTransition M) (anyTransition M)
     module S = SkewImplementation K.stack
     open Category M using (_⋆_)
     at : ∀ {a b} → a ≡ b → M [ a , b ]
@@ -110,7 +111,7 @@ module Exact {ℓ} {A M C : Computation {ℓ}}
 
   -- Observe the overshoot above. The new observation slack must
   -- pass the lower layer's exact realization test. The resulting
-  -- regular run extends the given run on both sides of the bridge.
+  -- straight run extends the given run on both sides of the bridge.
   completeRealization : {P T : Test M} {Q : Test C} →
     MiddleCompatible {M = M} P T → Observability U P → StrongRealizability L T Q →
     (x : D.B.ob) (r : S.RealizationPoint) →

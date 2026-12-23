@@ -175,15 +175,20 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C) (S : Test A) where
   open Bridge I
   private module A = Category A
 
-  HasResiduals : Type ℓ
-  HasResiduals = (x : B.ob) {a b : A.ob} (p : A [ a , abstractState x ]) →
-    S p → (f : A [ a , b ]) → Residual A S p f
+  -- S bounds the advance already made. Q bounds the
+  -- remaining advance after honoring the new request.
+  HasResiduals : Test A → Type ℓ
+  HasResiduals Q = (x : B.ob) {a b : A.ob} (p : A [ a , abstractState x ]) →
+    S p → (f : A [ a , b ]) → Residual A Q p f
 
   -- Start with the advance p. Realize the remaining work g.
   -- The overshoot q allowed by the residual and the extra work k
   -- taken by the implementation must together fit the next allowance.
-  realizeAfterSlack : ClosureUnderComposition {C = A} S → HasResiduals →
-    Realizability I S → StrongRealizabilityForAllTransitions (withSlack I S)
+  -- For example, withinCompose lets q cost up to 30 steps and k up
+  -- to 70 when each new crossing point may carry up to 100 steps.
+  realizeAfterSlack : {Q K : Test A} →
+    ComposableTests {C = A} Q K S → HasResiduals Q →
+    Realizability I K → StrongRealizabilityForAllTransitions (withSlack I S)
   realizeAfterSlack join residual run (((a , x) , p) , sp) {b} f _
     with residual x p sp f
   ... | z , g , q , sq , square with run x g
@@ -194,7 +199,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C) (S : Test A) where
 
   -- Conversely, the square of any exact lift supplies a residual.
   -- This direction needs no closure law on the budget.
-  exact→residuals : StrongRealizabilityForAllTransitions (withSlack I S) → HasResiduals
+  exact→residuals : StrongRealizabilityForAllTransitions (withSlack I S) → HasResiduals S
   exact→residuals liftAll x {a} {b} p sp f
     with liftAll (((a , x) , p) , sp) {b} f tt*
   ... | (((w , y) , q) , sq) , ((h , u) , square) , _ , e , r =
@@ -202,8 +207,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C) (S : Test A) where
       (λ i → e i , r i) (abstractState y , abstractTransition u , q , sq , square)
 
   -- If doing nothing is allowed, start with an empty advance to
-  -- recover ordinary realizability. Together with exact→residuals
-  -- this gives the converse of realizeAfterSlack for such tests.
+  -- recover realizability with the whole budget S. An exact lift
+  -- need not tell us how to divide that budget between q and k.
   exact→realizability : (∀ {a} → S (A.id {a})) →
     StrongRealizabilityForAllTransitions (withSlack I S) → Realizability I S
   exact→realizability ids liftAll =

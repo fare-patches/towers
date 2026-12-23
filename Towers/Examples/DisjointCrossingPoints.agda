@@ -44,6 +44,7 @@ import Towers.Experiments.Independent.WithSlack as E
 open import Towers.Straight.Return using (returnableId)
 open import Towers.Straight.Interpretability using (interpretabilityId)
 import Towers.Skew.Base as K
+import Towers.Straight.AsSkew as AsSkew
 import Towers.Skew.Interpretability as I
 open import Towers.Skew.Composition using (module Stack)
 
@@ -185,9 +186,9 @@ bothFlagsReported :
 bothFlagsReported = refl
 
 private
-  flagImpl = K.fromSimple flags
+  flagImpl = AsSkew.fromStraight flags
   bridge = Stack.stack flagImpl flagImpl down up
-  readLayer = I.bridgeInterpretability flagImpl (interpretabilityId {A = M})
+  readLayer = AsSkew.bridgeInterpretability flagImpl (interpretabilityId {A = M})
 
 -- Suppose each flag records completion of one independent task.
 -- Only the first is done above (10), only the second below (01).

@@ -8,7 +8,7 @@
   could reach. The corresponding question for realization is whether
   we can start from any abstract state.
 
-  For a straight implementation I, use fromSimple I.
+  For a straight implementation I, use fromStraight I.
 -}
 module Towers.Appendix.Totality where
 

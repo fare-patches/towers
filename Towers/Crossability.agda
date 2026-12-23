@@ -2,7 +2,7 @@
   Can we carry out a request made at Home by doing the work Away?
 
   A crossing point is a place where we can switch computations.
-  It generalizes the familiar safe point of a simple implementation.
+  It generalizes the familiar safe point of a straight implementation.
   The usual notion of a safe point assumes that the two computations
   synchronize there. The same bridge state pairs a concrete state with
   its abstract meaning, whether we observe the machine or resume it.

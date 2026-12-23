@@ -18,7 +18,7 @@ open import Cubical.Data.Nat.Order using (_≤_)
 open import Cubical.Data.Sum using (_⊎_; inl; inr)
 open import Cubical.Categories.Category
 open import Towers.Straight.Base
-open import Towers.Skew.Base using (fromSimple)
+open import Towers.Straight.AsSkew using (fromStraight)
 open import Towers.Skew.Liveness using (SkewBoundedLiveness)
 open import Towers.Progress.Base using (Progress)
 open import Towers.Progress.Measure
@@ -51,8 +51,8 @@ module _ {ℓ} where
   module _ {A C : Computation {ℓ}} (I : StraightImplementation A C) where
     open Bridge I
 
-    -- In a simple bridge both endpoints range over all bridge states.
-    BoundedLiveness = SkewBoundedLiveness (fromSimple I)
+    -- In a straight bridge both endpoints range over all bridge states.
+    BoundedLiveness = SkewBoundedLiveness (fromStraight I)
 
     -- A bound for each demanded abstract threshold. Thresholds can
     -- come from lengths or from factorization counts.

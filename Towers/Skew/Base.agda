@@ -1,7 +1,7 @@
 {-
-  Skew implementations generalize simple implementations.
+  Skew implementations generalize straight implementations.
 
-  In a simple implementation, the two computations synchronize at
+  In a straight implementation, the two computations synchronize at
   safe points where the same correspondence serves both directions.
   A skew implementation allows two coherent relations, one for
   observation and one for realization. Each allows forward-only
@@ -73,14 +73,6 @@ record SkewImplementation {ℓ} (A C : Computation {ℓ}) : Type (ℓ-suc ℓ) w
   observe = converseSpan O.inducedSpan
 
 open SkewImplementation public using (realize; observe)
-
--- Every state of a simple bridge serves both purposes.
-fromSimple : ∀ {ℓ} {A C : Computation {ℓ}} → Bridge A C → SkewImplementation A C
-fromSimple I .SkewImplementation.bridgeSpan = I
-fromSimple I .SkewImplementation.RealizationPoint = Bridge.B.ob I
-fromSimple I .SkewImplementation.ObservationPoint = Bridge.B.ob I
-fromSimple I .SkewImplementation.realizeAt x = x
-fromSimple I .SkewImplementation.observeAt x = x
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I

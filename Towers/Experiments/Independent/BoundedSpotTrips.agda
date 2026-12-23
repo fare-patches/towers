@@ -12,7 +12,7 @@
   BoundedSpotTrip asks for one way back within both bounds.
   BoundedSpotTrips asks for this in each direction. If both input
   tests admit the identity, trips→spotTrips specializes BoundedTrips
-  to these two requests. An aligned implementation can simply reuse
+  to these two requests. A straight implementation can simply reuse
   the departure witness when both bounds admit doing nothing.
 
   Stacking two layers can break the same bounds. Even an immediate
@@ -99,7 +99,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C) where
   alignedBoundedSpotTrip P S idsA idsC x = x , Category.id C , idsC ,
     Category.id A , idsA , V.B.id , Functor.F-id V.awayLeg , Functor.F-id V.homeLeg
 
-  -- An aligned implementation can also leave Away untouched.
+  -- A straight implementation can also leave Away untouched.
   alignedStrongSpotTrip : (Q : Test A) → (∀ {x} → Q (Category.id A {x})) →
     StrongSpotTrip (aligned I) (alignedCorrespondence I) Q
   alignedStrongSpotTrip Q ids =

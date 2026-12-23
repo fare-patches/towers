@@ -27,17 +27,18 @@ open import Towers.Test
 open import Towers.Skew.Base
 open import Towers.Skew.Composition using (module Stack)
 open import Towers.Skew.Interpretability
+open import Towers.Straight.AsSkew using (fromStraight; strongInterpretabilityId)
 open import Towers.Experiments.Independent.SpotTrip
 open import Towers.Experiments.Independent.Pair using (module FromBridge; reverseSkew)
 open FromBridge
 open import Cubical.Functions.Embedding using (isEmbedding→Inj)
-import Towers.Straight.Interpretability as Ordinary
+import Towers.Straight.Interpretability as Straight
 
 private
   any : Test Bottom
   any _ = Unit
   flags = idImpl Bottom
-  layer = fromSimple flags
+  layer = fromStraight flags
   composite = Stack.stack layer layer any any
   open SkewImplementation composite using (R; O)
 
@@ -122,6 +123,6 @@ resume (y , x , d , _) =
 open import Towers.Experiments.Independent.WithSlack using (realizationWithSlack; observationWithSlack; strongWithSlack)
 
 embeddingsWithFlagSlack :
-  Ordinary.StrongInterpretability (realizationWithSlack (crossings layer) (crossings layer) any any) ×
-  Ordinary.StrongInterpretability (observationWithSlack (crossings layer) (crossings layer) any any)
-embeddingsWithFlagSlack = strongWithSlack (crossings layer) (crossings layer) any any (Ordinary.strongInterpretabilityId {A = Bottom} , Ordinary.strongInterpretabilityId {A = Bottom})
+  Straight.StrongInterpretability (realizationWithSlack (crossings layer) (crossings layer) any any) ×
+  Straight.StrongInterpretability (observationWithSlack (crossings layer) (crossings layer) any any)
+embeddingsWithFlagSlack = strongWithSlack (crossings layer) (crossings layer) any any (Straight.strongInterpretabilityId {A = Bottom} , Straight.strongInterpretabilityId {A = Bottom})

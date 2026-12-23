@@ -28,7 +28,7 @@ open import Cubical.HITs.PropositionalTruncation as PT using (∥_∥₁)
 open import Towers.Bridge
 open import Towers.Straight.Realizability using
   (StrongRealizabilityForAllTransitions; Realization; Realizability)
-open import Towers.Test using (anyTransition; Test; ClosureUnderComposition)
+open import Towers.Test using (anyTransition; Test; ComposableTests)
 open import Towers.Appendix.SlackSpan using (withSlack; HasResiduals; realizeAfterSlack)
 
 -- Label each transition by what the observer can distinguish.
@@ -107,16 +107,32 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
          (S : Test A) {E : Type ℓ} (a : Effect A E) (c : Effect C E) where
   private module A = Category A
 
-  simulateAfterSlack :
+  simulateAfterSlack : {Q K : Test A} →
     (∀ {x y z} (p : A [ x , y ]) (g : A [ y , z ]) → S p → a (p A.⋆ g) ≡ a g) →
     (∀ {x y z} (f : A [ x , y ]) (q : A [ y , z ]) → S q → a (f A.⋆ q) ≡ a f) →
-    PreservesEffects I a c → ClosureUnderComposition {C = A} S →
-    HasResiduals I S → Realizability I S → SplitSimulation (withSlack I S) a c
-  simulateAfterSlack before after same join residual run =
+    PreservesEffects I a c → ComposableTests {C = A} Q K S →
+    HasResiduals I S Q → Realizability I K → SplitSimulation (withSlack I S) a c
+  simulateAfterSlack {Q} {K} before after same join residual run =
     exact→splitSimulation (withSlack I S) a c (λ {x} {y} → silent {x} {y})
-      (realizeAfterSlack I S join residual run)
+      (realizeAfterSlack I S {Q} {K} join residual run)
     where
     silent : PreservesEffects (withSlack I S) a c
     silent {(((_ , x) , p) , sp)} {(((_ , y) , q) , sq)} ((f , u) , square) =
       sym (after f q sq) ∙ sym (cong (λ h → a h) square) ∙
       before p (Bridge.abstractTransition I {x} {y} u) sp ∙ same u
+
+  -- An arbitrary label on a run may depend on how the run starts
+  -- or ends. When effects combine under sequencing, it suffices
+  -- to show once that allowed slack contributes the empty effect.
+  simulateAfterSilentSlack : {Q K : Test A} →
+    (_⊕_ : E → E → E) (empty : E) →
+    (∀ e → empty ⊕ e ≡ e) → (∀ e → e ⊕ empty ≡ e) →
+    (∀ {x y z} (f : A [ x , y ]) (g : A [ y , z ]) →
+      a (f A.⋆ g) ≡ (a f ⊕ a g)) →
+    (∀ {x y} (p : A [ x , y ]) → S p → a p ≡ empty) →
+    PreservesEffects I a c → ComposableTests {C = A} Q K S →
+    HasResiduals I S Q → Realizability I K → SplitSimulation (withSlack I S) a c
+  simulateAfterSilentSlack {Q} {K} _⊕_ empty left right combine silent =
+    simulateAfterSlack {Q} {K}
+      (λ p g sp → combine p g ∙ cong (_⊕ a g) (silent p sp) ∙ left _)
+      (λ f q sq → combine f q ∙ cong (a f ⊕_) (silent q sq) ∙ right _)

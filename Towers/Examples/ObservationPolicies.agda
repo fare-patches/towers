@@ -34,9 +34,10 @@ open import Towers.Skew.Base
 open import Towers.Appendix.Totality using (TotalObservationReachability)
 import Towers.Skew.Composition as C
 open import Towers.Skew.Interpretability
+open import Towers.Straight.AsSkew using (fromStraight; strongInterpretabilityId)
 
 private
-  layer = fromSimple (idImpl Bottom)
+  layer = fromStraight (idImpl Bottom)
   strongLayer = strongInterpretabilityId Bottom
 
   -- Here a transition is determined by its endpoints. Thus we can

@@ -16,9 +16,8 @@
 module Towers.Skew.Interpretability where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Foundations.Equiv using (isEquiv; fiber; _≃_; idEquiv)
+open import Cubical.Foundations.Equiv using (isEquiv; fiber)
 open import Cubical.Foundations.HLevels using (isContrΣ; isContrRetract)
-open import Cubical.Functions.Embedding using (isEmbedding; isEmbedding-∘)
 open import Cubical.Foundations.Isomorphism using (Iso)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
@@ -29,7 +28,6 @@ open import Towers.Test public using (noSlack)
 open import Towers.Skew.Base
 open import Towers.Skew.Composition using (module Stack)
 open import Towers.Skew.Interpretability.Strong public
-import Towers.Straight.Interpretability.Base as Ordinary
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I
@@ -84,50 +82,6 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 
   faithful→ordinary : FaithfulInterpretability I → Interpretability
   faithful→ordinary ff = split→ordinary (faithful→split ff)
-
-  -- A guarantee for every bridge transition applies in particular from R to O.
-  bridgeWeakInterpretability : Ordinary.WeakInterpretability bridgeSpan → WeakInterpretability
-  bridgeWeakInterpretability ok r o = ok (realizeAt r) (observeAt o)
-
-  bridgeInterpretability : Ordinary.Interpretability bridgeSpan → Interpretability
-  bridgeInterpretability (exists , agree) = bridgeWeakInterpretability exists ,
-    λ {r} {o} → agree {realizeAt r} {observeAt o}
-
-  bridgeSplitWeakInterpretability : Ordinary.SplitWeakInterpretability bridgeSpan → SplitWeakInterpretability
-  bridgeSplitWeakInterpretability choose r o = choose (realizeAt r) (observeAt o)
-
-  bridgeSplitInterpretability : Ordinary.SplitInterpretability bridgeSpan → SplitInterpretability
-  bridgeSplitInterpretability (choose , agree) = bridgeSplitWeakInterpretability choose ,
-    λ {r} {o} → agree {realizeAt r} {observeAt o}
-
-  bridgeFaithfulInterpretability : Ordinary.FaithfulInterpretability bridgeSpan → FaithfulInterpretability I
-  bridgeFaithfulInterpretability ok r o = ok (realizeAt r) (observeAt o)
-
-  -- Only observation points need unique names. We supply the
-  -- realization point even when several lead to the same machine state.
-  bridgeStrongInterpretability :
-    Ordinary.StrongInterpretability bridgeSpan → isEmbedding observeAt →
-    StrongInterpretability I (noSlack C)
-  bridgeStrongInterpretability (emb , ff) o =
-    uniqueImmediateObservation I (isEmbedding-∘ {f = concreteState} {h = observeAt} emb o) ,
-    bridgeFaithfulInterpretability ff
-
--- When R and O both use all of B, these definitions agree directly.
-module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C) where
-  simpleWeakInterpretability : Ordinary.WeakInterpretability I ≃ WeakInterpretability (fromSimple I)
-  simpleWeakInterpretability = idEquiv _
-
-  simpleSplitWeakInterpretability : Ordinary.SplitWeakInterpretability I ≃ SplitWeakInterpretability (fromSimple I)
-  simpleSplitWeakInterpretability = idEquiv _
-
-  simpleSplitInterpretability : Ordinary.SplitInterpretability I ≃ SplitInterpretability (fromSimple I)
-  simpleSplitInterpretability = idEquiv _
-
-  simpleInterpretability : Ordinary.Interpretability I ≃ Interpretability (fromSimple I)
-  simpleInterpretability = idEquiv _
-
-  simpleFaithfulInterpretability : Ordinary.FaithfulInterpretability I ≃ FaithfulInterpretability (fromSimple I)
-  simpleFaithfulInterpretability = idEquiv _
 
 module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
          (L : SkewImplementation M C) (up down : Test M) where

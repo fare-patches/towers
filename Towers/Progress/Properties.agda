@@ -74,7 +74,7 @@ module _ {ℓ} where
     ... | trip@(o , _ , k , _ , _) =
       trip , (λ p → stop (_ , k , p)) , agree o (haltedAfter C DC k stop)
 
-    -- The ordinary bridge laws suffice even if the machine halted
+    -- The bridge laws suffice even if the machine halted
     -- somewhere we could not cross.
     runningPreservation→haltedSoundness : {S : Test C} → Skew.Observability I S →
       OnBridge.ProgressPreservation → OnBridge.RunningPreservation → HaltedSoundness S

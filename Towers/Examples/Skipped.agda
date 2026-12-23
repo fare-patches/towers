@@ -79,14 +79,14 @@ fails live with live (((a , tt) , false) , refl) {false} {true}
 -- The lower layer skips b on its way to c. The bridge can
 -- retain the suffix b → c even though the upper layer has no
 -- observation at c and we require observations to synchronize.
-open import Towers.Skew.Base using (fromSimple)
+open import Towers.Straight.AsSkew using (fromStraight)
 open import Towers.Skew.Composition using (module Stack)
 
 private
   same : Test M
   same {x} {y} _ = x ≡ y
-  module K = Stack (fromSimple upper) (fromSimple lower) same same
+  module K = Stack (fromStraight upper) (fromStraight lower) same same
 
 skewBound : SkewBoundedLiveness K.stack P R
-skewBound = stackBoundedLiveness (fromSimple upper) (fromSimple lower)
+skewBound = stackBoundedLiveness (fromStraight upper) (fromStraight lower)
   same same P Q R hi lo

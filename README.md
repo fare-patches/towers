@@ -8,7 +8,7 @@ It builds on [Cubical with spans and comma categories](https://github.com/fare-p
 This repository was developed with the help of GPT 6.3 Astra with reviews by Claude Opus 5.5.
 I had fully reviewed an earlier simpler version of the repository
 (at 0e4d7bd6d43c0951881932f6cced9ae26dd97f8c, PR #1) that only contained
-the ordinary implementations, not the skew implementations.
+the straight implementations, not the skew implementations.
 Since then, my clankers have significantly refactored the repository, and
 though I spent days refining what the formalization should or shouldn't be like,
 there is still much to clean up the slop.

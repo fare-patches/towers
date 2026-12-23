@@ -117,7 +117,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C)
     recoverReturnability I P S up idA obs ,
     recoverReturnability (reverseSkew I) S P down idC real
 
--- An aligned implementation can reuse the departure witness.
+-- A straight implementation can reuse the departure witness.
 -- Its original spot trip costs nothing, so P alone suffices.
 module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
          (P : Test Home) (S : Test Away) where

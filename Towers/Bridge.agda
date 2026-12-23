@@ -10,11 +10,19 @@
 module Towers.Bridge where
 
 open import Cubical.Foundations.Prelude
+open import Cubical.Data.Sigma using (_×_)
+open import Cubical.Functions.Embedding using (isEmbedding)
+open import Cubical.Categories.Functor.Base using (Functor)
 open import Towers.Journey public
 
 module _ {ℓ} where
   Bridge : Computation {ℓ} → Computation {ℓ} → Type (ℓ-suc ℓ)
   Bridge = Journey
+
+  -- A full embedding also lets us recover each state known to be in
+  -- the image of the functor.
+  FullEmbedding : {A C : Computation {ℓ}} → Functor A C → Type ℓ
+  FullEmbedding F = isEmbedding (Functor.F-ob F) × Functor.isFullyFaithful F
 
   module Bridge {A C : Computation {ℓ}} (I : Bridge A C) where
     -- A realization of a supplies a bridge state over a and thereby

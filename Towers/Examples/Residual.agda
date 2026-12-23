@@ -26,7 +26,7 @@ open import Cubical.Categories.Instances.FullSubcategory
 import Cubical.Categories.Span.Base as S
 open import Towers.Straight.Base
 open import Towers.Test
-import Towers.Straight.Observability as Aligned
+import Towers.Straight as Straight
 open import Towers.Experiments.Independent.SlackImplementation
 open import Towers.Experiments.Independent.Pair
 open import Towers.Experiments.Independent.Trips
@@ -52,7 +52,7 @@ private
   idle {x} {y} _ = x ≡ y
   small {x} {y} _ = near x y
 
-  finish : Aligned.Observability partial small
+  finish : Straight.Observability partial small
   finish x {a} f = (a , tt) , f , ≤-refl , tt , isProp≤ _ _
   finish x {b} f =
     (c , tt) , ≤-trans f ≤-sucℕ , ≤-sucℕ , tt , isProp≤ _ _
@@ -86,7 +86,7 @@ private
   join : ComposableTests {C = M} idle small small
   join {x} {y} {z} f g p sg = subst (λ w → near w z) (sym p) sg
 
-  -- Reverse the aligned implementation to handle both requests in
+  -- Reverse the straight implementation to handle both requests in
   -- the realization direction. The destination of the first request
   -- can serve as the starting witness of the second.
   continue = continueAfterSlack (reverseSkew (aligned partial))
@@ -142,7 +142,6 @@ module AccumulatingSlack where
   open import Cubical.Data.Nat using (ℕ; zero; suc; _+_; +-assoc; +-zero; +-comm; +-suc; isSetℕ)
   import Towers.Appendix.SlackSpan as Slack
   open import Towers.Appendix.Simulation
-  import Towers.Straight.Realizability as Straight
 
   -- A run records the counts of A and B, in either order.
   jobs : Computation {ℓ-zero}
@@ -163,7 +162,7 @@ module AccumulatingSlack where
   private module L = Bridge layer
 
   -- Leave the previous advance p outstanding and do the requested f.
-  commute : Slack.HasResiduals (idImpl jobs) silent
+  commute : Slack.HasResiduals (idImpl jobs) silent silent
   commute _ (i , j) sp (m , n) =
     tt , (m , n) , (i , j) , sp , ΣPathP (+-comm i m , +-comm j n)
 
@@ -175,9 +174,8 @@ module AccumulatingSlack where
   countA f = f .fst
 
   forward : SplitSimulation layer countA countA
-  forward = simulateAfterSlack (idImpl jobs) silent countA countA
-    (λ p g sp → cong (_+ g .fst) sp)
-    (λ f q sq → cong (f .fst +_) sq ∙ +-zero _)
+  forward = simulateAfterSilentSlack (idImpl jobs) silent countA countA {silent} {silent}
+    _+_ 0 (λ _ → refl) +-zero (λ _ _ → refl) (λ _ sp → sp)
     (λ _ → refl) (λ p q sp sq → cong₂ _+_ sp sq) commute runAhead
 
   -- Every machine move also has a match. Even asking for both

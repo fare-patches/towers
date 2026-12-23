@@ -94,7 +94,7 @@ module _ (X : Computation {ℓ-suc ℓ-zero}) (x : Category.ob X) where
 import Towers.Skew.Base as Skew
 import Towers.Skew.Interpretability.Strong as Strong
 open import Towers.Test using (noSlack)
-open import Towers.Straight.Interpretability using (FullEmbedding)
+open import Towers.Bridge using (FullEmbedding)
 open import Cubical.Foundations.Equiv using (isEquiv)
 
 module _ (X : Computation {ℓ-suc ℓ-zero}) (x : Category.ob X) where

@@ -3,7 +3,7 @@
 ## Entry points
 
 * [`StraightImplementation A C`](Towers/Straight/Base.agda)
-  a simple notion of Implementation of an **abstract** computation `A` (notionally above)
+  implements an **abstract** computation `A` (notionally above)
   using a **concrete** computation `C` (notionally below), encoded as a single span of functors
   for both observations (going up) and realizations (going down),
   with a **bridge** `B` in the middle as the apex of the span.
@@ -23,10 +23,10 @@ and [module guidelines](https://github.com/agda/cubical/blob/cd2edd6d92eab909f2d
   its objects **states** and its morphisms **transitions**. Use **transition**
   even for a composite. Distinct sequences can have the same composite.
 * Call a state where we can switch levels a **safe point** when you can reversibly
-  observe things both ways (in the simple implementation paradigm), but **crossing point**
+  observe things both ways (in the straight implementation paradigm), but **crossing point**
   in general in the skew implementation paradigm where there is no such reversibility.
-  **observation point** and **realization point** if the bridge
-  the distinction matters. A witness relates states at the two levels.
+  Use **observation point** and **realization point** when the distinction matters.
+  A witness relates states at the two levels.
 * Use camelCase. CapitalizeTypes, start terms and lemmas with lowercase,
   and prefix propositional properties with `is`. For existence properties,
   distinguish mere existence (`isTotal`) from choices (`SplitTotal`).

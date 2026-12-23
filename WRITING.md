@@ -92,12 +92,12 @@ For a special case, say what useful situation it excludes.
 
 ## Give the same concept the same name
 
-Use the module qualifier to distinguish [simple interpretability](Towers/Straight/Interpretability/Base.agda)
+Use the module qualifier to distinguish [straight interpretability](Towers/Straight/Interpretability/Base.agda)
 from [skew interpretability](Towers/Skew/Interpretability.agda).
 In both cases a transition of the bridge `B` tells us what happened
 at each level. The difference is which endpoints we consider.
 
-* In a simple implementation, we may start and stop at any bridge state.
+* In a straight implementation, we may start and stop at any bridge state.
 * In a [skew implementation](Towers/Skew/Base.agda), we start a concrete
   run at a realization point and report its result at an observation point.
   The run may pass through states where we can do neither.
@@ -130,7 +130,7 @@ In [Return](Towers/Return.agda), the caller supplies the departure point
 and the transition away. We choose a return point and a continuation
 that passes the test. The bridge must account for the whole trip.
 
-Use `converseSpan` to exchange the roles of a simple implementation.
+Use `converseSpan` to exchange the roles of a straight implementation.
 For a pair of independent journeys,
 [`reverseSkew`](Towers/Experiments/Independent/Pair.agda)
 also exchanges observation and realization points. Time still runs

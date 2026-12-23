@@ -27,8 +27,9 @@ module _ {ℓ} where
   -- composite pairs a state of B with a state of D that names the
   -- same M-state. A transition pairs two runs that agree on the
   -- entire M-transition, including its effects. This is the pullback
-  -- of the two middle legs. See Towers.Straight.Composition for what happens
-  -- when the layers can stop at different points.
+  -- of the two middle legs. Towers.Straight.Composition explains the
+  -- resulting constraints. Towers.Skew.Composition shows how to
+  -- relax them.
   _I⋆_ : StraightImplementation A M → StraightImplementation M C →
          StraightImplementation A C
   _I⋆_ = S.composeSpan

@@ -12,10 +12,10 @@
   Once you experience it, you may request the concrete computation to stop,
   and observe from there; but you may then be well past the point of interest.
   To stop at a precise moment in the progress, you need StrongLiveness,
-  and a simple implementation (a skew implementation won't do).
+  and a straight implementation (a skew implementation won't do).
 
   StrongLiveness asks for abstract progress at a boundary chosen
-  from the supplied run, which in simple implementations allows you
+  from the supplied run, which in straight implementations allows you
   to stop at the precise concrete transition that triggered your interest.
 
   Liveness.Trace proves that asking for a result for every productive family

@@ -14,7 +14,7 @@ open import Cubical.Functions.Embedding using (isEmbedding; isEmbedding→hasPro
 import Cubical.HITs.PropositionalTruncation as PT
 open import Towers.Bridge
 open import Towers.Test
-import Towers.Straight.Return as Simple
+import Towers.Straight.Return as Straight
 open import Towers.Experiments.Independent.Pair
 open Towers.Experiments.Independent.Pair public using (TransitionCorrespondence; Answer; alignedCorrespondence)
 
@@ -73,7 +73,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C) where
 -- an independent pair and an explicit answer.
 module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) where
   open Journey I
-  alignedReturnability : {S : Test Away} → Simple.Returnability I S →
+  alignedReturnability : {S : Test Away} → Straight.Returnability I S →
     Returnability (aligned I) (alignedCorrespondence I) S
   alignedReturnability travel x f with travel x f
   ... | y , g , k , sk , p = y , k , sk , homeTransition g , g , p , refl

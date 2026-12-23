@@ -20,19 +20,18 @@ module Towers.Skew.Interpretability.Strong where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
-open import Cubical.Foundations.HLevels using (isPropΠ; isPropRetract; isPropΣ)
+open import Cubical.Foundations.HLevels using (isPropRetract; isPropΣ)
 open import Cubical.Functions.Embedding using
-  (isEmbedding; isPropIsEmbedding; isEmbedding→hasPropFibers; hasPropFibers→isEmbedding
+  (isEmbedding; isEmbedding→hasPropFibers; hasPropFibers→isEmbedding
   ; hasPropFibersOfImage→isEmbedding)
-open import Cubical.Foundations.Equiv using (_≃_; propBiimpl→Equiv; equivFun; isEquiv; idEquiv; fiber)
+open import Cubical.Foundations.Equiv using (isEquiv; fiber)
 open import Cubical.Categories.Category
 open import Towers.Test
 open import Towers.Crossability using (Departures)
 open import Towers.Skew.Composition using (module Stack)
-open import Towers.Straight.Base
-import Towers.Straight.Interpretability as Ordinary
+open import Towers.Bridge
 import Towers.Skew.Base as Skew
-open Skew using (SkewImplementation; fromSimple)
+open Skew using (SkewImplementation)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I using (R; O)
@@ -104,21 +103,6 @@ module _ {ℓ} {A C : Computation {ℓ}} (S : SkewImplementation A C) where
         (λ j → C [ c , p (~ j) ]) (Category.id C) (~ i) })
       (λ { (o , _ , p , _) → o , p }) (λ _ → refl) (unique c)
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C) where
-  -- In a straight implementation every bridge state is an observation
-  -- point, and noSlack allows only the identity transition.
-  simpleStrongInterpretability : Ordinary.StrongInterpretability I ≃
-    StrongInterpretability (fromSimple I) (noSlack C)
-  simpleStrongInterpretability = ≃-×
-    (propBiimpl→Equiv isPropIsEmbedding (isPropΠ λ _ → isPropIsProp)
-      (uniqueImmediateObservation (fromSimple I)) (uniqueImmediateObservation→embedding (fromSimple I)))
-    (idEquiv _)
-
-strongInterpretabilityId : ∀ {ℓ} (C : Computation {ℓ}) →
-  StrongInterpretability (fromSimple (idImpl C)) (noSlack C)
-strongInterpretabilityId C = equivFun (simpleStrongInterpretability (idImpl C))
-  (Ordinary.strongInterpretabilityId {A = C})
-
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I
 
@@ -140,7 +124,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   uniqueNextObservation→fullEmbedding : {S : Test C} → UniqueNextObservation I S →
     ((o : O.ob) → Σ[ c ∈ Category.ob C ] Σ[ k ∈ C [ c , O.concreteState o ] ] S k) →
     ((o o′ : O.ob) → isProp (observeAt o ≡ observeAt o′)) →
-    Ordinary.FullEmbedding O.include
+    FullEmbedding O.include
   uniqueNextObservation→fullEmbedding {S} unique usable paths =
     hasPropFibersOfImage→isEmbedding {f = observeAt} point , O.includeFullyFaithful
     where
@@ -152,7 +136,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 
   -- With no slack every point admits its identity transition.
   strong→fullEmbedding :
-    StrongInterpretability I (noSlack C) → isSet B.ob → Ordinary.FullEmbedding O.include
+    StrongInterpretability I (noSlack C) → isSet B.ob → FullEmbedding O.include
   strong→fullEmbedding (unique , _) setB =
     uniqueNextObservation→fullEmbedding {noSlack C} unique
       (λ o → O.concreteState o , Category.id C , refl , refl)

@@ -58,7 +58,6 @@ module Towers.Straight.Interpretability.Base where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
-open import Cubical.Functions.Embedding using (isEmbedding)
 open import Cubical.Categories.Functor.Base using (Functor)
 open import Cubical.Categories.Functor.Modal using (SplitFull)
 open import Cubical.Categories.Span.Relation using (isLocallyLeftUnique)
@@ -95,14 +94,9 @@ module _ {ℓ} where
   FaithfulInterpretability : StraightImplementation A C → Type ℓ
   FaithfulInterpretability I = Functor.isFullyFaithful (Bridge.concreteLeg I)
 
-  -- A full embedding also lets us recover each state known to be in
-  -- the image of the functor.
-  FullEmbedding : Functor A C → Type ℓ
-  FullEmbedding F = isEmbedding (Functor.F-ob F) × Functor.isFullyFaithful F
-
   -- We can recover the bridge states at both safe points. This gives
   -- a partial functor without deciding which concrete states are safe.
-  -- See Skew.Interpretability.Strong.simpleStrongInterpretability
+  -- See Straight.AsSkew.straightStrongInterpretability
   -- for the correspondence with the skew case when no slack is allowed.
   StrongInterpretability : StraightImplementation A C → Type ℓ
   StrongInterpretability I = FullEmbedding (Bridge.concreteLeg I)

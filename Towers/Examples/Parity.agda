@@ -118,12 +118,12 @@ exactFails : Liveness (upper I⋆ lower) P R → ⊥
 exactFails live = alignedFails (aligned (upper I⋆ lower) P R live)
 
 open import Towers.Test using (Test)
-open import Towers.Skew.Base using (fromSimple)
+open import Towers.Straight.AsSkew using (fromStraight)
 open import Towers.Skew.Composition using (module Stack)
 
 module _ (up down : Test M) where
-  private module K = Stack (fromSimple upper) (fromSimple lower) up down
+  private module K = Stack (fromStraight upper) (fromStraight lower) up down
 
   skewBound : SkewBoundedLiveness K.stack P R
-  skewBound = stackBoundedLiveness (fromSimple upper) (fromSimple lower)
+  skewBound = stackBoundedLiveness (fromStraight upper) (fromStraight lower)
     up down P Q R hi lo

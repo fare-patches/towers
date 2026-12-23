@@ -37,7 +37,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span.Base as S
 open import Towers.Bridge
-import Towers.Straight.Interpretability as Ordinary
+import Towers.Straight.Interpretability as Straight
 open import Towers.Test
 open import Towers.Experiments.Independent.Pair
 open import Towers.Appendix.SlackSpan using (withSlack; withOutputSlack)
@@ -50,8 +50,8 @@ open JourneyPair
 module _ {ℓ} {A C : Computation {ℓ}} (I : JourneyPair A C) where
   open DirectionalSkewView I
   UniqueEndpoints = isEmbedding R.concreteState × isEmbedding O.concreteState
-  BothLegsFullEmbeddings = Ordinary.StrongInterpretability (realize I) ×
-    Ordinary.StrongInterpretability (S.converseSpan (observe I))
+  BothLegsFullEmbeddings = Straight.StrongInterpretability (realize I) ×
+    Straight.StrongInterpretability (S.converseSpan (observe I))
 
 private
   -- Carry extra data along an embedding without changing it. We
@@ -140,8 +140,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   -- If we also want to lift transitions within each kind of witness,
   -- require full faithfulness of each upper concrete leg as well.
   strongWithSlack : BothLegsFullEmbeddings U →
-    Ordinary.StrongInterpretability realizationWithSlack ×
-    Ordinary.StrongInterpretability observationWithSlack
+    Straight.StrongInterpretability realizationWithSlack ×
+    Straight.StrongInterpretability observationWithSlack
   strongWithSlack (r , o) .fst .fst = uniqueEndpointsWithSlack (r .fst , o .fst) .fst
   strongWithSlack (r , o) .snd .fst = uniqueEndpointsWithSlack (r .fst , o .fst) .snd
   strongWithSlack (r , o) .fst .snd = fullyFaithfulWithSlack (r .snd) (o .snd) .fst

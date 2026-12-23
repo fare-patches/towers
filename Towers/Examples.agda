@@ -1,0 +1,55 @@
+module Towers.Examples where
+
+-- What can we reconstruct from a machine run?
+
+-- The machine can perform an event that the bridge never recorded.
+import Towers.Examples.Omission
+-- Erasing an event can lose its meaning or just the evidence for it.
+import Towers.Examples.Confusion
+-- An unused bit leaves every transition recoverable given its endpoints,
+-- yet prevents us from recovering those endpoints from the machine.
+import Towers.Examples.ObservationWitnesses
+-- Two ways of reading the same flag can each give a unique but different answer.
+import Towers.Examples.ObservationPolicies
+-- A fixed roundtrip can have a unique interpretation even when a snapshot
+-- of the machine admits two meanings.
+import Towers.Examples.SkewInterpretability
+
+-- Can we resume where we stopped?
+
+-- Resuming at the observed value may require setting an initialization flag.
+import Towers.Examples.Resumption
+-- Choosing one branch in advance can make a later request impossible.
+import Towers.Examples.BranchChoice
+-- Extra work may satisfy the next request or accumulate indefinitely
+-- while every visible request is still matched in both directions.
+import Towers.Examples.Residual
+
+-- What can go wrong when we stack two implementations?
+
+-- The upper layer needs a step the lower one cannot execute.
+import Towers.Examples.MissingLift
+-- Running too far ahead can put the last observation out of reach.
+import Towers.Examples.Overshoot
+-- Requiring agreement on the middle state can eliminate every crossing.
+import Towers.Examples.ExactComposition
+-- With slack we can cross both ways even when the layers never synchronize.
+import Towers.Examples.DisjointCrossingPoints
+-- Even an identity layer can allow extra work that changes the answer.
+import Towers.Examples.IdentityLayer
+
+-- When does machine activity tell us anything about program progress?
+
+-- A machine can keep ticking without ever advancing the program.
+import Towers.Examples.HaltedSoundness
+-- A single transition can skip the only observable sign of progress.
+import Towers.Examples.Skipped
+-- Observations on odd and even ticks can stay out of phase forever,
+-- yet the skew stack still guarantees a bound on progress.
+import Towers.Examples.Parity
+
+-- Which choices matter when comparing implementations?
+
+-- The answer depends on whether comparisons must preserve the chosen
+-- representations of states, the chosen runs, or both.
+import Towers.Examples.Categories
