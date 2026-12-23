@@ -4,7 +4,7 @@ Read the first unchecked file in sections 1 and 2. Every local Agda
 import comes earlier in the list. Sections 3 and 4 can wait.
 
 - Check a file once we have discussed it in this pass. A successful typecheck alone leaves it open.
-- A plain link indicates a file that only re-exports other modules. Review its exports with the preceding group.
+- For a module that only re-exports other modules, check its public imports. Review the imported files separately.
 - When we merge, move or demote a file, update the list and keep the review decision with the surviving code.
 
 ## 1. Simple (direct) implementations
@@ -56,14 +56,14 @@ Resume at `Progress.Base`. Its definitions have been revised and still need revi
 - [ ] [Progress.Base](Towers/Progress/Base.agda)
 - [ ] [Progress.Measure](Towers/Progress/Measure.agda) — Numeric and atomic thresholds.
 - [ ] [Progress.Properties](Towers/Progress/Properties.agda)
-- [Progress](Towers/Progress.agda)
+- [x] [Progress](Towers/Progress.agda)
 - [ ] [Liveness.Base](Towers/Liveness/Base.agda)
 - [ ] [Liveness.Trace](Towers/Liveness/Trace.agda) — Includes Trace and the two formulations of liveness.
 - [ ] [Liveness.Properties](Towers/Liveness/Properties.agda)
 - [ ] [Liveness.Bounds.Base](Towers/Liveness/Bounds/Base.agda)
 - [ ] [Liveness.Bounds.Properties](Towers/Liveness/Bounds/Properties.agda) — Includes bounded liveness for the skew stack.
-- [Liveness.Bounds](Towers/Liveness/Bounds.agda)
-- [Liveness](Towers/Liveness.agda)
+- [x] [Liveness.Bounds](Towers/Liveness/Bounds.agda)
+- [x] [Liveness](Towers/Liveness.agda)
 
 ## 4. Optional reading
 
@@ -88,7 +88,7 @@ Resume at `Progress.Base`. Its definitions have been revised and still need revi
 
 - [ ] [Experiments.Parallel.Base](Towers/Experiments/Parallel/Base.agda)
 - [ ] [Experiments.Parallel.Properties](Towers/Experiments/Parallel/Properties.agda)
-- [Experiments.Parallel](Towers/Experiments/Parallel.agda)
+- [x] [Experiments.Parallel](Towers/Experiments/Parallel.agda)
 
 ### Independent journeys
 
