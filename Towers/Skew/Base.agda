@@ -81,6 +81,13 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   module Observe = Return.Between bridgeSpan realizeAt observeAt
   module Realize = Return.Between (converseSpan bridgeSpan) observeAt realizeAt
 
+  -- The bridge records how the computations correspond. The crossing
+  -- points specify where this interface lets us switch. For a fixed
+  -- implementation, the caller can vary the test on the extra work
+  -- allowed to reach a crossing point without changing either.
+  -- See Towers.Skew.Composition for how a test on the intermediate
+  -- computation becomes part of the composite interface.
+
   -- Reachability starts from a known crossing point. After running
   -- on one side we can reach a point where we can switch sides.
   -- For example, a JIT may accept the state an interpreter reaches

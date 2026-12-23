@@ -65,6 +65,12 @@ module Stack {ℓ} {A M C : Computation {ℓ}}
   -- short of that input.
   stack .bridgeSpan = composeViaCospan U.bridgeSpan L.bridgeSpan
 
+  -- Changing toObservation or toRealization leaves the bridge above
+  -- unchanged. It changes which advances in M qualify for crossing
+  -- and what evidence the composite crossing points must carry.
+  -- The caller can still choose a separate budget in C for observation
+  -- or in A for realization.
+
   -- At realization the lower layer is already at the common future.
   -- Only the upper layer has to advance. At observation the roles
   -- are exchanged. See Niefield2012 for companion and conjoint.
