@@ -1,20 +1,17 @@
 {-
-  We resume a program at r, run the machine, then observe at o.
-  Given r, o and the machine run, what can we recover?
+  Skew interpretability generalizes straight interpretability
+  by requiring us to account only for roundtrips from a realization
+  point to an observation point.
 
-  WeakInterpretability promises that some bridge run explains it.
-  Interpretability determines its abstract effect. FaithfulInterpretability
-  determines the bridge run itself. StrongInterpretability also lets
-  us determine how to reach o when the policy permits an observation.
-  We supply the realization point r we kept when we resumed.
+  We needn't interpret arbitrary concrete transitions between
+  bridge states, nor even between two observation points or
+  two realization points.
 
-  A split guarantee also supplies a particular bridge run. We can
-  keep that run for replay even when several explanations are valid.
-  All six guarantees compose. The lower layer explains the machine
-  run. Before asking the upper layer to explain that answer, include
-  the middle work done on resumption and on observation. Changing
-  either crossing point can change the answer to the very same run
-  (Examples.ObservationPolicies).
+  Nevertheless, all six variants of interpretability compose.
+  The key is that the abstract transition accounting for a concrete
+  run in the lower layer, preceded by the slack at realization and
+  followed by the slack at observation, constitutes precisely
+  the roundtrip we need to interpret in the upper layer.
 -}
 module Towers.Skew.Interpretability where
 
