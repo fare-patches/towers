@@ -26,6 +26,18 @@
   may have to finish a database transaction before we can switch.
   CrossingPointReachability lets us do so after any run at Home from
   a designated starting point. Only the extra work must pass S.
+
+  TotalCrossability lets us request a switch from any state at Home.
+  What counts as a crossing depends on who wants to switch and why.
+  The kernel may preempt a thread at any instruction boundary.
+  It must be able to save enough machine state to resume the thread
+  without asking it to execute another instruction first.
+
+  A metaprogram inspecting the same thread may need its source-level
+  continuation. It might allow the thread to finish a transaction,
+  or require that it produce no further output before the switch.
+  Each reflective interface can have its own abstract computation,
+  crossing points and test for admissible slack.
 -}
 module Towers.Crossability where
 
