@@ -2,13 +2,15 @@
   Above, observe zero and the odds. Below, visit the evens. Every two
   middle ticks suffice for upper progress. After zero the observations
   can stay one tick apart forever without coinciding again.
+  Each layer preserves Running, but their straight composite cannot
+  return with progress even from the empty prefix.
   The skew stack retains the bound for any choice of slack tests.
 -}
 module Towers.Examples.Parity where
 
 open import Cubical.Foundations.Prelude hiding (lower)
 open import Cubical.Data.Sigma
-open import Cubical.Data.Unit using (Unit; tt)
+open import Cubical.Data.Unit using (Unit; tt; tt*)
 open import Cubical.Data.Empty using (⊥)
 open import Cubical.Data.Nat using (ℕ; zero; suc)
 open import Cubical.Data.Nat.Order
@@ -18,7 +20,7 @@ open import Cubical.Categories.Instances.FullSubcategory
   using (FullInclusion; FullSubcategory)
 import Cubical.Categories.Span as S
 open import Towers.Straight.Base
-open import Towers.Progress.Base using (Progress)
+open import Towers.Progress.Base using (Progress; module JourneyProgress)
 open import Cubical.Categories.Span.Comma
 open import Towers.Straight.Liveness
 open import Towers.Skew.Liveness using (SkewBoundedLiveness; stackBoundedLiveness)
@@ -92,6 +94,35 @@ private
 
   lowerLive : Liveness lower Q R
   lowerLive = stepBound→live lower Q R lo
+
+  evenAtLeast : (n : ℕ) → Σ[ k ∈ ℕ ] Even k × (n ≤ k)
+  evenAtLeast zero = 0 , tt , ≤-refl
+  evenAtLeast (suc zero) = 2 , tt , ≤-sucℕ
+  evenAtLeast (suc (suc n)) with evenAtLeast n
+  ... | k , e , p = suc (suc k) , e , suc-≤-suc (suc-≤-suc p)
+
+-- After any middle prefix, advance to a strictly later odd tick.
+upperPreservesRunning : JourneyProgress.RunningPreservation upper P
+upperPreservesRunning x _ {n} f with evenAtLeast n
+... | k , e , p =
+  ((suc k , e) , ≤-suc (≤-trans f p) , ≤-suc p , tt* , isProp≤ _ _) ,
+  suc-≤-suc (≤-trans f p)
+
+-- The machine visits even ticks. Two more ticks always suffice.
+lowerPreservesRunning : JourneyProgress.RunningPreservation lower Q
+lowerPreservesRunning x _ {n , e} f =
+  ((suc (suc n) , e) , ≤-suc (≤-suc f) , ≤-suc ≤-sucℕ , tt* , isProp≤ _ _) ,
+  suc-≤-suc (suc-≤-suc f)
+
+-- The program can advance from zero to one. Ask for any progress
+-- from the shared start, before the machine has even taken a step.
+-- A return at zero makes no progress. A later return would require
+-- an intermediate tick that is both odd and even.
+runningPreservationFails : JourneyProgress.RunningPreservation (upper I⋆ lower) P → ⊥
+runningPreservationFails keep with keep (((0 , tt) , (0 , tt)) , refl)
+  ((1 , tt) , zero-≤ , ≤-refl) (Category.id C)
+... | ((((zero , _) , _) , _) , _) , p = ¬-<-zero p
+... | ((((suc n , v) , (_ , en)) , e) , _) , _ = disjoint n v (subst Even (sym e) en)
 
 staggeredBound : BoundedLiveness (commaCompose upper lower) P R
 staggeredBound = boundedLiveCompose upper lower P Q R hi lo

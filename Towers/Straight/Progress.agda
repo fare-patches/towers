@@ -13,7 +13,6 @@
 module Towers.Straight.Progress where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Foundations.Path using (compPathP-diagonal)
 open import Cubical.Data.Sigma
 open import Cubical.Data.Unit using (tt*)
 open import Cubical.Data.Sum using (inl; inr)
@@ -22,7 +21,6 @@ open import Cubical.Categories.Functor.Base
 open import Towers.Straight.Base
 open import Towers.Test
 open import Towers.Straight.Observability using (Observability)
-open import Towers.Straight.Realizability using (StrongRealizabilityForAllTransitions)
 open import Cubical.Foundations.Equiv using (fiber)
 open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Progress.Base
@@ -120,38 +118,8 @@ module _ {ℓ} where
     ... | inl pf = (_ , _ , Category.id X , tt* , refl) , Progress.transʳ D f _ pf
     ... | inr (y , g , pg) = (y , _ , g , tt* , refl) , Progress.transˡ D f g pg
 
-  -- The upper layer can advance the program after any middle
-  -- prefix. Observe the machine to obtain that prefix, then ask the
-  -- lower layer to execute the chosen continuation exactly. Merely
-  -- making some middle progress could take a different branch.
-  runningPreservationCompose : {A M C : Computation {ℓ}}
-    (U : StraightImplementation A M) (L : StraightImplementation M C) (DA : Progress A ℓ)
-    {S : Test C} → JourneyProgress.RunningPreservation U DA →
-    Observability L S → StrongRealizabilityForAllTransitions L →
-    JourneyProgress.RunningPreservation (U I⋆ L) DA
-  runningPreservationCompose {M = M} {C} U L DA keep obs liftExact ((x , y) , p) running f
-    with obs y f
-  ... | z , g , s , _ , e with keep x running
-    (transport (λ i → M [ p (~ i) , StraightImplementation.abstractState L z ])
-      (StraightImplementation.abstractTransition L {y} {z} g))
-  ... | (u , h , t , _ , a) , progress with liftExact z t tt*
-  ... | v , k , _ , q , b =
-    (((u , v) , sym q) , ((h , g ⋆⟨ D.B ⟩ k) , match) ,
-     (s ⋆⟨ C ⟩ D.concreteTransition k) , tt* ,
-     (Functor.F-seq D.concreteLeg g k ∙ cong (λ r → r ⋆⟨ C ⟩ D.concreteTransition k) e ∙
-      Category.⋆Assoc C f s (D.concreteTransition k))) , progress
-    where
-    module H = StraightImplementation U
-    module D = StraightImplementation L
-    prefix = transport-filler (λ i → M [ p (~ i) , D.abstractState z ])
-      (D.abstractTransition {y} {z} g)
-    match : PathP (λ i → M [ p i , q (~ i) ]) (H.concreteTransition h)
-      (D.abstractTransition {y} {v} (g ⋆⟨ D.B ⟩ k))
-    match = compPathP-diagonal (λ i j → M [ p i , q (~ j) ])
-      (a ◁ (λ i → prefix (~ i) ⋆⟨ M ⟩ t))
-      ((λ i → D.abstractTransition {y} {z} g ⋆⟨ M ⟩ b (~ i)) ▷
-        sym (Functor.F-seq D.abstractLeg {y} {z} {v} g k))
-
+  -- RunningPreservation can fail to compose when the layers never
+  -- meet again after departure. See Towers.Examples.Parity.
   module ProgressComposition {A M C : Computation {ℓ}}
     (U : StraightImplementation A M) (L : StraightImplementation M C)
     (DA : Progress A ℓ) (DM : Progress M ℓ) (DC : Progress C ℓ) where
