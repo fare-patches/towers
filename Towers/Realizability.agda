@@ -34,7 +34,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
 
   -- From any abstract state, you can advance within budget
   -- to a realization point.
-  TotalRealization = Cross.TotalCrossability I
+  TotalRealizationReachability = Cross.TotalCrossability I
 
   -- We choose an abstract transition. Realizability supplies a
   -- concrete run that implements it, allowing some further abstract work.

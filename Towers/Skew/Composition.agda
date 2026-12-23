@@ -37,7 +37,9 @@ open import Cubical.Categories.Span.Cospan
 open import Towers.Crossability using (Departures)
 open import Towers.Implementation
 open import Towers.Test using (Test; anyTransition)
-open import Towers.Skew.Base using (SkewImplementation; Observability; Realizability; TotalObservation; TotalRealization)
+open import Towers.Skew.Base using
+  ( SkewImplementation; Observability; Realizability
+  ; TotalObservationReachability; TotalRealizationReachability)
 
 module Stack {ℓ} {A M C : Computation {ℓ}}
              (U : SkewImplementation A M) (L : SkewImplementation M C)
@@ -163,32 +165,37 @@ module Stack {ℓ} {A M C : Computation {ℓ}}
   -- Every machine input must be covered. Only the middle states
   -- actually reported by L need an observation above. The extra
   -- work above stays in the composite crossing point.
-  totalObservationFrom : {S : Test C} →
+  totalObservationReachabilityFrom : {S : Test C} →
     (∀ oL → Departures U.observe toObservation (L.O.abstractState oL)) →
-    TotalObservation L S → TotalObservation stack S
-  totalObservationFrom hi lo c with lo c
+    TotalObservationReachability L S →
+    TotalObservationReachability stack S
+  totalObservationReachabilityFrom hi lo c with lo c
   ... | oL , f , sf = (oL , hi oL) , f , sf
 
-  totalObservationCompose : {S : Test C} →
-    TotalObservation U toObservation → TotalObservation L S → TotalObservation stack S
-  totalObservationCompose {S} hi = totalObservationFrom {S} (λ oL → hi (L.O.abstractState oL))
+  totalObservationReachabilityCompose : {S : Test C} →
+    TotalObservationReachability U toObservation → TotalObservationReachability L S →
+    TotalObservationReachability stack S
+  totalObservationReachabilityCompose {S} hi =
+    totalObservationReachabilityFrom {S} (λ oL → hi (L.O.abstractState oL))
 
   -- Going down, U chooses the middle state. The composite still
   -- lists the lower crossing first, just as it does on the way up.
-  totalRealizationFrom : {S : Test A} →
-    TotalRealization U S →
+  totalRealizationReachabilityFrom : {S : Test A} →
+    TotalRealizationReachability U S →
     (∀ rU → Departures L.realize toRealization (U.R.concreteState rU)) →
-    TotalRealization stack S
-  totalRealizationFrom hi lo a with hi a
+    TotalRealizationReachability stack S
+  totalRealizationReachabilityFrom hi lo a with hi a
   ... | rU , f , sf with lo rU
   ... | rL , d , sd = (rL , rU , d , sd) , f , sf
 
-  totalRealizationCompose : {S : Test A} →
-    TotalRealization U S → TotalRealization L toRealization → TotalRealization stack S
-  totalRealizationCompose {S} hi lo = totalRealizationFrom {S} hi (λ rU → lo (U.R.concreteState rU))
+  totalRealizationReachabilityCompose : {S : Test A} →
+    TotalRealizationReachability U S → TotalRealizationReachability L toRealization →
+    TotalRealizationReachability stack S
+  totalRealizationReachabilityCompose {S} hi lo =
+    totalRealizationReachabilityFrom {S} hi (λ rU → lo (U.R.concreteState rU))
 
 open Stack public using (observabilityCompose; realizabilityCompose;
-  totalObservationCompose; totalRealizationCompose)
+  totalObservationReachabilityCompose; totalRealizationReachabilityCompose)
 
 -- Allow any middle transition when no slack policy is specified.
 composeSkew : ∀ {ℓ} {A M C : Computation {ℓ}} →

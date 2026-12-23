@@ -38,8 +38,8 @@ Observability = Returnability
 
 -- From any concrete state, reach a point we can observe within
 -- the given budget. There is no previous run to explain here.
-TotalObservation : ∀ {ℓ} {A C : Computation {ℓ}} → Implementation A C → Test C → Type ℓ
-TotalObservation I = TotalCrossability (converseSpan I)
+TotalObservationReachability : ∀ {ℓ} {A C : Computation {ℓ}} → Implementation A C → Test C → Type ℓ
+TotalObservationReachability I = TotalCrossability (converseSpan I)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C) where
   open Implementation I

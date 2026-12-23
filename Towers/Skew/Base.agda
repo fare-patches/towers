@@ -90,15 +90,15 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
 
   -- Totality lets us start anywhere, even without a record of
   -- how we got there.
-  TotalObservation = TotalCrossability (SkewImplementation.observe I)
-  TotalRealization = TotalCrossability (SkewImplementation.realize I)
+  TotalObservationReachability = TotalCrossability (SkewImplementation.observe I)
+  TotalRealizationReachability = TotalCrossability (SkewImplementation.realize I)
 
   -- Reachability starts from a known crossing point. After running
   -- on one side we can reach a point where we can switch sides.
   -- For example, a JIT may accept the state an interpreter reaches
   -- after executing code the JIT cannot compile.
-  ObservationPointReachability = Observe.CrossingPointReachability
-  RealizationPointReachability = Realize.CrossingPointReachability
+  ObservationReachability = Observe.CrossingPointReachability
+  RealizationReachability = Realize.CrossingPointReachability
 
   -- Observability also supplies a bridge run from the realization
   -- point where the machine started. Its abstract transition tells
@@ -112,19 +112,19 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   Realizability = Realize.Returnability
 
   module _ {S : Test C} where
-    totalObservation→observationPointReachability :
-      TotalObservation S → ObservationPointReachability S
-    totalObservation→observationPointReachability total _ {z} _ = total z
+    totalObservationReachability→observationReachability :
+      TotalObservationReachability S → ObservationReachability S
+    totalObservationReachability→observationReachability total _ {z} _ = total z
 
-    observability→observationPointReachability :
-      Observability S → ObservationPointReachability S
-    observability→observationPointReachability = Observe.returnability→crossingPointReachability {S}
+    observability→observationReachability :
+      Observability S → ObservationReachability S
+    observability→observationReachability = Observe.returnability→crossingPointReachability {S}
 
   module _ {S : Test A} where
-    totalRealization→realizationPointReachability :
-      TotalRealization S → RealizationPointReachability S
-    totalRealization→realizationPointReachability total _ {z} _ = total z
+    totalRealizationReachability→realizationReachability :
+      TotalRealizationReachability S → RealizationReachability S
+    totalRealizationReachability→realizationReachability total _ {z} _ = total z
 
-    realizability→realizationPointReachability :
-      Realizability S → RealizationPointReachability S
-    realizability→realizationPointReachability = Realize.returnability→crossingPointReachability {S}
+    realizability→realizationReachability :
+      Realizability S → RealizationReachability S
+    realizability→realizationReachability = Realize.returnability→crossingPointReachability {S}

@@ -49,13 +49,13 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
   -- The lift must start at the actual lower observation. A lift in
   -- the realization span alone cannot be used here for a skew layer.
-  totalObservationExactCompose :
+  totalObservationReachabilityExactCompose :
     {middle : Test M} {first second combined : Test C} →
     ComposableTests {C = C} first second combined →
     StrongRealizability (converseSpan (observe L)) middle second →
     TotalCrossability (observe U) middle → TotalCrossability (observe L) first →
     TotalCrossability (observe composeExact) combined
-  totalObservationExactCompose combine lifting hi lo c with lo c
+  totalObservationReachabilityExactCompose combine lifting hi lo c with lo c
   ... | v , f , sf with hi (VL.homeState v)
   ... | u , d , sd with lifting v d sd
   ... | w , g , sg , e , _ =

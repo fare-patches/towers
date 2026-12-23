@@ -36,7 +36,7 @@ open import Towers.Realizability using (weaklyRealizableId)
 open import Towers.Return using (returnableId)
 open import Towers.Test using (Test)
 open import Towers.Experiments.Independent.SpotTrip
-open K using (TotalObservation)
+open K using (TotalObservationReachability)
 open import Towers.Counterexamples.Fixtures.Return using (Bottom)
 open import Towers.Counterexamples.Fixtures.Events using (Silent; Events)
 
@@ -57,7 +57,7 @@ private
   machine .observeAt c = c
   flag = FromBridge.crossings machine
 
-observeNow : TotalObservation machine (λ _ → Unit)
+observeNow : TotalObservationReachability machine (λ _ → Unit)
 observeNow c = c , (λ x → x) , tt
 
 -- Setting the flag is a bridge transition with no abstract effect.

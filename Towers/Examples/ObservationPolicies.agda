@@ -129,7 +129,7 @@ module AllowEither where
   reportsTrue = refl
 
   -- Reading immediately always works, even when we have another choice.
-  total : TotalObservation layer either
+  total : TotalObservationReachability layer either
   total c = c , Category.id Bottom , tt
 
   -- Allowing either report fails the upper uniqueness premise already.
@@ -145,7 +145,7 @@ module AllowEither where
   -- Keep the very same composite, including both observations of false.
   -- Require the machine to finish the store before we observe it.
   -- At true the middle layer can only report true.
-  alwaysFinish : TotalObservation composite finish
+  alwaysFinish : TotalObservationReachability composite finish
   alwaysFinish c = (true , true , (λ x → x) , tt) , (λ _ → tt) , refl
 
   private

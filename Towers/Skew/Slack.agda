@@ -4,8 +4,8 @@
   store first. The two observations can report different values.
 
   UniqueSlack allows at most one observation point, advance and proof
-  that the advance passes the test. TotalObservation supplies an answer
-  at every state. Neither implies the other (Examples.ObservationPolicies).
+  that the advance passes the test. TotalObservationReachability supplies
+  an answer at every state. Neither implies the other (Examples.ObservationPolicies).
 -}
 module Towers.Skew.Slack where
 
