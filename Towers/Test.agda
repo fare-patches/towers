@@ -1,5 +1,6 @@
 {-
-  How simple is a simple transition?
+  A simplicity test specifies what extra computation an implementation
+  may perform before satisfying a request.
 
   Depending on the application, we might consider a transition
   simple if it performs no I/O, allocates no memory, modifies
@@ -10,10 +11,6 @@
   Two transitions that perform no I/O together perform no I/O.
   But two transitions that each take less than a tenth of a
   millisecond may together take nearly twice as long.
-
-  We use tests to specify such notions of simplicity, notably
-  to constrain how much extra computation an implementation
-  may perform before it can satisfy a request.
 
   A test need neither be decidable nor have unique witnesses.
 -}
