@@ -1,0 +1,555 @@
+% Sources for Towers, in chronological order.
+% Keys use NameYYYY with an optional discriminator, e.g. Rideau2018Thesis.
+
+@Article{Kleene1945,
+  author={Stephen Cole Kleene},
+  title={On the Interpretation of Intuitionistic Number Theory},
+  journal={The Journal of Symbolic Logic},
+  volume={10},
+  number={4},
+  pages={109--124},
+  year={1945},
+  doi={10.2307/2269016},
+  note={
+    Number realizability interprets arithmetic formulas by computational
+    evidence. Realizability in Towers asks how an implementation can carry
+    out an abstract transition, allowing a simple suffix. The shared name
+    can be misleading.}}
+
+@InProceedings{Milner1971,
+  author={Robin Milner},
+  title={An Algebraic Definition of Simulation Between Programs},
+  booktitle={Proceedings of the 2nd International Joint Conference on Artificial Intelligence (IJCAI 1971)},
+  pages={481--489},
+  location={London, UK},
+  year={1971},
+  month=sep,
+  url={https://purl.stanford.edu/pt852hh7476},
+  note={
+    Introduces the notion of simulation between two computations.
+    Implementations of Towers generalize a lot of concepts from those simulations.}}
+
+@InCollection{Howard1980,
+  author={William A. Howard},
+  editor={J. P. Seldin and J. R. Hindley},
+  title={The formulae-as-types notion of construction},
+  booktitle={To H. B. Curry: Essays on Combinatory Logic, Lambda Calculus and Formalism},
+  pages={479--490},
+  publisher={Academic Press},
+  year={1980},
+  note={
+    Formalizes the Curry-Howard correspondence, wherein propositions are types and proofs are programs.
+    These days in Agda we remember those programs and actually compute with them.}}
+
+@TechReport{Lamport1988,
+  author={Leslie Lamport},
+  title={{A} {S}imple {A}pproach to {S}pecifying {C}oncurrent {S}ystems},
+  number={SRC-015},
+  url={https://lamport.azurewebsites.net/pubs/simple-approach.pdf},
+  institution={Digital},
+  year={1988},
+  note={
+    The distinction between safety and liveness helps separate two questions.
+    Safety: Are observed effects allowed? Liveness: Can concrete work continue
+    indefinitely without abstract progress?}}
+
+@Misc{Bawden1989,
+  author={Alan Bawden},
+  title={{PCLSR}ing: Keeping Process State Modular},
+  year={1989},
+  url={https://fare.tunes.org/tmp/emergent/pclsr.htm},
+  note={
+    ITS ensured that a process being debugged or inspected by other processes
+    would never be caught "with its pants down" while in the middle of a system call.
+    This is an early concrete motivation for observability.}}
+
+@Article{HerlihyWing1990,
+  author={Maurice P. Herlihy and Jeannette M. Wing},
+  title={Linearizability: A Correctness Condition for Concurrent Objects},
+  journal={ACM Transactions on Programming Languages and Systems},
+  volume={12},
+  number={3},
+  pages={463--492},
+  year={1990},
+  doi={10.1145/78969.78972},
+  url={https://www.cs.columbia.edu/~wing/publications/HerlihyWing90.pdf},
+  note={
+    Section 2.2 allows multiple linearizations. Compare the existential
+    guarantee in Towers.Skew.Interpretability.WeakInterpretability. A model must
+    also account for pending calls, per-process histories, sequential
+    legality and real-time precedence. See Golab2011 for commitments
+    across prefixes.}}
+
+@Article{Makkai1996,
+  author={Michael Makkai},
+  title={Avoiding the axiom of choice in general category theory},
+  journal={Journal of Pure and Applied Algebra},
+  volume={108},
+  number={2},
+  pages={109--173},
+  year={1996},
+  doi={10.1016/0022-4049(95)00029-1},
+  note={
+    Anafunctors separate the existence of representatives from a choice of them.
+    Towers uses surjectivity-like properties while constructively remembering choices made.}}
+
+@Article{Mohri1997,
+  author={Mehryar Mohri},
+  title={Finite-State Transducers in Language and Speech Processing},
+  journal={Computational Linguistics},
+  volume={23},
+  number={2},
+  pages={269--311},
+  year={1997},
+  url={https://aclanthology.org/J97-2003/},
+  note={
+    A successful path runs from an initial state to a final state.
+    In the language of Towers, mark these states for realization and
+    observation respectively. Two successful paths for the same input
+    may agree on the output while remaining distinct runs.}}
+
+@Book{MacLane1998,
+  author={Mac Lane, Saunders},
+  title={Categories for the Working Mathematician},
+  edition={Second},
+  series={Graduate Texts in Mathematics},
+  volume={5},
+  publisher={Springer},
+  address={New York},
+  year={1998},
+  isbn={0-387-98403-8},
+  note={
+    XII.7, pp.~283--285, derives coherence for composition of spans
+    from the universal property of pullbacks. In Towers.Skew.Base,
+    view both point categories in the abstract-to-concrete direction.
+    Their inclusions into the bridge then form a cospan of span maps
+    in a single hom-category. Compare Niefield2012 for the cospans
+    of transitions used to relate two layers.}}
+
+@TechReport{Rideau1999,
+  author={François-René Rideau},
+  title={Formalizing the Notion of Implementation, as Illustrated with Concurrent Garbage Collection},
+  institution={France Telecom R\&D},
+  type={Unpublished research report},
+  year={1999},
+  note={
+    This first unpublished report about the ideas formalized by Towers.
+    It was based on rewrite systems and did not handle effects,
+    making no distinction between transitions with the same source and target.
+    Concurrent garbage collection raises the question of when an
+    intermediate machine state has a program-level interpretation.
+    The thesis traces observability to this report, where I called it soundness.}}
+
+@Misc{Benabou2000,
+  author={Jean Bénabou},
+  title={Distributors at Work},
+  howpublished={Lecture notes, TU Darmstadt},
+  year={2000},
+  month=jun,
+  url={https://ncatlab.org/nlab/files/Benabou-DistributorsAtWork.pdf},
+  note={
+    Distributors (since then more popularly known as profunctors) are
+    non-constructive models of relations. By contrast the spans used by Towers
+    are constructive models of the same, and induce profunctors.
+    Properties of profunctors therefore have a precursor or analog for spans.
+    Compare Section 7 with Niefield2010 for the span formulation of
+    the tagged history in Towers.Skew.Base.}}
+
+@Article{Buckley2014,
+  author={Mitchell Buckley},
+  title={Fibred 2-categories and bicategories},
+  journal={Journal of Pure and Applied Algebra},
+  volume={218},
+  number={6},
+  pages={1034--1074},
+  year={2014},
+  eprint={1212.6283},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/1212.6283},
+  note={
+    Section 1.1 recalls the ordinary free fibration on a functor.
+    In Towers.Appendix.SlackSpan, take that functor to be the input
+    leg of the span and allow any transition as slack. The dual construction
+    applies to the output leg.}}
+
+@Article{Grandis2005,
+  author={Marco Grandis},
+  title={The shape of a category up to directed homotopy},
+  journal={Theory and Applications of Categories},
+  volume={15},
+  number={4},
+  pages={95--146},
+  year={2005},
+  url={https://www.tac.mta.ca/tac/volumes/15/4/15-04abs.html},
+  note={
+    Section 2.1, equations (7)--(8). For functors, the two excursions
+    of Towers.Experiments.Adjunction.Excursion (commit 77e3a48) give the two forward units of a future
+    homotopy equivalence by evaluating at identities. Conversely each
+    unit determines the corresponding excursion by Yoneda. A future
+    equivalence additionally requires two coherence laws. Our arbitrary
+    spans need not select a functor in either direction. For a possible
+    comparison via profunctors, see Baumann2025, Section 6.1.
+    A span $X \leftarrow S \rightarrow Y$ induces a functor from
+    $[X,\mathbf{Set}]$ to $[Y,\mathbf{Set}]$ by restriction along the
+    left leg followed by left Kan extension along the right leg.
+    Passing to the opposite functor categories gives the orientation
+    of the two forward units. Towers keeps the witnesses explicitly
+    so that later switches can use them and test their slack.}}
+
+@Article{ElKaoutit2008,
+  author={El Kaoutit, Laiachi},
+  title={Wide {Morita} Contexts in Bicategories},
+  journal={The Arabian Journal for Science and Engineering},
+  volume={33},
+  number={2C},
+  pages={153--173},
+  year={2008},
+  eprint={math/0608601},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/math/0608601},
+  note={
+    Section 1, equation (1.1). Start with an observation, pass through
+    a realization and observe again. Can we stitch the two transitions
+    into one change of observation? Ask the same for two realizations
+    separated by an observation. A wide right Morita context supplies
+    both operations and makes the two ways of stitching three alternating
+    transitions agree. For Towers we would also require stitching to
+    preserve both the abstract and concrete accounts of what happened.}}
+
+@Book{Grandis2009,
+  author={Marco Grandis},
+  title={Directed Algebraic Topology: Models of Non-Reversible Worlds},
+  series={New Mathematical Monographs},
+  number={13},
+  publisher={Cambridge University Press},
+  year={2009},
+  doi={10.1017/CBO9780511657474},
+  url={https://doi.org/10.1017/CBO9780511657474},
+  note={
+    Section 3.3.1 revisits the two forward units and their coherence.
+    Compare Towers.Experiments.Adjunction.Functors (commit 77e3a48). The adjunction
+    treated there uses a different second transformation, from the
+    composite to the prescribed advance.}}
+
+@Article{Niefield2010,
+  author={Susan Niefield},
+  title={Lax Presheaves and Exponentiability},
+  journal={Theory and Applications of Categories},
+  volume={24},
+  number={12},
+  pages={288--301},
+  year={2010},
+  url={https://tac.mta.ca/tac/volumes/24/12/24-12abs.html},
+  note={
+    Compare Benabou2000, Section 7, for the distributor formulation.
+    For the indiscrete category on two objects, the spans of sets
+    describe the four kinds of transition between tagged safe points
+    in Towers.Skew.Base. All four inherit composition from the
+    bridge. Compare MacLane1998 for the inclusions of the two
+    point categories. See the comparison on slide 4 of the CT 2008
+    talk (https://www-lmpa.univ-littoral.fr/CT08/slides/Niefield.pdf).}}
+
+@InProceedings{Golab2011,
+  author={Wojciech Golab and Lisa Higham and Philipp Woelfel},
+  title={Linearizable Implementations Do Not Suffice for Randomized Distributed Computation},
+  booktitle={Proceedings of the 43rd Annual ACM Symposium on Theory of Computing},
+  pages={373--382},
+  year={2011},
+  doi={10.1145/1993636.1993687},
+  eprint={1103.4690},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/1103.4690},
+  note={
+    Strong linearizability asks for a prefix-preserving choice of
+    linearizations. Compare HerlihyWing1990. In Towers.Straight.Interpretability,
+    SplitWeakInterpretability supplies a lift for each run without a prefix law.
+    StrongInterpretability in Towers.Skew.Interpretability concerns reconstructing
+    witnesses and slack.}}
+
+@Misc{Hoffnung2011,
+  author={Alexander E. Hoffnung},
+  title={Spans in 2-Categories: A Monoidal Tricategory},
+  year={2011},
+  eprint={1112.0560},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/1112.0560},
+  note={
+    Compare three ways of matching adjacent layers. A path pullback
+    records equality, an isocomma object records an isomorphism, and
+    a comma object records a directed transition. The last permits an
+    irreversible effect between safe points.}}
+
+@Article{Lawson2011,
+  author={M. V. Lawson},
+  title={Morita equivalence of semigroups with local units},
+  journal={Journal of Pure and Applied Algebra},
+  volume={215},
+  number={4},
+  pages={455--470},
+  year={2011},
+  doi={10.1016/j.jpaa.2010.04.030},
+  url={https://doi.org/10.1016/j.jpaa.2010.04.030},
+  note={
+    Section 3.2 distinguishes the four kinds of arrows in a bipartite
+    category. Lawson requires the two full subcategories to partition
+    the objects and each object to be isomorphic to one on the other
+    side. Skew implementations require neither condition.}}
+
+@Article{Niefield2012,
+  author={Susan Niefield},
+  title={Span, Cospan, and Other Double Categories},
+  journal={Theory and Applications of Categories},
+  volume={26},
+  number={26},
+  pages={729--742},
+  year={2012},
+  url={https://tac.mta.ca/tac/volumes/26/26/26-26abs.html},
+  note={
+    Section 3 describes companions and conjoints in the double category
+    of cospans. In Towers.Skew.Composition, realization and observation correspond
+    respectively to $a \to x \leftarrow x$ and $a \to a \leftarrow x$,
+    with the repeated object joined by an identity. In a map of such
+    cospans the source identity leg determines the apex map. Eliminating
+    it gives the four equations proved in Cubical.Categories.Span.Cospan.
+    See Cicala2019 for general cospans and MacLane1998 for maps of spans.}}
+
+@Article{Roberts2012,
+  author={David Michael Roberts},
+  title={Internal categories, anafunctors and localisations},
+  journal={Theory and Applications of Categories},
+  volume={26},
+  number={29},
+  pages={788--829},
+  year={2012},
+  note={
+    Page 789 gives the span description of anafunctors. Read an
+    implementation from abstract to concrete. Totality and local totality
+    supply surjectivity on objects and fullness of the abstract leg.
+    To obtain an anafunctor one also needs faithfulness of that leg.}}
+
+@Article{Szlachanyi2012,
+  author={Kornél Szlachányi},
+  title={Skew-monoidal categories and bialgebroids},
+  journal={Advances in Mathematics},
+  volume={231},
+  number={3--4},
+  pages={1694--1730},
+  year={2012},
+  doi={10.1016/j.aim.2012.06.027},
+  url={https://arxiv.org/abs/1201.4981},
+  note={
+    Definition 2.1 allows directed unit constraints. One inserts a unit
+    and the other removes one. Both maps in Towers.Appendix.SlackIdentity insert a
+    layer. The analogy stops there. See Baumann2025 for the role of the
+    comparison maps in removing a layer.}}
+
+@Article{Lack2014,
+  author={Stephen Lack},
+  title={{Morita} Contexts as Lax Functors},
+  journal={Applied Categorical Structures},
+  volume={22},
+  number={2},
+  pages={311--330},
+  year={2014},
+  eprint={1209.4436},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/1209.4436},
+  note={
+    The introduction relates Morita contexts to lax functors from the
+    category with two objects and one arrow for each ordered pair.
+    Take the objects to be the two kinds of safe point. Each of the
+    eight triples of kinds specifies a way to stitch two transitions.
+    In spans of sets, the four arrows index the four sets of transitions
+    with their source and target maps. See ElKaoutit2008 for the two
+    stitching operations left to supply once changes of observation
+    and realization and their actions on mixed transitions are given.}}
+
+@Misc{Censi2015,
+  author={Andrea Censi},
+  title={A Mathematical Theory of Co-Design},
+  year={2015},
+  eprint={1512.08055},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/1512.08055},
+  note={
+    A supplier can provide more than a design requires. Baumann2025
+    models this compatibility by comma composition. In Towers the
+    corresponding witness is a transition between safe points. Two
+    transitions with the same endpoints can have different effects.}}
+
+@InProceedings{Feeley2015Migration,
+  author={Marc Feeley},
+  title={Compiling for Multi-language Task Migration},
+  booktitle={Proceedings of the 11th Symposium on Dynamic Languages},
+  year={2015},
+  pages={63--77},
+  doi={10.1145/2816707.2816713},
+  note={
+    Rideau2018 points to the Gambit virtual machine as a common level
+    at which a running task can be captured and resumed across targets.
+    This illustrates why the state reported by one implementation must
+    be usable by another.}}
+
+@Misc{Rideau2016FCI,
+  author={François-René Rideau},
+  title={First-Class Implementations},
+  howpublished={Talk at {BostonHaskell}},
+  year={2016},
+  url={https://youtu.be/heU8NyX5Hus},
+  note={
+    Talk presenting the principles of the theory formalized by Towers,
+    while working on my resurrect thesis.
+    Later presentations at {Lisp NYC} in 2017 and {LambdaConf} in 2018
+    are linked from the Towers README.}}
+
+@Misc{Bubenik2017,
+  author={Peter Bubenik and Vin de Silva and Jonathan Scott},
+  title={Interleaving and {Gromov--Hausdorff} distance},
+  year={2017},
+  eprint={1707.06288},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/1707.06288},
+  note={
+    Section 2.7 calls a cospan of full embeddings a pairwise embedding.
+    In Section 4.2 two functors are $I$-interleaved if they extend to
+    a common functor on the apex $I$. When each kind of point names
+    each history object at most once, take $I=W$ and pair the abstract
+    and concrete projections to obtain the common extension into
+    $A \times C$.}}
+
+@Article{Flueckiger2018,
+  author={Olivier Flückiger and Gabriel Scherer and Ming-Ho Yee and Aviral Goel and Amal Ahmed and Jan Vitek},
+  title={Correctness of Speculative Optimizations with Dynamic Deoptimization},
+  journal={Proceedings of the ACM on Programming Languages},
+  volume={2},
+  number={POPL},
+  year={2018},
+  month=jan,
+  doi={10.1145/3158137},
+  eid={49},
+  pages={49:1--49:28},
+  note={
+    A deoptimization point lets optimized code reconstruct a source
+    state.}}
+
+@InProceedings{Rideau2018,
+  author={François-René Rideau},
+  title={Climbing Up the Semantic Tower --- at Runtime},
+  booktitle={Off the Beaten Track Workshop at POPL},
+  month=jan,
+  year={2018},
+  url={https://github.com/fare/climbing},
+  note={
+    A short introduction to the implementation theory of Rideau2018Thesis and
+    its use at runtime. Towers.Straight.Composition makes one
+    dependency explicit. When the upper layer needs a further transition
+    to reach a safe point, the lower layer must be able to realize it.
+    Towers.Straight.Liveness also accounts for the slack between observations at
+    the beginning and end of a period of progress.}}
+
+@Unpublished{Rideau2018Reconciling,
+  author={François-René Rideau},
+  title={Reconciling Semantics and Reflection},
+  school={Telecom Paristech},
+  year={2018},
+  url={https://bit.ly/FarePhD},
+  note={
+    Undefended thesis, first drafted in 1998, revised 2016-2017 to use
+    categories instead of rewrite systems to account for effectful transitions.
+    Still under revision. The origin of the theory being formalized in Towers.
+    Towers corresponds to part I of the thesis. Part II uses witnesses
+    of the correctness proofs at runtime as a runtime reflection protocol.
+    Parts III and IV explore applications and a reflective architecture.}}
+
+@PhdThesis{Cicala2019,
+  author={Daniel Cicala},
+  title={Rewriting Structured Cospans: A Syntax for Open Systems},
+  school={University of California, Riverside},
+  year={2019},
+  month=jun,
+  url={https://escholarship.org/uc/item/1kh7202j},
+  note={
+    The proof of Theorem 8, pp.~34--35, presents structured cospans
+    as a comma category using the diagonal functor. With the identity
+    adjunction this gives ordinary cospan diagrams and their maps.
+    Towers.Skew.Composition lets the two middle states advance to a
+    common future $a \to z \leftarrow x$.
+    In parallel, different components can be ahead on different sides.
+    The bridge can pair their cospans componentwise while realization
+    and observation retain the respective directions of Niefield2012.}}
+
+@Article{Vezzosi2019,
+  author={Andrea Vezzosi and Anders Mörtberg and Andreas Abel},
+  title={{Cubical Agda}: A Dependently Typed Programming Language with
+         Univalence and Higher Inductive Types},
+  journal={Proceedings of the ACM on Programming Languages},
+  volume={3},
+  number={ICFP},
+  eid={87},
+  pages={87:1--87:29},
+  year={2019},
+  doi={10.1145/3341691},
+  note={
+    Cubical paths let the composite of two implementations retain the
+    identification of their intermediate states. Towers can transport
+    transitions along that path without assuming that states form a set.}}
+
+@Misc{AgdaCommunity2025,
+  author={{The Agda Community}},
+  title={{Cubical Agda Library}},
+  year={2025},
+  url={https://github.com/agda/cubical},
+  note={
+    The library provides the categories, functors and path operations
+    used throughout Towers. The revision pinned in the Towers README
+    includes additional work on spans and comma categories. The comma
+    construction adapts the displayed category in cubical-categorical-logic.}}
+
+@PhdThesis{Baumann2025,
+  author={Roland Baumann},
+  title={A Weakly Unital 3-Category of Spans with Comma Object Composition},
+  school={Case Western Reserve University},
+  year={2025},
+  month=may,
+  url={https://rave.ohiolink.edu/etdc/view?acc_num=case1743530918038708},
+  note={
+    Sections 2.3 and 4.2 describe the comma composition used in
+    Cubical.Categories.Span.Comma. The middle morphism records how far the lower layer
+    has advanced since the upper observation. Towers can restrict this
+    slack by a test. Section 2.5 pairs identity insertion with removal by
+    a lax map of spans. The slack itself compares the displaced endpoints.
+    The flag counterexample in Towers.Examples.IdentityLayer rules out
+    such a removal with strict endpoint agreement. For future work on
+    lax comparisons, check whether the new slack, including both endpoint
+    adjustments, still fits the budget. The adjunctions in Section 2.5
+    concern identity layers and leave open the relation between
+    observation and realization.
+    Definition 6.1.1 associates a profunctor (the feasibility map)
+    to a span. In the set-valued case a crossing consists of a transition
+    to a witness, the witness itself and a transition away from it.
+    The coend identifies ways of shifting the crossing along a transition
+    in the apex. Compare the before and after laws in Towers.Experiments.Adjunction.Excursion (commit 77e3a48).
+    Theorem 6.1.4 proves lax functoriality for quantales. It does not
+    establish that a choice of crossing satisfying a given slack budget
+    can be recovered from the profunctor.}}
+
+@Misc{Rideau2026Creators,
+  author={François-René Rideau},
+  title={Creators, Turtles and Puppeteers:
+           Three Axes of Runtime Reflection for Simpler, Safer Computing},
+  year={2026},
+  month=dec,
+  eprint={2612.24412},
+  archivePrefix={arXiv},
+  primaryClass={cs.PL},
+  url={https://arxiv.org/abs/2612.24412},
+  note={
+    Develops the distinction in Rideau2018Reconciling between code generation
+    (pre/post), semantic implementation (hypo/hyper) and runtime control
+    (back/front). Towers formalizes of the implementation axis.
+    Generalized migration connects it to runtime control. A controller
+    can ask one implementation to report a state and another to resume
+    from it—which is possible if you don't forget your proof of correctness
+    and instead keep witnesses as paths along which you can transport your computation states.
+    The architecture of back-computations lies outside the formalization.
+    Submitted to Substrates 2027.}}
