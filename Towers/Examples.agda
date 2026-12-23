@@ -21,6 +21,8 @@ import Towers.Examples.SkewInterpretability
 
 -- Can we resume where we stopped?
 
+-- Two steps can implement three, or vice versa, with only the endpoints safe.
+import Towers.Examples.Endpoints
 -- Resuming at the observed value may require setting an initialization flag.
 import Towers.Examples.Resumption
 -- Choosing one branch in advance can make a later request impossible.

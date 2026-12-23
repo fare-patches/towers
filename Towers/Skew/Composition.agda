@@ -1,15 +1,15 @@
 {-
-  How do we compose two implementations when their crossing points
-  in the middle computation need never coincide?
+  Skew implementations compose by reconciling the two layers'
+  accounts of the intermediate computation through a common future.
 
   Suppose we implement A in M and M in C. The upper and lower
-  implementations may each have their own account of the current
-  state of M. Either may be ahead of the other. If several tasks
-  proceed in parallel, each implementation may be ahead on some
+  implementations may disagree about the current state of M.
+  Either may be ahead of the other. If several tasks proceed
+  in parallel, each implementation may be ahead on some
   and behind on others.
 
-  We reconcile the two accounts by exhibiting a common future
-  in M, together with the transitions by which each can reach it.
+  The composite bridge records a common future in M, together
+  with the transitions by which each account can reach it.
   We call these transitions computational slack.
 
   As the computation proceeds, the common future may advance

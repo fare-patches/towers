@@ -37,8 +37,7 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 ### The bridge and its observation and realization points
 
 - [x] [Skew.Base](Towers/Skew/Base.agda)
-- [ ] [Skew.Composition](Towers/Skew/Composition.agda)
-  Header only — Lead with reconciliation through a common future.
+- [x] [Skew.Composition](Towers/Skew/Composition.agda)
 
 ### Interpretability
 
@@ -128,6 +127,7 @@ The associativity proof here covers the two independent journeys. Associativity 
 
 ### Examples
 
+- [ ] [Examples.Endpoints](Towers/Examples/Endpoints.agda)
 - [ ] [Examples.Trivial](Towers/Examples/Trivial.agda)
 - [ ] [Examples.TurnCount](Towers/Examples/TurnCount.agda)
 - [ ] [Examples.Categories](Towers/Examples/Categories.agda) — Includes the forgetful comparison from Category.
