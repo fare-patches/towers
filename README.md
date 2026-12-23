@@ -1,13 +1,25 @@
 # Towers of Implementations in Cubical Category Theory
 
-Towers formalizes a theory implementations and their composition in Agda:
-an implementation relates one abstract computation to a concrete one;
-many logical properties of this relation can be used to ensure that the concrete one
-may be used to indeed compute answers and behaviors “as if”
+_Towers_ formalizes a theory of implementations and their composition in Cubical Agda.
+
+An implementation relates an "abstract" computation to a "concrete" one.
+Many logical properties of this relation may be used to ensure that the concrete one
+can indeed be used to compute answers and behaviors “as if”
 the abstract one had been computing “directly”. These properties can also be viewed
 as a runtime protocol to actually compute with these implementations.
 
+As compared to previous approaches, my skew implementations:
+
+  - use two independent interfaces to cross from one computation to the other and back,
+    kept coherent by being part of a common bridge
+  - compose those co-spans of spans of functors by retaining a common future,
+    without requiring either intermediate computation to be ahead of the other,
+  - and so do not require synchronized observation points where the semantics match.
+
 This theory builds on [Cubical with spans and comma categories](https://github.com/fare-patches/cubical/tree/spans).
+
+_CliffsNotes_: Clanky tells me the magic trick was to use the comma object (R × O) ↓ Δ.
+  You're welcome. (No, I can't speak Category Theory black speech, either).
 
 ## Preface and AI Warning
 
