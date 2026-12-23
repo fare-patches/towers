@@ -5,7 +5,7 @@
   must be interpretable as a valid effect that could have been observed
   had the abstract computation been running "directly".
 
-  There are many different variants of Interpretability, that different users
+  There are many different variants of Interpretability that different users
   may be interested in depending on their application, with no one-size-fits-all.
   These variants come in different strengths, sometimes incomparable,
   with the usual tradeoff that stronger guarantees tend to cost more.

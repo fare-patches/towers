@@ -3,7 +3,7 @@
   If the concrete computation makes enough progress, then
   the abstract computation will make progress, too.
   The progress is evidenced by the new concrete computation
-  being in the future of a realization of a abstract transition
+  being in the future of a realization of an abstract transition
   that experienced progress from the previous abstract state.
 
   Now Liveness by itself does not allow you to stop precisely
@@ -14,12 +14,12 @@
   To stop at a precise moment in the progress, you need StrongLiveness,
   and a simple implementation (a skew implementation won't do).
 
-  StrongLiveness asks for abstract progress at boundary chosen
+  StrongLiveness asks for abstract progress at a boundary chosen
   from the supplied run, which in simple implementations allows you
   to stop at the precise concrete transition that triggered your interest.
 
   Liveness.Trace proves that asking for a result for every productive family
-  and for every infinite trace give the same guarantee.
+  and asking for one for every infinite trace give the same guarantee.
 -}
 module Towers.Straight.Liveness.Base where
 
