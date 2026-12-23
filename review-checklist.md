@@ -40,7 +40,7 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 ### Slack
 
-- [ ] [Skew.Slack](Towers/Skew/Slack.agda) — Next observation and previous realization, with separate availability and uniqueness laws.
+- [ ] [Skew.Slack](Towers/Skew/Slack.agda) — Why reconstructing composite crossing points requires unique slack.
 
 ### Interpretability
 

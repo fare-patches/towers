@@ -4,16 +4,10 @@
   go forward. The second question concerns the past, even when
   executing the machine backwards would be impossible.
 
-  TotalSlack supplies an answer to each question. UniqueSlack
-  says that any two answers to the same question agree. Neither
-  implies the other (Examples.ObservationPolicies). An answer
-  includes the crossing point, the transition and the evidence
-  that it passes its test.
-
-  The first half of TotalSlack is TotalObservation. The second
-  looks for a past realization from a given concrete state.
-  TotalRealization in Skew.Base asks a different question.
-  Starting at an abstract state, can we advance to a realization?
+  UniqueSlack says that each question has at most one answer.
+  An answer includes the crossing point, the transition and the
+  evidence that it passes its test. There may be no answer at all
+  (Examples.ObservationPolicies).
 -}
 module Towers.Skew.Slack where
 
@@ -43,6 +37,14 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   NextObservation : Test C → Category.ob C → Type ℓ
   NextObservation = Departures (Skew.observe I)
 
+  -- Why look back? Suppose we know where the lower layer resumed.
+  -- That fixes a middle state c. The upper layer may have realized
+  -- the program earlier and advanced to c before handing over.
+  -- The composite realization point records both the upper point
+  -- and that advance. If two such histories fit c, the same machine
+  -- state can stand for two different composite realization points.
+  -- This is why stackUniqueEndpoints in Skew.Interpretability needs
+  -- uniqueness of PreviousRealization in the upper layer.
   PreviousRealization : Test C → Category.ob C → Type ℓ
   PreviousRealization down c =
     Σ[ r ∈ R.ob ] Σ[ d ∈ C [ R.concreteState r , c ] ] down d
@@ -52,24 +54,11 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   UniqueSlack up down =
     (∀ c → isProp (NextObservation up c)) × (∀ c → isProp (PreviousRealization down c))
 
-  -- Availability is a separate guarantee. It supplies both choices.
-  TotalSlack : Test C → Test C → Type ℓ
-  TotalSlack up down = (∀ c → NextObservation up c) × (∀ c → PreviousRealization down c)
-
 module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
          (L : SkewImplementation M C) (up down : Test M) where
   private
     module L = SkewImplementation L
     open Stack U L up down
-
-  -- Keep the machine advance outside. The bytecode advance becomes
-  -- part of the composite observation or realization point.
-  totalSlackCompose : (outerUp outerDown : Test C) →
-    TotalSlack U up down → TotalSlack L outerUp outerDown → TotalSlack stack outerUp outerDown
-  totalSlackCompose _ _ (next , prev) (next′ , prev′) .fst c with next′ c
-  ... | v , t = (v , next (L.O.abstractState v)) , t
-  totalSlackCompose _ _ (next , prev) (next′ , prev′) .snd c with prev′ c
-  ... | s , t = (s , prev (L.R.abstractState s)) , t
 
   -- Group each machine point with its own advance first. Uniqueness
   -- below then fixes the state where we apply uniqueness above.

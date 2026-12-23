@@ -118,9 +118,6 @@ module RequireClear where
   noObservation : (S : Test Bottom) → NextObservation composite S true → ⊥
   noObservation S ((_ , b , d , p) , f , _) = subst Label (sym p) (d (f tt))
 
-  noTotalSlack : (up down : Test Bottom) → TotalSlack composite up down → ⊥
-  noTotalSlack up down (next , _) = noObservation up (next true)
-
 module AllowEither where
   open Stack either
 
@@ -134,11 +131,9 @@ module AllowEither where
   reportsTrue : report start finishStore idle ≡ setFlag
   reportsTrue = refl
 
-  -- We can always give an answer. Choosing the identity suffices
-  -- in both directions, even though other observations are allowed.
-  total : TotalSlack layer either now
-  total .fst c = c , Category.id Bottom , tt
-  total .snd c = c , Category.id Bottom , refl
+  -- Reading immediately always works, even when we have another choice.
+  total : TotalObservation layer either
+  total c = c , Category.id Bottom , tt
 
   -- Allowing either report fails the upper uniqueness premise already.
   ambiguousSlack : UniqueSlack layer either now → ⊥
