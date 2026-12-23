@@ -3,26 +3,19 @@
   If the concrete computation keeps making progress,
   the abstract computation must eventually make progress too.
 
-  We let the concrete computation run from a realization
-  point. No one has to stop it or ask for an observation.
-  By the time we check, the concrete computation may have advanced
-  beyond the point of abstract progress.
+  Starting from a realization point, we let the concrete
+  computation run autonomously. However far it has already run,
+  if it keeps making progress, we must eventually be able
+  to account for abstract progress since realization.
 
-  Liveness allows the concrete work after abstract progress to
-  count as slack. StrongLiveness requires a concrete step boundary
-  at which we can account for abstract progress exactly.
-  StrongStepLiveness asks for one designated abstract step there.
+  Liveness allows the concrete computation to have run ahead
+  of that abstract progress, possibly by an arbitrary amount.
+  StrongLiveness requires a concrete step boundary at which
+  we can account for abstract progress exactly.
 
-  Grouping concrete instructions can hide such a boundary. If two
-  instructions implement one abstract step, grouping three together
-  hides the boundary after the second. Towers.Liveness.Atomic shows
-  when we can recover it by splitting a transition into steps.
-
-  None of these guarantees singles out the first event of interest or
-  gives us a way to stop the concrete computation there.
-
-  Towers.Liveness.Trace proves that productive families and
-  infinite traces give equivalent formulations of these guarantees.
+  StrongStepLiveness lets us specify both what counts as
+  a concrete step and what abstract transition we require
+  the concrete computation to accomplish.
 -}
 module Towers.Liveness.Base where
 
@@ -78,8 +71,9 @@ module From {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
          {D : Type ℓ} (depart : D → Bridge.B.ob I) where
   open Bridge I
 
-  -- The concrete execution chooses the steps. At some finite boundary
-  -- the bridge must account for exactly one designated abstract step.
+  -- After some finite number of concrete steps passing c, the bridge
+  -- must account for an abstract transition passing a. The test a can
+  -- express any goal, even one that requires no abstract progress.
   -- Choose tests excluding identities when a step must do real work.
   StrongStepLiveness : Test A → Test C → Type (ℓ-suc ℓ)
   StrongStepLiveness a c = (r : D) → StrongStepLivenessAt I a c (depart r)
