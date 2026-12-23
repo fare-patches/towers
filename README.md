@@ -19,12 +19,12 @@ As compared to previous approaches, my skew implementations:
 This theory builds on [Cubical with spans and comma categories](https://github.com/fare-patches/cubical/tree/spans).
 
 _CliffsNotes_: To compose A ← B₁ → M ← B₂ → C, Clanky tells me the magic trick was to use
-  the comma category (B₁ × B₂) ↓ Δ_M as the new bridge.
+  the comma category (B₁ × B₂) ↓ Δ_M as the new bridge (up to common torture of notation).
   You're welcome. (No, I can't speak Category Theory black speech, either).
 
 _AI Warning_: GPT 6.3 Astra wrote much of this code, with reviews by Claude Opus 5.5 then 5.6.
   I have fully reviewed the core as of v2, but not the Appendix, Examples and Experiments.
-  See [Making of](#Making of).
+  See [Making of](#making-of).
 
 ## Overview
 
@@ -39,11 +39,10 @@ But what kind of correspondence?
 
 ### Straight Implementations and Skew Implementations
 
-I start with a simple notion of straight [implementation](Towers/Straight/Base.agda)
-where safe points in $C$ reversibly yield a synchronous interpretation of its structure
-into that of $A$. Straight implementations offer a sequential ("single-threaded") model
-that is great to reason about simple compilers and interpreters. But when composing
-implementations, safe points of one layer must align with those of the next
+I start with a simple notion of straight [implementation](Towers/Straight/Base.agda) where
+safe points in $C$ reversibly yield a synchronous interpretation of its structure into that of $A$.
+Straight implementations are great to reason about simple compilers and interpreters.
+But when composing implementations, safe points of one layer must align with those of the next
 for the interpretation to still be recoverable. This requirement only works
 if there's a single author or team of coordinated authors across all layers.
 
@@ -52,7 +51,7 @@ that lifts the limits of the previous notion when composing implementations:
 instead of requiring aligned “safe points”, skew implementations support
 arbitrary “crossing points”, where each crossing may carry forward slack.
 An interpretation can then be extracted from the composition of
-Implementations developed by independent teams without coordination.
+Implementations developed by independent teams without coordination on safe points.
 The tradeoff is that the correspondence between the computations is not synchronous,
 and so in exchange for being able to adequately reason about the implementation
 of concurrent programs, the reflective API for manipulating programs is both
@@ -82,7 +81,7 @@ trips that are crossing to the other computations, and roundtrips that come back
 
 These theories and proofs are developed in Cubical Agda, a system that does not
 casually discard the proofs of theorems as irrelevant. And thanks to univalence,
-proofs of equivalence is not just certificates to hang on a wall, but
+proofs of equivalence are not just certificates to hang on a wall, but
 tools to consistently transform entire programs, data structures and with them
 the proofs of their properties, that in turn are tools!
 
