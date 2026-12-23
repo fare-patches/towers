@@ -9,6 +9,13 @@
   A match must have the same visible effect and leave the states
   related again. Exact realization also gives the bridge run that
   explains the match. See Counterexamples.Omission.
+
+  Relating events lets us compare machines with very different
+  internal workings. What we ask to match matters. Requiring every
+  source choice can exclude a machine allowed to settle one early
+  (Counterexamples.BranchChoice). Yet even matching in both directions
+  can let silent work accumulate without bound. See the proof in
+  Examples.Residual.AccumulatingSlack.
 -}
 module Towers.Appendix.Simulation where
 

@@ -14,6 +14,11 @@
   slack. The test must allow doing nothing. Committing to a plan
   before seeing the run can fail even with unlimited slack
   (Counterexamples.BranchChoice).
+
+  Can we still honor a request f after running ahead by p? A residual
+  supplies a common future with a short leg after f. The work g left
+  after p and the extra work q after f must give the same overall
+  transition, p ⋆ g ≡ f ⋆ q. See realizeAfterSlack and exact→residuals.
 -}
 module Towers.Appendix.SlackSpan where
 
@@ -159,22 +164,10 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
         S d × (V.concreteTransition g ≡ a .snd C.⋆ d))
       (λ i → p i , q i) (k , sk , sym (C.⋆IdL (V.concreteTransition g)) ∙ square)
 
-module _ {ℓ} (C : Computation {ℓ}) where
-  private module C = Category C
-
-  -- From a we have taken p to x, but the request f leads to b.
-  -- Choose a common destination y, the work g still needed from x,
-  -- and the allowed overshoot q from b. Q tests q. The equality checks
-  -- the effects as well as the common endpoint.
-  Residual : Test C → ∀ {a x b} → C [ a , x ] → C [ a , b ] → Type ℓ
-  Residual Q {a} {x} {b} p f =
-    Σ[ y ∈ C.ob ] Σ[ g ∈ C [ x , y ] ] Σ[ q ∈ C [ b , y ] ]
-      Q q × (p C.⋆ g ≡ f C.⋆ q)
-
-  -- With no prior advance we can simply do the requested work.
-  residualId : (Q : Test C) → (∀ {b} → Q (C.id {b})) →
-    ∀ {a b} (f : C [ a , b ]) → Residual Q C.id f
-  residualId Q ids f = _ , f , C.id , ids , C.⋆IdL f ∙ sym (C.⋆IdR f)
+-- A residual completes the square with the same cospan cells
+-- we use in Skew.Composition. Here Q limits the leg after f.
+open import Cubical.Categories.Span.Cospan using (module CospanMaps)
+open CospanMaps public using (Residual; residualId)
 
 -- Can we still honor every request after committing to an advance?
 -- Only advances ending at a represented state can occur in withSlack.

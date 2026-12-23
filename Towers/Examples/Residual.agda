@@ -10,6 +10,9 @@
   We compute this answer with continueAfterSlack. We then switch
   directions with the slack stored in the observation and check that
   the reported transition still accounts for b → c.
+
+  In AccumulatingSlack below we do the opposite. Keep doing extra
+  work that the caller never requests. How far ahead can we get?
 -}
 module Towers.Examples.Residual where
 
@@ -93,7 +96,7 @@ private
 
   -- We request a → b. Recovery contributes b → c.
   start = continue (a , tt) {a} {b} ≤-refl zero-≤
-    (residualId M idle refl {a} {b} zero-≤)
+    (residualId M idle {a} {b} refl zero-≤)
 
   -- Reuse the destination and overshoot returned by start.
   -- Both paths already end at c, so both continuations can be empty.
@@ -129,3 +132,72 @@ storedSlack = refl
 
 resumedTransition : let _ , _ , _ , h , _ = resumed in h ≡ slack
 resumedTransition = refl
+
+-- What if the caller never asks for the work we did in advance?
+-- For each A requested, the machine does one extra B. Only A is
+-- visible. The two operations commute, so every later request
+-- can still be honored. We count outstanding Bs in the bridge.
+module AccumulatingSlack where
+  open import Cubical.Foundations.HLevels using (isSet×)
+  open import Cubical.Data.Nat using (ℕ; zero; suc; _+_; +-assoc; +-zero; +-comm; +-suc; isSetℕ)
+  import Towers.Appendix.SlackSpan as Slack
+  open import Towers.Appendix.Simulation
+  import Towers.Realizability as Straight
+
+  -- A run records the counts of A and B, in either order.
+  jobs : Computation {ℓ-zero}
+  jobs .Category.ob = Unit
+  jobs .Category.Hom[_,_] _ _ = ℕ × ℕ
+  jobs .Category.id = 0 , 0
+  jobs .Category._⋆_ (a₁ , b₁) (a₂ , b₂) = a₁ + a₂ , b₁ + b₂
+  jobs .Category.⋆IdL _ = refl
+  jobs .Category.⋆IdR (m , n) = ΣPathP (+-zero m , +-zero n)
+  jobs .Category.⋆Assoc (i , j) (k , l) (m , n) =
+    ΣPathP (sym (+-assoc i k m) , sym (+-assoc j l n))
+  jobs .Category.isSetHom = isSet× isSetℕ isSetℕ
+
+  silent : Test jobs
+  silent f = f .fst ≡ 0
+
+  layer = Slack.withSlack (idImpl jobs) silent
+  private module L = Implementation layer
+
+  -- Leave the previous advance p outstanding and do the requested f.
+  commute : Slack.HasResiduals (idImpl jobs) silent
+  commute _ (i , j) sp (m , n) =
+    tt , (m , n) , (i , j) , sp , ΣPathP (+-comm i m , +-comm j n)
+
+  -- Even a request for A alone causes the machine to do an extra B.
+  runAhead : Straight.Realizability (idImpl jobs) silent
+  runAhead _ f = tt , (f ⋆⟨ jobs ⟩ (0 , f .fst)) , (0 , f .fst) , refl , refl
+
+  countA : Effect jobs ℕ
+  countA f = f .fst
+
+  forward : SplitSimulation layer countA countA
+  forward = simulateAfterSlack (idImpl jobs) silent countA countA
+    (λ p g sp → cong (_+ g .fst) sp)
+    (λ f q sq → cong (f .fst +_) sq ∙ +-zero _)
+    (λ _ → refl) (λ p q sp sq → cong₂ _+_ sp sq) commute runAhead
+
+  -- Every machine move also has a match. Even asking for both
+  -- directions on this relation imposes no bound on the advance.
+  both : Bisimulation layer countA countA
+  both = splitSimulation→simulation layer countA countA forward ,
+    splitSimulation→simulation (S.converseSpan layer) countA countA
+      (λ x f → x , refl , f , refl)
+
+  pending : L.B.ob → ℕ
+  pending (((_ , _) , p) , _) = p .snd
+
+  -- Iterate the very matches returned by forward, starting in sync.
+  after : ℕ → L.B.ob
+  after zero = (((tt , tt) , (0 , 0)) , refl)
+  after (suc n) = forward (after n) {tt} (1 , 0) .fst
+
+  pendingAfter : ∀ n → pending (after n) ≡ n
+  pendingAfter zero = refl
+  pendingAfter (suc n) = cong (_+ 1) (pendingAfter n) ∙ +-comm n 1
+
+  unbounded : (bound : ℕ) → (∀ n → pending (after n) ≤ bound) → ⊥
+  unbounded bound fits = <-irrefl (subst (_≤ bound) (pendingAfter (suc bound)) (fits (suc bound)))
