@@ -2,28 +2,69 @@
 
 **Spend clanker tokens to spare squishy tokens.**
 
+The clanker should spend considerably more tokens thinking about
+the header than the squishy should spend reading it.
+
 Write for a computer scientist who understands computation and may never
 have studied category theory. One such reader is the author returning
 six months later. Even a reader who understood the previous file yesterday
 may have forgotten which way a particular span goes.
 
-## Give the reader a reason to open the file
+## Explain why the file deserves to exist
 
-Start an Agda file with a short header. Give the reader enough to
-decide whether to keep reading.
+Start an Agda file with a short summary of its contribution in
+computational terms.
 
-1. **Description.** What computational problem does this file address?
-2. **Payoff.** What can we now do, and under what conditions?
-3. **Example.** Show where the difficulty arises. Leave out details that
-   play no part in the solution.
-4. **Theorems.** State the guarantees and the hypotheses they need.
-   Flag any stronger conclusion a reader might reasonably expect.
-5. **Literature.** Where helpful, relate the construction to prior work.
-   This is a good place to introduce the categorical terminology.
+**What does the author understand that the reader doesn't yet
+understand?** Convey that understanding.
 
-See how [Test](Towers/Test.agda) explains why two short transitions
-may take too long together, and how [Return](Towers/Return.agda)
-distinguishes the work requested from the extra work needed to stop.
+Depending on the file, this may involve explaining
+
+* What computational problem motivates a definition.
+* What distinction between apparently similar concepts matters in practice.
+* What makes a theorem interesting, surprising or difficult.
+* What insight makes the solution possible.
+* What a user can expect and what the implementation must provide.
+* Why a seemingly reasonable alternative fails.
+
+These are prompts for thought. You needn't address them all.
+
+**Lead with the answer.** Avoid opening with a rhetorical question.
+The reader came here to learn something. Tell them what you've learned.
+
+**Explain the substance.** A list of definitions and theorems tells the
+reader little they couldn't discover by skimming the code. Explain how
+they fit together and why anyone would care.
+
+**Respect the reader's intelligence.** Write for a fellow computer
+scientist. An example earns its place when it makes a difficult concept
+easier to understand. A contrived example that takes more explaining
+than the concept itself is a liability. Sometimes the general case is
+already perfectly understandable.
+
+**Respect the reader's attention.** Leave explanations specific to
+individual definitions and theorems beside them. Introduce mathematical
+terminology and references where they help explain the construction.
+A file that merely re-exports other modules may need no header at all.
+
+**Respect the mathematics.** Check every informal claim against the
+formal definitions. Distinguish existence from uniqueness, possibility
+from necessity, and sufficient conditions from necessary ones. Don't
+quietly assume an operational protocol that the formalism leaves
+unspecified.
+
+### Example
+
+[Skew.Interpretability](Towers/Skew/Interpretability.agda) requires us
+to interpret only roundtrips from realization to observation. Yet all
+six variants of interpretability still compose. The header explains
+why the lower layer's answer, together with the slack at both ends,
+gives the upper layer exactly the kind of roundtrip it can interpret.
+
+The individual grades of interpretability are explained where they
+are defined.
+
+## Name and explain constructions where they appear
 
 Name public operations for what they do in a computation.
 Give the categorical name in a comment beside the construction.
@@ -114,5 +155,13 @@ explanation for each individual register update.
 * Keep the vocabulary of [Naming in Towers](NAMING.md) stable across
   files.
 
-Read the header again without looking at the imports. Could the reader
-now predict what the main theorem will ask for and what it will give back?
+## Before committing
+
+Read the header without looking at the code.
+
+* Did you learn something?
+* Is it true?
+* Is it the most interesting thing about this file?
+* Could you convey the same understanding in fewer words?
+* Would the header still make sense if you came back in six months
+  and had forgotten which way the spans go?
