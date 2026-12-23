@@ -7,7 +7,7 @@
   Halting poses a separate question. The machine may have no work
   left and still need a few stuttering steps to reach an observation
   point. Here we ask for a corresponding program state exactly where
-  the machine halted. SkewHalting in Towers.Progress.Properties
+  the machine halted. SkewHalting in Towers.Skew.Progress
   allows those extra steps.
 -}
 module Towers.Straight.Progress where
@@ -23,8 +23,7 @@ open import Towers.Test
 open import Towers.Straight.Observability using (Observability)
 open import Cubical.Foundations.Equiv using (fiber)
 open import Cubical.Categories.Span.Base using (converseSpan)
-open import Towers.Progress.Base
-open import Towers.Progress.Properties using (module ProgressLaws)
+open import Towers.Liveness.Progress
 
 module LegHalting {ℓ} {B X : Computation {ℓ}} (leg : Functor B X) (D : Progress X ℓ) where
   open Progress D

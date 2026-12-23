@@ -20,10 +20,10 @@ open import Cubical.Categories.Instances.FullSubcategory
   using (FullInclusion; FullSubcategory)
 import Cubical.Categories.Span as S
 open import Towers.Straight.Base
-open import Towers.Progress.Base using (Progress; module JourneyProgress)
+open import Towers.Liveness.Progress using (Progress; module JourneyProgress)
 open import Cubical.Categories.Span.Comma
 open import Towers.Straight.Liveness
-open import Towers.Skew.Liveness using (SkewBoundedLiveness; stackBoundedLiveness)
+import Towers.Skew.Liveness as Skew
 open import Towers.Examples.Fixtures.Chain using (chain; rankProgress)
 
 private
@@ -155,6 +155,9 @@ open import Towers.Skew.Composition using (module Stack)
 module _ (up down : Test M) where
   private module K = Stack (fromStraight upper) (fromStraight lower) up down
 
-  skewBound : SkewBoundedLiveness K.stack P R
-  skewBound = stackBoundedLiveness (fromStraight upper) (fromStraight lower)
+  skewBound : Skew.BoundedLiveness K.stack P R
+  skewBound = Skew.stackBoundedLiveness (fromStraight upper) (fromStraight lower)
     up down P Q R hi lo
+
+  skewLive : Skew.Liveness K.stack P R
+  skewLive = Skew.stepBound→live K.stack P R skewBound

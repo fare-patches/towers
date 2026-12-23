@@ -10,7 +10,7 @@ open import Cubical.Data.Nat.Order
 open import Cubical.Data.Empty using (⊥)
 open import Cubical.Data.Unit using (Unit)
 open import Cubical.Categories.Category
-open import Towers.Progress.Base using (Progress)
+open import Towers.Liveness.Progress using (Progress)
 
 chain : {X : Type₀} → (X → ℕ) → Category ℓ-zero ℓ-zero
 chain {X} rank .Category.ob = X

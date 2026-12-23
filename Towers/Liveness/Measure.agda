@@ -19,7 +19,7 @@
   same notification twice may have the same effect as sending
   it once. See Examples.HaltedSoundness.
 -}
-module Towers.Progress.Measure where
+module Towers.Liveness.Measure where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Nat using (ℕ; zero; suc)
@@ -30,7 +30,7 @@ open import Towers.Test using (Test)
 open import Cubical.Data.Nat.Order using (_≤_; ≤-trans; ¬-<-zero)
 open import Cubical.Categories.Category
 open import Towers.Bridge
-open import Towers.Progress.Base using (Progress)
+open import Towers.Liveness.Progress using (Progress)
 
 -- A numerical measure gives thresholds by comparing with a bound.
 record ProgressMeasure {ℓ} (C : Computation {ℓ}) : Type ℓ where

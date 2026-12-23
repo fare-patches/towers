@@ -8,16 +8,16 @@
   A hit on that trace is a hit in the family. We never need a
   trace that visits every branch.
 -}
-module Towers.Straight.Liveness.Trace where
+module Towers.Liveness.Trace where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Nat using (ℕ; zero; suc)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
-open import Towers.Straight.Base
-open import Towers.Progress.Base using (Progress)
-open import Towers.Straight.Liveness.Base
-open import Cubical.Categories.Span.Comma
+open import Towers.Bridge
+open import Towers.Liveness.Progress using (Progress)
+open import Towers.Liveness.Base
+
 
 open Progress using (isProgress)
 
@@ -87,31 +87,39 @@ module _ {ℓ} {C : Computation {ℓ}} {x : Category.ob C}
       (cong (λ f → visit n .fst , f) (sym (agrees n)) ∙ p)
       (visit n .snd .snd)
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C)
-         (abstractProgress : Progress A ℓ)
-         (concreteProgress : Progress C ℓ) where
+-- The same proof works for either choice of starting points,
+-- including starts that carry outstanding machine work.
+module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
+         (P : Progress A ℓ) (Q : Progress C ℓ) (x : Bridge.B.ob I) where
   open Bridge I
 
-  StrongTraceLiveness : Type ℓ
-  StrongTraceLiveness = (x : B.ob) (t : Trace C (concreteState x) concreteProgress) →
-    Hit I abstractProgress x (Occurs t)
+  TraceLivenessAt : Type ℓ
+  TraceLivenessAt = (t : Trace C (concreteState x) Q) → Hit I P x (Occurs t)
 
-  strongTraceLiveness :
-    (StrongLiveness I abstractProgress concreteProgress → StrongTraceLiveness) ×
-    (StrongTraceLiveness → StrongLiveness I abstractProgress concreteProgress)
-  strongTraceLiveness .fst live x t =
-    live x (Occurs t) (occursId t) (productiveTrace t)
-  strongTraceLiveness .snd live x future root next =
-    let module U = Unfold {C = C} {x = concreteState x} {progress = concreteProgress}
-                          future root next
-        y , f , occurrence , p = live x U.trace
+  traceAt : (StrongLivenessAt I P Q x → TraceLivenessAt) ×
+            (TraceLivenessAt → StrongLivenessAt I P Q x)
+  traceAt .fst live t = live (Occurs t) (occursId t) (productiveTrace t)
+  traceAt .snd live future root next =
+    let module U = Unfold {C = C} {x = concreteState x} {progress = Q} future root next
+        y , f , occurrence , p = live U.trace
     in y , f , U.included occurrence , p
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C)
+module TracesFrom {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
+         {D : Type ℓ} (depart : D → Bridge.B.ob I)
          (P : Progress A ℓ) (Q : Progress C ℓ) where
-  TraceLiveness : Type ℓ
-  TraceLiveness = StrongTraceLiveness (commaCompose I (idImpl C)) P Q
+  open From I depart
 
-  traceLiveness : (Liveness I P Q → TraceLiveness) ×
-                  (TraceLiveness → Liveness I P Q)
-  traceLiveness = strongTraceLiveness (commaCompose I (idImpl C)) P Q
+  StrongTraceLiveness : Type ℓ
+  StrongTraceLiveness = (r : D) → TraceLivenessAt I P Q (depart r)
+
+  strongTraceLiveness : (StrongLiveness P Q → StrongTraceLiveness) ×
+                        (StrongTraceLiveness → StrongLiveness P Q)
+  strongTraceLiveness .fst live r = fst (traceAt I P Q (depart r)) (live r)
+  strongTraceLiveness .snd live r = snd (traceAt I P Q (depart r)) (live r)
+
+  TraceLiveness : Type ℓ
+  TraceLiveness = (s : Start) → TraceLivenessAt withSlack P Q (start s)
+
+  traceLiveness : (Liveness P Q → TraceLiveness) × (TraceLiveness → Liveness P Q)
+  traceLiveness .fst live s = fst (traceAt withSlack P Q (start s)) (live s)
+  traceLiveness .snd live s = snd (traceAt withSlack P Q (start s)) (live s)

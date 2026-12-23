@@ -23,7 +23,7 @@ open import Cubical.Categories.Span.Base using (span)
 open import Towers.Straight.Base
 open import Towers.Straight.Interpretability
 open import Towers.Straight.Realizability using (WeakRealizability)
-open import Towers.Progress.Base using (Progress)
+open import Towers.Liveness.Progress using (Progress)
 
 private
   module _ {ℓ} {A C : Computation {ℓ}} (meaning : Functor C A) where

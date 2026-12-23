@@ -27,7 +27,7 @@ open import Cubical.Data.Sigma
 open import Towers.Examples.Fixtures.Return
 open import Towers.Straight.Base
 import Cubical.Categories.Span as S
-open import Towers.Progress
+open import Towers.Liveness
 open import Towers.Test using (undoable)
 open import Towers.Straight.Observability using (Observability)
 open import Towers.Straight.Progress using (module StraightProgress)
@@ -121,7 +121,7 @@ spinViolatesRunningPreservation : Spin.RunningPreservation → ⊥
 spinViolatesRunningPreservation keep =
   spinCannotAdvance (ProgressLaws.runningPreservation→progressRealizable spin strict keep)
 
-open import Towers.Straight.Liveness.Base using (Liveness)
+open import Towers.Straight.Liveness using (Liveness)
 
 -- The family containing every transition can always take another event.
 spinIsNotLive : Liveness spin strict event → ⊥

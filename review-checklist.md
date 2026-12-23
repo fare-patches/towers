@@ -53,25 +53,20 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 ## 3. Additional properties (deferred)
 
-Resume at `Straight.Liveness.Base`.
+Resume at `Liveness.Base`.
 
 ### Progress, traces and liveness
 
-- [x] [Progress.Base](Towers/Progress/Base.agda)
-- [x] [Progress.Measure](Towers/Progress/Measure.agda) — Numeric and atomic thresholds.
-- [x] [Progress.Properties](Towers/Progress/Properties.agda)
+- [x] [Liveness.Progress](Towers/Liveness/Progress.agda) — Progress and its general laws.
+- [x] [Liveness.Measure](Towers/Liveness/Measure.agda) — Numeric and atomic thresholds.
+- [x] [Skew.Progress](Towers/Skew/Progress.agda) — Halting with observation slack.
 - [x] [Straight.Progress](Towers/Straight/Progress.agda) — Exact halting and progress laws for straight implementations.
-- [x] [Progress](Towers/Progress.agda)
-- [ ] [Straight.Liveness.Base](Towers/Straight/Liveness/Base.agda)
-  Header — Distinguish some qualifying boundary from a particular event and from the ability to stop there.
-- [ ] [Straight.Liveness.Trace](Towers/Straight/Liveness/Trace.agda) — Includes Trace and the two formulations of liveness.
-- [ ] [Straight.Liveness.Properties](Towers/Straight/Liveness/Properties.agda)
-  Header — Explain what the comma composite remembers about unfinished work.
-- [ ] [Skew.Liveness](Towers/Skew/Liveness.agda) — Bounded liveness for the skew stack.
-- [ ] [Straight.Liveness.Bounds.Base](Towers/Straight/Liveness/Bounds/Base.agda)
-- [ ] [Straight.Liveness.Bounds.Properties](Towers/Straight/Liveness/Bounds/Properties.agda)
-- [x] [Straight.Liveness.Bounds](Towers/Straight/Liveness/Bounds.agda)
-- [x] [Straight.Liveness](Towers/Straight/Liveness.agda)
+- [ ] [Liveness.Base](Towers/Liveness/Base.agda) — Ordinary and strong liveness from chosen starting points.
+- [ ] [Liveness.Trace](Towers/Liveness/Trace.agda) — Trace characterizations of both guarantees.
+- [ ] [Liveness.Bounds](Towers/Liveness/Bounds.agda) — Bounds and when they imply liveness.
+- [ ] [Liveness](Towers/Liveness.agda) — Shared interface for a bridge and its starting points.
+- [ ] [Straight.Liveness](Towers/Straight/Liveness.agda) — Composition when every bridge state permits a restart.
+- [ ] [Skew.Liveness](Towers/Skew/Liveness.agda) — Bounded and uniform liveness for the skew stack.
 
 ## 4. Optional reading
 

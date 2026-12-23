@@ -5,6 +5,10 @@
   must account for program progress. The remaining work becomes
   the new slack. This lets us stack bounds even when the two layers
   never observe at the same middle state.
+
+  Each layer supplies its bound once. The resulting bridge state
+  need not be a realization point from which we could invoke the
+  same guarantee again.
 -}
 module Towers.Skew.Liveness where
 
@@ -12,7 +16,8 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Towers.Bridge
-open import Towers.Progress.Base using (Progress)
+open import Towers.Liveness
+open import Cubical.Data.Nat using (ℕ)
 open import Towers.Test using (Test)
 open import Cubical.Foundations.Isomorphism using (Iso)
 open import Cubical.Categories.Span.Cospan using (module CospanMaps)
@@ -25,16 +30,7 @@ open Progress using (isProgress)
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I
 
-  -- The program can make progress while the machine keeps running.
-  -- Only fresh work f counts toward the threshold. Some prefix of
-  -- d ⋆ f must account for abstract progress, leaving the suffix e.
-  SkewBoundedLiveness : Progress A ℓ → Progress C ℓ → Type ℓ
-  SkewBoundedLiveness P Q = (r : R.ob) {c z : Category.ob C}
-    (d : C [ R.concreteState r , c ]) (f : C [ c , z ]) → isProgress Q f →
-    Σ[ y ∈ B.ob ] Σ[ g ∈ B.Hom[ realizeAt r , y ] ]
-    Σ[ e ∈ C [ concreteState y , z ] ]
-      ((d ⋆⟨ C ⟩ f) ≡ (concreteTransition g ⋆⟨ C ⟩ e)) ×
-        isProgress P (abstractTransition g)
+  open FromPoints bridgeSpan realizeAt public
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)
@@ -50,8 +46,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   -- needs to run further to reach an observation point.
   stackBoundedLiveness :
     (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) →
-    SkewBoundedLiveness U P Q → SkewBoundedLiveness L Q R →
-    SkewBoundedLiveness stack P R
+    BoundedLiveness U P Q → BoundedLiveness L Q R →
+    BoundedLiveness stack P R
   stackBoundedLiveness P Q R hi lo (s , r , d , _) prefix f rf
     with lo s prefix f rf
   ... | v , g , e , eq , q with hi r d (L.abstractTransition g) q
@@ -60,3 +56,11 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     (((h , g) , cell .fst) , cell .snd) , e , eq , p
     where
     cell = Iso.inv (companionCompanion d t (U.concreteTransition h) (L.abstractTransition g)) middle
+
+  stackUniformLiveness :
+    (F : ℕ → Progress A ℓ) (G : ℕ → Progress M ℓ) (H : ℕ → Progress C ℓ) →
+    UniformLiveness U F G → UniformLiveness L G H →
+    UniformLiveness stack F H
+  stackUniformLiveness F G H hi lo n with hi n
+  ... | m , u with lo m
+  ... | k , l = k , stackBoundedLiveness (F n) (G m) (H k) u l

@@ -21,8 +21,8 @@ open import Towers.Straight.Base
 open import Towers.Test
 import Cubical.Categories.Span as S
 open import Towers.Straight.Liveness
-open import Towers.Skew.Liveness using (SkewBoundedLiveness; stackBoundedLiveness)
-open import Towers.Progress using (Progress)
+import Towers.Skew.Liveness as Skew
+open import Towers.Liveness.Progress using (Progress)
 
 private
   jump : Bool → Point
@@ -87,6 +87,6 @@ private
   same {x} {y} _ = x ≡ y
   module K = Stack (fromStraight upper) (fromStraight lower) same same
 
-skewBound : SkewBoundedLiveness K.stack P R
-skewBound = stackBoundedLiveness (fromStraight upper) (fromStraight lower)
+skewBound : Skew.BoundedLiveness K.stack P R
+skewBound = Skew.stackBoundedLiveness (fromStraight upper) (fromStraight lower)
   same same P Q R hi lo
