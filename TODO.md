@@ -23,7 +23,7 @@ too, but they can wait until after the core review.
   Distinguish initializing a fresh machine from resuming a particular
   suspended machine whose past we must respect.
 
-- [ ] Revisit the dancer in [Straight.Interpretability.Base](Towers/Straight/Interpretability/Base.agda).
+- [ ] Revisit the dancer in [Straight.Interpretability](Towers/Straight/Interpretability.agda).
   The caller may care which way she spins even if the machine draws
   the same silhouette either way. What can the bridge states retain?
   For weak interpretability, give an example where two abstract runs

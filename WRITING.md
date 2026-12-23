@@ -92,7 +92,7 @@ For a special case, say what useful situation it excludes.
 
 ## Give the same concept the same name
 
-Use the module qualifier to distinguish [straight interpretability](Towers/Straight/Interpretability/Base.agda)
+Use the module qualifier to distinguish [straight interpretability](Towers/Straight/Interpretability.agda)
 from [skew interpretability](Towers/Skew/Interpretability.agda).
 In both cases a transition of the bridge `B` tells us what happened
 at each level. The difference is which endpoints we consider.

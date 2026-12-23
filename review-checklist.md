@@ -20,10 +20,8 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 ### Interpreting concrete runs
 
-- [ ] [Straight.Interpretability.Base](Towers/Straight/Interpretability/Base.agda)
+- [ ] [Straight.Interpretability](Towers/Straight/Interpretability.agda)
   Header only — Fix both endpoints in the dancer example. Distinguish mere existence from what can still be recovered.
-- [x] [Straight.Interpretability.Properties](Towers/Straight/Interpretability/Properties.agda)
-- [x] [Straight.Interpretability](Towers/Straight/Interpretability.agda) — Re-exports Base and Properties.
 
 ### Observing and realizing states and transitions
 
