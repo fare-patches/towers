@@ -2,21 +2,22 @@
 
 **Spend clanker tokens to spare squishy tokens.**
 
-The clanker should spend considerably more tokens thinking about
-the header than the squishy should spend reading it.
+The writer (especially if clanker) should spend considerably more tokens thinking about
+the documents being written than the reader (especially if squishy) should spend reading it.
 
-Write for a computer scientist who understands computation and may never
-have studied category theory. One such reader is the author returning
-six months later. Even a reader who understood the previous file yesterday
+Write for a computer scientist who understands computation and may never have
+studied category theory (isn't allergic to it, but is as forgetful as a functor).
+One such reader is the author returning six months later.
+Even a reader who understood the previous file yesterday
 may have forgotten which way a particular span goes.
 
 ## Explain why the file deserves to exist
 
-Start an Agda file with a short summary of its contribution in
-computational terms.
+Start an Agda file with a short summary of its contribution
+in terms relevant to the expected reader profile--here, in computational terms.
 
-**What does the author understand that the reader doesn't yet
-understand?** Convey that understanding.
+**What does the author understand that the reader doesn't yet understand?**
+Convey that understanding.
 
 Depending on the file, this may involve explaining
 
@@ -74,19 +75,23 @@ follow or lets several results share an argument.
 Cite relevant prior work by key from [towers.bib](towers.bib).
 Keep the explanation of a construction where it is defined.
 
-## Explain the choices in a theorem
+## Explain definitions and theorem
 
-Say what the caller supplies, what the implementation gets to choose,
-and what must hold for every choice.
-A change in who chooses can be the whole point of a theorem.
+Explain what definitions say and what theorems mean
+in a comment before appearing before their statement.
 
-For example, suppose two stack frames represent the same abstract state.
-Can we resume in *some* suitable frame? Can we resume in *whichever*
-frame the caller specifies? Keeping the current frame may solve the
-first problem even when we cannot move it to the other address.
+Explain the argument by which a theorem is proven
+in a comment after the statement and before the proof.
 
-Name the hypothesis that makes the conclusion possible. If dropping it
-breaks the result, say what goes wrong and link the counterexample.
+Pick evocative names for the argument variables,
+and explain what they mean in a comment.
+
+As much as possible, keep the conclusions strong and general,
+the hypotheses weak and narrow, relevant to the conclusion—and
+all of it computationally meaningful.
+
+Name the hypothesis that makes the conclusion possible.
+If dropping it breaks the result, say what goes wrong and link the counterexample.
 Distinguish what the proof needs from what we know to be necessary.
 For a special case, say what useful situation it excludes.
 

@@ -1,28 +1,51 @@
 # Towers of Implementations in Cubical Category Theory
 
-Towers formalizes implementations and their composition in Agda.
-It builds on [Cubical with spans and comma categories](https://github.com/fare-patches/cubical/tree/spans).
+Towers formalizes a theory implementations and their composition in Agda:
+an implementation relates one abstract computation to a concrete one;
+many logical properties of this relation can be used to ensure that the concrete one
+may be used to indeed compute answers and behaviors “as if”
+the abstract one had been computing “directly”. These properties can also be viewed
+as a runtime protocol to actually compute with these implementations.
 
-## AI Warning
+This theory builds on [Cubical with spans and comma categories](https://github.com/fare-patches/cubical/tree/spans).
+
+## Preface and AI Warning
 
 This repository was developed with the help of GPT 6.3 Astra,
 with additional reviews by Claude Opus 5.5 then 5.6.
-I had fully reviewed an earlier simpler version of the repository
-(v1, 0e4d7bd6d43c0951881932f6cced9ae26dd97f8c).
-Since then, I have used my clankers to massively rewrite the repository
-to include "skew" implementations that generalize the previous "straight" ones.
-After a couple days of chaotic initial developments in search of the right definitions,
-I have spent a lot of time refactoring and cleaning up the sloppy mess into
-a nicely factored set of constructions I am proud of,
-with enlightening names and explanations that carry computational meaning,
-while pruning what doesn't match that standard.
-However, it takes hours for this meatbag to make sense of what the clankers do and check in minutes,
-and figure out how to explain to the clankers what I should have been asking right at the start.
-I have reviewed the core of the formalization. Some files have changed since then.
+
+I have fully reviewed the core development files as of v2, but
+I have so far left the clankers loose on the Appendix, Examples and Experiments.
 See the [review checklist](review-checklist.md) for the status of each file.
 
-I welcome feedback and improvements,
+I am proud of the structure of the theory, its core constructions and their presentation.
+Even then, my attention is limited, and I may have may failed to look into enough detail
+at some of the less important definitions and theorems. I welcome feedback and improvements,
 and will gladly fix any issue that bothers you with this development.
+
+Modulo minor bugs I had the essentials of the theory of straight implementations in 1999,
+their basic categorical variant in 2016, and an initial minimal formalization in 2019.
+But their much improved categorical formalization and the generalization to skew implementations
+were crucially made possible by AI technology in 2026, thanks to its ability
+to rapidly make experiments and refactor code, to search and digest extant literature.
+
+Clankers explore new ideas at blazing speed, with Agda keeping them consistent;
+experiments that would have taken days by hand now take minutes.
+If anything, what limits development speed is that it takes hours for this meatbag
+to make sense of what the clankers do and check in minutes,
+and figure out how to explain to the clankers what I should have been asking right at the start.
+Ah, Clankers will also misunderstand requirements, take shortcuts, insert their prejudice,
+and generate a lot of redundant nonsense—but with some persistence,
+you may eventually have them satisfy your desires and your sense of aesthetics.
+
+After a couple days of chaotic initial developments in search of the right definitions,
+it still took me many days and nights to refactor the theory and cleani up the sloppy mess into
+a nicely factored set of constructions I am proud of—there again with massive help
+from my AI assistants. It just takes time to identify computationally meaningful definitions,
+to name them with a coherent lexicon that guides the intuition rather than mislead it,
+and to organize them around enlightening explanations, all while
+aggressively pruning content that doesn't match that standard or isn't relevant or important enough.
+I leave you judge of whether I did a decent job—and invite you to help me improve it.
 
 ## Overview
 
