@@ -18,7 +18,6 @@ open import Cubical.Data.Nat.Order using (_≤_)
 open import Cubical.Data.Sum using (inl; inr)
 open import Cubical.Data.Unit using (tt*)
 open import Cubical.Categories.Category
-open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Progress.Base using (Progress)
 open import Towers.Progress.Measure
@@ -171,32 +170,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 open import Cubical.Foundations.Isomorphism using (Iso)
 open import Cubical.Categories.Span.Cospan using (module CospanMaps)
 
--- Only the stronger bound asks for a final observation. The
--- upper account may lag behind the lower one. Stack needs a transition from
--- the lower account to the upper one. We can get one by observing
--- the remaining work from the upper observation we just reached.
--- This is an O → O guarantee. Skew observability starts at R.
-open import Towers.Skew.Base as Skew using (SkewImplementation)
+open import Towers.Skew.Base using (SkewImplementation)
 open import Towers.Skew.Composition using (module Stack)
-open import Towers.Observability using (Observability)
-open import Towers.Return using (Trip)
-
--- Can we use R → O instead? Yes, if we can first reach R along
--- the very run f we have to explain. A realization of the abstract
--- identity may take a different branch (Counterexamples.BranchChoice).
-module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
-  open SkewImplementation I
-  open Category C using (_⋆_)
-
-  observeAfterResume : {S : Test C} → Skew.Observability I S →
-    (o : O.ob) {z : Category.ob C} (f : C [ O.concreteState o , z ]) →
-    (r : R.ob) (resume : B [ observeAt o , realizeAt r ]) →
-    (rest : C [ R.concreteState r , z ]) →
-    concreteTransition resume ⋆ rest ≡ f → Trip O.inducedSpan S o f
-  observeAfterResume observe o f r resume rest prefix with observe r rest
-  ... | w , g , u , ok , eq = w , (resume B.⋆ g) , u , ok ,
-    Functor.F-seq concreteLeg resume g ∙ cong (concreteTransition resume ⋆_) eq ∙
-    sym (Category.⋆Assoc C _ rest u) ∙ cong (_⋆ u) prefix
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)
@@ -205,8 +180,6 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     module U = SkewImplementation U
     module L = SkewImplementation L
     open Stack U L up down
-    open Category M using (_⋆_)
-
     open CospanMaps M using (companion; companionCompanion)
 
   -- The upper layer accounts for a prefix of the middle run.
@@ -224,24 +197,3 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     (((h , g) , cell .fst) , cell .snd) , e , eq , p
     where
     cell = Iso.inv (companionCompanion d t (U.concreteTransition h) (L.abstractTransition g)) middle
-
-  -- The lower answer g supplies fresh middle progress. The upper
-  -- answer h may leave a suffix t. Observe t, keeping the new slack
-  -- u in the composite point. Extending h cannot undo progress.
-  stackBoundedLivenessAtObservation :
-    (P : Progress A ℓ) (Q : Progress M ℓ) (R : Progress C ℓ) →
-    Observability U.O.inducedSpan up →
-    BoundedLivenessAtObservation U P Q → BoundedLivenessAtObservation L Q R →
-    BoundedLivenessAtObservation stack P R
-  stackBoundedLivenessAtObservation P Q R observe hi lo (s , r , d , _) prefix f rf
-    with lo s prefix f rf
-  ... | v , g , e , eq , q with hi r d (L.abstractTransition g) q
-  ... | o , h , t , middle , p with observe o t
-  ... | w , k , u , ok , caught =
-    (v , w , u , ok) , buildAbstractRoundtripViaConcrete d u (h U.B.⋆ k) g square ,
-    e , eq , subst (Progress.isProgress P) (sym (Functor.F-seq U.abstractLeg h k))
-      (Progress.transʳ P (U.abstractTransition h) (U.abstractTransition k) p)
-    where
-    square : U.concreteTransition (h U.B.⋆ k) ≡ (d ⋆ L.abstractTransition g) ⋆ u
-    square = Functor.F-seq U.concreteLeg h k ∙ cong (U.concreteTransition h ⋆_) caught ∙
-      sym (Category.⋆Assoc M _ t u) ∙ cong (_⋆ u) (sym middle)

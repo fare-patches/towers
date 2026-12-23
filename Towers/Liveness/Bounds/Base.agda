@@ -17,7 +17,6 @@ open import Cubical.Data.Nat using (ℕ; zero; suc)
 open import Cubical.Data.Nat.Order using (_≤_)
 open import Cubical.Data.Sum using (_⊎_; inl; inr)
 open import Cubical.Categories.Category
-open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Skew.Base using (SkewImplementation; fromSimple)
 open import Towers.Progress.Base using (Progress)
@@ -51,22 +50,16 @@ module _ {ℓ} where
   module _ {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     open SkewImplementation I
 
-    -- Only fresh work f counts toward the threshold. Some prefix of the combined run
-    -- d ⋆ f must account for abstract progress. The
-    -- suffix e may be left for a later account.
-    BoundedLivenessTo : {Y : Type ℓ} → (Y → B.ob) → Progress A ℓ → Progress C ℓ → Type ℓ
-    BoundedLivenessTo {Y} endAt P Q = (r : R.ob) {c z : Category.ob C}
+    -- The program can make progress while the machine keeps running.
+    -- Only fresh work f counts toward the threshold. Some prefix of
+    -- d ⋆ f must account for abstract progress, leaving the suffix e.
+    SkewBoundedLiveness : Progress A ℓ → Progress C ℓ → Type ℓ
+    SkewBoundedLiveness P Q = (r : R.ob) {c z : Category.ob C}
       (d : C [ R.concreteState r , c ]) (f : C [ c , z ]) → isProgress Q f →
-      Σ[ y ∈ Y ] Σ[ g ∈ B.Hom[ realizeAt r , endAt y ] ]
-      Σ[ e ∈ C [ concreteState (endAt y) , z ] ]
+      Σ[ y ∈ B.ob ] Σ[ g ∈ B.Hom[ realizeAt r , y ] ]
+      Σ[ e ∈ C [ concreteState y , z ] ]
         ((d ⋆⟨ C ⟩ f) ≡ (concreteTransition g ⋆⟨ C ⟩ e)) ×
           isProgress P (abstractTransition g)
-
-    -- The program can make progress while the machine keeps running.
-    SkewBoundedLiveness = BoundedLivenessTo (λ x → x)
-
-    -- Ask for this only if the prefix must end where we can observe.
-    BoundedLivenessAtObservation = BoundedLivenessTo observeAt
 
   module _ {A C : Computation {ℓ}} (I : Implementation A C) where
     open Implementation I

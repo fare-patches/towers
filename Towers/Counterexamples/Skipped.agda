@@ -1,8 +1,7 @@
 {-
   A lower transition skips the only progress the upper layer can observe.
   Bounded liveness can fail for the path pullback.
-  Requiring synchronized observations also defeats bounded liveness
-  for the skew stack. Compare Counterexamples.Parity.
+  The skew stack retains the bound. Compare Counterexamples.Parity.
 -}
 module Towers.Counterexamples.Skipped where
 
@@ -90,10 +89,3 @@ private
 skewBound : SkewBoundedLiveness K.stack P R
 skewBound = stackBoundedLiveness (fromSimple upper) (fromSimple lower)
   same same P Q R hi lo
-
-observationBoundFails : BoundedLivenessAtObservation K.stack P R → ⊥
-observationBoundFails live with live (false , (a , tt) , ≤-refl , refl) {false} {true}
-  ≤-refl zero-≤ ≤-refl
-... | (false , (z , _) , _ , e) , _ , _ , _ , p =
-  ¬-<-zero (subst (λ w → 0 < height w) (sym e) p)
-... | (true , (z , oz) , _ , e) , _ = subst visible (sym e) oz

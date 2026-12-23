@@ -36,11 +36,6 @@ too, but they can wait until after the core review.
   For weak interpretability, give an example where two abstract runs
   remain possible even with both bridge endpoints fixed.
 
-- [ ] Revisit [bounded liveness](Towers/Liveness/Bounds/Base.agda).
-  Can we drop `BoundedLivenessAtObservation` and its composition theorem,
-  keeping the extra requirement local to [Skipped](Towers/Counterexamples/Skipped.agda)
-  and [Parity](Towers/Counterexamples/Parity.agda)?
-
 ## After the mathematical review
 
 - [ ] After merging `skew-implementation` into master, update the thesis
