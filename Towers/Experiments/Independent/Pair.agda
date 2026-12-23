@@ -3,7 +3,7 @@
   its own bridge. If each journey works on its own, can we account
   for the whole trip?
 
-  In Counterexamples.Fixtures.TwoFlags, the machine has one state.
+  In Examples.Fixtures.TwoFlags, the machine has one state.
   We can start it with both flags set, but reading it back reports
   both flags clear. Since the flags can only be set, even doing
   nothing on the machine leaves us with no explanation for the trip.

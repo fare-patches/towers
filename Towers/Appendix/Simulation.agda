@@ -8,12 +8,12 @@
 
   A match must have the same visible effect and leave the states
   related again. Exact realization also gives the bridge run that
-  explains the match. See Counterexamples.Omission.
+  explains the match. See Examples.Omission.
 
   Relating events lets us compare machines with very different
   internal workings. What we ask to match matters. Requiring every
   source choice can exclude a machine allowed to settle one early
-  (Counterexamples.BranchChoice). Yet even matching in both directions
+  (Examples.BranchChoice). Yet even matching in both directions
   can let silent work accumulate without bound. See the proof in
   Examples.Residual.AccumulatingSlack.
 -}
@@ -91,7 +91,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
   -- A common mistake is to assume a related pair must be a crossing
   -- point. Simulation lets us ask for another match there. Whether we
   -- can interrupt or resume the machine there is a separate question.
-  -- In Counterexamples.MissingLift.Alternating the whole bridge is a
+  -- In Examples.MissingLift.Alternating the whole bridge is a
   -- bisimulation. Neither O nor R alone supports simulation, although
   -- both skew roundtrips work and O and R are disjoint.
   Bisimulation : Type ℓ
@@ -102,7 +102,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
 -- and an allowed advance q after f, with p ⋆ g ≡ f ⋆ q.
 -- If advances on either end are silent we can report exactly the
 -- effect of f. Merely calling the advances silent supplies no such
--- square. See delayedCannotSimulate in Counterexamples.BranchChoice.
+-- square. See delayedCannotSimulate in Examples.BranchChoice.
 module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
          (S : Test A) {E : Type ℓ} (a : Effect A E) (c : Effect C E) where
   private module A = Category A

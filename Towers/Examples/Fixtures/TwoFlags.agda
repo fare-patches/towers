@@ -3,7 +3,7 @@
   layer uses 10 in both directions. The lower layer uses 00 as its
   crossing point for observation and 11 as its crossing point for realization.
 -}
-module Towers.Counterexamples.Fixtures.TwoFlags where
+module Towers.Examples.Fixtures.TwoFlags where
 
 open import Cubical.Foundations.Prelude hiding (lower)
 open import Cubical.Data.Sigma
@@ -13,8 +13,8 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Functors.Constant
 open import Cubical.Categories.Instances.BinProduct
 import Cubical.Categories.Span.Base as S
-open import Towers.Counterexamples.Fixtures.Events using (Silent)
-open import Towers.Counterexamples.Fixtures.Return using (Bottom)
+open import Towers.Examples.Fixtures.Events using (Silent)
+open import Towers.Examples.Fixtures.Return using (Bottom)
 open import Towers.Experiments.Independent.Pair
 
 open JourneyPair

@@ -17,7 +17,7 @@
 
   Stacking two layers can break the same bounds. Even an immediate
   return must account for the slack already stored at departure.
-  See Counterexamples.IdentityLayer for two identity layers.
+  See Examples.IdentityLayer for two identity layers.
 -}
 module Towers.Experiments.Independent.BoundedSpotTrips where
 

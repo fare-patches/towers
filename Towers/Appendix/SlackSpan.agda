@@ -13,7 +13,7 @@
   StrongRealizability in the reverse direction, starting with zero
   slack. The test must allow doing nothing. Committing to a plan
   before seeing the run can fail even with unlimited slack
-  (Counterexamples.BranchChoice).
+  (Examples.BranchChoice).
 
   Can we still honor a request f after running ahead by p? A residual
   supplies a common future with a short leg after f. The work g left
@@ -120,7 +120,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C)
 -- We must start with no branch already chosen. Suppose a can go to
 -- either b or c and the branches never meet. A witness at a that
 -- already promises to go to b cannot honor a request to go to c.
--- See arbitraryStartsFail in Towers.Counterexamples.BranchChoice.
+-- See arbitraryStartsFail in Towers.Examples.BranchChoice.
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
          (S : Test C) (ids : ∀ {c} → S (Category.id C {c})) where

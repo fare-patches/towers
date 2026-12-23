@@ -2,7 +2,7 @@
   Omission violates fullness. The only state is observable and the
   concrete leg is faithful, but the event has no lift.
 -}
-module Towers.Counterexamples.Omission where
+module Towers.Examples.Omission where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Bool using (true; false; true≢false)
@@ -16,7 +16,7 @@ open import Towers.Bridge using (Bridge)
 open import Cubical.Categories.Functor.Properties using (isFullyFaithful→Full)
 open import Towers.Straight.Return using (CrossingPointReachability)
 open import Towers.Straight.Observability using (Observability)
-open import Towers.Counterexamples.Fixtures.Events
+open import Towers.Examples.Fixtures.Events
 
 private
   includeId : Functor Silent Events

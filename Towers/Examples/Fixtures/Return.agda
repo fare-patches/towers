@@ -2,7 +2,7 @@
   Both layers are observable. Their composite cannot regain observability
   because the lower layer cannot lift the return transition.
 -}
-module Towers.Counterexamples.Fixtures.Return where
+module Towers.Examples.Fixtures.Return where
 
 open import Cubical.Foundations.Prelude hiding (lower)
 open import Cubical.Foundations.HLevels

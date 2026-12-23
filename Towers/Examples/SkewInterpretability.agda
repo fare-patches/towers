@@ -12,7 +12,7 @@
   concrete leg even lifts all identities between its own witnesses.
   Thus interpretability requires neither leg to be a full embedding.
 -}
-module Towers.Counterexamples.SkewInterpretability where
+module Towers.Examples.SkewInterpretability where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -21,7 +21,7 @@ open import Cubical.Data.Bool using (true; false; true≢false)
 open import Cubical.Data.Empty using (⊥)
 open import Cubical.Categories.Category
 import Cubical.Categories.Span.Base as S
-open import Towers.Counterexamples.Fixtures.Return using (Bottom)
+open import Towers.Examples.Fixtures.Return using (Bottom)
 open import Towers.Straight.Base
 open import Towers.Test
 open import Towers.Skew.Base

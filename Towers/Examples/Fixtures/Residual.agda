@@ -14,7 +14,7 @@
   a square, continueAfterSlack uses Returnability to reach a return
   safe point and translate the work done since the previous advance.
   Returnability alone cannot supply the square. See Examples.Residual
-  and Counterexamples.BranchChoice.
+  and Examples.BranchChoice.
 -}
 module Towers.Examples.Fixtures.Residual where
 

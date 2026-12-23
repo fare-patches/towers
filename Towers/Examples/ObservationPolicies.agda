@@ -27,7 +27,7 @@ open import Cubical.Data.Unit using (Unit; tt; isPropUnit)
 open import Cubical.Data.Sigma
 open import Cubical.Functions.Embedding using (isEmbedding→Inj)
 open import Cubical.Categories.Category
-open import Towers.Counterexamples.Fixtures.Return using (Bottom; Label)
+open import Towers.Examples.Fixtures.Return using (Bottom; Label)
 open import Towers.Straight.Base
 open import Towers.Test
 open import Towers.Skew.Base

@@ -2,7 +2,7 @@
   Two total, weakly realizable layers can lose weak realizability
   under pullback when the lower layer overshoots the last observation.
 -}
-module Towers.Counterexamples.Overshoot where
+module Towers.Examples.Overshoot where
 
 open import Cubical.Foundations.Prelude hiding (lower)
 open import Cubical.Foundations.HLevels

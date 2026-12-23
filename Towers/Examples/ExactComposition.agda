@@ -14,7 +14,7 @@
   provided the appropriate lower span can lift the middle transition
   exactly and the concrete budget covers both stages.
 -}
-module Towers.Counterexamples.ExactComposition where
+module Towers.Examples.ExactComposition where
 
 open import Cubical.Foundations.Prelude hiding (lower)
 open import Cubical.Data.Bool using (true≢false)
@@ -80,7 +80,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     combine g _ sg sk
 
 private
-  open import Towers.Counterexamples.Fixtures.TwoFlags
+  open import Towers.Examples.Fixtures.TwoFlags
   exact = compose upper lower
 
 -- The last component would identify the middle states 00 and 10.

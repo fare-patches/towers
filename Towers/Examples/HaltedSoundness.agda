@@ -16,14 +16,14 @@
   missing destination. This also rules out bisimulation for the
   given bridge, even if the observer ignores every effect.
 -}
-module Towers.Counterexamples.HaltedSoundness where
+module Towers.Examples.HaltedSoundness where
 
 open import Cubical.Foundations.Prelude hiding (lower)
 open import Cubical.Data.Empty using (⊥)
 open import Cubical.Data.Unit using (tt)
 open import Cubical.Data.Bool using (false; true)
 open import Cubical.Data.Sigma
-open import Towers.Counterexamples.Fixtures.Return
+open import Towers.Examples.Fixtures.Return
 open import Towers.Straight.Base
 import Cubical.Categories.Span as S
 open import Towers.Progress
@@ -59,7 +59,7 @@ unobservableStop sound = invisible (sound start {true} (λ _ → tt)
 
 -- The concrete event is always enabled, so halted soundness holds
 -- vacuously. Its abstract effect is always the identity.
-open import Towers.Counterexamples.Fixtures.Events using (Events)
+open import Towers.Examples.Fixtures.Events using (Events)
 open import Cubical.Data.Unit using (Unit)
 open import Cubical.Data.Bool using (true≢false)
 open import Cubical.Categories.Functor.Base using (Functor; 𝟙⟨_⟩)

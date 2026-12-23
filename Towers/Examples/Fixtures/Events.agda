@@ -2,7 +2,7 @@
   Two one-state computations. Events admits an idempotent event besides
   the identity. Silent admits only the identity.
 -}
-module Towers.Counterexamples.Fixtures.Events where
+module Towers.Examples.Fixtures.Events where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Bool using (Bool; true; false; isSetBool)

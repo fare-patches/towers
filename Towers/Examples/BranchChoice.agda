@@ -7,7 +7,7 @@
   Conversely, a request to resume at a may commit us to c
   when the machine run we need to explain already went to b.
 -}
-module Towers.Counterexamples.BranchChoice where
+module Towers.Examples.BranchChoice where
 
 open import Cubical.Foundations.Prelude hiding (lower)
 open import Cubical.Foundations.HLevels

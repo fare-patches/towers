@@ -37,8 +37,8 @@ open import Towers.Straight.Return using (returnableId)
 open import Towers.Test using (Test)
 open import Towers.Experiments.Independent.SpotTrip
 open import Towers.Appendix.Totality using (TotalObservationReachability)
-open import Towers.Counterexamples.Fixtures.Return using (Bottom)
-open import Towers.Counterexamples.Fixtures.Events using (Silent; Events)
+open import Towers.Examples.Fixtures.Return using (Bottom)
+open import Towers.Examples.Fixtures.Events using (Silent; Events)
 
 private
   -- The bridge records the flag itself. We can observe either value,

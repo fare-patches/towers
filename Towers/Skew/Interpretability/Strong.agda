@@ -136,7 +136,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- neither immediate observation nor uniqueness of bridge runs.
   -- For an embedding we must also account for equalities in B. It
   -- suffices that these be unique between observed states. See
-  -- Counterexamples.ObservationWitnesses for what can go wrong.
+  -- Examples.ObservationWitnesses for what can go wrong.
   uniqueNextObservation→fullEmbedding : {S : Test C} → UniqueNextObservation I S →
     ((o : O.ob) → Σ[ c ∈ Category.ob C ] Σ[ k ∈ C [ c , O.concreteState o ] ] S k) →
     ((o o′ : O.ob) → isProp (observeAt o ≡ observeAt o′)) →

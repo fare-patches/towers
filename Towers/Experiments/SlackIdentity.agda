@@ -10,7 +10,7 @@
   Inserting zero slack requires the test to admit doing nothing.
   Forgetting slack retains a transition relating the two inputs
   (withSlack) or the two outputs (withOutputSlack).
-  See Counterexamples.IdentityLayer for a case where no map can
+  See Examples.IdentityLayer for a case where no map can
   forget slack while preserving both states.
 
   These comparisons with the identity are called unitors. Insertion

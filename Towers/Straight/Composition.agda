@@ -20,13 +20,13 @@
   a source state, the upper layer may need a few more bytecode steps.
   We ask the lower layer for StrongRealizability so the machine can
   execute exactly those steps. The composite budget must cover both
-  stages of stopping. See Counterexamples.MissingLift.
+  stages of stopping. See Examples.MissingLift.
 
   For weaklyRealizableCompose, suppose both layers are weakly realizable.
   The machine may run past the bytecode state the upper layer requested.
   We ask the upper layer for Observability to account for the overshoot,
   and the lower layer for StrongRealizability to execute exactly the
-  extra steps needed to finish observing. See Counterexamples.Overshoot.
+  extra steps needed to finish observing. See Examples.Overshoot.
 
   In both proofs the lower layer must accept every extra bytecode
   transition the upper layer allows itself when observing.

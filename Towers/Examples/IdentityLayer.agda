@@ -10,9 +10,9 @@
 
   This obstructs removal by a map of spans and can destroy full
   faithfulness of both concrete legs. See Experiments.SlackIdentity and
-  Counterexamples.SkewInterpretability for the ambiguity of the flag.
+  Examples.SkewInterpretability for the ambiguity of the flag.
 -}
-module Towers.Counterexamples.IdentityLayer where
+module Towers.Examples.IdentityLayer where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma
@@ -24,7 +24,7 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Functors.Constant using (Constant)
 import Cubical.Categories.Span.Base as S
 open import Cubical.Categories.Span.Map using (SpanMap)
-open import Towers.Counterexamples.Fixtures.Return using (Bottom; Label)
+open import Towers.Examples.Fixtures.Return using (Bottom; Label)
 open import Towers.Straight.Base
 open import Towers.Test
 open import Towers.Experiments.Independent.Pair

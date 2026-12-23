@@ -83,7 +83,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : JourneyPair Home Away)
 
   -- Switching straight back may already have cost h at home before
   -- we added slack. Budget for p followed by h, even if p is empty.
-  -- See Counterexamples.IdentityLayer.slackCannotStayIdle.
+  -- See Examples.IdentityLayer.slackCannotStayIdle.
   spotTrip : {Q T : Test Home} → ComposableTests {C = Home} P Q T →
     BoundedSpotTrip I rel Q S →
     BoundedSpotTrip enriched correspondenceWithSlack T (noSlack Away)

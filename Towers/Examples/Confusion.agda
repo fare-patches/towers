@@ -6,7 +6,7 @@
   transition. The event is then just an unused bit on a lift.
   If only the abstract leg erases it, even the lift is unique.
 -}
-module Towers.Counterexamples.Confusion where
+module Towers.Examples.Confusion where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv using (idEquiv)
@@ -21,7 +21,7 @@ open import Towers.Straight.Interpretability using (Interpretability; FaithfulIn
 open import Cubical.Categories.Span.Relation using (isLocallyLeftUnique)
 open import Cubical.Categories.Functor.Properties using (isFullyFaithful→Faithful)
 open import Cubical.HITs.PropositionalTruncation using (∣_∣₁)
-open import Towers.Counterexamples.Fixtures.Events
+open import Towers.Examples.Fixtures.Events
 
 private
   erase : Functor Events Silent

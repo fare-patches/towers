@@ -4,7 +4,7 @@
   can stay one tick apart forever without coinciding again.
   The skew stack retains the bound for any choice of slack tests.
 -}
-module Towers.Counterexamples.Parity where
+module Towers.Examples.Parity where
 
 open import Cubical.Foundations.Prelude hiding (lower)
 open import Cubical.Data.Sigma

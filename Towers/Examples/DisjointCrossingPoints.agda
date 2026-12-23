@@ -15,7 +15,7 @@
   to 00. Even weak interpretability fails for every correspondence.
 
   The composite bridge stores these two slack transitions separately. Compare
-  Counterexamples.ExactComposition, where equality loses both.
+  Examples.ExactComposition, where equality loses both.
   Two identity layers also let us check what happens when each
   reports a different flag as set. Both can advance to 11, though
   neither can advance to the state reported by the other.
@@ -32,8 +32,8 @@ open import Cubical.Data.Empty using (⊥; isProp⊥)
 import Cubical.HITs.PropositionalTruncation as PT
 open import Cubical.Data.Unit using (Unit; tt)
 open import Cubical.Categories.Category
-open import Towers.Counterexamples.Fixtures.Events using (Silent)
-open import Towers.Counterexamples.Fixtures.TwoFlags
+open import Towers.Examples.Fixtures.Events using (Silent)
+open import Towers.Examples.Fixtures.TwoFlags
 open import Towers.Straight.Base
 open import Towers.Test
 open import Towers.Experiments.Independent.Pair

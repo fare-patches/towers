@@ -8,7 +8,7 @@
   it too. The skew bridge records the clearing as observation slack
   and lets the machine keep its flag set.
 -}
-module Towers.Counterexamples.MissingLift where
+module Towers.Examples.MissingLift where
 
 open import Cubical.Foundations.Prelude hiding (lower)
 open import Cubical.Data.Bool using (Bool; false; true)
@@ -17,7 +17,7 @@ open import Cubical.Data.Unit using (Unit; tt; isPropUnit)
 open import Cubical.Data.Sigma
 open import Towers.Straight.Base using (_I⋆_)
 open import Towers.Straight.Observability using (Observability)
-open import Towers.Counterexamples.Fixtures.Return
+open import Towers.Examples.Fixtures.Return
 
 open import Towers.Skew.Base as Skew using (fromSimple)
 open import Towers.Skew.Composition using (module Stack)

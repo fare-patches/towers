@@ -1,9 +1,9 @@
 {-
   A lower transition skips the only progress the upper layer can observe.
   Bounded liveness can fail for the path pullback.
-  The skew stack retains the bound. Compare Counterexamples.Parity.
+  The skew stack retains the bound. Compare Examples.Parity.
 -}
-module Towers.Counterexamples.Skipped where
+module Towers.Examples.Skipped where
 
 open import Cubical.Foundations.Prelude hiding (lower)
 open import Towers.Examples.Fixtures.Chain
