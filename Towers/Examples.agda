@@ -3,6 +3,8 @@ module Towers.Examples where
 -- What can we reconstruct from a machine run?
 -- Even a core dump admits StrongInterpretability.
 import Towers.Examples.Trivial
+-- Reversing the span lets the machine forget how many turns the dancer made.
+import Towers.Examples.TurnCount
 
 -- The machine can perform an event that the bridge never recorded.
 import Towers.Examples.Omission

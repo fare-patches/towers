@@ -136,6 +136,7 @@ The associativity proof here covers the two independent journeys. Associativity 
 ### Examples
 
 - [ ] [Examples.Trivial](Towers/Examples/Trivial.agda)
+- [ ] [Examples.TurnCount](Towers/Examples/TurnCount.agda)
 - [ ] [Examples.Categories](Towers/Examples/Categories.agda) — Includes the forgetful comparison from Category.
 - [ ] [Examples.ObservationWitnesses](Towers/Examples/ObservationWitnesses.agda)
 - [ ] [Examples.Resumption](Towers/Examples/Resumption.agda)
