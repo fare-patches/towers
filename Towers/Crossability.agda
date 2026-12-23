@@ -87,6 +87,8 @@ module Between {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
   module _ (F : ModalFamily) where
     open Modality (ModalFamily.modalityAt F {ℓ}) using (◯)
 
+    -- For each request f passing P, require a crossing whose Away work
+    -- passes Q. The modality determines what evidence the caller receives.
     ◯Crossability : Test Home → Test Away → Type ℓ
     ◯Crossability P Q = (x : D) {z : Category.ob Home}
       (f : Home [ homeState (depart x) , z ]) → P f → ◯ (Crossing Q (depart x) f)

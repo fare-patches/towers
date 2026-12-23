@@ -48,6 +48,8 @@ module Stack {ℓ} {A M C : Computation {ℓ}}
     open Category M using (_⋆_)
 
   open SkewImplementation
+  -- The stack implements A in C. The two tests constrain intermediate
+  -- slack at observation and realization respectively.
   stack : SkewImplementation A C
 
   -- A composite bridge state consists of a state of each bridge,
@@ -104,6 +106,7 @@ module Stack {ℓ} {A M C : Computation {ℓ}}
     (uu′ : U.B [ u , u′ ]) (ll′ : L.B [ l , l′ ]) →
     Iso (Cell (companion ul) (conjoint l′u′) (U.concreteTransition uu′) (L.abstractTransition ll′))
         ((ul ⋆ L.abstractTransition ll′) ⋆ l′u′ ≡ U.concreteTransition uu′)
+  -- Use the cospan law for a companion at departure and a conjoint at return.
   abstractRoundtripViaConcrete ul l′u′ uu′ ll′ =
     companionConjoint ul l′u′ (U.concreteTransition uu′) (L.abstractTransition ll′)
 
@@ -115,6 +118,7 @@ module Stack {ℓ} {A M C : Computation {ℓ}}
     U.concreteTransition uu′ ≡ (ul ⋆ L.abstractTransition ll′) ⋆ l′u′ →
     SkewImplementation.B stack [ (((u , l) , _) , companion ul .snd) ,
                                   (((u′ , l′) , _) , conjoint l′u′ .snd) ]
+  -- Read the isomorphism backwards to recover the common future's advance.
   buildAbstractRoundtripViaConcrete ul l′u′ uu′ ll′ eq = ((uu′ , ll′) , c .fst) , c .snd
     where c = Iso.inv (abstractRoundtripViaConcrete ul l′u′ uu′ ll′) (sym eq)
 
@@ -132,9 +136,12 @@ module Stack {ℓ} {A M C : Computation {ℓ}}
     (uu′ : U.B [ u , u′ ]) (ll′ : L.B [ l , l′ ]) →
     Iso (Cell (conjoint lu) (companion u′l′) (U.concreteTransition uu′) (L.abstractTransition ll′))
         ((lu ⋆ U.concreteTransition uu′) ⋆ u′l′ ≡ L.abstractTransition ll′)
+  -- Exchange companion and conjoint to reverse the crossing roles.
   concreteRoundtripViaAbstract lu u′l′ uu′ ll′ =
     conjointCompanion lu u′l′ (U.concreteTransition uu′) (L.abstractTransition ll′)
 
+  -- Matching the lower run to the upper run with both advances
+  -- supplies a composite run back to C.
   buildConcreteRoundtripViaAbstract : ∀ {u u′ l l′}
     (lu : M [ L.abstractState l , U.concreteState u ])
     (u′l′ : M [ U.concreteState u′ , L.abstractState l′ ])
@@ -142,24 +149,25 @@ module Stack {ℓ} {A M C : Computation {ℓ}}
     L.abstractTransition ll′ ≡ (lu ⋆ U.concreteTransition uu′) ⋆ u′l′ →
     SkewImplementation.B stack [ (((u , l) , _) , conjoint lu .snd) ,
                                   (((u′ , l′) , _) , companion u′l′ .snd) ]
+  -- Recover the cospan cell from that equality.
   buildConcreteRoundtripViaAbstract lu u′l′ uu′ ll′ eq = ((uu′ , ll′) , c .fst) , c .snd
     where c = Iso.inv (concreteRoundtripViaAbstract lu u′l′ uu′ ll′) (sym eq)
 
-  -- Observe below, then above, including the initial slack ul.
-  -- The upper continuation stays in the observation point. Only
-  -- the lower continuation k runs on the machine.
+  -- The stack observes within the lower layer's concrete budget S.
   observabilityCompose : {S : Test C} →
     Observability U toObservation → Observability L S → Observability stack S
+  -- Include ul before the lower report. Store the upper continuation
+  -- l′u′ at observation. Only k extends the concrete run.
   observabilityCompose hi lo (rL , rU , ul , _) f with lo rL f
   ... | oL , ll′ , k , sk , e with hi rU (ul ⋆ L.abstractTransition ll′)
   ... | oU , uu′ , l′u′ , ok , eq =
     (oL , oU , l′u′ , ok) , buildAbstractRoundtripViaConcrete ul l′u′ uu′ ll′ eq , k , sk , e
 
-  -- Realize above, then below, including the initial slack lu.
-  -- The lower continuation stays in the realization point. Only k
-  -- extends the request made of the abstract computation.
+  -- The stack realizes within the upper layer's abstract budget S.
   realizabilityCompose : {S : Test A} →
     Realizability U S → Realizability L toRealization → Realizability stack S
+  -- Include lu before the upper request. Store the lower continuation
+  -- u′l′ at realization. Only k extends the abstract request.
   realizabilityCompose hi lo (oL , oU , lu , _) f with hi oU f
   ... | rU , uu′ , k , sk , e with lo oL (lu ⋆ U.concreteTransition uu′)
   ... | rL , ll′ , u′l′ , ok , eq =

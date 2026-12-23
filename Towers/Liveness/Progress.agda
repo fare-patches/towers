@@ -38,13 +38,18 @@ record Progress (A : Category ℓ ℓ') ℓa :
   Type (ℓ-max (ℓ-suc ℓa) (ℓ-max ℓ ℓ')) where
   no-eta-equality
   field
+    -- What counts as an accomplishment in this computation.
     isProgress : ∀ {a a'} → A [ a , a' ] → Type ℓa
+    -- Doing nothing cannot count.
     idIsNotProgress : ∀ {a} → isProgress (Category.id A {a}) → ⊥
+    -- Earlier work f cannot mask progress in g.
     transˡ : ∀ {a a' a''} → (f : A [ a , a' ]) (g : A [ a' , a'' ])
                → isProgress g → isProgress (f ⋆⟨ A ⟩ g)
+    -- Later work g cannot erase progress in f.
     transʳ : ∀ {a a' a''} → (f : A [ a , a' ]) (g : A [ a' , a'' ])
                → isProgress f → isProgress (f ⋆⟨ A ⟩ g)
 
+  -- The state may change without the transition counting as progress.
   isStuttering : ∀ {a b} → A [ a , b ] → Type ℓa
   isStuttering f = isProgress f → ⊥
 
@@ -101,6 +106,7 @@ module JourneyProgress {ℓ} {Home Away : Computation {ℓ}} (J : Journey Home A
     private module K = Progress DK
 
     -- Here the caller supplies a particular bridge run.
+    -- If that run advances Home, it must also advance Away.
     ProgressPreservation : Type ℓ
     ProgressPreservation = (x y : B.ob) (u : B [ x , y ]) →
       H.isProgress (homeTransition u) → K.isProgress (awayTransition u)
@@ -124,6 +130,7 @@ module ImplementationProgress {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
   RunningSoundness = (x : B.ob) →
     Progress.Running DC (concreteState x) → Progress.Running DA (abstractState x)
 
+  -- Every bridge run making abstract progress makes concrete progress.
   ProgressPreservation = Down.ProgressPreservation DC
 
 module _ {ℓ} where
@@ -134,15 +141,17 @@ module _ {ℓ} where
     -- before it. Apply this and haltedAfter in both directions when
     -- the two states are mutually reachable.
     runningBefore : ∀ {x y} → X [ x , y ] → Running y → Running x
+    -- Prepend f to the available advance g.
     runningBefore f (z , g , p) = z , f ⋆⟨ X ⟩ g , transˡ f g p
 
     -- Following a transition from a halted state still leaves us halted.
     haltedAfter : ∀ {x y} → X [ x , y ] → Halted x → Halted y
+    -- Otherwise runningBefore would give us a move before f.
     haltedAfter f stop running = stop (runningBefore f running)
 
-    -- Any progress made on the way to the observation point would
-    -- still count after undoing the advance, even though we did nothing.
+    -- An advance we can undo without a trace can only stutter.
     undoableStutters : ∀ {x y} (f : X [ x , y ]) → undoable X f → isStuttering f
+    -- Append the undoing g. Any progress would survive in the identity.
     undoableStutters f (g , eq) p =
       idIsNotProgress (subst isProgress eq (transʳ f g p))
 
@@ -153,8 +162,10 @@ module _ {ℓ} where
     open JourneyProgress I DA using (RunningPreservation)
     private module P = Progress DA
 
-    -- Choose the empty prefix. The returned trip supplies the run.
+    -- If we can still make abstract progress after any concrete prefix,
+    -- we can exhibit a bridge run making that progress from the start.
     runningPreservation→progressRealizable : RunningPreservation → ProgressRealizability
+    -- Choose the empty prefix. The returned trip supplies the run.
     runningPreservation→progressRealizable keep x running with keep x running (Category.id C)
     ... | (y , u , _) , p = y , u , p
 
@@ -167,5 +178,7 @@ module _ {ℓ} where
       -- counts as concrete progress.
       haltedAt : ProgressPreservation → ProgressRealizability →
         (x : B.ob) → Q.Halted (concreteState x) → P.Halted (abstractState x)
+      -- Realize the remaining abstract work at x. Preservation turns
+      -- the resulting bridge run u into a contradiction of stop.
       haltedAt preserve advance x stop running with advance x running
       ... | y , u , p = stop (concreteState y , concreteTransition u , preserve x y u p)

@@ -32,6 +32,7 @@ import Towers.Return as Return
 record SkewImplementation {ℓ} (A C : Computation {ℓ}) : Type (ℓ-suc ℓ) where
   no-eta-equality
   field
+    -- All crossings use the same correspondence between A and C.
     bridgeSpan : Bridge A C
   open Bridge bridgeSpan public
 
@@ -39,7 +40,9 @@ record SkewImplementation {ℓ} (A C : Computation {ℓ}) : Type (ℓ-suc ℓ) w
   -- different evidence that the work fits the allowed budget.
   field
     RealizationPoint ObservationPoint : Type ℓ
+    -- Where a concrete run may start.
     realizeAt : RealizationPoint → B.ob
+    -- Where we may report the result of a concrete run.
     observeAt : ObservationPoint → B.ob
 
   -- Why give only the crossing points of O → B ← R? Observability,
@@ -78,6 +81,7 @@ open SkewImplementation public using (realize; observe)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I
+  -- To observe, A is Home. To realize, C is Home.
   module Observe = Return.Between bridgeSpan realizeAt observeAt
   module Realize = Return.Between (converseSpan bridgeSpan) observeAt realizeAt
 
@@ -107,11 +111,15 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   Realizability = Realize.Returnability
 
   module _ {S : Test C} where
+    -- Observability guarantees a reachable observation point.
     observability→observationReachability :
       Observability S → ObservationReachability S
+    -- Keep the concrete continuation and forget the bridge run.
     observability→observationReachability = Observe.returnability→crossingPointReachability {S}
 
   module _ {S : Test A} where
+    -- Realizability guarantees a reachable realization point.
     realizability→realizationReachability :
       Realizability S → RealizationReachability S
+    -- Keep the abstract continuation and forget the bridge run.
     realizability→realizationReachability = Realize.returnability→crossingPointReachability {S}

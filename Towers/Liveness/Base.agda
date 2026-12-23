@@ -89,11 +89,13 @@ module From {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
   StrongLiveness : Progress A ℓ → Test C → Type (ℓ-suc ℓ)
   StrongLiveness P = StrongStepLiveness (isProgress P)
 
-  -- If each abstract step counts as progress, keep the same bridge
-  -- run and the same concrete boundary. Only the goal changes.
+  -- Reaching a designated abstract step guarantees progress if every
+  -- such step advances the abstract computation.
   step→strong : (a : Test A) (c : Test C) (P : Progress A ℓ) →
     (∀ {x y} (f : A [ x , y ]) → a f → isProgress P f) →
     StrongStepLiveness a c → StrongLiveness P c
+  -- Keep the bridge run and concrete boundary. Apply advances to
+  -- the abstract transition of that run.
   step→strong a c P advances hit r T root more =
     let y , f , t , p = hit r T root more
     in y , f , t , advances (abstractTransition f) p

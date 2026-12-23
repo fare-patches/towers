@@ -36,7 +36,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) (D : Progr
 
   -- The caller specifies when the endpoint must support another
   -- realization. Requiring it always gives the usual return to R.
-  -- Requiring it never allows progress to end anywhere in B.
+  -- If resumption is never required, the run may end anywhere in B.
   RunningPreservationWhen : (Category.ob A → Type ℓ) → Type ℓ
   RunningPreservationWhen resume = (r : R.ob) → P.Running (R.abstractState r) →
     {z : Category.ob C} (f : C [ R.concreteState r , z ]) →
@@ -53,6 +53,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) (D : Progr
   -- Returning to R unconditionally meets every such requirement.
   returnToRealization : ∀ {resume} → JourneyProgress.RunningPreservation realize D →
     RunningPreservationWhen resume
+  -- Keep r′ from the trip and supply it whenever asked.
   returnToRealization keep r running f with keep r running f
   ... | (r′ , g , k , ok , eq) , progress =
     (realizeAt r′ , g , k , ok , eq) , progress , λ _ → r′ , refl
@@ -77,18 +78,22 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
     resumeStack : (l : L.R.ob) (r : U.R.ob) {w : U.B.ob} → U.realizeAt r ≡ w →
       (t : M [ U.concreteState w , L.R.abstractState l ]) → down t →
       Σ[ s ∈ K.R.ob ] K.realizeAt s ≡ endpoint w l t
+    -- Identify w with the realization of r. Then l, r and t already
+    -- give the required endpoint, with ok certifying the budget.
     resumeStack l r = J (λ w _ → (t : M [ U.concreteState w , L.R.abstractState l ]) →
       down t → Σ[ s ∈ K.R.ob ] K.realizeAt s ≡ endpoint w l t)
       (λ t ok → (l , r , t , ok) , refl)
 
-  -- Observe the lower layer. Ask the upper layer how to go on from
-  -- there. Have the lower layer carry that out, perhaps overshooting.
-  -- The overshoot becomes intermediate slack. The upper layer alone
-  -- supplies abstract progress. The lower layer need only observe and
-  -- realize, even when the abstract computation has just finished.
+  -- The stack preserves the upper layer's condition for resumption.
+  -- The upper layer alone supplies abstract progress. The lower
+  -- layer need only observe and realize, even when the abstract
+  -- computation has just finished.
   runningPreservationCompose : {S : Test C} {resume : Category.ob A → Type ℓ} →
     RunningPreservationWhen U D resume → Observability L S → Realizability L down →
     RunningPreservationWhen stack D resume
+  -- Observe the lower run ll. Include the initial slack ul when asking
+  -- the upper layer for a continuation m. Realize m below and use
+  -- the overshoot over as the new intermediate slack.
   runningPreservationCompose keep obs run (rL , rU , ul , _) running f with obs rL f
   ... | oL , ll , k , _ , e with keep rU running (ul ⋆ L.abstractTransition ll)
   ... | (w , uu , m , _ , eq) , progress , again with run oL m
@@ -100,10 +105,13 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
       ∙ Category.⋆Assoc C f k _)) ,
     progress , λ work → let r , p = again work in resumeStack rL′ r p over ok
     where
+    -- Both routes through the intermediate computation agree.
     square : ul ⋆ L.abstractTransition (ll L.B.⋆ ll′) ≡ U.concreteTransition uu ⋆ over
+    -- Expand ll′ as m followed by over, then use eq to recognize uu.
     square = cong (ul ⋆_) (L.abstractLeg .Functor.F-seq ll ll′ ∙ cong (L.abstractTransition ll ⋆_) real)
       ∙ sym (cong (ul ⋆_) (⋆Assoc _ m over)) ∙ sym (⋆Assoc ul _ over)
       ∙ cong (_⋆ over) (sym (⋆Assoc ul _ m) ∙ sym eq)
+    -- Turn that agreement into a transition of the composite bridge.
     cell = Iso.inv (companionCompanion ul over (U.concreteTransition uu)
       (L.abstractTransition (ll L.B.⋆ ll′))) square
 
@@ -123,22 +131,22 @@ module SkewHalting {ℓ} {A C : Computation {ℓ}} (I : Skew.SkewImplementation 
       Q.isStuttering (trip .snd .snd .fst) × P.Halted (O.abstractState (trip .fst))
 
   -- Observability lets us reach an observation point after the halt.
-  -- This continuation can only stutter. If it made progress, or if
-  -- we could make progress afterwards, the concrete computation would
-  -- still have been Running where we supposed it had halted.
   -- It therefore suffices to check halting at observation points.
   haltedSound : {S : Test C} → Skew.Observability I S →
     ((o : O.ob) → Q.Halted (O.concreteState o) → P.Halted (O.abstractState o)) →
     HaltedSoundness S
+  -- The slack k can only stutter, since progress would contradict stop.
+  -- By haltedAfter the observation point is still halted, so apply agree.
   haltedSound obs agree r f stop with obs r f
   ... | trip@(o , _ , k , _ , _) =
     trip , (λ p → stop (_ , k , p)) , agree o (haltedAfter C DC k stop)
 
-  -- At the observation point, any remaining abstract work would
-  -- give us a bridge run that advances the abstract computation and hence the
-  -- concrete computation, contradicting its having halted.
+  -- The two progress laws on the bridge suffice for agreement at
+  -- every observation point and hence for soundness of observed halts.
   progressRealizability→haltedSoundness : {S : Test C} → Skew.Observability I S →
     OnBridge.ProgressPreservation → OnBridge.ProgressRealizability → HaltedSoundness S
+  -- Apply haltedAt at observeAt o. Any remaining abstract work there
+  -- would yield a concrete advance after the halt.
   progressRealizability→haltedSoundness {S} obs preserve advance =
     haltedSound {S} obs λ o →
       ProgressLaws.haltedAt bridgeSpan DA DC preserve advance (observeAt o)

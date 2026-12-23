@@ -16,6 +16,7 @@ import Cubical.Categories.Span.Base as S
 open import Towers.Bridge public
 
 module _ {ℓ} where
+  -- Use the whole bridge for both directions of crossing.
   StraightImplementation : Computation {ℓ} → Computation {ℓ} → Type (ℓ-suc ℓ)
   StraightImplementation = Bridge
 
@@ -25,6 +26,8 @@ module _ {ℓ} where
   private variable
     A M C : Computation {ℓ}
 
+  -- A computation implements itself by pairing each state and transition
+  -- with itself. Both legs are identity functors.
   idImpl : (A : Computation {ℓ}) → StraightImplementation A A
   idImpl = S.idSpan
 

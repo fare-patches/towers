@@ -82,8 +82,8 @@ module _ {ℓ} where
   WeakInterpretability : StraightImplementation A C → Type ℓ
   WeakInterpretability I = Functor.isFull (Bridge.concreteLeg I)
 
-  -- Choose a lift for each input. The choice for a whole dance needn't
-  -- agree with the composite of the choices for its parts.
+  -- Choose a lift for each input. Choosing once for a whole run can
+  -- disagree with composing the choices for its parts. See Examples.TurnCount.
   SplitWeakInterpretability : StraightImplementation A C → Type ℓ
   SplitWeakInterpretability I = SplitFull (Bridge.concreteLeg I)
 
@@ -114,57 +114,86 @@ module _ {ℓ} where
   module _ (I : StraightImplementation A C) where
     open Bridge I
 
-    -- Keep the choice or keep the agreement.
+    -- A chosen explanation remains usable without agreement.
     split→splitWeak : SplitInterpretability I → SplitWeakInterpretability I
+    -- Keep the function that selects the lift.
     split→splitWeak = fst
 
+    -- A choice of lift establishes existence for every request.
     splitWeak→weak : SplitWeakInterpretability I → WeakInterpretability I
+    -- Truncate each answer separately.
     splitWeak→weak choose x y f = ∣ choose x y f ∣₁
 
+    -- The abstract answer survives even if we discard the transcript.
     split→ordinary : SplitInterpretability I → Interpretability I
+    -- Forget the choice of lift and retain agreement.
     split→ordinary (choose , agree) = splitWeak→weak choose , agree
 
+    -- An agreed interpretation entails existence of a lift.
     ordinary→weak : Interpretability I → WeakInterpretability I
+    -- Keep fullness of the concrete leg.
     ordinary→weak = fst
 
-    -- Each fiber of the concrete transition map is contractible.
-    -- Its center is the lift we choose. Faithfulness gives agreement.
+    -- A unique lift supplies both a transcript and agreement.
     faithful→split : FaithfulInterpretability I → SplitInterpretability I
+    -- Choose the center of the fiber. All lifts equal that choice,
+    -- so their abstract projections agree.
     faithful→split ff .fst x y f = ff x y .equiv-proof f .fst
     faithful→split ff .snd =
       R.faithfulRight→locallyLeftUnique I (isFullyFaithful→Faithful {F = concreteLeg} ff)
 
+    -- A unique transcript determines the abstract transition.
     faithful→ordinary : FaithfulInterpretability I → Interpretability I
+    -- Recover the transcript, then forget it.
     faithful→ordinary ff = split→ordinary (faithful→split ff)
 
+  -- With endpoints supplied, the transition still has a unique lift.
   strong→faithful : (I : StraightImplementation A C) →
     StrongInterpretability I → FaithfulInterpretability I
+  -- Discard the embedding on states.
   strong→faithful I = snd
 
+  -- A concrete state has at most one observation, including the
+  -- evidence that the bridge state represents it.
   observationUnique : (I : StraightImplementation A C) → isEmbedding (Bridge.concreteState I) →
     (c : Category.ob C) → isProp (Bridge.Observations I c)
+  -- Observations are fibers of the embedding on states.
   observationUnique I h = isEmbedding→hasPropFibers h
 
+  -- Two bridge states representing the same concrete state have
+  -- the same abstract state.
   embedding→injective : (I : StraightImplementation A C) → isEmbedding (Bridge.concreteState I) → R.LeftUnique I
+  -- Identify the bridge states before projecting to A.
   embedding→injective I h x y e = cong (Functor.F-ob (Bridge.abstractLeg I))
     (isEmbedding→Inj h x y e)
 
-  -- All six variants of interpretability hold for the identity bridge.
+  -- Every transition lifts through the identity.
   weakInterpretabilityId : WeakInterpretability (idImpl A)
+  -- Apply the identity law for spans with mere existence.
   weakInterpretabilityId {A = A} = R.TotalityLaws.locallyRightTotalId propTruncFamily {A = A}
 
+  -- The identity gives every transition a unique abstract meaning.
   interpretabilityId : Interpretability (idImpl A)
+  -- Combine existence with agreement of the two identity projections.
   interpretabilityId {A = A} = weakInterpretabilityId {A = A} , R.locallyLeftUniqueId {A = A}
 
+  -- The identity also supplies the lift itself.
   splitWeakInterpretabilityId : SplitWeakInterpretability (idImpl A)
+  -- Use the same identity law without truncation.
   splitWeakInterpretabilityId {A = A} = R.TotalityLaws.locallyRightTotalId identityFamily {A = A}
 
+  -- We can keep the transcript and still guarantee agreement.
   splitInterpretabilityId : SplitInterpretability (idImpl A)
+  -- Pair the chosen lift with uniqueness of the abstract image.
   splitInterpretabilityId {A = A} = splitWeakInterpretabilityId {A = A} , R.locallyLeftUniqueId {A = A}
 
+  -- The original transition is the only possible transcript.
   faithfulInterpretabilityId : FaithfulInterpretability (idImpl A)
+  -- On each hom-set the concrete projection is the identity.
   faithfulInterpretabilityId x y = idEquiv _ .snd
 
+  -- For the identity we can also recover both endpoint states.
   strongInterpretabilityId : StrongInterpretability (idImpl A)
+  -- Use the identity equivalence on state equalities and transitions.
   strongInterpretabilityId .fst x y = idEquiv _ .snd
   strongInterpretabilityId .snd x y = idEquiv _ .snd

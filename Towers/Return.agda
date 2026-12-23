@@ -74,7 +74,9 @@ module Between {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
   BoundedReturnability S cost = Σ[ n ∈ ℕ ] BudgetedReturnability S (within {C = Away} cost n)
 
   module _ {S : Test Away} where
+    -- A budgeted return still satisfies the original test S.
     forgetBound : (budget : Test Away) → BudgetedReturnability S budget → Returnability S
+    -- Keep the chosen continuation and its evidence for S.
     forgetBound budget travel x f with travel x f
     ... | y , g , k , (sk , _) , e = y , g , k , sk , e
 
@@ -82,10 +84,12 @@ module Between {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
     -- returns. For example, use fst to require evidence at departure.
     restrict : {D′ : Type ℓ} (select : D′ → D) → Returnability S →
       (x : D′) → ReturnabilityFrom S (depart (select x))
+    -- Use the selected departure without changing the answer.
     restrict select travel x = travel (select x)
 
-    -- Forget the bridge transition and keep the recovery.
+    -- A return guarantees that we can reach a return point within S.
     returnability→crossingPointReachability : Returnability S → CrossingPointReachability S
+    -- Keep the endpoint y, the continuation k and the evidence that k passes S.
     returnability→crossingPointReachability travel x f with travel x f
     ... | y , _ , k , sk , _ = y , k , sk
 
@@ -95,6 +99,7 @@ module Between {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
       ((x : D) (y : R) (f : Away [ awayState (depart x) , awayState (arrive y) ]) →
         Σ[ g ∈ B [ depart x , arrive y ] ] awayTransition g ≡ f) →
       CrossingPointReachability S → Returnability S
+    -- Choose the return point first, then lift f followed by the chosen k.
     crossingPointReachability→returnability chooseLift reach x f with reach x f
     ... | y , k , sk with chooseLift x y (f ⋆⟨ Away ⟩ k)
     ... | g , p = y , g , k , sk , p

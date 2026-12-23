@@ -26,6 +26,7 @@ open Progress using (isProgress)
 -- Accumulate the concrete transition from x as the chain advances.
 private
   module Steps {ℓ} (C : Computation {ℓ}) (x : Category.ob C) (Q : Test C) where
+    -- Keep the transition together with evidence that it passes Q.
     Step : Category.ob C → Category.ob C → Type ℓ
     Step y z = Σ[ g ∈ C [ y , z ] ] Q g
     open Infinite.Accumulate Step x (λ y → C [ x , y ]) (Category.id C)
@@ -38,12 +39,18 @@ record Trace {ℓ} (C : Computation {ℓ}) (x : Category.ob C)
              : Type ℓ where
   no-eta-equality
   field
+    -- Where we are after n steps.
     state : ℕ → Category.ob C
+    -- The trace starts at the prescribed departure x.
     initial : x ≡ state zero
+    -- The transition from index n to the next index.
     step : (n : ℕ) → C [ state n , state (suc n) ]
+    -- Each individual transition must pass the caller's test.
     advances : (n : ℕ) → stepTest (step n)
 
+  -- View the trace as a chain of admissible steps.
   chain : Infinite.Chain (Steps.Step C x stepTest) x
+  -- Pair each transition with its own evidence at the same index.
   chain .Infinite.Chain.state = state
   chain .Infinite.Chain.initial = initial
   chain .Infinite.Chain.step n = step n , advances n
@@ -62,14 +69,17 @@ module _ {ℓ} {C : Computation {ℓ}} {x : Category.ob C}
 
     -- Every trace starts with the empty prefix at index zero.
     occursId : Occurs (Category.id C)
+    -- Use the starting occurrence of the accumulated chain.
     occursId = S.starts (Trace.chain t)
 
     -- The occurrence tells us where to look for the next step, even
     -- when the same transition occurs several times with different successors.
     productiveTrace : Productive C x stepTest Occurs
+    -- Extend at the supplied index and unpack the certified step.
     productiveTrace f p =
       let z , (g , q) , u = S.extend (Trace.chain t) f p in z , g , q , u
 
+  -- Follow one execution through a possibly branching family.
   module Unfold (prefixes : AcceptablePrefixes C x) (root : prefixes (Category.id C))
                 (next : Productive C x stepTest prefixes) where
     private
@@ -87,6 +97,7 @@ module _ {ℓ} {C : Computation {ℓ}} {x : Category.ob C}
 
     -- Every prefix we reach this way belongs to the original family.
     included : ∀ {y} {f : C [ x , y ]} → Occurs trace f → prefixes f
+    -- Unfolding starts at root and next preserves membership at each step.
     included {y} {f} = U.included {y} {f}
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
@@ -99,12 +110,13 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
   TraceLivenessAt : Type ℓ
   TraceLivenessAt = (t : Trace C (concreteState x) Q) → Accomplishment I P x (Occurs t)
 
-  -- To use liveness on a trace, take its productive family of prefixes.
-  -- Conversely, a productive family may branch. Unfolding follows just
-  -- one branch, but any accomplishment on it also serves for the family.
-  -- This proves both implications without identifying families with traces.
+  -- At a fixed departure, liveness on all traces and liveness on all
+  -- productive families imply each other.
   traceAt : (StrongStepLivenessAt I P Q x → TraceLivenessAt) ×
             (TraceLivenessAt → StrongStepLivenessAt I P Q x)
+  -- Use the occurrences of a trace as a productive family. Conversely,
+  -- unfold one branch of the family and use included to bring the
+  -- accomplishment back. Other branches need never be explored.
   traceAt .fst live t = live (Occurs t) (occursId t) (productiveTrace t)
   traceAt .snd live prefixes root next =
     let module U = Unfold {C = C} {x = concreteState x} {stepTest = Q} prefixes root next
@@ -121,11 +133,12 @@ module TracesFrom {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
     StrongStepTraceLiveness : Type ℓ
     StrongStepTraceLiveness = (r : D) → TraceLivenessAt I P Q (depart r)
 
-    -- Apply traceAt separately at each departure. In both directions
-    -- the bridge run ends exactly at a concrete step boundary.
+    -- Both formulations reach the abstract goal exactly at a concrete
+    -- step boundary.
     strongStepTraceLiveness :
       (StrongStepLiveness P Q → StrongStepTraceLiveness) ×
       (StrongStepTraceLiveness → StrongStepLiveness P Q)
+    -- Apply traceAt separately at each departure.
     strongStepTraceLiveness .fst live r = fst (traceAt I P Q (depart r)) (live r)
     strongStepTraceLiveness .snd live r = snd (traceAt I P Q (depart r)) (live r)
 
@@ -138,6 +151,7 @@ module TracesFrom {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
   strongTraceLiveness : (P : Progress A ℓ) (Q : Test C) →
     (StrongLiveness P Q → StrongTraceLiveness P Q) ×
     (StrongTraceLiveness P Q → StrongLiveness P Q)
+  -- Specialize the step result to the abstract progress test.
   strongTraceLiveness P = strongStepTraceLiveness (isProgress P)
 
   module _ (P : Progress A ℓ) (Q : Progress C ℓ) where
@@ -147,9 +161,11 @@ module TracesFrom {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
     TraceLiveness = (r : D) (t : Trace C (Bridge.concreteState I (depart r)) (isProgress Q)) →
       Accomplishment I (isProgress P) (depart r) (PrefixOf C _ (Occurs t))
 
+    -- The two formulations still agree when the accomplishment may
+    -- fall between the supplied concrete boundaries.
+    traceLiveness : (Liveness P Q → TraceLiveness) × (TraceLiveness → Liveness P Q)
     -- Transfer the occurrence of the supplied boundary. The bridge
     -- run and the slack leading to that boundary stay the same.
-    traceLiveness : (Liveness P Q → TraceLiveness) × (TraceLiveness → Liveness P Q)
     traceLiveness .fst live r t = live r (Occurs t) (occursId t) (productiveTrace t)
     traceLiveness .snd live r T root next =
       let module U = Unfold {C = C} {x = Bridge.concreteState I (depart r)}

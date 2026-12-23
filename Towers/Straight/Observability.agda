@@ -42,6 +42,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C) where
   Reachable = Σ[ z ∈ Category.ob C ] Σ[ x ∈ B.ob ] C [ concreteState x , z ]
 
   module _ (isSimple : Test C) where
+    -- Report the abstract state at the chosen recovery point.
     meaning : ∀ {z} → Recovery I isSimple z → Category.ob A
     meaning r = abstractState (r .fst)
 
@@ -61,7 +62,9 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C) where
     DeterministicObservability E = Observability I isSimple × UniqueUpTo E
 
     private
+      -- Every observable run admits a continuation to a safe point.
       reach : Observability I isSimple → CrossingPointReachability I isSimple
+      -- Discard the bridge run but retain the chosen continuation.
       reach = returnability→crossingPointReachability I {isSimple}
 
     -- We can already compute a report with Observability alone.
@@ -74,6 +77,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C) where
     independent : ∀ {E} (deterministic : DeterministicObservability E)
       {z} (x y : B.ob) (f : C [ concreteState x , z ]) (g : C [ concreteState y , z ]) →
       E (extend (deterministic .fst) (z , x , f)) (extend (deterministic .fst) (z , y , g))
+    -- Use f to establish reachability and compare the two chosen recoveries.
     independent (obs , unique) x y f g =
       unique x f (reach obs x f) (reach obs y g)
 
@@ -82,6 +86,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C) where
     agrees : ∀ {E} (deterministic : DeterministicObservability E)
       (idSimple : ∀ {z} → isSimple (Category.id C {z})) (x : B.ob) →
       E (extend (deterministic .fst) (concreteState x , x , Category.id C)) (abstractState x)
+    -- Compare the chosen recovery with the identity at x.
     agrees (obs , unique) idSimple x =
       unique x (Category.id C) (reach obs x (Category.id C))
         (x , Category.id C , idSimple)
@@ -90,21 +95,25 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C) where
     -- single instruction sets a flag with no I/O. If we can observe
     -- just before and just after it, and E distinguishes the two values,
     -- we cannot allow both doing nothing and setting the flag as simple
-    -- recoveries. Compare those two choices at the first point.
+    -- recoveries.
     simplePreservesMeaning : ∀ {E} → UniqueUpTo E →
       (∀ {z} → isSimple (Category.id C {z})) →
       (x y : B.ob) (f : C [ concreteState x , concreteState y ]) →
       isSimple f → E (abstractState x) (abstractState y)
+    -- At x we can observe immediately or take f and observe at y.
     simplePreservesMeaning unique idle x y f sf =
       unique x (Category.id C) (x , Category.id C , idle) (y , f , sf)
 
 module _ {ℓ} (X : Computation {ℓ}) (simple : Test X)
   (idSimple : ∀ {x} → simple (Category.id X {x})) where
 
-  -- Simple transitions from the same state must end in equivalent states.
+  -- The identity is deterministically observable if doing nothing is
+  -- simple and E relates the endpoints of all simple alternatives.
   deterministicallyObservableId : (E : Category.ob X → Category.ob X → Type ℓ) →
     (∀ {x y z} (f : X [ x , y ]) (g : X [ x , z ]) →
       simple f → simple g → E y z) →
     DeterministicObservability (idImpl X) simple E
+  -- Return immediately for existence. Compare the endpoints of any two
+  -- simple continuations for agreement.
   deterministicallyObservableId E agree = returnableId X simple idSimple , λ _ _ r s →
     agree (r .snd .fst) (s .snd .fst) (r .snd .snd) (s .snd .snd)

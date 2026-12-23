@@ -32,8 +32,8 @@ open import Towers.Crossability using (Departures)
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I
 
-  -- Only ask for lifts from a realization to an observation.
-  -- The bridge transition already carries the abstract answer.
+  -- For fixed r and o we know a lift exists. Truncation hides the
+  -- bridge transition and therefore its abstract projection.
   WeakInterpretability : Type ℓ
   WeakInterpretability = (r : R.ob) (o : O.ob) (f : C [ R.concreteState r , O.concreteState o ]) →
     PT.∥ fiber (concreteTransition {realizeAt r} {observeAt o}) f ∥₁
@@ -44,12 +44,13 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   SplitWeakInterpretability = (r : R.ob) (o : O.ob) (f : C [ R.concreteState r , O.concreteState o ]) →
     fiber (concreteTransition {realizeAt r} {observeAt o}) f
 
-  -- Two bridge runs can explain the same machine run. Do they
-  -- agree on what the user saw?
+  -- For fixed endpoints, lifts of the same concrete transition
+  -- must project to the same abstract transition.
   Agreement : Type ℓ
   Agreement = ∀ {r o} (g k : B [ realizeAt r , observeAt o ]) →
     concreteTransition g ≡ concreteTransition k → abstractTransition g ≡ abstractTransition k
 
+  -- Every roundtrip has a lift and all its lifts agree on the abstract run.
   Interpretability : Type ℓ
   Interpretability = WeakInterpretability × Agreement
 
@@ -82,29 +83,42 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   StrongInterpretability up =
     UniqueNextObservation up × FaithfulInterpretability
 
+  -- A chosen explanation remains usable without agreement.
   split→splitWeak : SplitInterpretability → SplitWeakInterpretability
+  -- Keep the function that selects the lift.
   split→splitWeak = fst
 
+  -- A choice of lift establishes existence for every request.
   splitWeak→weak : SplitWeakInterpretability → WeakInterpretability
+  -- Truncate each answer separately.
   splitWeak→weak choose r o f = PT.∣ choose r o f ∣₁
 
+  -- The abstract answer survives even if we discard the transcript.
   split→ordinary : SplitInterpretability → Interpretability
+  -- Forget the choice of lift and retain agreement.
   split→ordinary (choose , agree) = splitWeak→weak choose , agree
 
   -- Agreement lets us report the abstract effect without choosing a lift.
   interpret : Interpretability → ∀ r o →
     C [ R.concreteState r , O.concreteState o ] → A [ R.abstractState r , O.abstractState o ]
+  -- Eliminate mere existence into the set of abstract transitions.
+  -- Agreement makes the projection independent of the lift.
   interpret (exists , agree) r o f =
     PT.rec→Set (Category.isSetHom A) (λ w → abstractTransition (w .fst))
       (λ p q → agree {r} {o} (p .fst) (q .fst) (p .snd ∙ sym (q .snd))) (exists r o f)
 
+  -- A unique lift supplies both a transcript and agreement.
   faithful→split : FaithfulInterpretability → SplitInterpretability
+  -- Choose the center of the fiber. All lifts equal that choice,
+  -- so their abstract projections agree.
   faithful→split ff .fst r o f = ff r o .isEquiv.equiv-proof f .fst
   faithful→split ff .snd {r} {o} g k p =
     cong (λ w → abstractTransition (w .fst))
       (isContr→isProp (ff r o .isEquiv.equiv-proof _) (g , p) (k , refl))
 
+  -- A unique transcript determines the abstract transition.
   faithful→ordinary : FaithfulInterpretability → Interpretability
+  -- Recover the transcript, then forget it.
   faithful→ordinary ff = split→ordinary (faithful→split ff)
 
 module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
@@ -115,24 +129,28 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
     open Stack U L up down
     open Category M using (_⋆_)
 
+  -- Every concrete roundtrip has an explanation through both layers.
   stackWeakInterpretability : WeakInterpretability U → WeakInterpretability L →
     WeakInterpretability stack
+  -- Work under truncation. Prepend realization slack d to the lower
+  -- answer and append observation slack u before asking the upper layer.
   stackWeakInterpretability hi lo (s , r , d , _) (v , o , u , _) f =
     PT.rec PT.squash₁ (λ { (l , pf) →
       PT.map (λ { (w , eq) → buildAbstractRoundtripViaConcrete d u w l eq , pf })
         (hi r o ((d ⋆ L.abstractTransition l) ⋆ u)) }) (lo s v f)
 
-  -- Keep both chosen lifts. The middle request includes the
-  -- realization slack d before the lower answer and u after it.
+  -- The stack returns a chosen bridge run for each concrete roundtrip.
   stackSplitWeakInterpretability : SplitWeakInterpretability U → SplitWeakInterpretability L →
     SplitWeakInterpretability stack
+  -- Combine the lower lift l and the upper lift w of the extended run.
   stackSplitWeakInterpretability hi lo (s , r , d , _) (v , o , u , _) f with lo s v f
   ... | l , pf with hi r o ((d ⋆ L.abstractTransition l) ⋆ u)
   ... | w , eq = buildAbstractRoundtripViaConcrete d u w l eq , pf
 
-  -- Lower agreement fixes the middle transition, including both
-  -- advances. Upper agreement then fixes the abstract effect.
+  -- Two explanations of a composite roundtrip agree on the abstract run.
   stackAgreement : Agreement U → Agreement L → Agreement stack
+  -- Lower agreement fixes the intermediate run between d and u.
+  -- The roundtrip equalities then let us apply upper agreement.
   stackAgreement a b {s , r , d , _} {v , o , u , _}
       (((w , l) , z) , h) (((t , m) , z′) , h′) p =
     a {r} {o} w t
@@ -140,17 +158,23 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
        ∙ cong (λ n → (d ⋆ n) ⋆ u) (b {s} {v} l m p)
        ∙ Iso.fun (abstractRoundtripViaConcrete d u t m) (z′ , h′))
 
+  -- A concrete roundtrip has one abstract meaning across both layers.
   stackInterpretability : Interpretability U → Interpretability L → Interpretability stack
+  -- Prove existence and agreement independently.
   stackInterpretability (hi , a) (lo , b) =
     stackWeakInterpretability hi lo , λ {r} {o} → stackAgreement a b {r} {o}
 
+  -- We can retain both lifts without losing agreement on their meaning.
   stackSplitInterpretability : SplitInterpretability U → SplitInterpretability L → SplitInterpretability stack
+  -- Pair the composed choices with the same agreement proof.
   stackSplitInterpretability (hi , a) (lo , b) =
     stackSplitWeakInterpretability hi lo , λ {r} {o} → stackAgreement a b {r} {o}
 
-  -- Recover the lower lift first. It fixes the request for the upper lift.
+  -- The entire composite lift is unique for fixed crossing points.
   stackFaithfulInterpretability : FaithfulInterpretability U → FaithfulInterpretability L →
     FaithfulInterpretability stack
+  -- The lower lift fixes the upper request. Both lifts are unique,
+  -- and their roundtrip equality determines the common future's advance.
   stackFaithfulInterpretability hi lo (s , r , d , _) (v , o , u , _) .isEquiv.equiv-proof f =
     isContrRetract
       (λ { ((((w , l) , z) , h) , pf) → (l , pf) , w ,
@@ -162,21 +186,23 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
       (isContrΣ (lo s v .isEquiv.equiv-proof f) λ { (l , _) →
         hi r o .isEquiv.equiv-proof ((d ⋆ L.abstractTransition l) ⋆ u) })
 
-  -- Group each machine point with its own advance first. Uniqueness
-  -- below then fixes the state where we apply uniqueness above.
+  -- At most one composite observation is admissible from a given
+  -- concrete state, including both advances and their evidence.
   uniqueNextObservationCompose : (outerUp : Test C) →
     UniqueNextObservation U up → UniqueNextObservation L outerUp → UniqueNextObservation stack outerUp
+  -- Group the lower observation with its advance first. Its endpoint
+  -- fixes the intermediate state where upper uniqueness applies.
   uniqueNextObservationCompose _ hi lo c =
     isPropRetract (λ { ((v , w) , t) → (v , t) , w })
       (λ { ((v , t) , w) → (v , w) , t }) (λ _ → refl)
       (isPropΣ (lo c) λ x → hi (L.O.abstractState (x .fst)))
 
-  -- The lower layer determines how to observe the machine. The
-  -- upper layer determines how to observe the resulting middle state.
-  -- The realization point already records the initial slack.
+  -- Given the departure, the stack determines the next observation
+  -- whenever one exists, and uniquely interprets the run to it.
   stackStrongInterpretability : (outerUp : Test C) →
     StrongInterpretability U up → StrongInterpretability L outerUp →
     StrongInterpretability stack outerUp
+  -- Combine uniqueness of observation with uniqueness of the lift.
   stackStrongInterpretability outerUp (middle , hi) (outer , lo) =
     uniqueNextObservationCompose outerUp middle outer ,
     stackFaithfulInterpretability hi lo

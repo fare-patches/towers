@@ -31,10 +31,13 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) where
 module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) where
   open Journey I
 
+  -- Returnability still applies when the caller names the initial
+  -- Away state m by an equality p with the state paired at x.
   extendAlong : {isSimple : Test Away} → Returnability I isSimple →
     (x : B.ob) {m z : Category.ob Away} (p : awayState x ≡ m) (h : Away [ m , z ]) →
     Σ[ y ∈ B.ob ] Σ[ g ∈ B [ x , y ] ] Σ[ k ∈ Away [ z , awayState y ] ]
       isSimple k × PathP (λ i → Away [ p i , awayState y ]) (awayTransition g) (h ⋆⟨ Away ⟩ k)
+  -- Reduce p to reflexivity. The original return then has the required type.
   extendAlong {isSimple} ext x {z = z} = J (λ m p → (h : Away [ m , z ]) →
     Σ[ y ∈ B.ob ] Σ[ g ∈ B [ x , y ] ] Σ[ k ∈ Away [ z , awayState y ] ]
       isSimple k × PathP (λ i → Away [ p i , awayState y ]) (awayTransition g) (h ⋆⟨ Away ⟩ k))
@@ -44,6 +47,7 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) where
 -- The test need only accept doing nothing.
 returnableId : ∀ {ℓ} (X : Computation {ℓ}) (S : Test X) →
   (∀ {x} → S (Category.id X {x})) → Returnability (idImpl X) S
+-- Use f itself as the bridge run and the identity as its continuation.
 returnableId X S idle x {z} f = z , f , Category.id X , idle , sym (Category.⋆IdR X f)
 
 -- Require a return in each direction, with a separate test for each.

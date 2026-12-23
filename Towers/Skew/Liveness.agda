@@ -133,6 +133,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   -- Invoke the upper layer once. Each request for more intermediate
   -- progress comes with the lower bridge run g from realization to y.
   stackLiveness P Q R hi lo (rL , rU , d , ok) T root more =
+    -- Transport the remaining intermediate work to the endpoint
+    -- reached by the lower layer. That endpoint is our common future.
     finish (composeAt (withSlack U.bridgeSpan)
       (withSlack L.bridgeSpan) (isProgress P) (isProgress Q) (isProgress R)
       ((U.realizeAt rU , L.R.abstractState rL) , d) ((L.realizeAt rL , L.R.concreteState rL) , Category.id C)
@@ -149,8 +151,6 @@ module _ {ℓ} {A M C : Computation {ℓ}}
         (SkewImplementation.realizeAt stack (rL , rU , d , ok)) (PrefixOf C _ T)
     finish (((((w , m) , e) , ((z , b) , s)) , path) ,
         ((((h , u) , upper) , ((g , f) , low)) , match) , tf , ph) =
-      -- Transport the remaining intermediate work to the endpoint
-      -- reached by the lower layer. That endpoint is our common future.
       let t , square = subst (λ a → Σ[ t ∈ M [ U.concreteState w , a .fst ] ]
             (d ⋆⟨ M ⟩ a .snd) ≡ (U.concreteTransition h ⋆⟨ M ⟩ t))
             (λ i → path i , match i) (e , upper)

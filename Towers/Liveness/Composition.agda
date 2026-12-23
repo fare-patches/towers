@@ -56,6 +56,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
 
     -- At departure the entire advance d is still outstanding.
     initial : Whole (Category.id C)
+    -- Take the empty prefix of T and leave d as the suffix.
     initial = c , Category.id C , d , root , ⋆IdR d ∙ sym (⋆IdL d)
 
     -- The prefixes of the whole run are productive.
@@ -97,6 +98,7 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : Bridge A M)
       -- An accomplishment already gives a result for identical starts.
       exact : (T : AcceptablePrefixes M (VU.concreteState x)) →
         Accomplishment U P x T → Result refl T
+      -- Use the upper run's own concrete image as the intermediate run.
       exact T (u , h , t , ph) = u , h , VU.concreteTransition h , refl , t , ph
 
       -- The upper guarantee also applies when the lower layer gives
@@ -133,6 +135,7 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : Bridge A M)
 
       -- The empty lower run projects to the empty run on both sides.
       start : S (Category.id M)
+      -- Both legs preserve identities, so root certifies the concrete image.
       start = x , Category.id VL.B ,
         subst T (sym (Functor.F-id VL.concreteLeg {x})) root ,
          (λ i → _ , Functor.F-id F {x} i)
@@ -145,6 +148,7 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : Bridge A M)
 
       -- An acceptable run can be continued by the empty transition.
       here : ∀ y f → T (VL.concreteTransition f) → Tail y f (Category.id C)
+      -- Appending the identity leaves the accepted transition unchanged.
       here y f = subst T (sym (Category.⋆IdR C (VL.concreteTransition f)))
 
       -- The continuations of an acceptable prefix remain productive.

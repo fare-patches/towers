@@ -13,6 +13,8 @@ open import Cubical.Foundations.Prelude
 open import Towers.Journey public
 
 module _ {ℓ} where
+  -- Take the abstract computation as Home and the concrete one as Away.
+  -- Changing vocabulary leaves both legs of the span unchanged.
   Bridge : Computation {ℓ} → Computation {ℓ} → Type (ℓ-suc ℓ)
   Bridge = Journey
 

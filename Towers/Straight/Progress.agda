@@ -61,10 +61,12 @@ module StraightProgress {ℓ} {A C : Computation {ℓ}} (I : StraightImplementat
   open JourneyHalting (converseSpan I) DC DA public
     renaming (HaltedPreservation to HaltedSoundness)
 
-  -- At the halted concrete state, any remaining abstract work would
-  -- give a bridge run that advances the concrete computation, a contradiction.
+  -- When each concrete halt has a representative, the two progress
+  -- laws guarantee an abstract halt there too.
   progressRealizability→haltedSoundness : HaltedObservable →
     ProgressPreservation → ProgressRealizability → HaltedSoundness
+  -- Use obs to find the bridge state y. Any remaining abstract work
+  -- there would give a run advancing the halted concrete computation.
   progressRealizability→haltedSoundness obs preserve advance x f stop with obs x f stop
   ... | y , e = (y , e) , ProgressLaws.haltedAt I DA DC preserve advance
     y (subst Q.Halted (sym e) stop)
@@ -76,12 +78,13 @@ module _ {ℓ} where
     open JourneyProgress I DA
     private module P = Progress DA
 
-    -- RunningPreservation gives ProgressRealizability on the empty
-    -- prefix. For the converse, observe the given prefix. If it leaves
-    -- work to do, append a bridge run that advances the abstract computation.
+    -- With observability, the empty-prefix guarantee suffices if the
+    -- abstract computation cannot lose the ability to run without progress.
     observableProgressRealizable→runningPreservation : {isSimple : Test C} →
       Observability I isSimple → RunningUntilProgress →
       ProgressRealizability → RunningPreservation
+    -- Observe the prefix. Either the trip already made progress or
+    -- we can append the advance supplied by adv.
     observableProgressRealizable→runningPreservation recov keep adv x pa f
       with recov x f
     ... | y , u , g , _ , e with keep x y u pa
@@ -96,11 +99,14 @@ module _ {ℓ} where
   module _ (X : Computation {ℓ}) (D : Progress X ℓ) where
     open StraightProgress (idImpl X) D D
 
+    -- The identity implementation observes every halt where it occurs.
     haltedSoundId : HaltedSoundness
+    -- Use the endpoint z itself and the given proof of halting.
     haltedSoundId x {z} f stop = (z , refl) , stop
 
     -- RunningUntilProgress already supplies the choice the proof needs.
     runningPreservationId : RunningUntilProgress → RunningPreservation
+    -- If f already advanced, stop there. Otherwise append the move g.
     runningPreservationId keep x running f with keep x _ f running
     ... | inl pf = (_ , _ , Category.id X , tt* , refl) , Progress.transʳ D f _ pf
     ... | inr (y , g , pg) = (y , _ , g , tt* , refl) , Progress.transˡ D f g pg
@@ -118,5 +124,7 @@ module _ {ℓ} where
     -- the middle transition, including the paths at its endpoints.
     progressPreservationCompose : Upper.ProgressPreservation →
       Lower.ProgressPreservation → Composite.ProgressPreservation
+    -- Transport the upper progress proof along e, following the endpoint
+    -- identifications p and q, before applying the lower guarantee.
     progressPreservationCompose hi lo ((x , y) , p) ((z , w) , q) ((f , g) , e) pf =
       lo y w g (transport (λ i → Progress.isProgress DM {p i} {q i} (e i)) (hi x z f pf))

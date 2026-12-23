@@ -85,17 +85,20 @@ module _ {ℓ} (C : Computation {ℓ}) (event : Test C) where
   -- Appending a selected event raises the guaranteed count from n to n + 1.
   addStep : ∀ {n x y z} {f : C [ x , y ]} (g : C [ y , z ]) →
     ContainsAtLeast n f → event g → ContainsAtLeast (suc n) (f C.⋆ g)
+  -- Keep f as the prefix before g and take an empty suffix.
   addStep {f = f} g prev step =
     _ , _ , f , g , C.id , prev , step , C.⋆IdR _
 
   -- An event counts as one occurrence even with no surrounding work.
   containsStep : ∀ {x y} (g : C [ x , y ]) → event g → ContainsAtLeast 1 g
+  -- Take both surrounding runs to be identities.
   containsStep g step = _ , _ , C.id , g , C.id , tt* , step ,
     (C.⋆IdR _ ∙ C.⋆IdL g)
 
   -- Keep all n occurrences in g by extending the prefix before the first.
   prepend : ∀ n {x y z} (f : C [ x , y ]) (g : C [ y , z ]) →
     ContainsAtLeast n g → ContainsAtLeast n (f C.⋆ g)
+  -- Recurse into the prefix p before the last selected event h.
   prepend zero f g _ = tt*
   prepend (suc n) f g (a , b , p , h , q , prev , step , eq) =
     a , b , (f C.⋆ p) , h , q , prepend n f p prev , step ,
@@ -105,6 +108,7 @@ module _ {ℓ} (C : Computation {ℓ}) (event : Test C) where
   -- Keep all n occurrences in f by extending the suffix after the last.
   append : ∀ n {x y z} (f : C [ x , y ]) (g : C [ y , z ]) →
     ContainsAtLeast n f → ContainsAtLeast n (f C.⋆ g)
+  -- Only the suffix q following the last selected event h changes.
   append zero f g _ = tt*
   append (suc n) f g (a , b , p , h , q , prev , step , eq) =
     a , b , p , h , (q C.⋆ g) , prev , step ,
@@ -117,6 +121,8 @@ module _ {ℓ} (C : Computation {ℓ}) (event : Test C) where
   -- progress for the identity by repeating that pair.
   eventProgress : (∀ {x} → ContainsAtLeast 1 (C.id {x}) → ⊥) →
     ℕ → Progress C ℓ
+  -- One selected occurrence already contradicts exclude on an identity.
+  -- The two extension lemmas preserve the whole count.
   eventProgress exclude n .Progress.isProgress = ContainsAtLeast (suc n)
   eventProgress exclude n .Progress.idIsNotProgress
     (a , b , p , g , q , _ , step , eq) =
@@ -157,6 +163,7 @@ module _ {ℓ} where
 
     -- The end of the whole segment is always a supplied boundary.
     last : ∀ {n y} {f : C [ x , y ]} (s : Segment n f) → At s f
+    -- At the start use the empty run. After a step select the new end.
     last start = refl
     last (next _ _ _) = inl refl
 
@@ -165,11 +172,12 @@ module _ {ℓ} where
     -- only when we turn the count into a notion of progress.
     --
     -- If each of n steps contains at least one counted event, the
-    -- whole run contains at least n. In the last step p ⋆ h ⋆ q,
-    -- carry the previous count through p, count h, then append q.
+    -- whole run contains at least n.
     segment→contains : ∀ {n x y} {f : C [ x , y ]} →
       Count.Segment C (ContainsAtLeast C event 1) x n f →
       ContainsAtLeast C event n f
+    -- In the last step p ⋆ h ⋆ q, carry the previous count through p,
+    -- count h, then append q.
     segment→contains Count.start = tt*
     segment→contains (Count.next {n} {f = f} s g step) =
       let a , b , p , h , q , _ , t , e = step

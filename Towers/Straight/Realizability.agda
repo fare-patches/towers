@@ -52,7 +52,7 @@ module ModalStrongRealizability (D : ModalFamily) {ℓ} {A C : Computation {ℓ}
                     (I : StraightImplementation A C) where
   open StraightImplementation I
 
-  -- Select source requests and bound their machine implementations.
+  -- Select abstract requests and constrain their concrete realizations.
   StrongRealizability = Cross.◯Crossability I D
 
   -- The test designates abstract steps. Their concrete realizations
@@ -60,6 +60,8 @@ module ModalStrongRealizability (D : ModalFamily) {ℓ} {A C : Computation {ℓ}
   StrongStepRealizability : Test A → Type ℓ
   StrongStepRealizability atomic = StrongRealizability atomic (anyTransition C)
 
+  -- The caller can request any abstract transition, including a composite.
+  -- There is no restriction on the concrete work used to implement it.
   StrongRealizabilityForAllTransitions : Type ℓ
   StrongRealizabilityForAllTransitions =
     StrongStepRealizability (anyTransition A)
@@ -78,12 +80,15 @@ open Category
 module _ {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C) where
   open StraightImplementation I
 
+  -- A request h may start at a state m identified with the abstract
+  -- state of x by p. Its realization still ends exactly where h ends.
   liftAlong : {isSimpleA : Test A} {isSimpleC : Test C} →
     StrongRealizability I isSimpleA isSimpleC →
     (x : B .ob) {m z : A .ob} (p : abstractState x ≡ m)
     (h : A [ m , z ]) → isSimpleA h →
     Σ[ y ∈ B .ob ] Σ[ g ∈ B [ x , y ] ] isSimpleC (concreteTransition g) ×
       (Σ[ q ∈ abstractState y ≡ z ] PathP (λ i → A [ p i , q i ]) (abstractTransition g) h)
+  -- Transport the exact realization along p, keeping the target z fixed.
   liftAlong {isSimpleA} {isSimpleC} lifting x {z = z} = J (λ m p →
     (h : A [ m , z ]) → isSimpleA h →
     Σ[ y ∈ B .ob ] Σ[ g ∈ B [ x , y ] ] isSimpleC (concreteTransition g) ×
@@ -91,27 +96,39 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C) where
     (lifting x)
 
 module _ {ℓ} (X : Computation {ℓ}) where
+  -- The identity implements every request that passes P within P.
   stronglyRealizableId : (P : Test X) → StrongRealizability (idImpl X) P P
+  -- Use the requested transition and its evidence on both sides.
   stronglyRealizableId P x {y} h sh = y , h , sh , refl , refl
 
+  -- Every designated step has an exact realization in the identity.
   strongStepRealizableId : (atomic : Test X) → StrongStepRealizability (idImpl X) atomic
+  -- Take that same step. The concrete test accepts every transition.
   strongStepRealizableId atomic x {y} h _ = y , h , tt* , refl , refl
 
+  -- The identity can realize any requested prefix.
   weaklyRealizableId : WeakRealizability (idImpl X)
+  -- Return immediately after the request.
   weaklyRealizableId = returnableId X (anyTransition X) tt*
 
+  -- The identity realizes every transition exactly.
   stronglyRealizableAllId : StrongRealizabilityForAllTransitions (idImpl X)
+  -- Use the unrestricted test on both sides.
   stronglyRealizableAllId = stronglyRealizableId (anyTransition X)
 
 module _ {ℓ} {A M C : Computation {ℓ}}
     (U : StraightImplementation A M) (L : StraightImplementation M C) where
 
+  -- Exact realizations compose if the lower layer accepts every
+  -- intermediate transition allowed to the upper layer.
   stronglyRealizableCompose :
     {isSimpleA : Test A} {isSimpleMU isSimpleML : Test M} {isSimpleC : Test C} →
     MiddleCompatible {M = M} isSimpleMU isSimpleML →
     StrongRealizability U isSimpleA isSimpleMU →
     StrongRealizability L isSimpleML isSimpleC →
     StrongRealizability (U I⋆ L) isSimpleA isSimpleC
+  -- The upper run f determines the intermediate request. Compatibility
+  -- makes it admissible below. Use p to align its starting state.
   stronglyRealizableCompose {_} {_} {isSimpleML} {isSimpleC} compat hi lo
     ((x , y) , p) h ph
     with hi x h ph
@@ -121,12 +138,17 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   ... | v , g , sg , q , e = ((u , v) , sym q) , ((f , g) , λ i → e (~ i)) ,
     sg , eq
 
-  -- A single abstract step can require a non-atomic middle transition.
+  -- Exact steps compose if the lower layer can realize even composite
+  -- requests. A single abstract step can take several intermediate steps.
   strongStepRealizableCompose : (atomic : Test A) →
     StrongStepRealizability U atomic → StrongRealizabilityForAllTransitions L →
     StrongStepRealizability (U I⋆ L) atomic
+  -- The upper layer imposes no test on its result, so the lower
+  -- guarantee covers every possible intermediate request.
   strongStepRealizableCompose atomic = stronglyRealizableCompose {atomic} (λ _ s → s)
 
+  -- Two layers implementing every transition exactly do so together.
   stronglyRealizableAllCompose : StrongRealizabilityForAllTransitions U →
     StrongRealizabilityForAllTransitions L → StrongRealizabilityForAllTransitions (U I⋆ L)
+  -- The unrestricted intermediate tests coincide.
   stronglyRealizableAllCompose = stronglyRealizableCompose (λ _ s → s)

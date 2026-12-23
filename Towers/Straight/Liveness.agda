@@ -92,6 +92,7 @@ module _ {ℓ} (C : Computation {ℓ}) where
   -- The same amount of work suffices on both sides.
   boundedLiveId : (Q : Progress C ℓ) →
     BoundedLiveness (idImpl C) Q Q
+  -- Use the entire run f with an empty suffix.
   boundedLiveId Q x f q = _ , f , Category.id C , sym (Category.⋆IdR C f) , q
 
   -- The identity is live for any shared notion of progress Q.
@@ -102,4 +103,5 @@ module _ {ℓ} (C : Computation {ℓ}) where
   -- Every goal keeps its own bound.
   uniformLiveId : (Q : ℕ → Progress C ℓ) →
     UniformLiveness (idImpl C) Q Q
+  -- Choose n itself and apply the identity bound for Q n.
   uniformLiveId Q n = n , boundedLiveId (Q n)

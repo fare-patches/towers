@@ -35,12 +35,14 @@ module AtomicFrom {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
   open Bridge I
   open From I depart
 
+  -- Liveness at step boundaries suffices for ordinary liveness when
+  -- every progressing run exposes a first step.
+  strong→live : (P : Progress A ℓ) (Q : Progress C ℓ) (step : Test C) →
+    StartsWithStep C step Q → StrongLiveness P step → Liveness P Q
   -- To expose the next atomic boundary, append fresh progress to
   -- the outstanding work. Split off one step and retain the suffix.
   -- An abstract accomplishment at that boundary is also an answer
   -- for the original run, with the suffix as concrete slack.
-  strong→live : (P : Progress A ℓ) (Q : Progress C ℓ) (step : Test C) →
-    StartsWithStep C step Q → StrongLiveness P step → Liveness P Q
   strong→live P Q step split strong r T root more =
     strong r (PrefixOf C x T) initial next
     where
@@ -48,12 +50,15 @@ module AtomicFrom {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
 
     -- The empty prefix leaves no outstanding work.
     initial : PrefixOf C x T (Category.id C)
+    -- Use the empty run at x for both the prefix and its suffix.
     initial = x , Category.id C , Category.id C , root , sym (Category.⋆IdL C _)
 
+    -- The prefixes, including those inside a supplied transition,
+    -- can always be extended by a step.
+    next : Productive C x step (PrefixOf C x T)
     -- We may be unable to split e alone. Productivity supplies fresh
     -- progress h, and prefixing h with e preserves progress. So we
     -- can always split off a step k from their composite.
-    next : Productive C x step (PrefixOf C x T)
     next g (z , f , e , tf , p) with more f tf
     ... | w , h , q , th
       with split (e ⋆⟨ C ⟩ h) (transˡ Q e h q)

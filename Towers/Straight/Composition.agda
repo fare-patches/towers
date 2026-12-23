@@ -52,41 +52,59 @@ module _ {ℓ} where
   private variable
     A M C : Computation {ℓ}
 
+  -- Every concrete run between the supplied endpoints has a lift
+  -- through both layers, even when neither layer chooses a lift.
   weakInterpretabilityCompose : (U : StraightImplementation A M) (L : StraightImplementation M C) →
     WeakInterpretability U → WeakInterpretability L → WeakInterpretability (U I⋆ L)
+  -- Apply the span composition law with propositional truncation.
   weakInterpretabilityCompose = R.TotalityLaws.locallyRightTotalCompose propTruncFamily
 
+  -- The composite gives one abstract meaning to the concrete run.
   interpretabilityCompose : (U : StraightImplementation A M) (L : StraightImplementation M C) →
     Interpretability U → Interpretability L → Interpretability (U I⋆ L)
+  -- Lower agreement fixes the intermediate run. Upper agreement
+  -- then fixes its abstract image.
   interpretabilityCompose U L (u , a) (l , b) =
     weakInterpretabilityCompose U L u l , R.locallyLeftUniqueCompose U L a b
 
-  -- For the split variants, composing the two choices supplies a lift
-  -- through both layers. The same agreement proof works as above.
+  -- The composite supplies a transcript through both layers.
   splitWeakInterpretabilityCompose : (U : StraightImplementation A M) (L : StraightImplementation M C) →
     SplitWeakInterpretability U → SplitWeakInterpretability L →
     SplitWeakInterpretability (U I⋆ L)
+  -- Lift below, then lift the intermediate transition above.
   splitWeakInterpretabilityCompose = R.TotalityLaws.locallyRightTotalCompose identityFamily
 
+  -- We can inspect the composite transcript and rely on its abstract
+  -- meaning even if other transcripts exist.
   splitInterpretabilityCompose : (U : StraightImplementation A M) (L : StraightImplementation M C) →
     SplitInterpretability U → SplitInterpretability L → SplitInterpretability (U I⋆ L)
+  -- Combine the two choices and compose the agreement proofs separately.
   splitInterpretabilityCompose U L (u , a) (l , b) =
     splitWeakInterpretabilityCompose U L u l , R.locallyLeftUniqueCompose U L a b
 
+  -- With the composite endpoints fixed, the whole transcript is unique.
   faithfulInterpretabilityCompose : (U : StraightImplementation A M) (L : StraightImplementation M C) →
     FaithfulInterpretability U → FaithfulInterpretability L → FaithfulInterpretability (U I⋆ L)
+  -- Full faithfulness of the concrete legs is preserved by span composition.
   faithfulInterpretabilityCompose = R.fullyFaithfulRightCompose
 
+  -- A concrete run between safe points determines both composite
+  -- endpoints as well as the transcript.
   strongInterpretabilityCompose : (U : StraightImplementation A M) (L : StraightImplementation M C) →
     StrongInterpretability U → StrongInterpretability L →
     StrongInterpretability (U I⋆ L)
+  -- The projection to the lower bridge is an embedding because
+  -- the upper concrete leg embeds states. Compose the two embeddings.
   strongInterpretabilityCompose U L hi lo =
     isEmbedding-∘ (lo .fst) (P.embedding₂ (hi .fst)) ,
     R.fullyFaithfulRightCompose U L (hi .snd) (lo .snd)
     where module P = PathPullback (Bridge.concreteLeg U) (Bridge.abstractLeg L)
 
 module _ {ℓ} where
+  -- Interpretable spans contain the identities and are closed under
+  -- stacking. Decoration packages those laws for the bicategory of spans.
   interpretabilityDecoration : Decoration (Spans ℓ ℓ) (λ X → X) (λ _ _ → Interpretability)
+  -- Supply the identity and composition proofs for the ordinary grade.
   interpretabilityDecoration .Decoration.id₁ᴰ A = interpretabilityId {A = A}
   interpretabilityDecoration .Decoration.comp₁ᴰ _ _ _ {U} {L} = interpretabilityCompose U L
 
@@ -98,8 +116,9 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   private module VU = StraightImplementation U
   private module VL = StraightImplementation L
 
-  -- The concrete suffix first restores lower observability, then
-  -- realizes the middle suffix requested by the upper implementation.
+  -- Both layers can finish observing together if the lower layer can
+  -- implement the upper continuation exactly and the concrete budget
+  -- covers both stages. See Examples.MissingLift.compositeFails.
   observableCompose :
     {isSimpleMU isSimpleML : Test M} →
     {lowerSuffix liftedSuffix compositeSuffix : Test C} →
@@ -108,6 +127,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     Observability U isSimpleMU → Observability L lowerSuffix →
     StrongRealizability L isSimpleML liftedSuffix →
     Observability (U I⋆ L) compositeSuffix
+  -- Observe f below, using concrete slack s. Observe the resulting
+  -- intermediate run above, then realize its slack t below as k.
   observableCompose {isSimpleMU} compat combine hi lo lifting ((x , y) , p) f
     with lo y f
   ... | z , g , s , ss , e with extendAlong U {isSimpleMU} hi x p
@@ -119,20 +140,23 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     (VL.concreteLeg .F-seq g k ∙ cong (λ r → r ⋆⟨ C ⟩ VL.concreteTransition k) e ∙
      C .⋆Assoc f s (VL.concreteTransition k))
     where
+    -- The upper run h accounts for both lower runs g and k together.
     match : PathP (λ i → M [ p i , q (~ i) ]) (VU.concreteTransition h)
       (VL.abstractTransition {y} {v} (g ⋆⟨ VL.B ⟩ k))
     match = compPathP-diagonal (λ i j → M [ p i , q (~ j) ]) a
       ((λ i → VL.abstractTransition {y} {z} g ⋆⟨ M ⟩ b (~ i)) ▷
         sym (VL.abstractLeg .F-seq {y} {z} {v} g k))
 
-  -- The lower layer overshoots by d. Observe d from the upper
-  -- endpoint, then lift just the simple recovery suffix s exactly.
-  -- Both layers now agree on the middle transition m ⋆ d ⋆ s.
+  -- Weak realizations compose if we can observe the intermediate
+  -- overshoot above and realize the observation slack exactly below.
+  -- See Examples.Overshoot.compositeFails.
   weaklyRealizableCompose :
     {isSimpleMU isSimpleML : Test M} {isSimpleC : Test C} →
     MiddleCompatible {M = M} isSimpleMU isSimpleML →
     Observability U isSimpleMU → StrongRealizability L isSimpleML isSimpleC →
     WeakRealizability U → WeakRealizability L → WeakRealizability (U I⋆ L)
+  -- The lower layer overshoots m by d. Observe d from the upper
+  -- endpoint, then realize just the simple recovery suffix s exactly.
   weaklyRealizableCompose compat observe liftSuffix hi lo ((x , y) , p) h
     with hi x h
   ... | u , f , k , _ , upper
@@ -145,9 +169,11 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     (VU.abstractLeg .F-seq f r ∙ cong (λ a → a ⋆⟨ A ⟩ VU.abstractTransition r) upper ∙
      A .⋆Assoc h k (VU.abstractTransition r))
     where
+    -- Move the initial request m across the equality of starting states p.
     m = VU.concreteTransition f
     move = subst-filler (λ a → M [ a , VU.concreteState u ]) p m
 
+    -- Both layers now account for the intermediate run (m ⋆ d) ⋆ s.
     match : PathP (λ i → M [ p i , q (~ i) ])
       (VU.concreteTransition (f VU.B.⋆ r)) (VL.abstractTransition (g VL.B.⋆ l))
     match =
