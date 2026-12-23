@@ -36,6 +36,20 @@ too, but they can wait until after the core review.
   For weak interpretability, give an example where two abstract runs
   remain possible even with both bridge endpoints fixed.
 
+- [ ] Revisit `DeadEndFreedom` in [Progress.Properties](Towers/Progress/Properties.agda).
+  With Observability and NoPrematureHalting, it is equivalent to
+  ProgressRealizability. Which formulation do we use? Check the spinning
+  machine in [HaltedSoundness](Towers/Counterexamples/HaltedSoundness.agda)
+  against both RunningSoundness and HaltedSoundness. Can we drop
+  `haltedSoundness→deadEndFree` and its detour through decidability?
+
+- [ ] When we introduce `Straight/`, move the laws requiring observation
+  exactly where the machine halted there, including `HaltedIsSafe`
+  (`HaltedObservable`), `SafeBeforeStuttering` and their uses. For skew
+  implementations, prove that Observability and RunningPreservation
+  at observation points suffice to report an abstract halt after
+  admissible slack. A halted machine can still stutter.
+
 ## After the mathematical review
 
 - [ ] After merging `skew-implementation` into master, update the thesis
@@ -49,6 +63,15 @@ too, but they can wait until after the core review.
   especially §2.5.
 
 ## Questions to revisit
+
+- [ ] Define a least observable point in [Skew.Slack](Towers/Skew/Slack.agda).
+  Given a machine state, can we observe at a point from which every
+  other admissible observation point is reachable? Compare this with
+  requiring the chosen advance `f` to be a prefix of every admissible
+  advance `g`, so that `f ⋆ h ≡ g` for some `h`. The distinction matters
+  when two routes to the same state have different effects. Should
+  leastness select among observations that already pass a simplicity
+  test, or serve as the test itself?
 
 - [ ] When can we stitch partial implementations of the same program
   into a complete one? Let an interpreter handle the gaps between
