@@ -1,21 +1,20 @@
 {-
-  For I implementing A in C, Simulation I asks the machine to match
-  every program move. Simulation (converseSpan I) asks the program
-  to account for every machine move. These are the forward and
-  backward directions in CompCert's Smallstep. Here we compare
-  transitions, including identities and composites, with no additional
-  conditions on initial states, termination or infinite stuttering.
+  In the forward direction the concrete computation must match
+  every abstract move (Simulation I). In the backward direction
+  we ask for an abstract account of each concrete move
+  (Simulation (converseSpan I)).
+  These directions follow CompCert's Smallstep. Here moves include
+  identities and composites, and we impose no further conditions
+  on initial states, termination or infinite stuttering.
 
   A match must have the same visible effect and leave the states
   related again. Exact realization also gives the bridge run that
   explains the match. See Examples.Omission.
 
-  Relating events lets us compare machines with very different
-  internal workings. What we ask to match matters. Requiring every
-  source choice can exclude a machine allowed to settle one early
-  (Examples.BranchChoice). Yet even matching in both directions
-  can let silent work accumulate without bound. See the proof in
-  Examples.Residual.AccumulatingSlack.
+  A caller who chooses the next abstract move can demand a choice
+  the implementation has already settled (Examples.BranchChoice).
+  Conversely, even matching in both directions can let silent work
+  accumulate without bound (Examples.Residual.AccumulatingSlack).
 -}
 module Towers.Appendix.Simulation where
 
@@ -32,24 +31,24 @@ open import Towers.Test using (anyTransition; Test; ComposableTests)
 open import Towers.Appendix.SlackSpan using (withSlack; HasResiduals; realizeAfterSlack)
 
 -- A metacomputation can play the following game. Starting from
--- a related pair of states, the challenger chooses a program move.
--- We answer with a machine move of the same visible effect and
+-- a related pair of states, the challenger chooses a abstract move.
+-- We answer with a concrete move of the same visible effect and
 -- a new related pair. The challenger can immediately play again
 -- from that pair. In the bisimulation game the challenger can
 -- also choose which side to play on at each round.
 --
--- SplitSimulation gives us a strategy for answering program moves.
+-- SplitSimulation gives us a strategy for answering abstract moves.
 -- Simulation only says an answer exists. To play either side we
 -- need a strategy in each direction.
 --
 -- A straight implementation lets us use the safe point at the end
 -- of one round as the starting point of the next without advancing
 -- either computation (see Towers.Straight.AsSkew). If the challenger
--- also demands a bridge run implementing the exact program move,
+-- also demands a bridge run implementing the exact abstract move,
 -- StrongRealizabilityForAllTransitions supplies it. PreservesEffects
--- ensures the machine move passes the game's effect check.
+-- ensures the concrete move passes the game's effect check.
 --
--- In a skew implementation we may have to advance the program
+-- In a skew implementation we may have to advance the abstract computation
 -- before we can realize again. A choice the challenger could make
 -- at the observation point may already be lost by then.
 
@@ -76,22 +75,28 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C) where
     Simulation : Type ℓ
     Simulation = (x : B.ob) {z : Category.ob A} (f : A [ abstractState x , z ]) → ∥ Match x f ∥₁
 
+    -- A strategy entails the existence of a match at every turn.
     splitSimulation→simulation : SplitSimulation → Simulation
+    -- Forget each chosen reply separately.
     splitSimulation→simulation match x f = PT.∣ match x f ∣₁
 
+    -- The two projections of every bridge run have the same visible effect.
     PreservesEffects : Type ℓ
     PreservesEffects = ∀ {x y} (g : B [ x , y ]) →
       abstractEffect (abstractTransition g) ≡ concreteEffect (concreteTransition g)
 
-    -- Exact realization supplies the whole bridge run. Project
-    -- it to the machine and forget how it was justified.
+    -- A realization is a valid reply whenever both legs agree on effects.
     forgetBridge : PreservesEffects → ∀ x {z} (f : A [ abstractState x , z ]) →
       Realization I (anyTransition C) x f → Match x f
+    -- Keep the concrete projection and the final state pairing.
+    -- Use same to justify the effect of the projected run.
     forgetBridge same x f (y , g , _ , p , q) =
       y , p , concreteTransition g , sym (λ i → abstractEffect (q i)) ∙ same g
 
+    -- Exact realization supplies a strategy when the legs agree on effects.
     exact→splitSimulation : PreservesEffects →
       StrongRealizabilityForAllTransitions I → SplitSimulation
+    -- Realize f and forget the bridge run as above.
     exact→splitSimulation same run x f = forgetBridge same x f (run x f tt*)
 
     -- To go back, it suffices to record every matching pair. We do
@@ -103,6 +108,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C) where
         abstractEffect f ≡ concreteEffect g →
         Σ[ h ∈ B [ x , y ] ] (abstractTransition h ≡ f) × (concreteTransition h ≡ g)) →
       SplitSimulation → StrongRealizabilityForAllTransitions I
+    -- Align the requested endpoint with the one returned by match.
+    -- Then recordPair supplies the missing bridge run.
     splitSimulation→exact recordPair match x f _ with match x f
     ... | y , p , g , e = subst (λ z → (h : A [ abstractState x , z ]) →
       abstractEffect h ≡ concreteEffect g → Realization I (anyTransition C) x h)
@@ -112,7 +119,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
          {E : Type ℓ} (a : Effect A E) (c : Effect C E) where
   -- A common mistake is to assume a related pair must be a crossing
   -- point. Simulation lets us ask for another match there. Whether we
-  -- can interrupt or resume the machine there is a separate question.
+  -- can interrupt or resume the concrete computation there is a separate question.
   -- In Examples.MissingLift.Alternating the whole bridge is a
   -- bisimulation. Neither O nor R alone supports simulation, although
   -- both skew roundtrips work and O and R are disjoint.
@@ -129,16 +136,22 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
          (S : Test A) {E : Type ℓ} (a : Effect A E) (c : Effect C E) where
   private module A = Category A
 
+  -- After an advance, we can still match each request if the two runs
+  -- can meet within budget and slack is invisible on either side.
   simulateAfterSlack : {Q K : Test A} →
     (∀ {x y z} (p : A [ x , y ]) (g : A [ y , z ]) → S p → a (p A.⋆ g) ≡ a g) →
     (∀ {x y z} (f : A [ x , y ]) (q : A [ y , z ]) → S q → a (f A.⋆ q) ≡ a f) →
     PreservesEffects I a c → ComposableTests {C = A} Q K S →
     HasResiduals I S Q → Realizability I K → SplitSimulation (withSlack I S) a c
+  -- Use residuals to realize the request exactly in the enlarged
+  -- bridge. It remains to compare the effects around its square.
   simulateAfterSlack {Q} {K} before after same join residual run =
     exact→splitSimulation (withSlack I S) a c (λ {x} {y} → silent {x} {y})
       (realizeAfterSlack I S {Q} {K} join residual run)
     where
+    -- Adding slack to the bridge preserves agreement on effects.
     silent : PreservesEffects (withSlack I S) a c
+    -- Remove q after the request and p before the original bridge run.
     silent {(((_ , x) , p) , sp)} {(((_ , y) , q) , sq)} ((f , u) , square) =
       sym (after f q sq) ∙ sym (cong (λ h → a h) square) ∙
       before p (Bridge.abstractTransition I {x} {y} u) sp ∙ same u
@@ -154,6 +167,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
     (∀ {x y} (p : A [ x , y ]) → S p → a p ≡ empty) →
     PreservesEffects I a c → ComposableTests {C = A} Q K S →
     HasResiduals I S Q → Realizability I K → SplitSimulation (withSlack I S) a c
+  -- Expand the composite effect. The left and right unit laws
+  -- remove a silent prefix and a silent suffix respectively.
   simulateAfterSilentSlack {Q} {K} _⊕_ empty left right combine silent =
     simulateAfterSlack {Q} {K}
       (λ p g sp → combine p g ∙ cong (_⊕ a g) (silent p sp) ∙ left _)

@@ -19,6 +19,7 @@ import Cubical.Categories.Span as S
 
 -- The preorder on two objects induced by implication between their labels.
 private
+  -- A run from x to y carries evidence for P x to evidence for P y.
   preorder : (P : Bool → Type₀) → ((b : Bool) → isProp (P b)) →
     Category ℓ-zero ℓ-zero
   preorder P prop .Category.ob = Bool
@@ -31,12 +32,15 @@ private
   preorder P prop .Category.isSetHom {y = y} =
     isProp→isSet (isPropΠ λ _ → prop y)
 
+-- This choice makes setting the flag possible and clearing it impossible.
 Label : Bool → Type₀
 Label false = ⊥
 Label true = Unit
 
 private
+  -- At either bit there is at most one proof of its label.
   labelProp : (b : Bool) → isProp (Label b)
+  -- The false case is empty and the true case has one inhabitant.
   labelProp false = isProp⊥
   labelProp true = isPropUnit
 
@@ -45,10 +49,12 @@ private
 Bottom = preorder Label labelProp
 Middle = preorder (λ _ → Unit) (λ _ → isPropUnit)
 
+-- Only the clear flag is visible above.
 Visible : Bool → Type₀
 Visible false = Unit
 Visible true = ⊥
 
+-- Keep the concrete flag. Forget the restriction on clearing it.
 lower : StraightImplementation Middle Bottom
 lower .S.Span.apex = Bottom
 lower .S.Span.right = 𝟙⟨ _ ⟩
@@ -57,6 +63,7 @@ lower .S.Span.left .Functor.F-hom _ _ = tt
 lower .S.Span.left .Functor.F-id = refl
 lower .S.Span.left .Functor.F-seq _ _ = refl
 
+-- The upper bridge contains just the clear state.
 upper : StraightImplementation Middle Middle
 upper = S.span (FullSubcategory Middle Visible)
   (FullInclusion _ _) (FullInclusion _ _)
@@ -64,8 +71,11 @@ upper = S.span (FullSubcategory Middle Visible)
 private
   module VC = StraightImplementation (upper I⋆ lower)
 
+-- Both layers initially agree that the flag is clear.
 start : VC.B.ob
 start = ((false , tt) , false) , refl
 
+-- The set state has no representative in the composite.
 invisible : VC.Observations true → ⊥
+-- Transport visibility through both endpoint identifications.
 invisible ((((z , oz) , y) , p) , q) = subst Visible (p ∙ q) oz

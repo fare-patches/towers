@@ -1,22 +1,22 @@
 module Towers.Examples where
 
--- What can we reconstruct from a machine run?
+-- What can we reconstruct from a concrete run?
 -- Even a core dump admits StrongInterpretability.
 import Towers.Examples.Trivial
--- Reversing the span lets the machine forget how many turns the dancer made.
+-- Reversing the span erases the count of complete turns.
 import Towers.Examples.TurnCount
 
--- The machine can perform an event that the bridge never recorded.
+-- The concrete computation can perform an event that the bridge never recorded.
 import Towers.Examples.Omission
 -- Erasing an event can lose its meaning or just the evidence for it.
 import Towers.Examples.Confusion
 -- An unused bit leaves every transition recoverable given its endpoints,
--- yet prevents us from recovering those endpoints from the machine.
+-- yet prevents us from recovering those endpoints from the concrete computation.
 import Towers.Examples.ObservationWitnesses
 -- Two ways of reading the same flag can each give a unique but different answer.
 import Towers.Examples.ObservationPolicies
 -- A fixed roundtrip can have a unique interpretation even when a snapshot
--- of the machine admits two meanings.
+-- of the concrete computation admits two meanings.
 import Towers.Examples.SkewInterpretability
 
 -- Can we resume where we stopped?
@@ -37,7 +37,7 @@ import Towers.Examples.Residual
 import Towers.Examples.MissingLift
 -- Running too far ahead can put the last observation out of reach.
 import Towers.Examples.Overshoot
--- Requiring agreement on the middle state can eliminate every crossing.
+-- Requiring agreement on the intermediate state can eliminate every crossing.
 import Towers.Examples.ExactComposition
 -- With slack we can cross both ways even when the layers never synchronize.
 import Towers.Examples.DisjointCrossingPoints

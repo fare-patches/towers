@@ -1,14 +1,11 @@
 {-
-  How much more machine work can it take to observe a program
-  implemented through an intermediate language M?
+  Observing a straight composite costs at most the sum of two
+  concrete costs. First reach a point where we can read the
+  intermediate state. Then execute whatever additional intermediate
+  work the upper layer needs to reach an abstract safe point.
 
-  Suppose the machine needs at most r instructions to reach a point
-  where we can read the state of M. The upper layer may ask for a
-  few more steps in M to reach a program observation point. If the
-  machine can execute exactly those steps in at most l instructions,
-  the whole observation costs at most r + l instructions.
-
-  The same argument works for any subadditive cost on machine runs.
+  The second run must finish where requested. An overshoot could
+  take us past the very point we wanted to observe.
 -}
 module Towers.Appendix.BoundedObservability where
 
@@ -26,6 +23,8 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : StraightImplementation A M)
   private
     budget = within {C = C} cost
 
+  -- The lower layer spends at most r reaching its own safe point and
+  -- at most l carrying out the upper layer's remaining request exactly.
   boundedObservableCompose :
     (subadditive : ∀ {x y z} (s : C [ x , y ]) (t : C [ y , z ]) →
       cost (s ⋆⟨ C ⟩ t) ≤ cost s + cost t) →
@@ -34,6 +33,8 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : StraightImplementation A M)
     Observability L (budget r) →
     StrongRealizability L isSimpleM (budget l) →
     Observability (U I⋆ L) (budget (r + l))
+  -- Use the same intermediate test for both layers. Subadditivity
+  -- bounds the cost of the two consecutive concrete runs.
   boundedObservableCompose subadditive isSimpleM r l =
     observableCompose U L {isSimpleM} {isSimpleM}
       {budget r} {budget l} {budget (r + l)} (λ _ p → p)

@@ -12,6 +12,7 @@ open import Cubical.Data.Unit using (Unit)
 open import Cubical.Categories.Category
 open import Towers.Liveness.Progress using (Progress)
 
+-- There is one transition up to equality whenever rank does not decrease.
 chain : {X : Type₀} → (X → ℕ) → Category ℓ-zero ℓ-zero
 chain {X} rank .Category.ob = X
 chain rank .Category.Hom[_,_] a b = rank a ≤ rank b
@@ -25,6 +26,7 @@ chain rank .Category.isSetHom = isProp→isSet isProp≤
 -- The threshold is one plus the supplied index.
 rankProgress : (X : Category ℓ-zero ℓ-zero) (rank : Category.ob X → ℕ) →
   (∀ {x y} → X [ x , y ] → rank x ≤ rank y) → ℕ → Progress X ℓ-zero
+-- Monotonicity keeps a gain of n + 1 under extension at either end.
 rankProgress X rank mono n .Progress.isProgress {x} {y} _ =
   suc n + rank x ≤ rank y
 rankProgress X rank mono n .Progress.idIsNotProgress p =
@@ -36,14 +38,17 @@ rankProgress X rank mono n .Progress.transʳ f g p = ≤-trans p (mono g)
 data Point : Type₀ where
   a b c : Point
 
+-- Give the three positions consecutive ranks.
 height : Point → ℕ
 height a = 0
 height b = 1
 height c = 2
 
+-- The intermediate computation admits every forward move.
 M : Category ℓ-zero ℓ-zero
 M = chain height
 
+-- The upper layer stops representing states after b.
 visible : Point → Type₀
 visible a = Unit
 visible b = Unit

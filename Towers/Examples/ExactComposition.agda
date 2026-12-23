@@ -1,5 +1,5 @@
 {-
-  Requiring two layers to stop at exactly the same middle state
+  Requiring two layers to stop at exactly the same intermediate state
   can leave the composite with no observations or realizations.
   Both concrete legs can still be full embeddings. Neither
   embedding promises that any witnesses exist.
@@ -11,7 +11,7 @@
 
   Here the pullback requires equality. The positive results show
   how to reach a common state by doing extra concrete work below,
-  provided the appropriate lower span can lift the middle transition
+  provided the appropriate lower span can lift the intermediate transition
   exactly and the concrete budget covers both stages.
 -}
 module Towers.Examples.ExactComposition where
@@ -34,6 +34,7 @@ open JourneyPair
 
 -- Force the two layers to meet without any slack.
 private
+  -- Require literal agreement of intermediate states in each direction.
   compose : ∀ {ℓ} {A M C : Computation {ℓ}} →
     JourneyPair A M → JourneyPair M C → JourneyPair A C
   compose U L .realize = realize U I⋆ realize L
@@ -55,6 +56,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     StrongRealizability (converseSpan (observe L)) middle second →
     TotalCrossability (observe U) middle → TotalCrossability (observe L) first →
     TotalCrossability (observe composeExact) combined
+  -- Reach the lower point first, then lift the upper advance exactly below.
   totalObservationReachabilityExactCompose combine lifting hi lo c with lo c
   ... | v , f , sf with hi (VL.homeState v)
   ... | u , d , sd with lifting v d sd
@@ -62,7 +64,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     ((w , u) , e) , (f ⋆⟨ C ⟩ VL.awayTransition g) , combine f _ sf sg
 
   -- First resume below. From that particular representative, lift the
-  -- middle transition required to resume above. The resulting concrete
+  -- intermediate transition required to resume above. The resulting concrete
   -- budget may be larger than either input budget.
   sameStateSpotTripExactCompose :
     {middle : Test M} {first second combined : Test C} →
@@ -70,6 +72,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     StrongRealizability (realize L) middle second →
     SameStateSpotTrip (reverseSkew U) middle → SameStateSpotTrip (reverseSkew L) first →
     SameStateSpotTrip (reverseSkew composeExact) combined
+  -- Lift the extra intermediate work before combining the concrete costs.
   sameStateSpotTripExactCompose {middle} {second = second}
     combine liftMiddle hi lo
     ((v , u) , p) with hi u | lo v
@@ -83,12 +86,14 @@ private
   open import Towers.Examples.Fixtures.TwoFlags
   exact = compose upper lower
 
--- The last component would identify the middle states 00 and 10.
+-- The last component would identify the intermediate states 00 and 10.
 noExactObservation : SkewView.Coming.ob exact → ⊥
+-- Project the alleged equality to the first flag.
 noExactObservation z =
   true≢false (sym (cong (λ (x : Category.ob M) → x .fst) (z .snd)))
 
 -- In the opposite direction it would identify 10 and 11.
 noExactRealization : SkewView.Going.ob exact → ⊥
+-- Project to the second flag instead.
 noExactRealization z =
   true≢false (sym (cong (λ (x : Category.ob M) → x .snd) (z .snd)))

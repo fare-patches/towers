@@ -1,7 +1,9 @@
 {-
-  A lower transition skips the only progress the upper layer can observe.
-  Bounded liveness can fail for the path pullback.
-  The skew stack retains the bound. Compare Examples.Parity.
+  A single concrete transition jumps from a to c. The upper
+  layer can account for progress at b, but the lower layer has
+  no state there. The straight composite has nowhere to report
+  progress. The skew bridge can keep the remaining run b → c
+  as slack and retain the original bound. Compare Examples.Parity.
 -}
 module Towers.Examples.Skipped where
 
@@ -25,15 +27,18 @@ import Towers.Skew.Liveness as Skew
 open import Towers.Liveness.Progress using (Progress)
 
 private
+  -- The concrete bit jumps directly from a to c.
   jump : Bool → Point
   jump false = a
   jump true = c
 
+  -- Measure concrete distance in intermediate positions.
   rank : Bool → ℕ
   rank x = height (jump x)
 
   C = chain rank
 
+  -- Report that jump as the whole intermediate run a → c.
   lower : StraightImplementation M C
   lower .S.Span.apex = C
   lower .S.Span.right = 𝟙⟨ _ ⟩
@@ -42,33 +47,45 @@ private
   lower .S.Span.left .Functor.F-id = refl
   lower .S.Span.left .Functor.F-seq _ _ = refl
 
+  -- The upper layer can report only a and b.
   upper : StraightImplementation M M
   upper = S.span (FullSubcategory M visible)
     (FullInclusion _ _) (FullInclusion _ _)
 
+  -- Abstract progress takes one step. The intermediate bound requires two.
   P Q : Progress M ℓ-zero
   P = rankProgress M height (λ f → f) 0
   Q = rankProgress M height (λ f → f) 1
+  -- The one concrete change covers two intermediate steps.
   R : Progress C ℓ-zero
   R = rankProgress C rank (λ f → f) 1
 
+-- The lower layer accounts for the entire required distance.
 lo : BoundedLiveness lower Q R
+-- Project the jump without leaving any suffix.
 lo x {z = z} f r = z , f , ≤-refl , isProp≤ _ _ , r
 
+-- Two intermediate steps suffice for one abstract step.
 hi : BoundedLiveness upper P Q
+-- Starting at a, report b. From b fewer than two steps remain.
 hi (a , _) {z = z} f q = (b , tt) , zero-≤ ,
   ≤-trans ≤-sucℕ q ,
   isProp≤ _ _ , ≤-refl
 hi (b , _) {z = z} f q = Cubical.Data.Empty.rec
   (<-irrefl (≤-trans q (bound z)))
   where
+  -- No position lies beyond c.
   bound : (w : Point) → height w ≤ 2
+  -- Compare each of the three heights with two.
   bound a = zero-≤
   bound b = ≤-sucℕ
   bound c = ≤-refl
 hi (c , ()) f q
 
+-- The straight composite cannot account for progress on the jump.
 fails : BoundedLiveness (upper I⋆ lower) P R → ⊥
+-- A shared endpoint at a makes no progress. One at c would require
+-- an upper representative of c.
 fails live with live (((a , tt) , false) , refl) {true} zero-≤ ≤-refl
 ... | (((z , oz) , false) , e) , _ , _ , _ , p =
   ¬-<-zero (subst (λ w → 0 < height w) e p)
@@ -81,10 +98,13 @@ open import Towers.Straight.AsSkew using (fromStraight)
 open import Towers.Skew.Composition using (module Stack)
 
 private
+  -- Require agreement at each crossing point.
   same : Test M
   same {x} {y} _ = x ≡ y
   module K = Stack (fromStraight upper) (fromStraight lower) same same
 
+-- The skew bound survives even this restriction on crossings.
 skewBound : Skew.BoundedLiveness K.stack P R
+-- Compose the two bounds. The accomplishment may end inside B.
 skewBound = Skew.stackBoundedLiveness (fromStraight upper) (fromStraight lower)
   same same P Q R hi lo

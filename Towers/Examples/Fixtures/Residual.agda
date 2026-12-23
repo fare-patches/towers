@@ -50,6 +50,8 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : JourneyPair Home Away) where
     Σ[ y ∈ Coming.ob ] Σ[ work ∈ Away [ Going.awayState x , Coming.awayState y ] ]
     Σ[ extra ∈ Away [ b , Coming.awayState y ] ] T extra ×
       (p Away.⋆ work ≡ f Away.⋆ extra) × Answer I rel x y work
+  -- Continue with g from the actual endpoint of p. The residual equation
+  -- accounts for the original request, and join combines the two suffixes.
   continueAfterSlack join travel x p f (_ , g , q , sq , e) with travel x g
   ... | y , k , sk , answer =
     y , g Away.⋆ k , q Away.⋆ k , join q k sq sk ,

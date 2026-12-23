@@ -1,15 +1,15 @@
 {-
-  When can we turn a particular skew roundtrip into a run of
-  the straight composite U I⋆ L?
+  A skew roundtrip starting in synchrony can yield a straight run
+  if we can bring the two layers back into synchrony at the end.
 
   Call a bridge state exact when the two layers agree on the
-  middle state, with the equality supplied as part of the data.
+  intermediate state, with the equality supplied as part of the data.
   Between exact endpoints the two bridges have the same runs,
   even if the layers disagree along the way. Cubical proves this
   comparison for spans. Here we show how to reach an exact endpoint.
 
   After observation, the upper layer may be ahead. Execute the
-  outstanding middle transition below. Strong realizability lets
+  outstanding intermediate transition below. Strong realizability lets
   us do so without changing the abstract answer.
 
   After realization, the lower layer may be ahead. Observe that
@@ -47,11 +47,13 @@ module Exact {ℓ} {A M C : Computation {ℓ}}
     module K = Stack (fromStraight U) (fromStraight L) (anyTransition M) (anyTransition M)
     module S = SkewImplementation K.stack
     open Category M using (_⋆_)
+    -- Read an identification of intermediate states as a transition.
     at : ∀ {a b} → a ≡ b → M [ a , b ]
     at = pathToMorphism {C = M}
 
   -- At an exact state the equality supplies the initial slack.
   start : D.B.ob → S.RealizationPoint
+  -- Take the supplied equality in the direction from upper to lower.
   start ((x , y) , p) = y , x , at p , tt*
 
   -- Cubical identifies runs between exact endpoints with runs
@@ -64,9 +66,13 @@ module Exact {ℓ} {A M C : Computation {ℓ}}
   -- point. Changing which layer supplies the common future is idle
   -- on both outside computations.
   readPoint : D.B.ob → S.ObservationPoint
+  -- Reverse the identification to obtain observation slack.
   readPoint ((x , y) , p) = y , x , isIso.inv (pathToIso {C = M} p .snd) , tt*
 
+  -- At an exact point we can switch roles without advancing either side.
   switch : (x : D.B.ob) → S.B [ point x , S.observeAt (readPoint x) ]
+  -- Pair both identity runs. The two intermediate changes of
+  -- representation cancel because they are inverse.
   switch ((x , y) , p) = K.buildAbstractRoundtripViaConcrete (at p) u U.B.id L.B.id
     (U.concreteLeg .F-id ∙ sym (cong (_⋆ u) (cong (at p ⋆_) (L.abstractLeg .F-id) ∙
       M .⋆IdR _) ∙ isIso.ret (pathToIso {C = M} p .snd)))
@@ -80,11 +86,14 @@ module Exact {ℓ} {A M C : Computation {ℓ}}
     Σ[ v ∈ L.B.ob ] Σ[ p ∈ U.concreteState x ≡ L.abstractState v ]
     Σ[ k ∈ S.B [ S.observeAt (y , x , t , tt*) , point ((x , v) , p) ] ]
     Q (S.concreteTransition k) × (S.abstractTransition k ≡ A .id)
+  -- Realize t exactly from y while keeping the upper state x fixed.
   finish lifting x y t ok with lifting y t ok
   ... | v , k , sk , q , e =
     v , sym q , K.buildConcreteRoundtripViaAbstract t (at (sym q)) U.B.id k proof , sk , U.abstractLeg .F-id
     where
+    -- The lower run accounts for t up to the endpoint equality q.
     proof : L.abstractTransition k ≡ (t ⋆ U.concreteTransition U.B.id) ⋆ at (sym q)
+    -- Remove the upper identity and transport t along q.
     proof = sym
       (cong (_⋆ at (sym q)) (cong (t ⋆_) (U.concreteLeg .F-id) ∙ M .⋆IdR t)
        ∙ pathToIso-Comm {C = M} refl (sym q) t (L.abstractTransition k) (λ i → e (~ i))
@@ -102,6 +111,8 @@ module Exact {ℓ} {A M C : Computation {ℓ}}
     Σ[ k ∈ C [ S.O.concreteState o , L.concreteState v ] ]
     Q k × (D.abstractTransition h ≡ S.abstractTransition g) ×
       (D.concreteTransition h ≡ S.concreteTransition g ⋆⟨ C ⟩ k)
+  -- Append finish to g. Both endpoints now agree exactly, so
+  -- restrictRun gives the straight run with the same projections.
   completeObservation {P} {Q} liftSlack x (y , u , t , _) ok g
     with finish {P} {Q} liftSlack u y t ok
   ... | v , p , k , sk , idle =
@@ -121,6 +132,8 @@ module Exact {ℓ} {A M C : Computation {ℓ}}
     Σ[ k ∈ C [ S.R.concreteState r , D.concreteState y ] ]
     Q k × (D.abstractTransition h ≡ S.abstractTransition g ⋆⟨ A ⟩ a) ×
       (D.concreteTransition h ≡ S.concreteTransition g ⋆⟨ C ⟩ k)
+  -- Switch at x, follow g, then observe the advance ul above.
+  -- Compatibility lets completeObservation discharge the new slack below.
   completeRealization {P} {T} {Q} compat observe liftSlack x (l , u , ul , _) g
     with observe u ul
   ... | u′ , uu′ , lu′ , ok , e =

@@ -1,24 +1,13 @@
 {-
-  Can we cross at every state if some crossings require extra work?
-  Suppose the collector can describe the heap only after it has
-  finished moving an object. While the copy is in progress we can
-  still say how to finish it and which heap we will then observe.
+  A crossing need not be available here. We can instead record
+  how to reach one. A state of withSlack includes the current
+  input, an allowed advance and the crossing point it reaches.
 
-  withSlack keeps the original input, the transition to the crossing
-  point and the crossing itself. totalCrossabilityEquiv says that choosing
-  such a plan at every input is exactly TotalCrossability.
-
-  For a run starting at a crossing point, we can wait until the run
-  ends to choose the extra work. This turns Observability into
-  StrongRealizability in the reverse direction, starting with zero
-  slack. The test must allow doing nothing. Committing to a plan
-  before seeing the run can fail even with unlimited slack
-  (Examples.BranchChoice).
-
-  Can we still honor a request f after running ahead by p? A residual
-  supplies a common future with a short leg after f. The work g left
-  after p and the extra work q after f must give the same overall
-  transition, p ⋆ g ≡ f ⋆ q. See realizeAfterSlack and exact→residuals.
+  Choosing that advance before we see the next request can rule
+  out a branch the caller may still take (Examples.BranchChoice).
+  We can honor the request if the two runs have a common future
+  with little enough extra work after the request. Both routes
+  must account for the same effects along the way.
 -}
 module Towers.Appendix.SlackSpan where
 
@@ -43,7 +32,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C) where
   -- Compose with the identity after I. The original witness x
   -- supplies the starting state of the slack in C.
   -- (((x , c) , d) , sd) records how we got from that state to c.
-  -- For a lower observation this is the advance from the bytecode
+  -- For a lower observation this is the advance from the intermediate
   -- state it reports to one the upper layer can observe.
   -- If we can stop at c, we can also record a later stop by
   -- appending the transition from c, provided the longer slack fits.
@@ -75,6 +64,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C)
   -- how insertLeft in Experiments.SlackIdentity inserts an identity layer.
   crossHere : (∀ {a} → S (Category.id A {a})) →
     Journey.B.ob I → Journey.B.ob withSlack
+  -- Pair x with the identity and its admission by ids.
   crossHere ids x =
     (((Journey.homeState I x , x) , Category.id A) , ids)
 
@@ -83,14 +73,17 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C)
     module P = Journey withSlack
     open Iso
 
+    -- Keep the advance together with the evidence that it passes S.
     step : Category.ob A → Category.ob A → Type ℓ
     step a b = Σ[ f ∈ A [ a , b ] ] S f
 
     module _ (a : Category.ob A) where
       -- The departure fixes both endpoints. The fiber names the
-      -- source b separately. Transport f and its evidence sf from
+      -- starting state b separately. Transport f and its evidence sf from
       -- b to a along p.
       source : Iso (fiber (Functor.F-ob P.homeLeg) a) (Departures I S a)
+      -- Move the starting state and the certificate together. In reverse,
+      -- use a itself as the named starting state.
       source .fun ((((b , x) , f) , sf) , p) =
         x , subst (λ z → step z (homeState x)) p (f , sf)
       source .inv (x , f , sf) = (((a , x) , f) , sf) , refl
@@ -103,14 +96,15 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C)
   -- Choosing a departure at every input is equivalent to choosing
   -- a representative of that input in the span with slack.
   totalCrossabilityEquiv : TotalCrossability I S ≃ SplitSurjectiveOb (Journey.homeLeg withSlack)
+  -- Apply the pointwise correspondence source at every input.
   totalCrossabilityEquiv = equivΠCod λ a → isoToEquiv (invIso (source a))
 
--- What did the concrete computation do since our last observation?
+-- An observation becomes an exact realization in the reverse direction.
 --
 -- Turn I around. A concrete transition f is now the request, and we must
 -- answer with an abstract transition. If f stops halfway through
 -- a copy, we finish the copy (k) before observing the heap again.
--- How can the answer match f exactly when we did extra work?
+-- The extra work belongs to the destination of the lift.
 --
 -- The destination in P represents the point where f stopped. It stores
 -- k as the prefix to the next observation. Thus the request is exactly
@@ -147,6 +141,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
   -- commuting square from the identity prefix at x to k at z.
   liftFromObservation :
     Observability I S → StrongRealizabilityFromCrossingPoints
+  -- Store k at the destination. The original bridge run g supplies
+  -- the change of crossing point.
   liftFromObservation obs x {z} f with obs x f
   ... | y , g , k , sk , eq =
     (((z , y) , k) , sk) ,
@@ -157,6 +153,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
   -- equation from the square together to recover the requested transition.
   observeFromLift :
     StrongRealizabilityFromCrossingPoints → Observability I S
+  -- Identify the returned request with f before extracting the
+  -- continuation. Its type depends on the endpoint of f.
   observeFromLift liftTransition x {z} f with liftTransition x f
   ... | (((w , y) , k) , sk) , ((h , g) , square) , _ , p , q =
     y , g , subst (λ (a : Σ[ b ∈ C.ob ] C [ V.concreteState x , b ]) →
@@ -169,12 +167,14 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
 open import Cubical.Categories.Span.Cospan using (module CospanMaps)
 open CospanMaps public using (Residual; residualId)
 
--- Can we still honor every request after committing to an advance?
+-- A residual reconciles a prior commitment with a new request.
 -- Only advances ending at a represented state can occur in withSlack.
 module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C) (S : Test A) where
   open Bridge I
   private module A = Category A
 
+  -- The common future must satisfy p ⋆ g ≡ f ⋆ q. Here p is the prior
+  -- advance, f the request, g what remains to do, and q the overshoot.
   -- S bounds the advance already made. Q bounds the
   -- remaining advance after honoring the new request.
   HasResiduals : Test A → Type ℓ
@@ -189,6 +189,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C) (S : Test A) where
   realizeAfterSlack : {Q K : Test A} →
     ComposableTests {C = A} Q K S → HasResiduals Q →
     Realizability I K → StrongRealizabilityForAllTransitions (withSlack I S)
+  -- Join p and f. Realize the remaining leg g from x, then store
+  -- the two successive advances q and k at the destination.
   realizeAfterSlack join residual run (((a , x) , p) , sp) {b} f _
     with residual x p sp f
   ... | z , g , q , sq , square with run x g
@@ -200,6 +202,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C) (S : Test A) where
   -- Conversely, the square of any exact lift supplies a residual.
   -- This direction needs no closure law on the budget.
   exact→residuals : StrongRealizabilityForAllTransitions (withSlack I S) → HasResiduals S
+  -- Request f from the point carrying p. Read the two remaining
+  -- legs directly from the resulting bridge square.
   exact→residuals liftAll x {a} {b} p sp f
     with liftAll (((a , x) , p) , sp) {b} f tt*
   ... | (((w , y) , q) , sq) , ((h , u) , square) , _ , e , r =
@@ -211,6 +215,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C) (S : Test A) where
   -- need not tell us how to divide that budget between q and k.
   exact→realizability : (∀ {a} → S (A.id {a})) →
     StrongRealizabilityForAllTransitions (withSlack I S) → Realizability I S
+  -- Use observeFromLift with the legs exchanged and start at crossHere.
   exact→realizability ids liftAll =
     observeFromLift (converseSpan I) S ids
       (λ x f → liftAll (crossHere I S ids x) f tt*)

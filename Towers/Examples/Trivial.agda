@@ -1,12 +1,12 @@
 {-
   Even StrongInterpretability can tell us very little.
-  A specification can ignore everything the machine does.
-  A machine can have no states at all. Or it can store a core
-  dump of every possible program state without ever being able
+  A specification can ignore everything the concrete computation does.
+  A concrete computation can have no states at all. Or it can store a core
+  dump of every possible abstract state without ever being able
   to execute the next instruction.
 
-  In each case the machine itself serves as the bridge.
-  We can reconstruct the whole bridge run from the machine run
+  In each case the concrete computation itself serves as the bridge.
+  We can reconstruct the whole bridge run from the concrete run
   by handing back exactly what we were given.
 -}
 module Towers.Examples.Trivial where
@@ -27,10 +27,13 @@ open import Towers.Liveness.Progress using (Progress)
 
 private
   module _ {ℓ} {A C : Computation {ℓ}} (meaning : Functor C A) where
+    -- A functor giving every concrete run a meaning defines a bridge.
     implement : StraightImplementation A C
     implement = span C meaning 𝟙⟨ C ⟩
 
+    -- The concrete run itself then supplies the entire transcript.
     strong : StrongInterpretability implement
+    -- Strong interpretation uses only the concrete leg, here the identity.
     strong = strongInterpretabilityId {A = C}
 
 module _ {ℓ} where
@@ -38,42 +41,56 @@ module _ {ℓ} where
   Unit = TerminalCategory
   Zero = DiscreteCategory (⊥* , elim*)
 
-  -- Every machine run means doing nothing in the sole abstract state.
+  -- Every concrete run means doing nothing in the sole abstract state.
   implementsUnit : (C : Computation {ℓ}) → StraightImplementation Unit C
+  -- Give every concrete state and transition the sole possible meaning.
   implementsUnit C = implement (Constant C Unit tt*)
 
+  -- Forgetting everything abstractly still permits strong interpretation.
   unitStrong : (C : Computation {ℓ}) → StrongInterpretability (implementsUnit C)
+  -- Apply strong to the constant functor.
   unitStrong C = strong (Constant C Unit tt*)
 
-  -- There is no machine state from which to demand an explanation.
+  -- There is no concrete state from which to demand an explanation.
   implementedByZero : (A : Computation {ℓ}) → StraightImplementation A Zero
+  -- The empty concrete computation leaves no runs to interpret.
   implementedByZero A = implement (DiscFunc {A = ⊥* , elim*} {C = A} elim*)
 
+  -- Strong interpretation holds vacuously on this empty domain.
   zeroStrong : (A : Computation {ℓ}) → StrongInterpretability (implementedByZero A)
+  -- Apply strong to the unique functor out of Zero.
   zeroStrong A = strong (DiscFunc {A = ⊥* , elim*} {C = A} elim*)
 
 -- The discrete category keeps just the identities and their transports.
 -- Its homs are equalities of states, which must be sets. This holds
--- in particular whenever the program states themselves form a set.
+-- in particular whenever the abstract states themselves form a set.
 module CoreDump {ℓ} (A : Computation {ℓ}) (states : isGroupoid (Category.ob A)) where
+  -- Store every abstract state with only equality as a transition.
   C : Computation {ℓ}
   C = DiscreteCategory (Category.ob A , states)
 
   private
+    -- Restore the stored state verbatim.
     restore : Functor C A
     restore = DiscFunc (λ a → a)
 
+  -- Use the stored states themselves as the bridge.
   coreDump : StraightImplementation A C
   coreDump = implement restore
 
+  -- The dump determines its entire bridge history.
   dumpStrong : StrongInterpretability coreDump
+  -- The concrete projection is still the identity.
   dumpStrong = strong restore
 
+  -- Every abstract state can be saved.
   save : (a : Category.ob A) → Bridge.Realizations coreDump a
+  -- Store that state unchanged.
   save a = a , refl
 
   -- No choice of what counts as progress can make a dump run.
   halted : (D : Progress C ℓ) (x : Category.ob C) → Progress.Halted D x
+  -- By path induction any proposed advance reduces to an identity.
   halted D x (y , p , step) =
     J (λ y p → Progress.isStuttering D {x} {y} p) (Progress.idIsNotProgress D) p step
 
@@ -81,6 +98,8 @@ module CoreDump {ℓ} (A : Computation {ℓ}) (states : isGroupoid (Category.ob 
   -- the whole run would still have to make abstract progress.
   noWeakRealizability : (D : Progress A ℓ) {x : Category.ob A} →
     Progress.Running D x → WeakRealizability coreDump → ⊥
+  -- Request the progressing transition f. Appending k preserves its
+  -- progress, whereas restoring a path between dumps can only stutter.
   noWeakRealizability D {x} (y , f , step) run with run x f
   ... | z , p , k , _ , eq =
     J (λ z p → Progress.isStuttering D (Functor.F-hom restore {x} {z} p))

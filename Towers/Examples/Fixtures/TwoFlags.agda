@@ -21,12 +21,15 @@ open JourneyPair
 
 M = Bottom ×C Bottom
 
+-- The upper layer sees only the state with the first bit set.
 mid : Category.ob M
 mid = true , false
 
+-- Both directions use that same intermediate state.
 upper : JourneyPair Silent M
 upper = aligned (S.span Silent (𝟙⟨ Silent ⟩) (Constant Silent M mid))
 
+-- Observe at 00 and realize at 11. Neither agrees with 10.
 lower : JourneyPair M Silent
 lower .observe =
   S.span Silent (𝟙⟨ Silent ⟩) (Constant Silent M (false , false))

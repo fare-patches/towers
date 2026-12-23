@@ -32,19 +32,23 @@ open import Towers.Test using (Test; within)
 Position : ℕ → Type₀
 Position n = Σ[ i ∈ ℕ ] i ≤ suc n
 
+-- Runs can only move forward through the numbered positions.
 withInteriorStates : ℕ → Computation {ℓ-zero}
 withInteriorStates n = chain {Position n} fst
 
 data Endpoint : Type₀ where
   start finish : Endpoint
 
+-- Order the two shared endpoints from start to finish.
 index : Endpoint → ℕ
 index start = 0
 index finish = 1
 
+-- The bridge has no interior positions.
 B : Computation {ℓ-zero}
 B = chain index
 
+-- Place the endpoints at zero and n + 1.
 at : (n : ℕ) → Endpoint → Position n
 at n start = 0 , zero-≤
 at n finish = suc n , ≤-refl
@@ -52,11 +56,13 @@ at n finish = suc n , ≤-refl
 -- Neither leg exposes an intermediate position.
 interiorUnsafe : ∀ n (i : Position n) → 0 < fst i → fst i < suc n →
   fiber (at n) i → ⊥
+-- Neither endpoint can equal a strictly interior index.
 interiorUnsafe n i positive before (start , p) =
   ¬-<-zero (subst (0 <_) (sym (cong fst p)) positive)
 interiorUnsafe n i positive before (finish , p) =
   <-irrefl (subst (_< suc n) (sym (cong fst p)) before)
 
+-- Map each bridge run to the corresponding run of the given length.
 leg : ∀ n → Functor B (withInteriorStates n)
 leg n .Functor.F-ob = at n
 leg n .Functor.F-hom {start} _ = zero-≤
@@ -65,10 +71,14 @@ leg n .Functor.F-hom {finish} {finish} _ = ≤-refl
 leg n .Functor.F-id = isProp≤ _ _
 leg n .Functor.F-seq _ _ = isProp≤ _ _
 
+-- The lengths may differ independently on the two sides.
 pair : ∀ m n → StraightImplementation (withInteriorStates m) (withInteriorStates n)
 pair m n = span B (leg m) (leg n)
 
+-- The concrete endpoints and the run determine the whole bridge run.
 strong : ∀ m n → StrongInterpretability (pair m n)
+-- Zero and n + 1 distinguish the endpoints. Between any fixed pair
+-- there is at most one run and both orders agree.
 strong m n .fst = injEmbedding (isSetΣ isSetℕ (λ _ → isProp→isSet isProp≤))
   λ { {start} {start} _ → refl
     ; {finish} {finish} _ → refl
@@ -83,15 +93,19 @@ strong m n .snd finish finish = propBiimpl→isEquiv isProp≤ isProp≤ (λ _ �
 steps : ∀ n {i j} → withInteriorStates n [ i , j ] → ℕ
 steps n {i} {j} _ = fst j ∸ fst i
 
+-- Bound the number of remaining steps by b.
 budget : ∀ n → ℕ → Test (withInteriorStates n)
 budget n b {i} {j} = within {C = withInteriorStates n} (λ {x} {y} → steps n {x} {y}) b {i} {j}
 
+-- We can always return within n further steps.
 back : ∀ m n → Returnability (pair m n) (λ {i} {j} → budget n n {i} {j})
+-- Stay at zero if still there. From any positive index finish the run.
 back m n start {zero , _} f = start , ≤-refl , ≤-refl , lift zero-≤ , isProp≤ _ _
 back m n finish {zero , _} f = rec (¬-<-zero f)
 back m n x {suc i , bound} f =
   finish , toEnd x , bound , lift (∸-≤ n i) , isProp≤ _ _
   where
+  -- Both bridge states can reach the finish.
   toEnd : (y : Endpoint) → index y ≤ 1
   toEnd start = zero-≤
   toEnd finish = ≤-refl
@@ -99,17 +113,23 @@ back m n x {suc i , bound} f =
 -- After just one step we cannot go back to the start. Returning
 -- at the finish costs exactly n more steps, so the bound is tight.
 necessary : ∀ m n b → Returnability (pair m n) (λ {i} {j} → budget n b {i} {j}) → n ≤ b
+-- Interrupt after one step. Only finish can answer.
 necessary m n b run with run start {1 , suc-≤-suc zero-≤} zero-≤
 ... | start , _ , k , _ = rec (¬-<-zero k)
 ... | finish , _ , _ , cost , _ = lower cost
 
+-- The tight return bound in each direction depends on the length
+-- of the computation we interrupt.
 bothWays : ∀ m n →
   ObservabilityAndRealizability (pair m n)
     (λ {i} {j} → budget m m {i} {j}) (λ {i} {j} → budget n n {i} {j})
+-- Exchange the lengths for the reverse trip.
 bothWays m n = back m n , back n m
 
+-- Three concrete steps implement two abstract steps.
 twoByThree : StraightImplementation (withInteriorStates 1) (withInteriorStates 2)
 twoByThree = pair 1 2
 
+-- Two concrete steps implement three abstract steps.
 threeByTwo : StraightImplementation (withInteriorStates 2) (withInteriorStates 1)
 threeByTwo = pair 2 1

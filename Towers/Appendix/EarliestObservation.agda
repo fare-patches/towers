@@ -1,15 +1,13 @@
 {-
-  Can we stop to observe a program without ruling out any observation
-  we could have made by letting the machine run longer?
+  An earliest observation leaves every alternative observation
+  available. For example, we may read a flag now and finish a
+  pending store later. Finishing an irreversible store first
+  could rule out reading the old value.
 
-  Suppose we can read a flag now or finish a pending store first.
-  Reading now is an earliest observation if we can still account for
-  finishing the store afterwards. Finishing the store first would
-  rule out reading the old value if the store is irreversible.
-
-  We compare runs, including their effects. Reaching the same final
-  state by sending a message twice would not explain a run that sent
-  it once. Earliest refers to the order of execution, not elapsed time.
+  The order is determined by runs. Sending a message twice may
+  reach the same state as sending it once, yet fail to account
+  for the original run. This distinction lets us recover an
+  explanation of the very run we were given, and survives stacking.
 -}
 module Towers.Appendix.EarliestObservation where
 
@@ -42,11 +40,12 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   ObservesEarliest S obs = (r : R.ob) {z : Category.ob C} (f : C [ R.concreteState r , z ]) →
     let o , _ , k , _ = obs r f in EarliestObservation o k
 
-  -- If f already ends at the requested observation point, doing nothing
-  -- is an alternative. Factor that identity through the chosen advance
-  -- and append the remaining bridge run to obtain a lift of f itself.
+  -- An earliest observer supplies an explanation of every concrete
+  -- run between a given realization and a given observation.
   earliest→splitWeakInterpretability : {S : Test C} (obs : Observability I S) →
     ObservesEarliest S obs → SplitWeakInterpretability I
+  -- Choose doing nothing at o. The two concrete suffixes cancel,
+  -- so the composite bridge run g ⋆ j accounts for f alone.
   earliest→splitWeakInterpretability obs first r o f =
     let _ , g , k , _ , eq = obs r f
         j , idle = first r f o (Category.id C)
@@ -64,12 +63,13 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     module U = SkewImplementation U
     open Category M using (_⋆_)
 
-  -- Factor the alternative machine run below. Its remaining middle
-  -- work, followed by the alternative observation slack, gives the
-  -- run to factor above. The upper equality joins the two bridge runs.
+  -- Stacking earliest observers preserves every alternative report,
+  -- including those outside the budget used to choose the first.
   observesEarliestCompose : {S : Test C} (hi : Observability U up) (lo : Observability L S) →
     ObservesEarliest U up hi → ObservesEarliest L S lo →
     ObservesEarliest stack S (observabilityCompose {S} hi lo)
+  -- Use the lower remainder jL to form the upper alternative.
+  -- The resulting jU and jL agree by upperEq.
   observesEarliestCompose hi lo firstU firstL (rL , rU , ul , _) f (oL′ , oU′ , lu′ , _) k′ =
     let _ , ll′ , _ = lo rL f
         middle = ul ⋆ L.abstractTransition ll′

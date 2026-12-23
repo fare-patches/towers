@@ -37,6 +37,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   uniqueNextObservation→uniqueObservationPoint : {S : Test C} → UniqueNextObservation I S →
     {c : Category.ob C} {o o′ : O.ob} (k : C [ c , O.concreteState o ]) →
     S k → O.concreteState o ≡ O.concreteState o′ → o ≡ o′
+  -- Use k twice, transporting its endpoint for o′. Project the
+  -- equality of observations to their points.
   uniqueNextObservation→uniqueObservationPoint {S} unique {c} {o} {o′} k sk p =
     cong fst (unique c (o , k , sk)
       (o′ , subst (λ z → Σ[ f ∈ C [ c , z ] ] S f) p (k , sk)))
@@ -50,10 +52,15 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
     ((o : O.ob) → Σ[ c ∈ Category.ob C ] Σ[ k ∈ C [ c , O.concreteState o ] ] S k) →
     ((o o′ : O.ob) → isProp (observeAt o ≡ observeAt o′)) →
     FullEmbedding O.include
+  -- Full faithfulness is inherited. For the object map it suffices
+  -- to check the fibers over states in its image.
   uniqueNextObservation→fullEmbedding {S} unique usable paths =
     hasPropFibersOfImage→isEmbedding {f = observeAt} point , O.includeFullyFaithful
     where
+    -- There is at most one way to name the observed bridge state.
     point : ∀ o → isProp (fiber observeAt (observeAt o))
+    -- Use the advance to u to identify u and v. The paths hypothesis
+    -- then identifies their evidence p and q.
     point o (u , p) (v , q) with usable u
     ... | c , k , sk = Σ≡Prop (λ x → paths x o)
       (uniqueNextObservation→uniqueObservationPoint {S} unique {c} {u} {v} k sk
@@ -62,6 +69,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- With no slack every point admits its identity transition.
   strong→fullEmbedding :
     StrongInterpretability I (noSlack C) → isSet B.ob → FullEmbedding O.include
+  -- Supply the empty run at each point. The set hypothesis gives
+  -- the required uniqueness of equalities between observed states.
   strong→fullEmbedding (unique , _) setB =
     uniqueNextObservation→fullEmbedding {noSlack C} unique
       (λ o → O.concreteState o , Category.id C , refl , refl)

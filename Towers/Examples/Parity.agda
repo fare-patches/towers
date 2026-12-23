@@ -76,25 +76,30 @@ private
 
   -- Concrete progress meets the intermediate threshold with no slack.
   lo : BoundedLiveness lower Q R
+  -- Use the concrete endpoint itself. It is even by construction.
   lo x {z = z} f r = z , f , ≤-refl , isProp≤ _ _ , r
 
   -- Two consecutive ticks cannot both be even. In particular,
   -- no positive visible tick can also be concrete.
   disjoint : (n : ℕ) → Even n → Even (suc n) → ⊥
+  -- Remove pairs of ticks until one of the two positions is 1.
   disjoint zero _ ()
   disjoint (suc zero) () _
   disjoint (suc (suc n)) = disjoint n
 
   -- Continued intermediate progress eventually gives abstract progress.
   upperLive : Liveness upper P Q
+  -- Use the two-tick bound at the first intermediate advance.
   upperLive = stepBound→live upper P Q hi
 
   -- Continued concrete progress eventually gives intermediate progress.
   lowerLive : Liveness lower Q R
+  -- Every concrete step meeting R already meets Q.
   lowerLive = stepBound→live lower Q R lo
 
   -- Every tick has an even tick at or ahead of it.
   evenAtLeast : (n : ℕ) → Σ[ k ∈ ℕ ] Even k × (n ≤ k)
+  -- Round zero to itself and one to two, then shift by pairs.
   evenAtLeast zero = 0 , tt , ≤-refl
   evenAtLeast (suc zero) = 2 , tt , ≤-sucℕ
   evenAtLeast (suc (suc n)) with evenAtLeast n
@@ -133,6 +138,7 @@ lowerStrong = stronglyLiveId C R
 -- These are the two layer guarantees that exactFails shows
 -- are insufficient for ordinary liveness of the straight composite.
 layersLive : Liveness upper P Q × StrongLiveness lower Q (λ {x} {y} → Progress.isProgress R {x} {y})
+-- The lower layer reports every concrete progress boundary exactly.
 layersLive = upperLive , lowerStrong
 
 -- Ordinary liveness fails for the straight composite.
@@ -155,6 +161,7 @@ module _ (up down : Test M) where
   -- In the skew stack, two concrete ticks suffice for abstract
   -- progress even though the layers never synchronize again.
   skewBound : Skew.BoundedLiveness K.stack P R
+  -- Compose the bounds, leaving any unmatched ticks in the bridge.
   skewBound = Skew.stackBoundedLiveness (fromStraight upper) (fromStraight lower)
     up down P Q R hi lo
 
@@ -175,6 +182,7 @@ module _ (up : Test M) where
 
     -- Every concrete run ends at an even tick and can be observed immediately.
     observeEven : SB.Observability (fromStraight lower) (λ {x} {y} → anyTransition C {x} {y})
+    -- The endpoint already carries evidence of evenness.
     observeEven x {z} f = z , f , ≤-refl , tt* , isProp≤ _ _
 
     -- Every intermediate request can be realized with unrestricted slack.

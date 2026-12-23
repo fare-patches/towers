@@ -21,18 +21,25 @@ open import Cubical.Categories.Span.Relation using (LeftUnique)
 open import Towers.Straight.Interpretability using (FaithfulInterpretability; StrongInterpretability; observationUnique)
 
 module _ {ℓ} (X : Computation {ℓ}) where
+  -- Attach an independent value of type D to each state.
   observe : Type ℓ → Bridge X X
   observe D = S.span (FullSubcategory X (λ _ → D))
     (FullInclusion X _) (FullInclusion X _)
 
 module _ (X : Computation {ℓ-zero}) (x : Category.ob X) where
+  -- The extra bit leaves transition recovery intact for fixed endpoints.
   faithful : FaithfulInterpretability (observe X Bool)
+  -- The induced category inherits the original transitions.
   faithful _ _ = idEquiv _ .snd
 
+  -- Distinct annotations never change the abstract state reported.
   agrees : LeftUnique (observe X Bool)
+  -- The two projections forget exactly the same data.
   agrees _ _ p = p
 
+  -- The concrete state cannot recover the annotation.
   notStrong : StrongInterpretability (observe X Bool) → ⊥
+  -- Apply uniqueness at x to the two Boolean annotations.
   notStrong h = true≢false
     (λ i → observationUnique (observe X Bool) (h .fst) x
       ((x , true) , refl) ((x , false) , refl) i .fst .snd)
@@ -48,13 +55,17 @@ open import Cubical.Data.Bool using (notEquiv)
 
 module _ (X : Computation {ℓ-zero}) (x : Category.ob X) where
   private
+    -- Turn Boolean negation into a loop of implementations by univalence.
     swap : observe X Bool ≡ observe X Bool
     swap = cong (observe X) (ua notEquiv)
 
+    -- Follow the false annotation around a loop and read the result.
     act : observe X Bool ≡ observe X Bool → Bool
     act p = transport (λ i → Category.ob (S.Span.apex (p i))) (x , false) .snd
 
+  -- Equality of implementations can itself carry information.
   notSetImplementations : isSet (Bridge X X) → ⊥
+  -- A constant loop preserves false, whereas swap changes it to true.
   notSetImplementations set = true≢false
     (sym (uaβ notEquiv false) ∙ cong act (set _ _ swap refl) ∙
      transportRefl false)
@@ -67,6 +78,7 @@ module _ (X : Computation {ℓ-suc ℓ-zero}) (x : Category.ob X) where
   private
     T = observe X Type₀
 
+    -- Replace every type annotation by D while retaining each run.
     choose : Type₀ → SpanMap T T
     choose D .SpanMap.map .Functor.F-ob (y , _) = y , D
     choose D .SpanMap.map .Functor.F-hom f = f
@@ -75,20 +87,24 @@ module _ (X : Computation {ℓ-suc ℓ-zero}) (x : Category.ob X) where
     choose D .SpanMap.leg₁ = Functor≡ (λ _ → refl) (λ _ → refl)
     choose D .SpanMap.leg₂ = Functor≡ (λ _ → refl) (λ _ → refl)
 
+    -- Negate the chosen Boolean annotation along a loop of comparisons.
     swap : choose Bool ≡ choose Bool
     swap = cong choose (ua notEquiv)
 
+    -- Follow a value through the chosen types along the loop.
     act : choose Bool ≡ choose Bool → Bool
     act p = transport (λ i → (SpanMap.map (p i) ⟅ x , Bool ⟆) .snd) false
 
+  -- Even equality of comparisons can carry information.
   notSetComparisons : isSet (SpanMap T T) → ⊥
+  -- Distinguish swap from the constant loop by their action on false.
   notSetComparisons set = true≢false
     (sym (uaβ notEquiv false) ∙ cong act (set _ _ swap refl) ∙
      transportRefl false)
 
 -- Even a unique immediate observation can miss a loop of bridge
 -- states. Let B carry an extra type, ignored by both legs. At every
--- crossing we choose Bool. The machine determines the crossing point
+-- crossing we choose Bool. The concrete computation determines the crossing point
 -- exactly, but swapping the two bits gives a loop in B that cannot
 -- come from a loop of observation points.
 import Towers.Skew.Base as Skew
@@ -102,6 +118,7 @@ module _ (X : Computation {ℓ-suc ℓ-zero}) (x : Category.ob X) where
   open Skew.SkewImplementation hiding (observe)
 
   private
+    -- Fix both kinds of crossing at Bool, leaving the other types in B.
     fixed : Skew.SkewImplementation X X
     fixed .bridgeSpan = observe X Type₀
     fixed .ObservationPoint = Category.ob X
@@ -109,12 +126,17 @@ module _ (X : Computation {ℓ-suc ℓ-zero}) (x : Category.ob X) where
     fixed .observeAt y = y , Bool
     fixed .realizeAt y = y , Bool
 
+  -- The unused types do not obstruct strong interpretation.
   strongWithUnusedType : SkewInterpretability.StrongInterpretability fixed (noSlack X)
+  -- On crossing points the concrete state map and the run maps are identities.
   strongWithUnusedType =
     uniqueImmediateObservation fixed (λ _ _ → idEquiv _ .snd) ,
     λ _ _ → idEquiv _ .snd
 
+  -- The inclusion nevertheless misses a loop of the observed bridge state.
   noFullEmbedding : FullEmbedding (O.include fixed) → ⊥
+  -- Negation changes false to true, but a path coming from an
+  -- observation point transports in the constant type Bool.
   noFullEmbedding (emb , _) with emb x x .isEquiv.equiv-proof (λ i → x , ua notEquiv i) .fst
   ... | p , e = true≢false
     (sym (uaβ notEquiv false) ∙

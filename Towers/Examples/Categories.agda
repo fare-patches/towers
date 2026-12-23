@@ -1,15 +1,12 @@
 {-
-  Suppose two loaders choose different machine states for the same
-  program state. Should replacing one loader with the other count
-  as changing the implementation? What if they choose different
-  machine runs between the same states?
+  Two implementations can have the same bridge yet choose different
+  concrete states for an abstract state, or different runs between
+  fixed endpoints. Whether we identify them depends on what we
+  require a comparison to preserve.
 
-  TotalLocallyTotalCategory forgets both choices.
-  PreservingLocallyTotalCategory requires comparisons to preserve
-  the chosen runs between fixed endpoints. In
-  PreservingTotalLocallyTotalCategory they must also preserve
-  the chosen states. In each case we identify implementations
-  related by invertible comparisons.
+  We first let comparisons ignore both choices. Then we ask them
+  to preserve the chosen runs, and finally the chosen states too.
+  In each case invertible comparisons identify implementations.
 
   Choosing a run for each request imposes no requirement that
   the choice for a sequence agree with the individual choices.
@@ -49,12 +46,15 @@ module _ {ℓ : Level} where
     (D : Decoration (Spans ℓ ℓ) (λ X → X) P) where
     open Decoration D
 
+    -- Decorate each span with D while leaving comparisons unchanged.
     bicategory : WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
     bicategory = decorated (Spans ℓ ℓ) (λ X → X) D
 
+    -- Identify decorated spans related by an invertible comparison.
     category : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
     category = homotopyCategory bicategory
 
+    -- Package a particular implementation and its evidence as an arrow.
     arrow : (f : StraightImplementation A B) → P A B f →
       Category.Hom[_,_] category A B
     arrow f p = SQ.[ f , p ]
@@ -63,22 +63,30 @@ module _ {ℓ : Level} where
     -- decorations of the same implementation, even when p and q differ.
     forgetWitnesses : (f : StraightImplementation A B) (p q : P A B f) →
       arrow f p ≡ arrow f q
+    -- Use the identity span map in both directions. It need not inspect p or q.
     forgetWitnesses f p q = SQ.eq/ _ _ (wildiso i i law law)
       where
       i = idSpanMap f
       law = ⋆MapIdL i
 
+    -- Packaging the identity gives the identity arrow.
     arrowId : (A : Computation {ℓ}) →
       arrow (idImpl A) (id₁ᴰ A) ≡ Category.id category {A}
+    -- Both representatives use the identity decoration.
     arrowId A = refl
 
+    -- Composing packaged arrows gives the packaged composite.
     arrowSeq : (f : StraightImplementation A B) (g : StraightImplementation B C)
                 (p : P A B f) (q : P B C g) →
       arrow (f I⋆ g) (comp₁ᴰ A B C {f} {g} p q) ≡
       Category._⋆_ category (arrow f p) (arrow g q)
+    -- The definition of composition already combines p and q this way.
     arrowSeq f g p q = refl
 
+    -- Erase the decorations while retaining the underlying span.
     forgetToSpans : Functor category (SpanCategory ℓ ℓ)
+    -- An invertible comparison still compares the undecorated spans,
+    -- so the projection respects the quotient.
     forgetToSpans .F-ob = (λ X → X)
     forgetToSpans .F-hom = SQ.rec SQ.squash/ (λ t → SQ.[ t .fst ])
       (λ t u e → SQ.eq/ _ _ (wildiso (WildCatIso.mor e) (WildCatIso.inv e)
@@ -94,6 +102,7 @@ module _ {ℓ : Level} where
   InterpretableBicategory =
     Forgetful.bicategory interpretabilityDecoration
 
+  -- Pass to arrows up to invertible comparison.
   InterpretableCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
   InterpretableCategory =
     homotopyCategory InterpretableBicategory
@@ -101,13 +110,17 @@ module _ {ℓ : Level} where
   private
     open SimpleComputation
 
+    -- Require observation and exact realization together.
     ObservabilityAndStrongRealizability : (A C : SimpleComputation {ℓ}) →
       StraightImplementation (base A) (base C) → Type ℓ
     ObservabilityAndStrongRealizability A C I =
       Observability I (simple C) × StrongRealizability I (simple A) (simple C)
 
+    -- This combination survives identity and straight composition.
     observableAndStronglyRealizableDecoration :
       Decoration (Spans ℓ ℓ) base ObservabilityAndStrongRealizability
+    -- Exact realization below also executes the extra work requested
+    -- by observation above.
     observableAndStronglyRealizableDecoration .Decoration.id₁ᴰ A =
       returnableId (base A) (simple A) (idSimple A) ,
       stronglyRealizableId (base A) (simple A)
@@ -127,6 +140,7 @@ module _ {ℓ : Level} where
   ObservableAndStronglyRealizableBicategory =
     decorated (Spans ℓ ℓ) SimpleComputation.base observableAndStronglyRealizableDecoration
 
+  -- Identify these implementations by invertible span comparisons.
   ObservableAndStronglyRealizableCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
   ObservableAndStronglyRealizableCategory =
     homotopyCategory ObservableAndStronglyRealizableBicategory
@@ -136,32 +150,39 @@ module _ {ℓ : Level} where
     -- Choose a representative for each abstract state. Only this
     -- example combines these choices with the library's chosen lifts.
     representatives : Decoration (Spans ℓ ℓ) (λ X → X) (λ _ _ → SplitLeftTotal)
+    -- For a composite, choose a representative above and represent it below.
     representatives .Decoration.id₁ᴰ A = leftTotalId {A = A}
     representatives .Decoration.comp₁ᴰ _ _ _ {U} {L} = leftTotalCompose U L
 
+  -- Supply both state and run choices. Comparisons ignore both.
   TotalLocallyTotalBicategory :
     WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
   TotalLocallyTotalBicategory =
     Forgetful.bicategory (representatives ×ᴰ L.liftsDecoration)
 
+  -- Different choices for the same span give the same arrow.
   TotalLocallyTotalCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
   TotalLocallyTotalCategory =
     homotopyCategory TotalLocallyTotalBicategory
 
+  -- Comparisons must now respect the chosen runs between fixed endpoints.
   PreservingLocallyTotalBicategory :
     WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
   PreservingLocallyTotalBicategory =
     L.SplitSpans {ℓ} {ℓ}
 
+  -- Identify implementations only through invertible comparisons of this kind.
   PreservingLocallyTotalCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
   PreservingLocallyTotalCategory =
     homotopyCategory PreservingLocallyTotalBicategory
 
+  -- Require comparisons to respect the chosen states as well as the runs.
   PreservingTotalLocallyTotalBicategory :
     WildBicategory (ℓ-suc ℓ) (ℓ-suc ℓ) ℓ
   PreservingTotalLocallyTotalBicategory =
     SpansWithChoices {ℓ} {ℓ}
 
+  -- Quotient by comparisons preserving both choices in both directions.
   PreservingTotalLocallyTotalCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
   PreservingTotalLocallyTotalCategory =
     homotopyCategory PreservingTotalLocallyTotalBicategory
