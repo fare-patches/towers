@@ -20,7 +20,7 @@
 module Towers.Examples.HaltedSoundness where
 
 open import Cubical.Foundations.Prelude hiding (lower)
-open import Cubical.Data.Empty using (⊥)
+open import Cubical.Data.Empty using (⊥; rec)
 open import Cubical.Data.Unit using (tt)
 open import Cubical.Data.Bool using (false; true)
 open import Cubical.Data.Sigma
@@ -189,3 +189,28 @@ repeated (suc n) = addStep Events (λ f → f ≡ false) {f = false} false (repe
 noFiniteCount : (m : ℕ) →
   (∀ n → ContainsAtLeast Events (λ f → f ≡ false) (suc n) {tt} {tt} false → suc n ≤ m) → ⊥
 noFiniteCount m bound = <-irrefl (bound m (repeated m))
+
+-- Resume with a clear flag, set it once, then observe the result.
+-- Insisting on a second realization would reject this implementation
+-- precisely because it has finished its only job.
+module SetOnce where
+  open import Cubical.Data.Unit using (tt*)
+  open import Towers.Skew.Base using (SkewImplementation)
+  import Towers.Skew.Progress as SP
+  open import Towers.Liveness.Progress using (module JourneyProgress)
+
+  flag : SkewImplementation Bottom Bottom
+  flag .SkewImplementation.bridgeSpan = S.idSpan Bottom
+  flag .SkewImplementation.RealizationPoint = Unit
+  flag .SkewImplementation.ObservationPoint = Unit
+  flag .SkewImplementation.realizeAt _ = false
+  flag .SkewImplementation.observeAt _ = true
+
+  completes : SP.RunningPreservation flag strict
+  completes _ _ f =
+    (true , (λ ()) , (λ _ → tt) , tt* , funExt (λ ())) ,
+    ((λ x → x) , tt) , λ { (_ , _ , n , _) → rec (n tt) }
+
+  cannotResume : JourneyProgress.RunningPreservation (SkewImplementation.realize flag) strict → ⊥
+  cannotResume keep with keep tt (true , (λ ()) , (λ x → x) , tt) (Category.id Bottom)
+  ... | _ , _ , impossible = impossible

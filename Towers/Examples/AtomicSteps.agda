@@ -52,12 +52,12 @@ private
     distance (Count.next s g q) = cong suc (distance s) ∙ q
 
 -- The second tick is already a boundary of the supplied segment.
-withinTwo : BoundedStrongStepPreservation impl (λ {x} {y} → two {x} {y}) one 1
+withinTwo : BoundedStrongStepLiveness impl (λ {x} {y} → two {x} {y}) one 1
 withinTwo (m , e) {n} {f} s =
   let p = distance C (λ i → i) {m} {n} s
   in (n , subst Even p e) , f , Count.last C one m s , p
 
-singleStep : StrongStepPreservation impl (λ {x} {y} → two {x} {y}) one
+singleStep : StrongStepLiveness impl (λ {x} {y} → two {x} {y}) one
 singleStep = boundedStep→step impl (λ {x} {y} → two {x} {y}) one 1 withinTwo
 
 atomAdvances : ∀ {x y} (f : A [ x , y ]) → two {x} {y} f → Progress.isProgress P {x} {y} f
@@ -84,7 +84,7 @@ live : Liveness impl P Q
 live = strong→live impl P Q one ticks strong
 
 -- A productive family containing zero and all the odd boundaries.
-oddOnly : AcceptableFuture C 0
+oddOnly : AcceptablePrefixes C 0
 oddOnly {n} _ = Even n → n ≡ 0
 
 later : (n : ℕ) → Σ[ k ∈ ℕ ] (suc n ≤ k) × (Even k → ⊥)

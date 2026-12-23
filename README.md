@@ -20,8 +20,8 @@ However, it takes hours for this meatbag to make sense of what the clankers do a
 and figure out how to explain to the clankers what I should have been asking right at the start.
 Thus I focused my limited attention on the core, and have so far left the clankers loose
 on the Appendix, Examples and Experiments.
-Even many core file have been touched since I reviewed them, hopefully lightly.
-Be careful thus of the status of this repository. I welcome feedback and improvements,
+Even many core files have been touched since I reviewed them, hopefully lightly.
+So check the status of this repository. I welcome feedback and improvements,
 and will gladly fix any issue that bothers you with this development.
 
 ## Overview

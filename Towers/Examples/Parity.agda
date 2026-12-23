@@ -124,7 +124,7 @@ exactFails live with live (((((0 , tt) , (0 , tt)) , refl) , (0 , tt)) , ≤-ref
 ... | (((((zero , _) , _) , _) , _) , _) , _ , _ , p = ¬-<-zero p
 ... | (((((suc n , v) , (_ , en)) , e) , _) , _) , _ = disjoint n v (subst Even (sym e) en)
 
-open import Towers.Test using (Test)
+open import Towers.Test using (Test; anyTransition)
 open import Towers.Straight.AsSkew using (fromStraight)
 open import Towers.Skew.Composition using (module Stack)
 
@@ -138,3 +138,25 @@ module _ (up down : Test M) where
   skewLive : Skew.Liveness K.stack P R
   skewLive = stackLiveness (fromStraight upper) (fromStraight lower)
     up down P Q R upperLive lowerLive
+
+import Towers.Skew.Progress as SP
+import Towers.Skew.Base as SB
+
+-- Allow the lower layer to round an intermediate request up to an
+-- even tick. The two layers then need never synchronize again.
+module _ (up : Test M) where
+  private
+    module K = Stack (fromStraight upper) (fromStraight lower) up (anyTransition M)
+
+    observeEven : SB.Observability (fromStraight lower) (λ {x} {y} → anyTransition C {x} {y})
+    observeEven x {z} f = z , f , ≤-refl , tt* , isProp≤ _ _
+
+    roundUp : SB.Realizability (fromStraight lower) (anyTransition M)
+    roundUp x {n} f with evenAtLeast n
+    ... | k , e , p = (k , e) , ≤-trans f p , p , tt* , isProp≤ _ _
+
+  skewPreservesRunning : SP.RunningPreservation K.stack P
+  skewPreservesRunning = SP.runningPreservationCompose (fromStraight upper)
+    (fromStraight lower) up (anyTransition M) P
+    (SP.returnToRealization (fromStraight upper) P upperPreservesRunning)
+    observeEven roundUp

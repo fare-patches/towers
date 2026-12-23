@@ -8,7 +8,7 @@
   the evidence of productivity supplies everything we need to
   construct an infinite trace within the family.
 
-  For StrongStepPreservation and StrongLiveness, use the designated
+  For StrongStepLiveness and StrongLiveness, use the designated
   concrete steps as the trace boundaries. Grouping several steps
   together may hide one of these boundaries. See Liveness.Atomic.
 -}
@@ -59,7 +59,7 @@ module _ {ℓ} {C : Computation {ℓ}} {x : Category.ob C}
 
   module _ (t : Trace C x atomic) where
     -- Keep the index even when two prefixes have the same composite transition.
-    Occurs : AcceptableFuture C x
+    Occurs : AcceptablePrefixes C x
     Occurs {y} f = S.Occurs (Trace.chain t) y f
 
     occursId : Occurs (Category.id C)
@@ -69,7 +69,7 @@ module _ {ℓ} {C : Computation {ℓ}} {x : Category.ob C}
     productiveTrace f p =
       let z , (g , q) , u = S.extend (Trace.chain t) f p in z , g , q , u
 
-  module Unfold (future : AcceptableFuture C x) (root : future (Category.id C))
+  module Unfold (future : AcceptablePrefixes C x) (root : future (Category.id C))
                 (next : Productive C x atomic future) where
     private
       module U = S.Unfold (λ y f → future {y} f) root
@@ -94,8 +94,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
   TraceLivenessAt : Type ℓ
   TraceLivenessAt = (t : Trace C (concreteState x) Q) → Accomplishment I P x (Occurs t)
 
-  traceAt : (StrongStepPreservationAt I P Q x → TraceLivenessAt) ×
-            (TraceLivenessAt → StrongStepPreservationAt I P Q x)
+  traceAt : (StrongStepLivenessAt I P Q x → TraceLivenessAt) ×
+            (TraceLivenessAt → StrongStepLivenessAt I P Q x)
   traceAt .fst live t = live (Occurs t) (occursId t) (productiveTrace t)
   traceAt .snd live future root next =
     let module U = Unfold {C = C} {x = concreteState x} {atomic = Q} future root next
@@ -108,22 +108,22 @@ module TracesFrom {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
 
   module _ (P : Test A) (Q : Test C) where
 
-    StepTracePreservation : Type ℓ
-    StepTracePreservation = (r : D) → TraceLivenessAt I P Q (depart r)
+    StepTraceLiveness : Type ℓ
+    StepTraceLiveness = (r : D) → TraceLivenessAt I P Q (depart r)
 
-    stepTracePreservation : (StrongStepPreservation P Q → StepTracePreservation) ×
-                            (StepTracePreservation → StrongStepPreservation P Q)
-    stepTracePreservation .fst live r = fst (traceAt I P Q (depart r)) (live r)
-    stepTracePreservation .snd live r = snd (traceAt I P Q (depart r)) (live r)
+    stepTraceLiveness : (StrongStepLiveness P Q → StepTraceLiveness) ×
+                            (StepTraceLiveness → StrongStepLiveness P Q)
+    stepTraceLiveness .fst live r = fst (traceAt I P Q (depart r)) (live r)
+    stepTraceLiveness .snd live r = snd (traceAt I P Q (depart r)) (live r)
 
   -- Strong liveness is the same theorem with progress as the goal.
   StrongTraceLiveness : Progress A ℓ → Test C → Type ℓ
-  StrongTraceLiveness P = StepTracePreservation (isProgress P)
+  StrongTraceLiveness P = StepTraceLiveness (isProgress P)
 
   strongTraceLiveness : (P : Progress A ℓ) (Q : Test C) →
     (StrongLiveness P Q → StrongTraceLiveness P Q) ×
     (StrongTraceLiveness P Q → StrongLiveness P Q)
-  strongTraceLiveness P = stepTracePreservation (isProgress P)
+  strongTraceLiveness P = stepTraceLiveness (isProgress P)
 
   module _ (P : Progress A ℓ) (Q : Progress C ℓ) where
     TraceLiveness : Type ℓ

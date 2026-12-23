@@ -1,5 +1,5 @@
 {-
-  StrongStepPreservation composes when the two layers agree on
+  StrongStepLiveness composes when the two layers agree on
   what counts as an intermediate step. Each time the lower layer
   completes one such step, we can invoke it again. The upper layer
   thus sees an execution made of the very steps it expects.
@@ -54,21 +54,21 @@ private
     -- A transition from the lower interpretation may start at a state
     -- only path-equal to the initial concrete state of the upper layer.
     module At (x : VU.B.ob) where
-      Result : ∀ {m} → VU.concreteState x ≡ m → AcceptableFuture M m → Type ℓ
+      Result : ∀ {m} → VU.concreteState x ≡ m → AcceptablePrefixes M m → Type ℓ
       Result {m} p T =
         Σ[ u ∈ VU.B.ob ] Σ[ h ∈ VU.B.Hom[ x , u ] ]
         Σ[ v ∈ M [ m , VU.concreteState u ] ]
           PathP (λ i → M [ p i , VU.concreteState u ]) (VU.concreteTransition h) v ×
           T v × P (VU.abstractTransition h)
 
-      exact : (T : AcceptableFuture M (VU.concreteState x)) →
+      exact : (T : AcceptablePrefixes M (VU.concreteState x)) →
         Accomplishment U P x T → Result refl T
       exact T (u , h , t , ph) = u , h , VU.concreteTransition h , refl , t , ph
 
-      strong : StrongStepPreservationAt U P Q x → ∀ {m} (p : VU.concreteState x ≡ m)
-        (T : AcceptableFuture M m) → T (Category.id M) → Productive M _ Q T →
+      strong : StrongStepLivenessAt U P Q x → ∀ {m} (p : VU.concreteState x ≡ m)
+        (T : AcceptablePrefixes M m) → T (Category.id M) → Productive M _ Q T →
         Result p T
-      strong hi = J (λ m p → (T : AcceptableFuture M m) → T (Category.id M) →
+      strong hi = J (λ m p → (T : AcceptablePrefixes M m) → T (Category.id M) →
         Productive M _ Q T → Result p T)
         (λ T r n → exact T (hi T r n))
 
@@ -77,7 +77,7 @@ private
     -- intermediate step, apply the lower guarantee to the remaining
     -- concrete execution (Tail). This makes S productive.
     module IntermediateFutures (x : VL.B.ob)
-      (T : AcceptableFuture C (VL.concreteState x))
+      (T : AcceptablePrefixes C (VL.concreteState x))
       (root : T (Category.id C))
       (next : Productive C _ R T) where
       F = VL.abstractLeg
@@ -87,7 +87,7 @@ private
       image : (y : VL.B.ob) → VL.B.Hom[ x , y ] → Arr
       image y f = F ⟅ y ⟆ , Functor.F-hom F {x} {y} f
 
-      S : AcceptableFuture M (F ⟅ x ⟆)
+      S : AcceptablePrefixes M (F ⟅ x ⟆)
       S {m} u = Σ[ y ∈ VL.B.ob ] Σ[ f ∈ VL.B.Hom[ x , y ] ]
         T (VL.concreteTransition f) × (image y f ≡ (m , u))
 
@@ -97,7 +97,7 @@ private
          (λ i → _ , Functor.F-id F {x} i)
 
       Tail : (y : VL.B.ob) → VL.B.Hom[ x , y ] →
-        AcceptableFuture C (VL.concreteState y)
+        AcceptablePrefixes C (VL.concreteState y)
       Tail y f g = T (VL.concreteTransition f ⋆⟨ C ⟩ g)
 
       here : ∀ y f → T (VL.concreteTransition f) → Tail y f (Category.id C)
@@ -133,8 +133,8 @@ private
     -- Only the lower layer needs to restart. The upper guarantee
     -- is used once, at the given starting point.
     composeAt : (u : VU.B.ob) (x : VL.B.ob) (p : VU.concreteState u ≡ VL.abstractState x) →
-      StrongStepPreservationAt U P Q u → StrongStepPreservation L Q R →
-      StrongStepPreservationAt (U I⋆ L) P R ((u , x) , p)
+      StrongStepLivenessAt U P Q u → StrongStepLiveness L Q R →
+      StrongStepLivenessAt (U I⋆ L) P R ((u , x) , p)
     composeAt u x p hi lo T root next =
       finish u p (At.strong u hi p S start
         (step λ y f tf → lo y (Tail y f) (here y f tf) (more y f)))
@@ -145,10 +145,10 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : StraightImplementation A M)
          (P : Test A) (Q : Test M) (R : Test C) where
   -- P and R select abstract and concrete steps. Q is both the
   -- accomplishment of the lower layer and the step of the upper.
-  strongStepPreservationCompose :
-    StrongStepPreservation U P Q → StrongStepPreservation L Q R →
-    StrongStepPreservation (U I⋆ L) P R
-  strongStepPreservationCompose hi lo ((u , x) , p) = composeAt U L P Q R u x p (hi u) lo
+  strongStepLivenessCompose :
+    StrongStepLiveness U P Q → StrongStepLiveness L Q R →
+    StrongStepLiveness (U I⋆ L) P R
+  strongStepLivenessCompose hi lo ((u , x) , p) = composeAt U L P Q R u x p (hi u) lo
 
 module _ {ℓ} {A M C : Computation {ℓ}} (U : StraightImplementation A M)
          (L : StraightImplementation M C)
@@ -158,7 +158,7 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : StraightImplementation A M)
   stronglyLiveCompose : (R : Test C) →
     StrongLiveness U P (isProgress Q) → StrongLiveness L Q R →
     StrongLiveness (U I⋆ L) P R
-  stronglyLiveCompose = strongStepPreservationCompose U L (isProgress P) (isProgress Q)
+  stronglyLiveCompose = strongStepLivenessCompose U L (isProgress P) (isProgress Q)
 
   -- Carry the concrete slack in the lower layer during the proof,
   -- then put it back on the composite.

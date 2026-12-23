@@ -57,14 +57,6 @@ too, but they can wait until after the core review.
 
 ## Questions to revisit
 
-- [ ] Formulate RunningPreservation for skew implementations. After any
-  machine prefix from a realization point, can we still account for
-  abstract progress, including progress already made? Must we reach an
-  observation point, or can the machine run ahead? Test the distinction
-  on [Parity](Towers/Examples/Parity.agda), where the straight layers
-  never synchronize again. Investigate when the skew property composes
-  without requiring exact realization of every intermediate transition.
-
 - [ ] [EarliestObservation](Towers/Appendix/EarliestObservation.agda)
   compares the chosen advance with every way to reach an observation
   point. What survives if we compare only advances that pass the test?

@@ -57,7 +57,7 @@ module AtomicFrom {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
     finish (strong r Prefix initial next)
     where
     x = depart r
-    Prefix : AcceptableFuture C (concreteState x)
+    Prefix : AcceptablePrefixes C (concreteState x)
     Prefix {y} g =
       Σ[ z ∈ Category.ob C ] Σ[ f ∈ C [ c , z ] ] Σ[ e ∈ C [ y , z ] ]
         T f × ((d ⋆⟨ C ⟩ f) ≡ (g ⋆⟨ C ⟩ e))

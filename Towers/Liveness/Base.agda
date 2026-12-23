@@ -8,15 +8,16 @@
   By the time we check, the concrete computation may have advanced
   beyond the point of abstract progress.
 
-  Atomicity tells us where we can look for progress. Two concrete
-  instructions might implement one abstract instruction. Grouping
-  three concrete instructions into one transition can hide the
-  boundary after the second instruction.
+  Liveness allows the concrete work after abstract progress to
+  count as slack. StrongLiveness requires a concrete step boundary
+  at which we can account for abstract progress exactly.
+  StrongStepLiveness asks for one designated abstract step there.
 
-  StrongLiveness requires abstract progress at a concrete step
-  boundary. StrongStepPreservation asks for one abstract step there.
-  Ordinary Liveness allows the concrete work after the boundary
-  to count as slack.
+  Grouping concrete instructions can hide such a boundary. If two
+  instructions implement one abstract step, grouping three together
+  hides the boundary after the second. Towers.Liveness.Atomic shows
+  when we can recover it by splitting a transition into steps.
+
   None of these guarantees singles out the first event of interest or
   gives us a way to stop the concrete computation there.
 
@@ -38,35 +39,36 @@ open Progress using (isProgress; transˡ)
 
 module _ {ℓ} where
   module _ (C : Computation {ℓ}) (x : Category.ob C) where
-    -- Which finite runs from x are we considering? For a given trace,
-    -- membership can supply the index at which a prefix ends, even
+    -- We describe an execution by the finite prefixes it may reach.
+    -- For a given trace, membership can supply the index at which a prefix ends, even
     -- when several prefixes have the same composite transition.
-    AcceptableFuture : Type (ℓ-suc ℓ)
-    AcceptableFuture = ∀ {y} → C [ x , y ] → Type ℓ
+    AcceptablePrefixes : Type (ℓ-suc ℓ)
+    AcceptablePrefixes = ∀ {y} → C [ x , y ] → Type ℓ
 
-    -- Every acceptable prefix can be extended by one designated step.
+    -- A productive execution can take another designated step after
+    -- every acceptable prefix and still stay within the family.
     -- The prefix itself may include many such steps.
-    Productive : Test C → AcceptableFuture → Type ℓ
-    Productive step acceptableFuture =
-      ∀ {y} (f : C [ x , y ]) → acceptableFuture f →
+    Productive : Test C → AcceptablePrefixes → Type ℓ
+    Productive step acceptablePrefixes =
+      ∀ {y} (f : C [ x , y ]) → acceptablePrefixes f →
       Σ[ z ∈ Category.ob C ] Σ[ g ∈ C [ y , z ] ]
-        step g × acceptableFuture (f ⋆⟨ C ⟩ g)
+        step g × acceptablePrefixes (f ⋆⟨ C ⟩ g)
 
   module _ {A C : Computation {ℓ}} (I : Bridge A C) where
     open Bridge I
     -- Exhibit a bridge run whose concrete transition belongs to the
     -- family and whose abstract transition accomplishes the goal.
-    Accomplishment : Test A → (x : B.ob) → AcceptableFuture C (concreteState x) → Type ℓ
-    Accomplishment goal x acceptableFuture =
+    Accomplishment : Test A → (x : B.ob) → AcceptablePrefixes C (concreteState x) → Type ℓ
+    Accomplishment goal x acceptablePrefixes =
       Σ[ y ∈ B.ob ] Σ[ f ∈ B.Hom[ x , y ] ]
-        acceptableFuture (concreteTransition f) ×
+        acceptablePrefixes (concreteTransition f) ×
         goal (abstractTransition {x} {y} f)
 
     -- Starting at x, consider any family containing the empty run
     -- and supplying another Q-step after each prefix. Some prefix
     -- in that family must admit a bridge run accomplishing P.
-    StrongStepPreservationAt : Test A → Test C → B.ob → Type (ℓ-suc ℓ)
-    StrongStepPreservationAt P Q x = (T : AcceptableFuture C (concreteState x)) →
+    StrongStepLivenessAt : Test A → Test C → B.ob → Type (ℓ-suc ℓ)
+    StrongStepLivenessAt P Q x = (T : AcceptablePrefixes C (concreteState x)) →
       T (Category.id C) → Productive C _ Q T → Accomplishment P x T
 
 -- Every bridge state can serve as a starting point in a straight
@@ -79,20 +81,20 @@ module From {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
   -- The concrete execution chooses the steps. At some finite boundary
   -- the bridge must account for exactly one designated abstract step.
   -- Choose tests excluding identities when a step must do real work.
-  StrongStepPreservation : Test A → Test C → Type (ℓ-suc ℓ)
-  StrongStepPreservation a c = (r : D) → StrongStepPreservationAt I a c (depart r)
+  StrongStepLiveness : Test A → Test C → Type (ℓ-suc ℓ)
+  StrongStepLiveness a c = (r : D) → StrongStepLivenessAt I a c (depart r)
 
   -- The abstract transition may now encompass any amount of progress.
   -- Choosing isProgress Q as the concrete test requires the guarantee
   -- even when the caller groups steps into arbitrary progressing runs.
   StrongLiveness : Progress A ℓ → Test C → Type (ℓ-suc ℓ)
-  StrongLiveness P = StrongStepPreservation (isProgress P)
+  StrongLiveness P = StrongStepLiveness (isProgress P)
 
   -- If each abstract step counts as progress, keep the same bridge
   -- run and the same concrete boundary. Only the goal changes.
   step→strong : (a : Test A) (c : Test C) (P : Progress A ℓ) →
     (∀ {x y} (f : A [ x , y ]) → a f → isProgress P f) →
-    StrongStepPreservation a c → StrongLiveness P c
+    StrongStepLiveness a c → StrongLiveness P c
   step→strong a c P advances hit r T root more =
     let y , f , t , p = hit r T root more
     in y , f , t , advances (abstractTransition f) p
@@ -114,4 +116,4 @@ module From {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
   -- accounts for abstract progress. It may end between two supplied
   -- boundaries. The remaining concrete work becomes the new slack.
   Liveness : Progress A ℓ → Progress C ℓ → Type (ℓ-suc ℓ)
-  Liveness P Q = (s : Start) → StrongStepPreservationAt withSlack (isProgress P) (isProgress Q) (start s)
+  Liveness P Q = (s : Start) → StrongStepLivenessAt withSlack (isProgress P) (isProgress Q) (start s)
