@@ -26,12 +26,10 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 - [x] [Test](Towers/Test.agda)
 - [x] [Crossability](Towers/Crossability.agda)
 - [x] [Return](Towers/Return.agda) — Returning after work Away, including any permitted continuation.
-- [ ] [Straight.Return](Towers/Straight/Return.agda)
-  Header — Explain what we gain by allowing every bridge state at both ends.
+- [x] [Straight.Return](Towers/Straight/Return.agda)
 - [x] [Straight.Observability](Towers/Straight/Observability.agda)
 - [x] [Straight.Realizability](Towers/Straight/Realizability.agda)
-- [ ] [Straight.Composition](Towers/Straight/Composition.agda)
-  Header only — See whether the two examples can be shortened while keeping the different hypotheses clear.
+- [x] [Straight.Composition](Towers/Straight/Composition.agda)
 - [x] [Straight](Towers/Straight.agda)
 
 ## 2. Skew implementations

@@ -1,37 +1,30 @@
 {-
-  All six variants of interpretability compose. Each interpretation
-  of a machine run in the lower layer gives a middle run between
-  the very endpoints the upper layer needs to interpret it.
+  All six variants of Interpretability compose. Each interpretation
+  of a machine run in the lower layer gives a run of the intermediate
+  computation between the very endpoints the upper layer needs
+  to interpret it.
 
-  Two observable implementations can have an unobservable composite.
-  Two weakly realizable implementations can likewise fail to realize
-  a request together, even with unlimited overshoot.
+  Neither Observability nor WeakRealizability composes in general.
+  The difficulty is synchronization. Both layers must agree on
+  the states and transitions of the intermediate computation.
 
-  The difficulty is synchronization. When we stack two straight
-  implementations, both layers must agree on the states and transitions
-  of the middle computation. See _I⋆_ in Towers.Straight.Base.
+  For Observability, the upper layer may need a few more steps
+  of the intermediate computation to finish observing.
+  StrongRealizability of the lower layer lets us execute exactly
+  those steps. The composite budget must cover both stages of
+  stopping. See Examples.MissingLift.
 
-  Observability and weak realizability make different demands on
-  the upper and lower layers. In particular, the lower layer must be
-  able to do extra work on behalf of the upper layer.
+  For WeakRealizability, the lower layer may advance the intermediate
+  computation beyond the requested state. We additionally require
+  Observability of the upper layer to account for the overshoot,
+  and again use StrongRealizability of the lower layer to finish
+  observing. See Examples.Overshoot.
 
-  For observableCompose, suppose both layers are observable.
-  The machine may stop halfway through a source operation. To report
-  a source state, the upper layer may need a few more bytecode steps.
-  We ask the lower layer for StrongRealizability so the machine can
-  execute exactly those steps. The composite budget must cover both
-  stages of stopping. See Examples.MissingLift.
-
-  For weaklyRealizableCompose, suppose both layers are weakly realizable.
-  The machine may run past the bytecode state the upper layer requested.
-  We ask the upper layer for Observability to account for the overshoot,
-  and the lower layer for StrongRealizability to execute exactly the
-  extra steps needed to finish observing. See Examples.Overshoot.
-
-  In both proofs the lower layer must accept every extra bytecode
-  transition the upper layer allows itself when observing.
-  Towers.Skew.Composition shows how to avoid this requirement by
-  recording the extra work in the composite crossing point.
+  In both cases the lower layer must accept every extra transition
+  of the intermediate computation that the upper layer allows
+  itself when observing. Towers.Skew.Composition avoids this
+  requirement by recording the extra work in the composite
+  crossing point.
 -}
 module Towers.Straight.Composition where
 

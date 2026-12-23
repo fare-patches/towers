@@ -1,6 +1,13 @@
 {-
-  In a straight implementation every bridge state serves both ways.
-  We can leave from the very point at which we just returned.
+  In a straight implementation, every bridge state is a safe point,
+  usable both for departure and for return.
+
+  Having observed the concrete computation, we can resume it
+  from the very same bridge state, without advancing either
+  computation or reconstructing their correspondence.
+
+  Thus successive roundtrips can be composed directly,
+  provided we remember the bridge state across calls.
 -}
 module Towers.Straight.Return where
 
