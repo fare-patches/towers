@@ -53,12 +53,11 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 
 ## 3. Additional properties (deferred)
 
-Resume at `Progress.Base`. Its definitions have been revised and still need review.
+Resume at `Progress.Measure`.
 
 ### Progress, traces and liveness
 
-- [ ] [Progress.Base](Towers/Progress/Base.agda)
-  Header — Explain why progress survives prefixing and suffixing and what this rules out. Shorten the packet example.
+- [x] [Progress.Base](Towers/Progress/Base.agda)
 - [ ] [Progress.Measure](Towers/Progress/Measure.agda) — Numeric and atomic thresholds.
   Header — Explain why no factorization of an identity may contain a counted event.
 - [ ] [Progress.Properties](Towers/Progress/Properties.agda)

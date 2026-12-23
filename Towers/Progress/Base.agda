@@ -1,26 +1,23 @@
 {-
-  How can we tell that a computation has made progress?
+  Progress specifies what accomplishments we care about
+  in a computation. Evidence of progress may reside in the
+  states, the transition between them, or both.
 
-  The evidence may be in the states, in the transition, or in both.
-  A file transfer may increase a cumulative byte count, emit a
-  packet and return to the same state, or record both. If sending a
-  packet leaves the state unchanged and the computation identifies
-  the send with doing nothing, no progress test can tell them apart.
+  For instance, transmitting a packet may advance a cumulative
+  byte count, leave a record in the transition, or both.
 
-  We choose what counts as progress at each level. Doing nothing
-  never counts. Suppose sending a packet counts as progress.
-  We may have no control over how much work the machine does
-  before sending it, or how far it runs afterwards before we
-  regain control. The whole run must still count as progress.
-  This is why we allow arbitrary transitions before (transˡ)
-  and after (transʳ) a transition that makes progress.
+  Doing nothing never counts as progress. Conversely, once
+  progress has been made, it counts towards the entire run,
+  whatever computation preceded or followed it. We may have
+  no control over how far the computation proceeds before
+  we get to observe it.
 
-  If a program has work to do, can its implementation advance it?
-  Can we extend any machine run to one that advances the program,
-  counting whatever the run has already accomplished?
-  ProgressRealizability and RunningPreservation ask these two questions.
-  Neither guarantees that the machine will ever take the opportunity.
-  See Towers.Straight.Liveness for that question.
+  This rules out counting as progress a reversible change
+  that can be undone without leaving a trace.
+
+  A computation is Running if it can make progress,
+  and Halted if it cannot. Whether it eventually makes
+  progress is a separate question of Liveness.
 -}
 module Towers.Progress.Base where
 
