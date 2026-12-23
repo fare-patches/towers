@@ -40,7 +40,7 @@ But what kind of correspondence?
 ### Straight Implementations and Skew Implementations
 
 I start with a simple notion of straight [implementation](Towers/Straight/Base.agda) where
-safe points in $C$ reversibly yield a synchronous interpretation of its structure into that of $A$.
+safe points in $C$ yield a synchronous interpretation of its structure into that of $A$.
 Straight implementations are great to reason about simple compilers and interpreters.
 But when composing implementations, safe points of one layer must align with those of the next
 for the interpretation to still be recoverable. This requirement only works
@@ -53,9 +53,9 @@ arbitrary “crossing points”, where each crossing may carry forward slack.
 An interpretation can then be extracted from the composition of
 implementations developed by independent teams without coordination on safe points.
 The tradeoff is that the correspondence between the computations is not synchronous,
-and so in exchange for being able to adequately reason about the implementation
-of concurrent programs, the reflective API for manipulating programs is both
-weaker and more complex.
+and so in exchange for being able to adequately reason about
+unsynchronized implementations of programs (and especially concurrent programs),
+the reflective API for manipulating programs is both weaker and more complex.
 
 ### Properties of Implementations
 
@@ -87,8 +87,8 @@ the proofs of their properties, that in turn are tools!
 
 Implementations developed and proven correct in this style could then have
 the proofs of their correctness used to automatically derive the code to
-realize (compile) abstract programs or observe concrete programs, and from them
-migrate them to different implementations, etc. [Rideau2026Creators]
+realize (compile) abstract programs or observe concrete programs, and
+migrate these running programs to different implementations, etc. [Rideau2026Creators]
 
 ## Reading the proofs
 
