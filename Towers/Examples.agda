@@ -1,6 +1,8 @@
 module Towers.Examples where
 
 -- What can we reconstruct from a machine run?
+-- Even a core dump admits StrongInterpretability.
+import Towers.Examples.Trivial
 
 -- The machine can perform an event that the bridge never recorded.
 import Towers.Examples.Omission
