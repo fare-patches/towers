@@ -35,8 +35,10 @@ open import Towers.Interpretability.Properties using (interpretabilityDecoration
 open import Cubical.Categories.Span.Relation using (SplitLeftTotal; module TotalityLaws)
 open import Cubical.Modalities.Family using (identityFamily)
 open import Towers.Test using (SimpleComputation)
-open import Towers.Composition
-  using (observableAndStronglyRealizableDecoration)
+open import Towers.Composition using (observableCompose)
+open import Towers.Observability using (Observability)
+open import Towers.Realizability using (StrongRealizability; stronglyRealizableId; stronglyRealizableCompose)
+open import Towers.Return using (returnableId)
 
 open Functor
 
@@ -96,6 +98,29 @@ module _ {ℓ : Level} where
   InterpretableCategory : Category (ℓ-suc ℓ) (ℓ-suc ℓ)
   InterpretableCategory =
     homotopyCategory InterpretableBicategory
+
+  private
+    open SimpleComputation
+
+    ObservabilityAndStrongRealizability : (A C : SimpleComputation {ℓ}) →
+      Implementation (base A) (base C) → Type ℓ
+    ObservabilityAndStrongRealizability A C I =
+      Observability I (simple C) × StrongRealizability I (simple A) (simple C)
+
+    observableAndStronglyRealizableDecoration :
+      Decoration (Spans ℓ ℓ) base ObservabilityAndStrongRealizability
+    observableAndStronglyRealizableDecoration .Decoration.id₁ᴰ A =
+      returnableId (base A) (simple A) (idSimple A) ,
+      stronglyRealizableId (base A) (simple A)
+
+    -- Strong realizability below lifts the simple suffix requested by the upper
+    -- layer. Closure lets us append that lift to the lower recovery.
+    observableAndStronglyRealizableDecoration .Decoration.comp₁ᴰ A M C {U} {L}
+      (ou , cu) (ol , cl) =
+      observableCompose U L {simple M} {simple M}
+        {simple C} {simple C} {simple C} (λ _ s → s) (composeSimple C) ou ol cl ,
+      stronglyRealizableCompose U L {simple A} {simple M} {simple M}
+        {simple C} (λ _ s → s) cu cl
 
   -- Comparisons may ignore the chosen recoveries and lifts.
   ObservableAndStronglyRealizableBicategory :
