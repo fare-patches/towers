@@ -31,11 +31,10 @@ open import Towers.Straight.Base
 
 import Cubical.Categories.Span.Split as L
 open import Cubical.Categories.Span.Choices using (SpansWithChoices)
-open import Towers.Interpretability.Properties using (interpretabilityDecoration)
 open import Cubical.Categories.Span.Relation using (SplitLeftTotal; module TotalityLaws)
 open import Cubical.Modalities.Family using (identityFamily)
 open import Towers.Test using (SimpleComputation)
-open import Towers.Straight.Composition using (observableCompose)
+open import Towers.Straight.Composition using (observableCompose; interpretabilityDecoration)
 open import Towers.Straight.Observability using (Observability)
 open import Towers.Straight.Realizability using (StrongRealizability; stronglyRealizableId; stronglyRealizableCompose)
 open import Towers.Return using (returnableId)

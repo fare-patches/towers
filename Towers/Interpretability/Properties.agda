@@ -1,11 +1,8 @@
 {-
-  All six variants of Interpretability hold for the identity
-  implementation and are preserved by the ordinary span
-  composition of simple implementations.
+  All six variants of interpretability hold for the identity bridge.
 
-  We also establish their relative strengths. Strong implies
-  Faithful, which implies Split. Split implies both ordinary
-  and SplitWeak, each of which implies Weak.
+  Strong implies Faithful, which implies Split. Split implies both
+  ordinary and SplitWeak, each of which implies Weak.
 -}
 module Towers.Interpretability.Properties where
 
@@ -14,14 +11,11 @@ open import Cubical.Data.Sigma
 open import Cubical.Foundations.Equiv using (idEquiv; equiv-proof)
 open import Cubical.HITs.PropositionalTruncation using (∣_∣₁)
 open import Cubical.Functions.Embedding
-  using (isEmbedding; isEmbedding→Inj; isEmbedding-∘; isEmbedding→hasPropFibers)
+  using (isEmbedding; isEmbedding→Inj; isEmbedding→hasPropFibers)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
-open import Cubical.Categories.Instances.PathPullback
-  using (module PathPullback)
-open import Cubical.Categories.Span.Bicategory using (Spans)
-open import Cubical.WildCat.Bicategory.Decorated using (Decoration)
-open import Towers.Straight.Base
+open import Cubical.Categories.Span.Base using (idSpan)
+open import Towers.Bridge
 open import Cubical.Categories.Functor.Properties using (isFullyFaithful→Faithful)
 import Cubical.Categories.Span.Relation as R
 open import Cubical.Modalities.Family using (propTruncFamily; identityFamily)
@@ -30,43 +24,29 @@ open import Towers.Interpretability.Base
 
 module _ {ℓ} where
   private variable
-    A M C : Computation {ℓ}
+    A C : Computation {ℓ}
 
-  weakInterpretabilityId : WeakInterpretability (idImpl A)
+  weakInterpretabilityId : WeakInterpretability (idSpan A)
   weakInterpretabilityId {A = A} = R.TotalityLaws.locallyRightTotalId propTruncFamily {A = A}
 
-  weakInterpretabilityCompose : (U : StraightImplementation A M) (L : StraightImplementation M C) →
-    WeakInterpretability U → WeakInterpretability L → WeakInterpretability (U I⋆ L)
-  weakInterpretabilityCompose = R.TotalityLaws.locallyRightTotalCompose propTruncFamily
-
-  interpretabilityId : Interpretability (idImpl A)
+  interpretabilityId : Interpretability (idSpan A)
   interpretabilityId {A = A} = weakInterpretabilityId {A = A} , R.locallyLeftUniqueId {A = A}
 
-  interpretabilityCompose : (U : StraightImplementation A M) (L : StraightImplementation M C) →
-    Interpretability U → Interpretability L → Interpretability (U I⋆ L)
-  interpretabilityCompose U L (u , a) (l , b) =
-    weakInterpretabilityCompose U L u l , R.locallyLeftUniqueCompose U L a b
-
-  -- For the split variants, composing the two choices supplies a lift
-  -- through both layers. The same agreement proof works as above.
-  splitWeakInterpretabilityId : SplitWeakInterpretability (idImpl A)
+  splitWeakInterpretabilityId : SplitWeakInterpretability (idSpan A)
   splitWeakInterpretabilityId {A = A} = R.TotalityLaws.locallyRightTotalId identityFamily {A = A}
 
-  splitWeakInterpretabilityCompose : (U : StraightImplementation A M) (L : StraightImplementation M C) →
-    SplitWeakInterpretability U → SplitWeakInterpretability L →
-    SplitWeakInterpretability (U I⋆ L)
-  splitWeakInterpretabilityCompose = R.TotalityLaws.locallyRightTotalCompose identityFamily
-
-  splitInterpretabilityId : SplitInterpretability (idImpl A)
+  splitInterpretabilityId : SplitInterpretability (idSpan A)
   splitInterpretabilityId {A = A} = splitWeakInterpretabilityId {A = A} , R.locallyLeftUniqueId {A = A}
 
-  splitInterpretabilityCompose : (U : StraightImplementation A M) (L : StraightImplementation M C) →
-    SplitInterpretability U → SplitInterpretability L → SplitInterpretability (U I⋆ L)
-  splitInterpretabilityCompose U L (u , a) (l , b) =
-    splitWeakInterpretabilityCompose U L u l , R.locallyLeftUniqueCompose U L a b
+  faithfulInterpretabilityId : FaithfulInterpretability (idSpan A)
+  faithfulInterpretabilityId x y = idEquiv _ .snd
 
-  module _ (I : StraightImplementation A C) where
-    open StraightImplementation I
+  strongInterpretabilityId : StrongInterpretability (idSpan A)
+  strongInterpretabilityId .fst x y = idEquiv _ .snd
+  strongInterpretabilityId .snd x y = idEquiv _ .snd
+
+  module _ (I : Bridge A C) where
+    open Bridge I
 
     -- Keep the choice or keep the agreement.
     split→splitWeak : SplitInterpretability I → SplitWeakInterpretability I
@@ -91,38 +71,14 @@ module _ {ℓ} where
     faithful→ordinary : FaithfulInterpretability I → Interpretability I
     faithful→ordinary ff = split→ordinary (faithful→split ff)
 
-  strongInterpretabilityId : StrongInterpretability (idImpl A)
-  strongInterpretabilityId .fst x y = idEquiv _ .snd
-  strongInterpretabilityId .snd x y = idEquiv _ .snd
-
-  strongInterpretabilityCompose : (U : StraightImplementation A M) (L : StraightImplementation M C) →
-    StrongInterpretability U → StrongInterpretability L →
-    StrongInterpretability (U I⋆ L)
-  strongInterpretabilityCompose U L hi lo =
-    isEmbedding-∘ (lo .fst) (P.embedding₂ (hi .fst)) ,
-    R.fullyFaithfulRightCompose U L (hi .snd) (lo .snd)
-    where module P = PathPullback (StraightImplementation.concreteLeg U) (StraightImplementation.abstractLeg L)
-
-  strong→faithful : (I : StraightImplementation A C) →
+  strong→faithful : (I : Bridge A C) →
     StrongInterpretability I → FaithfulInterpretability I
   strong→faithful I = snd
 
-  faithfulInterpretabilityId : FaithfulInterpretability (idImpl A)
-  faithfulInterpretabilityId x y = idEquiv _ .snd
-
-  faithfulInterpretabilityCompose : (U : StraightImplementation A M) (L : StraightImplementation M C) →
-    FaithfulInterpretability U → FaithfulInterpretability L → FaithfulInterpretability (U I⋆ L)
-  faithfulInterpretabilityCompose = R.fullyFaithfulRightCompose
-
-  observationUnique : (I : StraightImplementation A C) → isEmbedding (StraightImplementation.concreteState I) →
-    (c : Category.ob C) → isProp (StraightImplementation.Observations I c)
+  observationUnique : (I : Bridge A C) → isEmbedding (Bridge.concreteState I) →
+    (c : Category.ob C) → isProp (Bridge.Observations I c)
   observationUnique I h = isEmbedding→hasPropFibers h
 
-  embedding→injective : (I : StraightImplementation A C) → isEmbedding (StraightImplementation.concreteState I) → R.LeftUnique I
-  embedding→injective I h x y e = cong (Functor.F-ob (StraightImplementation.abstractLeg I))
+  embedding→injective : (I : Bridge A C) → isEmbedding (Bridge.concreteState I) → R.LeftUnique I
+  embedding→injective I h x y e = cong (Functor.F-ob (Bridge.abstractLeg I))
     (isEmbedding→Inj h x y e)
-
-module _ {ℓ} where
-  interpretabilityDecoration : Decoration (Spans ℓ ℓ) (λ X → X) (λ _ _ → Interpretability)
-  interpretabilityDecoration .Decoration.id₁ᴰ A = interpretabilityId {A = A}
-  interpretabilityDecoration .Decoration.comp₁ᴰ _ _ _ {U} {L} = interpretabilityCompose U L

@@ -1,4 +1,8 @@
 {-
+  All six variants of interpretability compose. Each interpretation
+  of a machine run in the lower layer gives a middle run between
+  the very endpoints the upper layer needs to interpret it.
+
   Two observable implementations can have an unobservable composite.
   Two weakly realizable implementations can likewise fail to realize
   a request together, even with unlimited overshoot.
@@ -7,8 +11,8 @@
   implementations, both layers must agree on the states and transitions
   of the middle computation. See _I⋆_ in Towers.Straight.Base.
 
-  The two composition theorems below make different demands on the
-  upper and lower layers. In particular, the lower layer must be
+  Observability and weak realizability make different demands on
+  the upper and lower layers. In particular, the lower layer must be
   able to do extra work on behalf of the upper layer.
 
   For observableCompose, suppose both layers are observable.
@@ -37,11 +41,61 @@ open import Cubical.Data.Sigma
 open import Cubical.Data.Unit using (tt*)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
+open import Cubical.Categories.Instances.PathPullback
+  using (module PathPullback)
+open import Cubical.Categories.Span.Bicategory using (Spans)
+open import Cubical.WildCat.Bicategory.Decorated using (Decoration)
+open import Cubical.Functions.Embedding using (isEmbedding-∘)
+open import Cubical.Modalities.Family using (propTruncFamily; identityFamily)
+import Cubical.Categories.Span.Relation as R
+open import Towers.Interpretability
 open import Towers.Straight.Base
 open import Towers.Test
 open import Towers.Straight.Realizability
 open import Towers.Return using (extendAlong)
 open import Towers.Straight.Observability
+
+module _ {ℓ} where
+  private variable
+    A M C : Computation {ℓ}
+
+  weakInterpretabilityCompose : (U : StraightImplementation A M) (L : StraightImplementation M C) →
+    WeakInterpretability U → WeakInterpretability L → WeakInterpretability (U I⋆ L)
+  weakInterpretabilityCompose = R.TotalityLaws.locallyRightTotalCompose propTruncFamily
+
+  interpretabilityCompose : (U : StraightImplementation A M) (L : StraightImplementation M C) →
+    Interpretability U → Interpretability L → Interpretability (U I⋆ L)
+  interpretabilityCompose U L (u , a) (l , b) =
+    weakInterpretabilityCompose U L u l , R.locallyLeftUniqueCompose U L a b
+
+  -- For the split variants, composing the two choices supplies a lift
+  -- through both layers. The same agreement proof works as above.
+  splitWeakInterpretabilityCompose : (U : StraightImplementation A M) (L : StraightImplementation M C) →
+    SplitWeakInterpretability U → SplitWeakInterpretability L →
+    SplitWeakInterpretability (U I⋆ L)
+  splitWeakInterpretabilityCompose = R.TotalityLaws.locallyRightTotalCompose identityFamily
+
+  splitInterpretabilityCompose : (U : StraightImplementation A M) (L : StraightImplementation M C) →
+    SplitInterpretability U → SplitInterpretability L → SplitInterpretability (U I⋆ L)
+  splitInterpretabilityCompose U L (u , a) (l , b) =
+    splitWeakInterpretabilityCompose U L u l , R.locallyLeftUniqueCompose U L a b
+
+  faithfulInterpretabilityCompose : (U : StraightImplementation A M) (L : StraightImplementation M C) →
+    FaithfulInterpretability U → FaithfulInterpretability L → FaithfulInterpretability (U I⋆ L)
+  faithfulInterpretabilityCompose = R.fullyFaithfulRightCompose
+
+  strongInterpretabilityCompose : (U : StraightImplementation A M) (L : StraightImplementation M C) →
+    StrongInterpretability U → StrongInterpretability L →
+    StrongInterpretability (U I⋆ L)
+  strongInterpretabilityCompose U L hi lo =
+    isEmbedding-∘ (lo .fst) (P.embedding₂ (hi .fst)) ,
+    R.fullyFaithfulRightCompose U L (hi .snd) (lo .snd)
+    where module P = PathPullback (Bridge.concreteLeg U) (Bridge.abstractLeg L)
+
+module _ {ℓ} where
+  interpretabilityDecoration : Decoration (Spans ℓ ℓ) (λ X → X) (λ _ _ → Interpretability)
+  interpretabilityDecoration .Decoration.id₁ᴰ A = interpretabilityId {A = A}
+  interpretabilityDecoration .Decoration.comp₁ᴰ _ _ _ {U} {L} = interpretabilityCompose U L
 
 open Category
 open Functor

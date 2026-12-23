@@ -31,6 +31,7 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 - [x] [Straight.Observability](Towers/Straight/Observability.agda)
 - [x] [Straight.Realizability](Towers/Straight/Realizability.agda)
 - [x] [Straight.Composition](Towers/Straight/Composition.agda)
+- [x] [Straight](Towers/Straight.agda)
 
 ## 2. Skew implementations
 
