@@ -19,7 +19,7 @@
   must agree up to E. This says nothing about which point we reach
   first or whether we can reconstruct the history of the call.
 -}
-module Towers.Observability where
+module Towers.Straight.Observability where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma

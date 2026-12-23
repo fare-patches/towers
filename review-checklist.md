@@ -7,7 +7,7 @@ import comes earlier in the list. Sections 3 and 4 can wait.
 - For a module that only re-exports other modules, check its public imports. Review the imported files separately.
 - When we merge, move or demote a file, update the list and keep the review decision with the surviving code.
 
-## 1. Simple (direct) implementations
+## 1. Straight implementations and the shared bridge theory
 
 ### The bridge and its two views
 
@@ -27,9 +27,9 @@ Removed `Structural.agda`. Use Cubical’s functor and span properties directly.
 - [x] [Test](Towers/Test.agda)
 - [x] [Crossability](Towers/Crossability.agda)
 - [x] [Return](Towers/Return.agda) — Returning after work Away, including any permitted continuation.
-- [x] [Observability](Towers/Observability.agda)
-- [x] [Realizability](Towers/Realizability.agda)
-- [x] [Composition](Towers/Composition.agda)
+- [x] [Straight.Observability](Towers/Straight/Observability.agda)
+- [x] [Straight.Realizability](Towers/Straight/Realizability.agda)
+- [x] [Straight.Composition](Towers/Straight/Composition.agda)
 
 ## 2. Skew implementations
 
@@ -56,6 +56,7 @@ Resume at `Progress.Base`. Its definitions have been revised and still need revi
 - [ ] [Progress.Base](Towers/Progress/Base.agda)
 - [ ] [Progress.Measure](Towers/Progress/Measure.agda) — Numeric and atomic thresholds.
 - [ ] [Progress.Properties](Towers/Progress/Properties.agda)
+- [ ] [Straight.Progress](Towers/Straight/Progress.agda) — Exact halting and progress laws for straight implementations.
 - [x] [Progress](Towers/Progress.agda)
 - [ ] [Liveness.Base](Towers/Liveness/Base.agda)
 - [ ] [Liveness.Trace](Towers/Liveness/Trace.agda) — Includes Trace and the two formulations of liveness.

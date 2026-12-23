@@ -29,7 +29,7 @@
   Towers.Skew.Composition shows how to avoid this requirement by
   recording the extra work in the composite crossing point.
 -}
-module Towers.Composition where
+module Towers.Straight.Composition where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Path using (compPathP-diagonal)
@@ -39,9 +39,9 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Realizability
+open import Towers.Straight.Realizability
 open import Towers.Return using (extendAlong)
-open import Towers.Observability
+open import Towers.Straight.Observability
 
 open Category
 open Functor

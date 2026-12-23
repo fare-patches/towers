@@ -27,6 +27,7 @@ open import Towers.Counterexamples.Fixtures.Return
 open import Towers.Implementation
 import Cubical.Categories.Span as S
 open import Towers.Progress
+open import Towers.Straight.Progress using (module StraightProgress)
 
 private
   -- The abstract computation never makes progress. The only concrete
@@ -43,7 +44,7 @@ private
   strict .Progress.transˡ f g (n , p) = (λ x → n (f x)) , p
   strict .Progress.transʳ f g (n , p) = n , g p
 
-  module Composite = ImplementationProgress (upper I⋆ lower) abstractMotion strict
+  module Composite = StraightProgress (upper I⋆ lower) abstractMotion strict
 
 -- The premise asks for abstract progress. abstractMotion makes
 -- that premise impossible, regardless of what happens below.
@@ -87,7 +88,7 @@ private
   spin .S.Span.left .Functor.F-id = refl
   spin .S.Span.left .Functor.F-seq _ _ = refl
 
-  module Spin = ImplementationProgress spin strict event
+  module Spin = StraightProgress spin strict event
 
 -- The machine can always tick and the program can always set its
 -- flag. No machine run ever sets it.
@@ -134,7 +135,7 @@ stuckFullyFaithful _ _ = idEquiv _ .snd
 -- abstract computation can still set the flag, so its only
 -- possible interpretation cannot be halted.
 stuckStopsTooSoon : (D : Progress stopped ℓ-zero) →
-  ImplementationProgress.HaltedSoundness stuck strict D → ⊥
+  StraightProgress.HaltedSoundness stuck strict D → ⊥
 stuckStopsTooSoon D sound
   with sound (false , tt) (Category.id stopped) halted
   where

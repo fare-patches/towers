@@ -35,9 +35,9 @@ open import Towers.Interpretability.Properties using (interpretabilityDecoration
 open import Cubical.Categories.Span.Relation using (SplitLeftTotal; module TotalityLaws)
 open import Cubical.Modalities.Family using (identityFamily)
 open import Towers.Test using (SimpleComputation)
-open import Towers.Composition using (observableCompose)
-open import Towers.Observability using (Observability)
-open import Towers.Realizability using (StrongRealizability; stronglyRealizableId; stronglyRealizableCompose)
+open import Towers.Straight.Composition using (observableCompose)
+open import Towers.Straight.Observability using (Observability)
+open import Towers.Straight.Realizability using (StrongRealizability; stronglyRealizableId; stronglyRealizableCompose)
 open import Towers.Return using (returnableId)
 
 open Functor

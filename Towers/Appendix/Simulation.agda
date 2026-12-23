@@ -26,7 +26,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Span.Base using (converseSpan)
 open import Cubical.HITs.PropositionalTruncation as PT using (∥_∥₁)
 open import Towers.Implementation
-open import Towers.Realizability using
+open import Towers.Straight.Realizability using
   (StrongRealizabilityForAllTransitions; Realization; Realizability)
 open import Towers.Test using (anyTransition; Test; ClosureUnderComposition)
 open import Towers.Appendix.SlackSpan using (withSlack; HasResiduals; realizeAfterSlack)

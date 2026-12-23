@@ -27,8 +27,8 @@ open import Cubical.Categories.Isomorphism using (pathToIso-Comm)
 open import Cubical.Categories.Span.Cospan using (module PullbackToCospan)
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Observability using (Observability)
-open import Towers.Realizability using (StrongRealizability)
+open import Towers.Straight.Observability using (Observability)
+open import Towers.Straight.Realizability using (StrongRealizability)
 open import Towers.Skew.Base using (fromSimple; SkewImplementation)
 open import Towers.Skew.Composition using (module Stack)
 

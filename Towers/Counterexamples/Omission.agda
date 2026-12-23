@@ -15,7 +15,7 @@ import Cubical.Categories.Span as S
 open import Towers.Implementation using (Implementation)
 open import Cubical.Categories.Functor.Properties using (isFullyFaithful→Full)
 open import Towers.Return using (CrossingPointReachability)
-open import Towers.Observability using (Observability)
+open import Towers.Straight.Observability using (Observability)
 open import Towers.Counterexamples.Fixtures.Events
 
 private
@@ -64,7 +64,7 @@ matchingEvents = both , both
 noInterpretation : WeakInterpretability silentBridge → ⊥
 noInterpretation = missing
 
-open import Towers.Realizability using (isStronglyRealizableForAllTransitions)
+open import Towers.Straight.Realizability using (isStronglyRealizableForAllTransitions)
 
 noRealization : isStronglyRealizableForAllTransitions silentBridge → ⊥
 noRealization liftRun = PT.rec isProp⊥

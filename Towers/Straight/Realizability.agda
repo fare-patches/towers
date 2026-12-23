@@ -14,7 +14,7 @@
   required to realize it. You may restrict this guarantee to certain
   abstract transitions, such as elementary steps.
 -}
-module Towers.Realizability where
+module Towers.Straight.Realizability where
 
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Sigma

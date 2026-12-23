@@ -21,8 +21,8 @@ import Cubical.Categories.Span as S
 open import Towers.Implementation
 open import Cubical.Data.Unit using (Unit; tt; tt*)
 open import Towers.Test using (Test)
-open import Towers.Realizability using (StrongRealizabilityForAllTransitions)
-open import Towers.Observability using (Observability)
+open import Towers.Straight.Realizability using (StrongRealizabilityForAllTransitions)
+open import Towers.Straight.Observability using (Observability)
 open import Towers.Appendix.SlackSpan
 open import Towers.Appendix.Simulation using (Simulation; Bisimulation)
 open import Cubical.Data.Empty using (isProp⊥)

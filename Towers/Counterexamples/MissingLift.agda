@@ -16,7 +16,7 @@ open import Cubical.Data.Empty using (⊥; isProp⊥)
 open import Cubical.Data.Unit using (Unit; tt; isPropUnit)
 open import Cubical.Data.Sigma
 open import Towers.Implementation using (_I⋆_)
-open import Towers.Observability using (Observability)
+open import Towers.Straight.Observability using (Observability)
 open import Towers.Counterexamples.Fixtures.Return
 
 open import Towers.Skew.Base as Skew using (fromSimple)

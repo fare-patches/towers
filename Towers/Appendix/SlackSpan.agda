@@ -35,8 +35,8 @@ open import Towers.Test
 open import Cubical.Data.Unit using (Unit*; tt*)
 open import Cubical.Categories.Span.Base using (converseSpan; idSpan)
 open import Cubical.Categories.Functor.Modal using (SplitSurjectiveOb)
-open import Towers.Observability using (Observability)
-open import Towers.Realizability using (Realization; Realizability; StrongRealizabilityForAllTransitions)
+open import Towers.Straight.Observability using (Observability)
+open import Towers.Straight.Realizability using (Realization; Realizability; StrongRealizabilityForAllTransitions)
 open import Cubical.Categories.Span.Comma using (restrictedCommaCompose)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C) where

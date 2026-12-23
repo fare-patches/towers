@@ -25,7 +25,7 @@ open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Implementation
 open import Towers.Test
-open import Towers.Realizability using (StrongRealizability; liftAlong)
+open import Towers.Straight.Realizability using (StrongRealizability; liftAlong)
 open import Towers.Experiments.Independent.Pair
 open import Towers.Experiments.Independent.SpotTrip using (SameStateSpotTrip)
 open import Towers.Appendix.Totality using (TotalCrossability)

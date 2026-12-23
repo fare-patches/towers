@@ -26,7 +26,7 @@ open import Cubical.Categories.Instances.FullSubcategory
 import Cubical.Categories.Span.Base as S
 open import Towers.Implementation
 open import Towers.Test
-import Towers.Observability as Aligned
+import Towers.Straight.Observability as Aligned
 open import Towers.Experiments.Independent.SlackImplementation
 open import Towers.Experiments.Independent.Pair
 open import Towers.Experiments.Independent.Trips
@@ -142,7 +142,7 @@ module AccumulatingSlack where
   open import Cubical.Data.Nat using (ℕ; zero; suc; _+_; +-assoc; +-zero; +-comm; +-suc; isSetℕ)
   import Towers.Appendix.SlackSpan as Slack
   open import Towers.Appendix.Simulation
-  import Towers.Realizability as Straight
+  import Towers.Straight.Realizability as Straight
 
   -- A run records the counts of A and B, in either order.
   jobs : Computation {ℓ-zero}

@@ -33,8 +33,6 @@ open import Cubical.Categories.Functor.Base
 open import Towers.Implementation
 open import Towers.Test
 open import Towers.Return using (Trip)
-open import Cubical.Categories.Span.Base using (converseSpan)
-open import Cubical.Foundations.Equiv using (fiber)
 
 private variable
   ℓ ℓ' : Level
@@ -84,18 +82,6 @@ module LegProgress {ℓ} {B X : Computation {ℓ}} (leg : Functor B X)
   RunningUntilProgress = (x y : Category.ob B) (u : B [ x , y ]) →
     Running (state x) → isProgress (transition u) ⊎ Running (state y)
 
-  -- A reachable halted state must itself be safe. Supply a bridge
-  -- state over it, even if ordinary recovery could take more steps.
-  HaltedIsSafe : Type ℓ
-  HaltedIsSafe = (x : Category.ob B) {z : Category.ob X} →
-    X [ state x , z ] → Halted z → fiber state z
-
-  -- A sufficient condition for recovery from a halted state to
-  -- imply safety there. Only safety travels back along the run.
-  SafeBeforeStuttering : Type ℓ
-  SafeBeforeStuttering = ∀ {x y} (f : X [ x , y ]) →
-    isStuttering f → fiber state y → fiber state x
-
 module JourneyProgress {ℓ} {Home Away : Computation {ℓ}} (J : Journey Home Away)
                        (DH : Progress Home ℓ) where
   open Journey J
@@ -119,24 +105,12 @@ module JourneyProgress {ℓ} {Home Away : Computation {ℓ}} (J : Journey Home A
     ProgressPreservation = (x y : B.ob) (u : B [ x , y ]) →
       H.isProgress (homeTransition u) → K.isProgress (awayTransition u)
 
-    -- When Home halts at a reachable state, supply a bridge state
-    -- over it where Away has also halted.
-    HaltedPreservation : Type ℓ
-    HaltedPreservation = (x : B.ob) {z : Category.ob Home} →
-      Home [ homeState x , z ] → H.Halted z →
-      Σ[ d ∈ Destinations z ] K.Halted (awayState (d .fst))
-
--- For individual transitions and halted states, reversing the
--- journey exchanges preservation and soundness.
 module ImplementationProgress {ℓ} {A C : Computation {ℓ}} (I : Implementation A C)
                               (DA : Progress A ℓ) (DC : Progress C ℓ) where
   open Implementation I
   open LegProgress abstractLeg DA public using (ProgressRealizability; RunningUntilProgress)
-  open LegProgress concreteLeg DC public using (SafeBeforeStuttering)
-    renaming (HaltedIsSafe to HaltedObservable)
 
   module Down = JourneyProgress I DA
-  module Up = JourneyProgress (converseSpan I) DC
   open Down public using (RunningPreservation)
 
   -- Once the program has halted, the machine must have no more
@@ -147,5 +121,3 @@ module ImplementationProgress {ℓ} {A C : Computation {ℓ}} (I : Implementatio
     Progress.Running DC (concreteState x) → Progress.Running DA (abstractState x)
 
   ProgressPreservation = Down.ProgressPreservation DC
-  HaltedPreservation = Down.HaltedPreservation DC
-  HaltedSoundness = Up.HaltedPreservation DA

@@ -137,7 +137,7 @@ also exchanges observation and realization points. Time still runs
 forward. Check which hypotheses hold in the new direction.
 
 Use Abstract and Concrete when the distinction matters. For example,
-[strong step realizability](Towers/Realizability.agda) asks how to
+[strong step realizability](Towers/Straight/Realizability.agda) asks how to
 implement a source step. Reversing the question could require a source
 explanation for each individual register update.
 

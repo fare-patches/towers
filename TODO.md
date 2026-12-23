@@ -29,11 +29,6 @@ too, but they can wait until after the core review.
   For weak interpretability, give an example where two abstract runs
   remain possible even with both bridge endpoints fixed.
 
-- [ ] When we introduce `Straight/`, move the laws requiring observation
-  exactly where the machine halted there, including `HaltedIsSafe`
-  (`HaltedObservable`), `SafeBeforeStuttering` and their uses. Keep the skew result in
-  `SkewHalting`, which allows the machine to stutter after halting.
-
 ## After the mathematical review
 
 - [ ] After merging `skew-implementation` into master, update the thesis
@@ -76,10 +71,7 @@ too, but they can wait until after the core review.
   Check what it takes to stop at the first event of interest when
   `StrongLiveness` supplies some progressing boundary.
   Prove what lets us alternate abstract and concrete execution, and
-  identify any extra hypotheses. If these operations justify a separate
-  `Straight` API, keep `StraightImplementation` definitionally equal to
-  `Implementation` and move [Composition](Towers/Composition.agda) to
-  `Towers/Straight/Composition.agda`.
+  identify any extra hypotheses.
 
 - [ ] When can an observer stand by an earlier choice? Suppose two
   overlapping writes set a register to 1 and 2. Either order may explain
