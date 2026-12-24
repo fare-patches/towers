@@ -13,8 +13,15 @@
 
   A caller who chooses the next abstract move can demand a choice
   the implementation has already settled (Examples.BranchChoice).
-  Conversely, even matching in both directions can let silent work
-  accumulate without bound (Examples.Residual.AccumulatingSlack).
+  A challenger who stops between safe points can demand a match
+  where the implementation only promises to finish (Examples.Endpoints).
+
+  Silent work can accumulate without bound even as visible requests
+  are met (Examples.Residual.AccumulatingSlack). A strategy for both
+  directions can even match endless concrete work
+  with repeated abstract identities (Examples.Residual.Spinning).
+  This game checks each reply. Divergence-sensitive games impose
+  further conditions on infinite plays.
 -}
 module Towers.Appendix.Simulation where
 
@@ -31,7 +38,7 @@ open import Towers.Test using (anyTransition; Test; ComposableTests)
 open import Towers.Appendix.SlackSpan using (withSlack; HasResiduals; realizeAfterSlack)
 
 -- A metacomputation can play the following game. Starting from
--- a related pair of states, the challenger chooses a abstract move.
+-- a related pair of states, the challenger chooses an abstract move.
 -- We answer with a concrete move of the same visible effect and
 -- a new related pair. The challenger can immediately play again
 -- from that pair. In the bisimulation game the challenger can
@@ -117,6 +124,21 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C) where
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
          {E : Type ℓ} (a : Effect A E) (c : Effect C E) where
+  -- Backward simulation requires a representative at every concrete
+  -- state reachable from a represented one. For a straight implementation
+  -- these are safe points. For an arbitrary bridge this says nothing
+  -- about which representatives permit observation or realization.
+  --
+  -- Halfway through a transfer the abstract state before the transfer
+  -- may still serve. From that same pairing we must be able to match
+  -- every possible concrete continuation. We cannot wait to see how
+  -- the transfer ends before choosing which state to relate it to.
+  backward→represented : Simulation (converseSpan I) c a →
+    (x : Bridge.B.ob I) {z : Category.ob C} →
+    C [ Bridge.concreteState I x , z ] → ∥ Bridge.Observations I z ∥₁
+  -- Keep the endpoint of the match under the same truncation.
+  backward→represented match x f = PT.map (λ { (y , p , _) → y , p }) (match x f)
+
   -- A common mistake is to assume a related pair must be a crossing
   -- point. Simulation lets us ask for another match there. Whether we
   -- can interrupt or resume the concrete computation there is a separate question.

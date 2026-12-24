@@ -10,7 +10,8 @@
   Extra work need never pay off. In AccumulatingSlack we do
   an extra B for every requested A. An observer who counts only
   As sees a match in both directions even as the number of
-  unrequested Bs grows without bound.
+  unrequested Bs grows without bound. In Spinning the concrete
+  computation can do Bs forever without ever doing an A.
 -}
 module Towers.Examples.Residual where
 
@@ -200,3 +201,78 @@ module AccumulatingSlack where
   unbounded : (bound : ℕ) → (∀ n → pending (after n) ≤ bound) → ⊥
   -- Given a proposed bound, issue one more request than it permits.
   unbounded bound fits = <-irrefl (subst (_≤ bound) (pendingAfter (suc bound)) (fits (suc bound)))
+
+-- A different failure with the same jobs. The abstract computation
+-- counts only As. The concrete computation can always perform a B
+-- instead, and each B can be matched by doing nothing.
+module Spinning where
+  open AccumulatingSlack using (jobs; countA)
+  open import Cubical.Algebra.Monoid.Instances.Nat using (NatMonoid)
+  open import Cubical.Data.Nat using (ℕ; _+_; snotz; +-zero)
+  open import Cubical.Data.Nat.Properties using (m+n≡0→m≡0×n≡0)
+  open import Cubical.Data.Unit using (tt*)
+  open import Cubical.Categories.Functor.Base
+  open import Towers.Examples.TurnCount using (module Erase)
+  open Erase NatMonoid using () renaming (oneState to visibleJobs)
+  open import Towers.Appendix.Simulation
+  open import Towers.Liveness.Progress using (Progress)
+  open import Towers.Straight.Liveness using (Liveness)
+
+  -- Forget the number of Bs in a run.
+  projectA : Functor jobs visibleJobs
+  projectA .Functor.F-ob _ = tt*
+  projectA .Functor.F-hom = fst
+  projectA .Functor.F-id = refl
+  projectA .Functor.F-seq _ _ = refl
+
+  -- The bridge retains every concrete job, including the silent ones.
+  spinning : Bridge visibleJobs jobs
+  spinning = S.span jobs projectA 𝟙⟨ jobs ⟩
+
+  open import Cubical.Foundations.Equiv using (idEquiv)
+
+  -- The failure of liveness below cannot be blamed on missing evidence.
+  -- Every concrete run uniquely determines its entire bridge run.
+  strong : Straight.StrongInterpretability spinning
+  -- Both projections of the concrete leg are identities.
+  strong = (λ _ _ → idEquiv _ .snd) , (λ _ _ → idEquiv _ .snd)
+
+  -- Answer a request for n As with exactly n As and no Bs.
+  forward : SplitSimulation spinning (λ n → n) countA
+  forward x {tt*} n = tt , refl , (n , 0) , refl
+
+  -- Match any concrete run with just its visible jobs.
+  backward : SplitSimulation (S.converseSpan spinning) countA (λ n → n)
+  backward x {tt} f = tt , refl , f .fst , refl
+
+  -- Even retaining both strategies cannot force the next A to occur.
+  bisimilar : Bisimulation spinning (λ n → n) countA
+  bisimilar = splitSimulation→simulation spinning (λ n → n) countA forward ,
+    splitSimulation→simulation (S.converseSpan spinning) countA (λ n → n) backward
+
+  -- At least one A counts as abstract progress.
+  abstractWork : Progress visibleJobs ℓ-zero
+  abstractWork .Progress.isProgress n = n ≡ 0 → ⊥
+  abstractWork .Progress.idIsNotProgress p = p refl
+  abstractWork .Progress.transˡ f g p q = p (m+n≡0→m≡0×n≡0 {f} {g} q .snd)
+  abstractWork .Progress.transʳ f g p q = p (m+n≡0→m≡0×n≡0 {f} {g} q .fst)
+
+  -- Any job counts as concrete progress.
+  concreteWork : Progress jobs ℓ-zero
+  concreteWork .Progress.isProgress f = f ≡ (0 , 0) → ⊥
+  concreteWork .Progress.idIsNotProgress p = p refl
+  concreteWork .Progress.transˡ (i , j) (m , n) p q = p (ΣPathP
+    (m+n≡0→m≡0×n≡0 {i} {m} (cong fst q) .snd , m+n≡0→m≡0×n≡0 {j} {n} (cong snd q) .snd))
+  concreteWork .Progress.transʳ (i , j) (m , n) p q = p (ΣPathP
+    (m+n≡0→m≡0×n≡0 {i} {m} (cong fst q) .fst , m+n≡0→m≡0×n≡0 {j} {n} (cong snd q) .fst))
+
+  -- A productive concrete execution need never make abstract progress.
+  -- A divergence-sensitive comparison that distinguishes infinitely
+  -- many silent jobs from idling would reject this match.
+  notLive : Liveness spinning abstractWork concreteWork → ⊥
+  -- Extend each B-only prefix by one B. No initial part of such a
+  -- prefix can contain an A, even if we allow arbitrary trailing slack.
+  notLive live with live tt (λ f → f .fst ≡ 0) refl
+    (λ { {tt} f p → tt , (0 , 1) , (λ q → snotz (cong snd q)) , +-zero (f .fst) ∙ p })
+  ... | _ , g , (_ , f , e , none , agree) , some =
+    some (m+n≡0→m≡0×n≡0 {g .fst} {e .fst} (sym (cong fst agree) ∙ none) .fst)

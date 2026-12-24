@@ -6,7 +6,8 @@
   If interrupted after the first step, we must finish the sequence
   before we can cross. This gives different slack budgets for
   observation and realization, even though a whole run in either
-  direction has a unique interpretation.
+  direction has a unique interpretation. Backward simulation would
+  require a match at that first step, whatever effects we count.
 -}
 module Towers.Examples.Endpoints where
 
@@ -14,7 +15,7 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.Equiv using (propBiimpl→isEquiv; fiber)
 open import Cubical.Foundations.HLevels using (isSetΣ)
 open import Cubical.Functions.Embedding using (injEmbedding)
-open import Cubical.Data.Empty using (⊥; rec)
+open import Cubical.Data.Empty using (⊥; rec; isProp⊥)
 open import Cubical.Data.Nat using (ℕ; zero; suc; _∸_; isSetℕ; znots)
 open import Cubical.Data.Nat.Order
 open import Cubical.Data.Sigma
@@ -133,3 +134,22 @@ twoByThree = pair 1 2
 -- Two concrete steps implement three abstract steps.
 threeByTwo : StraightImplementation (withInteriorStates 2) (withInteriorStates 1)
 threeByTwo = pair 2 1
+
+open import Cubical.Categories.Span.Base using (converseSpan)
+import Cubical.HITs.PropositionalTruncation as PT
+open import Towers.Appendix.Simulation using (Effect; Simulation; backward→represented)
+
+-- Even ignoring every effect cannot make this particular pairing
+-- a backward simulation when the concrete run has an interior state.
+noBackward : ∀ m n {E : Type₀} (a : Effect (withInteriorStates m) E)
+  (c : Effect (withInteriorStates (suc n)) E) →
+  Simulation (converseSpan (pair m (suc n))) (λ {i} {j} → c {i} {j}) (λ {i} {j} → a {i} {j}) → ⊥
+-- Stop at position one. The only representatives are at zero and n + 2.
+noBackward m n a c sim =
+  PT.rec isProp⊥
+    (interiorUnsafe (suc n) first ≤-refl (suc-≤-suc zero-<suc))
+    (backward→represented (pair m (suc n)) (λ {i} {j} → a {i} {j})
+      (λ {i} {j} → c {i} {j}) sim start {first} zero-≤)
+  where
+  first : Position (suc n)
+  first = 1 , suc-≤-suc zero-≤
