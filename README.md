@@ -90,15 +90,6 @@ Many interesting properties of implementations are asymmetrical:
     any concrete transition of interest (typically, *all* the transitions from realized states
     that you can run with the time and memory you have)
     into abstract transition that you can then *interpret* as its meaning and/or result.
-    (Note that whereas interpretability is intrinsically asymmetric (meaning goes "up"),
-    the definitions of realizability and observability are largely
-    [symmetrical](Towers/Crossability.agda) between abstract and concrete,
-    though how you use them (what is of interest) isn't.
-    To exploit this symmetry, I developed a vocabulary in terms of
-    [journeys](Towers/Journey.agda), with
-    home computation, away computation, trips that cross to the other computation,
-    [returns](Towers/Return.agda), with
-    back home and roundtrips with equivalent away and home transitions.)
 
   - Finally, you want some variant of [Liveness](Towers/Straight/Liveness.agda)
     so you are guaranteed some form of *progress* from long-enough running concrete computations,
@@ -106,12 +97,44 @@ Many interesting properties of implementations are asymmetrical:
     "in the past" of the concrete states you pass through
     (i.e. as if those states were in the future of realizations past the abstract transitions).
 
-A very important concept throughout is that of *slack*. B.ob→D.obᵇₛ approves!
+### Symmetries and Asymmetries
+
+To understand the theory of implementation,
+it helps to be aware of one symmetry and two asymmetries:
+A symmetry of some definitions with respect to exchanging abstract and concrete,
+and the two dyssymmetries that *meaning always goes up*, while *times always moves forward*.
+
+The main symmetry is that between the definitions of realizability and observability.
+If you exchange "abstract" and "concrete", their definitions become special cases
+of a common concept of [symmetrical](Towers/Crossability.agda).
+To exploit the symmetry, I introduce a vocabulary in terms of [Journey](Towers/Journey.agda),
+with a home computation, an away computation, a trip that cross to the other side,
+a [return](Towers/Return.agda) back home, and a roundtrip
+with equivalent away and home transitions.
+If the general definitions are symmetrical, the use cases are not,
+and crossability is used with different parameters going down with realizability
+than coming back up with observability.
+
+The fact that *meaning always goes up* in practice means that you really want *all*
+your concrete transitions to somehow indirectly correspond
+to some abstract transition you can observe—or else the concrete transition *went wrong*:
+it goes into la-la land, or worse, yields wrong results, has harmful side-effects,
+or lets an Enemy control your machine.
+In categorical terms, all those down functors are *full*—and even better if they are also
+faithful, or at least locally left-unique, i.e. there is only one clear interpretation
+to any concrete computation that you observe.
+
+The fact that *time always moves forward* means that there is no computational meaning
+to ever trying to go back in time. And in the skew case, time moves forward even as you
+try to observe or realize computations, so you can't even rely on stopping time.
+To cope with ever present time lag, a very important concept throughout
+is that of *slack* (B.ob→D.obᵇₛ approves!)
 Slack is any transition, concrete or abstract as appropriate to the context,
 that is forward (time only goes forward) from the state (at the end of the transition)
 you want to realize (if abstract) or observe (if concrete), and is "simple" enough,
 where simple typically means some various I/O and a short time limit
 (say a hundred microseconds after you add all slack at all layers).
+
 In the "straight" case, you allow no *concrete* slack when realizing
 and no *abstract* slack when observing, so that your safe points allow crossing both ways,
 providing synchronized semantics between your computations.
@@ -120,6 +143,14 @@ you embrace slack in all situations—*Always Be Computing, Definitely Ever Forw
 The advantage of skew computations is that they work well even when implementation layers
 remain slightly out of sync—which is particularly important for concurrent computations,
 but also just in the common situation that there are no aligned safe points across layers.
+
+Symmetries and asymmetries can be exploited to make proofs and disproofs easier.
+Proofs easier: you can exchange abstract and concrete and have two properties for the price of one.
+And the two properties often cancel out or complement each other to a point,
+yielding useful results. Also, you don't have to align things exactly, slack is allowed.
+Disproofs easier: oh, your definition or conjecture depended on meaning flowing down,
+or time going backward? Then it can immediately be rejected as false
+or computationally meaningless even if consistent.
 
 ### Witnesses and Metaprogramming
 
