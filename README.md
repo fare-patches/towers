@@ -38,9 +38,9 @@ An implementation is a correspondence between an abstract computation $A$
 and a concrete computation $C$ that preserves the structure of those states and transitions.
 But what kind of correspondence?
 
-I model implementations as a *span* of functors.
-In other words, a situation in which there is a computation I call the *bridge*
-(the *apex* of the span), and two functors from that bridge,
+I model an implementation as a *span* of functors.
+In other words, a situation in which there is a computation (the *apex* of the span),
+that I call the *bridge*, and two functors from that bridge,
 one up to the abstract computation, the other one down to the concrete computation.
 (A functor is a total mapping from state to state and transition to transition
 that preserves the composition structure of transitions, including identity transitions.)
@@ -48,7 +48,7 @@ that preserves the composition structure of transitions, including identity tran
 The approach generalizes previous formalisms such as that of
 [the simulation diagrams of CompCert](Towers/Appendix/CompCert.agda),
 [(bi)simulation between labelled transition systems](Towers/Appendix/Simulation.agda),
-or various notions of refinements.
+or various notions of refinement.
 
 ### Straight Implementations and Skew Implementations
 
@@ -74,7 +74,7 @@ unsynchronized implementations of programs (and especially concurrent programs),
 the reflective API for manipulating programs is both weaker and more complex.
 
 For straight implementations, composing implementations is regular span composition.
-Semantics between computations is matched synchronously at *safe points*
+The two computations synchronize their semantics at *safe points*
 that simultaneously enable the realization of abstract states into concrete ones
 and their observation back.
 
@@ -83,7 +83,7 @@ small forward transitions that enrich the composite bridge,
 and allow the semantic correspondence to be asynchronous
 (in categorical terms, pullbacks of comma categories (gesundheit)).
 Slack accounts for delay in realization and observation,
-relating the layers' views of the intermediate computation by
+relating the layers' views of the intermediate computation
 by their common possible futures rather than a common present.
 
 ### Properties of Implementations
@@ -97,11 +97,9 @@ and even some half-baked experiments that I haven't yet bothered to clean up.
 Many interesting properties of implementations are asymmetrical:
 
   - The main soundness properties are variants of Interpretability
-    ([straight](Towers/Straight/Interpretability.agda) or [skew](Towers/Skew/Interpretability.agda))
-    so you may always recover abstract meaning
-    from all the computations you can observe that involve
-    *realizing* an abstract state into a concrete one, computing in the concrete,
-    then *observing* the resulting concrete state into an abstract one.
+    ([straight](Towers/Straight/Interpretability.agda) or [skew](Towers/Skew/Interpretability.agda)),
+    so every concrete transition from a realization point to an observation point
+    admits an abstract interpretation.
 
   - Second, you need some variant of Realizability
     ([straight](Towers/Straight/Realizability.agda) or [skew](Towers/Skew/Base.agda)),
@@ -110,18 +108,18 @@ Many interesting properties of implementations are asymmetrical:
     modulo some *slack* (simple enough forward computation),
     any abstract transition of interest
     (typically, simple transitions from all the *states*
-    that fit into your physical computer's memory)
-    into some concrete transition that you can then compute from.
+    that fit into your physical computer's memory),
+    or at least any relevant state (in the case of mere reachability)
+    into some concrete state that you can then compute from.
 
   - Then, you need some variant of Observability
     ([straight](Towers/Straight/Observability.agda) or [skew](Towers/Skew/Base.agda)),
-    and absolutely not mere ObservationReachability,
     so you may *observe*, always modulo some *slack*,
     any concrete transition of interest (typically, *all* the transitions from realized states
     that you can run with the time and memory you have)
     into an abstract transition that you can then *interpret* as its meaning and/or result.
 
-  - Finally, you want some variant of Liveness
+  - Finally, you probably want some variant of Liveness
     ([straight](Towers/Straight/Liveness.agda) or [skew](Towers/Skew/Liveness.agda))
     so you are guaranteed some form of *progress*
     from long-enough running concrete computations
@@ -139,7 +137,7 @@ and the two asymmetries that *meaning always goes up*, while *time always moves 
 
 The main symmetry is that between the definitions of realizability and observability.
 If you exchange "abstract" and "concrete", their definitions become special cases
-of a common concept of [symmetrical](Towers/Return.agda).
+of a common concept of [Returnability](Towers/Return.agda).
 To exploit the symmetry, I introduce a vocabulary in terms of [Journey](Towers/Journey.agda),
 with a home computation, an away computation, a trip that crosses to the other side,
 a [return](Towers/Return.agda) back home, and a roundtrip
@@ -161,7 +159,7 @@ i.e. there is only one clear interpretation to any concrete computation that you
 The fact that *time always moves forward* means that there is no computational meaning
 to ever trying to go back in time. And in the skew case, time moves forward even as you
 try to observe or realize computations, so you can't even rely on stopping time.
-To cope with ever present time lag, a very important concept throughout
+To cope with ever-present time lag, a very important concept throughout
 is that of *slack* (B.ob→D.obᵇₛ approves!)
 Slack is any transition, concrete or abstract as appropriate to the context,
 that is forward (time only goes forward) from the state (at the end of the transition)
@@ -193,7 +191,7 @@ casually discard the proofs of theorems as irrelevant. And thanks to univalence,
 proofs of equivalence are not just certificates to hang on a wall, but
 tools to consistently transform entire programs, data structures and with them
 the proofs of their properties, which in turn are tools!
-You don't have to painfully extract transport those structures by hand
+You don't have to painfully transport those structures by hand
 as you would (and could) without univalence.
 
 Implementations developed and proven correct in this style could then have
