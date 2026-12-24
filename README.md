@@ -38,8 +38,17 @@ An implementation is a correspondence between an abstract computation $A$
 and a concrete computation $C$ that preserves the structure of those states and transitions.
 But what kind of correspondence?
 
-The approach generalizes previous formalisms such as that of CompCert,
-correspondences between labelled transition, refinements, and many more.
+I model implementations as a *span* of functors.
+In other words, a situation in which there is a computation I call the *bridge*
+(the *apex* of the span), and two functors from that bridge,
+one up to the abstract computation, the other one down to the concrete computation.
+(A functor is a total mapping from state to state and transition to transition
+that preserves the composition structure of transitions, including identity transitions.)
+
+The approach generalizes previous formalisms such as that of
+[the simulation diagrams of CompCert](Towers/Appendix/CompCert.agda),
+[(bi)simulation between labelled transition systems](Towers/Appendix/Simulation.agda),
+or various notions of refinements.
 
 ### Straight Implementations and Skew Implementations
 
@@ -48,7 +57,8 @@ safe points in $C$ yield a synchronous interpretation of its structure into that
 Straight implementations are great for reasoning about simple compilers and interpreters.
 But when composing implementations, we may find that the safe points of one layer
 never coincide with those of the next. We can still interpret transitions
-between composite safe points—but what good is that if we can never reach one?
+between composite safe points—but what good is that if in general
+we [may never reach one](Towers/Examples/Parity.agda)?
 Aligning those safe points might require a single author, or
 a team of coordinated authors across all layers.
 
@@ -63,23 +73,18 @@ and so in exchange for being able to adequately reason about
 unsynchronized implementations of programs (and especially concurrent programs),
 the reflective API for manipulating programs is both weaker and more complex.
 
-In either case, I model the semantic correspondence between the two as
-a span whose apex is a computation I call the *bridge*. In other words,
-there are two functors from the bridge computation, one up to the abstract computation,
-and one down to the concrete computation.
-Functor means that they are total mappings from state to state and transition to transition
-that preserve the composition structure of transitions including identity transitions.
-
 For straight implementations, composing implementations is regular span composition.
 Semantics between computations is matched synchronously at *safe points*
 that simultaneously enable the realization of abstract states into concrete ones
 and their observation back.
 
-For skew compositions, I introduce a notion of *slack*, small forward transitions allowing
-for the semantic correspondence to be asynchronous.
-I then have distinct subsets of the bridge for the realization and observation of computations,
-i.e. no more instantaneous safe points, but realization points and observation points
-each time with forward slack.
+For skew compositions, I introduce *slack*:
+small forward transitions that enrich the composite bridge,
+and allow the semantic correspondence to be asynchronous
+(in categorical terms, pullbacks of comma categories (gesundheit)).
+Slack accounts for delay in realization and observation,
+relating the layers' views of the intermediate computation by
+by their common possible futures rather than a common present.
 
 ### Properties of Implementations
 
@@ -100,16 +105,17 @@ Many interesting properties of implementations are asymmetrical:
 
   - Second, you need some variant of Realizability
     ([straight](Towers/Straight/Realizability.agda) or [skew](Towers/Skew/Base.agda)),
-    or at least RealizationReachability, so you may *realize* ("implement"),
+    or at least [RealizationReachability](Towers/Skew/Base.agda),
+    so you may *realize* ("implement"),
     modulo some *slack* (simple enough forward computation),
     any abstract transition of interest
-    (typically, only identities or simple transitions
-    from all the *states* that fit into your physical computer's memory)
+    (typically, simple transitions from all the *states*
+    that fit into your physical computer's memory)
     into some concrete transition that you can then compute from.
 
   - Then, you need some variant of Observability
     ([straight](Towers/Straight/Observability.agda) or [skew](Towers/Skew/Base.agda)),
-    and not merely ObservationReachability,
+    and absolutely not mere ObservationReachability,
     so you may *observe*, always modulo some *slack*,
     any concrete transition of interest (typically, *all* the transitions from realized states
     that you can run with the time and memory you have)
@@ -118,7 +124,8 @@ Many interesting properties of implementations are asymmetrical:
   - Finally, you want some variant of Liveness
     ([straight](Towers/Straight/Liveness.agda) or [skew](Towers/Skew/Liveness.agda))
     so you are guaranteed some form of *progress*
-    from long-enough running concrete computations (in the simple case: infinite)
+    from long-enough running concrete computations
+    (in the unbounded case, indefinitely productive),
     where the progress that matters is expressed in terms of the abstract transitions
     "in the past" of the concrete states you pass through
     (i.e. as if those states were in the future of realizations past the abstract transitions).
@@ -136,7 +143,7 @@ of a common concept of [symmetrical](Towers/Return.agda).
 To exploit the symmetry, I introduce a vocabulary in terms of [Journey](Towers/Journey.agda),
 with a home computation, an away computation, a trip that crosses to the other side,
 a [return](Towers/Return.agda) back home, and a roundtrip
-with equivalent away and home transitions.
+with corresponding away and home transitions.
 If the general definitions are symmetrical, the use cases are not,
 and crossability is used with different parameters going down with realizability
 than coming back up with observability.
@@ -146,7 +153,8 @@ your concrete transitions to somehow indirectly correspond
 to some abstract transition you can observe—or else the concrete transition *went wrong*:
 it goes into la-la land, or worse, yields wrong results, has harmful side-effects,
 or lets an Enemy control your machine.
-In categorical terms, all those down functors are *full* (at least on subsets that matter)—and
+In categorical terms, all those down functors are *full*
+(at least from realization points to observation points)—and
 even better if they are also faithful, or at least locally left-unique,
 i.e. there is only one clear interpretation to any concrete computation that you observe.
 
@@ -185,7 +193,7 @@ casually discard the proofs of theorems as irrelevant. And thanks to univalence,
 proofs of equivalence are not just certificates to hang on a wall, but
 tools to consistently transform entire programs, data structures and with them
 the proofs of their properties, which in turn are tools!
-You don't have to painfully extract that computational content by hand
+You don't have to painfully extract transport those structures by hand
 as you would (and could) without univalence.
 
 Implementations developed and proven correct in this style could then have
