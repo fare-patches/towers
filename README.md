@@ -2,12 +2,12 @@
 
 _Towers_ formalizes a theory of implementations and their composition in Cubical Agda.
 
-An implementation relates an "abstract" computation to a "concrete" one.
+An implementation relates an “abstract” computation to a “concrete” one.
 Many logical properties of this relation may be used to ensure that
 the concrete one can indeed be used to compute answers and behaviors
 “as if” the abstract one had been computing “directly”.
 
-As compared to previous approaches, my skew implementations:
+Compared to previous approaches, my skew implementations:
 
   - Use two separate interfaces to cross from one computation to the other and back,
     kept coherent by being part of a common bridge exploiting a lot of symmetries.
@@ -17,8 +17,9 @@ As compared to previous approaches, my skew implementations:
   - Demonstrate how these properties can also be viewed as a runtime protocol
     to actually compute with these implementations, using univalence.
 
-_CliffsNotes_: To compose A ← B₁ → M and M ← B₂ → C, Clanky tells me the magic trick was to use
-  the comma category (B₁ × B₂) ↓ Δ_M as the new bridge (up to common torture of notation).
+_CliffsNotes_: To compose A ← B₁ → M and M ← B₂ → C, Clanky tells me the magic trick was
+  to use the comma category (B₁ × B₂) ↓ Δ_M as the new bridge
+  (up to equivalence, and to a common torture of notation).
   You're welcome. (No, I can't speak Category Theory black speech, either.)
 
 _AI Disclosure_: As of v2, GPT 6.3 Astra wrote almost all this code, in close interaction with me,
@@ -39,13 +40,13 @@ and a concrete computation $C$ that preserves the structure of those states and 
 But what kind of correspondence?
 
 I model an implementation as a *span* of functors.
-In other words, a situation in which there is a computation (the *apex* of the span),
-that I call the *bridge*, and two functors from that bridge,
+In other words, there is a computation (the *apex* of the span),
+which I call the *bridge*, and two functors from that bridge,
 one up to the abstract computation, the other one down to the concrete computation.
 (A functor is a total mapping from state to state and transition to transition
 that preserves the composition structure of transitions, including identity transitions.)
 
-The approach generalizes previous formalisms such as that of
+The approach generalizes previous formalisms such as
 [the simulation diagrams of CompCert](Towers/Appendix/CompCert.agda),
 [(bi)simulation between labelled transition systems](Towers/Appendix/Simulation.agda),
 or various notions of refinement.
@@ -55,36 +56,30 @@ or various notions of refinement.
 I start with a simple notion of [straight implementation](Towers/Straight/Base.agda) where
 safe points in $C$ yield a synchronous interpretation of its structure into that of $A$.
 Straight implementations are great for reasoning about simple compilers and interpreters.
-But when composing implementations, we may find that the safe points of one layer
-never coincide with those of the next. We can still interpret transitions
-between composite safe points—but what good is that if in general
-we [may never reach one](Towers/Examples/Parity.agda)?
+For straight implementations, composing implementations is regular span composition.
+But when composing implementations, composite safe points are
+those safe points of the upper layer that coincide with safe points of the lower ones.
+Now, you can always interpret transitions between composite safe points—but
+what good is that if in general you [may never reach one](Towers/Examples/Parity.agda)?
 Aligning those safe points might require a single author, or
 a team of coordinated authors across all layers.
 
 I then introduce a notion of [skew implementation](Towers/Skew/Base.agda)
-that lifts the limits of the previous notion when composing implementations:
-instead of requiring aligned “safe points”, skew implementations support
-arbitrary “crossing points”, where each crossing may carry forward *slack*.
-An interpretation can then be extracted from the composition of
-implementations developed by independent teams without coordination on safe points.
-The tradeoff is that the correspondence between the computations is not synchronous,
-and so in exchange for being able to adequately reason about
-unsynchronized implementations of programs (and especially concurrent programs),
-the reflective API for manipulating programs is both weaker and more complex.
-
-For straight implementations, composing implementations is regular span composition.
-The two computations synchronize their semantics at *safe points*
-that simultaneously enable the realization of abstract states into concrete ones
-and their observation back.
-
-For skew compositions, I introduce *slack*:
-small forward transitions that enrich the composite bridge,
-and allow the semantic correspondence to be asynchronous
-(in categorical terms, pullbacks of comma categories (gesundheit)).
+that lifts the limits of the previous notion when composing implementations,
+by allowing *slack* between “crossing points”, rather than alignment of “safe points”:
+bridges account for small forward transitions from a state to the next crossing point,
+across each layer of a composite implementation,
+making their semantic correspondence asynchronous
+(in categorical terms, they are pullbacks of comma categories (gesundheit)).
 Slack accounts for delay in realization and observation,
 relating the layers' views of the intermediate computation
 by their common possible futures rather than a common present.
+An interpretation can then be extracted from the composition of
+implementations developed by independent teams without coordination on safe points.
+The tradeoff is that in exchange for being able to adequately reason about
+unsynchronized implementations of programs (and especially concurrent programs),
+the reflective API for manipulating programs is both weaker and more complex.
+
 
 ### Properties of Implementations
 
@@ -94,7 +89,7 @@ to ensure their correctness, usability and adequacy for various tasks.
 Also included are several examples, counter-examples (to plausible conjectures),
 and even some half-baked experiments that I haven't yet bothered to clean up.
 
-Many interesting properties of implementations are asymmetrical:
+You will want four kinds of properties:
 
   - The main soundness properties are variants of Interpretability
     ([straight](Towers/Straight/Interpretability.agda) or [skew](Towers/Skew/Interpretability.agda)),
@@ -104,13 +99,13 @@ Many interesting properties of implementations are asymmetrical:
   - Second, you need some variant of Realizability
     ([straight](Towers/Straight/Realizability.agda) or [skew](Towers/Skew/Base.agda)),
     or at least [RealizationReachability](Towers/Skew/Base.agda),
-    so you may *realize* ("implement"),
+    so you may *realize* (“implement”),
     modulo some *slack* (simple enough forward computation),
     any abstract transition of interest
     (typically, simple transitions from all the *states*
     that fit into your physical computer's memory),
     or at least any relevant state (in the case of mere reachability)
-    into some concrete state that you can then compute from.
+    so as to reach some concrete state that you can then compute from.
 
   - Then, you need some variant of Observability
     ([straight](Towers/Straight/Observability.agda) or [skew](Towers/Skew/Base.agda)),
@@ -122,57 +117,57 @@ Many interesting properties of implementations are asymmetrical:
   - Finally, you probably want some variant of Liveness
     ([straight](Towers/Straight/Liveness.agda) or [skew](Towers/Skew/Liveness.agda))
     so you are guaranteed some form of *progress*
-    from long-enough running concrete computations
+    from long enough running concrete computations
     (in the unbounded case, indefinitely productive),
     where the progress that matters is expressed in terms of the abstract transitions
-    "in the past" of the concrete states you pass through
+    “in the past” of the concrete states you pass through
     (i.e. as if those states were in the future of realizations past the abstract transitions).
 
 ### Symmetries and Asymmetries
 
-To understand the theory of implementation,
+To understand the theory of implementations,
 it helps to be aware of one symmetry and two asymmetries:
-A symmetry of some definitions with respect to exchanging abstract and concrete,
-and the two asymmetries that *meaning always goes up*, while *time always moves forward*.
+a symmetry by which *you can exchange abstract and concrete* in some (not all) definitions,
+and two asymmetries, that *meaning always goes up*, while *time always moves forward*.
 
 The main symmetry is that between the definitions of realizability and observability.
-If you exchange "abstract" and "concrete", their definitions become special cases
-of a common concept of [Returnability](Towers/Return.agda).
+If you exchange “abstract” and “concrete”, one becomes the other:
+both are special cases of a common concept of [Returnability](Towers/Return.agda).
 To exploit the symmetry, I introduce a vocabulary in terms of [Journey](Towers/Journey.agda),
 with a home computation, an away computation, a trip that crosses to the other side,
 a [return](Towers/Return.agda) back home, and a roundtrip
 with corresponding away and home transitions.
-If the general definitions are symmetrical, the use cases are not,
-and crossability is used with different parameters going down with realizability
-than coming back up with observability.
+Now, the general definitions are symmetrical, but the use cases are not:
+returnability is used with asymmetric parameters when going down with realizability
+compared to when coming back up with observability.
 
 The fact that *meaning always goes up* in practice means that you really want *all*
 your concrete transitions to somehow indirectly correspond
 to some abstract transition you can observe—or else the concrete transition *went wrong*:
 it goes into la-la land, or worse, yields wrong results, has harmful side-effects,
 or lets an Enemy control your machine.
-In categorical terms, all those down functors are *full*
+In categorical terms, the functor from the bridge down to the concrete computation is *full*
 (at least from realization points to observation points)—and
-even better if they are also faithful, or at least locally left-unique,
+it is even better if it is also faithful, or at least locally left-unique,
 i.e. there is only one clear interpretation to any concrete computation that you observe.
 
 The fact that *time always moves forward* means that there is no computational meaning
 to ever trying to go back in time. And in the skew case, time moves forward even as you
 try to observe or realize computations, so you can't even rely on stopping time.
 To cope with ever-present time lag, a very important concept throughout
-is that of *slack* (B.ob→D.obᵇₛ approves!)
-Slack is any transition, concrete or abstract as appropriate to the context,
-that is forward (time only goes forward) from the state (at the end of the transition)
-you want to realize (if abstract) or observe (if concrete), and is "simple" enough,
-where simple typically means no externally visible I/O and a short time limit
-(say a hundred microseconds after you add all slack at all layers).
+is that of *slack* (B.ob→D.obᵇₛ approves!).
+Slack is made of transitions that takes you forward from the state
+you want to realize (if abstract) or observe (if concrete) to a state where you can cross.
+Those transitions must satisfy a criterion of being “simple” enough:
+typically, no externally visible I/O, and a short time limit
+(say a hundred microseconds, after you add up all slack at all layers).
 
-In the "straight" case, you allow no *concrete* slack when realizing
+In the “straight” case, you allow no *concrete* slack when realizing
 and no *abstract* slack when observing, so that your safe points allow crossing both ways,
 providing synchronized semantics between your computations.
 By contrast, in the more general case of skew implementations,
 you embrace slack in all situations—*Always Be Computing, Definitely Ever Forward*.
-The advantage of skew computations is that they work well even when implementation layers
+The advantage of skew implementations is that they work well even when implementation layers
 remain slightly out of sync—which is particularly important for concurrent computations,
 but also just in the common situation that there are no aligned safe points across layers.
 
@@ -189,8 +184,8 @@ or computationally meaningless even if consistent.
 These theories and proofs are developed in Cubical Agda, a system that does not
 casually discard the proofs of theorems as irrelevant. And thanks to univalence,
 proofs of equivalence are not just certificates to hang on a wall, but
-tools to consistently transform entire programs, data structures and with them
-the proofs of their properties, which in turn are tools!
+tools to consistently transform entire programs and data structures,
+and with them the proofs of their properties, which in turn are tools!
 You don't have to painfully transport those structures by hand
 as you would (and could) without univalence.
 
@@ -216,7 +211,7 @@ Modulo minor bugs, I had the essentials of the theory of straight implementation
 their basic categorical variant in 2016, and an initial minimal formalization in 2019.
 But their much improved categorical formalization and the generalization to skew implementations
 were crucially made possible by AI technology in 2026, thanks to its ability
-to rapidly conduct experiments and refactor code, to search and digest extant literature.
+to rapidly conduct experiments and refactor code, and to search and digest extant literature.
 
 Clankers explore new ideas at blazing speed, with Agda keeping them consistent;
 experiments that would have taken days by hand now take minutes.
@@ -227,7 +222,7 @@ Ah, clankers will also misunderstand requirements, take shortcuts, insert their 
 and generate a lot of redundant nonsense—but with some persistence,
 I could eventually have them satisfy my desires and my sense of aesthetics.
 
-After a couple days of chaotic initial developments in search of the right definitions,
+After a couple of days of chaotic initial developments in search of the right definitions,
 it still took me many days and nights to refactor the theory and clean up the sloppy mess into
 a nicely factored set of constructions that satisfy me—there again with massive help
 from my AI assistants. It just takes time to identify computationally meaningful definitions,
@@ -236,8 +231,9 @@ and to organize them around enlightening explanations, all while
 aggressively pruning content that doesn't match that standard or isn't relevant or important enough.
 
 And so nearly all the code in this repository was written by AI.
-I have fully reviewed the core development files as of v2, but
-I have so far let my clankers loose on the Appendix, Examples and Experiments.
+I have fully reviewed the core development files as of v2;
+but I have so far let my clankers loose on the Appendix, Examples and Experiments,
+and have not reviewed those parts of the repository as closely.
 
 In the end, I am proud of the structure of the theory, its core constructions and their presentation.
 Even then, my attention is limited, and I may have overlooked problems
@@ -272,7 +268,7 @@ unpublished manuscript, 2017 ([PDF](http://fare.tunes.org/files/fci2017/fci.pdf)
 [BostonHaskell in 2016](https://youtu.be/heU8NyX5Hus)
 ([slides](http://fare.tunes.org/files/cs/fci-bh2016.pdf)),
 [Lisp NYC in 2017](https://www.meetup.com/LispNYC/events/237759785/)
-([slides](http://fare.tunes.org/files/cs/fci-ln2017.pdf) (no surviving archived video?)),
+([slides](http://fare.tunes.org/files/cs/fci-ln2017.pdf) (no archived video)),
 and at [LambdaConf 2018](https://youtu.be/fH51qhI3hq0)
 ([slides](http://fare.tunes.org/files/cs/fci-lc2018.pdf)).
 
