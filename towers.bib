@@ -247,13 +247,12 @@
   note={
     Section 2.1 defines forward and backward simulation as inclusions of
     behaviors, and Section 3.7 gives the diagrams used to prove the former.
-    A forward simulation is StrongRealizabilityForAllTransitions, except that
-    it compares visible effects instead of keeping a bridge run. A source step may
-    be matched by no target step only if a measure decreases, so that a source
-    program that runs forever keeps the target running. A backward
-    simulation is Observability without slack. If the target is deterministic,
-    the first implies the second. See CompCert2026 for the precise
-    hypotheses.}}
+    On the bridge of all pairs of runs with matching events, chosen forward
+    replies give StrongRealizabilityForAllTransitions. Chosen backward replies
+    give Observability without slack where the safety condition holds throughout.
+    A decreasing rank prevents an infinite execution on one side from being
+    matched by a finite one on the other. See Towers.Appendix.CompCert and
+    CompCert2026 for the hypotheses needed to change direction.}}
 
 @Article{Niefield2010,
   author={Susan Niefield},
@@ -568,7 +567,9 @@
     The theorem forward_to_backward_simulation requires a receptive
     source and a determinate target. When the target stops between two
     matching points, its relation f2b_match_states counts the steps that remain.
-    This is the counterpart of our slack. Backward simulations compose
+    Towers.Appendix.CompCert retains the original relation and finishes the
+    pending reply as observation slack, which may still emit an event.
+    Backward simulations compose
     if each step of the lowest layer emits at most one event. In Towers, straight
     observability composes if the lower layer is strongly realizable, and skew
     observability composes without any such hypothesis.
