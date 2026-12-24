@@ -3,26 +3,25 @@
 _Towers_ formalizes a theory of implementations and their composition in Cubical Agda.
 
 An implementation relates an "abstract" computation to a "concrete" one.
-Many logical properties of this relation may be used to ensure that the concrete one
-can indeed be used to compute answers and behaviors “as if”
-the abstract one had been computing “directly”. These properties can also be viewed
-as a runtime protocol to actually compute with these implementations.
+Many logical properties of this relation may be used to ensure that
+the concrete one can indeed be used to compute answers and behaviors
+“as if” the abstract one had been computing “directly”.
 
 As compared to previous approaches, my skew implementations:
 
-  - use two separate interfaces to cross from one computation to the other and back,
-    kept coherent by being part of a common bridge,
-  - compose by recording a common future of the intermediate computation,
+  - Use two separate interfaces to cross from one computation to the other and back,
+    kept coherent by being part of a common bridge, exploiting a lot of symmetries.
+  - Compose by recording a common future of the intermediate computation,
     without requiring either layer to be ahead of the other,
-  - and therefore do not require synchronized observation points where the semantics match.
+    and therefore *do not require synchronized observation points* where the semantics match.
+  - Demonstrate how these these properties can also be viewed as a runtime protocol
+    to actually compute with these implementations, using univalence.
 
-This theory builds on [Cubical with spans and comma categories](https://github.com/fare-patches/cubical/tree/spans).
-
-_CliffsNotes_: To compose A ← B₁ → M ← B₂ → C, Clanky tells me the magic trick was to use
+_CliffsNotes_: To compose A ← B₁ → M and M ← B₂ → C, Clanky tells me the magic trick was to use
   the comma category (B₁ × B₂) ↓ Δ_M as the new bridge (up to common torture of notation).
   You're welcome. (No, I can't speak Category Theory black speech, either).
 
-_AI Warning_: As of v2, GPT 6.3 Astra wrote almost all this code, in close interaction with me,
+_AI Disclosure_: As of v2, GPT 6.3 Astra wrote almost all this code, in close interaction with me,
   with additional reviews by Claude Opus 5.5 then 5.6.
   I have extensively reviewed the core and relentless had the AI
   simplify and refactor it to my specifications—but
@@ -54,7 +53,7 @@ a team of coordinated authors across all layers.
 I then introduce a notion of [skew implementation](Towers/Skew/Base.agda)
 that lifts the limits of the previous notion when composing implementations:
 instead of requiring aligned “safe points”, skew implementations support
-arbitrary “crossing points”, where each crossing may carry forward slack.
+arbitrary “crossing points”, where each crossing may carry forward *slack*.
 An interpretation can then be extracted from the composition of
 implementations developed by independent teams without coordination on safe points.
 The tradeoff is that the correspondence between the computations is not synchronous,
@@ -71,16 +70,56 @@ Also included are several examples, counter-examples (to plausible conjectures),
 and even some half-baked experiments that I haven't yet bothered to clean up.
 
 Many interesting properties of implementations are asymmetrical:
-in soundness properties like [Interpretability](Towers/Straight/Interpretability.agda),
-it is very important to distinguish
-which is the abstract computation that provides a specification,
-and which is the concrete one that must fulfill it.
 
-But many other interesting properties of implementations are symmetrical:
-you can exchange the roles of the abstract and concrete computations,
-if you also exchange realizability and observability.
-For these, I developed a vocabulary in terms of home computation, away computation,
-trips that cross to the other computation, and roundtrips that come back home.
+  - The main soundness properties are variants of
+    [Interpretability](Towers/Straight/Interpretability.agda),
+    so you may always recover abstract meaning
+    from all the computations you can observe that involve
+    *realizing* an abstract state into a concrete one, computing in the concrete,
+    then *observing* the resulting concrete state into an abstract one.
+
+  - Second, you need some variant of [Realizability](Towers/Straight/Realizability.agda)
+    so you may *realize* ("implement"), modulo some *slack* (simple enough forward computation),
+    any abstract transition of interest
+    (typically, only identities or simple transitions
+    from all the *states* that fit into your physical computer's memory)
+    into some concrete transition that you can then compute from.
+
+  - Then, you need some variant of [Observability](Towers/Straight/Observability.agda)
+    so you may *observe*, always modulo some *slack*,
+    any concrete transition of interest (typically, *all* the transitions from realized states
+    that you can run with the time and memory you have)
+    into abstract transition that you can then *interpret* as its meaning and/or result.
+    (Note that whereas interpretability is intrinsically asymmetric (meaning goes "up"),
+    the definitions of realizability and observability are largely
+    [symmetrical](Towers/Crossability.agda) between abstract and concrete,
+    though how you use them (what is of interest) isn't.
+    To exploit this symmetry, I developed a vocabulary in terms of
+    [journeys](Towers/Journey.agda), with
+    home computation, away computation, trips that cross to the other computation,
+    [returns](Towers/Return.agda), with
+    back home and roundtrips with equivalent away and home transitions.)
+
+  - Finally, you want some variant of [Liveness](Towers/Straight/Liveness.agda)
+    so you are guaranteed some form of *progress* from long-enough running concrete computations,
+    where the progress that matters is expressed in terms of the abstract transitions
+    "in the past" of the concrete states you pass through
+    (i.e. as if those states were in the future of realizations past the abstract transitions).
+
+A very important concept throughout is that of *slack*. B.ob→D.obᵇₛ approves!
+Slack is any transition, concrete or abstract as appropriate to the context,
+that is forward (time only goes forward) from the state (at the end of the transition)
+you want to realize (if abstract) or observe (if concrete), and is "simple" enough,
+where simple typically means some various I/O and a short time limit
+(say a hundred microseconds after you add all slack at all layers).
+In the "straight" case, you allow no *concrete* slack when realizing
+and no *abstract* slack when observing, so that your safe points allow crossing both ways,
+providing synchronized semantics between your computations.
+By contrast, in the more general case of skew implementations,
+you embrace slack in all situations—*Always Be Computing, Definitely Ever Forward*.
+The advantage of skew computations is that they work well even when implementation layers
+remain slightly out of sync—which is particularly important for concurrent computations,
+but also just in the common situation that there are no aligned safe points across layers.
 
 ### Witnesses and Metaprogramming
 
@@ -173,6 +212,8 @@ and at [LambdaConf 2018](https://youtu.be/fH51qhI3hq0)
 ([slides](http://fare.tunes.org/files/cs/fci-lc2018.pdf)).
 
 ## Checking the proofs
+
+This theory builds on [Cubical, with spans and comma categories](https://github.com/fare-patches/cubical/tree/spans).
 
 ### From a fresh checkout
 
