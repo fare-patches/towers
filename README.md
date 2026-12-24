@@ -10,7 +10,7 @@ the concrete one can indeed be used to compute answers and behaviors
 As compared to previous approaches, my skew implementations:
 
   - Use two separate interfaces to cross from one computation to the other and back,
-    kept coherent by being part of a common bridge, exploiting a lot of symmetries.
+    kept coherent by being part of a common bridge exploiting a lot of symmetries.
   - Compose by recording a common future of the intermediate computation,
     without requiring either layer to be ahead of the other,
     and therefore *do not require synchronized observation points* where the semantics match.
@@ -19,13 +19,12 @@ As compared to previous approaches, my skew implementations:
 
 _CliffsNotes_: To compose A ← B₁ → M and M ← B₂ → C, Clanky tells me the magic trick was to use
   the comma category (B₁ × B₂) ↓ Δ_M as the new bridge (up to common torture of notation).
-  You're welcome. (No, I can't speak Category Theory black speech, either).
+  You're welcome. (No, I can't speak Category Theory black speech, either.)
 
 _AI Disclosure_: As of v2, GPT 6.3 Astra wrote almost all this code, in close interaction with me,
   with additional reviews by Claude Opus 5.5 then 5.6.
-  I have extensively reviewed the core and relentlessly had the AI
-  simplify and refactor it to my specifications—but
-  I didn't give the same scrutiny to the Appendix, Examples and Experiments.
+  I have extensively reviewed the core code and relentlessly had the AI
+  simplify and refactor it to my specifications.
   See [Making of](#making-of).
 
 ## Overview
@@ -38,6 +37,9 @@ and whose morphisms are the valid transitions between those states.
 An implementation is a correspondence between an abstract computation $A$
 and a concrete computation $C$ that preserves the structure of those states and transitions.
 But what kind of correspondence?
+
+The approach generalizes previous formalisms such as that of CompCert,
+correspondences between labelled transition, refinements, and many more.
 
 ### Straight Implementations and Skew Implementations
 
@@ -61,6 +63,24 @@ and so in exchange for being able to adequately reason about
 unsynchronized implementations of programs (and especially concurrent programs),
 the reflective API for manipulating programs is both weaker and more complex.
 
+In either case, I model the semantic correspondence between the two as
+a span whose apex is a computation I call the *bridge*. In other words,
+there are two functors from the bridge computation, one up to the abstract computation,
+and one down to the concrete computation.
+Functor means that they are total mappings from state to state and transition to transition
+that preserve the composition structure of transitions including identity transitions.
+
+For straight implementations, composing implementations is regular span composition.
+Semantics between computations is matched synchronously at *safe points*
+that simultaneously enable the realization of abstract states into concrete ones
+and their observation back.
+
+For skew compositions, I introduce a notion of *slack*, small forward transitions allowing
+for the semantic correspondence to be asynchronous.
+I then have distinct subsets of the bridge for the realization and observation of computations,
+i.e. no more instantaneous safe points, but realization points and observation points
+each time with forward slack.
+
 ### Properties of Implementations
 
 Together with implementations and their interpretation,
@@ -71,28 +91,34 @@ and even some half-baked experiments that I haven't yet bothered to clean up.
 
 Many interesting properties of implementations are asymmetrical:
 
-  - The main soundness properties are variants of
-    [Interpretability](Towers/Straight/Interpretability.agda),
+  - The main soundness properties are variants of Interpretability
+    ([straight](Towers/Straight/Interpretability.agda) or [skew](Towers/Skew/Interpretability.agda))
     so you may always recover abstract meaning
     from all the computations you can observe that involve
     *realizing* an abstract state into a concrete one, computing in the concrete,
     then *observing* the resulting concrete state into an abstract one.
 
-  - Second, you need some variant of [Realizability](Towers/Straight/Realizability.agda)
-    so you may *realize* ("implement"), modulo some *slack* (simple enough forward computation),
+  - Second, you need some variant of Realizability
+    ([straight](Towers/Straight/Realizability.agda) or [skew](Towers/Skew/Base.agda)),
+    or at least RealizationReachability, so you may *realize* ("implement"),
+    modulo some *slack* (simple enough forward computation),
     any abstract transition of interest
     (typically, only identities or simple transitions
     from all the *states* that fit into your physical computer's memory)
     into some concrete transition that you can then compute from.
 
-  - Then, you need some variant of [Observability](Towers/Straight/Observability.agda)
+  - Then, you need some variant of Observability
+    ([straight](Towers/Straight/Observability.agda) or [skew](Towers/Skew/Base.agda)),
+    and not merely ObservationReachability,
     so you may *observe*, always modulo some *slack*,
     any concrete transition of interest (typically, *all* the transitions from realized states
     that you can run with the time and memory you have)
-    into abstract transition that you can then *interpret* as its meaning and/or result.
+    into an abstract transition that you can then *interpret* as its meaning and/or result.
 
-  - Finally, you want some variant of [Liveness](Towers/Straight/Liveness.agda)
-    so you are guaranteed some form of *progress* from long-enough running concrete computations,
+  - Finally, you want some variant of Liveness
+    ([straight](Towers/Straight/Liveness.agda) or [skew](Towers/Skew/Liveness.agda))
+    so you are guaranteed some form of *progress*
+    from long-enough running concrete computations (in the simple case: infinite)
     where the progress that matters is expressed in terms of the abstract transitions
     "in the past" of the concrete states you pass through
     (i.e. as if those states were in the future of realizations past the abstract transitions).
@@ -102,13 +128,13 @@ Many interesting properties of implementations are asymmetrical:
 To understand the theory of implementation,
 it helps to be aware of one symmetry and two asymmetries:
 A symmetry of some definitions with respect to exchanging abstract and concrete,
-and the two dyssymmetries that *meaning always goes up*, while *times always moves forward*.
+and the two asymmetries that *meaning always goes up*, while *time always moves forward*.
 
 The main symmetry is that between the definitions of realizability and observability.
 If you exchange "abstract" and "concrete", their definitions become special cases
-of a common concept of [symmetrical](Towers/Crossability.agda).
+of a common concept of [symmetrical](Towers/Return.agda).
 To exploit the symmetry, I introduce a vocabulary in terms of [Journey](Towers/Journey.agda),
-with a home computation, an away computation, a trip that cross to the other side,
+with a home computation, an away computation, a trip that crosses to the other side,
 a [return](Towers/Return.agda) back home, and a roundtrip
 with equivalent away and home transitions.
 If the general definitions are symmetrical, the use cases are not,
@@ -120,9 +146,9 @@ your concrete transitions to somehow indirectly correspond
 to some abstract transition you can observe—or else the concrete transition *went wrong*:
 it goes into la-la land, or worse, yields wrong results, has harmful side-effects,
 or lets an Enemy control your machine.
-In categorical terms, all those down functors are *full*—and even better if they are also
-faithful, or at least locally left-unique, i.e. there is only one clear interpretation
-to any concrete computation that you observe.
+In categorical terms, all those down functors are *full* (at least on subsets that matter)—and
+even better if they are also faithful, or at least locally left-unique,
+i.e. there is only one clear interpretation to any concrete computation that you observe.
 
 The fact that *time always moves forward* means that there is no computational meaning
 to ever trying to go back in time. And in the skew case, time moves forward even as you
@@ -132,7 +158,7 @@ is that of *slack* (B.ob→D.obᵇₛ approves!)
 Slack is any transition, concrete or abstract as appropriate to the context,
 that is forward (time only goes forward) from the state (at the end of the transition)
 you want to realize (if abstract) or observe (if concrete), and is "simple" enough,
-where simple typically means some various I/O and a short time limit
+where simple typically means no externally visible I/O and a short time limit
 (say a hundred microseconds after you add all slack at all layers).
 
 In the "straight" case, you allow no *concrete* slack when realizing
@@ -159,6 +185,8 @@ casually discard the proofs of theorems as irrelevant. And thanks to univalence,
 proofs of equivalence are not just certificates to hang on a wall, but
 tools to consistently transform entire programs, data structures and with them
 the proofs of their properties, which in turn are tools!
+You don't have to painfully extract that computational content by hand
+as you would (and could) without univalence.
 
 Implementations developed and proven correct in this style could then have
 the proofs of their correctness used to automatically derive the code to
@@ -203,7 +231,7 @@ aggressively pruning content that doesn't match that standard or isn't relevant 
 
 And so nearly all the code in this repository was written by AI.
 I have fully reviewed the core development files as of v2, but
-I have so far left my clankers loose on the Appendix, Examples and Experiments.
+I have so far let my clankers loose on the Appendix, Examples and Experiments.
 
 In the end, I am proud of the structure of the theory, its core constructions and their presentation.
 Even then, my attention is limited, and I may have overlooked problems
