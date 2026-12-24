@@ -53,6 +53,39 @@
 
 ## Questions to revisit
 
+- [ ] Formalize how the simulations of CompCert relate to realizability
+  and observability. See Leroy2009Backend and CompCert2026 in
+  [towers.bib](towers.bib). [Simulation](Towers/Appendix/Simulation.agda)
+  already compares whole runs. What's missing is Leroy's notion of a
+  single step, his measure against stuttering, and the way he derives one
+  direction from the other. Keep it in the Appendix. Work in this order,
+  and stop when it no longer teaches us anything:
+  1. Generate a computation from single steps, each emitting a
+     list of events. Take as bridge runs all the pairs of runs with
+     the same events between matching states. Prove that matching each
+     source step yields `StrongRealizabilityForAllTransitions`.
+  2. Require a well-founded measure to decrease whenever we match a
+     source step with no target step. Prove that a productive source
+     execution then forces progress in the target. This should be
+     `Liveness` of the converse bridge.
+  3. Do the same for each target step. We should obtain `Observability`
+     without slack, and `Liveness` in the usual direction.
+  4. Derive observability from realizability when the target has no choice.
+     Suppose that of two target runs from the same state, one always
+     extends the other. Realize source steps until the result
+     extends the run we interrupted. What remains of it is our slack.
+     When must such a realization exist? It takes a source program that
+     hasn't halted, and the measure above. What if it has halted?
+     Compare the resulting bridge with `withSlack` for the converse bridge.
+  5. Let the target receive inputs. Two of its runs may then differ, but only
+     in what they receive. Leroy requires that the source accept any input
+     the target may receive. Is that enough for us? Exhibit a scheduler,
+     whose choices emit no event, for which step 4 fails.
+  6. CompCert only makes promises about source programs that cannot
+     go wrong. Can we model undefined behavior without
+     changing our definitions, or must our properties be restricted
+     to some abstract states?
+
 - [ ] [EarliestObservation](Towers/Appendix/EarliestObservation.agda)
   compares the chosen advance with every way to reach an observation
   point. What survives if we compare only advances that pass the test?

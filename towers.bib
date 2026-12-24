@@ -231,6 +231,30 @@
     treated there uses a different second transformation, from the
     composite to the prescribed advance.}}
 
+@Article{Leroy2009Backend,
+  author={Xavier Leroy},
+  title={A Formally Verified Compiler Back-end},
+  journal={Journal of Automated Reasoning},
+  volume={43},
+  number={4},
+  pages={363--446},
+  year={2009},
+  month=dec,
+  doi={10.1007/s10817-009-9155-4},
+  eprint={0902.2137},
+  archivePrefix={arXiv},
+  url={https://xavierleroy.org/publi/compcert-backend.pdf},
+  note={
+    Section 2.1 defines forward and backward simulation as inclusions of
+    behaviors, and Section 3.7 gives the diagrams used to prove the former.
+    A forward simulation is StrongRealizabilityForAllTransitions, except that
+    it compares visible effects instead of keeping a bridge run. A source step may
+    be matched by no target step only if a measure decreases, so that a source
+    program that runs forever keeps the target running. A backward
+    simulation is Observability without slack. If the target is deterministic,
+    the first implies the second. See CompCert2026 for the precise
+    hypotheses.}}
+
 @Article{Niefield2010,
   author={Susan Niefield},
   title={Lax Presheaves and Exponentiability},
@@ -532,6 +556,25 @@
     Theorem 6.1.4 proves lax functoriality for quantales. It does not
     establish that a choice of crossing satisfying a given slack budget
     can be recovered from the profunctor.}}
+
+@Misc{CompCert2026,
+  author={{Inria and AbsInt}},
+  title={The {CompCert} Verified Compiler: Commented {Coq} Development, Version 3.18, Module {Smallstep}},
+  year={2026},
+  month=aug,
+  url={https://compcert.org/doc/html/compcert.common.Smallstep.html},
+  note={
+    Mechanizes the simulations of Leroy2009Backend, one step at a time.
+    The theorem forward_to_backward_simulation requires a receptive
+    source and a determinate target. When the target stops between two
+    matching points, its relation f2b_match_states counts the steps that remain.
+    This is the counterpart of our slack. Backward simulations compose
+    if each step of the lowest layer emits at most one event. In Towers, straight
+    observability composes if the lower layer is strongly realizable, and skew
+    observability composes without any such hypothesis.
+    Beware that in the literature on data refinement, a backward simulation
+    is something else: it starts from the end of a transition and
+    looks for a matching start.}}
 
 @Misc{Rideau2026Creators,
   author={François-René Rideau},
