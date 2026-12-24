@@ -14,7 +14,7 @@ As compared to previous approaches, my skew implementations:
   - Compose by recording a common future of the intermediate computation,
     without requiring either layer to be ahead of the other,
     and therefore *do not require synchronized observation points* where the semantics match.
-  - Demonstrate how these these properties can also be viewed as a runtime protocol
+  - Demonstrate how these properties can also be viewed as a runtime protocol
     to actually compute with these implementations, using univalence.
 
 _CliffsNotes_: To compose A ← B₁ → M and M ← B₂ → C, Clanky tells me the magic trick was to use
@@ -23,7 +23,7 @@ _CliffsNotes_: To compose A ← B₁ → M and M ← B₂ → C, Clanky tells me
 
 _AI Disclosure_: As of v2, GPT 6.3 Astra wrote almost all this code, in close interaction with me,
   with additional reviews by Claude Opus 5.5 then 5.6.
-  I have extensively reviewed the core and relentless had the AI
+  I have extensively reviewed the core and relentlessly had the AI
   simplify and refactor it to my specifications—but
   I didn't give the same scrutiny to the Appendix, Examples and Experiments.
   See [Making of](#making-of).
