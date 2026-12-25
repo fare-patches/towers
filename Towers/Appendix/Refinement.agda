@@ -1,9 +1,9 @@
 {-
   History lets us extend an account after each step, however the
   machine continues. With prophecy we can explain a finished run
-  by working backwards.
-  The second procedure cannot in general answer a debugger or
-  migrate a running program at the instant of interruption.
+  by working backwards. A debugger or a migration may need an
+  answer sooner. WithHistory lets us keep the past across calls
+  and wait only until the prediction is settled.
 
   The bridge is the machine with auxiliary state. Its concrete leg
   forgets that state. Its abstract leg gives the refinement mapping.
@@ -194,10 +194,10 @@ module Prophecy {E : Type₀} {A : Computation} (C : Semantics E)
   atEnd single {c} e (y , p) = J (λ d q → (i : C.Step c d) →
     Back (pcons i pnil) (y , q)) (single y) p e
 
-  -- Keep only boundaries where the concrete state fixes the auxiliary
-  -- state. A backward explanation must then agree with the commitment
-  -- made at departure. Merely learning the answer later would not
-  -- justify revising that earlier commitment.
+  -- Keep only boundaries where the state below fixes the prediction.
+  -- This state may include history (see WithHistory below). A backward
+  -- explanation must then agree with the commitment made at departure.
+  -- Learning the answer later cannot justify revising that commitment.
   module Waiting {X : Type₀} (at : X → B.ob) where
     open import Cubical.Categories.Span.Map using (module InducedSpan)
     open import Towers.Straight.Return using (CrossingPointReachability)
@@ -226,6 +226,57 @@ module Prophecy {E : Type₀} {A : Computation} (C : Semantics E)
       let y , k , ok = reach x g
           h , eq = explain step fixed x y (ccat g k)
       in y , h , k , ok , eq
+
+-- B → H forgets the prediction. H → C forgets the history. At a
+-- safe point, knowing H must settle the prediction, but knowing C
+-- need not settle the history. We keep the same safe points X and
+-- postcompose their concrete leg, avoiding a second copy of H.
+module WithHistory {E : Type₀} {A : Computation} (H C : Semantics E)
+                   (I : Bridge A (Semantics.runs H))
+                   {X : Type₀} (at : X → Bridge.B.ob I)
+                   (forget : Functor (Semantics.runs H) (Semantics.runs C)) where
+  open import Towers.Test using (Test)
+  open import Towers.Straight.Return using (CrossingPointReachability)
+  open Functor
+  module H = Semantics H
+  module C = Semantics C
+  module P = Prophecy H I
+  module W = P.Waiting at
+  module U = Bridge W.bridge
+  module Past = History C (converseSpan (mapping forget))
+
+  bridge : Bridge A C.runs
+  bridge = span U.B U.abstractLeg (forget ∘F U.concreteLeg)
+
+  -- Forgetting the history must preserve the events we report.
+  sound : (events : ∀ {a b} → A [ a , b ] → Cubical.Data.List.List E) →
+    PreservesEffects I events H.trace → Sound H C (converseSpan (mapping forget)) →
+    PreservesEffects bridge events C.trace
+  sound events above below {x} {y} h =
+    above {at x} {at y} h ∙ below (U.concreteTransition {x} {y} h)
+
+  -- Charge only the projected continuation to the concrete budget.
+  projected : Test C.runs → Test H.runs
+  projected S k = S (forget .F-hom k)
+
+  -- First lift the actual concrete prefix from the remembered state.
+  -- Observe that history run, then project just its extra work.
+  observe : Past.Chosen → (S : Test C.runs) →
+    Observability W.bridge (projected S) → Observability bridge S
+  observe remember S obs x g with remember (U.concreteState x) g tt*
+  ... | z , f , _ , p , q with obs x f
+  ... | y , h , k , ok , eq =
+    subst (λ (r : Σ C.State (C.Run (Bridge.concreteState bridge x))) →
+      Trip bridge S x (r .snd)) (λ i → p i , q i)
+      (y , h , forget .F-hom k , ok , cong (forget .F-hom) eq ∙ forget .F-seq f k)
+
+  -- Only the upper projection needs fixed fibers. Reachability too
+  -- is relative to the history we actually retained.
+  wait : Past.StepLifts → P.StepLifts → W.Fixed → (S : Test C.runs) →
+    CrossingPointReachability W.bridge (projected S) → Observability bridge S
+  wait history prophecy fixed S reach =
+    observe (DeltaLens.realize (Past.lens history)) S
+      (W.wait prophecy fixed (projected S) reach)
 
 -- Remember the whole past, even when two different runs end at the
 -- same state. A transition between histories is their unique suffix.

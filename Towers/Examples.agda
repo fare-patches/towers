@@ -27,6 +27,8 @@ import Towers.Examples.SkewInterpretability
 
 -- Counting up can simulate a digit chosen in advance if we can wait.
 import Towers.Examples.Prophecy
+-- Discharge a prediction while retaining the reply the machine forgot.
+import Towers.Examples.RememberedReply
 -- A later read can refute either ordering of two overlapping writes.
 import Towers.Examples.OverlappingWrites
 

@@ -121,8 +121,9 @@
   pointwise legality from a choice that survives either read.
 
 - [x] **Refinement mappings.** [History and finite prophecy](Towers/Appendix/Refinement.agda)
-  lift in opposite directions. Waiting works at boundaries that fix the
-  auxiliary state. [The counter](Towers/Examples/Prophecy.agda) separates
+  lift in opposite directions. At safe points we can discharge a prediction
+  and [retain history](Towers/Examples/RememberedReply.agda).
+  [The counter](Towers/Examples/Prophecy.agda) separates
   bounded, arbitrarily long and infinite waits. Compare Abadi1991,
   Lynch1995, Golab2011 and Attiya2019 in [towers.bib](towers.bib).
 

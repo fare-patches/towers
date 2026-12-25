@@ -54,10 +54,15 @@ and [refinement mappings for finite runs](Towers/Appendix/Refinement.agda).
 A bridge can record auxiliary variables. The concrete leg forgets them
 and the abstract leg explains the augmented run. History lets us extend
 the explanation one step at a time. Prophecy lets us work backwards
-from a represented endpoint. If the concrete state fixes the auxiliary
-state at the boundaries, we can wait and explain the actual interval
-once we reach the next boundary. [Counting up to a digit](Towers/Examples/Prophecy.agda)
-shows why it matters who controls the wait. [Two overlapping writes](Towers/Examples/OverlappingWrites.agda)
+from a represented endpoint.
+
+We can keep history across safe points and wait for the prediction
+to be settled. It suffices that the concrete state **together with the
+retained history** determine the prediction at each safe point.
+For example, an observer can [remember a reply](Towers/Examples/RememberedReply.agda)
+after the machine has gone idle and forgotten it.
+[Counting up to a digit](Towers/Examples/Prophecy.agda) shows why it matters
+who controls the wait. [Two overlapping writes](Towers/Examples/OverlappingWrites.agda)
 show why an explanation of each prefix may fail to extend.
 
 ### Straight Implementations and Skew Implementations
