@@ -58,28 +58,29 @@ safe points in $C$ yield a synchronous interpretation of its structure into that
 Straight implementations are great for reasoning about simple compilers and interpreters.
 For straight implementations, composing implementations is regular span composition.
 But when composing implementations, composite safe points are
-those safe points of the upper layer that coincide with safe points of the lower ones.
+those safe points of the upper layer that coincide with safe points of the lower layer.
 Now, you can always interpret transitions between composite safe points—but
-what good is that if in general you [may never reach one](Towers/Examples/Parity.agda)?
+what good is that if in general you may never reach one
+(as in this [example](Towers/Examples/Parity.agda))?
 Aligning those safe points might require a single author, or
 a team of coordinated authors across all layers.
 
 I then introduce a notion of [skew implementation](Towers/Skew/Base.agda)
 that lifts the limits of the previous notion when composing implementations,
-by allowing *slack* between “crossing points”, rather than alignment of “safe points”:
-bridges account for small forward transitions from a state to the next crossing point,
+by allowing *slack* between “crossing points” (that allow crossing in one direction only)
+rather than alignment of “safe points”
+(that allow crossing in either direction without advancing either computation).
+Bridges account for small forward transitions from a state to a nearby crossing point,
 across each layer of a composite implementation,
 making their semantic correspondence asynchronous
 (in categorical terms, they are pullbacks of comma categories (gesundheit)).
-Slack accounts for delay in realization and observation,
-relating the layers' views of the intermediate computation
-by their common possible futures rather than a common present.
+Embracing such delay in realization and observation, the layers of computations
+are thus related by their common possible futures rather than a common present.
 An interpretation can then be extracted from the composition of
 implementations developed by independent teams without coordination on safe points.
 The tradeoff is that in exchange for being able to adequately reason about
 unsynchronized implementations of programs (and especially concurrent programs),
 the reflective API for manipulating programs is both weaker and more complex.
-
 
 ### Properties of Implementations
 
@@ -98,14 +99,15 @@ You will want four kinds of properties:
 
   - Second, you need some variant of Realizability
     ([straight](Towers/Straight/Realizability.agda) or [skew](Towers/Skew/Base.agda)),
-    or at least [RealizationReachability](Towers/Skew/Base.agda),
     so you may *realize* (“implement”),
     modulo some *slack* (simple enough forward computation),
     any abstract transition of interest
     (typically, simple transitions from all the *states*
     that fit into your physical computer's memory),
-    or at least any relevant state (in the case of mere reachability)
     so as to reach some concrete state that you can then compute from.
+    You may require only [RealizationReachability](Towers/Skew/Base.agda)
+    if you can start a new concrete computation every time,
+    without having to care to keep maintaining an existing one.
 
   - Then, you need some variant of Observability
     ([straight](Towers/Straight/Observability.agda) or [skew](Towers/Skew/Base.agda)),
@@ -117,9 +119,8 @@ You will want four kinds of properties:
   - Finally, you probably want some variant of Liveness
     ([straight](Towers/Straight/Liveness.agda) or [skew](Towers/Skew/Liveness.agda))
     so you are guaranteed some form of *progress*
-    from long enough running concrete computations
-    (in the unbounded case, indefinitely productive),
-    where the progress that matters is expressed in terms of the abstract transitions
+    from concrete computations that run long enough (in vanilla Liveness, indefinitely).
+    Here the progress that matters is expressed in terms of abstract transitions
     “in the past” of the concrete states you pass through
     (i.e. as if those states were in the future of realizations past the abstract transitions).
 
@@ -149,14 +150,15 @@ or lets an Enemy control your machine.
 In categorical terms, the functor from the bridge down to the concrete computation is *full*
 (at least from realization points to observation points)—and
 it is even better if it is also faithful, or at least locally left-unique,
-i.e. there is only one clear interpretation to any concrete computation that you observe.
+i.e. there is only one clear interpretation to any concrete computation that you observe
+given the initial and final crossing points.
 
 The fact that *time always moves forward* means that there is no computational meaning
 to ever trying to go back in time. And in the skew case, time moves forward even as you
 try to observe or realize computations, so you can't even rely on stopping time.
 To cope with ever-present time lag, a very important concept throughout
 is that of *slack* (B.ob→D.obᵇₛ approves!).
-Slack is made of transitions that takes you forward from the state
+Slack is made of transitions that take you forward from the state
 you want to realize (if abstract) or observe (if concrete) to a state where you can cross.
 Those transitions must satisfy a criterion of being “simple” enough:
 typically, no externally visible I/O, and a short time limit
