@@ -311,10 +311,10 @@ module _ {ℓ} {Index : Type ℓ} where
         PathP (λ t → C i [ p t , q t ]) (Part.concreteTransition i h) f
 
     -- Exact control of each component suffices for exact control of the product.
-    stronglyRealizable : (P : (i : Index) → Test (A i)) (Q : (i : Index) → Test (C i)) →
+    strongRealizability : (P : (i : Index) → Test (A i)) (Q : (i : Index) → Test (C i)) →
       ((i : Index) → StrongRealizability (I i) (P i) (Q i)) →
       StrongRealizability (independent I) (pointwise A P) (pointwise C Q)
-    stronglyRealizable P Q lifts x h sh =
+    strongRealizability P Q lifts x h sh =
       let r = λ (i : Index) → lifts i (x i) (h i) (sh i) in
       (λ i → r i .fst) , (λ i → r i .snd .fst) ,
       (λ i → r i .snd .snd .fst) ,

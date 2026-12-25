@@ -141,62 +141,62 @@ module _ {ℓ} where
 
     -- Convert a bound on measured work to a step count when every
     -- segment of n + 1 steps exceeds the measurement threshold t.
-    measured→counted :
+    measuredStrongLiveness→boundedStrongLiveness :
       (P : Progress A ℓ) (μ : ProgressMeasure C) (t : ℕ)
       (S : Test C) (n : ℕ) →
       (∀ {x y} {f : C [ x , y ]} → Count.Segment C S x (suc n) f →
         suc t ≤ measure μ f) →
       MeasuredStrongLiveness P μ t S → BoundedStrongLiveness P S n
     -- Use long to certify the measurement of the supplied segment s.
-    measured→counted P μ t S n long hit x s = hit x s (long s)
+    measuredStrongLiveness→boundedStrongLiveness P μ t S n long hit x s = hit x s (long s)
 
     -- A productive family supplies as many steps as the bound requests.
-    boundedStep→step : (P : Test A) (S : Test C) (n : ℕ) →
+    boundedStrongStepLiveness→strongStepLiveness : (P : Test A) (S : Test C) (n : ℕ) →
       BoundedStrongStepLiveness P S n → StrongStepLiveness P S
     -- Take n + 1 steps. Use incl to recover membership in T at
     -- whichever boundary b selects.
-    boundedStep→step P S n b x T i more
+    boundedStrongStepLiveness→strongStepLiveness P S n b x T i more
       with productivePrefix C S (concreteState (depart x)) T i more (suc n)
     ... | y , f , s , tf , incl with b x s
     ... | z , g , at , pg = z , g , incl at , pg
 
     -- Ask the productive family for n + 1 steps and keep the boundary
     -- where the bounded guarantee supplies abstract progress.
-    boundedStrongLive→strongLive :
+    boundedStrongLiveness→strongLiveness :
       (P : Progress A ℓ) (S : Test C) (n : ℕ) →
       BoundedStrongLiveness P S n → StrongLiveness P S
-    -- Use boundedStep→step with abstract progress as the goal.
-    boundedStrongLive→strongLive P = boundedStep→step (isProgress P)
+    -- Use boundedStrongStepLiveness→strongStepLiveness with abstract progress as the goal.
+    boundedStrongLiveness→strongLiveness P = boundedStrongStepLiveness→strongStepLiveness (isProgress P)
 
     -- If the requested abstract step always makes progress, the same
     -- concrete bound and the same boundary witness that progress.
-    boundedStep→boundedStrongLive :
+    boundedStrongStepLiveness→boundedStrongLiveness :
       (a : Test A) (c : Test C) (P : Progress A ℓ) (n : ℕ) →
       (∀ {x y} (f : A [ x , y ]) → a f → isProgress P f) →
       BoundedStrongStepLiveness a c n → BoundedStrongLiveness P c n
     -- Apply advances to the abstract image of the returned run f.
-    boundedStep→boundedStrongLive a c P n advances b r s =
+    boundedStrongStepLiveness→boundedStrongLiveness a c P n advances b r s =
       let y , f , t , p = b r s in y , f , t , advances (abstractTransition f) p
 
     -- A bound in Q suffices for liveness under S if continued S-progress
     -- eventually meets Q.
-    boundedLive→live : (P : Progress A ℓ) (Q S : Progress C ℓ) →
+    boundedLivenessAndLongEnough→liveness : (P : Progress A ℓ) (Q S : Progress C ℓ) →
       BoundedLiveness P Q →
       LongEnough C S Q → Liveness P S
     -- LongEnough supplies a concrete prefix meeting Q. Apply the bound
     -- to that prefix and keep the slack after abstract progress.
-    boundedLive→live P Q S live enough x T root more
+    boundedLivenessAndLongEnough→liveness P Q S live enough x T root more
       with enough (concreteState (depart x)) T root more
     ... | z , f , tf , q with live x f q
     ... | y , g , e , eq , pg = y , g , (z , f , e , tf , eq) , pg
 
     -- When Q itself defines concrete progress, the first progressing
     -- step already meets the bound.
-    stepBound→live : (P : Progress A ℓ) (Q : Progress C ℓ) →
+    boundedLiveness→liveness : (P : Progress A ℓ) (Q : Progress C ℓ) →
       BoundedLiveness P Q → Liveness P Q
-    -- Use boundedLive→live with the same test in both roles.
-    stepBound→live P Q live =
-      boundedLive→live P Q Q live enough
+    -- Use boundedLivenessAndLongEnough→liveness with the same test in both roles.
+    boundedLiveness→liveness P Q live =
+      boundedLivenessAndLongEnough→liveness P Q Q live enough
       where
       -- One Q-step suffices to reach Q.
       enough : LongEnough C Q Q

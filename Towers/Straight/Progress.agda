@@ -1,7 +1,7 @@
 {-
   At a straight safe point we can resume where we observed.
-  If the run so far has accomplished nothing and the abstract
-  computation still has work to do, we can realize progress
+  If the abstract computation still has work to do there,
+  ProgressRealizability lets us realize some of that progress
   from that very point.
 
   Both directions of crossing use the same safe points. A halt
@@ -36,12 +36,12 @@ module _ {ℓ} where
 
     -- With observability, the empty-prefix guarantee suffices if the
     -- abstract computation cannot lose the ability to run without progress.
-    observableProgressRealizable→runningPreservation : {isSimple : Test C} →
+    observabilityAndProgressRealizability→runningPreservation : {isSimple : Test C} →
       Observability I isSimple → RunningUntilProgress →
       ProgressRealizability → RunningPreservation
     -- Observe the prefix. Either the trip already made progress or
     -- we can append the advance supplied by adv.
-    observableProgressRealizable→runningPreservation recov keep adv x pa f
+    observabilityAndProgressRealizability→runningPreservation recov keep adv x pa f
       with recov x f
     ... | y , u , g , _ , e with keep x y u pa
     ... | inl done = (y , u , g , tt* , e) , done

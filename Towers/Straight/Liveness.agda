@@ -98,7 +98,7 @@ module _ {ℓ} (C : Computation {ℓ}) where
   -- The identity is live for any shared notion of progress Q.
   livenessId : (Q : Progress C ℓ) → Liveness (idImpl C) Q Q
   -- One progressing concrete step meets the identity bound.
-  livenessId Q = stepBound→live (idImpl C) Q Q (boundedLivenessId Q)
+  livenessId Q = boundedLiveness→liveness (idImpl C) Q Q (boundedLivenessId Q)
 
   -- Every goal keeps its own bound.
   uniformLivenessId : (Q : ℕ → Progress C ℓ) →

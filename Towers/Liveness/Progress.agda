@@ -129,7 +129,9 @@ module ImplementationProgress {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
   -- At a given bridge state, if the concrete computation can make progress,
   -- the abstract computation must also be able to make progress. In particular,
   -- after an abstract halt only concrete stuttering is possible.
-  -- HaltedPreservation alone would give us no abstract move to take.
+  -- At a realization point, given possible concrete progress,
+  -- HaltedPreservation only tells us that the abstract computation
+  -- cannot have halted. It gives us no abstract transition to take.
   --
   -- Unlike RunningPreservation, this compares the two states at
   -- a single point. We needn't extend an arbitrary concrete run
@@ -171,9 +173,9 @@ module _ {ℓ} where
 
     -- If we can still make abstract progress after any concrete prefix,
     -- we can exhibit a bridge run making that progress from the start.
-    runningPreservation→progressRealizable : RunningPreservation → ProgressRealizability
+    runningPreservation→progressRealizability : RunningPreservation → ProgressRealizability
     -- Choose the empty prefix. The returned trip supplies the run.
-    runningPreservation→progressRealizable keep x running with keep x running (Category.id C)
+    runningPreservation→progressRealizability keep x running with keep x running (Category.id C)
     ... | (y , u , _) , p = y , u , p
 
 -- Halting is local to a crossing. A halted computation can still

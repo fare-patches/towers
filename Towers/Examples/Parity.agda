@@ -90,12 +90,12 @@ private
   -- Continued intermediate progress eventually gives abstract progress.
   upperLive : Liveness upper P Q
   -- Use the two-tick bound at the first intermediate advance.
-  upperLive = stepBound→live upper P Q hi
+  upperLive = boundedLiveness→liveness upper P Q hi
 
   -- Continued concrete progress eventually gives intermediate progress.
   lowerLive : Liveness lower Q R
   -- Every concrete step meeting R already meets Q.
-  lowerLive = stepBound→live lower Q R lo
+  lowerLive = boundedLiveness→liveness lower Q R lo
 
   -- Every tick has an even tick at or ahead of it.
   evenAtLeast : (n : ℕ) → Σ[ k ∈ ℕ ] Even k × (n ≤ k)

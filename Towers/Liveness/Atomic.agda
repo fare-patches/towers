@@ -37,13 +37,13 @@ module AtomicFrom {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
 
   -- Liveness at step boundaries suffices for ordinary liveness when
   -- every progressing run exposes a first step.
-  strong→live : (P : Progress A ℓ) (Q : Progress C ℓ) (step : Test C) →
+  strongLiveness→liveness : (P : Progress A ℓ) (Q : Progress C ℓ) (step : Test C) →
     StartsWithStep C step Q → StrongLiveness P step → Liveness P Q
   -- To expose the next atomic boundary, append fresh progress to
   -- the outstanding work. Split off one step and retain the suffix.
   -- An abstract accomplishment at that boundary is also an answer
   -- for the original run, with the suffix as concrete slack.
-  strong→live P Q step split strong r T root more =
+  strongLiveness→liveness P Q step split strong r T root more =
     strong r (PrefixOf C x T) initial next
     where
     x = concreteState (depart r)

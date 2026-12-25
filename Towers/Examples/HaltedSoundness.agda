@@ -5,6 +5,10 @@
   every observation reports halting correctly, we still need a
   way to reach an observation point.
 
+  A compiler may eliminate all the work. EliminatedWork shows how
+  changing only the crossing points lets us report the completed
+  result even when the concrete computation never takes a step.
+
   Even a unique translation of runs in both directions can miss
   a premature halt. If we represent only the clear flag, every
   run between represented states translates perfectly. Setting
@@ -145,7 +149,7 @@ haltedSound x stop = Cubical.Data.Empty.rec (stop (tt , false , tick))
 spinViolatesRunningPreservation : Spin.RunningPreservation → ⊥
 -- Even the empty prefix would require the missing advance.
 spinViolatesRunningPreservation keep =
-  spinCannotAdvance (ProgressLaws.runningPreservation→progressRealizable spin strict keep)
+  spinCannotAdvance (ProgressLaws.runningPreservation→progressRealizability spin strict keep)
 
 open import Towers.Straight.Liveness using (Liveness)
 
@@ -259,3 +263,72 @@ module SetOnce where
   -- From the empty prefix we would have to advance and return to false.
   cannotResume keep with keep tt (true , (λ ()) , (λ x → x) , tt) (Category.id Bottom)
   ... | _ , _ , impossible = impossible
+
+-- A compiler eliminates the only instruction, setting a flag whose
+-- final value is known in advance. The concrete computation has halted
+-- from the outset. Which abstract state may we report to the caller?
+module EliminatedWork where
+  open import Cubical.Data.Unit using (tt*; isSetUnit*)
+  import Towers.Examples.Trivial as T
+  open import Towers.Straight.Realizability using (Realizability)
+  import Towers.Skew.Base as K
+  open K using (SkewImplementation)
+  open import Towers.Skew.Progress using (module SkewProgress)
+
+  -- The bridge remembers the flag. Both states and every transition
+  -- have the same concrete representation.
+  erased : StraightImplementation Bottom T.Unit
+  erased = S.converseSpan T.OneWay.flags
+
+  -- There is no concrete work left to do.
+  idle : Progress (T.Unit {ℓ-zero}) ℓ-zero
+  idle .Progress.isProgress _ = ⊥
+  idle .Progress.idIsNotProgress p = p
+  idle .Progress.transˡ _ _ p = p
+  idle .Progress.transʳ _ _ p = p
+
+  module E = StraightProgress erased strict idle
+
+  -- Every abstract request is implemented by doing nothing.
+  realize : Realizability erased (anyTransition Bottom)
+  realize _ {y} f = y , f , Category.id Bottom , tt* , refl
+
+  -- We can always report the starting state unchanged.
+  observe : Observability erased (anyTransition T.Unit)
+  observe x f = x , Category.id Bottom , refl , tt* , isSetUnit* _ _ _ _
+
+  -- Even after any concrete prefix we can still account for the
+  -- requested progress by taking the abstract transition itself.
+  keepRunning : E.RunningPreservation
+  keepRunning _ (y , g , p) f = (y , g , refl , tt* , isSetUnit* _ _ _ _) , p
+
+  -- No concrete execution can supply even the first progressing step.
+  live : Liveness erased strict idle
+  live _ _ root more with more refl root
+  ... | _ , _ , () , _
+
+  -- Setting the flag makes abstract progress at zero concrete cost.
+  losesProgress : E.ProgressPreservation → ⊥
+  losesProgress keep = keep false true (λ ()) ((λ x → x) , tt)
+
+  -- The straight interface permits observation before the flag is set.
+  premature : E.HaltedSoundness → ⊥
+  premature sound = sound false (λ { (_ , _ , ()) }) (true , (λ ()) , (λ x → x) , tt)
+
+  -- Keep the very same bridge. Start with the flag clear and report
+  -- only the completed result.
+  compiled : SkewImplementation Bottom T.Unit
+  compiled .SkewImplementation.bridge = erased
+  compiled .SkewImplementation.RealizationPoint = Unit
+  compiled .SkewImplementation.ObservationPoint = Unit
+  compiled .SkewImplementation.realizeAt _ = false
+  compiled .SkewImplementation.observeAt _ = true
+
+  -- We can still observe every concrete run, now accounting for the
+  -- eliminated instruction without executing any concrete work.
+  result : K.Observability compiled (anyTransition T.Unit)
+  result _ f = tt , (λ ()) , refl , tt* , isSetUnit* _ _ _ _
+
+  -- Every observation now reports the completed abstract computation.
+  soundResult : SkewProgress.HaltedSoundness compiled strict idle
+  soundResult _ _ (_ , _ , n , _) = n tt

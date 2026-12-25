@@ -10,9 +10,9 @@
 * [`SkewImplementation A C`](Towers/Skew/Base.agda)
   selects realization and observation points as fully faithful subspans `R` and `O` of bridge `B`,
   forming a co-span with `B` as its apex.
-  Instead of instant reversible observations and realizations,
-  there is now **slack** always going forward inside `B`,
-  between the successive crossing points of the intermediate layers.
+  **Slack** is a forward transition in the abstract, concrete or intermediate
+  computation. When composing implementations, the composite bridge records
+  the intermediate slack.
 
 ## Principles
 
@@ -31,6 +31,9 @@ and [module guidelines](https://github.com/agda/cubical/blob/cd2edd6d92eab909f2d
   and prefix propositional properties with `is`. For existence properties,
   distinguish mere existence (`isTotal`) from choices (`SplitTotal`).
   For lifts, use `StrongRealizability` for choices and `isStronglyRealizable` for existence.
+* For identity and composition theorems, use the property name starting with
+  lowercase, followed by `Id` or `Compose`, e.g. `interpretabilityId` and
+  `observabilityCompose`.
 * Always say whether and when `Strong` properties do or don't imply the ordinary one,
   or `Weak` properties are or aren't implied by it.
 

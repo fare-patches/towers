@@ -11,6 +11,9 @@
   Even in a straight implementation, reaching a safe point may
   take extra work. See Towers.Examples.Endpoints.
 
+  HaltedSoundness and HaltedPreservation agree by definition too.
+  Both use the same safe points, regardless of the direction of crossing.
+
   The first five grades of Interpretability also agree by definition.
   For StrongInterpretability we prove the equivalence with noSlack.
   At most one immediate observation is possible precisely when

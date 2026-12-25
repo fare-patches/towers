@@ -68,7 +68,7 @@ withinTwo (m , e) {n} {f} s =
 -- Every productive execution of single ticks completes an instruction.
 singleStep : StrongStepLiveness impl (λ {x} {y} → two {x} {y}) one
 -- Ask for the first two ticks of that execution.
-singleStep = boundedStep→step impl (λ {x} {y} → two {x} {y}) one 1 withinTwo
+singleStep = boundedStrongStepLiveness→strongStepLiveness impl (λ {x} {y} → two {x} {y}) one 1 withinTwo
 
 -- Completing an instruction strictly increases the abstract rank.
 atomAdvances : ∀ {x y} (f : A [ x , y ]) → two {x} {y} f → Progress.isProgress P {x} {y} f
@@ -78,7 +78,7 @@ atomAdvances {m , _} f p = subst (λ k → suc m ≤ k) p ≤-sucℕ
 -- Abstract progress is visible at a supplied single-tick boundary.
 strong : StrongLiveness impl P one
 -- Use the completed instruction as evidence of progress.
-strong = step→strong impl (λ {x} {y} → two {x} {y}) one P
+strong = strongStepLiveness→strongLiveness impl (λ {x} {y} → two {x} {y}) one P
   (λ {x} {y} → atomAdvances {x} {y}) singleStep
 
 -- Progress from m to n gives us suc m ≤ n directly. Take the
@@ -90,7 +90,7 @@ firstTick {m} f p = suc m , ≤-sucℕ , p , refl , isProp≤ _ _
 -- Even grouped ticks still admit a prefix making abstract progress.
 live : Liveness impl P Q
 -- Expose individual ticks with firstTick and apply strong.
-live = strong→live impl P Q one firstTick strong
+live = strongLiveness→liveness impl P Q one firstTick strong
 
 -- A productive family containing zero and all the odd boundaries.
 oddOnly : AcceptablePrefixes C 0
