@@ -39,9 +39,9 @@ An implementation is a correspondence between an abstract computation $A$
 and a concrete computation $C$ that preserves the structure of those states and transitions.
 But what kind of correspondence?
 
-I model an implementation as a *span* of functors.
-In other words, there is a computation (the *apex* of the span),
-which I call the *bridge*, and two functors from that bridge,
+I model an implementation as a span of functors.
+In other words, there is a computation which I call the *bridge*,
+and two functors from that bridge,
 one up to the abstract computation, the other one down to the concrete computation.
 (A functor is a total mapping from state to state and transition to transition
 that preserves the composition structure of transitions, including identity transitions.)
