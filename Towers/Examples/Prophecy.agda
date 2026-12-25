@@ -5,7 +5,11 @@
 
   In Abadi1991 the observer sees each increment. The stop flag is
   internal, and even a machine that could increment can stutter forever.
-  So choosing 9 and ignoring the flag works for the bounded example!
+  Choosing 9 and ignoring the flag explains every finite trace.
+  But the counter can stop while the abstract machine can still tick.
+  Requiring HaltedSoundness rules out every history strategy here,
+  even with the flag private. The waiting bridge satisfies it.
+
   We also try an interface that reports completion. Now a stop at zero
   and the first increment refute opposite predictions.
 
@@ -33,7 +37,9 @@ open import Cubical.Data.Nat using (ℕ; zero; suc; _+_; +-suc; +-zero; isSetℕ
 open import Cubical.Data.Nat.Order hiding (eq)
 open import Cubical.Data.List using (List; []; _∷_; length)
 open import Cubical.Data.Sigma
-open import Cubical.Data.Unit using (Unit; tt; isPropUnit)
+open import Cubical.Data.Unit using (Unit; tt; tt*; isPropUnit)
+open import Cubical.HITs.PropositionalTruncation as PT using (∥_∥₁)
+open import Cubical.Categories.Category using (_[_,_])
 open import Cubical.Data.Graph.Base using (Node; Edge)
 open import Cubical.Data.Graph.Path as G using (pnil; pcons; ccat)
 open import Towers.Appendix.CompCert using (Semantics; module Diagram; module Backward)
@@ -242,6 +248,15 @@ module Counter (Allowed : ℕ → Type₀) (unique : ∀ n → isProp (Allowed n
   waiting : Observability W.bridge budget
   waiting = W.wait prediction fixed budget reach
 
+  -- A history bridge representing idle must also represent the
+  -- common prefix before the machine decides whether to increment.
+  rejectStart : (I : Bridge A.runs C.runs) → History.Mere concrete I →
+    (Bridge.Observations I (active 0) → ⊥) → Bridge.Observations I idle → ⊥
+  rejectStart I lifts conflict (x , p) =
+    subst (λ c → C.Run c (active 0) → ⊥) p
+      (λ g → PT.rec isProp⊥ (λ { (y , _ , _ , q , _) → conflict (y , q) })
+        (lifts x g tt*)) (pcons start pnil)
+
 module Digit = Counter (_≤ 9) (λ _ → isProp≤) zero-≤
 module Unlimited = Counter (λ _ → Unit) (λ _ → isPropUnit) tt
 
@@ -271,14 +286,95 @@ module Private where
   root : D.Point
   root = idle , idle , tt
 
+  open import Towers.Liveness.Progress using (Progress)
+  open import Towers.Straight.Progress using (module StraightProgress)
+  open import Cubical.Data.List using (cons-inj₁; ¬nil≡cons; ¬cons≡nil)
+
+  -- Count every step, even a silent finish. At done the concrete
+  -- machine cannot take another step.
+  stopped : Progress.Halted C.progress done
+  stopped (_ , pnil , ())
+
+  -- If we wait for the return, both machines have finished by the
+  -- time we report a halt. Before the call the machine can start.
+  waitingHaltSound : StraightProgress.HaltedSoundness W.bridge A.progress C.progress
+  waitingHaltSound false halted = rec (halted (active 0 , pcons start pnil , tt))
+  waitingHaltSound true _ (_ , pnil , ())
+
+  -- Stop immediately after the call. The strategy above still has
+  -- all nine ticks available, at a point reachable from root.
+  early : D.B [ root , (active 9 , done , tt) ]
+  early = (pcons (pick ≤-refl) pnil , pcons start (pcons (stop zero-≤) pnil)) , refl
+
+  notHaltSound : StraightProgress.HaltedSoundness D.bridge A.progress C.progress → ⊥
+  notHaltSound halt =
+    halt (active 9 , done , tt) stopped (active 8 , pcons dec pnil , tt)
+
+  private
+    -- A tick can only come from a positive countdown. A silent
+    -- finish at zero cannot be followed by any tick.
+    OwesTick : ℕ → Type₀
+    OwesTick (suc (suc (suc _))) = Unit
+    OwesTick _ = ⊥
+
+    tickRequires : ∀ {a b} (f : A.Run a b) → A.trace f ≡ tick ∷ [] → OwesTick a
+    tickRequires pnil p = rec (¬nil≡cons p)
+    tickRequires (pcons (pick _) _) p = rec (znots (cons-inj₁ p))
+    tickRequires (pcons dec _) _ = tt
+    tickRequires (pcons finish f) p = rec (tickRequires f p)
+
+    -- While we owe a tick, silence leaves the machine able to step.
+    silent : ∀ {a b} (f : A.Run a b) → A.trace f ≡ [] → OwesTick a →
+      Progress.Running A.progress b
+    silent pnil _ = running _
+      where
+      running : ∀ a → OwesTick a → Progress.Running A.progress a
+      running (suc (suc (suc j))) _ = active j , pcons dec pnil , tt
+    silent (pcons (pick _) _) p = rec (¬cons≡nil p)
+    silent (pcons dec _) p = rec (¬cons≡nil p)
+    silent (pcons finish _) _ = λ ()
+
+  module _ (I : Bridge A.runs C.runs) where
+    open Bridge I
+    module H = History concrete I
+    open StraightProgress I A.progress C.progress using (HaltedSoundness)
+
+    -- At the same bridge state the machine can either tick or stop.
+    -- The former requires a tick in reserve. The latter requires
+    -- that we be able to halt without spending one.
+    conflict : Sound spec concrete I → H.Mere → HaltedSoundness →
+      Observations (active 0) → ⊥
+    conflict same lifts halt (x , p) =
+      let reply = subst Replies p possible
+      in PT.rec isProp⊥ (λ { (_ , f , eq , _) →
+           PT.rec isProp⊥ (λ { (_ , g , e , end) →
+             end stopped (silent g e (tickRequires f eq)) })
+             (reply (pcons (stop zero-≤) pnil)) })
+           (reply (pcons (inc (8 , refl)) pnil))
+      where
+      Replies : ℕ → Type₀
+      Replies c = ∀ {d} (g : C.Run c d) →
+        ∥ Σ[ b ∈ ℕ ] Σ[ f ∈ A.Run (abstractState x) b ]
+          (A.trace f ≡ C.trace g) ×
+          (Progress.Halted C.progress d → Progress.Halted A.progress b) ∥₁
+
+      possible : Replies (concreteState x)
+      possible g = PT.map (λ { (y , h , _ , q , r) →
+        abstractState y , abstractTransition h , (same h ∙ (λ i → C.trace (r i))) ,
+        λ end → halt y (subst (Progress.Halted C.progress) (sym q) end) })
+        (lifts x g tt*)
+
+    noHaltSoundHistory : Sound spec concrete I → H.Mere → HaltedSoundness →
+      Observations idle → ⊥
+    noHaltSoundHistory same lifts halt =
+      rejectStart I lifts (conflict same lifts halt)
+
 -- With a public return, every abstract state has at most one
 -- possible next event. No amount of memory can change this.
 module Public where
   open Digit true
   open import Cubical.Data.List using (cons-inj₁; ¬nil≡cons)
   open import Cubical.Data.Nat using (injSuc)
-  open import Cubical.HITs.PropositionalTruncation as PT using ()
-  open import Cubical.Data.Unit using (tt*)
   open import Towers.Appendix.Refinement using (mapping)
 
   next : ℕ → ℕ
@@ -313,10 +409,7 @@ module Public where
         (lifts x g tt*)
 
     noHistory : Sound spec concrete I → H.Mere → Observations idle → ⊥
-    noHistory same lifts (x , p) = subst (λ c → ∀ g → C.Run c g → g ≡ active 0 → ⊥)
-      p (λ _ g r → PT.rec isProp⊥ (λ { (y , _ , _ , q , _) →
-        conflict same lifts (y , q ∙ r) }) (lifts x g tt*))
-      _ (pcons start pnil) refl
+    noHistory same lifts = rejectStart I lifts (conflict same lifts)
 
   noMapping : RefinementMapping spec concrete idle idle → ⊥
   noMapping m = noHistory (mapping account) sound

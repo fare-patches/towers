@@ -51,19 +51,12 @@ The approach generalizes previous formalisms such as
 [(bi)simulation between labelled transition systems](Towers/Appendix/Simulation.agda),
 and [refinement mappings for finite runs](Towers/Appendix/Refinement.agda).
 
-A bridge can record auxiliary variables. The concrete leg forgets them
-and the abstract leg explains the augmented run. History lets us extend
-the explanation one step at a time. Prophecy lets us work backwards
-from a represented endpoint.
-
-We can keep history across safe points and wait for the prediction
-to be settled. It suffices that the concrete state **together with the
-retained history** determine the prediction at each safe point.
-For example, an observer can [remember a reply](Towers/Examples/RememberedReply.agda)
-after the machine has gone idle and forgotten it.
-[Counting up to a digit](Towers/Examples/Prophecy.agda) shows why it matters
-who controls the wait. [Two overlapping writes](Towers/Examples/OverlappingWrites.agda)
-show why an explanation of each prefix may fail to extend.
+A bridge can also carry the *auxiliary variables* used in refinement proofs.
+We can remember past choices (history) or predict future ones (prophecy).
+When the machine makes a choice we cannot foresee, we can sometimes
+[wait until there is nothing left to guess](Towers/Examples/Prophecy.agda)
+and still [remember the answer](Towers/Examples/RememberedReply.agda)
+after the machine has forgotten it.
 
 ### Straight Implementations and Skew Implementations
 

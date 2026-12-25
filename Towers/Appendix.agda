@@ -58,3 +58,5 @@ import Towers.Appendix.Simulation
 import Towers.Appendix.CompCert
 -- Explain finite runs with history, prophecy or a delayed observation.
 import Towers.Appendix.Refinement
+-- Choose legal sequential explanations that survive later extensions.
+import Towers.Appendix.Linearizability

@@ -25,7 +25,8 @@ import Towers.Examples.SkewInterpretability
 
 -- Which explanations can we commit to before seeing the future?
 
--- Counting up can simulate a digit chosen in advance if we can wait.
+-- A private stop can preserve traces yet violate HaltedSoundness.
+-- Waiting lets us account for the digit when the machine stops.
 import Towers.Examples.Prophecy
 -- Discharge a prediction while retaining the reply the machine forgot.
 import Towers.Examples.RememberedReply

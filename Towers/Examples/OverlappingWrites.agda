@@ -22,7 +22,7 @@ open import Cubical.Categories.Category
 open import Cubical.Categories.Instances.BinProduct using (_×C_)
 open import Cubical.Categories.Instances.Discrete using (DiscreteCategory)
 open import Towers.Bridge using (Computation)
-open import Towers.Appendix.Refinement using (module Linearization)
+open import Towers.Appendix.Linearizability using (module Linearization)
 
 -- false denotes 1, true denotes 2. The common prefix is nothing.
 Reports : Maybe Bool → Bool → Type₀

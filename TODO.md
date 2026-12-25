@@ -116,7 +116,7 @@
 
 - [x] **Linearizability and strong linearizability.** For a supplied
   legality relation, a prefix-preserving choice is a functorial section
-  of the concrete leg on [all legal pairs](Towers/Appendix/Refinement.agda).
+  of the concrete leg on [all legal pairs](Towers/Appendix/Linearizability.agda).
   [Overlapping writes](Towers/Examples/OverlappingWrites.agda) separate
   pointwise legality from a choice that survives either read.
 

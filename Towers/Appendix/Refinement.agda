@@ -1,9 +1,13 @@
 {-
   History lets us extend an account after each step, however the
   machine continues. With prophecy we can explain a finished run
-  by working backwards. A debugger or a migration may need an
-  answer sooner. WithHistory lets us keep the past across calls
-  and wait only until the prediction is settled.
+  by working backwards. A debugger may need an answer sooner.
+
+  Prophecy in the proof, waiting in the program. The proof of wait
+  uses backward lifts to reconstruct the prediction once the machine
+  reaches a safe point. At runtime we can wait until then to answer.
+  WithHistory lets us keep the past across calls while discharging
+  the prediction at each return.
 
   The bridge is the machine with auxiliary state. Its concrete leg
   forgets that state. Its abstract leg gives the refinement mapping.
@@ -334,6 +338,9 @@ module Prefix {E : Type₀} (X : Semantics E) (start : Semantics.State X) where
 
 -- From one paired start, history suffices precisely when we can
 -- explain every prefix without revising any earlier account.
+-- FromHistory and ToHistory prove the two implications. We do not
+-- claim inverse constructions. ToHistory stores the whole concrete
+-- past even if the original bridge remembered just one bit.
 module Online {E : Type₀} (A C : Semantics E) where
   module A = Semantics A
   module C = Semantics C
@@ -427,51 +434,3 @@ module Online {E : Type₀} (A C : Semantics E) where
     observable : Observability bridge (noSlack C.runs)
     observable (_ , g) h = (_ , ccat g h) , (h , refl) , pnil ,
       (refl , refl) , sym (G.++pnil h)
-
--- Strong linearizability (Golab2011). C contains the concrete prefixes,
--- including internal steps if the observer sees them. A orders sequential
--- histories by extension. Legal must check the sequential specification,
--- process histories, pending calls and real-time order (Herlihy1990).
--- Here legality is a parameter. We isolate the extra prefix law.
---
--- The bridge contains *all* legal pairs, with every simultaneous
--- extension between them. Omitting even one such extension could
--- prevent a strong linearization from giving a section.
-module Linearization (A C : Computation {ℓ-zero})
-                     (thin : ∀ a b → isProp (A [ a , b ]))
-                     (Legal : Category.ob C → Category.ob A → Type₀) where
-  open import Cubical.Categories.Instances.BinProduct using (_×C_; Fst; Snd)
-  open import Cubical.Categories.Span.Map using (module InducedSpan)
-  open Functor
-
-  Pointwise = (c : Category.ob C) → Σ[ a ∈ Category.ob A ] Legal c a
-  Strong = Σ[ choose ∈ Pointwise ] (∀ {c d} → C [ c , d ] →
-    A [ choose c .fst , choose d .fst ])
-
-  Pair = Σ[ c ∈ Category.ob C ] Σ[ a ∈ Category.ob A ] Legal c a
-  private
-    allPairs : Bridge A C
-    allPairs = span (A ×C C) (Fst A C) (Snd A C)
-    module P = InducedSpan allPairs (λ (p : Pair) → p .snd .fst , p .fst)
-
-  bridge : Bridge A C
-  bridge = P.inducedSpan
-  open Bridge bridge
-
-  Section = Σ[ s ∈ Functor C B ] concreteLeg ∘F s ≡ 𝟙⟨ C ⟩
-
-  section : Strong → Section
-  section (choose , mono) = s , Functor≡ (λ _ → refl) (λ _ → refl)
-    where
-    s : Functor C B
-    s .F-ob c = c , choose c
-    s .F-hom h = mono h , h
-    s .F-id = ΣPathP (thin _ _ _ _ , refl)
-    s .F-seq _ _ = ΣPathP (thin _ _ _ _ , refl)
-
-  strong : Section → Strong
-  strong (s , law) = choose , λ h → (s .F-hom h) .fst
-    where
-    choose : Pointwise
-    choose c = (s .F-ob c) .snd .fst ,
-      subst (λ d → Legal d ((s .F-ob c) .snd .fst)) (λ i → law i .F-ob c) ((s .F-ob c) .snd .snd)
