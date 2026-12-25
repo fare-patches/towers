@@ -71,7 +71,7 @@ that lifts the limits of the previous notion when composing implementations,
 by allowing *slack* between “crossing points” (that need only allow crossing in one direction)
 rather than requiring alignment of “safe points”
 (that allow crossing in either direction without advancing either computation).
-Composite bridges record small forward transitions from each layer's view
+Composite bridges record forward transitions from each layer's view
 of the intermediate computation to a common future
 (in categorical terms, they are pullbacks of comma categories (gesundheit)).
 Slack accounts for delays in realization and observation,
