@@ -250,3 +250,57 @@ module Absorb where
 
   noIdleLens : DeltaLens (withSlack dial (noSlack Two)) → ⊥
   noIdleLens lens = noDeltaLens (removeNoSlack dial isSetUnit lens)
+
+-- A bound on the slack stored after each request says nothing about
+-- how many successive requests it can absorb. Ordinary Liveness starts
+-- with concrete progress, so a stationary dial never triggers it.
+--
+-- Instead let the caller keep toggling. Use the chosen bridge runs
+-- as steps and ask to see a turn at some finite prefix. We need no
+-- clock. We do need the boundaries between requests, since a pair
+-- of toggles cancels. Neither toggle can count as Progress.
+module TurnEventually where
+  open import Towers.Appendix.LensLaws using (module Laws)
+  open import Towers.Liveness.Base using (StrongStepLivenessAt)
+  open import Towers.Test using (Test)
+
+  module _ (I : Bridge Two Four) (lens : DeltaLens I) where
+    open Bridge I
+    private module D = Laws.Selected I lens
+
+    -- Keep the choice of strategy when testing liveness. Another
+    -- bridge run implementing the same toggle would prove too little.
+    toggle : Test B
+    toggle {x} {y} h = (abstractTransition h ≡ true) × D.Picks {x} (y , h)
+
+    -- Applying liveness to the identity on B tests the actual run.
+    -- An odd number of quarter turns leaves a visible change.
+    turnsEventually : B.ob → Type₁
+    turnsEventually = StrongStepLivenessAt (idImpl B)
+      (λ h → fst (concreteTransition h) ≡ true) toggle
+
+  -- Alternating makes a quarter turn on the very first request.
+  immediate : ∀ x → turnsEventually remember alternate x
+  immediate x T root more with more _ root
+  ... | y , h , (odd , _) , t = y , h , t , odd
+
+  -- All prefixes can keep the concrete effect zero. The stored
+  -- advance still fits its budget after every toggle.
+  never : ∀ x → turnsEventually Absorb.delayed Absorb.stationary x → ⊥
+  never x live =
+    let _ , _ , still , odd = live stopped refl more
+    in true≢false (sym odd ∙ cong fst still)
+    where
+    open Absorb
+    open Bridge delayed
+    module D = Laws.Selected delayed stationary
+
+    stopped : ∀ {y} → B [ x , y ] → Type₀
+    stopped {y} h = concreteTransition {x} {y} h ≡ (false , false)
+
+    more : ∀ {y} (h : B [ x , y ]) → stopped {y} h →
+      Σ[ z ∈ B.ob ] Σ[ k ∈ B [ y , z ] ]
+        toggle delayed stationary {y} {z} k × stopped {z} (B._⋆_ {x} {y} {z} h k)
+    more {y} h e =
+      let z , k = D.answer y (tt , true)
+      in z , k , (refl , D.picks y (tt , true)) , cong (_+₄ (false , false)) e

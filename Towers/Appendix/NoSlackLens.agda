@@ -2,6 +2,10 @@
   If only identity advances are allowed, storing slack changes neither
   the requests a lens can honor nor its ability to respect batching.
 
+  This recovers a lens on the original span. If that span was R,
+  we get R back. Removing slack does not make realization points
+  available for observation. See Straight.AsSkew for that distinction.
+
   At each bridge state we can insert an empty advance. Conversely,
   every stored advance comes with evidence that it is an identity.
   Use that evidence to move the start of a request and then discard
