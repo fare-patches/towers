@@ -57,9 +57,9 @@ I start with a simple notion of [straight implementation](Towers/Straight/Base.a
 safe points in $C$ yield a synchronous interpretation of its structure into that of $A$.
 Straight implementations are great for reasoning about simple compilers and interpreters.
 For straight implementations, composing implementations is regular span composition.
-But when composing implementations, composite safe points are
-those safe points of the upper layer that coincide with safe points of the lower layer.
-Now, you can always interpret transitions between composite safe points—but
+Composite safe points are then those safe points of the upper layer
+that coincide with safe points of the lower layer.
+You can always interpret transitions between composite safe points—but
 what good is that if in general you may never reach one
 (as in this [example](Towers/Examples/Parity.agda))?
 Aligning those safe points might require a single author, or
@@ -67,13 +67,13 @@ a team of coordinated authors across all layers.
 
 I then introduce a notion of [skew implementation](Towers/Skew/Base.agda)
 that lifts the limits of the previous notion when composing implementations,
-by allowing *slack* between “crossing points” (that allow crossing in one direction only)
-rather than alignment of “safe points”
+by allowing *slack* between “crossing points” (that need only allow crossing in one direction)
+rather than requiring alignment of “safe points”
 (that allow crossing in either direction without advancing either computation).
 Bridges account for small forward transitions from a state to a nearby crossing point,
-across each layer of a composite implementation,
+across each intermediate layer of computation,
 making their semantic correspondence asynchronous
-(in categorical terms, they are pullbacks of comma categories (gesundheit)).
+(in categorical terms, composite bridges are pullbacks of comma categories (gesundheit)).
 Embracing such delay in realization and observation, the layers of computations
 are thus related by their common possible futures rather than a common present.
 An interpretation can then be extracted from the composition of
@@ -92,7 +92,7 @@ and even some half-baked experiments that I haven't yet bothered to clean up.
 
 You will want four kinds of properties:
 
-  - The main soundness properties are variants of Interpretability
+  - First, the main soundness properties are variants of Interpretability
     ([straight](Towers/Straight/Interpretability.agda) or [skew](Towers/Skew/Interpretability.agda)),
     so every concrete transition from a realization point to an observation point
     admits an abstract interpretation.
@@ -106,8 +106,8 @@ You will want four kinds of properties:
     that fit into your physical computer's memory),
     so as to reach some concrete state that you can then compute from.
     You may require only [RealizationReachability](Towers/Skew/Base.agda)
-    if you can start a new concrete computation every time,
-    without having to care to keep maintaining an existing one.
+    if you can start a fresh concrete computation every time,
+    rather than continue an existing one.
 
   - Then, you need some variant of Observability
     ([straight](Towers/Straight/Observability.agda) or [skew](Towers/Skew/Base.agda)),
@@ -129,7 +129,7 @@ You will want four kinds of properties:
 To understand the theory of implementations,
 it helps to be aware of one symmetry and two asymmetries:
 a symmetry by which *you can exchange abstract and concrete* in some (not all) definitions,
-and two asymmetries, that *meaning always goes up*, while *time always moves forward*.
+and two asymmetries that *meaning always goes up* while *time always moves forward*.
 
 The main symmetry is that between the definitions of realizability and observability.
 If you exchange “abstract” and “concrete”, one becomes the other:
@@ -139,8 +139,8 @@ with a home computation, an away computation, a trip that crosses to the other s
 a [return](Towers/Return.agda) back home, and a roundtrip
 with corresponding away and home transitions.
 Now, the general definitions are symmetrical, but the use cases are not:
-returnability is used with asymmetric parameters when going down with realizability
-compared to when coming back up with observability.
+returnability is used with different parameters when going down with realizability
+than when coming back up with observability.
 
 The fact that *meaning always goes up* in practice means that you really want *all*
 your concrete transitions to somehow indirectly correspond
@@ -233,9 +233,9 @@ and to organize them around enlightening explanations, all while
 aggressively pruning content that doesn't match that standard or isn't relevant or important enough.
 
 And so nearly all the code in this repository was written by AI.
-I have fully reviewed the core development files as of v2;
+I have fully reviewed the core development files as of v2,
 but I have so far let my clankers loose on the Appendix, Examples and Experiments,
-and have not reviewed those parts of the repository as closely.
+and have not as closely reviewed those parts of the repository.
 
 In the end, I am proud of the structure of the theory, its core constructions and their presentation.
 Even then, my attention is limited, and I may have overlooked problems
