@@ -203,3 +203,29 @@ module ResumeFirst where
   everyMachineMoveAllowed : Simulation (S.converseSpan lower) (λ _ → tt) (λ _ → tt)
   -- Forget the extra guard. The remaining inequalities give the same move in M.
   everyMachineMoveAllowed x {y} (p , q , _) = PT.∣ y , refl , (p , q , ≤-refl) , refl ∣₁
+
+-- Even two identity lenses do not give a lens at every realization
+-- point of a skew stack. Its intermediate budget can admit a promise
+-- that neither lens would ever have made.
+module PrematureChoice where
+  open import Towers.Appendix.DeltaLens using (DeltaLens; deltaLensId)
+  open import Towers.Straight.AsSkew using (fromStraight)
+  open import Towers.Skew.Composition using (module Stack)
+  open import Towers.Skew.Base using (SkewImplementation)
+
+  eachLayer : DeltaLens upper
+  eachLayer = deltaLensId M
+
+  module Pair = Stack (fromStraight upper) (fromStraight upper) anySlack anySlack
+  module K = SkewImplementation Pair.stack
+
+  -- The caller still sees a, but the lower layer is already at b.
+  -- Request c. Even unlimited slack after that request cannot help.
+  noStackLens : (budget : Test M) → DeltaLens (withSlack K.realize budget) →
+    (∀ {x} → budget (Category.id M {x})) → ⊥
+  noStackLens budget lens ids with DeltaLens.realize lens
+    (crossHere K.realize budget ids (b , a , (zero-≤ , ≤-refl , ≤-refl) , tt))
+    {c} (≤-refl , zero-≤ , ≤-refl) tt*
+  ... | (((w , (l , u , ul , _)) , k) , _) , ((_ , h) , _) , _ , p , _ =
+    noJoin l (h .fst .fst .snd)
+      (subst (λ z → M [ z , u ]) p k ⋆⟨ M ⟩ ul)

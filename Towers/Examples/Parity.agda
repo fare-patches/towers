@@ -200,3 +200,75 @@ module _ (up : Test M) where
     (fromStraight lower) up (anyTransition M) P
     (SP.returnToRealization (fromStraight upper) P upperPreservesRunning)
     observeEven roundUp
+
+-- A caller may issue ticks one at a time or batch them. The lower
+-- layer sees only even ticks. Remembering at most one tick of advance
+-- makes the two ways of issuing requests agree on the whole run.
+module Batching where
+  open import Cubical.Data.Sum using (inl; inr)
+  open import Cubical.Data.Unit using (isPropUnit)
+  open import Cubical.Data.Empty using (rec)
+  open import Cubical.Foundations.HLevels using (isProp×; isPropΣ)
+  open import Towers.Appendix.DeltaLens using (DeltaLens)
+  open import Towers.Appendix.SlackSpan using (withSlack)
+  open import Towers.Appendix.LensLaws using (module Laws)
+  open import Towers.Straight.Realizability using (StrongRealizabilityForAllTransitions)
+
+  -- Without slack the very first request would need an odd endpoint.
+  noLens : DeltaLens lower → ⊥
+  noLens lens with DeltaLens.realize lens (0 , tt) {1} zero-≤ tt*
+  ... | (n , en) , _ , _ , p , _ = subst Even p en
+
+  oneTick : Test M
+  oneTick {n} {k} _ = k ≤ suc n
+
+  private
+    W = withSlack lower oneTick
+    module W = Bridge W
+
+    -- The next even tick is never more than one tick away.
+    near : (n : ℕ) → evenAtLeast n .fst ≤ suc n
+    near zero = ≤-sucℕ
+    near (suc zero) = ≤-refl
+    near (suc (suc n)) = suc-≤-suc (suc-≤-suc (near n))
+
+    -- Any admissible endpoint is the least even tick at or beyond n.
+    least : ∀ {n k m} → Even k → n ≤ k → k ≤ suc n → Even m → n ≤ m → k ≤ m
+    least {n} {k} {m} ek nk bound em nm with ≤-split nm
+    ... | inl strictly = ≤-trans bound strictly
+    ... | inr sameTick with ≤-split nk
+    ... | inr e = subst (λ j → j ≤ m) e nm
+    ... | inl strictly = rec (disjoint n (subst Even (sym sameTick) em)
+      (subst Even (≤-antisym bound strictly) ek))
+
+    -- Advance from the stored even tick, not from the caller's tick.
+    round : StrongRealizabilityForAllTransitions W
+    round (((n , (k , ek)) , nk) , bound) {m} f _ =
+      let l , el , ml = evenAtLeast m
+          kl = least ek nk bound el (≤-trans f ml)
+      in (((m , (l , el)) , ml) , near m) , ((f , kl) , isProp≤ _ _) , tt* , refl , refl
+
+    evenProp : ∀ n → isProp (Even n)
+    evenProp zero = isPropUnit
+    evenProp (suc zero) ()
+    evenProp (suc (suc n)) = evenProp n
+
+    -- The requested endpoint fixes the stored tick. All remaining
+    -- evidence consists of inequalities and parity checks.
+    endpoint : (x y : W.B.ob) → W.abstractState x ≡ W.abstractState y → x ≡ y
+    endpoint (((n , (k , ek)) , nk) , b) (((m , (l , el)) , ml) , c) p =
+      Σ≡Prop (λ _ → isProp≤) (Σ≡Prop (λ _ → isProp≤)
+        (λ i → p i , Σ≡Prop evenProp {u = k , ek} {v = l , el} sameTick i))
+      where
+      sameTick : k ≡ l
+      sameTick = ≤-antisym (least ek nk b el (subst (_≤ l) (sym p) ml))
+                     (least el ml c ek (subst (_≤ k) p nk))
+
+    thin : (x y : W.B.ob) → isProp (W.B [ x , y ])
+    thin x y = isPropΣ (isProp× isProp≤ isProp≤) (λ _ → M .Category.isSetHom _ _)
+
+  -- Every way to split the request reaches the same even tick.
+  oneTickLens : DeltaLens W
+  oneTickLens = Laws.fromRuns W round (λ _ _ → Unit)
+    (λ _ _ → tt) (λ _ → tt) (λ _ _ _ _ → tt)
+    (λ x u v _ _ e → Σ≡Prop (thin x) (endpoint _ _ (cong fst e)))
