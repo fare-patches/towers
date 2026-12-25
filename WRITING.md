@@ -65,7 +65,7 @@ follow or lets several results share an argument.
 Cite relevant prior work by key from [towers.bib](towers.bib).
 Keep the explanation of a construction where it is defined.
 
-## Explain definitions and theorem
+## Explain definitions and theorems
 
 Explain definitions and theorems in a comment before their statement.
 
