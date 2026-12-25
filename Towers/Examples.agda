@@ -35,6 +35,8 @@ import Towers.Examples.Residual
 
 -- The upper layer needs a step the lower one cannot execute.
 import Towers.Examples.MissingLift
+-- Two independent tasks lose opposite crossings under straight stacking.
+import Towers.Examples.Parallel
 -- Running too far ahead can put the last observation out of reach.
 import Towers.Examples.Overshoot
 -- Requiring agreement on the intermediate state can eliminate every crossing.

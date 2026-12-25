@@ -209,8 +209,6 @@ then guide you through it. It's not very long for them.
 
 You might also be enlightened by the [examples](Towers/Examples.agda),
 including counter-examples to plausible conjectures.
-There are even some half-baked [experiments](Towers/Experiments/)
-that I haven't yet bothered to clean up.
 
 The [annotated bibliography](towers.bib) connects the proofs to prior work
 and points out where the hypotheses differ.
@@ -246,7 +244,7 @@ aggressively pruning content that doesn't match that standard or isn't relevant 
 
 And so nearly all the code in this repository was written by AI.
 I have fully reviewed the core development files as of v2,
-but I have so far let my clankers loose on the Appendix, Examples and Experiments,
+but I have so far let my clankers loose on the Appendix and Examples,
 and have not as closely reviewed those parts of the repository.
 
 In the end, I am proud of the structure of the theory, its core constructions and their presentation.
