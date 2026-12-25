@@ -98,7 +98,7 @@ to address each of the following concerns:
     ([straight](Towers/Straight/Interpretability.agda) or [skew](Towers/Skew/Interpretability.agda)),
     so every concrete transition from a realization point to an observation point
     admits an abstract interpretation.
-    This property is what will allow you to claim that the relation between the two computations
+    This is the property that allows you to claim that the relation between the two computations
     is an implementation of the abstract one by the concrete one,
     rather than the opposite (though it could be both), or something altogether different.
 
@@ -114,8 +114,6 @@ to address each of the following concerns:
     You may require only [RealizationReachability](Towers/Skew/Base.agda)
     if you can start a fresh concrete computation every time,
     rather than continue an existing one.
-    The property you pick will allow you to start or resume a concrete computation
-    that implements your abstract computation.
 
   - *How do I get results?*
     You will need some variant of **Observability**
@@ -159,7 +157,7 @@ than when coming back up with observability.
 The fact that *meaning always goes up* in practice means that you really want *all*
 your concrete transitions to somehow indirectly correspond
 to some abstract transition you can observe—or else the concrete transition *goes wrong*:
-it goes into la-la land, or worse, yields wrong results, has harmful side-effects,
+it wanders into la-la land, or worse, yields incorrect results, has harmful side-effects,
 or lets an Enemy control your machine.
 In categorical terms, the functor from the bridge down to the concrete computation is *full*
 (at least from realization points to observation points)—and
