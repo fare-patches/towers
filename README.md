@@ -207,9 +207,9 @@ migrate these running programs to different implementations, etc. [Rideau2026Cre
 Frankly, ask your friendly neighborhood clanker to read the source for you
 then guide you through it. It's not very long for them.
 
-This repository includes several [examples](Towers/Examples.agda)
-(including counter-examples to plausible conjectures),
-and even some half-baked [experiments](Towers/Experiments/)
+You might also be enlightened by the [examples](Towers/Examples.agda),
+including counter-examples to plausible conjectures.
+There are even some half-baked [experiments](Towers/Experiments/)
 that I haven't yet bothered to clean up.
 
 The [annotated bibliography](towers.bib) connects the proofs to prior work
