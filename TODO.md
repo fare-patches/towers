@@ -83,15 +83,10 @@
   Prove what lets us alternate abstract and concrete execution, and
   identify any extra hypotheses.
 
-- [ ] When can an observer stand by an earlier choice? Suppose two
-  overlapping writes set a register to 1 and 2. Either order may explain
-  the run so far. If we commit to writing 1 then 2, a subsequent read of 1
-  with no intervening write refutes our choice. Formalize what it takes
-  to extend a chosen bridge run as execution continues.
-  [Interpretability](Towers/Skew/Interpretability.agda) fixes both endpoints
-  of one interval. What guarantees a compatible next endpoint?
-  Compare Herlihy and Wing (Herlihy1990) with Golab, Higham and Woelfel
-  (Golab2011) in [towers.bib](towers.bib).
+- [x] [Online accounts](Towers/Appendix/Refinement.agda) extend earlier
+  explanations of finite runs exactly when a trace-preserving history
+  bridge with chosen lifts exists from the paired start. Compare
+  [the two writes](Towers/Examples/OverlappingWrites.agda).
 
 - [ ] Which laws hold when we insert or remove an identity layer?
   [Forgetting slack](Towers/Appendix/SlackIdentity.agda) can lose the
@@ -119,17 +114,17 @@
 - [ ] **Symmetric edit lenses.** Compare propagating edits in both
   directions with keeping a common bridge state between requests.
 
-- [ ] **Linearizability and strong linearizability.** Use the overlapping
-  writes above to separate choosing a legal sequential history for each
-  prefix from making choices that stand up to every later read. With
-  histories ordered by extension, when is a strong linearization function
-  exactly a functorial section of the concrete leg?
+- [x] **Linearizability and strong linearizability.** For a supplied
+  legality relation, a prefix-preserving choice is a functorial section
+  of the concrete leg on [all legal pairs](Towers/Appendix/Refinement.agda).
+  [Overlapping writes](Towers/Examples/OverlappingWrites.agda) separate
+  pointwise legality from a choice that survives either read.
 
-- [ ] **Refinement mappings.** Compare the bridge with the history and
-  prophecy variables of Abadi and Lamport (Abadi1991).
-  When does remembering the past suffice?
-  Can waiting to observe replace prophecy? Separate a bounded wait, a
-  finite wait with no uniform bound, and dependence on an infinite future.
+- [x] **Refinement mappings.** [History and finite prophecy](Towers/Appendix/Refinement.agda)
+  lift in opposite directions. Waiting works at boundaries that fix the
+  auxiliary state. [The counter](Towers/Examples/Prophecy.agda) separates
+  bounded, arbitrarily long and infinite waits. Compare Abadi1991,
+  Lynch1995, Golab2011 and Attiya2019 in [towers.bib](towers.bib).
 
 - [ ] **On-stack replacement and deoptimization.** Compare the compensation
   code of D'Elia and Demetrescu (DElia2018) with observing one

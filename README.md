@@ -49,7 +49,16 @@ that preserves the composition structure of transitions, including identity tran
 The approach generalizes previous formalisms such as
 [the simulation diagrams of CompCert](Towers/Appendix/CompCert.agda),
 [(bi)simulation between labelled transition systems](Towers/Appendix/Simulation.agda),
-or various notions of refinement.
+and [refinement mappings for finite runs](Towers/Appendix/Refinement.agda).
+
+A bridge can record auxiliary variables. The concrete leg forgets them
+and the abstract leg explains the augmented run. History lets us extend
+the explanation one step at a time. Prophecy lets us work backwards
+from a represented endpoint. If the concrete state fixes the auxiliary
+state at the boundaries, we can wait and explain the actual interval
+once we reach the next boundary. [Counting up to a digit](Towers/Examples/Prophecy.agda)
+shows why it matters who controls the wait. [Two overlapping writes](Towers/Examples/OverlappingWrites.agda)
+show why an explanation of each prefix may fail to extend.
 
 ### Straight Implementations and Skew Implementations
 

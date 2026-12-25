@@ -31,6 +31,7 @@ open import Cubical.Data.Graph.Base using (Graph; Node; Edge)
 open import Cubical.Data.Graph.Path as G using (pnil; pcons; ccat)
 open import Cubical.Induction.WellFounded using (Acc; acc; WellFounded)
 open import Cubical.Categories.Category
+open import Cubical.Categories.Instances.Free using (FreeCategory)
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Span.Base using (Span; converseSpan)
 open import Towers.Bridge
@@ -55,14 +56,7 @@ record Semantics (Event : Type₀) : Type₁ where
   -- CompCert's Star relates endpoints and events. Our transitions
   -- also retain the individual steps that produced them.
   runs : Computation
-  runs .Category.ob = State
-  runs .Category.Hom[_,_] = Run
-  runs .Category.id = pnil
-  runs .Category._⋆_ = ccat
-  runs .Category.⋆IdL _ = refl
-  runs .Category.⋆IdR = G.++pnil
-  runs .Category.⋆Assoc = G.++assoc
-  runs .Category.isSetHom = G.isSetPath states steps _ _
+  runs = FreeCategory graph states steps
 
   -- Only events are visible across the two executions.
   trace : ∀ {x y} → Run x y → List Event

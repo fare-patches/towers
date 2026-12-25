@@ -56,3 +56,5 @@ import Towers.Appendix.NoSlackLens
 import Towers.Appendix.Simulation
 -- Relate forward and backward compiler simulations to realization and observation.
 import Towers.Appendix.CompCert
+-- Explain finite runs with history, prophecy or a delayed observation.
+import Towers.Appendix.Refinement

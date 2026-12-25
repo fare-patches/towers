@@ -89,10 +89,46 @@
   pages={253--284},
   year={1991},
   doi={10.1016/0304-3975(91)90224-P},
+  url={https://lamport.azurewebsites.net/pubs/abadi-existence.pdf},
   note={
-    History variables record earlier choices. Prophecy variables
-    anticipate later ones. Compare the history retained by the bridge
-    with the information available after delaying observation.}}
+    Compare H4 and P4' with the two step lifts in
+    Towers.Appendix.Refinement. In the digit example of Section 5.2
+    the stop flag is private. Towers.Examples.Prophecy also considers
+    a visible return. The unbounded counter illustrates the role of
+    the finite prediction condition P6.}}
+
+@Article{Lynch1995,
+  author={Nancy Lynch and Frits Vaandrager},
+  title={Forward and Backward Simulations. {I}. Untimed Systems},
+  journal={Information and Computation},
+  volume={121},
+  number={2},
+  pages={214--233},
+  year={1995},
+  doi={10.1006/inco.1995.1134},
+  url={https://groups.csail.mit.edu/tds/papers/Lynch/IC95.html},
+  note={
+    History and prophecy relations generalize auxiliary variables.
+    In Towers.Appendix.Refinement both lift the concrete leg, in
+    opposite directions of time. Exchanging the two legs instead
+    exchanges observation with realization.}}
+
+@InProceedings{Attiya2019,
+  author={Hagit Attiya and Constantin Enea},
+  title={Putting Strong Linearizability in Context: Preserving Hyperproperties
+         in Programs That Use Concurrent Objects},
+  booktitle={33rd International Symposium on Distributed Computing (DISC 2019)},
+  series={Leibniz International Proceedings in Informatics},
+  volume={146},
+  pages={2:1--2:17},
+  year={2019},
+  doi={10.4230/LIPIcs.DISC.2019.2},
+  url={https://doi.org/10.4230/LIPIcs.DISC.2019.2},
+  note={
+    Relates strong observational refinement and forward simulation
+    for concurrent objects. Towers.Appendix.Refinement treats finite
+    execution prefixes and the section criterion for a supplied
+    legality relation. It does not model clients or schedulers.}}
 
 @Article{Makkai1996,
   author={Michael Makkai},

@@ -23,6 +23,13 @@ import Towers.Examples.ObservationPolicies
 -- of the concrete computation admits two meanings.
 import Towers.Examples.SkewInterpretability
 
+-- Which explanations can we commit to before seeing the future?
+
+-- Counting up can simulate a digit chosen in advance if we can wait.
+import Towers.Examples.Prophecy
+-- A later read can refute either ordering of two overlapping writes.
+import Towers.Examples.OverlappingWrites
+
 -- Can we resume where we stopped?
 
 -- Two steps can implement three, or vice versa, with only the endpoints safe.
