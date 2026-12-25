@@ -59,8 +59,8 @@ Straight implementations are great for reasoning about simple compilers and inte
 For straight implementations, composing implementations is regular span composition.
 Composite safe points are then those safe points of the upper layer
 that coincide with safe points of the lower layer.
-You can always interpret transitions between composite safe points—but
-what good is that if in general you may never reach one
+Interpretability is preserved by composition—but what good is that
+if you may never reach another composite safe point
 (as in this [example](Towers/Examples/Parity.agda))?
 Aligning those safe points might require a single author, or
 a team of coordinated authors across all layers.
@@ -70,14 +70,14 @@ that lifts the limits of the previous notion when composing implementations,
 by allowing *slack* between “crossing points” (that need only allow crossing in one direction)
 rather than requiring alignment of “safe points”
 (that allow crossing in either direction without advancing either computation).
-Bridges account for small forward transitions from a state to a nearby crossing point,
-across each intermediate layer of computation,
-making their semantic correspondence asynchronous
+Bridges include small forward transitions from a state to a nearby crossing point,
+across each intermediate layer of computation
 (in categorical terms, composite bridges are pullbacks of comma categories (gesundheit)).
-Embracing such delay in realization and observation, the layers of computations
-are thus related by their common possible futures rather than a common present.
-An interpretation can then be extracted from the composition of
-implementations developed by independent teams without coordination on safe points.
+Slack accounts for delays in realization and observation,
+relating the layers’ views of the intermediate computation
+by their common possible futures rather than a common present.
+Implementations can thus be composed without coordination on safe points,
+their semantic correspondence asynchronous rather and synchronous.
 The tradeoff is that in exchange for being able to adequately reason about
 unsynchronized implementations of programs (and especially concurrent programs),
 the reflective API for manipulating programs is both weaker and more complex.
@@ -120,9 +120,10 @@ You will want four kinds of properties:
     ([straight](Towers/Straight/Liveness.agda) or [skew](Towers/Skew/Liveness.agda))
     so you are guaranteed some form of *progress*
     from concrete computations that run long enough (in vanilla Liveness, indefinitely).
-    Here the progress that matters is expressed in terms of abstract transitions
-    “in the past” of the concrete states you pass through
-    (i.e. as if those states were in the future of realizations past the abstract transitions).
+    Here the progress that matters is expressed in terms of abstract transitions realized
+    by the series of concrete transitions;
+    but the concrete computation may already have run further ahead
+    by the time you experience the abstract progress it has implemented.
 
 ### Symmetries and Asymmetries
 
