@@ -22,37 +22,36 @@ open import Cubical.Foundations.Isomorphism using (Iso)
 open import Cubical.Data.Unit using (tt*)
 open import Cubical.Categories.Functor.Base using (Functor)
 open import Cubical.Categories.Span.Cospan using (module CospanMaps)
-import Towers.Return as Return
 open Skew using (SkewImplementation; Observability; Realizability)
 open import Towers.Skew.Composition using (module Stack)
 
-module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) (D : Progress A ℓ) where
+module SkewProgress {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C)
+                    (D : Progress A ℓ) where
   open SkewImplementation I
-  private module P = Progress D
+  private
+    module P = Progress D
 
-  -- The caller specifies when the endpoint must support another
-  -- realization. Requiring it always gives the usual return to R.
-  -- If resumption is never required, the run may end anywhere in B.
-  RunningPreservationWhen : (Category.ob A → Type ℓ) → Type ℓ
-  RunningPreservationWhen resume = (r : R.ob) → P.Running (R.abstractState r) →
-    {z : Category.ob C} (f : C [ R.concreteState r , z ]) →
-    Σ[ trip ∈ Return.To.Trip bridgeSpan (λ y → y) (anyTransition C) (realizeAt r) f ]
-      P.isProgress (abstractTransition (trip .snd .fst)) ×
-      (resume (abstractState (trip .fst)) → Σ[ r′ ∈ R.ob ] realizeAt r′ ≡ trip .fst)
+    -- If the caller can exhibit further abstract work, we owe them
+    -- a realization point here. A final result need never be resumed.
+    -- Neither party has to decide whether the computation has halted.
+    Endpoint : Type ℓ
+    Endpoint = Σ[ w ∈ B.ob ] (P.Running (abstractState w) → Σ[ r ∈ R.ob ] realizeAt r ≡ w)
 
-  -- A final result need never be resumed. If the caller can exhibit
-  -- further abstract work, we owe them a realization point right here.
-  -- Neither party has to decide whether the computation has halted.
-  RunningPreservation : Type ℓ
-  RunningPreservation = RunningPreservationWhen P.Running
+  -- Leave from a realization point and make abstract progress by
+  -- the time we reach an endpoint that supports any further work.
+  open JourneyProgress.Between bridgeSpan D realizeAt (λ (p : Endpoint) → fst p) public
 
-  -- Returning to R unconditionally meets every such requirement.
-  returnToRealization : ∀ {resume} → JourneyProgress.RunningPreservation realize D →
-    RunningPreservationWhen resume
-  -- Keep r′ from the trip and supply it whenever asked.
+  -- Returning to a realization point unconditionally suffices.
+  returnToRealization : JourneyProgress.RunningPreservation realize D → RunningPreservation
   returnToRealization keep r running f with keep r running f
   ... | (r′ , g , k , ok , eq) , progress =
-    (realizeAt r′ , g , k , ok , eq) , progress , λ _ → r′ , refl
+    ((realizeAt r′ , λ _ → r′ , refl) , g , k , ok , eq) , progress
+
+  -- Only the choice of crossing points differs from the straight case.
+  module _ (DC : Progress C ℓ) where
+    open Halting bridgeSpan D DC realizeAt observeAt public
+
+open SkewProgress public using (RunningPreservation; returnToRealization)
 
 module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
          (L : SkewImplementation M C) (up down : Test M) (D : Progress A ℓ) where
@@ -80,26 +79,26 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
       down t → Σ[ s ∈ K.R.ob ] K.realizeAt s ≡ endpoint w l t)
       (λ t ok → (l , r , t , ok) , refl)
 
-  -- The stack preserves the upper layer's condition for resumption.
+  -- The stack can resume whenever abstract work remains.
   -- The upper layer alone supplies abstract progress. The lower
   -- layer need only observe and realize, even when the abstract
   -- computation has just finished.
-  runningPreservationCompose : {S : Test C} {resume : Category.ob A → Type ℓ} →
-    RunningPreservationWhen U D resume → Observability L S → Realizability L down →
-    RunningPreservationWhen stack D resume
+  runningPreservationCompose : {S : Test C} →
+    RunningPreservation U D → Observability L S → Realizability L down →
+    RunningPreservation stack D
   -- Observe the lower run ll. Include the initial slack ul when asking
   -- the upper layer for a continuation m. Realize m below and use
   -- the overshoot over as the new intermediate slack.
   runningPreservationCompose keep obs run (rL , rU , ul , _) running f with obs rL f
   ... | oL , ll , k , _ , e with keep rU running (ul ⋆ L.abstractTransition ll)
-  ... | (w , uu , m , _ , eq) , progress , again with run oL m
+  ... | ((w , again) , uu , m , _ , eq) , progress with run oL m
   ... | rL′ , ll′ , over , ok , real =
-    (endpoint w rL′ over ,
+    ((endpoint w rL′ over , λ work → let r , p = again work in resumeStack rL′ r p over ok) ,
     (((uu , ll L.B.⋆ ll′) , cell .fst) , cell .snd) ,
     (k ⋆⟨ C ⟩ L.concreteTransition ll′) , tt* ,
     (L.concreteLeg .Functor.F-seq ll ll′ ∙ cong (λ t → t ⋆⟨ C ⟩ L.concreteTransition ll′) e
       ∙ Category.⋆Assoc C f k _)) ,
-    progress , λ work → let r , p = again work in resumeStack rL′ r p over ok
+    progress
     where
     -- Both routes through the intermediate computation agree.
     square : ul ⋆ L.abstractTransition (ll L.B.⋆ ll′) ≡ U.concreteTransition uu ⋆ over
@@ -111,28 +110,22 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
     cell = Iso.inv (companionCompanion ul over (U.concreteTransition uu)
       (L.abstractTransition (ll L.B.⋆ ll′))) square
 
--- Only the choice of crossing points differs from the straight case.
-module SkewHalting {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C)
-  (DA : Progress A ℓ) (DC : Progress C ℓ) where
-  open SkewImplementation I
-  open Halting bridgeSpan DA DC realizeAt observeAt public
-
 module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
   (L : SkewImplementation M C) (up down : Test M)
   (DA : Progress A ℓ) (DM : Progress M ℓ) (DC : Progress C ℓ) where
   private
-    module Upper = SkewHalting U DA DM
-    module Lower = SkewHalting L DM DC
-    module Composite = SkewHalting (Stack.stack U L up down) DA DC
+    module Upper = SkewProgress U DA
+    module Lower = SkewProgress L DM
+    module Composite = SkewProgress (Stack.stack U L up down) DA
 
   -- At observation the lower layer reports a halt in M. It remains
   -- halted after the advance to the upper observation point.
-  haltedSoundnessCompose : Upper.HaltedSoundness → Lower.HaltedSoundness → Composite.HaltedSoundness
+  haltedSoundnessCompose : Upper.HaltedSoundness DM → Lower.HaltedSoundness DC → Composite.HaltedSoundness DC
   haltedSoundnessCompose hi lo (l , u , lu , _) stop =
-    Upper.haltedSound hi (lo l stop) u lu
+    Upper.haltedSound DM hi (lo l stop) u lu
 
   -- At realization the intermediate slack runs from upper to lower.
   haltedPreservationCompose :
-    Upper.HaltedPreservation → Lower.HaltedPreservation → Composite.HaltedPreservation
+    Upper.HaltedPreservation DM → Lower.HaltedPreservation DC → Composite.HaltedPreservation DC
   haltedPreservationCompose hi lo (l , u , ul , _) stop =
-    Lower.haltedPreserved lo (hi u stop) l ul
+    Lower.haltedPreserved DC lo (hi u stop) l ul

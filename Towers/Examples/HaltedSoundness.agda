@@ -251,8 +251,8 @@ module SetOnce where
   completes : SP.RunningPreservation flag strict
   -- Continue to true. There is then no work left to trigger resumption.
   completes _ _ f =
-    (true , (λ ()) , (λ _ → tt) , tt* , funExt (λ ())) ,
-    ((λ x → x) , tt) , λ { (_ , _ , n , _) → rec (n tt) }
+    ((true , λ { (_ , _ , n , _) → rec (n tt) }) ,
+     (λ ()) , (λ _ → tt) , tt* , funExt (λ ())) , ((λ x → x) , tt)
 
   -- Requiring a realization point after progress would fail.
   cannotResume : JourneyProgress.RunningPreservation (SkewImplementation.realize flag) strict → ⊥

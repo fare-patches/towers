@@ -90,18 +90,24 @@ module JourneyProgress {ℓ} {Home Away : Computation {ℓ}} (J : Journey Home A
   open Journey J
   private module H = Progress DH
 
-  -- If we can make progress at Home when we leave, then after any
-  -- run Away we can still complete a roundtrip that makes progress
-  -- at Home. The work already done may suffice.
-  --
-  -- Only progress at Home counts here. Concrete steps may continue forever
-  -- without abstract progress. Conversely, a compiler can
-  -- eliminate all the concrete work needed to advance the abstract computation.
-  RunningPreservation : Type ℓ
-  RunningPreservation = (x : B.ob) → H.Running (homeState x) →
-    {z : Category.ob Away} (f : Away [ awayState x , z ]) →
-    Σ[ trip ∈ Return.To.Trip J (λ y → y) (anyTransition Away) x f ]
-      H.isProgress (homeTransition (trip .snd .fst))
+  -- The two maps say where we can leave and where we can return.
+  module Between {R E : Type ℓ} (depart : R → B.ob) (arrive : E → B.ob) where
+
+    -- If we can make progress at Home when we leave, then after any
+    -- run Away we can still complete a roundtrip that makes progress
+    -- at Home. The work already done may suffice.
+    --
+    -- Only progress at Home counts here. Concrete steps may continue
+    -- forever without abstract progress. Conversely, a compiler can
+    -- eliminate all the concrete work needed to advance the abstract computation.
+    RunningPreservation : Type ℓ
+    RunningPreservation = (r : R) → H.Running (homeState (depart r)) →
+      {z : Category.ob Away} (f : Away [ awayState (depart r) , z ]) →
+      Σ[ trip ∈ Return.To.Trip J arrive (anyTransition Away) (depart r) f ]
+        H.isProgress (homeTransition (trip .snd .fst))
+
+  -- In a straight implementation we can resume wherever we return.
+  open Between (λ x → x) (λ y → y) public
 
   module _ (DK : Progress Away ℓ) where
     private module K = Progress DK
@@ -123,6 +129,7 @@ module ImplementationProgress {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
   -- At a given bridge state, if the concrete computation can make progress,
   -- the abstract computation must also be able to make progress. In particular,
   -- after an abstract halt only concrete stuttering is possible.
+  -- HaltedPreservation alone would give us no abstract move to take.
   --
   -- Unlike RunningPreservation, this compares the two states at
   -- a single point. We needn't extend an arbitrary concrete run
