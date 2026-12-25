@@ -1,24 +1,22 @@
+{-
+  Look up a question here. Each topic brings together the models
+  that illustrate it. A model used only there lives beside its proofs.
+  Fixtures holds the machines and spans shared across topics.
+
+  For example, Fixtures.Parity defines three clocks. Liveness asks
+  when we can see them advance, Progress asks whether they can still
+  advance, and DeltaLens asks whether batching requests matters.
+-}
 module Towers.Examples where
 
 -- What can we reconstruct from a concrete run?
--- Even a core dump admits StrongInterpretability.
-import Towers.Examples.Trivial
--- Reversing the span erases the count of complete turns.
-import Towers.Examples.TurnCount
--- A bit of bridge memory lets two toggles cancel. With slack the dial
--- can instead stand still forever. CountedToggles shows why the third
--- request needs more work once two instructions of slack are spent.
-import Towers.Examples.DeltaLens
 
--- The concrete computation can perform an event that the bridge never recorded.
-import Towers.Examples.Omission
--- Erasing an event can lose its meaning or just the evidence for it.
-import Towers.Examples.Confusion
--- An unused bit leaves every transition recoverable given its endpoints,
--- yet prevents us from recovering those endpoints from the concrete computation.
-import Towers.Examples.ObservationWitnesses
--- Two ways of reading the same flag can each give a unique but different answer.
-import Towers.Examples.ObservationPolicies
+-- An event may have no explanation or several. A dancer's turn
+-- counts may disagree. Even a core dump admits strong interpretation.
+import Towers.Examples.Interpretability
+-- An extra bit can distinguish witnesses to the same answer.
+-- Reading a flag at different times can change the answer itself.
+import Towers.Examples.ObservationUniqueness
 -- A fixed roundtrip can have a unique interpretation even when a snapshot
 -- of the concrete computation admits two meanings.
 import Towers.Examples.SkewInterpretability
@@ -35,6 +33,12 @@ import Towers.Examples.OverlappingWrites
 
 -- Can we resume where we stopped?
 
+-- Exact realization may leave a representation out of reach.
+-- With extra work we can overshoot the last observation point.
+import Towers.Examples.Realizability
+-- Memory lets two toggles cancel. One tick of slack lets us batch
+-- requests consistently even when only even ticks are available.
+import Towers.Examples.DeltaLens
 -- Two steps can implement three, or vice versa, with only the endpoints safe.
 import Towers.Examples.Endpoints
 -- Resuming at the observed value may require setting an initialization flag.
@@ -48,12 +52,9 @@ import Towers.Examples.Residual
 
 -- What can go wrong when we stack two implementations?
 
--- The upper layer needs a step the lower one cannot execute.
-import Towers.Examples.MissingLift
--- Two independent tasks lose opposite crossings under straight stacking.
-import Towers.Examples.Parallel
--- Running too far ahead can put the last observation out of reach.
-import Towers.Examples.Overshoot
+-- A missing return step blocks observation. Two parallel tasks
+-- can lose opposite crossings at once.
+import Towers.Examples.Observability
 -- Requiring agreement on the intermediate state can eliminate every crossing.
 import Towers.Examples.ExactComposition
 -- With slack we can cross both ways even when the layers never synchronize.
@@ -63,17 +64,12 @@ import Towers.Examples.IdentityLayer
 
 -- When does concrete activity tell us anything about abstract progress?
 
--- Grouping atomic steps can hide every subsequent safe point.
-import Towers.Examples.AtomicSteps
-
--- Concrete ticks can continue forever without abstract progress.
-import Towers.Examples.HaltedSoundness
--- A single transition can skip the only observable sign of progress.
-import Towers.Examples.Skipped
--- Observations on odd and even ticks can stay out of phase forever,
--- yet the skew stack still guarantees a bound on progress.
--- Batching shows why one tick of slack suffices to honor edits consistently.
-import Towers.Examples.Parity
+-- A concrete halt may be invisible. Concrete ticks can also
+-- continue forever after the last shared safe point.
+import Towers.Examples.Progress
+-- Grouping ticks hides boundaries. Stacking layers can skip a
+-- single safe point or keep odd and even clocks out of phase forever.
+import Towers.Examples.Liveness
 
 -- Which choices matter when comparing implementations?
 

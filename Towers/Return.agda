@@ -60,7 +60,7 @@ module Between {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
 
   -- To come home we must reach a crossing point on the Away side.
   -- Exchange the computations, keeping the start and end of the run
-  -- in the same order. See Examples.Omission for why reaching
+  -- in the same order. See Examples.Interpretability.Omission for why reaching
   -- a return point needn't suffice to explain the trip.
   CrossingPointReachability = Cross.Between.CrossingPointReachability (converseSpan I) depart arrive
 

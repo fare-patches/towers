@@ -212,8 +212,8 @@ module Spinning where
   open import Cubical.Data.Nat.Properties using (m+n≡0→m≡0×n≡0)
   open import Cubical.Data.Unit using (tt*)
   open import Cubical.Categories.Functor.Base
-  open import Towers.Examples.TurnCount using (module Erase)
-  open Erase NatMonoid using () renaming (oneState to visibleJobs)
+  open import Towers.Examples.Fixtures.Erasure using (module Effects)
+  open Effects NatMonoid using () renaming (oneState to visibleJobs)
   open import Towers.Appendix.Simulation
   open import Towers.Liveness.Progress using (Progress)
   open import Towers.Straight.Liveness using (Liveness)

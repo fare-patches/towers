@@ -10,7 +10,7 @@
 
   The two orders also agree for straight implementations. But when
   layers must synchronize, both orders can lose observation and
-  realization. See Towers.Examples.Parallel.
+  realization. See Towers.Examples.Observability.Parallel.
 
   We model independent runs. We impose no scheduling policy,
   no shared memory and no order between events of different components.

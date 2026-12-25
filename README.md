@@ -62,7 +62,7 @@ Composite safe points are then those safe points of the upper layer
 that coincide with safe points of the lower layer.
 Interpretability is preserved by composition—but what good is that
 if you may never reach another composite safe point
-(as in this [example](Towers/Examples/Parity.agda))?
+(as with [odd and even ticks](Towers/Examples/Liveness.agda))?
 Aligning those safe points might require a single author, or
 a team of coordinated authors across all layers.
 

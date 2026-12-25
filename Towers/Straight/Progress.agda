@@ -7,7 +7,7 @@
   Both directions of crossing use the same safe points. A halt
   carries across a stack because the layers meet at the same
   intermediate state. They may never meet again, though, so
-  RunningPreservation can fail to compose. See Examples.Parity.
+  RunningPreservation can fail to compose. See Examples.Progress.Parity.
 -}
 module Towers.Straight.Progress where
 
@@ -63,7 +63,7 @@ module _ {ℓ} where
     ... | inr (y , g , pg) = (y , _ , g , tt* , refl) , Progress.transˡ D f g pg
 
   -- RunningPreservation can fail to compose when the layers never
-  -- meet again after departure. See Towers.Examples.Parity.
+  -- meet again after departure. See Towers.Examples.Progress.Parity.
   module ProgressComposition {A M C : Computation {ℓ}}
     (U : StraightImplementation A M) (L : StraightImplementation M C)
     (DA : Progress A ℓ) (DM : Progress M ℓ) (DC : Progress C ℓ) where

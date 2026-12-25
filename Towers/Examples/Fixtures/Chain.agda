@@ -1,5 +1,6 @@
 {-
-  The chain a → b → c with only a and b visible to the upper layer.
+  A rank orders states by how far the computation has advanced.
+  We use both an unbounded clock and a three-state chain a → b → c.
 -}
 module Towers.Examples.Fixtures.Chain where
 
@@ -35,6 +36,10 @@ rankProgress X rank mono n .Progress.transˡ f g p =
   ≤-trans (≤-+ˡ {k = suc n} (mono f)) p
 rankProgress X rank mono n .Progress.transʳ f g p = ≤-trans p (mono g)
 
+-- The clock can advance from any tick to any later tick.
+ticks : Category ℓ-zero ℓ-zero
+ticks = chain (λ (n : ℕ) → n)
+
 data Point : Type₀ where
   a b c : Point
 
@@ -43,6 +48,12 @@ height : Point → ℕ
 height a = 0
 height b = 1
 height c = 2
+
+-- Every position can reach c, and none lies beyond it.
+heightBound : (z : Point) → height z ≤ height c
+heightBound a = zero-≤
+heightBound b = ≤-sucℕ
+heightBound c = ≤-refl
 
 -- The intermediate computation admits every forward move.
 M : Category ℓ-zero ℓ-zero

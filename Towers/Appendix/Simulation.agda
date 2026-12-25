@@ -9,7 +9,7 @@
 
   A match must have the same visible effect and leave the states
   related again. Exact realization also gives the bridge run that
-  explains the match. See Examples.Omission.
+  explains the match. See Examples.Interpretability.Omission.
 
   A caller who chooses the next abstract move can demand a choice
   the implementation has already settled (Examples.BranchChoice).
@@ -142,7 +142,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
   -- A common mistake is to assume a related pair must be a crossing
   -- point. Simulation lets us ask for another match there. Whether we
   -- can interrupt or resume the concrete computation there is a separate question.
-  -- In Examples.MissingLift.Alternating the whole bridge is a
+  -- In Examples.Observability.MissingLift.Alternating the whole bridge is a
   -- bisimulation. Neither O nor R alone supports simulation, although
   -- both skew roundtrips work and O and R are disjoint.
   Bisimulation : Type ℓ

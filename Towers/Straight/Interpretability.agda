@@ -27,7 +27,7 @@
   Agda guarantees that the same function applied to the same arguments will give the same answer.
   But different proofs may give different answers. And even with the same proof,
   interpreting two successive transitions separately may give a different answer
-  from interpreting their composite. See Towers.Examples.TurnCount.
+  from interpreting their composite. See Towers.Examples.Interpretability.TurnCount.
 
   With vanilla Interpretability, everyone who agrees on the initial and final bridge states
   agrees on what the concrete transition means.
@@ -83,7 +83,7 @@ module _ {ℓ} where
   WeakInterpretability I = Functor.isFull (Bridge.concreteLeg I)
 
   -- Choose a lift for each input. Choosing once for a whole run can
-  -- disagree with composing the choices for its parts. See Examples.TurnCount.
+  -- disagree with composing the choices for its parts. See Examples.Interpretability.TurnCount.
   SplitWeakInterpretability : StraightImplementation A C → Type ℓ
   SplitWeakInterpretability I = SplitFull (Bridge.concreteLeg I)
 

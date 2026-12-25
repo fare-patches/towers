@@ -1,6 +1,6 @@
 {-
   Two live layers can have a straight composite that makes no
-  abstract progress. In Towers.Examples.Parity, the lower layer
+  abstract progress. In Towers.Examples.Liveness.Parity, the lower layer
   skips every later safe point of the upper layer.
 
   If the upper layer can account for abstract progress at an
@@ -62,7 +62,7 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : StraightImplementation A M)
   -- StrongLiveness above and ordinary Liveness below suffice for
   -- ordinary Liveness of the composite. Both layers must agree on
   -- the entire intermediate transition.
-  -- See Towers.Examples.Parity.exactFails for failure without this match.
+  -- See Towers.Examples.Liveness.Parity.exactFails for failure without this match.
   livenessCompose : (R : Progress C ℓ) →
     StrongLiveness U P (isProgress Q) → Liveness L Q R → Liveness (U I⋆ L) P R
   -- Allow concrete slack in the lower bridge during composition.

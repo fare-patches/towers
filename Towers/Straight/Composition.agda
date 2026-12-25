@@ -12,13 +12,13 @@
   of the intermediate computation to finish observing.
   StrongRealizability of the lower layer lets us execute exactly
   those steps. The composite budget must cover both stages of
-  stopping. See Examples.MissingLift.
+  stopping. See Examples.Observability.MissingLift.
 
   For WeakRealizability, the lower layer may advance the intermediate
   computation beyond the requested state. We additionally require
   Observability of the upper layer to account for the overshoot,
   and again use StrongRealizability of the lower layer to finish
-  observing. See Examples.Overshoot.
+  observing. See Examples.Realizability.Overshoot.
 
   In both cases the lower layer must accept every extra transition
   of the intermediate computation that the upper layer allows
@@ -118,7 +118,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
   -- Both layers can finish observing together if the lower layer can
   -- implement the upper continuation exactly and the concrete budget
-  -- covers both stages. See Examples.MissingLift.compositeFails.
+  -- covers both stages. See Examples.Observability.MissingLift.compositeFails.
   observabilityCompose :
     {isSimpleMU isSimpleML : Test M} →
     {lowerSuffix liftedSuffix compositeSuffix : Test C} →
@@ -149,7 +149,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
 
   -- Weak realizations compose if we can observe the intermediate
   -- overshoot above and realize the observation slack exactly below.
-  -- See Examples.Overshoot.compositeFails.
+  -- See Examples.Realizability.Overshoot.compositeFails.
   weakRealizabilityCompose :
     {isSimpleMU isSimpleML : Test M} {isSimpleC : Test C} →
     MiddleCompatible {M = M} isSimpleMU isSimpleML →
