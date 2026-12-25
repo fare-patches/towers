@@ -206,8 +206,8 @@ The [annotated bibliography](towers.bib) connects the proofs to prior work
 and points out where the hypotheses differ.
 
 See [Naming in Towers](NAMING.md) for conventions and potential ambiguities.
-For contributors squishy and clanky,
-please further read the guide to [Writing in Towers](WRITING.md).
+
+Contributors squishy and clanky, please further read the guide to [Writing in Towers](WRITING.md).
 
 ## Making of
 
