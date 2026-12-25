@@ -83,20 +83,10 @@
   Prove what lets us alternate abstract and concrete execution, and
   identify any extra hypotheses.
 
-- [x] [Online accounts](Towers/Appendix/Refinement.agda) extend earlier
-  explanations of finite runs exactly when a trace-preserving history
-  bridge with chosen lifts exists from the paired start. Compare
-  [the two writes](Towers/Examples/OverlappingWrites.agda).
-
 - [ ] Which laws hold when we insert or remove an identity layer?
   [Forgetting slack](Towers/Appendix/SlackIdentity.agda) can lose the
   interruption point. Check how the two ways of removing successive
   identity layers interact with regrouping.
-
-- [x] [ResidualLenses](Towers/Appendix/ResidualLenses.agda) characterizes
-  coherent residual choices by delta lenses on the span with stored
-  slack when abstract states form a set. These choices compose when
-  the lower policy handles the intermediate realization budget.
 
 - [ ] **Defer to v3 or v4.** A back-computation is a computation that
   controls another at runtime, for instance by deciding which client
@@ -106,26 +96,8 @@
 
 ## Comparisons with other formalisms
 
-- [x] [Delta lenses](Towers/Appendix/DeltaLens.agda) preserve the chosen
-  bridge run when batching requests. [The dial](Towers/Examples/DeltaLens.agda)
-  shows why exact realization alone does not suffice. For advances
-  already made, see [ResidualLenses](Towers/Appendix/ResidualLenses.agda).
-
 - [ ] **Symmetric edit lenses.** Compare propagating edits in both
   directions with keeping a common bridge state between requests.
-
-- [x] **Linearizability and strong linearizability.** For a supplied
-  legality relation, a prefix-preserving choice is a functorial section
-  of the concrete leg on [all legal pairs](Towers/Appendix/Linearizability.agda).
-  [Overlapping writes](Towers/Examples/OverlappingWrites.agda) separate
-  pointwise legality from a choice that survives either read.
-
-- [x] **Refinement mappings.** [History and finite prophecy](Towers/Appendix/Refinement.agda)
-  lift in opposite directions. At safe points we can discharge a prediction
-  and [retain history](Towers/Examples/RememberedReply.agda).
-  [The counter](Towers/Examples/Prophecy.agda) separates
-  bounded, arbitrarily long and infinite waits. Compare Abadi1991,
-  Lynch1995, Golab2011 and Attiya2019 in [towers.bib](towers.bib).
 
 - [ ] **On-stack replacement and deoptimization.** Compare the compensation
   code of D'Elia and Demetrescu (DElia2018) with observing one

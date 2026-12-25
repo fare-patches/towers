@@ -1,13 +1,16 @@
 {-
-  History lets us extend an account after each step, however the
-  machine continues. With prophecy we can explain a finished run
-  by working backwards. A debugger may need an answer sooner.
+  A bridge can carry the auxiliary variables used in refinement
+  proofs. We can remember past choices (history) or predict future
+  ones (prophecy). History lets us extend an account after each
+  step, however the machine continues. With prophecy we can explain
+  a finished run by working backwards.
 
-  Prophecy in the proof, waiting in the program. The proof of wait
-  uses backward lifts to reconstruct the prediction once the machine
-  reaches a safe point. At runtime we can wait until then to answer.
-  WithHistory lets us keep the past across calls while discharging
-  the prediction at each return.
+  Prophecy in the proof, waiting in the program. When the machine
+  makes a choice we cannot foresee, we can sometimes wait until
+  there is nothing left to guess (Examples.Prophecy). The proof of
+  wait uses backward lifts to reconstruct the prediction at that
+  point. WithHistory lets us keep the answer across calls even
+  after the machine has forgotten it (Examples.RememberedReply).
 
   The bridge is the machine with auxiliary state. Its concrete leg
   forgets that state. Its abstract leg gives the refinement mapping.

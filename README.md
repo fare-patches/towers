@@ -51,13 +51,6 @@ The approach generalizes previous formalisms such as
 [(bi)simulation between labelled transition systems](Towers/Appendix/Simulation.agda),
 and [refinement mappings for finite runs](Towers/Appendix/Refinement.agda).
 
-A bridge can also carry the *auxiliary variables* used in refinement proofs.
-We can remember past choices (history) or predict future ones (prophecy).
-When the machine makes a choice we cannot foresee, we can sometimes
-[wait until there is nothing left to guess](Towers/Examples/Prophecy.agda)
-and still [remember the answer](Towers/Examples/RememberedReply.agda)
-after the machine has forgotten it.
-
 ### Straight Implementations and Skew Implementations
 
 I start with a simple notion of [straight implementation](Towers/Straight/Base.agda) where
