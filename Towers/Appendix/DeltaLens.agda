@@ -27,12 +27,10 @@ open import Towers.Straight.Base
 open import Towers.Straight.Realizability using
   (StrongRealizabilityForAllTransitions; strongRealizabilityForAllTransitionsId)
 
-record DeltaLens {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C) : Type ℓ where
+-- Separate the two laws so we can ask which one fails for a strategy.
+module Strategy {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C)
+                (realize : StrongRealizabilityForAllTransitions I) where
   open StraightImplementation I
-
-  field
-    -- DL1. The chosen run projects to the requested abstract edit.
-    realize : StrongRealizabilityForAllTransitions I
 
   -- Compare the returned states and runs together, without comparing
   -- the proofs that they implement the request.
@@ -49,14 +47,28 @@ record DeltaLens {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C
         z , k = chosen y (subst (λ a → A [ a , b ]) (sym p) g)
     in z , h ⋆⟨ B ⟩ k
 
+  -- Batching preserves the endpoint and the run, even if we make
+  -- no assumption about the answer to an empty request.
+  PreservesComposition : Type ℓ
+  PreservesComposition = (x : B.ob) {a b : Category.ob A}
+    (f : A [ abstractState x , a ]) (g : A [ a , b ]) →
+    chosen x (f ⋆⟨ A ⟩ g) ≡ successive x f g
+
+record DeltaLens {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C) : Type ℓ where
+  open StraightImplementation I
+
+  field
+    -- DL1. The chosen run projects to the requested abstract edit.
+    realize : StrongRealizabilityForAllTransitions I
+
+  open Strategy I realize public
+
   field
     -- DL2. An empty request does nothing.
     identity : (x : B.ob) → chosen x (Category.id A) ≡ (x , Category.id B)
 
     -- DL3. Splitting a request preserves the entire bridge run.
-    composition : (x : B.ob) {a b : Category.ob A}
-      (f : A [ abstractState x , a ]) (g : A [ a , b ]) →
-      chosen x (f ⋆⟨ A ⟩ g) ≡ successive x f g
+    composition : PreservesComposition
 
 -- In the identity implementation every request serves as its own lift.
 deltaLensId : ∀ {ℓ} (A : Computation {ℓ}) → DeltaLens (idImpl A)
