@@ -127,11 +127,11 @@ explanation for each individual register update.
 * Explain variables and witnesses where introduced. A witness may record
   a choice that matters later. Say what we would lose by forgetting it.
 * Refresh just the fact needed from an earlier file. “The realization
-  already advanced by `d`” may be all the reader needs to remember.
+  already advanced by `ul`” may be all the reader needs to remember.
 * Keep equations short. Before a long proof, explain the decisive step
   in computational terms. For example, in a [stack](Towers/Skew/Composition.agda),
-  resuming takes `d`, the lower layer reports `m`, and observing takes `u`.
-  The upper layer must explain `(d ⋆ m) ⋆ u`, even when the machine did
+  resuming takes `ul`, the lower layer reports `m`, and observing takes `lu`.
+  The upper layer must explain `(ul ⋆ m) ⋆ lu`, even when the machine did
   nothing between the two switches.
 * When two files define similar notions, say in each how it differs from the other.
 * Keep the vocabulary of [Naming in Towers](NAMING.md) stable across
