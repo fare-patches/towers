@@ -90,17 +90,20 @@ to ensure their correctness, usability and adequacy for various tasks.
 Also included are several examples, counter-examples (to plausible conjectures),
 and even some half-baked experiments that I haven't yet bothered to clean up.
 
-You will want four kinds of properties:
+You will require specific properties of your implementation
+to address each of the following concerns:
 
-  - First, the main soundness properties are variants of Interpretability
+  - *What does it mean?*
+    Your main soundness property will be a variant of **Interpretability**
     ([straight](Towers/Straight/Interpretability.agda) or [skew](Towers/Skew/Interpretability.agda)),
     so every concrete transition from a realization point to an observation point
     admits an abstract interpretation.
-    This property is what allows you to claim that the relation between the two computations
+    This property is what will allow you to claim that the relation between the two computations
     is an implementation of the abstract one by the concrete one,
     rather than the opposite (though it could be both), or something altogether different.
 
-  - Second, you need some variant of Realizability
+  - *How do I start or resume it?*
+    You will need one or more variants of **Realizability**
     ([straight](Towers/Straight/Realizability.agda) or [skew](Towers/Skew/Base.agda)),
     so you may *realize* (“implement”),
     modulo some *slack* (simple enough forward computation),
@@ -111,15 +114,22 @@ You will want four kinds of properties:
     You may require only [RealizationReachability](Towers/Skew/Base.agda)
     if you can start a fresh concrete computation every time,
     rather than continue an existing one.
+    The property you pick will allow you to start or resume a concrete computation
+    that implements your abstract computation.
 
-  - Then, you need some variant of Observability
+  - *How do I get results?*
+    You will need some variant of **Observability**
     ([straight](Towers/Straight/Observability.agda) or [skew](Towers/Skew/Base.agda)),
     so you may *observe*, always modulo some *slack*,
     any concrete transition of interest (typically, *all* the transitions from realized states
     that you can run with the time and memory you have)
     into an abstract transition that you can then *interpret* as its meaning and/or result.
+    While Interpretability guarantees an abstract meaning for whichever roundtrip
+    you make through the concrete computation, Observability helps you
+    complete such a roundtrip from wherever you may interrupt the concrete computation.
 
-  - Finally, you probably want some variant of Liveness
+  - *Will it get anything done?*
+    You will probably want some variant of **Liveness**
     ([straight](Towers/Straight/Liveness.agda) or [skew](Towers/Skew/Liveness.agda))
     so you are guaranteed some form of *progress*
     from concrete computations that run long enough (in vanilla Liveness, indefinitely).
