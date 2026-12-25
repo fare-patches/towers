@@ -5,7 +5,8 @@ module Towers.Examples where
 import Towers.Examples.Trivial
 -- Reversing the span erases the count of complete turns.
 import Towers.Examples.TurnCount
--- Exact realizations of two toggles cannot agree with their batch.
+-- A bit of bridge memory lets two toggles cancel. With slack the dial
+-- can instead stand still forever. SpendingSlack bounds deferral when work adds.
 import Towers.Examples.DeltaLens
 
 -- The concrete computation can perform an event that the bridge never recorded.
@@ -27,7 +28,8 @@ import Towers.Examples.SkewInterpretability
 import Towers.Examples.Endpoints
 -- Resuming at the observed value may require setting an initialization flag.
 import Towers.Examples.Resumption
--- Choosing one branch in advance can make a later request impossible.
+-- PrematureChoice shows how committing to a branch can prevent even
+-- two identity lenses from honoring a later request when stacked.
 import Towers.Examples.BranchChoice
 -- Extra work may satisfy the next request or accumulate indefinitely
 -- while every visible request is still matched in both directions.
@@ -59,6 +61,7 @@ import Towers.Examples.HaltedSoundness
 import Towers.Examples.Skipped
 -- Observations on odd and even ticks can stay out of phase forever,
 -- yet the skew stack still guarantees a bound on progress.
+-- Batching shows why one tick of slack suffices to honor edits consistently.
 import Towers.Examples.Parity
 
 -- Which choices matter when comparing implementations?

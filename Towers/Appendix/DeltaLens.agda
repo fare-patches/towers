@@ -10,10 +10,12 @@
   bridge run, so they apply even when the concrete computation
   cannot distinguish two ways of carrying out an edit.
 
-  We use the three laws of Clarke, "Lifting twisted coreflections
-  against delta lenses" (2024), Definition 2.2. In Cubical Agda
+  When abstract states form a set, this is Clarke’s definition
+  on the abstract leg ("Lifting twisted coreflections against
+  delta lenses", 2024, Definition 2.2). In Cubical Agda
   an exact lift includes a path identifying its abstract endpoint
   with the requested one. We use that path to start the next edit.
+  When states form a set, any two such paths agree.
   See Towers.Examples.DeltaLens for a bridge on which no choice
   of exact realizations can satisfy both additional laws.
 -}

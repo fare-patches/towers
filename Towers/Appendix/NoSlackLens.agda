@@ -1,6 +1,7 @@
 {-
-  If only identity advances are allowed, storing slack changes neither
-  the requests a lens can honor nor its ability to respect batching.
+  When abstract states form a set, a delta lens exists on I if and
+  only if one exists on withSlack I (noSlack A). We construct both
+  translations and leave open whether they are inverse to each other.
 
   This recovers a lens on the original span. If that span was R,
   we get R back. Removing slack does not make realization points

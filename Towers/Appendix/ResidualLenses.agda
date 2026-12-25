@@ -23,11 +23,16 @@
 module Towers.Appendix.ResidualLenses where
 
 open import Cubical.Foundations.Prelude
-open import Cubical.Foundations.HLevels using (isSetΣ)
+open import Cubical.Foundations.HLevels using (isSetΣ; isPropRetract)
+open import Cubical.Foundations.Isomorphism using (Iso)
 open import Cubical.Data.Sigma
 open import Cubical.Data.Unit using (tt*)
 open import Cubical.Categories.Category
+open import Cubical.Categories.Functor.Base using (Functor)
+open import Cubical.Categories.Span.Cospan using (module CospanMaps)
 open import Towers.Bridge
+open import Towers.Skew.Base using (SkewImplementation)
+open import Towers.Skew.Composition using (module Stack)
 open import Towers.Test using (Test)
 open import Towers.Appendix.SlackSpan using (withSlack)
 open import Towers.Appendix.DeltaLens
@@ -117,13 +122,6 @@ module Residuals {ℓ} {A C : Computation {ℓ}} (I : Bridge A C) (S : Test A) w
           s , ps = choose y (c , g)
           z , k = pack y g s
       in agree x (f A.⋆ g) (paste x f g r s) (D.closed setA h k pr ps)
-
-open import Cubical.Foundations.Isomorphism using (Iso)
-open import Cubical.Foundations.HLevels using (isPropRetract)
-open import Cubical.Categories.Functor.Base using (Functor)
-open import Cubical.Categories.Span.Cospan using (module CospanMaps)
-open import Towers.Skew.Base using (SkewImplementation)
-open import Towers.Skew.Composition using (module Stack)
 
 -- At a composite realization point the intermediate advance is
 -- already stored. The lower policy must handle precisely that budget.

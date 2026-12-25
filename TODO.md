@@ -98,23 +98,26 @@
   interruption point. Check how the two ways of removing successive
   identity layers interact with regrouping.
 
-- [ ] Can a forward compiler choose [residuals](Towers/Appendix/SlackSpan.agda)
-  coherently when requests are split or combined? The proof in
-  [Simulation](Towers/Appendix/Simulation.agda) handles one request
-  at a time. It allows different choices for a composite request.
+- [x] [ResidualLenses](Towers/Appendix/ResidualLenses.agda) characterizes
+  coherent residual choices by delta lenses on the span with stored
+  slack when abstract states form a set. These choices compose when
+  the lower policy handles the intermediate realization budget.
 
-- [ ] **Defer to v3 or v4.** Consider fairness as a motivation for
-  back-computations. An implementation can keep serving one client
-  while indefinitely renewing another client’s slack, even if each
-  advance stays within budget.
+- [ ] **Defer to v3 or v4.** A back-computation is a computation that
+  controls another at runtime, for instance by deciding which client
+  to serve next. Consider fairness as a motivation for modeling it.
+  A policy can keep serving one client while indefinitely renewing
+  another client’s slack, even if each advance stays within budget.
 
 ## Comparisons with other formalisms
 
-- [ ] **Delta lenses.** Can a caller split a request without changing
-  its realization? Compare the identity and composition laws for chosen
-  lifts with exact realization. Then ask which laws survive when we allow
-  slack. Relate the answer to the residuals question above and to
-  symmetric edit lenses.
+- [x] [Delta lenses](Towers/Appendix/DeltaLens.agda) preserve the chosen
+  bridge run when batching requests. [The dial](Towers/Examples/DeltaLens.agda)
+  shows why exact realization alone does not suffice. For advances
+  already made, see [ResidualLenses](Towers/Appendix/ResidualLenses.agda).
+
+- [ ] **Symmetric edit lenses.** Compare propagating edits in both
+  directions with keeping a common bridge state between requests.
 
 - [ ] **Linearizability and strong linearizability.** Use the overlapping
   writes above to separate choosing a legal sequential history for each
@@ -122,16 +125,17 @@
   histories ordered by extension, when is a strong linearization function
   exactly a functorial section of the concrete leg?
 
-- [ ] **Refinement mappings.** Compare the bridge with Abadi and Lamport's
-  history and prophecy variables. When does remembering the past suffice?
+- [ ] **Refinement mappings.** Compare the bridge with the history and
+  prophecy variables of Abadi and Lamport (Abadi1991).
+  When does remembering the past suffice?
   Can waiting to observe replace prophecy? Separate a bounded wait, a
   finite wait with no uniform bound, and dependence on an infinite future.
 
 - [ ] **On-stack replacement and deoptimization.** Compare the compensation
-  code of D'Elia and Demetrescu with observing one implementation and
-  realizing the result in another. Prove when migration preserves the
-  effects already produced without repeating any of them. How do the
-  costs of several migrations compose?
+  code of D'Elia and Demetrescu (DElia2018) with observing one
+  implementation and realizing the result in another.
+  Prove when migration preserves the effects already produced without
+  repeating any of them. How do the costs of several migrations compose?
 
 ## Bibliography
 
