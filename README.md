@@ -55,8 +55,9 @@ or various notions of refinement.
 
 I start with a simple notion of [straight implementation](Towers/Straight/Base.agda) where
 safe points in $C$ yield a synchronous interpretation of its structure into that of $A$.
-Straight implementations are great for reasoning about simple compilers and interpreters.
-For straight implementations, composing implementations is regular span composition.
+Straight implementations are great for reasoning about simple compilers and interpreters,
+especially so in the context of single-threaded sequential processors.
+Straight implementations compose by regular span composition.
 Composite safe points are then those safe points of the upper layer
 that coincide with safe points of the lower layer.
 Interpretability is preserved by composition—but what good is that
@@ -70,14 +71,14 @@ that lifts the limits of the previous notion when composing implementations,
 by allowing *slack* between “crossing points” (that need only allow crossing in one direction)
 rather than requiring alignment of “safe points”
 (that allow crossing in either direction without advancing either computation).
-Bridges include small forward transitions from a state to a nearby crossing point,
-across each intermediate layer of computation
-(in categorical terms, composite bridges are pullbacks of comma categories (gesundheit)).
+Composite bridges include small forward transitions from a state to a nearby crossing point
+in each intermediate computation
+(in categorical terms, they are pullbacks of comma categories (gesundheit)).
 Slack accounts for delays in realization and observation,
 relating the layers’ views of the intermediate computation
 by their common possible futures rather than a common present.
 Implementations can thus be composed without coordination on safe points,
-their semantic correspondence asynchronous rather and synchronous.
+their semantic correspondence asynchronous rather than synchronous.
 The tradeoff is that in exchange for being able to adequately reason about
 unsynchronized implementations of programs (and especially concurrent programs),
 the reflective API for manipulating programs is both weaker and more complex.
