@@ -9,6 +9,15 @@
   We also try an interface that reports completion. Now a stop at zero
   and the first increment refute opposite predictions.
 
+  Who chooses the digit? In the abstract machine, picking 3 is an
+  ordinary choice. For a metacomputation that controls the concrete
+  machine, 3 can be a plan. Increment three times, then stop.
+  If the machine decides when to stop and reports its return, an
+  observer who commits to 3 at the call is making a prediction.
+  If the observer waits for the return and counts three ticks in
+  the history, it can now report that the abstract machine chose
+  3 at the call.
+
   We bracket one invocation with a visible call and, optionally, a
   return. This gives us a common safe point *before* the initial choice.
   From zero, the sequence of ticks determines all visible counter

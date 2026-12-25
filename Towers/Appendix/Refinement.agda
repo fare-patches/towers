@@ -163,6 +163,17 @@ module History {E : Type₀} {A : Computation} (C : Semantics E)
   observation→history : Observability I (noSlack C.runs) → StepLifts
   observation→history obs = steps (immediate obs)
 
+-- What makes a choice prophetic? The metacomputation chooses a
+-- bridge run in both History and Prophecy. The difference is what
+-- it knows when it commits. With history, after each step we can
+-- commit to an explanation that we can extend however the machine
+-- continues. With prophecy, two runs sharing a prefix may require
+-- different explanations of that very prefix.
+--
+-- Distinguish when a choice occurs in the run from when we choose
+-- the run. Working backwards, we can use the last step to decide
+-- which choice to record at the first. See Examples.Prophecy.
+--
 -- Reverse time on the concrete leg, keeping the two machines in
 -- their original roles. The endpoint may be any represented state,
 -- not necessarily a halted state.
