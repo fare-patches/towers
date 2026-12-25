@@ -103,6 +103,11 @@
   [Simulation](Towers/Appendix/Simulation.agda) handles one request
   at a time. It allows different choices for a composite request.
 
+- [ ] **Defer to v3 or v4.** Consider fairness as a motivation for
+  back-computations. An implementation can keep serving one client
+  while indefinitely renewing another client’s slack, even if each
+  advance stays within budget.
+
 ## Comparisons with other formalisms
 
 - [ ] **Delta lenses.** Can a caller split a request without changing
