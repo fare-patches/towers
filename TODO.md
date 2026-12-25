@@ -1,5 +1,7 @@
 # Towers TODO
 
+NB: Largely clanker-maintained, with some occasional human cleanup.
+
 ## Cubical
 
 - [ ] **Weekly while open**, check [agda/cubical#1351](https://github.com/agda/cubical/pull/1351)
@@ -19,17 +21,7 @@
   Distinguish initializing a fresh machine from resuming a particular
   suspended machine whose past we must respect.
 
-- [ ] Revisit the dancer in [Straight.Interpretability](Towers/Straight/Interpretability.agda).
-  The caller may care which way she spins even if the machine draws
-  the same silhouette either way. What can the bridge states retain?
-  For weak interpretability, give an example where two abstract runs
-  remain possible even with both bridge endpoints fixed.
-
 ## After the mathematical review
-
-- [ ] After merging `skew-implementation` into master, update the thesis
-  against the merged definitions and proofs. Revisit the progress
-  preservation and dead-end freedom diagrams in particular.
 
 - [ ] In the thesis, discuss what the metacomputation can do after
   observing a running machine. Observation and realization needn't
@@ -44,12 +36,6 @@
   the observation valid for the run that actually continues? Even silent
   slack on a copy can commit to a branch the machine never takes.
   Decide later which distinctions also merit comments in Towers.
-
-- [ ] **After merging `skew-implementation`**, email Roland Baumann.
-  Link the merged work and ask how his lax maps for removing identity
-  layers interact with our tests on admissible slack. See
-  [his dissertation](https://rave.ohiolink.edu/etdc/view?acc_num=case1743530918038708),
-  especially §2.5.
 
 ## Questions to revisit
 
