@@ -103,6 +103,31 @@
   [Simulation](Towers/Appendix/Simulation.agda) handles one request
   at a time. It allows different choices for a composite request.
 
+## Comparisons with other formalisms
+
+- [ ] **Delta lenses.** Can a caller split a request without changing
+  its realization? Compare the identity and composition laws for chosen
+  lifts with exact realization. Then ask which laws survive when we allow
+  slack. Relate the answer to the residuals question above and to
+  symmetric edit lenses.
+
+- [ ] **Linearizability and strong linearizability.** Use the overlapping
+  writes above to separate choosing a legal sequential history for each
+  prefix from making choices that stand up to every later read. With
+  histories ordered by extension, when is a strong linearization function
+  exactly a functorial section of the concrete leg?
+
+- [ ] **Refinement mappings.** Compare the bridge with Abadi and Lamport's
+  history and prophecy variables. When does remembering the past suffice?
+  Can waiting to observe replace prophecy? Separate a bounded wait, a
+  finite wait with no uniform bound, and dependence on an infinite future.
+
+- [ ] **On-stack replacement and deoptimization.** Compare the compensation
+  code of D'Elia and Demetrescu with observing one implementation and
+  realizing the result in another. Prove when migration preserves the
+  effects already produced without repeating any of them. How do the
+  costs of several migrations compose?
+
 ## Bibliography
 
 - [ ] Locate a public copy of Rideau1999 and check the original definitions.
