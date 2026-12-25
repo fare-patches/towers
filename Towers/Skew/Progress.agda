@@ -1,16 +1,12 @@
 {-
-  RunningPreservation and HaltedSoundness are two complementary
-  guarantees about progress in a skew implementation.
+  A skew stack can preserve the ability to make abstract progress
+  even when the two layers never synchronize. The lower layer
+  must let us observe what it did and realize the continuation
+  chosen by the upper layer.
 
-  If the abstract computation has work left, the concrete computation
-  can still accomplish abstract progress, however far it has run.
-  RunningPreservation composes provided the lower implementation
-  supports Observability and Realizability.
-
-  If the concrete computation has halted, we can observe that
-  the abstract computation has halted too. We establish sufficient
-  conditions for HaltedSoundness even when the concrete computation
-  halts between crossing points.
+  Halts compose in both directions. Once the intermediate computation
+  has halted, the slack between the two crossings cannot bring it
+  back to life.
 -}
 module Towers.Skew.Progress where
 
@@ -115,38 +111,28 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
     cell = Iso.inv (companionCompanion ul over (U.concreteTransition uu)
       (L.abstractTransition (ll L.B.⋆ ll′))) square
 
-module SkewHalting {ℓ} {A C : Computation {ℓ}} (I : Skew.SkewImplementation A C)
+-- Only the choice of crossing points differs from the straight case.
+module SkewHalting {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C)
   (DA : Progress A ℓ) (DC : Progress C ℓ) where
-  open Skew.SkewImplementation I
+  open SkewImplementation I
+  open Halting bridgeSpan DA DC realizeAt observeAt public
+
+module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
+  (L : SkewImplementation M C) (up down : Test M)
+  (DA : Progress A ℓ) (DM : Progress M ℓ) (DC : Progress C ℓ) where
   private
-    module P = Progress DA
-    module Q = Progress DC
-    module OnBridge = ImplementationProgress bridgeSpan DA DC
+    module Upper = SkewHalting U DA DM
+    module Lower = SkewHalting L DM DC
+    module Composite = SkewHalting (Stack.stack U L up down) DA DC
 
-  -- The concrete computation may halt between crossing points. Keep the roundtrip
-  -- that explains the run, including any stuttering needed to observe.
-  HaltedSoundness : Test C → Type ℓ
-  HaltedSoundness S = (r : R.ob) {z : Category.ob C} (f : C [ R.concreteState r , z ]) →
-    Q.Halted z → Σ[ trip ∈ Skew.Observe.Trip I S (realizeAt r) f ]
-      Q.isStuttering (trip .snd .snd .fst) × P.Halted (O.abstractState (trip .fst))
+  -- At observation the lower layer reports a halt in M. It remains
+  -- halted after the advance to the upper observation point.
+  haltedSoundnessCompose : Upper.HaltedSoundness → Lower.HaltedSoundness → Composite.HaltedSoundness
+  haltedSoundnessCompose hi lo (l , u , lu , _) stop =
+    Upper.haltedSound hi (lo l stop) u lu
 
-  -- Observability lets us reach an observation point after the halt.
-  -- It therefore suffices to check halting at observation points.
-  haltedSound : {S : Test C} → Skew.Observability I S →
-    ((o : O.ob) → Q.Halted (O.concreteState o) → P.Halted (O.abstractState o)) →
-    HaltedSoundness S
-  -- The slack k can only stutter, since progress would contradict stop.
-  -- By haltedAfter the observation point is still halted, so apply agree.
-  haltedSound obs agree r f stop with obs r f
-  ... | trip@(o , _ , k , _ , _) =
-    trip , (λ p → stop (_ , k , p)) , agree o (haltedAfter C DC k stop)
-
-  -- The two progress laws on the bridge suffice for agreement at
-  -- every observation point and hence for soundness of observed halts.
-  progressRealizability→haltedSoundness : {S : Test C} → Skew.Observability I S →
-    OnBridge.ProgressPreservation → OnBridge.ProgressRealizability → HaltedSoundness S
-  -- Apply haltedAt at observeAt o. Any remaining abstract work there
-  -- would yield a concrete advance after the halt.
-  progressRealizability→haltedSoundness {S} obs preserve advance =
-    haltedSound {S} obs λ o →
-      ProgressLaws.haltedAt bridgeSpan DA DC preserve advance (observeAt o)
+  -- At realization the intermediate slack runs from upper to lower.
+  haltedPreservationCompose :
+    Upper.HaltedPreservation → Lower.HaltedPreservation → Composite.HaltedPreservation
+  haltedPreservationCompose hi lo (l , u , ul , _) stop =
+    Lower.haltedPreserved lo (hi u stop) l ul

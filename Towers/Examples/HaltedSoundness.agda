@@ -1,8 +1,9 @@
 {-
   A computation that never halts satisfies halted soundness even
   if it spins forever without accomplishing any abstract work.
-  Conversely, preserving the ability to make abstract progress
-  need not give us a way to report a concrete halt.
+  A halt may also occur where we cannot observe it. Even when
+  every observation reports halting correctly, we still need a
+  way to reach an observation point.
 
   Even a unique translation of runs in both directions can miss
   a premature halt. If we represent only the clear flag, every
@@ -12,15 +13,17 @@
 module Towers.Examples.HaltedSoundness where
 
 open import Cubical.Foundations.Prelude hiding (lower)
+open import Cubical.Categories.Category using (Category; _[_,_])
 open import Cubical.Data.Empty using (⊥; rec)
 open import Cubical.Data.Unit using (tt)
-open import Cubical.Data.Bool using (false; true)
+open import Cubical.Data.Bool using (Bool; false; true)
 open import Cubical.Data.Sigma
 open import Towers.Examples.Fixtures.Return
 open import Towers.Straight.Base
 import Cubical.Categories.Span as S
 open import Towers.Liveness
-open import Towers.Test using (undoable)
+open import Towers.Test using (undoable; anyTransition)
+open import Towers.Straight.Return using (Recovery)
 open import Towers.Straight.Observability using (Observability)
 open import Towers.Straight.Progress using (module StraightProgress)
 
@@ -48,13 +51,19 @@ preservesRunning : Composite.RunningPreservation
 -- There is no possible first abstract advance.
 preservesRunning _ (_ , _ , ())
 
--- Halted soundness would have to supply an observation of
--- the final concrete state true, which the composite lacks.
-unobservableStop : Composite.HaltedSoundness → ⊥
--- Set the flag. It cannot be set again, and invisible rules out
--- the representative we would need to report the halt.
-unobservableStop sound = invisible (sound start {true} (λ _ → tt)
-  (λ { (_ , _ , (n , _)) → n tt }) .fst)
+-- Every represented abstract state has already halted.
+soundAtEveryPoint : Composite.HaltedSoundness
+soundAtEveryPoint _ _ (_ , _ , ())
+
+-- Setting the flag from start reaches true. It cannot be set again.
+stoppedAtTrue : Bottom [ Bridge.concreteState (upper I⋆ lower) start , true ] ×
+  Progress.Halted strict true
+stoppedAtTrue = (λ _ → tt) , λ { (_ , _ , n , _) → n tt }
+
+-- Even unlimited slack cannot get us to an observation point.
+unobservableStop : Recovery (upper I⋆ lower) (anyTransition Bottom) true → ⊥
+unobservableStop (((_ , false) , _) , k , _) = k tt
+unobservableStop (x@((_ , true) , _) , _) = invisible (x , refl)
 
 -- The upper layer alone can clear the flag to observe and then
 -- restore it. Neither change counts as progress in Middle.
@@ -63,12 +72,19 @@ observeAndUndo : Observability upper (λ {x} {y} → undoable Middle {x} {y})
 observeAndUndo x f =
   (false , tt) , (λ _ → tt) , (λ _ → tt) , ((λ _ → tt) , refl) , refl
 
--- The set flag is reachable and halted, yet only a clear flag is safe.
-haltedOutsideSafePoints :
-  StraightProgress.HaltedObservable upper abstractMotion abstractMotion → ⊥
--- Transport visibility to true along the claimed state equality.
-haltedOutsideSafePoints safe with safe (false , tt) {true} (λ _ → tt) (λ { (_ , _ , p) → p })
-... | (y , v) , q = subst Visible q v
+-- In the upper layer true is still outside the interface.
+haltedOutsideSafePoints : Bridge.Observations upper true → ⊥
+haltedOutsideSafePoints ((y , v) , q) = subst Visible q v
+
+private module Upper = StraightProgress upper abstractMotion abstractMotion
+
+-- Here the flag can be cleared. The trip returned by the observer
+-- reports an abstract halt even when we interrupted between safe points.
+observeHalt : (x : Bridge.B.ob upper) {z : Bool}
+  (f : Middle [ Bridge.concreteState upper x , z ]) → Progress.Halted abstractMotion z →
+  Progress.Halted abstractMotion (Bridge.abstractState upper (fst (observeAndUndo x {z} f)))
+observeHalt x {z} f stop with observeAndUndo x {z} f
+... | o , _ , k , _ = Upper.haltedSound (λ { _ _ (_ , _ , ()) }) {z} stop o k
 
 -- The concrete event is always enabled, so halted soundness holds
 -- vacuously. Its abstract effect is always the identity.
@@ -76,7 +92,6 @@ open import Towers.Examples.Fixtures.Events using (Events)
 open import Cubical.Data.Unit using (Unit)
 open import Cubical.Data.Bool using (true≢false)
 open import Cubical.Categories.Functor.Base using (Functor; 𝟙⟨_⟩)
-open import Cubical.Categories.Category using (Category)
 
 private
   -- No factorization of the identity contains the idempotent event.
@@ -124,7 +139,7 @@ spinCannotAdvance advance with advance tt (true , (λ ()) , (λ x → x) , tt)
 -- Every concrete halt would imply an abstract halt.
 haltedSound : Spin.HaltedSoundness
 -- A further tick contradicts the premise.
-haltedSound x f stop = Cubical.Data.Empty.rec (stop (tt , false , tick))
+haltedSound x stop = Cubical.Data.Empty.rec (stop (tt , false , tick))
 
 -- The ability to keep ticking does not preserve the ability to set the flag.
 spinViolatesRunningPreservation : Spin.RunningPreservation → ⊥
@@ -166,9 +181,9 @@ stuckFullyFaithful _ _ = idEquiv _ .snd
 -- possible interpretation cannot be halted.
 stuckStopsTooSoon : (D : Progress stopped ℓ-zero) →
   StraightProgress.HaltedSoundness stuck strict D → ⊥
--- Apply soundness to the empty run and then offer to set the flag.
-stuckStopsTooSoon D sound
-  with sound (false , tt) (Category.id stopped) halted
+-- At the shared point the concrete halt contradicts the possible set.
+stuckStopsTooSoon D sound =
+  sound (false , tt) halted (true , (λ ()) , (λ x → x) , tt)
   where
   -- The concrete computation has halted under any progress test.
   halted : Progress.Halted D (false , tt)
@@ -177,7 +192,6 @@ stuckStopsTooSoon D sound
   halted ((false , tt) , f , p) = Progress.idIsNotProgress D
     {false , tt} (subst (Progress.isProgress D {false , tt} {false , tt})
       (funExt (λ ())) p)
-... | ((false , tt) , _) , stop = stop (true , (λ ()) , (λ x → x) , tt)
 
 -- Both legs are fully faithful. Even ignoring every visible effect,
 -- there is no matching move for setting the flag.

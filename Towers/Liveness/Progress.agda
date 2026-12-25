@@ -27,6 +27,7 @@ open import Cubical.Data.Sigma
 open import Cubical.Data.Empty using (⊥)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
+open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Bridge
 open import Towers.Test
 import Towers.Return as Return
@@ -160,7 +161,6 @@ module _ {ℓ} where
     open Bridge I
     open LegProgress abstractLeg DA using (ProgressRealizability)
     open JourneyProgress I DA using (RunningPreservation)
-    private module P = Progress DA
 
     -- If we can still make abstract progress after any concrete prefix,
     -- we can exhibit a bridge run making that progress from the start.
@@ -169,16 +169,57 @@ module _ {ℓ} where
     runningPreservation→progressRealizable keep x running with keep x running (Category.id C)
     ... | (y , u , _) , p = y , u , p
 
-    module _ (DC : Progress C ℓ) where
-      private module Q = Progress DC
-      open ImplementationProgress I DA DC using (ProgressPreservation)
+-- Halting is local to a crossing. A halted computation can still
+-- take steps that do not count as progress. Finding a crossing after
+-- those steps is a separate question of reachability.
+module JourneyHalting {ℓ} {Home Away : Computation {ℓ}} (J : Journey Home Away)
+  (DH : Progress Home ℓ) (DK : Progress Away ℓ)
+  {R : Type ℓ} (arrive : R → Journey.B.ob J) where
+  open Journey J
+  private
+    module H = Progress DH
+    module K = Progress DK
 
-      -- A compiler may eliminate work. To infer an abstract halt here,
-      -- we require that every abstract advance along the bridge also
-      -- counts as concrete progress.
-      haltedAt : ProgressPreservation → ProgressRealizability →
-        (x : B.ob) → Q.Halted (concreteState x) → P.Halted (abstractState x)
-      -- Realize the remaining abstract work at x. Preservation turns
-      -- the resulting bridge run u into a contradiction of stop.
-      haltedAt preserve advance x stop running with advance x running
-      ... | y , u , p = stop (concreteState y , concreteTransition u , preserve x y u p)
+  -- If no progress is possible Away at the crossing, none is possible
+  -- at the corresponding state back Home.
+  HaltedOnReturn : Type ℓ
+  HaltedOnReturn = (r : R) → K.Halted (awayState (arrive r)) → H.Halted (homeState (arrive r))
+
+  -- A halt before the crossing suffices. Observation or realization
+  -- supplies the point r and the remaining advance k. For halting
+  -- alone, even reachability supplies all the evidence we need.
+  haltedReturn : HaltedOnReturn → ∀ {z} → K.Halted z →
+    (r : R) → Away [ z , awayState (arrive r) ] → H.Halted (homeState (arrive r))
+  -- The remaining work k cannot restore the ability to make progress.
+  haltedReturn agree stop r k = agree r (haltedAfter Away DK k stop)
+
+module Halting {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
+  (DA : Progress A ℓ) (DC : Progress C ℓ) {R O : Type ℓ}
+  (realizeAt : R → Bridge.B.ob I) (observeAt : O → Bridge.B.ob I) where
+  open Bridge I
+
+  -- When we observe a concrete halt, the abstract computation is done.
+  open JourneyHalting I DA DC observeAt public
+    renaming (HaltedOnReturn to HaltedSoundness; haltedReturn to haltedSound)
+
+  -- At realization, an abstract halt rules out concrete progress.
+  open JourneyHalting (converseSpan I) DC DA realizeAt public
+    renaming (HaltedOnReturn to HaltedPreservation; haltedReturn to haltedPreserved)
+
+  private module OnBridge = ImplementationProgress I DA DC
+
+  -- If possible concrete progress implies possible abstract progress,
+  -- then realizing a halted program can leave only stuttering steps.
+  runningSoundness→haltedPreservation : OnBridge.RunningSoundness → HaltedPreservation
+  runningSoundness→haltedPreservation sound r stop running =
+    stop (sound (realizeAt r) running)
+
+  -- A concrete halt cannot be premature if we can realize some
+  -- abstract progress whenever possible and every such realization
+  -- makes concrete progress too.
+  progressRealizability→haltedSoundness :
+    OnBridge.ProgressPreservation → OnBridge.ProgressRealizability → HaltedSoundness
+  -- Realize the alleged remaining work at this observation point.
+  progressRealizability→haltedSoundness preserve advance o stop running
+    with advance (observeAt o) running
+  ... | y , u , p = stop (concreteState y , concreteTransition u , preserve (observeAt o) y u p)

@@ -1,14 +1,13 @@
 {-
-  In a straight implementation we can resume at the very bridge
-  state where we observed the concrete computation. If the run so far has yet
-  to advance the abstract computation, we can use ProgressRealizability there
-  whenever the abstract computation still has work to do.
+  At a straight safe point we can resume where we observed.
+  If the run so far has accomplished nothing and the abstract
+  computation still has work to do, we can realize progress
+  from that very point.
 
-  Halting poses a separate question. The concrete computation may have no work
-  left and still need a few stuttering steps to reach an observation
-  point. Here we ask for a corresponding abstract state exactly where
-  the concrete computation halted. SkewHalting in Towers.Skew.Progress
-  allows those extra steps.
+  Both directions of crossing use the same safe points. A halt
+  carries across a stack because the layers meet at the same
+  intermediate state. They may never meet again, though, so
+  RunningPreservation can fail to compose. See Examples.Parity.
 -}
 module Towers.Straight.Progress where
 
@@ -21,55 +20,12 @@ open import Cubical.Categories.Functor.Base
 open import Towers.Straight.Base
 open import Towers.Test
 open import Towers.Straight.Observability using (Observability)
-open import Cubical.Foundations.Equiv using (fiber)
-open import Cubical.Categories.Span.Base using (converseSpan)
 open import Towers.Liveness.Progress
-
-module LegHalting {ℓ} {B X : Computation {ℓ}} (leg : Functor B X) (D : Progress X ℓ) where
-  open Progress D
-  open Functor leg renaming (F-ob to state)
-
-  -- A reachable halted state must itself be safe. Supply a bridge
-  -- state over it, even if ordinary recovery could take more steps.
-  HaltedIsSafe : Type ℓ
-  HaltedIsSafe = (x : Category.ob B) {z : Category.ob X} →
-    X [ state x , z ] → Halted z → fiber state z
-
-module JourneyHalting {ℓ} {Home Away : Computation {ℓ}} (J : Journey Home Away)
-         (DH : Progress Home ℓ) (DK : Progress Away ℓ) where
-  open Journey J
-  private
-    module H = Progress DH
-    module K = Progress DK
-
-  -- When Home halts at a reachable state, supply a bridge state
-  -- over it where Away has also halted.
-  HaltedPreservation : Type ℓ
-  HaltedPreservation = (x : B.ob) {z : Category.ob Home} →
-    Home [ homeState x , z ] → H.Halted z →
-    Σ[ d ∈ Destinations z ] K.Halted (awayState (d .fst))
 
 module StraightProgress {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C)
                         (DA : Progress A ℓ) (DC : Progress C ℓ) where
-  open StraightImplementation I
   open ImplementationProgress I DA DC public
-  private module Q = Progress DC
-
-  open LegHalting concreteLeg DC public
-    renaming (HaltedIsSafe to HaltedObservable)
-  open JourneyHalting I DA DC public using (HaltedPreservation)
-  open JourneyHalting (converseSpan I) DC DA public
-    renaming (HaltedPreservation to HaltedSoundness)
-
-  -- When each concrete halt has a representative, the two progress
-  -- laws guarantee an abstract halt there too.
-  progressRealizability→haltedSoundness : HaltedObservable →
-    ProgressPreservation → ProgressRealizability → HaltedSoundness
-  -- Use obs to find the bridge state y. Any remaining abstract work
-  -- there would give a run advancing the halted concrete computation.
-  progressRealizability→haltedSoundness obs preserve advance x f stop with obs x f stop
-  ... | y , e = (y , e) , ProgressLaws.haltedAt I DA DC preserve advance
-    y (subst Q.Halted (sym e) stop)
+  open Halting I DA DC (λ x → x) (λ x → x) public
 
 module _ {ℓ} where
   module _ {A C : Computation {ℓ}} (I : StraightImplementation A C) (DA : Progress A ℓ) where
@@ -99,11 +55,6 @@ module _ {ℓ} where
   module _ (X : Computation {ℓ}) (D : Progress X ℓ) where
     open StraightProgress (idImpl X) D D
 
-    -- The identity implementation observes every halt where it occurs.
-    haltedSoundId : HaltedSoundness
-    -- Use the endpoint z itself and the given proof of halting.
-    haltedSoundId x {z} f stop = (z , refl) , stop
-
     -- RunningUntilProgress already supplies the choice the proof needs.
     runningPreservationId : RunningUntilProgress → RunningPreservation
     -- If f already advanced, stop there. Otherwise append the move g.
@@ -116,9 +67,20 @@ module _ {ℓ} where
   module ProgressComposition {A M C : Computation {ℓ}}
     (U : StraightImplementation A M) (L : StraightImplementation M C)
     (DA : Progress A ℓ) (DM : Progress M ℓ) (DC : Progress C ℓ) where
-    module Upper = ImplementationProgress U DA DM
-    module Lower = ImplementationProgress L DM DC
-    module Composite = ImplementationProgress (U I⋆ L) DA DC
+    module Upper = StraightProgress U DA DM
+    module Lower = StraightProgress L DM DC
+    module Composite = StraightProgress (U I⋆ L) DA DC
+
+    -- A concrete halt passes up through the shared intermediate state.
+    haltedSoundnessCompose : Upper.HaltedSoundness → Lower.HaltedSoundness → Composite.HaltedSoundness
+    haltedSoundnessCompose hi lo ((u , l) , p) stop =
+      hi u (subst (Progress.Halted DM) (sym p) (lo l stop))
+
+    -- An abstract halt passes down through the same state.
+    haltedPreservationCompose :
+      Upper.HaltedPreservation → Lower.HaltedPreservation → Composite.HaltedPreservation
+    haltedPreservationCompose hi lo ((u , l) , p) stop =
+      lo l (subst (Progress.Halted DM) p (hi u stop))
 
     -- For a given composite run, the two layers already agree on
     -- the middle transition, including the paths at its endpoints.
