@@ -31,7 +31,7 @@ and [module guidelines](https://github.com/agda/cubical/blob/cd2edd6d92eab909f2d
   and prefix propositional properties with `is`. For existence properties,
   distinguish mere existence (`isTotal`) from choices (`SplitTotal`).
   For lifts, use `StrongRealizability` for choices and `isStronglyRealizable` for existence.
-* Always say whether and when `Strong` properties do or don't implies the ordinary one,
+* Always say whether and when `Strong` properties do or don't imply the ordinary one,
   or `Weak` properties are or aren't implied by it.
 
 See [Writing in Towers](WRITING.md) for how to explain a construction.

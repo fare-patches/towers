@@ -130,7 +130,8 @@ to address each of the following concerns:
     but the concrete computation may already have run further ahead
     by the time you experience the abstract progress it has implemented.
     You may also want [HaltedSoundness](Towers/Liveness/Progress.agda)
-    if the concrete computation is not to halt until it has complete the entire abstract computation.
+    to ensure that whenever you observe a halted concrete computation,
+    the abstract computation has halted too.
 
 
 ### Symmetries and Asymmetries
