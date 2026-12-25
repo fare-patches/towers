@@ -96,6 +96,9 @@ You will want four kinds of properties:
     ([straight](Towers/Straight/Interpretability.agda) or [skew](Towers/Skew/Interpretability.agda)),
     so every concrete transition from a realization point to an observation point
     admits an abstract interpretation.
+    This property is what allows you to claim that the relation between the two computations
+    is an implementation of the abstract one by the concrete one,
+    rather than the opposite (though it could be both), or something altogether different.
 
   - Second, you need some variant of Realizability
     ([straight](Towers/Straight/Realizability.agda) or [skew](Towers/Skew/Base.agda)),
@@ -145,7 +148,7 @@ than when coming back up with observability.
 
 The fact that *meaning always goes up* in practice means that you really want *all*
 your concrete transitions to somehow indirectly correspond
-to some abstract transition you can observe—or else the concrete transition *went wrong*:
+to some abstract transition you can observe—or else the concrete transition *goes wrong*:
 it goes into la-la land, or worse, yields wrong results, has harmful side-effects,
 or lets an Enemy control your machine.
 In categorical terms, the functor from the bridge down to the concrete computation is *full*
