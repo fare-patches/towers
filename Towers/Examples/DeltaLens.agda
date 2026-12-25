@@ -305,68 +305,64 @@ module TurnEventually where
       let z , k = D.answer y (tt , true)
       in z , k , (refl , D.picks y (tt , true)) , cong (_+₄ (false , false)) e
 
-open import Cubical.Data.Nat using (ℕ; suc; _+_; +-zero; +-suc)
-open import Cubical.Data.Nat.Order using
-  (_≤_; ≤-trans; ≤-refl; ≤-reflexive; ≤-+ʳ; ≤-+ˡ)
-open import Towers.Liveness.Measure using (module Count)
-open import Towers.Test using (Test)
-
-private
-  -- Each step consumes at least one unit. Count from the last
-  -- boundary backwards, keeping the unspent balance.
-  countdown : ∀ {ℓ} (X : Computation {ℓ}) (step : Test X)
-    (balance : Category.ob X → ℕ)
-    (decrease : ∀ {x y} (g : X [ x , y ]) → step g → suc (balance y) ≤ balance x)
-    (x : Category.ob X) {n : ℕ} {y : Category.ob X} {t : X [ x , y ]} →
-    Count.Segment X step x n t → n + balance y ≤ balance x
-  countdown X step balance decrease x Count.start = ≤-refl
-  countdown X step balance decrease x (Count.next {n} {y} {z} s g pg) =
-    ≤-trans (≤-reflexive (sym (+-suc n (balance z))))
-      (≤-trans (≤-+ˡ (decrease g pg)) (countdown X step balance decrease x s))
-
--- Suppose we can count the work requested, and counts add when
--- requests are batched. Each positive request answered without doing
--- any of that work consumes at least one unit of stored slack.
--- This applies to any sequence of replies, however we choose them.
--- It cannot apply to the dial. Two toggles cancel, so no additive
--- natural number measure can assign a positive size to a toggle.
-module SpendingSlack {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
-  (S : Test A) (size : ∀ {a b} → A [ a , b ] → ℕ)
-  (add : ∀ {a b c} (f : A [ a , b ]) (g : A [ b , c ]) →
-    size (f ⋆⟨ A ⟩ g) ≡ size f + size g) where
+-- In Two, two toggles cancel. No additive natural number measure
+-- can assign a positive size to a toggle there. Now let each toggle
+-- also increment an instruction counter. The flag returns to its
+-- original value but the counter records both instructions, even
+-- if a compiler eliminates both writes to the flag.
+module CountedToggles where
+  open import Cubical.Data.Nat using (ℕ; zero; suc)
+  open import Cubical.Data.Nat.Order using (≤-refl; isProp≤; <-irrefl; ≤-trans; ≤SumLeft)
+  open import Towers.Examples.Fixtures.Chain using (chain)
+  open import Towers.Test using (anyTransition)
   open import Towers.Appendix.SlackSpan using (withSlack)
+  open import Towers.Appendix.SpendingSlack using (module SpendingSlack)
+  open import Towers.Liveness.Measure using (module Count)
+
+  -- Starting clear, the flag is determined by the instruction counter.
+  flag : ℕ → Bool
+  flag zero = false
+  flag (suc n) = flipBit (flag n)
+
+  -- A run from m to n records how many instructions took us there.
+  A : Computation {ℓ-zero}
+  A = chain (λ n → n)
+
+  instructions : ∀ {m n} → A [ m , n ] → ℕ
+  instructions f = fst f
+
+  -- The chain composes runs by adding their lengths.
+  module Budget = SpendingSlack (idImpl A) (anyTransition A) instructions (λ _ _ → refl)
   private
-    module W = Bridge (withSlack I S)
-    module I = Bridge I
+    module W = Bridge (withSlack (idImpl A) (anyTransition A))
 
-  -- Measure the advance already stored at this crossing.
-  remaining : W.B.ob → ℕ
-  remaining (((_ , _) , p) , _) = size p
+    -- The caller is at 0, then 1, then 2. We are already at 2.
+    start one done : W.B.ob
+    start = (((0 , 2) , 2 , refl) , tt*)
+    one   = (((1 , 2) , 1 , refl) , tt*)
+    done  = (((2 , 2) , 0 , refl) , tt*)
 
-  -- Measure the original bridge run by its abstract effect. A
-  -- concrete transition of zero cost need not have zero effect.
-  spends : Test W.B
-  spends ((f , h) , _) = Lift ℓ ((1 ≤ size f) × (size (I.abstractTransition h) ≡ 0))
+    module Steps = Count W.B (λ {x} {y} → Budget.spends {x} {y}) start
 
-  -- The residual square gives size p + 0 = size f + size q.
-  decreases : ∀ {x y} (t : W.B [ x , y ]) → spends {x} {y} t →
-    suc (remaining y) ≤ remaining x
-  decreases {((_ , p) , _)} {((_ , q) , _)} ((f , h) , square) (lift (pos , empty)) =
-    ≤-trans (≤-+ʳ pos) (≤-reflexive
-      (sym (add f q) ∙ cong size (sym square) ∙ add p (I.abstractTransition h)
-       ∙ cong (size p +_) empty ∙ +-zero (size p)))
+    first : W.B [ start , one ]
+    first = (((1 , refl) , ≤-refl) , isProp≤ _ _)
 
-  -- Suppose each toggle also increments an abstract instruction
-  -- counter. Two toggles restore the flag but advance the counter
-  -- twice. Count instructions and the bound applies.
-  --
-  -- If we are k instructions ahead, at most k successive toggles
-  -- can spend that advance alone. To answer k + 1, some bridge run
-  -- must account for at least one further abstract instruction.
-  -- ProgressPreservation on I would then give concrete progress
-  -- for the chosen tests. A compiler may still eliminate both
-  -- writes to the flag.
-  bound : (x : W.B.ob) {n : ℕ} {y : W.B.ob} {t : W.B [ x , y ]} →
-    Count.Segment W.B (λ {a} {b} → spends {a} {b}) x n {y} t → n + remaining y ≤ remaining x
-  bound = countdown W.B (λ {a} {b} → spends {a} {b})
-    remaining (λ {a} {b} → decreases {a} {b})
+    second : W.B [ one , done ]
+    second = (((1 , refl) , ≤-refl) , isProp≤ _ _)
+
+  -- The two actual requests restore the flag but advance the counter.
+  twice : (flag 2 ≡ flag 0) ×
+    (instructions {0} {2} (W.abstractTransition {start} {done}
+      (W.B._⋆_ {start} {one} {done} first second)) ≡ 2)
+  twice = refl , refl
+
+  -- Both requests can be answered from the original advance alone.
+  spendBoth : Σ[ t ∈ W.B [ start , done ] ] Steps.Segment 2 {done} t
+  spendBoth = _ , Steps.next {y = one} {z = done}
+    (Steps.next {y = start} {z = one} {f = W.B.id {start}} Steps.start first
+      (lift (≤-refl , refl))) second (lift (≤-refl , refl))
+
+  -- Appendix.SpendingSlack rules out answering a third the same way.
+  noThird : ∀ {y} {t : W.B [ start , y ]} → Steps.Segment 3 {y} t → ⊥
+  noThird {y} {t} s = <-irrefl
+    (≤-trans (≤SumLeft {n = 3} {k = Budget.remaining y}) (Budget.bound start {3} {y} {t} s))

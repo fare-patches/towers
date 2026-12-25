@@ -30,6 +30,8 @@ import Towers.Appendix.Parallel
 
 -- Record how to reach a crossing point before the next request arrives.
 import Towers.Appendix.SlackSpan
+-- Bound how many requests can be met by work already done.
+import Towers.Appendix.SpendingSlack
 -- Keep both the observation and realization continuations in one bridge.
 import Towers.Appendix.StoredContinuations
 

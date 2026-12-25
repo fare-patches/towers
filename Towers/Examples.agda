@@ -6,7 +6,8 @@ import Towers.Examples.Trivial
 -- Reversing the span erases the count of complete turns.
 import Towers.Examples.TurnCount
 -- A bit of bridge memory lets two toggles cancel. With slack the dial
--- can instead stand still forever. SpendingSlack bounds deferral when work adds.
+-- can instead stand still forever. CountedToggles shows why the third
+-- request needs more work once two instructions of slack are spent.
 import Towers.Examples.DeltaLens
 
 -- The concrete computation can perform an event that the bridge never recorded.

@@ -213,7 +213,7 @@ then guide you through it. It's not very long for them.
 
 You might also be enlightened by the [examples](Towers/Examples.agda),
 including counter-examples to plausible conjectures.
-There is an [appendix](Towers/Appendix/) with further interesting results
+There is an [appendix](Towers/Appendix.agda) with further interesting results
 not essential to the core theory.
 But I didn't review the examples and appendix as closely as the core theory.
 
