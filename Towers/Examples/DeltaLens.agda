@@ -356,8 +356,16 @@ module SpendingSlack {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
       (sym (add f q) ∙ cong size (sym square) ∙ add p (I.abstractTransition h)
        ∙ cong (size p +_) empty ∙ +-zero (size p)))
 
-  -- Even counting the slack left over, we cannot answer more such
-  -- requests than the size of the original advance.
+  -- Suppose each toggle also increments an abstract instruction
+  -- counter. Two toggles restore the flag but advance the counter
+  -- twice. Count instructions and the bound applies.
+  --
+  -- If we are k instructions ahead, at most k successive toggles
+  -- can spend that advance alone. To answer k + 1, some bridge run
+  -- must account for at least one further abstract instruction.
+  -- ProgressPreservation on I would then give concrete progress
+  -- for the chosen tests. A compiler may still eliminate both
+  -- writes to the flag.
   bound : (x : W.B.ob) {n : ℕ} {y : W.B.ob} {t : W.B [ x , y ]} →
     Count.Segment W.B (λ {a} {b} → spends {a} {b}) x n {y} t → n + remaining y ≤ remaining x
   bound = countdown W.B (λ {a} {b} → spends {a} {b})
