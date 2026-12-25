@@ -84,12 +84,6 @@ the corresponding reflective API is both weaker and more complex.
 
 ### Properties of Implementations
 
-Together with implementations and their interpretation,
-I study various properties that one may require from their implementations
-to ensure their correctness, usability and adequacy for various tasks.
-Also included are several examples, counter-examples (to plausible conjectures),
-and even some half-baked experiments that I haven't yet bothered to clean up.
-
 You will require specific properties of your implementation
 to address each of the following concerns:
 
@@ -212,6 +206,11 @@ migrate these running programs to different implementations, etc. [Rideau2026Cre
 
 Frankly, ask your friendly neighborhood clanker to read the source for you
 then guide you through it. It's not very long for them.
+
+This repository includes several [examples](Towers/Examples.agda)
+(including counter-examples to plausible conjectures),
+and even some half-baked [experiments](Towers/Experiments/)
+that I haven't yet bothered to clean up.
 
 The [annotated bibliography](towers.bib) connects the proofs to prior work
 and points out where the hypotheses differ.
