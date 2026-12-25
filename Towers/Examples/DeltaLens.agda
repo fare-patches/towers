@@ -3,14 +3,15 @@
   a quarter turn in either direction. Only the parity of the number
   of quarter turns matters to the caller.
 
-  Two toggles cancel. A single batched request therefore asks us to
-  do nothing. But if we use the same answer for each toggle, the
-  dial makes a half turn. Neither choice of direction works.
+  Two toggles cancel. Batching them gives an empty request.
+  Batching two empty requests forces the empty answer to be zero.
+  Repeating either quarter turn instead gives a half turn.
 
   Here turns are effects of transitions. The bridge has just one
   state, so it cannot remember to reverse direction next time.
   Even with StrongInterpretability and exact realization of every
-  request, the abstract leg admits no delta lens.
+  request, the abstract leg admits no delta lens. Give the bridge
+  one bit of memory and the same two computations admit a lens.
 -}
 module Towers.Examples.DeltaLens where
 
@@ -18,15 +19,15 @@ open import Cubical.Foundations.Prelude
 open import Cubical.Foundations.HLevels using (isSet×)
 open import Cubical.Data.Bool using (Bool; false; true; isSetBool; true≢false)
 open import Cubical.Data.Empty using (⊥; rec)
-open import Cubical.Data.Unit using (Unit; tt; tt*; isPropUnit)
+open import Cubical.Data.Unit using (Unit; tt; tt*; isPropUnit; isSetUnit)
 open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
-open import Cubical.Categories.Functor.Base using (Functor; 𝟙⟨_⟩)
+open import Cubical.Categories.Functor.Base using (Functor; 𝟙⟨_⟩; _∘F_)
 open import Cubical.Categories.Span.Base using (span)
 open import Towers.Straight.Base
 open import Towers.Straight.Realizability using (StrongRealizabilityForAllTransitions)
 open import Towers.Straight.Interpretability using (StrongInterpretability; strongInterpretabilityId)
-open import Towers.Appendix.DeltaLens using (DeltaLens)
+open import Towers.Appendix.DeltaLens using (DeltaLens; module Strategy)
 
 private
   flipBit : Bool → Bool
@@ -126,31 +127,126 @@ private
   twiceOdd (true , false) _ = refl
   twiceOdd (true , true) _ = refl
 
--- No strategy for this bridge can preserve both identities and composition.
-noDeltaLens : DeltaLens dial → ⊥
-noDeltaLens lens = true≢false (sym (twiceOdd turn odd) ∙ cong (λ (t : Turn) → snd t) doubles)
-  where
-  module D = DeltaLens lens
+  -- Only zero can be added to itself without changing it.
+  idempotent : (t : Turn) → (t +₄ t) ≡ t → t ≡ (false , false)
+  idempotent (false , false) _ = refl
+  idempotent (false , true) p = rec (true≢false (sym (cong snd p)))
+  idempotent (true , false) p = rec (true≢false (sym (cong fst p)))
+  idempotent (true , true) p = rec (true≢false (sym (cong fst p)))
 
-  -- Read the turn returned for a request, forgetting the sole endpoint.
+-- Composition alone fails for every exact realization strategy.
+noBatching : (choose : StrongRealizabilityForAllTransitions dial) →
+  Strategy.PreservesComposition dial choose → ⊥
+noBatching choose batch = true≢false
+  (sym (twiceOdd turn odd) ∙ cong (λ (t : Turn) → snd t) doubles)
+  where
+  module D = Strategy dial choose
+
   answer : Unit → Bool → Turn
   answer x f = snd (D.chosen x {tt} f)
 
-  turn : Turn
   turn = answer tt true
 
   -- Exactness forces an odd turn for a toggle.
   odd : fst turn ≡ true
-  odd = D.realize tt {tt} true tt* .snd .snd .snd .snd
+  odd = choose tt {tt} true tt* .snd .snd .snd .snd
 
-  -- Transporting the second request along the endpoint equality
-  -- changes neither its starting state nor the requested toggle.
-  same : snd (D.successive tt {tt} {tt} true true) ≡ (turn +₄ turn)
-  same = cong (turn +₄_) (cong₂ answer
-    (isPropUnit (fst (D.chosen tt {tt} true)) tt) (transportRefl true))
+  -- A second identical request starts at the sole state again.
+  twice : (f : Bool) → (answer tt f +₄ answer tt f) ≡ answer tt (f +₂ f)
+  twice f =
+    sym (cong (answer tt f +₄_) (cong₂ answer
+      (isPropUnit (fst (D.chosen tt {tt} f)) tt) (transportRefl f))) ∙
+    cong (λ (p : Unit × Turn) → snd p) (sym (batch tt {tt} {tt} f f))
 
-  -- Composition identifies the two turns with the batch. Identity
-  -- then forces the batch to be zero, contradicting the high bit.
+  -- Two toggles give the empty request. Two empty requests force zero.
   doubles : (turn +₄ turn) ≡ (false , false)
-  doubles = sym same ∙
-    cong (λ (p : Unit × Turn) → snd p) (sym (D.composition tt {tt} {tt} true true) ∙ D.identity tt)
+  doubles = twice true ∙ idempotent (answer tt false) (twice false)
+
+noDeltaLens : DeltaLens dial → ⊥
+noDeltaLens lens = noBatching (DeltaLens.realize lens) (DeltaLens.composition lens)
+
+private
+  -- The bit records the direction of the next quarter turn. Each
+  -- pair of bit values determines the entire change modulo four.
+  Memory : Computation {ℓ-zero}
+  Memory .Category.ob = Bool
+  Memory .Category.Hom[_,_] _ _ = Unit
+  Memory .Category.id = tt
+  Memory .Category._⋆_ _ _ = tt
+  Memory .Category.⋆IdL _ = refl
+  Memory .Category.⋆IdR _ = refl
+  Memory .Category.⋆Assoc _ _ _ = refl
+  Memory .Category.isSetHom = isSetUnit
+
+  -- Changing direction twice makes the second turn undo the first.
+  turns : Functor Memory Four
+  turns .Functor.F-ob _ = tt
+  turns .Functor.F-hom {false} {y} _ = y , false
+  turns .Functor.F-hom {true} {y} _ = flipBit y , flipBit y
+  turns .Functor.F-id {false} = refl
+  turns .Functor.F-id {true} = refl
+  turns .Functor.F-seq {false} {false} _ _ = refl
+  turns .Functor.F-seq {false} {true} {false} _ _ = refl
+  turns .Functor.F-seq {false} {true} {true} _ _ = refl
+  turns .Functor.F-seq {true} {false} {false} _ _ = refl
+  turns .Functor.F-seq {true} {false} {true} _ _ = refl
+  turns .Functor.F-seq {true} {true} _ _ = refl
+
+-- Only the bridge changes. The concrete state still carries no bit.
+remember : StraightImplementation Two Four
+remember = span Memory (parity ∘F turns) turns
+
+-- A toggle reverses the direction for next time. The two directions
+-- implement the same toggle but cancel in pairs, as batching requires.
+alternate : DeltaLens remember
+alternate .DeltaLens.realize false {tt} f _ = f , tt , tt* , refl , refl
+alternate .DeltaLens.realize true {tt} false _ = true , tt , tt* , refl , refl
+alternate .DeltaLens.realize true {tt} true _ = false , tt , tt* , refl , refl
+alternate .DeltaLens.identity false = refl
+alternate .DeltaLens.identity true = refl
+alternate .DeltaLens.composition false {tt} {tt} false g = refl
+alternate .DeltaLens.composition false {tt} {tt} true false = refl
+alternate .DeltaLens.composition false {tt} {tt} true true = refl
+alternate .DeltaLens.composition true {tt} {tt} false false = refl
+alternate .DeltaLens.composition true {tt} {tt} false true = refl
+alternate .DeltaLens.composition true {tt} {tt} true false = refl
+alternate .DeltaLens.composition true {tt} {tt} true true = refl
+
+-- If a toggle itself counts as simple, its inverse is another toggle.
+-- We can absorb every request into the stored slack and never turn
+-- the dial at all. This is a different way of remembering one bit.
+module Absorb where
+  open import Towers.Appendix.SlackSpan using (withSlack)
+  open import Towers.Test using (anyTransition)
+
+  delayed = withSlack dial (anyTransition Two)
+
+  private
+    -- The old advance equals the request followed by the new advance.
+    cancel : (p f : Bool) → (p +₂ false) ≡ (f +₂ (f +₂ p))
+    cancel false false = refl
+    cancel true false = refl
+    cancel false true = refl
+    cancel true true = refl
+
+  -- The slack bit flips with each toggle. The concrete run is zero.
+  stationary : DeltaLens delayed
+  stationary .DeltaLens.realize (((tt , tt) , p) , tt*) {tt} f _ =
+    (((tt , tt) , f +₂ p) , tt*) , ((f , false , false) , cancel p f) , tt* , refl , refl
+  stationary .DeltaLens.identity (((tt , tt) , p) , tt*) =
+    ΣPathP (refl , Σ≡Prop (λ _ → isSetBool _ _) refl)
+  stationary .DeltaLens.composition (((tt , tt) , p) , tt*) {tt} {tt} false g =
+    ΣPathP (refl , Σ≡Prop (λ _ → isSetBool _ _) refl)
+  stationary .DeltaLens.composition (((tt , tt) , p) , tt*) {tt} {tt} true false =
+    ΣPathP (refl , Σ≡Prop (λ _ → isSetBool _ _) refl)
+  stationary .DeltaLens.composition (((tt , tt) , false) , tt*) {tt} {tt} true true =
+    ΣPathP (refl , Σ≡Prop (λ _ → isSetBool _ _) refl)
+  stationary .DeltaLens.composition (((tt , tt) , true) , tt*) {tt} {tt} true true =
+    ΣPathP (refl , Σ≡Prop (λ _ → isSetBool _ _) refl)
+
+  -- Merely storing an identity advance cannot supply that bit.
+  open import Towers.Appendix.NoSlackLens using (removeNoSlack)
+  open import Towers.Test using (noSlack)
+
+  noIdleLens : DeltaLens (withSlack dial (noSlack Two)) → ⊥
+  noIdleLens lens = noDeltaLens (removeNoSlack dial isSetUnit lens)
