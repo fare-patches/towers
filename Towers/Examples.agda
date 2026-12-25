@@ -5,6 +5,8 @@ module Towers.Examples where
 import Towers.Examples.Trivial
 -- Reversing the span erases the count of complete turns.
 import Towers.Examples.TurnCount
+-- Exact realizations of two toggles cannot agree with their batch.
+import Towers.Examples.DeltaLens
 
 -- The concrete computation can perform an event that the bridge never recorded.
 import Towers.Examples.Omission
