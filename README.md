@@ -205,12 +205,13 @@ then guide you through it. It's not very long for them.
 The [annotated bibliography](towers.bib) connects the proofs to prior work
 and points out where the hypotheses differ.
 
-See [Naming in Towers](NAMING.md) for conventions and potential ambiguities
-and [Writing in Towers](WRITING.md) for how I'm trying to (get my clanker to) explain it all.
+See [Naming in Towers](NAMING.md) for conventions and potential ambiguities.
+For contributors squishy and clanky,
+please further read the guide to [Writing in Towers](WRITING.md).
 
 ## Making of
 
-Modulo minor bugs, I had the essentials of the theory of straight implementations in 1999,
+Modulo minor bugs, I had the essentials of the theory of (straight) implementations in 1999,
 their basic categorical variant in 2016, and an initial minimal formalization in 2019.
 But their much improved categorical formalization and the generalization to skew implementations
 were crucially made possible by AI technology in 2026, thanks to its ability
@@ -220,7 +221,7 @@ Clankers explore new ideas at blazing speed, with Agda keeping them consistent;
 experiments that would have taken days by hand now take minutes.
 If anything, what limits development speed is that it takes hours for this meatbag
 to make sense of what the clankers do and check in minutes,
-and figure out how to explain to the clankers what I should have been asking right at the start.
+and figure out how to explain to them what I should have been asking right at the start.
 Ah, clankers will also misunderstand requirements, take shortcuts, insert their prejudice,
 and generate a lot of redundant nonsense—but with some persistence,
 I could eventually have them satisfy my desires and my sense of aesthetics.
