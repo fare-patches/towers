@@ -8,11 +8,11 @@
   for both observations (going up) and realizations (going down),
   with a **bridge** `B` in the middle as the apex of the span.
 * [`SkewImplementation A C`](Towers/Skew/Base.agda)
-  selects realization and observation points as subspans `R` and `O` embedded in bridge `B`,
+  selects realization and observation points as fully faithful subspans `R` and `O` of bridge `B`,
   forming a co-span with `B` as its apex.
   Instead of instant reversible observations and realizations,
-  there is now **slack** always going forward between an observation point and its interpretation
-  (or between a realization point and its implementation).
+  there is now **slack** always going forward inside `B`,
+  between the successive crossing points of the intermediate layers.
 
 ## Principles
 
@@ -31,10 +31,8 @@ and [module guidelines](https://github.com/agda/cubical/blob/cd2edd6d92eab909f2d
   and prefix propositional properties with `is`. For existence properties,
   distinguish mere existence (`isTotal`) from choices (`SplitTotal`).
   For lifts, use `StrongRealizability` for choices and `isStronglyRealizable` for existence.
-* Reserve `Strong` for a property that implies the ordinary one.
-  Use `Preserving` when comparisons must respect chosen witnesses.
-* Keep shared proofs with their subject. Put theorems needing extra imports
-  in `Properties`. Reserve public imports for re-export modules.
+* Always say whether and when `Strong` properties do or don't implies the ordinary one,
+  or `Weak` properties are or aren't implied by it.
 
 See [Writing in Towers](WRITING.md) for how to explain a construction.
 

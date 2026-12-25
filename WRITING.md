@@ -67,11 +67,12 @@ Keep the explanation of a construction where it is defined.
 
 ## Explain definitions and theorem
 
-Explain what definitions say and what theorems mean
-in a comment before appearing before their statement.
+Explain definitions and theorems in a comment before their statement.
 
-Explain the argument by which a theorem is proven
-in a comment after the statement and before the proof.
+If the proof of a theorem involves subtle steps,
+explain them in a comment after the statement and before the proof.
+Omit trivial explanations—unless maybe
+the triviality is somehow surprising or particularly satisfying.
 
 Pick evocative names for the argument variables,
 and explain what they mean in a comment.
@@ -132,6 +133,7 @@ explanation for each individual register update.
   resuming takes `d`, the lower layer reports `m`, and observing takes `u`.
   The upper layer must explain `(d ⋆ m) ⋆ u`, even when the machine did
   nothing between the two switches.
+* When two files define similar notions, say in each how it differs from the other.
 * Keep the vocabulary of [Naming in Towers](NAMING.md) stable across
   files.
 

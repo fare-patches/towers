@@ -129,6 +129,9 @@ to address each of the following concerns:
     by the series of concrete transitions;
     but the concrete computation may already have run further ahead
     by the time you experience the abstract progress it has implemented.
+    You may also want [HaltedSoundness](Towers/Liveness/Progress.agda)
+    if the concrete computation is not to halt until it has complete the entire abstract computation.
+
 
 ### Symmetries and Asymmetries
 
