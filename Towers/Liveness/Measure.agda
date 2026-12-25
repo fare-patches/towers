@@ -17,7 +17,7 @@
   A single transition may admit decompositions containing
   arbitrarily many counted events. For instance, sending the
   same notification twice may have the same effect as sending
-  it once. See Examples.Progress.
+  it once. See Examples.Halting.noFiniteCount.
 -}
 module Towers.Liveness.Measure where
 

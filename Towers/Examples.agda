@@ -52,8 +52,8 @@ import Towers.Examples.Residual
 
 -- What can go wrong when we stack two implementations?
 
--- A missing return step blocks observation. Two parallel tasks
--- can lose opposite crossings at once.
+-- In MissingLift the upper layer needs a step the lower cannot take.
+-- In Parallel two independent tasks lose opposite crossings at once.
 import Towers.Examples.Observability
 -- Requiring agreement on the intermediate state can eliminate every crossing.
 import Towers.Examples.ExactComposition
@@ -64,11 +64,16 @@ import Towers.Examples.IdentityLayer
 
 -- When does concrete activity tell us anything about abstract progress?
 
--- A concrete halt may be invisible. Concrete ticks can also
--- continue forever after the last shared safe point.
+-- In Parity both layers preserve the ability to run, but their
+-- straight composite loses it. The skew stack recovers it.
 import Towers.Examples.Progress
--- Grouping ticks hides boundaries. Stacking layers can skip a
--- single safe point or keep odd and even clocks out of phase forever.
+-- In EliminatedWork the compiler removes the only instruction.
+-- No straight implementation that represents the initial state
+-- is halt-sound.
+import Towers.Examples.Halting
+-- AtomicSteps shows how grouping ticks hides safe points. Skipped
+-- jumps over the only place to report progress. In Parity the two
+-- layers never share another safe point after zero.
 import Towers.Examples.Liveness
 
 -- Which choices matter when comparing implementations?
