@@ -241,7 +241,7 @@ module SetOnce where
 
   -- Realize at false and observe at true on the identity bridge.
   flag : SkewImplementation Bottom Bottom
-  flag .SkewImplementation.bridgeSpan = S.idSpan Bottom
+  flag .SkewImplementation.bridge = S.idSpan Bottom
   flag .SkewImplementation.RealizationPoint = Unit
   flag .SkewImplementation.ObservationPoint = Unit
   flag .SkewImplementation.realizeAt _ = false

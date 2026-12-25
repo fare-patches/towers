@@ -131,7 +131,7 @@ import Towers.Skew.Base as Skew
 open import Cubical.Data.Bool using (Bool; true; false)
 
 module ResumeFirst where
-  open Skew.SkewImplementation using (bridgeSpan; RealizationPoint; ObservationPoint; realizeAt; observeAt; O)
+  open Skew.SkewImplementation using (bridge; RealizationPoint; ObservationPoint; realizeAt; observeAt; O)
   private
     -- Use one bit to select which branch we resume on.
     endpoint : Bool → Point
@@ -140,7 +140,7 @@ module ResumeFirst where
 
   -- We may report all three states but resume only after the choice.
   layer : Skew.SkewImplementation C M
-  layer .bridgeSpan = S.converseSpan lower
+  layer .bridge = S.converseSpan lower
   layer .RealizationPoint = Bool
   layer .realizeAt = endpoint
   layer .ObservationPoint = Point

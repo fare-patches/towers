@@ -133,7 +133,7 @@ runningPreservationFails keep with keep (((0 , tt) , (0 , tt)) , refl)
 -- The lower layer guarantees progress at a supplied concrete boundary.
 lowerStrong : StrongLiveness lower Q (λ {x} {y} → Progress.isProgress R {x} {y})
 -- On even ticks the two tests agree by definition.
-lowerStrong = stronglyLiveId C R
+lowerStrong = strongLivenessId C R
 
 -- These are the two layer guarantees that exactFails shows
 -- are insufficient for ordinary liveness of the straight composite.
@@ -162,13 +162,13 @@ module _ (up down : Test M) where
   -- progress even though the layers never synchronize again.
   skewBound : Skew.BoundedLiveness K.stack P R
   -- Compose the bounds, leaving any unmatched ticks in the bridge.
-  skewBound = Skew.stackBoundedLiveness (fromStraight upper) (fromStraight lower)
+  skewBound = Skew.boundedLivenessCompose (fromStraight upper) (fromStraight lower)
     up down P Q R hi lo
 
   -- The skew stack is live even if we use only the liveness proofs.
   skewLive : Skew.Liveness K.stack P R
   -- The straight lower layer is live at every reachable bridge state.
-  skewLive = Skew.stackLiveness (fromStraight upper) (fromStraight lower)
+  skewLive = Skew.livenessCompose (fromStraight upper) (fromStraight lower)
     up down P Q R upperLive (λ { (_ , y , _) → lowerLive y })
 
 import Towers.Skew.Progress as SP

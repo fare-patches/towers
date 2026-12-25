@@ -45,10 +45,10 @@ module _ {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away) where
 
 -- On either side of the identity bridge, return immediately after f.
 -- The test need only accept doing nothing.
-returnableId : ∀ {ℓ} (X : Computation {ℓ}) (S : Test X) →
+returnabilityId : ∀ {ℓ} (X : Computation {ℓ}) (S : Test X) →
   (∀ {x} → S (Category.id X {x})) → Returnability (idImpl X) S
 -- Use f itself as the bridge run and the identity as its continuation.
-returnableId X S idle x {z} f = z , f , Category.id X , idle , sym (Category.⋆IdR X f)
+returnabilityId X S idle x {z} f = z , f , Category.id X , idle , sym (Category.⋆IdR X f)
 
 -- Require a return in each direction, with a separate test for each.
 ObservabilityAndRealizability : ∀ {ℓ} {A C : Computation {ℓ}} →

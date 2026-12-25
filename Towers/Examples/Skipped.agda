@@ -106,5 +106,5 @@ private
 -- The skew bound survives even this restriction on crossings.
 skewBound : Skew.BoundedLiveness K.stack P R
 -- Compose the two bounds. The accomplishment may end inside B.
-skewBound = Skew.stackBoundedLiveness (fromStraight upper) (fromStraight lower)
+skewBound = Skew.boundedLivenessCompose (fromStraight upper) (fromStraight lower)
   same same P Q R hi lo

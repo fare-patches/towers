@@ -16,7 +16,7 @@ open import Towers.Straight.Base
 open import Towers.Test using (Test; within; withinCompose)
 open import Towers.Straight.Observability using (Observability)
 open import Towers.Straight.Realizability using (StrongRealizability)
-open import Towers.Straight.Composition using (observableCompose)
+open import Towers.Straight.Composition using (observabilityCompose)
 
 module _ {ℓ} {A M C : Computation {ℓ}} (U : StraightImplementation A M)
   (L : StraightImplementation M C) (cost : ∀ {x y} → C [ x , y ] → ℕ) where
@@ -36,6 +36,6 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : StraightImplementation A M)
   -- Use the same intermediate test for both layers. Subadditivity
   -- bounds the cost of the two consecutive concrete runs.
   boundedObservableCompose subadditive isSimpleM r l =
-    observableCompose U L {isSimpleM} {isSimpleM}
+    observabilityCompose U L {isSimpleM} {isSimpleM}
       {budget r} {budget l} {budget (r + l)} (λ _ p → p)
       (withinCompose {C = C} cost subadditive r l)

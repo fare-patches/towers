@@ -63,7 +63,7 @@ module _ {ℓ} {Index : Type ℓ} where
   parallel : {A C : Index → Computation {ℓ}} →
     ((i : Index) → SkewImplementation (A i) (C i)) →
     SkewImplementation (product A) (product C)
-  parallel I .SkewImplementation.bridgeSpan = independent (λ i → SkewImplementation.bridgeSpan (I i))
+  parallel I .SkewImplementation.bridge = independent (λ i → SkewImplementation.bridge (I i))
   parallel I .SkewImplementation.RealizationPoint = (i : Index) → SkewImplementation.RealizationPoint (I i)
   parallel I .SkewImplementation.ObservationPoint = (i : Index) → SkewImplementation.ObservationPoint (I i)
   parallel I .SkewImplementation.realizeAt r i = SkewImplementation.realizeAt (I i) (r i)
@@ -93,13 +93,13 @@ module _ {ℓ} {Index : Type ℓ} where
     observeParallel : (Q : (i : Index) → Test (C i)) →
       ((i : Index) → K.Observability (I i) (Q i)) →
       K.Observability (parallel I) (pointwise C Q)
-    observeParallel = returns Part.bridgeSpan Part.realizeAt Part.observeAt
+    observeParallel = returns Part.bridge Part.realizeAt Part.observeAt
 
     -- Resume from the supplied observations in the opposite direction.
     realizeParallel : (P : (i : Index) → Test (A i)) →
       ((i : Index) → K.Realizability (I i) (P i)) →
       K.Realizability (parallel I) (pointwise A P)
-    realizeParallel = returns (λ i → S.converseSpan (Part.bridgeSpan i)) Part.observeAt Part.realizeAt
+    realizeParallel = returns (λ i → S.converseSpan (Part.bridge i)) Part.observeAt Part.realizeAt
 
     -- Keeping each chosen explanation lets us assemble the transcript
     -- even for an infinite family, without a choice axiom.
@@ -178,7 +178,7 @@ module _ {ℓ} {Index : Type ℓ} where
 
     -- The rearrangements undo one another on states and runs and
     -- preserve both the abstract and concrete projections.
-    interchange : S.SpanIso X.bridgeSpan Y.bridgeSpan
+    interchange : S.SpanIso X.bridge Y.bridge
     interchange = S.spanIso separate combine
       (Functor≡ (λ _ → refl) (λ _ → refl)) (Functor≡ (λ _ → refl) (λ _ → refl))
       (Functor≡ (λ _ → refl) (λ _ → refl)) (Functor≡ (λ _ → refl) (λ _ → refl))

@@ -31,8 +31,8 @@ import Towers.Skew.Base as K
 open import Towers.Appendix.ReturnCosts
 open import Towers.Straight.AsSkew using (fromStraight)
 open import Towers.Straight.Base
-open import Towers.Straight.Realizability using (weaklyRealizableId)
-open import Towers.Straight.Return using (returnableId)
+open import Towers.Straight.Realizability using (weakRealizabilityId)
+open import Towers.Straight.Return using (returnabilityId)
 open import Towers.Test using (Test; undoable)
 open import Towers.Appendix.Totality using (TotalObservationReachability)
 open import Towers.Examples.Fixtures.Return using (Bottom)
@@ -44,12 +44,12 @@ private
   open K.SkewImplementation
   -- Both flag values denote the same abstract state.
   machine : K.SkewImplementation Silent Bottom
-  machine .bridgeSpan .S.Span.apex = Bottom
-  machine .bridgeSpan .S.Span.left .Functor.F-ob _ = tt
-  machine .bridgeSpan .S.Span.left .Functor.F-hom _ = tt
-  machine .bridgeSpan .S.Span.left .Functor.F-id = refl
-  machine .bridgeSpan .S.Span.left .Functor.F-seq _ _ = refl
-  machine .bridgeSpan .S.Span.right = 𝟙⟨ Bottom ⟩
+  machine .bridge .S.Span.apex = Bottom
+  machine .bridge .S.Span.left .Functor.F-ob _ = tt
+  machine .bridge .S.Span.left .Functor.F-hom _ = tt
+  machine .bridge .S.Span.left .Functor.F-id = refl
+  machine .bridge .S.Span.left .Functor.F-seq _ _ = refl
+  machine .bridge .S.Span.right = 𝟙⟨ Bottom ⟩
   machine .RealizationPoint = Unit
   machine .ObservationPoint = Category.ob Bottom
   machine .realizeAt _ = true
@@ -83,7 +83,7 @@ private
   setFlag : Departures flags anyStep false
   setFlag = true , (λ _ → tt) , tt
 
-  report = returnableId Bottom anyStep tt
+  report = returnabilityId Bottom anyStep tt
 
 -- After the irreversible prefix the next report already says true.
 reportsSetFlag : (report (setFlag .fst) (Category.id Bottom)) .fst ≡ true
@@ -91,7 +91,7 @@ reportsSetFlag : (report (setFlag .fst) (Category.id Bottom)) .fst ≡ true
 reportsSetFlag = refl
 
 -- Alternatively resume at false, then carry out the pending request.
-resumeSetsFlag : (weaklyRealizableId Bottom false {true} (λ _ → tt)) .fst ≡ true
+resumeSetsFlag : (weakRealizabilityId Bottom false {true} (λ _ → tt)) .fst ≡ true
 -- The identity layer executes that request exactly.
 resumeSetsFlag = refl
 

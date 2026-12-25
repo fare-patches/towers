@@ -33,8 +33,8 @@ record SkewImplementation {ℓ} (A C : Computation {ℓ}) : Type (ℓ-suc ℓ) w
   no-eta-equality
   field
     -- All crossings use the same correspondence between A and C.
-    bridgeSpan : Bridge A C
-  open Bridge bridgeSpan public
+    bridge : Bridge A C
+  open Bridge bridge public
 
   -- Two crossing points may name the same bridge state and carry
   -- different evidence that the work fits the allowed budget.
@@ -60,12 +60,12 @@ record SkewImplementation {ℓ} (A C : Computation {ℓ}) : Type (ℓ-suc ℓ) w
   -- only runs with a change log, or to distinguish several audits
   -- of one run. That would call for separate transitions in O.
   module R where
-    open InducedSpan bridgeSpan realizeAt public
+    open InducedSpan bridge realizeAt public
     open Category induced public
     open Bridge inducedSpan public
 
   module O where
-    open InducedSpan bridgeSpan observeAt public
+    open InducedSpan bridge observeAt public
     open Category induced public
     open Bridge inducedSpan public
 
@@ -82,8 +82,8 @@ open SkewImplementation public using (realize; observe)
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I
   -- To observe, A is Home. To realize, C is Home.
-  module Observe = Return.Between bridgeSpan realizeAt observeAt
-  module Realize = Return.Between (converseSpan bridgeSpan) observeAt realizeAt
+  module Observe = Return.Between bridge realizeAt observeAt
+  module Realize = Return.Between (converseSpan bridge) observeAt realizeAt
 
   -- The bridge records how the computations correspond. The crossing
   -- points specify where this interface lets us switch. For a fixed

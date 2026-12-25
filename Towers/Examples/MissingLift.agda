@@ -91,7 +91,7 @@ module Alternating where
 
   -- Use the identity bridge with different departure and return states.
   layer : Skew.SkewImplementation Middle Middle
-  layer .bridgeSpan = idImpl Middle
+  layer .bridge = idImpl Middle
   layer .ObservationPoint = Unit
   layer .RealizationPoint = Unit
   layer .observeAt _ = true
@@ -113,7 +113,7 @@ module Alternating where
   resume _ f = tt , (λ _ → tt) , (λ _ → tt) , tt , refl
 
   -- With all states available for pairing, matching works both ways.
-  identical : Bisimulation (bridgeSpan layer) (λ _ → tt) (λ _ → tt)
+  identical : Bisimulation (bridge layer) (λ _ → tt) (λ _ → tt)
   -- Reply with the same run and its endpoint in either direction.
   identical .fst x {z} f = PT.∣ z , refl , f , refl ∣₁
   identical .snd x {z} f = PT.∣ z , refl , f , refl ∣₁

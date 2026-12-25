@@ -39,7 +39,7 @@ module SkewProgress {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C)
 
   -- Leave from a realization point and make abstract progress by
   -- the time we reach an endpoint that supports any further work.
-  open JourneyProgress.Between bridgeSpan D realizeAt (λ (p : Endpoint) → fst p) public
+  open JourneyProgress.Between bridge D realizeAt (λ (p : Endpoint) → fst p) public
 
   -- Returning to a realization point unconditionally suffices.
   returnToRealization : JourneyProgress.RunningPreservation realize D → RunningPreservation
@@ -49,13 +49,13 @@ module SkewProgress {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C)
 
   -- Only the choice of crossing points differs from the straight case.
   module _ (DC : Progress C ℓ) where
-    open Halting bridgeSpan D DC realizeAt observeAt public
+    open Halting bridge D DC realizeAt observeAt public
 
 open SkewProgress public using (RunningPreservation; returnToRealization)
 
 module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
-         (L : SkewImplementation M C) (up down : Test M) (D : Progress A ℓ) where
-  open Stack U L up down
+         (L : SkewImplementation M C) (toObservation toRealization : Test M) (D : Progress A ℓ) where
+  open Stack U L toObservation toRealization
   open CospanMaps M
   private
     module U = SkewImplementation U
@@ -71,12 +71,12 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
     -- Whenever the upper endpoint admits resumption, the very same
     -- overshoot t supplies the slack of a composite realization point.
     resumeStack : (l : L.R.ob) (r : U.R.ob) {w : U.B.ob} → U.realizeAt r ≡ w →
-      (t : M [ U.concreteState w , L.R.abstractState l ]) → down t →
+      (t : M [ U.concreteState w , L.R.abstractState l ]) → toRealization t →
       Σ[ s ∈ K.R.ob ] K.realizeAt s ≡ endpoint w l t
     -- Identify w with the realization of r. Then l, r and t already
     -- give the required endpoint, with ok certifying the budget.
     resumeStack l r = J (λ w _ → (t : M [ U.concreteState w , L.R.abstractState l ]) →
-      down t → Σ[ s ∈ K.R.ob ] K.realizeAt s ≡ endpoint w l t)
+      toRealization t → Σ[ s ∈ K.R.ob ] K.realizeAt s ≡ endpoint w l t)
       (λ t ok → (l , r , t , ok) , refl)
 
   -- The stack can resume whenever abstract work remains.
@@ -84,7 +84,7 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
   -- layer need only observe and realize, even when the abstract
   -- computation has just finished.
   runningPreservationCompose : {S : Test C} →
-    RunningPreservation U D → Observability L S → Realizability L down →
+    RunningPreservation U D → Observability L S → Realizability L toRealization →
     RunningPreservation stack D
   -- Observe the lower run ll. Include the initial slack ul when asking
   -- the upper layer for a continuation m. Realize m below and use
@@ -111,12 +111,12 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
       (L.abstractTransition (ll L.B.⋆ ll′))) square
 
 module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
-  (L : SkewImplementation M C) (up down : Test M)
+  (L : SkewImplementation M C) (toObservation toRealization : Test M)
   (DA : Progress A ℓ) (DM : Progress M ℓ) (DC : Progress C ℓ) where
   private
     module Upper = SkewProgress U DA
     module Lower = SkewProgress L DM
-    module Composite = SkewProgress (Stack.stack U L up down) DA
+    module Composite = SkewProgress (Stack.stack U L toObservation toRealization) DA
 
   -- At observation the lower layer reports a halt in M. It remains
   -- halted after the advance to the upper observation point.

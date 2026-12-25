@@ -2,6 +2,11 @@
   A computation is a category whose objects are states and whose
   morphisms are transitions between those states.
 
+  A concrete state may have several abstract meanings, or none at all.
+  Even given the meanings of its endpoints, a concrete transition may
+  have several abstract interpretations. A bridge records these
+  correspondences.
+
   A bridge between an abstract computation A and a concrete
   computation C is a span A ← B → C. The functors abstractLeg and
   concreteLeg relate the states and transitions of the bridge

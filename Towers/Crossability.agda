@@ -7,19 +7,14 @@
   transition that does exactly what was requested at Home.
   The work done Away must pass the test Q.
 
-  A crossing point is a place where we can switch computations.
-  It generalizes the familiar safe point of a straight implementation.
-  The usual notion of a safe point assumes that the two computations
-  synchronize there. The same bridge state pairs a concrete state with
-  its abstract meaning, whether we observe the machine or resume it.
+  With Returnability (Towers.Return), the work Away has already
+  happened. We may have to do some additional work Away before
+  we can return Home and account for it.
 
-  In a skew implementation, either crossing may take extra work.
-  We may have to advance the program to explain what the machine
-  did, or advance the machine to carry out a program request.
-
-  The two computations may never synchronize at all. Yet by comparing
-  whole runs between crossing points, we can still recognize that
-  they implement the same computation.
+  A crossing point generalizes the safe point of a straight
+  implementation. At a safe point the two computations synchronize
+  and we can switch in either direction. With separate crossing
+  points for each direction, they may never synchronize at all.
 
   We may first have to reach a departure point. For instance, we
   may have to finish a database transaction before we can switch.

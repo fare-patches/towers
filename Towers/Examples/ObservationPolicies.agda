@@ -54,7 +54,7 @@ private
   module Stack (up : Test Bottom) where
     composite = C.Stack.stack layer layer up now
     open SkewImplementation composite public using (R; O)
-    faithful = stackFaithfulInterpretability layer layer up now (strongLayer .snd) (strongLayer .snd)
+    faithful = faithfulInterpretabilityCompose layer layer up now (strongLayer .snd) (strongLayer .snd)
     report = interpret composite (faithful→ordinary composite faithful)
 
     -- The same starting witness and the very same concrete identity
@@ -89,7 +89,7 @@ private
       (noSlack Bottom)
   -- Combine the chosen upper policy with immediate observation below.
   fixedPolicy choose =
-    stackStrongInterpretability layer layer (policy choose) now
+    strongInterpretabilityCompose layer layer (policy choose) now
       (noSlack Bottom)
       (uniquePolicy choose , strongLayer .snd) strongLayer
 

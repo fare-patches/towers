@@ -120,7 +120,7 @@ module _ (X : Computation {ℓ-suc ℓ-zero}) (x : Category.ob X) where
   private
     -- Fix both kinds of crossing at Bool, leaving the other types in B.
     fixed : Skew.SkewImplementation X X
-    fixed .bridgeSpan = observe X Type₀
+    fixed .bridge = observe X Type₀
     fixed .ObservationPoint = Category.ob X
     fixed .RealizationPoint = Category.ob X
     fixed .observeAt y = y , Bool

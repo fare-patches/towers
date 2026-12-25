@@ -35,7 +35,7 @@ open import Towers.Skew.Interpretability
 
 -- Every state of a straight bridge serves both purposes.
 fromStraight : ∀ {ℓ} {A C : Computation {ℓ}} → StraightImplementation A C → SkewImplementation A C
-fromStraight I .SkewImplementation.bridgeSpan = I
+fromStraight I .SkewImplementation.bridge = I
 fromStraight I .SkewImplementation.RealizationPoint = Bridge.B.ob I
 fromStraight I .SkewImplementation.ObservationPoint = Bridge.B.ob I
 fromStraight I .SkewImplementation.realizeAt x = x

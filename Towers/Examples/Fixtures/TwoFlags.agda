@@ -35,7 +35,7 @@ upper = fromStraight (S.span Silent (𝟙⟨ Silent ⟩) (Constant Silent M mid)
 lower : SkewImplementation M Silent
 -- Both projections into Silent are constant. The bridge still
 -- remembers which changes to the intermediate flags are possible.
-lower .bridgeSpan = S.span M (𝟙⟨ M ⟩) (Constant M Silent tt)
+lower .bridge = S.span M (𝟙⟨ M ⟩) (Constant M Silent tt)
 lower .RealizationPoint = Unit
 lower .ObservationPoint = Unit
 lower .realizeAt _ = true , true

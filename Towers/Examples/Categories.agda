@@ -31,10 +31,11 @@ open import Cubical.Categories.Span.Choices using (SpansWithChoices)
 open import Cubical.Categories.Span.Relation using (SplitLeftTotal; module TotalityLaws)
 open import Cubical.Modalities.Family using (identityFamily)
 open import Towers.Test using (SimpleComputation)
-open import Towers.Straight.Composition using (observableCompose; interpretabilityDecoration)
+open import Towers.Straight.Composition using (observabilityCompose; interpretabilityDecoration)
 open import Towers.Straight.Observability using (Observability)
-open import Towers.Straight.Realizability using (StrongRealizability; stronglyRealizableId; stronglyRealizableCompose)
-open import Towers.Straight.Return using (returnableId)
+open import Towers.Straight.Realizability
+  using (StrongRealizability; strongRealizabilityId; strongRealizabilityCompose)
+open import Towers.Straight.Return using (returnabilityId)
 
 open Functor
 
@@ -122,16 +123,16 @@ module _ {ℓ : Level} where
     -- Exact realization below also executes the extra work requested
     -- by observation above.
     observableAndStronglyRealizableDecoration .Decoration.id₁ᴰ A =
-      returnableId (base A) (simple A) (idSimple A) ,
-      stronglyRealizableId (base A) (simple A)
+      returnabilityId (base A) (simple A) (idSimple A) ,
+      strongRealizabilityId (base A) (simple A)
 
     -- Strong realizability below lifts the simple suffix requested by the upper
     -- layer. Closure lets us append that lift to the lower recovery.
     observableAndStronglyRealizableDecoration .Decoration.comp₁ᴰ A M C {U} {L}
       (ou , cu) (ol , cl) =
-      observableCompose U L {simple M} {simple M}
+      observabilityCompose U L {simple M} {simple M}
         {simple C} {simple C} {simple C} (λ _ s → s) (composeSimple C) ou ol cl ,
-      stronglyRealizableCompose U L {simple A} {simple M} {simple M}
+      strongRealizabilityCompose U L {simple A} {simple M} {simple M}
         {simple C} (λ _ s → s) cu cl
 
   -- Comparisons may ignore the chosen recoveries and lifts.

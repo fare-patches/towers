@@ -77,8 +77,8 @@ module _ {ℓ} where
 
   -- A lift of a concrete transition is a bridge transition between the
   -- given bridge states that projects to it. Fullness says a lift exists.
-  -- Compare the existence of a legal sequential account in HerlihyWing1990
-  -- §2.2, subject there to real-time order.
+  -- Compare Herlihy and Wing (Herlihy1990, §2.2), who require a legal
+  -- sequential account that respects real-time order.
   WeakInterpretability : StraightImplementation A C → Type ℓ
   WeakInterpretability I = Functor.isFull (Bridge.concreteLeg I)
 

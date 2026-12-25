@@ -23,7 +23,7 @@ open import Towers.Test using (Test; noSlack)
 import Towers.Skew.Base as K
 open import Towers.Skew.Composition using (module Stack)
 open import Towers.Straight.AsSkew using (fromStraight)
-open import Towers.Straight.Return using (returnableId)
+open import Towers.Straight.Return using (returnabilityId)
 
 module Store {ℓ} {A C : Computation {ℓ}} (I : K.SkewImplementation A C)
     (P : Test A) (S : Test C) where
@@ -40,15 +40,15 @@ module Store {ℓ} {A C : Computation {ℓ}} (I : K.SkewImplementation A C)
   -- The lower identity records the request. The original observer
   -- chooses the continuation that the stack stores at its endpoint.
   storeObservation obs = Both.observabilityCompose {noSlack C}
-    (Top.observabilityCompose {S} (returnableId A (noSlack A) (refl , refl)) obs)
-    (returnableId C (noSlack C) (refl , refl))
+    (Top.observabilityCompose {S} (returnabilityId A (noSlack A) (refl , refl)) obs)
+    (returnabilityId C (noSlack C) (refl , refl))
 
   -- Realization similarly stores the remaining abstract work.
   storeRealization : K.Realizability I P → K.Realizability stored (noSlack A)
   -- This time the upper identity accepts the request exactly.
   storeRealization run = Both.realizabilityCompose {noSlack A}
-    (Top.realizabilityCompose {noSlack A} (returnableId A (noSlack A) (refl , refl)) run)
-    (returnableId C (noSlack C) (refl , refl))
+    (Top.realizabilityCompose {noSlack A} (returnabilityId A (noSlack A) (refl , refl)) run)
+    (returnabilityId C (noSlack C) (refl , refl))
 
   private
     module I = K.SkewImplementation I

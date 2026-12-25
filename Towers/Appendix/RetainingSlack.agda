@@ -97,7 +97,7 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
 
     -- Expose the lower bridge itself as the concrete computation.
     logged : SkewImplementation M L.B
-    logged .SkewImplementation.bridgeSpan = S.span L.B L.abstractLeg (𝟙⟨ L.B ⟩)
+    logged .SkewImplementation.bridge = S.span L.B L.abstractLeg (𝟙⟨ L.B ⟩)
     logged .SkewImplementation.RealizationPoint = L.RealizationPoint
     logged .SkewImplementation.ObservationPoint = L.ObservationPoint
     logged .SkewImplementation.realizeAt = L.realizeAt
@@ -109,7 +109,7 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
     isEquiv (λ (g : K.B [ K.realizeAt r , K.observeAt o ]) → g .fst .fst .snd)
   -- Apply composition to the logged layer. Its concrete leg is the
   -- identity, so its interpretation just returns the supplied run.
-  recoverRoundtrip hi = Skew.stackFaithfulInterpretability U logged up down hi
+  recoverRoundtrip hi = Skew.faithfulInterpretabilityCompose U logged up down hi
     (λ _ _ → idEquiv _ .snd)
 
 open import Cubical.Categories.Morphism using (isMonic)

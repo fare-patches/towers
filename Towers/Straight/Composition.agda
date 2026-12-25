@@ -119,7 +119,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   -- Both layers can finish observing together if the lower layer can
   -- implement the upper continuation exactly and the concrete budget
   -- covers both stages. See Examples.MissingLift.compositeFails.
-  observableCompose :
+  observabilityCompose :
     {isSimpleMU isSimpleML : Test M} →
     {lowerSuffix liftedSuffix compositeSuffix : Test C} →
     MiddleCompatible {M = M} isSimpleMU isSimpleML →
@@ -129,7 +129,7 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     Observability (U I⋆ L) compositeSuffix
   -- Observe f below, using concrete slack s. Observe the resulting
   -- intermediate run above, then realize its slack t below as k.
-  observableCompose {isSimpleMU} compat combine hi lo lifting ((x , y) , p) f
+  observabilityCompose {isSimpleMU} compat combine hi lo lifting ((x , y) , p) f
     with lo y f
   ... | z , g , s , ss , e with extendAlong U {isSimpleMU} hi x p
     (VL.abstractTransition {y} {z} g)
@@ -150,14 +150,14 @@ module _ {ℓ} {A M C : Computation {ℓ}}
   -- Weak realizations compose if we can observe the intermediate
   -- overshoot above and realize the observation slack exactly below.
   -- See Examples.Overshoot.compositeFails.
-  weaklyRealizableCompose :
+  weakRealizabilityCompose :
     {isSimpleMU isSimpleML : Test M} {isSimpleC : Test C} →
     MiddleCompatible {M = M} isSimpleMU isSimpleML →
     Observability U isSimpleMU → StrongRealizability L isSimpleML isSimpleC →
     WeakRealizability U → WeakRealizability L → WeakRealizability (U I⋆ L)
   -- The lower layer overshoots m by d. Observe d from the upper
   -- endpoint, then realize just the simple recovery suffix s exactly.
-  weaklyRealizableCompose compat observe liftSuffix hi lo ((x , y) , p) h
+  weakRealizabilityCompose compat observe liftSuffix hi lo ((x , y) , p) h
     with hi x h
   ... | u , f , k , _ , upper
     with lo y (subst (λ a → M [ a , VU.concreteState u ]) p (VU.concreteTransition f))

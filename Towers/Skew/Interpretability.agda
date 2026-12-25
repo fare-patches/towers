@@ -73,15 +73,15 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- All three must be unique together, including the evidence.
   -- A state with no admissible observation satisfies this condition.
   UniqueNextObservation : Test C → Type ℓ
-  UniqueNextObservation up = ∀ c → isProp (NextObservation up c)
+  UniqueNextObservation toObservation = ∀ c → isProp (NextObservation toObservation c)
 
   -- When observation is possible, the machine state determines how
   -- to advance and what to report at each level of the tower.
   -- ObservationReachability supplies existence after a machine run
   -- from a realization point. The caller already knows that point.
   StrongInterpretability : Test C → Type ℓ
-  StrongInterpretability up =
-    UniqueNextObservation up × FaithfulInterpretability
+  StrongInterpretability toObservation =
+    UniqueNextObservation toObservation × FaithfulInterpretability
 
   -- A chosen explanation remains usable without agreement.
   split→splitWeak : SplitInterpretability → SplitWeakInterpretability
@@ -122,74 +122,76 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   faithful→ordinary ff = split→ordinary (faithful→split ff)
 
 module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
-         (L : SkewImplementation M C) (up down : Test M) where
+         (L : SkewImplementation M C) (toObservation toRealization : Test M) where
   private
     module U = SkewImplementation U
     module L = SkewImplementation L
-    open Stack U L up down
+    open Stack U L toObservation toRealization
     open Category M using (_⋆_)
 
   -- Every concrete roundtrip has an explanation through both layers.
-  stackWeakInterpretability : WeakInterpretability U → WeakInterpretability L →
+  weakInterpretabilityCompose : WeakInterpretability U → WeakInterpretability L →
     WeakInterpretability stack
-  -- Work under truncation. Prepend realization slack d to the lower
-  -- answer and append observation slack u before asking the upper layer.
-  stackWeakInterpretability hi lo (s , r , d , _) (v , o , u , _) f =
+  -- Work under truncation. Prepend realization slack ul to the lower
+  -- answer and append observation slack lu before asking the upper layer.
+  weakInterpretabilityCompose hi lo (rL , rU , ul , _) (oL , oU , lu , _) f =
     PT.rec PT.squash₁ (λ { (l , pf) →
-      PT.map (λ { (w , eq) → buildAbstractRoundtripViaConcrete d u w l eq , pf })
-        (hi r o ((d ⋆ L.abstractTransition l) ⋆ u)) }) (lo s v f)
+      PT.map (λ { (w , eq) → buildAbstractRoundtripViaConcrete ul lu w l eq , pf })
+        (hi rU oU ((ul ⋆ L.abstractTransition l) ⋆ lu)) }) (lo rL oL f)
 
   -- The stack returns a chosen bridge run for each concrete roundtrip.
-  stackSplitWeakInterpretability : SplitWeakInterpretability U → SplitWeakInterpretability L →
+  splitWeakInterpretabilityCompose : SplitWeakInterpretability U → SplitWeakInterpretability L →
     SplitWeakInterpretability stack
   -- Combine the lower lift l and the upper lift w of the extended run.
-  stackSplitWeakInterpretability hi lo (s , r , d , _) (v , o , u , _) f with lo s v f
-  ... | l , pf with hi r o ((d ⋆ L.abstractTransition l) ⋆ u)
-  ... | w , eq = buildAbstractRoundtripViaConcrete d u w l eq , pf
+  splitWeakInterpretabilityCompose hi lo (rL , rU , ul , _) (oL , oU , lu , _) f with lo rL oL f
+  ... | l , pf with hi rU oU ((ul ⋆ L.abstractTransition l) ⋆ lu)
+  ... | w , eq = buildAbstractRoundtripViaConcrete ul lu w l eq , pf
 
   -- Two explanations of a composite roundtrip agree on the abstract run.
-  stackAgreement : Agreement U → Agreement L → Agreement stack
-  -- Lower agreement fixes the intermediate run between d and u.
+  agreementCompose : Agreement U → Agreement L → Agreement stack
+  -- Lower agreement fixes the intermediate run between ul and lu.
   -- The roundtrip equalities then let us apply upper agreement.
-  stackAgreement a b {s , r , d , _} {v , o , u , _}
+  agreementCompose a b {rL , rU , ul , _} {oL , oU , lu , _}
       (((w , l) , z) , h) (((t , m) , z′) , h′) p =
-    a {r} {o} w t
-      (sym (Iso.fun (abstractRoundtripViaConcrete d u w l) (z , h))
-       ∙ cong (λ n → (d ⋆ n) ⋆ u) (b {s} {v} l m p)
-       ∙ Iso.fun (abstractRoundtripViaConcrete d u t m) (z′ , h′))
+    a {rU} {oU} w t
+      (sym (Iso.fun (abstractRoundtripViaConcrete ul lu w l) (z , h))
+       ∙ cong (λ n → (ul ⋆ n) ⋆ lu) (b {rL} {oL} l m p)
+       ∙ Iso.fun (abstractRoundtripViaConcrete ul lu t m) (z′ , h′))
 
   -- A concrete roundtrip has one abstract meaning across both layers.
-  stackInterpretability : Interpretability U → Interpretability L → Interpretability stack
+  interpretabilityCompose : Interpretability U → Interpretability L → Interpretability stack
   -- Prove existence and agreement independently.
-  stackInterpretability (hi , a) (lo , b) =
-    stackWeakInterpretability hi lo , λ {r} {o} → stackAgreement a b {r} {o}
+  interpretabilityCompose (hi , a) (lo , b) =
+    weakInterpretabilityCompose hi lo , λ {r} {o} → agreementCompose a b {r} {o}
 
   -- We can retain both lifts without losing agreement on their meaning.
-  stackSplitInterpretability : SplitInterpretability U → SplitInterpretability L → SplitInterpretability stack
+  splitInterpretabilityCompose : SplitInterpretability U → SplitInterpretability L →
+    SplitInterpretability stack
   -- Pair the composed choices with the same agreement proof.
-  stackSplitInterpretability (hi , a) (lo , b) =
-    stackSplitWeakInterpretability hi lo , λ {r} {o} → stackAgreement a b {r} {o}
+  splitInterpretabilityCompose (hi , a) (lo , b) =
+    splitWeakInterpretabilityCompose hi lo , λ {r} {o} → agreementCompose a b {r} {o}
 
   -- The entire composite lift is unique for fixed crossing points.
-  stackFaithfulInterpretability : FaithfulInterpretability U → FaithfulInterpretability L →
+  faithfulInterpretabilityCompose : FaithfulInterpretability U → FaithfulInterpretability L →
     FaithfulInterpretability stack
   -- The lower lift fixes the upper request. Both lifts are unique,
   -- and their roundtrip equality determines the common future's advance.
-  stackFaithfulInterpretability hi lo (s , r , d , _) (v , o , u , _) .isEquiv.equiv-proof f =
+  faithfulInterpretabilityCompose hi lo (rL , rU , ul , _) (oL , oU , lu , _) .isEquiv.equiv-proof f =
     isContrRetract
       (λ { ((((w , l) , z) , h) , pf) → (l , pf) , w ,
-        sym (Iso.fun (abstractRoundtripViaConcrete d u w l) (z , h)) })
-      (λ { ((l , pf) , w , eq) → buildAbstractRoundtripViaConcrete d u w l eq , pf })
+        sym (Iso.fun (abstractRoundtripViaConcrete ul lu w l) (z , h)) })
+      (λ { ((l , pf) , w , eq) → buildAbstractRoundtripViaConcrete ul lu w l eq , pf })
       (λ { ((((w , l) , z) , h) , pf) i →
-        let c = Iso.ret (abstractRoundtripViaConcrete d u w l) (z , h) i
+        let c = Iso.ret (abstractRoundtripViaConcrete ul lu w l) (z , h) i
         in (((w , l) , c .fst) , c .snd) , pf })
-      (isContrΣ (lo s v .isEquiv.equiv-proof f) λ { (l , _) →
-        hi r o .isEquiv.equiv-proof ((d ⋆ L.abstractTransition l) ⋆ u) })
+      (isContrΣ (lo rL oL .isEquiv.equiv-proof f) λ { (l , _) →
+        hi rU oU .isEquiv.equiv-proof ((ul ⋆ L.abstractTransition l) ⋆ lu) })
 
   -- At most one composite observation is admissible from a given
   -- concrete state, including both advances and their evidence.
-  uniqueNextObservationCompose : (outerUp : Test C) →
-    UniqueNextObservation U up → UniqueNextObservation L outerUp → UniqueNextObservation stack outerUp
+  uniqueNextObservationCompose : (toObservationC : Test C) →
+    UniqueNextObservation U toObservation → UniqueNextObservation L toObservationC →
+    UniqueNextObservation stack toObservationC
   -- Group the lower observation with its advance first. Its endpoint
   -- fixes the intermediate state where upper uniqueness applies.
   uniqueNextObservationCompose _ hi lo c =
@@ -199,10 +201,10 @@ module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
 
   -- Given the departure, the stack determines the next observation
   -- whenever one exists, and uniquely interprets the run to it.
-  stackStrongInterpretability : (outerUp : Test C) →
-    StrongInterpretability U up → StrongInterpretability L outerUp →
-    StrongInterpretability stack outerUp
+  strongInterpretabilityCompose : (toObservationC : Test C) →
+    StrongInterpretability U toObservation → StrongInterpretability L toObservationC →
+    StrongInterpretability stack toObservationC
   -- Combine uniqueness of observation with uniqueness of the lift.
-  stackStrongInterpretability outerUp (middle , hi) (outer , lo) =
-    uniqueNextObservationCompose outerUp middle outer ,
-    stackFaithfulInterpretability hi lo
+  strongInterpretabilityCompose toObservationC (middle , hi) (outer , lo) =
+    uniqueNextObservationCompose toObservationC middle outer ,
+    faithfulInterpretabilityCompose hi lo

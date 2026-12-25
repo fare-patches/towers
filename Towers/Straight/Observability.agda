@@ -109,11 +109,11 @@ module _ {ℓ} (X : Computation {ℓ}) (simple : Test X)
 
   -- The identity is deterministically observable if doing nothing is
   -- simple and E relates the endpoints of all simple alternatives.
-  deterministicallyObservableId : (E : Category.ob X → Category.ob X → Type ℓ) →
+  deterministicObservabilityId : (E : Category.ob X → Category.ob X → Type ℓ) →
     (∀ {x y z} (f : X [ x , y ]) (g : X [ x , z ]) →
       simple f → simple g → E y z) →
     DeterministicObservability (idImpl X) simple E
   -- Return immediately for existence. Compare the endpoints of any two
   -- simple continuations for agreement.
-  deterministicallyObservableId E agree = returnableId X simple idSimple , λ _ _ r s →
+  deterministicObservabilityId E agree = returnabilityId X simple idSimple , λ _ _ r s →
     agree (r .snd .fst) (s .snd .fst) (r .snd .snd) (s .snd .snd)

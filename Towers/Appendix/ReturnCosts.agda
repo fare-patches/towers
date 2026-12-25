@@ -84,8 +84,8 @@ module Costs {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I
-  module Report = Costs bridgeSpan realizeAt observeAt
-  module Resume = Costs (converseSpan bridgeSpan) observeAt realizeAt
+  module Report = Costs bridge realizeAt observeAt
+  module Resume = Costs (converseSpan bridge) observeAt realizeAt
 
 module _ {ℓ} {A M C : Computation {ℓ}} (U : SkewImplementation A M)
   (L : SkewImplementation M C) (up down : Test M) where

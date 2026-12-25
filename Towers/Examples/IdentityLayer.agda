@@ -35,7 +35,7 @@ open import Towers.Appendix.ReturnCosts
 open import Towers.Skew.Base
 open import Towers.Skew.Composition using (module Stack)
 open import Towers.Straight.AsSkew using (fromStraight)
-open import Towers.Straight.Return using (returnableId)
+open import Towers.Straight.Return using (returnabilityId)
 
 module FlagLayer where
   any idle : Test Bottom

@@ -85,7 +85,7 @@ module ImmediateObservation where
   -- Remembering the departure suffices for strong interpretation here.
   strong : StrongInterpretability stack (noSlack Bottom)
   -- Stack the two strong layers with no observation slack.
-  strong = stackStrongInterpretability layer layer (noSlack Bottom) any
+  strong = strongInterpretabilityCompose layer layer (noSlack Bottom) any
     (noSlack Bottom) strongLayer strongLayer
 
 -- If we observe the concrete computation immediately, both reports of false are admissible.
@@ -121,7 +121,7 @@ observationNotFullyFaithful ff = noObservationLift (invEq (_ , ff changedO unset
 -- between two realization points over true. Going from setFlag to
 -- changedR would have to clear the irreversible abstract flag.
 bridgeNotWeaklyInterpretable :
-  Straight.WeakInterpretability (SkewImplementation.bridgeSpan composite) → ⊥
+  Straight.WeakInterpretability (SkewImplementation.bridge composite) → ⊥
 -- Ask for a lift of the identity between the two realization points.
 bridgeNotWeaklyInterpretable liftRun =
   PT.rec isProp⊥ (λ w → noRealizationLift (fst w))
@@ -132,7 +132,7 @@ bridgeNotWeaklyInterpretable liftRun =
 -- From a realization point to an observation point the lift is unique.
 compositeFaithful : FaithfulInterpretability composite
 -- Compose the faithful parts of the two identity guarantees.
-compositeFaithful = stackFaithfulInterpretability layer layer any any
+compositeFaithful = faithfulInterpretabilityCompose layer layer any any
   (strongLayer .snd) (strongLayer .snd)
 
 -- The abstract meaning of each such run is therefore determined.

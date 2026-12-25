@@ -25,19 +25,20 @@ open Functor
 
 module Regroup {ℓ} {A M N C : Computation {ℓ}}
   (U : SkewImplementation A M) (V : SkewImplementation M N)
-  (L : SkewImplementation N C) (upM downM : Test M) (upN downN : Test N) where
+  (L : SkewImplementation N C)
+  (toObservationM toRealizationM : Test M) (toObservationN toRealizationN : Test N) where
   private
-    module UV = Stack U V upM downM
-    module VL = Stack V L upN downN
-    module X = Stack UV.stack L upN downN
-    module Y = Stack U VL.stack upM downM
+    module UV = Stack U V toObservationM toRealizationM
+    module VL = Stack V L toObservationN toRealizationN
+    module X = Stack UV.stack L toObservationN toRealizationN
+    module Y = Stack U VL.stack toObservationM toRealizationM
     module Left = SkewImplementation X.stack
     module Right = SkewImplementation Y.stack
 
   -- Each intermediate computation retains its own cospan.
-  open CospanAssoc (SkewImplementation.bridgeSpan U)
-                   (SkewImplementation.bridgeSpan V)
-                   (SkewImplementation.bridgeSpan L)
+  open CospanAssoc (SkewImplementation.bridge U)
+                   (SkewImplementation.bridge V)
+                   (SkewImplementation.bridge L)
     public using (regroup; undo) renaming (assoc to bridgeAssoc)
 
   -- Each realization keeps the same two downward advances and certificates.
@@ -54,11 +55,12 @@ module Regroup {ℓ} {A M N C : Computation {ℓ}}
     (λ { ((l , v , n) , u , m) → l , (v , u , m) , n })
     (λ _ → refl) (λ _ → refl)
 
-  -- Both crossings name the corresponding states of the regrouped bridge.
+  -- Regrouping a realization point preserves its bridge state.
   realizeAtAssoc : ∀ r → regroup ⟅ Left.realizeAt r ⟆ ≡
     Right.realizeAt (Iso.fun realizationAssoc r)
   realizeAtAssoc _ = refl
 
+  -- Regrouping an observation point also preserves its bridge state.
   observeAtAssoc : ∀ o → regroup ⟅ Left.observeAt o ⟆ ≡
     Right.observeAt (Iso.fun observationAssoc o)
   observeAtAssoc _ = refl
@@ -73,17 +75,17 @@ module Regroup {ℓ} {A M N C : Computation {ℓ}}
 
   -- The same three observers give the same answer in either grouping.
   observationsAgree : ∀ {S : Test C}
-    (hi : Observability U upM) (mid : Observability V upN) (lo : Observability L S)
+    (hi : Observability U toObservationM) (mid : Observability V toObservationN) (lo : Observability L S)
     (r : Left.R.ob) {z} (f : C [ Left.R.concreteState r , z ]) →
     regroupObservation {S} r f
-      (X.observabilityCompose {S} (UV.observabilityCompose {upN} hi mid) lo r f) ≡
+      (X.observabilityCompose {S} (UV.observabilityCompose {toObservationN} hi mid) lo r f) ≡
     Y.observabilityCompose {S} hi (VL.observabilityCompose {S} mid lo)
       (Iso.fun realizationAssoc r) f
   -- Both calls observe from the bottom up, adding the same incoming
   -- advance to each intermediate report.
-  observationsAgree hi mid lo (l , (v , u , d , _) , e , _) f with lo l f
-  ... | _ , h , _ with mid v (e ⋆⟨ N ⟩ SkewImplementation.abstractTransition L h)
-  ... | _ , g , _ with hi u (d ⋆⟨ M ⟩ SkewImplementation.abstractTransition V g)
+  observationsAgree hi mid lo (l , (v , u , uv , _) , vl , _) f with lo l f
+  ... | _ , h , _ with mid v (vl ⋆⟨ N ⟩ SkewImplementation.abstractTransition L h)
+  ... | _ , g , _ with hi u (uv ⋆⟨ M ⟩ SkewImplementation.abstractTransition V g)
   ... | _ , _ , _ = refl
 
   -- Carry the chosen realization in the opposite direction of travel.
@@ -95,14 +97,14 @@ module Regroup {ℓ} {A M N C : Computation {ℓ}}
 
   -- Regrouping also preserves the concrete answer to an abstract request.
   realizationsAgree : ∀ {S : Test A}
-    (hi : Realizability U S) (mid : Realizability V downM) (lo : Realizability L downN)
+    (hi : Realizability U S) (mid : Realizability V toRealizationM) (lo : Realizability L toRealizationN)
     (o : Left.O.ob) {z} (f : A [ Left.O.abstractState o , z ]) →
     regroupRealization {S} o f
       (X.realizabilityCompose {S} (UV.realizabilityCompose {S} hi mid) lo o f) ≡
-    Y.realizabilityCompose {S} hi (VL.realizabilityCompose {downM} mid lo)
+    Y.realizabilityCompose {S} hi (VL.realizabilityCompose {toRealizationM} mid lo)
       (Iso.fun observationAssoc o) f
   -- Realize from the top down. Each layer receives the very same request.
-  realizationsAgree hi mid lo (l , (v , u , d , _) , e , _) f with hi u f
-  ... | _ , h , _ with mid v (d ⋆⟨ M ⟩ SkewImplementation.concreteTransition U h)
-  ... | _ , g , _ with lo l (e ⋆⟨ N ⟩ SkewImplementation.concreteTransition V g)
+  realizationsAgree hi mid lo (l , (v , u , vu , _) , lv , _) f with hi u f
+  ... | _ , h , _ with mid v (vu ⋆⟨ M ⟩ SkewImplementation.concreteTransition U h)
+  ... | _ , g , _ with lo l (lv ⋆⟨ N ⟩ SkewImplementation.concreteTransition V g)
   ... | _ , _ , _ = refl

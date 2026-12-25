@@ -34,7 +34,7 @@ open import Towers.Examples.Fixtures.TwoFlags
 open import Towers.Straight.Base
 open import Towers.Test
 open import Towers.Appendix.Totality
-open import Towers.Straight.Return using (returnableId)
+open import Towers.Straight.Return using (returnabilityId)
 open import Towers.Straight.Interpretability using (interpretabilityId; StrongInterpretability)
 import Towers.Skew.Base as K
 import Towers.Straight.AsSkew as AsSkew
@@ -159,7 +159,7 @@ private
 
   -- The lower observer takes no extra steps.
   bothFlags : K.Observability bridge idle
-  bothFlags = F.observabilityCompose {idle} setSecond (returnableId M idle refl)
+  bothFlags = F.observabilityCompose {idle} setSecond (returnabilityId M idle refl)
 
   initial : K.SkewImplementation.R.ob bridge
   initial = mid , (false , false) , first , refl
@@ -217,7 +217,7 @@ module ParallelTasks where
 -- Compute the answer on the composite bridge. Both lower points
 -- are 10. The concrete run is idle. The abstract run goes from 00 to 11.
 bothSlackTransitionsObserved :
-  I.interpret bridge (I.stackInterpretability flagImpl flagImpl down up readLayer readLayer)
+  I.interpret bridge (I.interpretabilityCompose flagImpl flagImpl down up readLayer readLayer)
     (mid , (false , false) , first , refl) (mid , (true , true) , second , refl)
     (Category.id M) ≡ (first ⋆⟨ M ⟩ second)
 -- Evaluate the two projections of the composite run.

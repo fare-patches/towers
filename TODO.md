@@ -90,7 +90,8 @@
   to extend a chosen bridge run as execution continues.
   [Interpretability](Towers/Skew/Interpretability.agda) fixes both endpoints
   of one interval. What guarantees a compatible next endpoint?
-  Compare HerlihyWing1990 and Golab2011 in [towers.bib](towers.bib).
+  Compare Herlihy and Wing (Herlihy1990) with Golab, Higham and Woelfel
+  (Golab2011) in [towers.bib](towers.bib).
 
 - [ ] Which laws hold when we insert or remove an identity layer?
   [Forgetting slack](Towers/Appendix/SlackIdentity.agda) can lose the

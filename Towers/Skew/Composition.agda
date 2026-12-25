@@ -65,7 +65,7 @@ module Stack {ℓ} {A M C : Computation {ℓ}}
   -- either assumes a value for an input still to come, we may rule
   -- out a legitimate continuation. To keep every choice open, stop
   -- short of that input.
-  stack .bridgeSpan = composeViaCospan U.bridgeSpan L.bridgeSpan
+  stack .bridge = composeViaCospan U.bridge L.bridge
 
   -- Changing toObservation or toRealization leaves the bridge above
   -- unchanged. It changes which advances in M qualify for crossing
