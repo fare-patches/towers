@@ -311,9 +311,25 @@ module EliminatedWork where
   losesProgress : E.ProgressPreservation → ⊥
   losesProgress keep = keep false true (λ ()) ((λ x → x) , tt)
 
-  -- The straight interface permits observation before the flag is set.
+  -- No straight implementation by Unit can both represent the initial
+  -- abstract state and satisfy HaltedSoundness. The very safe point
+  -- from which we start would let us observe a premature halt.
+  noStraightImplementation : (I : StraightImplementation Bottom T.Unit)
+    (D : Progress T.Unit ℓ-zero) → Bridge.Realizations I false →
+    StraightProgress.HaltedSoundness I strict D → ⊥
+  -- Every concrete transition is the identity, whatever counts as
+  -- progress. Yet the abstract computation can still set the flag.
+  noStraightImplementation I D (x , clear) sound =
+    subst (Progress.Halted strict) clear (sound x stoppedHere)
+      (true , (λ ()) , (λ x → x) , tt)
+    where
+    stoppedHere : Progress.Halted D (Bridge.concreteState I x)
+    stoppedHere (tt* , f , p) =
+      Progress.idIsNotProgress D (subst (Progress.isProgress D) (isSetUnit* _ _ f refl) p)
+
+  -- In particular, the straight interface to our bridge fails.
   premature : E.HaltedSoundness → ⊥
-  premature sound = sound false (λ { (_ , _ , ()) }) (true , (λ ()) , (λ x → x) , tt)
+  premature = noStraightImplementation erased idle (false , refl)
 
   -- Keep the very same bridge. Start with the flag clear and report
   -- only the completed result.
