@@ -57,7 +57,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C) where
 
     -- Observability supplies a recovery. UniqueUpTo alone would hold
     -- vacuously at a state from which we could never observe anything.
-    -- Called “Strong Observability” in Rideau2018Thesis, §3.2.5, pp. 64–65.
+    -- Called “Strong Observability” in Rideau2018Reconciling, §3.2.5, pp. 64–65.
     DeterministicObservability : (Category.ob A → Category.ob A → Type ℓ) → Type ℓ
     DeterministicObservability E = Observability I isSimple × UniqueUpTo E
 

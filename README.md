@@ -219,6 +219,8 @@ But I didn't review the examples and appendix as closely as the core theory.
 
 The [annotated bibliography](towers.bib) connects the proofs to prior work
 and points out where the hypotheses differ.
+[Look up a citation key](BIBLIOGRAPHY.md) to find the related definitions,
+proofs and examples.
 
 See [Naming in Towers](NAMING.md) for conventions and potential ambiguities.
 
@@ -271,7 +273,7 @@ migration between implementations.
 [Rideau2018Reconciling] [Reconciling Semantics and Reflection — Formalisms, Protocols, Applications and Architecture](http://fare.tunes.org/tmp/phd/thesis.pdf),
 unfinished PhD thesis (started 1998, largely rewritten circa 2016).
 
-[Rideau2018Climbing] [“Climbing Up the Semantic Tower — at Runtime”](https://github.com/fare/climbing),
+[Rideau2018] [“Climbing Up the Semantic Tower — at Runtime”](https://github.com/fare/climbing),
 a 2-page paper ([PDF](http://fare.tunes.org/files/climbing/climbing.pdf))
 presented at the
 [Off the Beaten Track (OBT)](https://conf.researchr.org/track/POPL-2018/OBT-2018)

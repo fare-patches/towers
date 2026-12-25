@@ -1,5 +1,7 @@
 % Sources for Towers, in chronological order.
-% Keys use NameYYYY with an optional discriminator, e.g. Rideau2018Thesis.
+% Keys use NameYYYY with an optional discriminator, e.g. Rideau2018Reconciling.
+% The file field lists related Agda sources relative to this directory.
+% See BIBLIOGRAPHY.md for clickable links grouped by core, appendix and examples.
 
 @Article{Kleene1945,
   author={Stephen Cole Kleene},
@@ -10,6 +12,8 @@
   pages={109--124},
   year={1945},
   doi={10.2307/2269016},
+  file={Towers/Straight/Realizability.agda;
+        Towers/Examples/Realizability.agda},
   note={
     Number realizability interprets arithmetic formulas by computational
     evidence. Realizability in Towers asks how an implementation can carry
@@ -25,9 +29,13 @@
   year={1971},
   month=sep,
   url={https://purl.stanford.edu/pt852hh7476},
+  file={Towers/Appendix/Simulation.agda;
+        Towers/Examples/Interpretability.agda;
+        Towers/Examples/BranchChoice.agda},
   note={
     Introduces the notion of simulation between two computations.
-    Implementations of Towers generalize a lot of concepts from those simulations.}}
+    Towers.Appendix.Simulation compares matching a move with retaining
+    the bridge run that explains the match.}}
 
 @InCollection{Howard1980,
   author={William A. Howard},
@@ -37,9 +45,12 @@
   pages={479--490},
   publisher={Academic Press},
   year={1980},
+  file={Towers/Return.agda;
+        Towers/Straight/Observability.agda},
   note={
     Formalizes the Curry-Howard correspondence, wherein propositions are types and proofs are programs.
-    These days in Agda we remember those programs and actually compute with them.}}
+    In Towers.Straight.Observability, extend uses a proof of
+    observability to compute a report for any reachable state.}}
 
 @TechReport{Lamport1988,
   author={Leslie Lamport},
@@ -48,6 +59,9 @@
   url={https://lamport.azurewebsites.net/pubs/simple-approach.pdf},
   institution={Digital},
   year={1988},
+  file={Towers/Straight/Interpretability.agda;
+        Towers/Liveness/Base.agda;
+        Towers/Examples/Residual.agda},
   note={
     The distinction between safety and liveness helps separate two questions.
     Safety: Are observed effects allowed? Liveness: Can concrete work continue
@@ -58,6 +72,9 @@
   title={{PCLSR}ing: Keeping Process State Modular},
   year={1989},
   url={https://fare.tunes.org/tmp/emergent/pclsr.htm},
+  file={Towers/Straight/Observability.agda;
+        Towers/Appendix/Totality.agda;
+        Towers/Examples/Endpoints.agda},
   note={
     ITS ensured that a process being debugged or inspected by other processes
     would never be caught "with its pants down" while in the middle of a system call.
@@ -73,6 +90,10 @@
   year={1990},
   doi={10.1145/78969.78972},
   url={https://www.cs.columbia.edu/~wing/publications/HerlihyWing90.pdf},
+  file={Towers/Straight/Interpretability.agda;
+        Towers/Skew/Interpretability.agda;
+        Towers/Appendix/Linearizability.agda;
+        Towers/Examples/OverlappingWrites.agda},
   note={
     Section 2.2 allows multiple linearizations. Compare the existential
     guarantee in Towers.Skew.Interpretability.WeakInterpretability. A model must
@@ -90,6 +111,9 @@
   year={1991},
   doi={10.1016/0304-3975(91)90224-P},
   url={https://lamport.azurewebsites.net/pubs/abadi-existence.pdf},
+  file={Towers/Appendix/Refinement.agda;
+        Towers/Examples/Prophecy.agda;
+        Towers/Examples/RememberedReply.agda},
   note={
     Compare H4 and P4' with the two step lifts in
     Towers.Appendix.Refinement. In the digit example of Section 5.2
@@ -107,6 +131,8 @@
   year={1995},
   doi={10.1006/inco.1995.1134},
   url={https://groups.csail.mit.edu/tds/papers/Lynch/IC95.html},
+  file={Towers/Appendix/Refinement.agda;
+        Towers/Examples/Prophecy.agda},
   note={
     History and prophecy relations generalize auxiliary variables.
     In Towers.Appendix.Refinement both lift the concrete leg, in
@@ -122,6 +148,9 @@
   pages={109--173},
   year={1996},
   doi={10.1016/0022-4049(95)00029-1},
+  file={Towers/Straight/Realizability.agda;
+        Towers/Appendix/Lifting.agda;
+        Towers/Examples/Categories.agda},
   note={
     Anafunctors separate the existence of representatives from a choice of them.
     Towers uses surjectivity-like properties while constructively remembering choices made.}}
@@ -135,6 +164,9 @@
   pages={269--311},
   year={1997},
   url={https://aclanthology.org/J97-2003/},
+  file={Towers/Skew/Base.agda;
+        Towers/Skew/Interpretability.agda;
+        Towers/Examples/Interpretability.agda},
   note={
     A successful path runs from an initial state to a final state.
     In the language of Towers, mark these states for realization and
@@ -151,6 +183,9 @@
   address={New York},
   year={1998},
   isbn={0-387-98403-8},
+  file={Towers/Straight/Base.agda;
+        Towers/Skew/Base.agda;
+        Towers/Examples/Categories.agda},
   note={
     XII.7, pp.~283--285, derives coherence for composition of spans
     from the universal property of pullbacks. In Towers.Skew.Base,
@@ -165,13 +200,16 @@
   institution={France Telecom R\&D},
   type={Unpublished research report},
   year={1999},
+  file={Towers/Return.agda;
+        Towers/Straight/Observability.agda},
   note={
-    This first unpublished report about the ideas formalized by Towers.
-    It was based on rewrite systems and did not handle effects,
+    This first unpublished report on the ideas formalized by Towers
+    used rewrite systems and did not handle effects,
     making no distinction between transitions with the same source and target.
     Concurrent garbage collection raises the question of when an
     intermediate machine state has a program-level interpretation.
-    The thesis traces observability to this report, where I called it soundness.}}
+    Rideau2018Reconciling traces observability to this report, where
+    I called it soundness.}}
 
 @Misc{Benabou2000,
   author={Jean Bénabou},
@@ -180,6 +218,8 @@
   year={2000},
   month=jun,
   url={https://ncatlab.org/nlab/files/Benabou-DistributorsAtWork.pdf},
+  file={Towers/Bridge.agda;
+        Towers/Skew/Base.agda},
   note={
     Distributors (since then more popularly known as profunctors) are
     non-constructive models of relations. By contrast the spans used by Towers
@@ -197,11 +237,15 @@
   pages={95--146},
   year={2005},
   url={https://www.tac.mta.ca/tac/volumes/15/4/15-04abs.html},
+  file={Towers/Skew/Base.agda;
+        Towers/Appendix/ReturnCosts.agda;
+        Towers/Examples/Resumption.agda},
   note={
     Section 2.1, equations (7)--(8). For functors, the two excursions
-    of Towers.Experiments.Adjunction.Excursion (commit 77e3a48) give the two forward units of a future
-    homotopy equivalence by evaluating at identities. Conversely each
-    unit determines the corresponding excursion by Yoneda. A future
+    of Towers.Experiments.Adjunction.Excursion (commit 77e3a48)
+    give the two forward units of a future homotopy equivalence by
+    evaluating at identities. Conversely each unit determines the
+    corresponding excursion by Yoneda. A future
     equivalence additionally requires two coherence laws. Our arbitrary
     spans need not select a functor in either direction. For a possible
     comparison via profunctors, see Baumann2025, Section 6.1.
@@ -223,6 +267,8 @@
   eprint={math/0608601},
   archivePrefix={arXiv},
   url={https://arxiv.org/abs/math/0608601},
+  file={Towers/Skew/Base.agda;
+        Towers/Bridge.agda},
   note={
     Section 1, equation (1.1). Start with an observation, pass through
     a realization and observe again. Can we stitch the two transitions
@@ -241,6 +287,8 @@
   year={2009},
   doi={10.1017/CBO9780511657474},
   url={https://doi.org/10.1017/CBO9780511657474},
+  file={Towers/Skew/Base.agda;
+        Towers/Appendix/ReturnCosts.agda},
   note={
     Section 3.3.1 revisits the two forward units and their coherence.
     Compare Towers.Experiments.Adjunction.Functors (commit 77e3a48). The adjunction
@@ -260,6 +308,10 @@
   eprint={0902.2137},
   archivePrefix={arXiv},
   url={https://xavierleroy.org/publi/compcert-backend.pdf},
+  file={Towers/Straight/Realizability.agda;
+        Towers/Straight/Observability.agda;
+        Towers/Appendix/CompCert.agda;
+        Towers/Examples/Residual.agda},
   note={
     Section 2.1 defines forward and backward simulation as inclusions of
     behaviors, and Section 3.7 gives the diagrams used to prove the former.
@@ -279,6 +331,7 @@
   pages={288--301},
   year={2010},
   url={https://tac.mta.ca/tac/volumes/24/12/24-12abs.html},
+  file={Towers/Skew/Base.agda},
   note={
     Compare Benabou2000, Section 7, for the distributor formulation.
     For the indiscrete category on two objects, the spans of sets
@@ -298,6 +351,10 @@
   eprint={1103.4690},
   archivePrefix={arXiv},
   url={https://arxiv.org/abs/1103.4690},
+  file={Towers/Straight/Interpretability.agda;
+        Towers/Skew/Interpretability.agda;
+        Towers/Appendix/Linearizability.agda;
+        Towers/Examples/OverlappingWrites.agda},
   note={
     Strong linearizability asks for a prefix-preserving choice of
     linearizations. Compare Herlihy and Wing (Herlihy1990).
@@ -313,6 +370,10 @@
   eprint={1112.0560},
   archivePrefix={arXiv},
   url={https://arxiv.org/abs/1112.0560},
+  file={Towers/Straight/Base.agda;
+        Towers/Skew/Composition.agda;
+        Towers/Appendix/SkewComparison.agda;
+        Towers/Examples/DisjointCrossingPoints.agda},
   note={
     Compare three ways of matching adjacent layers. A path pullback
     records equality, an isocomma object records an isomorphism, and
@@ -329,6 +390,8 @@
   year={2011},
   doi={10.1016/j.jpaa.2010.04.030},
   url={https://doi.org/10.1016/j.jpaa.2010.04.030},
+  file={Towers/Skew/Base.agda;
+        Towers/Examples/DisjointCrossingPoints.agda},
   note={
     Section 3.2 distinguishes the four kinds of arrows in a bipartite
     category. Lawson requires the two full subcategories to partition
@@ -344,6 +407,8 @@
   pages={729--742},
   year={2012},
   url={https://tac.mta.ca/tac/volumes/26/26/26-26abs.html},
+  file={Towers/Skew/Composition.agda;
+        Towers/Appendix/Parallel.agda},
   note={
     Section 3 describes companions and conjoints in the double category
     of cospans. In Towers.Skew.Composition, realization and observation correspond
@@ -361,6 +426,9 @@
   number={29},
   pages={788--829},
   year={2012},
+  file={Towers/Straight/Realizability.agda;
+        Towers/Appendix/Lifting.agda;
+        Towers/Examples/Realizability.agda},
   note={
     Page 789 gives the span description of anafunctors. Read an
     implementation from abstract to concrete. Totality and local totality
@@ -377,6 +445,8 @@
   year={2012},
   doi={10.1016/j.aim.2012.06.027},
   url={https://arxiv.org/abs/1201.4981},
+  file={Towers/Appendix/SlackIdentity.agda;
+        Towers/Examples/IdentityLayer.agda},
   note={
     Definition 2.1 allows directed unit constraints. One inserts a unit
     and the other removes one. Both maps in Towers.Appendix.SlackIdentity insert a
@@ -394,6 +464,8 @@
   eprint={1212.6283},
   archivePrefix={arXiv},
   url={https://arxiv.org/abs/1212.6283},
+  file={Towers/Appendix/SlackSpan.agda;
+        Towers/Examples/DeltaLens.agda},
   note={
     Section 1.1 recalls the ordinary free fibration on a functor.
     In Towers.Appendix.SlackSpan, take that functor to be the input
@@ -411,6 +483,8 @@
   eprint={1209.4436},
   archivePrefix={arXiv},
   url={https://arxiv.org/abs/1209.4436},
+  file={Towers/Skew/Base.agda;
+        Towers/Bridge.agda},
   note={
     The introduction relates Morita contexts to lax functors from the
     category with two objects and one arrow for each ordered pair.
@@ -428,6 +502,9 @@
   eprint={1512.08055},
   archivePrefix={arXiv},
   url={https://arxiv.org/abs/1512.08055},
+  file={Towers/Skew/Composition.agda;
+        Towers/Appendix/SlackSpan.agda;
+        Towers/Examples/IdentityLayer.agda},
   note={
     A supplier can provide more than a design requires. Baumann2025
     models this compatibility by comma composition. In Towers the
@@ -441,6 +518,9 @@
   year={2015},
   pages={63--77},
   doi={10.1145/2816707.2816713},
+  file={Towers/Skew/Base.agda;
+        Towers/Appendix/ReturnCosts.agda;
+        Towers/Examples/Resumption.agda},
   note={
     Rideau2018 points to the Gambit virtual machine as a common level
     at which a running task can be captured and resumed across targets.
@@ -453,9 +533,12 @@
   howpublished={Talk at {BostonHaskell}},
   year={2016},
   url={https://youtu.be/heU8NyX5Hus},
+  file={Towers/Bridge.agda;
+        Towers/Straight/Base.agda;
+        Towers/Straight/Composition.agda},
   note={
     Talk presenting the principles of the theory formalized by Towers,
-    while working on my resurrect thesis.
+    while I was reviving my thesis.
     Later presentations at {Lisp NYC} in 2017 and {LambdaConf} in 2018
     are linked from the Towers README.}}
 
@@ -466,6 +549,9 @@
   eprint={1707.06288},
   archivePrefix={arXiv},
   url={https://arxiv.org/abs/1707.06288},
+  file={Towers/Skew/Base.agda;
+        Towers/Appendix/ObservationEmbedding.agda;
+        Towers/Examples/ObservationUniqueness.agda},
   note={
     Section 2.7 calls a cospan of full embeddings a pairwise embedding.
     In Section 4.2 two functors are $I$-interleaved if they extend to
@@ -482,6 +568,9 @@
   publisher={ACM},
   year={2018},
   doi={10.1145/3192366.3192396},
+  file={Towers/Straight/Observability.agda;
+        Towers/Straight/Realizability.agda;
+        Towers/Examples/Resumption.agda},
   note={
     Compensation code reconstructs the state needed to resume execution
     in a different program version. Compare observing one implementation
@@ -498,9 +587,13 @@
   doi={10.1145/3158137},
   eid={49},
   pages={49:1--49:28},
+  file={Towers/Straight/Observability.agda;
+        Towers/Skew/Base.agda;
+        Towers/Examples/Endpoints.agda},
   note={
     A deoptimization point lets optimized code reconstruct a source
-    state.}}
+    state. Compare the observation points in Towers.Skew.Base, where
+    the source state need only be recoverable at designated points.}}
 
 @InProceedings{Rideau2018,
   author={François-René Rideau},
@@ -509,8 +602,13 @@
   month=jan,
   year={2018},
   url={https://github.com/fare/climbing},
+  file={Towers/Straight/Composition.agda;
+        Towers/Straight/Liveness.agda;
+        Towers/Appendix/BoundedObservability.agda;
+        Towers/Examples/Observability.agda;
+        Towers/Examples/Liveness.agda},
   note={
-    A short introduction to the implementation theory of Rideau2018Thesis and
+    A short introduction to the implementation theory of Rideau2018Reconciling and
     its use at runtime. Towers.Straight.Composition makes one
     dependency explicit. When the upper layer needs a further transition
     to reach a safe point, the lower layer must be able to realize it.
@@ -523,6 +621,10 @@
   school={Telecom Paristech},
   year={2018},
   url={https://bit.ly/FarePhD},
+  file={Towers/Bridge.agda;
+        Towers/Straight/Base.agda;
+        Towers/Straight/Observability.agda;
+        Towers/Straight/Realizability.agda},
   note={
     Undefended thesis, first drafted in 1998, revised 2016-2017 to use
     categories instead of rewrite systems to account for effectful transitions.
@@ -542,6 +644,9 @@
   year={2019},
   doi={10.4230/LIPIcs.DISC.2019.2},
   url={https://doi.org/10.4230/LIPIcs.DISC.2019.2},
+  file={Towers/Appendix/Refinement.agda;
+        Towers/Appendix/Linearizability.agda;
+        Towers/Examples/OverlappingWrites.agda},
   note={
     Relates strong observational refinement and forward simulation
     for concurrent objects. Towers.Appendix.Refinement treats finite
@@ -556,6 +661,9 @@
   year={2019},
   month=jun,
   url={https://escholarship.org/uc/item/1kh7202j},
+  file={Towers/Skew/Composition.agda;
+        Towers/Appendix/Parallel.agda;
+        Towers/Examples/DisjointCrossingPoints.agda},
   note={
     The proof of Theorem 8, pp.~34--35, presents structured cospans
     as a comma category using the diagonal functor. With the identity
@@ -577,6 +685,9 @@
   pages={87:1--87:29},
   year={2019},
   doi={10.1145/3341691},
+  file={Towers/Straight/Base.agda;
+        Towers/Straight/Composition.agda;
+        Towers/Appendix/SkewComparison.agda},
   note={
     Cubical paths let the composite of two implementations retain the
     identification of their intermediate states. Towers can transport
@@ -589,6 +700,9 @@
   eprint={2401.17250},
   archivePrefix={arXiv},
   url={https://arxiv.org/abs/2401.17250},
+  file={Towers/Straight/Realizability.agda;
+        Towers/Appendix/DeltaLens.agda;
+        Towers/Examples/DeltaLens.agda},
   note={
     Definition 2.2 gives the laws for a choice of lifts.
     Towers.Appendix.DeltaLens applies them to the abstract leg.
@@ -600,6 +714,9 @@
   title={{Cubical Agda Library}},
   year={2025},
   url={https://github.com/agda/cubical},
+  file={Towers/Bridge.agda;
+        Towers/Straight/Base.agda;
+        Towers/Skew/Composition.agda},
   note={
     The library provides the categories, functors and path operations
     used throughout Towers. The revision pinned in the Towers README
@@ -613,6 +730,10 @@
   year={2025},
   month=may,
   url={https://rave.ohiolink.edu/etdc/view?acc_num=case1743530918038708},
+  file={Towers/Skew/Composition.agda;
+        Towers/Appendix/SlackSpan.agda;
+        Towers/Appendix/SlackIdentity.agda;
+        Towers/Examples/IdentityLayer.agda},
   note={
     Sections 2.3 and 4.2 describe the comma composition used in
     Cubical.Categories.Span.Comma. The middle morphism records how far the lower layer
@@ -629,7 +750,8 @@
     to a span. In the set-valued case a crossing consists of a transition
     to a witness, the witness itself and a transition away from it.
     The coend identifies ways of shifting the crossing along a transition
-    in the apex. Compare the before and after laws in Towers.Experiments.Adjunction.Excursion (commit 77e3a48).
+    in the apex. Compare the before and after laws in
+    Towers.Experiments.Adjunction.Excursion (commit 77e3a48).
     Theorem 6.1.4 proves lax functoriality for quantales. It does not
     establish that a choice of crossing satisfying a given slack budget
     can be recovered from the profunctor.}}
@@ -640,6 +762,10 @@
   year={2026},
   month=aug,
   url={https://compcert.org/doc/html/compcert.common.Smallstep.html},
+  file={Towers/Straight/Composition.agda;
+        Towers/Skew/Composition.agda;
+        Towers/Appendix/CompCert.agda;
+        Towers/Examples/Observability.agda},
   note={
     Mechanizes the simulations of Leroy2009Backend, one step at a time.
     The theorem forward_to_backward_simulation requires a receptive
@@ -665,10 +791,14 @@
   archivePrefix={arXiv},
   primaryClass={cs.PL},
   url={https://arxiv.org/abs/2612.24412},
+  file={Towers/Crossability.agda;
+        Towers/Return.agda;
+        Towers/Skew/Base.agda;
+        Towers/Examples/Resumption.agda},
   note={
     Develops the distinction in Rideau2018Reconciling between code generation
     (pre/post), semantic implementation (hypo/hyper) and runtime control
-    (back/front). Towers formalizes of the implementation axis.
+    (back/front). Towers formalizes the implementation axis.
     Generalized migration connects it to runtime control. A controller
     can ask one implementation to report a state and another to resume
     from it—which is possible if you don't forget your proof of correctness

@@ -64,6 +64,10 @@ follow or lets several results share an argument.
 
 Cite relevant prior work by key from [towers.bib](towers.bib).
 Keep the explanation of a construction where it is defined.
+In each entry’s `file` field, list the related Agda files by repository path,
+separated by semicolons. After editing the bibliography, regenerate the
+[links to the proofs](BIBLIOGRAPHY.md) with
+`./generate-bibliography.py > BIBLIOGRAPHY.md`.
 
 ## Explain definitions and theorems
 
