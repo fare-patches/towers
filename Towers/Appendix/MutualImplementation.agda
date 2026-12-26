@@ -1,21 +1,32 @@
 {-
-  Two implementations of a nondeterministic operation can agree on
-  every possible result even when one uses more internal steps.
-  Fix the public starts and finishes and what we can observe of a run.
-  At each such pair of endpoints the two computations should admit
-  exactly the same observable behaviors.
+  An emulator can run a program correctly and still hide a race.
+  Suppose two threads each print one letter. The machine can print
+  AB or BA. An emulator that always runs the first thread first
+  prints AB. Every run it produces is legal. If the bug only shows
+  up on BA, I'd like the emulator to reproduce that run too!
 
-  One bridge can certify both inclusions. Every run on either side
-  between the specified endpoints must lift, and both projections
-  of each lift must have the same observable effect.
-  On the bridge of all pairs with equal traces, equality of the
-  possible traces also suffices for both lifts. With ordinary
-  interpretability in both directions, the translations of runs
-  themselves are inverse.
+  Fix the public starts and finishes and what we observe of a run.
+  Two computations are behaviorally equivalent if, between each
+  such pair of endpoints, each admits all and only the observable
+  behaviors of the other. Counting letters would miss the difference
+  above. Keeping the order in which they appear exposes it.
 
-  This comparison covers the specified roundtrips. It says nothing
-  about reaching a finish, or matching a choice halfway through a run.
-  Compare Examples.Endpoints and Appendix.Simulation.
+  One bridge can prove both inclusions. WeakInterpretability in
+  one direction accounts for every emulator run on the machine.
+  In the other it accounts for every machine run on the emulator.
+  In both cases the two projections of each bridge run between
+  the given endpoints must have the same observable effect.
+  On the bridge of all pairs of runs with equal finite traces,
+  equality of the possible traces also suffices for both lifts.
+
+  With ordinary Interpretability in both directions, translating
+  a run across and back recovers the very run we started with,
+  even if several bridge runs explain it.
+
+  In Examples.Endpoints, two steps implement three and vice versa
+  when we count completed operations. The same bridge fails the
+  bisimulation game of Appendix.Simulation at the first internal
+  step. Whether a run ever finishes is a separate question.
 -}
 module Towers.Appendix.MutualImplementation where
 
