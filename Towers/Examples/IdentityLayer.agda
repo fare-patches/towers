@@ -34,6 +34,7 @@ open import Towers.Appendix.SlackIdentity using (insertRight)
 open import Towers.Appendix.ReturnCosts
 open import Towers.Skew.Base
 open import Towers.Skew.Composition using (module Stack)
+open import Towers.Skew.Unitors using (module UnitObstruction; module CrossingObstruction)
 open import Towers.Straight.AsSkew using (fromStraight)
 open import Towers.Straight.Return using (returnabilityId)
 
@@ -90,6 +91,30 @@ bothReturnsAllowFlagChange :
 bothReturnsAllowFlagChange =
   Report.immediate B.stack {idle} {idle} {any} refl report ,
   Resume.immediate B.stack {idle} {idle} {any} refl resume
+
+-- For skew stacking the obstruction survives even if both crossings
+-- forbid slack. The flag can change on the way to a common future
+-- elsewhere in the bridge. No choice of unit layer J repairs this.
+module SkewUnits (J : SkewImplementation Bottom Bottom) where
+  private
+    module U = UnitObstruction Bottom (SkewImplementation.bridge J)
+    exact = noSlack Bottom
+    left = SkewImplementation.bridge (Stack.stack J layer exact exact)
+    right = SkewImplementation.bridge (Stack.stack layer J exact exact)
+
+  noLeftUnit : SpanMap flags left → SpanMap left flags → ⊥
+  noLeftUnit put drop = true≢false
+    (sym (U.leftUnitForcesEquality put drop {false} {true} (λ ())))
+
+  noRightUnit : SpanMap flags right → SpanMap right flags → ⊥
+  noRightUnit put drop = true≢false
+    (sym (U.rightUnitForcesEquality put drop {false} {true} (λ ())))
+
+-- Allow the flag to change at a realization point and even the
+-- crossing alone cannot be mapped back to the identity.
+noRealizationRemoval : SpanMap Both.realize flags → ⊥
+noRealizationRemoval drop = true≢false (sym
+  (CrossingObstruction.removeRealization Bottom any any drop {false} {true} (λ ()) tt))
 
 -- A right unit J would have to reproduce the identity span. In
 -- particular, some witness would end at true. Its incoming slack can
