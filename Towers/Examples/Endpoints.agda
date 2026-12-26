@@ -153,3 +153,30 @@ noBackward m n a c sim =
   where
   first : Position (suc n)
   first = 1 , suc-≤-suc zero-≤
+
+-- Count one operation when we leave the start. Internal steps
+-- contribute nothing further, however many we take.
+open import Towers.Straight.AsSkew using (fromStraight)
+open import Towers.Skew.Interpretability using (WeakInterpretability)
+open import Towers.Straight.Interpretability using (faithful→ordinary; ordinary→weak)
+open import Towers.Appendix.MutualImplementation
+
+operations : ∀ n → Effect (withInteriorStates n) ℕ
+operations n {zero , _} {suc _ , _} _ = 1
+operations n _ = 0
+
+-- The two strong interpretations use the same bridge in opposite directions.
+eachImplementsTheOther : ∀ m n → MutualImplementation (fromStraight (pair m n))
+eachImplementsTheOther m n = weak m n , weak n m
+  where
+  weak : ∀ i j → WeakInterpretability (fromStraight (pair i j))
+  weak i j = ordinary→weak (pair i j) (faithful→ordinary (pair i j) (strong i j .snd))
+
+-- The count agrees on each pair of runs, so the same counts are
+-- possible on both machines despite the failure of simulation above.
+sameCounts : ∀ m n → SameBehaviors (fromStraight (pair m n))
+  (λ {i} {j} → operations m {i} {j}) (λ {i} {j} → operations n {i} {j})
+sameCounts m n = mutual→sameBehaviors (fromStraight (pair m n))
+  (λ {i} {j} → operations m {i} {j}) (λ {i} {j} → operations n {i} {j})
+  (λ { start start h → refl ; start finish h → refl ; finish _ h → refl })
+  (eachImplementsTheOther m n)

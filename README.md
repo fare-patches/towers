@@ -191,6 +191,27 @@ Disproofs easier: oh, your definition or conjecture depended on meaning flowing 
 or time going backward? Then it can immediately be rejected as false
 or computationally meaningless even if consistent.
 
+### Mutual implementations
+
+An emulator that always runs two threads in the same legal order might be
+perfectly adequate for running my program. For finding race conditions,
+I want it to be able to reproduce *every* possible outcome,
+especially the ones I didn't think of!
+
+Fix the public starts and finishes and what we observe of a run.
+Two computations are **behaviorally equivalent** if, between each such pair
+of endpoints, each admits all and only the observable behaviors of the other.
+We can prove this by [mutual implementation](Towers/Appendix/MutualImplementation.agda)
+on one bridge that preserves observable effects. WeakInterpretability in both
+directions suffices. With ordinary Interpretability in both directions,
+the translations of runs are even inverse to each other.
+
+The machines can still look quite different inside.
+[Two steps can implement three and vice versa](Towers/Examples/Endpoints.agda)
+if we count completed operations. The same bridge fails
+[bisimulation](Towers/Appendix/Simulation.agda) at the first intermediate step.
+Whether a run ever finishes is a separate question.
+
 ### Witnesses and Metaprogramming
 
 These theories and proofs are developed in Cubical Agda, a system that does not

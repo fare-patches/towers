@@ -39,7 +39,8 @@ import Towers.Examples.Realizability
 -- Memory lets two toggles cancel. One tick of slack lets us batch
 -- requests consistently even when only even ticks are available.
 import Towers.Examples.DeltaLens
--- Two steps can implement three, or vice versa, with only the endpoints safe.
+-- Two and three steps give a mutual implementation at the endpoints,
+-- even though the bridge fails simulation at the first internal step.
 import Towers.Examples.Endpoints
 -- Resuming at the observed value may require setting an initialization flag.
 import Towers.Examples.Resumption

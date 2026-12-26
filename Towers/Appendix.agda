@@ -56,6 +56,8 @@ import Towers.Appendix.NoSlackLens
 import Towers.Appendix.Simulation
 -- Relate forward and backward compiler simulations to realization and observation.
 import Towers.Appendix.CompCert
+-- Compare all possible effects between the same public endpoints.
+import Towers.Appendix.MutualImplementation
 -- Explain finite runs with history, prophecy or a delayed observation.
 import Towers.Appendix.Refinement
 -- Choose legal sequential explanations that survive later extensions.
