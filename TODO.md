@@ -9,6 +9,7 @@ NB: Largely clanker-maintained, with some occasional human cleanup.
   The PR was open with no comments or reviews. GitHub reported
   `action_required` for the [Ubuntu build](https://github.com/agda/cubical/actions/runs/50399215310).
   Next check 2026-12-26.
+
 - [ ] Incorporate feedback before proposing the next piece of the
   [spans series](https://github.com/fare-patches/cubical/tree/spans).
   Keep reviews small and link the roadmap and downstream uses.
@@ -88,6 +89,7 @@ NB: Largely clanker-maintained, with some occasional human cleanup.
 ## Bibliography
 
 - [ ] Locate a public copy of Rideau1999 and check the original definitions.
+
 - [ ] Check the 1998 CNET report *Vers une Approche Formelle de la Réflexion*
   against the manuscript before describing its relation to Rideau1999
   in [towers.bib](towers.bib).
@@ -101,8 +103,11 @@ NB: Largely clanker-maintained, with some occasional human cleanup.
   What does that even mean, formally? How can we express that in a general way,
   without making it trivial and useless?
   Probably the categorical variant involves sketches (esquisses), diagrams, schemas, etc.,
-  with some notion of polarity for who controls which side of the API,
-  from which an API specification can be transformed into complete structures.
+  together with some notion of roles to determine who controls which side of the API,
+  so that an API specification can be turned into complete structures.
+  Each transition in a set that generates the rest has an owner.
+  A role must accept every generator it doesn't own, and may restrict those it does.
+
 - [ ] The ability to violate some of the implementation properties is a capability;
   for instance, violating liveness and halted soundness by allowing
   for back-time and front-time to diverge is possible but not a given.
