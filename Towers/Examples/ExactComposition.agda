@@ -20,6 +20,7 @@ open import Cubical.Foundations.Prelude hiding (lower)
 open import Cubical.Data.Bool using (true≢false)
 open import Cubical.Data.Empty using (⊥)
 open import Cubical.Data.Sigma
+open import Cubical.Data.Unit using (tt*)
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Cubical.Categories.Span.Base using (converseSpan)
@@ -49,8 +50,8 @@ module _ {ℓ} {A M C : Computation {ℓ}}
     TotalCrossability (observe U) middle → TotalCrossability (observe L) first →
     TotalCrossability observation combined
   -- Reach the lower point first, then lift the upper advance exactly below.
-  totalObservationReachabilityExactCompose combine lifting hi lo c with lo c
-  ... | v , f , sf with hi (VL.homeState v)
+  totalObservationReachabilityExactCompose combine lifting hi lo run p with lo run p
+  ... | v , f , sf with hi (Category.id M {VL.homeState v}) tt*
   ... | u , d , sd with lifting v d sd
   ... | w , g , sg , e , _ =
     ((w , u) , e) , (f ⋆⟨ C ⟩ VL.awayTransition g) , combine f _ sf sg

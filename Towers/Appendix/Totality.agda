@@ -6,8 +6,8 @@
   If the thread was started elsewhere, ObservationReachabilityFrom
   lets us specify valid starts independently of realization points.
   TotalObservationReachability covers even states no thread could
-  reach. Likewise, a loader may accept programs from selected starts
-  or from every abstract state.
+  reach. Likewise, TotalRealizationReachability lets a JIT take
+  over from any abstract state.
 
   In either direction we can keep the same selection when stacking
   layers. At the boundary we need only cover the intermediate states
@@ -22,46 +22,49 @@ open import Cubical.Data.Unit using (tt*)
 open import Cubical.Categories.Category
 open import Towers.Straight.Base
 open import Towers.Test using (Test; anyTransition)
-open import Towers.Crossability using (Departures; Reachability)
+open import Towers.Crossability using (Reachability)
 open import Towers.Skew.Base
 open import Towers.Skew.Composition using (module Stack)
 
--- Choose a departure point and an admissible way to reach it.
+-- Accept every run, including the empty run at each state.
+-- Two runs ending at the same state may lead to different choices.
 TotalCrossability : ∀ {ℓ} {Home Away : Computation {ℓ}} →
   Journey Home Away → Test Home → Type ℓ
-TotalCrossability J S = ∀ a → Departures J S a
+TotalCrossability {Home = Home} J = Reachability J (anyTransition Home)
 
--- Covering all states suffices for any choice of runs. Conversely,
--- covering the empty run at each state already gives totality.
 module _ {ℓ} {Home Away : Computation {ℓ}} (J : Journey Home Away)
          {P S : Test Home} where
+  -- Restrict the procedure to selected runs, keeping its choices.
   total→reachability : TotalCrossability J S → Reachability J P S
-  total→reachability total {z = z} _ _ = total z
+  total→reachability total f _ = total f tt*
 
+  -- If P admits every empty run, we can ignore how we got to z
+  -- and use the answer for the empty run there.
   reachability→total : (∀ {x} → P (Category.id Home {x})) →
     Reachability J P S → TotalCrossability J S
-  reachability→total ids reach a = reach (Category.id Home {a}) ids
+  reachability→total ids reach {z = z} _ _ = reach (Category.id Home {z}) ids
 
 module _ {ℓ} (Home : Computation {ℓ}) where
   -- The identity lets us cross immediately if S admits empty runs.
   totalCrossabilityId : (S : Test Home) → (∀ {x} → S (Category.id Home {x})) →
     TotalCrossability (idImpl Home) S
-  -- Choose the input itself and the identity at that input.
-  totalCrossabilityId S ids x = x , Category.id Home , ids
+  -- Cross at the end of the given run.
+  totalCrossabilityId S ids {z = z} _ _ = z , Category.id Home , ids
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
-  -- Accept every run, including the empty run at each state.
-  TotalObservationReachability = ObservationReachability I (anyTransition C)
-  TotalRealizationReachability = RealizationReachability I (anyTransition A)
+  TotalObservationReachability = TotalCrossability (observe I)
+  TotalRealizationReachability = TotalCrossability (realize I)
 
   -- A procedure accepting every run works for any selection of runs.
   totalObservationReachability→observationReachability : {P S : Test C} →
     TotalObservationReachability S → ObservationReachability I P S
-  totalObservationReachability→observationReachability total f _ = total f tt*
+  totalObservationReachability→observationReachability {P} {S} =
+    total→reachability (observe I) {P} {S}
 
   totalRealizationReachability→realizationReachability : {P S : Test A} →
     TotalRealizationReachability S → RealizationReachability I P S
-  totalRealizationReachability→realizationReachability total f _ = total f tt*
+  totalRealizationReachability→realizationReachability {P} {S} =
+    total→reachability (realize I) {P} {S}
 
 module _ {ℓ} {A M C : Computation {ℓ}}
          (U : SkewImplementation A M) (L : SkewImplementation M C)

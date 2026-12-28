@@ -15,6 +15,8 @@
 
   FreshStart shows why being able to resume after every observation
   can still leave us unable to start a program from scratch.
+  It also shows why a loader may start a program that a JIT
+  cannot take over later.
 
   Finally, a one-state computation can emit an event. Every
   transition preserves the state, but only one does nothing.
@@ -136,6 +138,25 @@ module FreshStart where
   -- Allow initialization as slack and we may ask to cross at any time.
   startWithSlack : K.RealizationReachabilityFrom initialized initial anyStep
   startWithSlack _ _ = tt , (λ _ → tt) , tt
+
+  private
+    -- Now allow entry only before initialization.
+    entryOnly : K.SkewImplementation Bottom Bottom
+    entryOnly = record initialized { realizeAt = λ _ → false }
+
+    -- The loader is called only on the empty run at a fresh start.
+    atEntry : Test Bottom
+    atEntry {a} f = initial a × noSlack Bottom f
+
+  -- The flag is still clear, so we can load immediately.
+  loadNow : K.RealizationReachability entryOnly atEntry (noSlack Bottom)
+  loadNow {z = false} _ _ = tt , Category.id Bottom , refl , refl
+  loadNow {z = true} _ (p , q , _) = Cubical.Data.Empty.rec (true≢false (q ∙ p))
+
+  -- Let the interpreter set the flag. No amount of slack can clear it.
+  cannotTakeOver : K.RealizationReachabilityFrom entryOnly initial anyStep → ⊥
+  cannotTakeOver jit with jit {false} {true} (λ _ → tt) refl
+  ... | _ , clear , _ = clear tt
 
 -- Suppose resuming must emit a notification. In Events, false
 -- denotes the event and true the identity. Both end at tt.

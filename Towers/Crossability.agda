@@ -57,9 +57,12 @@ module From {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
   Reachability : Test Home → Test Home → Type ℓ
   Reachability P S = ∀ {a z} (f : Home [ a , z ]) → P f → Departures S z
 
-  -- A loader can accept a program that has never run on this machine.
-  -- Test only the initial state. Taking f to be the identity asks
-  -- to load immediately, subject to the same slack allowance S.
+  -- A JIT may have to take over after any run of the interpreter
+  -- from an initial state, including the empty run.
+  -- A loader need only handle the empty run at an initial state.
+  -- Use Reachability P S with P {a} f = initial a × noSlack Home f.
+  -- The loader may still do extra work allowed by S. See FreshStart
+  -- in Towers.Examples.Resumption for a loader that cannot serve as a JIT.
   ReachabilityFrom : (Category.ob Home → Type ℓ) → Test Home → Type ℓ
   ReachabilityFrom initial = Reachability (λ {a} _ → initial a)
 

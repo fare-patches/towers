@@ -21,7 +21,6 @@ open import Cubical.Data.Sigma
 open import Cubical.Categories.Category
 open import Cubical.Categories.Functor.Base
 open import Towers.Crossability using (Departures)
-open import Towers.Appendix.Totality using (TotalCrossability)
 open import Towers.Bridge
 open import Towers.Test
 open import Cubical.Data.Unit using (Unit*; tt*)
@@ -96,11 +95,11 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Journey A C)
         let d = subst-filler (λ z → step z (homeState x)) p (f , sf) (~ i)
         in (((p (~ i) , x) , d .fst) , d .snd) , λ j → p (~ i ∨ j)
 
-  -- Choosing a departure at every input is equivalent to choosing
-  -- a representative of that input in the span with slack.
-  totalCrossabilityEquiv : TotalCrossability I S ≃ SplitSurjectiveOb (Journey.homeLeg withSlack)
+  -- Choose one departure per state. TotalCrossability would let us
+  -- choose differently for different runs ending at the same state.
+  departuresEquiv : (∀ a → Departures I S a) ≃ SplitSurjectiveOb (Journey.homeLeg withSlack)
   -- Apply the pointwise correspondence source at every input.
-  totalCrossabilityEquiv = equivΠCod λ a → isoToEquiv (invIso (source a))
+  departuresEquiv = equivΠCod λ a → isoToEquiv (invIso (source a))
 
 -- An observation becomes an exact realization in the reverse direction.
 --
@@ -124,7 +123,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
   private
     -- Here P takes requests in C and answers in A. Its first projection
     -- records exactly the requested concrete transition f. The second
-    -- records the change g of observations, including recovery.
+    -- records the change g of observations, including the extra work.
     P = withSlack (converseSpan I) S
     module V = Bridge I
     module C = Category C
@@ -139,7 +138,7 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
     Realization P (λ _ → Unit* {ℓ})
       (crossHere (converseSpan I) S ids x) f
 
-  -- Recovery k reaches observation y and passes S by sk. The concrete
+  -- The slack k reaches observation y and passes S by sk. The concrete
   -- transition of g is f followed by k. This equality eq supplies the
   -- commuting square from the identity prefix at x to k at z.
   liftFromObservation :

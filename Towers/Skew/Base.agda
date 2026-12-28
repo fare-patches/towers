@@ -114,8 +114,8 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   fromObservation = Realize.fromDeparture
   fromRealization = Observe.fromDeparture
 
-  -- A fresh start requires no previous crossing. Select runs by
-  -- a predicate on their initial state alone.
+  -- Cover every run from a selected initial state, even if we
+  -- never crossed there.
   RealizationReachabilityFrom = Realize.ReachabilityFrom
   ObservationReachabilityFrom = Observe.ReachabilityFrom
 
