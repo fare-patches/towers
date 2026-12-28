@@ -24,9 +24,10 @@
   even if several bridge runs explain it.
 
   In Examples.Endpoints, two steps implement three and vice versa
-  when we count completed operations. The same bridge fails the
-  bisimulation game of Appendix.Simulation at the first internal
-  step. Whether a run ever finishes is a separate question.
+  when we count completed operations. The bisimulation game of
+  Appendix.Simulation still rejects them at the first internal
+  step, which no user can see. Whether a run ever finishes is a
+  separate question.
 -}
 module Towers.Appendix.MutualImplementation where
 
