@@ -100,9 +100,10 @@ NB: Largely clanker-maintained, with some occasional human cleanup.
   A back-computation is a computation that controls another at runtime.
   What does that even mean, formally? How can we express that in a general way,
   without making it trivial and useless?
-  Probably the categorical variant involves esquisses, diagrams, schemas, etc.:
-  the ability to turn API specifications into complete structues.
-  The ability to violate some of the implementation properties is a capability;
+  Probably the categorical variant involves sketches (esquisses), diagrams, schemas, etc.,
+  with some notion of polarity for who controls which side of the API,
+  from which an API specification can be transformed into complete structures.
+- [ ] The ability to violate some of the implementation properties is a capability;
   for instance, violating liveness and halted soundness by allowing
   for back-time and front-time to diverge is possible but not a given.
   Scheduling with fairness is a back-computation issue.
