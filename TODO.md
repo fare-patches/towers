@@ -5,10 +5,10 @@ NB: Largely clanker-maintained, with some occasional human cleanup.
 ## Cubical
 
 - [ ] **Weekly while open**, check [agda/cubical#1351](https://github.com/agda/cubical/pull/1351)
-  for feedback, failing checks and conflicts. Last checked 2026-12-19.
+  for feedback, failing checks and conflicts. Last checked 2026-12-28.
   The PR was open with no comments or reviews. GitHub reported
   `action_required` for the [Ubuntu build](https://github.com/agda/cubical/actions/runs/50399215310).
-  Next check 2026-12-26.
+  Next check 2027-01-04.
 
 - [ ] Incorporate feedback before proposing the next piece of the
   [spans series](https://github.com/fare-patches/cubical/tree/spans).
