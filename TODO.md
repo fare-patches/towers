@@ -74,12 +74,6 @@ NB: Largely clanker-maintained, with some occasional human cleanup.
   interruption point. Check how the two ways of removing successive
   identity layers interact with regrouping.
 
-- [ ] **Defer to v3 or v4.** A back-computation is a computation that
-  controls another at runtime, for instance by deciding which client
-  to serve next. Consider fairness as a motivation for modeling it.
-  A policy can keep serving one client while indefinitely renewing
-  another client’s slack, even if each advance stays within budget.
-
 ## Comparisons with other formalisms
 
 - [ ] **Symmetric edit lenses.** Compare propagating edits in both
@@ -97,3 +91,20 @@ NB: Largely clanker-maintained, with some occasional human cleanup.
 - [ ] Check the 1998 CNET report *Vers une Approche Formelle de la Réflexion*
   against the manuscript before describing its relation to Rideau1999
   in [towers.bib](towers.bib).
+
+## Back-Computations (v3)
+
+- [ ] The next logical step after implementations is back-computations,
+  the third axis of reflection from "Creators, Turtles and Puppeteers".
+  (Quite possibly, to do it right we will have to also implement the first axis.)
+  A back-computation is a computation that controls another at runtime.
+  What does that even mean, formally? How can we express that in a general way,
+  without making it trivial and useless?
+  Probably the categorical variant involves esquisses, diagrams, schemas, etc.:
+  the ability to turn API specifications into complete structues.
+  The ability to violate some of the implementation properties is a capability;
+  for instance, violating liveness and halted soundness by allowing
+  for back-time and front-time to diverge is possible but not a given.
+  Scheduling with fairness is a back-computation issue.
+  A policy can keep serving one client while indefinitely renewing
+  another client’s slack, even if each advance stays within budget.

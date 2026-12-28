@@ -84,8 +84,21 @@ the corresponding reflective API is both weaker and more complex.
 
 ### Properties of Implementations
 
-You will require specific properties of your implementation
-to address each of the following concerns:
+In an implementation, the abstract computation specifies an interaction
+that the user wants to experience.
+The concrete computation is sound if every interaction the user can experience
+with it is one he could have experienced with the abstract computation.
+What soundness means thus crucially depends on how exactly the user is interacting
+with the computations: whether he expects the concrete computation to replace the abstract one
+when running it from beginning to end (as in regular compiled or interpreted code),
+or only for short runs of some identified subset of the code (as in a coprocessor, or JIT snippets),
+or in segments to be interrupted and resumed and stepped into (as in a debugger), etc.
+The user might even be jumping back and forth in time as he plays and replays
+a simulation or movie, or explores a program's execution with an omniscient debugger.
+
+What makes an implementation suitable for your intended meta-level use of the code
+is typically some combination of variants of the following properties,
+each addressing an aspect of your meta-level API:
 
   - *What does it mean?*
     Your main soundness property will be a variant of **Interpretability**
@@ -93,8 +106,10 @@ to address each of the following concerns:
     so every concrete transition from a realization point to an observation point
     admits an abstract interpretation.
     This is the property that allows you to claim that the relation between the two computations
-    is an implementation of the abstract one by the concrete one,
-    rather than the opposite (though it could be both), or something altogether different.
+    is an implementation of the abstract one by the concrete one, or something altogether different:
+    an arbitrary span between computations can be an implementation one way,
+    the other way (reversing the direction of the span), [both ways](#mutual-implementations),
+    or, more likely if the span is arbitrary, neither.
 
   - *How do I start or resume it?*
     You will need one or more variants of **Realizability**
@@ -107,7 +122,8 @@ to address each of the following concerns:
     so as to reach some concrete state that you can then compute from.
     You may require only [RealizationReachability](Towers/Skew/Base.agda)
     if you can start a fresh concrete computation every time,
-    rather than continue an existing one.
+    rather than continue an existing one;
+    and only from some subset of initial abstract states.
 
   - *How do I get results?*
     You will need some variant of **Observability**
@@ -133,6 +149,11 @@ to address each of the following concerns:
     to ensure that whenever you observe a halted concrete computation,
     the abstract computation has halted too.
 
+Note how the categorical approach already does a lot of heavy lifting,
+since it handles the fact that our correspondences always preserve the composition
+structure of transitions, i.e. the logic of how computations behave over time,
+the branching histories of possible past and future reductions,
+the equivalences between states, the way the effects combine, etc.
 
 ### Symmetries and Asymmetries
 
@@ -171,8 +192,12 @@ is that of *slack* (B.ob→D.obᵇₛ approves!).
 Slack is made of transitions that take you forward from the state
 you want to realize (if abstract) or observe (if concrete) to a state where you can cross.
 Those transitions must satisfy a criterion of being “simple” enough:
-typically, no externally visible I/O, and a short time limit
-(say a hundred microseconds, after you add up all slack at all layers).
+typically, no externally visible I/O, and a short time limit,
+for instance, a hundred microseconds after you add up all slack at all layers.
+Now what about the omniscient debugger, and other cases of backward reasoning
+to e.g. determine the cause of some behavior? Doesn't it go back in time?
+Well, a meta-computation may examine the timeline of another computation
+in reverse order, even as time moves forward in each computation's own timeline.
 
 In the “straight” case, you allow no *concrete* slack when realizing
 and no *abstract* slack when observing, so that your safe points allow crossing both ways,
@@ -191,26 +216,33 @@ Disproofs easier: oh, your definition or conjecture depended on meaning flowing 
 or time going backward? Then it can immediately be rejected as false
 or computationally meaningless even if consistent.
 
-### Mutual implementations
+### Mutual Implementations
 
-An emulator that always runs two threads in the same legal order might be
-perfectly adequate for running my program. For finding race conditions,
-I want it to be able to reproduce *every* possible outcome,
-especially the ones I didn't think of!
+In an implementation, Interpretability means that every behavior observed after
+using the concrete computation to realize the abstract computation is indeed
+a valid behavior for the abstract computation.
+But in general, the converse is not true:
+the concrete computation doesn't have to realize all the possible behaviors
+allowed by the abstract computation; it can make choices of its own.
+For instance, when implementing a concurrent computation, the concrete computation doesn't
+have to provide all the possible schedules and interleavings for all the concurrent operations.
+If the abstract computation includes some non-determinism where multiple states or transitions
+are allowed, or “undefined behavior” where any behavior at all is allowed,
+the concrete computation may make specific choices, or offer a narrower range of options.
+*Every observable concrete behavior is an acceptable abstract behavior*
+but not necessarily vice versa.
 
-Fix the public starts and finishes and what we observe of a run.
-Two computations are **behaviorally equivalent** if, between each such pair
-of endpoints, each admits all and only the observable behaviors of the other.
-We can prove this by [mutual implementation](Towers/Appendix/MutualImplementation.agda)
-on one bridge that preserves observable effects. WeakInterpretability in both
-directions suffices. With ordinary Interpretability in both directions,
-the translations of runs are even inverse to each other.
-
-The machines can still look quite different inside.
-[Two steps can implement three and vice versa](Towers/Examples/Endpoints.agda)
-if we count completed operations. The same bridge fails
-[bisimulation](Towers/Appendix/Simulation.agda) at the first intermediate step.
-Whether a run ever finishes is a separate question.
+If you want *all* the possibilities to be implemented—that's where you want mutual implementations.
+Implementation means that the concrete computation can pass for the abstract computation.
+[Mutual implementation](Towers/Appendix/MutualImplementation.agda)
+means they are indistinguishable by the observer
+to an observer who only compares the effects of finished runs:
+for every run of either computation, the other admits a run with the same observable effects.
+That's a much stronger property that allows substitution both ways.
+It can be useful, for instance, to prove the correctness of program transformations
+that “optimize” a program for ease of reasoning rather than speed of execution.
+You can then reason about whichever version of the program is easier to understand,
+and run whichever is more efficient.
 
 ### Witnesses and Metaprogramming
 
