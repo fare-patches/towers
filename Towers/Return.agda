@@ -34,7 +34,8 @@ module To {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
 
   -- A return point is a departure point for the journey home.
   -- The continuation still runs forward from z.
-  Recovery = Cross.From.Departures (converseSpan I) arrive
+  open Cross.From (converseSpan I) arrive public
+    using (ReachabilityFor; ReachabilityFrom) renaming (Departures to Recovery)
 
   -- We left at x and took f. The bridge transition g must account
   -- for f followed by the recovery k. The result at home is homeTransition g.
@@ -62,7 +63,9 @@ module Between {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
   -- Exchange the computations, keeping the start and end of the run
   -- in the same order. See Examples.Interpretability.Omission for why reaching
   -- a return point needn't suffice to explain the trip.
-  CrossingPointReachability = Cross.Between.CrossingPointReachability (converseSpan I) depart arrive
+  open Cross.Between (converseSpan I) depart arrive public
+    using (CrossingPointReachability; AtDeparture;
+           fromDeparture→crossingPointReachability; crossingPointReachability→fromDeparture)
 
   -- Both tests apply to the same continuation. We may require, for
   -- instance, no further output and at most a hundred instructions.

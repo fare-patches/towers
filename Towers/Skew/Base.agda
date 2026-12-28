@@ -92,10 +92,21 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- See Towers.Skew.Composition for how a test on the intermediate
   -- computation becomes part of the composite interface.
 
-  -- Reachability starts from a known crossing point. After running
-  -- on one side we can reach a point where we can switch sides.
-  -- For example, a JIT may accept the state an interpreter reaches
-  -- after executing code the JIT cannot compile.
+  -- To start a fresh machine, the caller need never have observed one.
+  -- RealizationReachabilityFrom I initial S applies after any abstract
+  -- run from a state satisfying initial. An interpreter can then reach
+  -- a point where the JIT can take over within slack S.
+  RealizationReachabilityFrom = Realize.ReachabilityFrom
+  -- Likewise, we may inspect a machine started by somebody else.
+  ObservationReachabilityFrom = Observe.ReachabilityFrom
+
+  -- More generally P may test the whole run, e.g. whether the
+  -- interpreter has reached a loop header. S still tests only slack.
+  RealizationReachabilityFor = Realize.ReachabilityFor
+  ObservationReachabilityFor = Observe.ReachabilityFor
+
+  -- When switching back, we already know the previous crossing point.
+  -- Observation starts at a realization point and vice versa.
   ObservationReachability = Observe.CrossingPointReachability
   RealizationReachability = Realize.CrossingPointReachability
 

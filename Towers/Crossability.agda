@@ -18,8 +18,9 @@
 
   We may first have to reach a departure point. For instance, we
   may have to finish a database transaction before we can switch.
-  CrossingPointReachability lets us do so after any run at Home from
-  a designated starting point. Only the extra work must pass S.
+  ReachabilityFrom lets us do so after any run at Home from
+  a state we accept as a start. ReachabilityFor lets us select
+  the runs themselves. Only the extra work must pass S.
 
   A kernel that started a thread can keep its realization point.
   It may need to preempt the thread after any run from there,
@@ -50,6 +51,17 @@ module From {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
   Departures : Test Home → Category.ob Home → Type ℓ
   Departures S a = Σ[ x ∈ D ] Σ[ p ∈ Home [ a , homeState (depart x) ] ] S p
 
+  -- P selects the runs after which we may ask to cross. S tests
+  -- the extra work we do from the end of such a run to the crossing.
+  ReachabilityFor : Test Home → Test Home → Type ℓ
+  ReachabilityFor P S = ∀ {a z} (f : Home [ a , z ]) → P f → Departures S z
+
+  -- A loader can accept a program that has never run on this machine.
+  -- Test only the initial state. Taking f to be the identity asks
+  -- to load immediately, subject to the same slack allowance S.
+  ReachabilityFrom : (Category.ob Home → Type ℓ) → Test Home → Type ℓ
+  ReachabilityFrom initial = ReachabilityFor (λ {a} _ → initial a)
+
 module To {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
           {R : Type ℓ} (arrive : R → Journey.B.ob I) where
   open Journey I
@@ -76,6 +88,23 @@ module Between {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
   CrossingPointReachability : Test Home → Type ℓ
   CrossingPointReachability S = (x : D) {z : Category.ob Home} →
     Home [ homeState (depart x) , z ] → From.Departures I arrive S z
+
+  -- Recover the old requirement by accepting the states represented
+  -- at departure. Keep the point itself, since the caller may use it.
+  AtDeparture : Category.ob Home → Type ℓ
+  AtDeparture a = Σ[ x ∈ D ] homeState (depart x) ≡ a
+
+  module _ {S : Test Home} where
+    -- The caller already has a point over the start.
+    fromDeparture→crossingPointReachability :
+      From.ReachabilityFrom I arrive AtDeparture S → CrossingPointReachability S
+    fromDeparture→crossingPointReachability reach x f = reach f (x , refl)
+
+    -- Transport the start of the supplied run to the represented state.
+    crossingPointReachability→fromDeparture :
+      CrossingPointReachability S → From.ReachabilityFrom I arrive AtDeparture S
+    crossingPointReachability→fromDeparture reach {z = z} f (x , p) =
+      reach x (subst (λ a → Home [ a , z ]) (sym p) f)
 
   -- P selects the requests we promise to handle. Apply the modality
   -- to each answer separately so we can also express mere existence.

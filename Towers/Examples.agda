@@ -43,6 +43,7 @@ import Towers.Examples.DeltaLens
 -- even though the bridge fails simulation at the first internal step.
 import Towers.Examples.Endpoints
 -- Resuming at the observed value may require setting an initialization flag.
+-- FreshStart separates resuming after observation from starting a program.
 import Towers.Examples.Resumption
 -- PrematureChoice shows how committing to a branch can prevent even
 -- two identity lenses from honoring a later request when stacked.

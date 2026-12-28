@@ -13,6 +13,9 @@
   already reports true. To start at false, resume there first and
   ask for the transition to true afterwards.
 
+  FreshStart shows why being able to resume after every observation
+  can still leave us unable to start a program from scratch.
+
   Finally, a one-state computation can emit an event. Every
   transition preserves the state, but only one does nothing.
 -}
@@ -33,9 +36,9 @@ open import Towers.Straight.AsSkew using (fromStraight)
 open import Towers.Straight.Base
 open import Towers.Straight.Realizability using (weakRealizabilityId)
 open import Towers.Straight.Return using (returnabilityId)
-open import Towers.Test using (Test; undoable)
+open import Towers.Test using (Test; undoable; noSlack)
 open import Towers.Appendix.Totality using (TotalObservationReachability)
-open import Towers.Examples.Fixtures.Return using (Bottom)
+open import Towers.Examples.Fixtures.Return using (Bottom; Label)
 open import Towers.Examples.Fixtures.Events using (Silent; Events)
 
 private
@@ -94,6 +97,46 @@ reportsSetFlag = refl
 resumeSetsFlag : (weakRealizabilityId Bottom false {true} (λ _ → tt)) .fst ≡ true
 -- The identity layer executes that request exactly.
 resumeSetsFlag = refl
+
+-- A loader accepts initialized programs. The interpreter can start
+-- earlier, before the program has set its initialization flag.
+module FreshStart where
+  private
+    -- The machine can only be entered or inspected with the flag set.
+    initialized : K.SkewImplementation Bottom Bottom
+    initialized .bridge = flags
+    initialized .RealizationPoint = Unit
+    initialized .ObservationPoint = Unit
+    initialized .realizeAt _ = true
+    initialized .observeAt _ = true
+
+    -- A fresh program starts with the flag clear.
+    initial : Category.ob Bottom → Type₀
+    initial a = a ≡ false
+
+    -- Select runs that have already completed initialization.
+    ready : Test Bottom
+    ready {_} {z} _ = Label z
+
+  -- After initialization we can cross immediately, even if the
+  -- program started before the first possible observation.
+  startWhenReady : K.RealizationReachabilityFor initialized ready (noSlack Bottom)
+  startWhenReady {z = true} _ _ = tt , Category.id Bottom , refl , refl
+  startWhenReady {z = false} _ ()
+
+  -- The flag stays set after any observation, so we can resume at once.
+  resumeNow : K.RealizationReachability initialized (noSlack Bottom)
+  resumeNow _ {z} f = startWhenReady {true} {z} f (f tt)
+
+  -- With a fresh start even the empty run must be covered. Its end
+  -- still has the flag clear, so the same guarantee is impossible.
+  cannotStartNow : K.RealizationReachabilityFrom initialized initial (noSlack Bottom) → ⊥
+  cannotStartNow reach with reach {false} (Category.id Bottom) refl
+  ... | _ , _ , p , _ = true≢false p
+
+  -- Allow initialization as slack and we may ask to cross at any time.
+  startWithSlack : K.RealizationReachabilityFrom initialized initial anyStep
+  startWithSlack _ _ = tt , (λ _ → tt) , tt
 
 -- Suppose resuming must emit a notification. In Events, false
 -- denotes the event and true the identity. Both end at tt.
