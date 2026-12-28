@@ -208,6 +208,12 @@ module Halting {ℓ} {A C : Computation {ℓ}} (I : Bridge A C)
   open Bridge I
 
   -- When we observe a concrete halt, the abstract computation is done.
+  -- A JIT-compiled fragment or a coprocessor may finish its work
+  -- while the abstract program still has work to do. We could
+  -- parameterize HaltedSoundness by a predicate on abstract states
+  -- where the caller can take over, defaulting to abstract halting.
+  -- For skew composition we'd also need to account for the slack
+  -- between the two layers' crossing points.
   open JourneyHalting I DA DC observeAt public
     renaming (HaltedOnReturn to HaltedSoundness; haltedReturn to haltedSound)
 
