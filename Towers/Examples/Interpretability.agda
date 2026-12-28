@@ -60,7 +60,7 @@ module Omission where
   -- No continuation can undo the missing event.
   crossingPointReachable : CrossingPointReachability silentOnly (λ _ → Unit)
   -- Stay at the only point, regardless of the run just taken.
-  crossingPointReachable x f = tt , true , tt
+  crossingPointReachable _ _ = tt , true , tt
 
   -- Reachability alone does not explain the observed run.
   noObservability : Observability silentOnly (λ _ → Unit) → ⊥

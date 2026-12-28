@@ -92,23 +92,32 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   -- See Towers.Skew.Composition for how a test on the intermediate
   -- computation becomes part of the composite interface.
 
-  -- To start a fresh machine, the caller need never have observed one.
-  -- RealizationReachabilityFrom I initial S applies after any abstract
-  -- run from a state satisfying initial. An interpreter can then reach
-  -- a point where the JIT can take over within slack S.
+  -- From an abstract state, choose a realization point and an
+  -- admissible abstract transition to it. The point also gives
+  -- the concrete state from which to resume.
+  NextRealization = Realize.Departures
+
+  -- From a concrete state, choose an observation point and an
+  -- admissible concrete transition to it. The point also gives
+  -- the abstract state to report.
+  NextObservation = Observe.Departures
+
+  -- RealizationReachability I P S lets an interpreter hand over to
+  -- the JIT after any abstract run passing P, with extra work passing S.
+  -- ObservationReachability asks the same of a concrete run.
+  RealizationReachability = Realize.Reachability
+  ObservationReachability = Observe.Reachability
+
+  -- For a roundtrip, the usual test on the run is that we know
+  -- where we last crossed. To realize again, use fromObservation I.
+  -- To observe again, use fromRealization I.
+  fromObservation = Realize.fromDeparture
+  fromRealization = Observe.fromDeparture
+
+  -- A fresh start requires no previous crossing. Select runs by
+  -- a predicate on their initial state alone.
   RealizationReachabilityFrom = Realize.ReachabilityFrom
-  -- Likewise, we may inspect a machine started by somebody else.
   ObservationReachabilityFrom = Observe.ReachabilityFrom
-
-  -- More generally P may test the whole run, e.g. whether the
-  -- interpreter has reached a loop header. S still tests only slack.
-  RealizationReachabilityFor = Realize.ReachabilityFor
-  ObservationReachabilityFor = Observe.ReachabilityFor
-
-  -- When switching back, we already know the previous crossing point.
-  -- Observation starts at a realization point and vice versa.
-  ObservationReachability = Observe.CrossingPointReachability
-  RealizationReachability = Realize.CrossingPointReachability
 
   -- Observability also supplies a bridge run from the realization
   -- point where the machine started. Its abstract transition tells
@@ -124,13 +133,13 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   module _ {S : Test C} where
     -- Observability guarantees a reachable observation point.
     observability→observationReachability :
-      Observability S → ObservationReachability S
+      Observability S → ObservationReachability fromRealization S
     -- Keep the concrete continuation and forget the bridge run.
     observability→observationReachability = Observe.returnability→crossingPointReachability {S}
 
   module _ {S : Test A} where
     -- Realizability guarantees a reachable realization point.
     realizability→realizationReachability :
-      Realizability S → RealizationReachability S
+      Realizability S → RealizationReachability fromObservation S
     -- Keep the abstract continuation and forget the bridge run.
     realizability→realizationReachability = Realize.returnability→crossingPointReachability {S}

@@ -67,12 +67,12 @@ private
 
 
 -- We cannot report b itself.
-unobservable : Journey.Origins partial b → ⊥
+unobservable : Bridge.Observations partial b → ⊥
 -- A representative would give evidence of endpoint b.
 unobservable ((x , e) , p) = subst endpoint p e
 
 -- We cannot resume exactly at b either.
-unrealizable : Journey.Origins (S.converseSpan partial) b → ⊥
+unrealizable : Bridge.Realizations partial b → ⊥
 -- Both legs use the same inclusion.
 unrealizable = unobservable
 

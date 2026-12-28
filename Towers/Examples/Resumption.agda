@@ -29,12 +29,11 @@ open import Cubical.Data.Unit using (Unit; tt)
 open import Cubical.Categories.Category using (Category)
 open import Cubical.Categories.Functor.Base
 import Cubical.Categories.Span.Base as S
-open import Towers.Crossability using (Departures)
 import Towers.Skew.Base as K
 open import Towers.Appendix.ReturnCosts
 open import Towers.Straight.AsSkew using (fromStraight)
 open import Towers.Straight.Base
-open import Towers.Straight.Realizability using (weakRealizabilityId)
+open import Towers.Straight.Realizability using (NextRealization; weakRealizabilityId)
 open import Towers.Straight.Return using (returnabilityId)
 open import Towers.Test using (Test; undoable; noSlack)
 open import Towers.Appendix.Totality using (TotalObservationReachability)
@@ -62,7 +61,7 @@ private
 -- Either concrete state can be inspected immediately.
 observeNow : TotalObservationReachability machine (λ _ → Unit)
 -- Use the current bit and an empty continuation.
-observeNow c = c , (λ x → x) , tt
+observeNow {z = c} _ _ = c , (λ x → x) , tt
 
 -- Setting the flag is a bridge transition with no abstract effect.
 resume : Resume.StrongSpotTrip machine (λ _ → Unit)
@@ -83,7 +82,7 @@ private
   anyStep _ = Unit
 
   -- Start at false but choose the representative at true.
-  setFlag : Departures flags anyStep false
+  setFlag : NextRealization flags anyStep false
   setFlag = true , (λ _ → tt) , tt
 
   report = returnabilityId Bottom anyStep tt
@@ -120,13 +119,13 @@ module FreshStart where
 
   -- After initialization we can cross immediately, even if the
   -- program started before the first possible observation.
-  startWhenReady : K.RealizationReachabilityFor initialized ready (noSlack Bottom)
+  startWhenReady : K.RealizationReachability initialized ready (noSlack Bottom)
   startWhenReady {z = true} _ _ = tt , Category.id Bottom , refl , refl
   startWhenReady {z = false} _ ()
 
   -- The flag stays set after any observation, so we can resume at once.
-  resumeNow : K.RealizationReachability initialized (noSlack Bottom)
-  resumeNow _ {z} f = startWhenReady {true} {z} f (f tt)
+  resumeNow : K.RealizationReachability initialized (K.fromObservation initialized) (noSlack Bottom)
+  resumeNow {z = z} f (_ , p) = startWhenReady f (f (subst Label p tt))
 
   -- With a fresh start even the empty run must be covered. Its end
   -- still has the flag clear, so the same guarantee is impossible.

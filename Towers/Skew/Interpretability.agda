@@ -26,8 +26,8 @@ open import Towers.Bridge
 open import Towers.Test using (Test)
 open import Towers.Test public using (noSlack)
 open import Towers.Skew.Base using (SkewImplementation)
+open import Towers.Skew.Base public using (NextObservation)
 open import Towers.Skew.Composition using (module Stack)
-open import Towers.Crossability using (Departures)
 
 module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   open SkewImplementation I
@@ -65,20 +65,15 @@ module _ {ℓ} {A C : Computation {ℓ}} (I : SkewImplementation A C) where
   FaithfulInterpretability = (r : R.ob) (o : O.ob) →
     isEquiv (concreteTransition {realizeAt r} {observeAt o})
 
-  -- From c, choose an observation point, the machine transition
-  -- reaching it and evidence that this transition passes the test.
-  NextObservation : Test C → Category.ob C → Type ℓ
-  NextObservation = Departures observe
-
-  -- All three must be unique together, including the evidence.
+  -- The observation point, the advance and its evidence must be unique together.
   -- A state with no admissible observation satisfies this condition.
   UniqueNextObservation : Test C → Type ℓ
-  UniqueNextObservation toObservation = ∀ c → isProp (NextObservation toObservation c)
+  UniqueNextObservation toObservation = ∀ c → isProp (NextObservation I toObservation c)
 
   -- When observation is possible, the machine state determines how
   -- to advance and what to report at each level of the tower.
-  -- ObservationReachability supplies existence after a machine run
-  -- from a realization point. The caller already knows that point.
+  -- ObservationReachability with fromRealization supplies existence
+  -- after a machine run from a known realization point.
   StrongInterpretability : Test C → Type ℓ
   StrongInterpretability toObservation =
     UniqueNextObservation toObservation × FaithfulInterpretability

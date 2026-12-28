@@ -27,7 +27,7 @@ open import Cubical.Data.Sum using (_⊎_; inl; inr)
 open import Cubical.Data.Bool using (true; false; true≢false)
 open import Cubical.Data.Empty using (⊥; isProp⊥)
 import Cubical.HITs.PropositionalTruncation as PT
-open import Cubical.Data.Unit using (Unit; tt; isPropUnit)
+open import Cubical.Data.Unit using (Unit; tt; tt*; isPropUnit)
 open import Cubical.Categories.Category
 open import Towers.Examples.Fixtures.Events using (Silent)
 open import Towers.Examples.Fixtures.TwoFlags
@@ -103,20 +103,20 @@ neitherAllowanceAlone (inr p) = true≢false (sym p)
 -- we only encounter 00, which can reach 10 by setting the first flag.
 noUpperCoverage : (S : Test M) → TotalObservationReachability upper S → ⊥
 -- Ask for coverage at 11 and inspect the second bit.
-noUpperCoverage S cover with cover (true , true)
+noUpperCoverage S cover with cover (Category.id M {true , true}) tt*
 ... | _ , f , _ = f .snd tt
 
 -- Only 00 is reported below, so reaching 10 from 11 never arises.
 observeAll : TotalObservationReachability B.stack silent
 -- Supply first at the only lower report.
 observeAll = totalObservationReachabilityFrom upper lower up down {silent}
-  (λ _ → tt , first , refl) (λ _ → tt , tt , tt)
+  (λ _ → tt , first , refl) (λ _ _ → tt , tt , tt)
 
 -- Only 10 is requested above. The second flag takes us to 11.
 realizeAll : TotalRealizationReachability B.stack silent
 -- Use the upper point and supply second as intermediate slack.
 realizeAll = totalRealizationReachabilityFrom upper lower up down {silent}
-  (λ _ → tt , tt , tt) (λ _ → tt , second , refl)
+  (λ _ _ → tt , tt , tt) (λ _ → tt , second , refl)
 
 private module Lower = K.SkewImplementation lower
 

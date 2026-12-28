@@ -32,13 +32,14 @@ module To {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
           {R : Type ℓ} (arrive : R → Journey.B.ob I) where
   open Journey I
 
-  -- A return point is a departure point for the journey home.
-  -- The continuation still runs forward from z.
+  -- To return, depart from the Away side of the same bridge.
+  -- Origins z describes exact matches for z. Departures S z lets
+  -- us advance from z to a return point within the allowance S.
   open Cross.From (converseSpan I) arrive public
-    using (ReachabilityFor; ReachabilityFrom) renaming (Departures to Recovery)
+    using (Departures; Reachability; ReachabilityFrom)
 
   -- We left at x and took f. The bridge transition g must account
-  -- for f followed by the recovery k. The result at home is homeTransition g.
+  -- for f followed by the slack k. The result at home is homeTransition g.
   Trip : Test Away → (x : B.ob) {z : Category.ob Away} →
     Away [ awayState x , z ] → Type ℓ
   Trip S x {z} f =
@@ -64,8 +65,7 @@ module Between {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
   -- in the same order. See Examples.Interpretability.Omission for why reaching
   -- a return point needn't suffice to explain the trip.
   open Cross.Between (converseSpan I) depart arrive public
-    using (CrossingPointReachability; AtDeparture;
-           fromDeparture→crossingPointReachability; crossingPointReachability→fromDeparture)
+    using (CrossingPointReachability; fromDeparture)
 
   -- Both tests apply to the same continuation. We may require, for
   -- instance, no further output and at most a hundred instructions.
@@ -92,8 +92,10 @@ module Between {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
 
     -- A return guarantees that we can reach a return point within S.
     returnability→crossingPointReachability : Returnability S → CrossingPointReachability S
-    -- Keep the endpoint y, the continuation k and the evidence that k passes S.
-    returnability→crossingPointReachability travel x f with travel x f
+    -- Use the given departure point to name the start of f.
+    -- Keep the return point and slack, discarding the bridge run.
+    returnability→crossingPointReachability travel {z = z} f (x , p)
+      with travel x (subst (λ a → Away [ a , z ]) (sym p) f)
     ... | y , _ , k , sk , _ = y , k , sk
 
     -- Conversely, it suffices to lift between the designated endpoints.
@@ -103,6 +105,6 @@ module Between {ℓ} {Home Away : Computation {ℓ}} (I : Journey Home Away)
         Σ[ g ∈ B [ depart x , arrive y ] ] awayTransition g ≡ f) →
       CrossingPointReachability S → Returnability S
     -- Choose the return point first, then lift f followed by the chosen k.
-    crossingPointReachability→returnability chooseLift reach x f with reach x f
+    crossingPointReachability→returnability chooseLift reach x f with reach f (x , refl)
     ... | y , k , sk with chooseLift x y (f ⋆⟨ Away ⟩ k)
     ... | g , p = y , g , k , sk , p

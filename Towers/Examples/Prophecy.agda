@@ -239,11 +239,18 @@ module Counter (Allowed : ℕ → Type₀) (unique : ∀ n → isProp (Allowed n
   budget : Towers.Test.Test C.runs
   budget = within {C = C.runs} cost 1
 
+  -- Both boundaries are valid starting states.
+  boundaryValid : ∀ b → valid (Bridge.concreteState W.bridge b)
+  boundaryValid false = tt
+  boundaryValid true = tt
+
+  -- At a boundary we can return immediately. Otherwise the run
+  -- from a valid boundary tells us that the counter may stop.
   reach : CrossingPointReachability W.bridge budget
-  reach false {zero} g = false , pnil , lift zero-≤
-  reach false {1} g = true , pnil , lift zero-≤
-  reach false {suc (suc k)} g = true , pcons (stop (reached g tt)) pnil , lift ≤-refl
-  reach true pnil = true , pnil , lift zero-≤
+  reach {z = zero} _ _ = false , pnil , lift zero-≤
+  reach {z = 1} _ _ = true , pnil , lift zero-≤
+  reach {z = suc (suc k)} g (b , p) =
+    true , pcons (stop (reached g (subst valid p (boundaryValid b)))) pnil , lift ≤-refl
 
   waiting : Observability W.bridge budget
   waiting = W.wait prediction fixed budget reach

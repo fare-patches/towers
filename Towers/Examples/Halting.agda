@@ -27,8 +27,7 @@ open import Towers.Straight.Base
 import Cubical.Categories.Span as S
 open import Towers.Liveness
 open import Towers.Test using (undoable; anyTransition)
-open import Towers.Straight.Return using (Recovery)
-open import Towers.Straight.Observability using (Observability)
+open import Towers.Straight.Observability using (NextObservation; Observability)
 open import Towers.Straight.Progress using (module StraightProgress)
 
 private
@@ -65,7 +64,7 @@ stoppedAtTrue : Bottom [ Bridge.concreteState (upper I⋆ lower) start , true ] 
 stoppedAtTrue = (λ _ → tt) , λ { (_ , _ , n , _) → n tt }
 
 -- Even unlimited slack cannot get us to an observation point.
-unobservableStop : Recovery (upper I⋆ lower) (anyTransition Bottom) true → ⊥
+unobservableStop : NextObservation (upper I⋆ lower) (anyTransition Bottom) true → ⊥
 unobservableStop (((_ , false) , _) , k , _) = k tt
 unobservableStop (x@((_ , true) , _) , _) = invisible (x , refl)
 

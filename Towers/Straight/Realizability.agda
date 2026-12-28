@@ -32,6 +32,10 @@ open import Towers.Straight.Return using (module Cross; Returnability; returnabi
 module _ {ℓ} {A C : Computation {ℓ}} (I : StraightImplementation A C) where
   open StraightImplementation I
 
+  -- From an abstract state, choose a safe point and an admissible
+  -- abstract transition to it. Its concrete state lets us resume.
+  NextRealization = Cross.Departures I
+
   -- We choose an abstract transition. Realizability supplies a
   -- concrete run that implements it, allowing some further abstract work.
   -- To execute that run we assume we control how the machine resumes.

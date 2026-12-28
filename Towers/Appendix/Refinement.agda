@@ -241,7 +241,7 @@ module Prophecy {E : Type₀} {A : Computation} (C : Semantics E)
     wait : StepLifts → Fixed → (S : Test C.runs) →
       CrossingPointReachability bridge S → Observability bridge S
     wait step fixed S reach x g =
-      let y , k , ok = reach x g
+      let y , k , ok = reach g (x , refl)
           h , eq = explain step fixed x y (ccat g k)
       in y , h , k , ok , eq
 

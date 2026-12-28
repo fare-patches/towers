@@ -166,7 +166,7 @@ module Witnesses where
 -}
 module Policies where
   open import Cubical.Foundations.HLevels
-  open import Cubical.Data.Unit using (Unit; tt; isPropUnit)
+  open import Cubical.Data.Unit using (Unit; tt; tt*; isPropUnit)
   open import Cubical.Functions.Embedding using (isEmbedding→Inj)
   open import Towers.Examples.Fixtures.Return using (Bottom; Label)
   open import Towers.Straight.Base
@@ -296,7 +296,7 @@ module Policies where
     -- Reading immediately always works, even when we have another choice.
     total : TotalObservationReachability layer either
     -- Choose the empty advance at each state.
-    total c = c , Category.id Bottom , tt
+    total {z = c} _ _ = c , Category.id Bottom , tt
 
     -- Allowing either report fails the upper uniqueness premise already.
     ambiguousSlack : UniqueNextObservation layer either → ⊥
@@ -316,11 +316,15 @@ module Policies where
     -- At true the intermediate layer can only report true.
     alwaysFinish : TotalObservationReachability composite finish
     -- Set the concrete bit and leave the intermediate bit unchanged.
-    alwaysFinish c = (true , true , (λ x → x) , tt) , (λ _ → tt) , refl
+    alwaysFinish _ _ = (true , true , (λ x → x) , tt) , (λ _ → tt) , refl
 
     private
+      -- Ask for an observation without first running the machine.
+      finishAt : ∀ c → NextObservation composite finish c
+      finishAt c = alwaysFinish (Category.id Bottom {c}) tt*
+
       -- Every observation admitted by finish agrees with this one.
-      forced : ∀ c (x : NextObservation composite finish c) → alwaysFinish c ≡ x
+      forced : ∀ c (x : NextObservation composite finish c) → finishAt c ≡ x
       -- The concrete endpoint must be true and the intermediate bit
       -- cannot decrease. Only proofs between fixed endpoints remain.
       forced c ((false , _) , _ , p) = Cubical.Data.Empty.rec (true≢false p)
@@ -332,4 +336,4 @@ module Policies where
     -- Requiring the store on the outside restores strong interpretation.
     strongAfterStore : StrongInterpretability composite finish
     -- Use forced for uniqueness and keep the original faithful lifts.
-    strongAfterStore = (λ c → isContr→isProp (alwaysFinish c , forced c)) , faithful
+    strongAfterStore = (λ c → isContr→isProp (finishAt c , forced c)) , faithful

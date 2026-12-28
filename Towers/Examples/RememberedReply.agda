@@ -142,8 +142,8 @@ budget = within {C = C.runs} (λ g → length (G.pathToList g)) 1
 -- Either reply will do. The observer controlling this continuation
 -- chooses false. If the caller has already received true we retain it.
 reach : CrossingPointReachability R.W.bridge (R.projected budget)
-reach b {just r} g = r , pnil , lift zero-≤
-reach b {nothing} g = false , pcons tt pnil , lift ≤-refl
+reach {z = just r} _ _ = r , pnil , lift zero-≤
+reach {z = nothing} _ _ = false , pcons tt pnil , lift ≤-refl
 
 waiting : Observability R.bridge budget
 waiting = R.wait remember predict fixed budget reach
