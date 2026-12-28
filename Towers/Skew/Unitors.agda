@@ -1,18 +1,23 @@
 {-
-  Inserting a copy of a computation above or below an implementation
-  preserves every bridge run. Between the states we inserted, it
-  introduces no new runs. If both tests admit doing nothing, it also
-  preserves both kinds of crossing point.
+  Adding an identity layer to a skew implementation can change
+  where we can observe or resume the computation.
 
-  With no slack at the new boundary this accounts for all crossings
-  and all runs between them. Thus we have invertible unit comparisons
-  at the interface used for observation and realization. Other
-  boundaries and the two outside budgets remain unrestricted.
+  An identity layer pairs each state with itself. Stack two such
+  layers and allow enough slack to set a flag as we cross from
+  one to the other. We can now realize a state with the flag clear
+  by a state with the flag set. Neither layer alone allows that.
+  See Examples.IdentityLayer.
 
-  Can we remove the extra layer from the whole bridge? Even with
-  no slack at crossings, the bridge stores arbitrary common futures.
-  If a transition changes state, no choice of unit can work on
-  either side up to isomorphism of spans. See UnitObstruction below.
+  If we allow no slack at the new boundary, adding an identity
+  layer above or below preserves exactly the crossing points and
+  the runs between them. We call these comparisons unitors.
+
+  The bridge of the two identity layers still pairs the clear
+  flag with the set flag. They have a common future in which
+  the flag is set. The slack tests only decide where we can cross.
+  More generally, if any transition changes state, no choice of
+  unit on either side can preserve the whole bridge up to an
+  isomorphism of spans.
 -}
 module Towers.Skew.Unitors where
 
