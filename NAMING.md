@@ -27,11 +27,6 @@ and [module guidelines](https://github.com/agda/cubical/blob/cd2edd6d92eab909f2d
   in general in the skew implementation paradigm where there is no such reversibility.
   Use **observation point** and **realization point** when the distinction matters.
   A witness relates states at the two levels.
-* In the journey view, `Destinations` and `Origins` match a given state exactly.
-  `Departures` includes the transition to a crossing point.
-  In the implementation view, use `Realizations` and `Observations` for exact
-  matches and `NextRealization` and `NextObservation` when allowing slack.
-  “Next” needn't mean earliest.
 * Use camelCase. CapitalizeTypes, start terms and lemmas with lowercase,
   and prefix propositional properties with `is`. For existence properties,
   distinguish mere existence (`isTotal`) from choices (`SplitTotal`).
