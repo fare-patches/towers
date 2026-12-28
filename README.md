@@ -235,7 +235,7 @@ but not necessarily vice versa.
 If you want *all* the possibilities to be implemented—that's where you want mutual implementations.
 Implementation means that the concrete computation can pass for the abstract computation.
 [Mutual implementation](Towers/Appendix/MutualImplementation.agda)
-means they are indistinguishable to an observer who only compares the effects of finished runs:
+means they are indistinguishable to an observer who only compares the effects of finite runs:
 for every run of either computation, the other admits a run with the same observable effects.
 That's a much stronger property that allows substitution both ways.
 It can be useful, for instance, to prove the correctness of program transformations
