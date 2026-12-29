@@ -758,6 +758,24 @@
     identification of their intermediate states. Towers can transport
     transitions along that path without assuming that states form a set.}}
 
+@PhdThesis{Koenig2020,
+  author={Jérémie Koenig},
+  title={Refinement-Based Game Semantics for Certified Components},
+  school={Yale University},
+  year={2020},
+  month=sep,
+  url={https://flint.cs.yale.edu/flint/publications/koenig-phd.pdf},
+  file={Towers/Skew/Composition.agda;
+        Towers/Appendix/Simulation.agda;
+        Towers/Appendix/CompCert.agda;
+        Towers/Examples/BranchChoice.agda},
+  note={
+    Chapter 9 describes calls and returns between open components
+    as questions and answers. Simulation conventions relate these
+    interactions across compilation passes. Compare the moves a
+    caller can demand in Towers.Examples.BranchChoice. Which choices
+    belong to the caller and which to the component? See also Koenig2021.}}
+
 @InProceedings{Koenig2021,
   author={Jérémie Koenig and Zhong Shao},
   title={{CompCertO}: Compiling Certified Open {C} Components},
