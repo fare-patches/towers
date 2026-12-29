@@ -192,7 +192,7 @@ is that of *slack* (B.ob→D.obᵇₛ approves!).
 Slack is made of transitions that take you forward from the state
 you want to realize (if abstract) or observe (if concrete) to a state where you can cross.
 Those transitions must satisfy a criterion of being “simple” enough:
-typically, no externally visible I/O, and a short time limit,
+typically, no dependence on I/O (and especially no input) and a short time limit,
 for instance, a hundred microseconds after you add up all slack at all layers.
 Now what about the omniscient debugger, and other cases of backward reasoning
 to e.g. determine the cause of some behavior? Doesn't it go back in time?
