@@ -52,6 +52,28 @@
     In Towers.Straight.Observability, extend uses a proof of
     observability to compute a report for any reachable state.}}
 
+@InProceedings{Park1981,
+  author={David Park},
+  title={Concurrency and Automata on Infinite Sequences},
+  editor={Peter Deussen},
+  booktitle={Theoretical Computer Science, 5th GI-Conference},
+  series={Lecture Notes in Computer Science},
+  volume={104},
+  pages={167--183},
+  publisher={Springer},
+  year={1981},
+  doi={10.1007/BFb0017309},
+  url={https://wrap.warwick.ac.uk/id/eprint/47224/},
+  file={Towers/Appendix/Simulation.agda;
+        Towers/Appendix/MutualImplementation.agda;
+        Towers/Examples/Endpoints.agda},
+  note={
+    In a bisimulation the same relation must support matching moves
+    from either side. Towers.Appendix.Simulation takes whole runs as
+    moves. In Towers.Examples.Endpoints the bridge matches completed
+    operations in both directions but has no point at which to match
+    the first internal step.}}
+
 @TechReport{Lamport1988,
   author={Leslie Lamport},
   title={{A} {S}imple {A}pproach to {S}pecifying {C}oncurrent {S}ystems},
@@ -228,6 +250,27 @@
     Compare Section 7 with Niefield2010 for the span formulation of
     the tagged history in Towers.Skew.Base.}}
 
+@InProceedings{deAlfaro2001,
+  author={Luca de Alfaro and Thomas A. Henzinger},
+  title={Interface Automata},
+  booktitle={Proceedings of the 8th European Software Engineering Conference
+             and the 9th ACM SIGSOFT International Symposium on Foundations
+             of Software Engineering (ESEC/FSE 2001)},
+  pages={109--120},
+  publisher={ACM},
+  year={2001},
+  doi={10.1145/503209.503226},
+  file={Towers/Crossability.agda;
+        Towers/Straight/Realizability.agda;
+        Towers/Appendix/Simulation.agda;
+        Towers/Examples/BranchChoice.agda},
+  note={
+    Alternating simulation lets a refinement accept more inputs and
+    offer fewer outputs. In Towers.Examples.BranchChoice, settling a
+    choice early can prevent us from honoring a later request. Which
+    branches the caller may demand depends on the interface. In
+    Towers.Crossability a test selects the requests we must honor.}}
+
 @Article{Grandis2005,
   author={Marco Grandis},
   title={The shape of a category up to directed homotopy},
@@ -340,6 +383,28 @@
     bridge. Compare MacLane1998 for the inclusions of the two
     point categories. See the comparison on slide 4 of the CT 2008
     talk (https://www-lmpa.univ-littoral.fr/CT08/slides/Niefield.pdf).}}
+
+@Article{Attie2011,
+  author={Paul C. Attie},
+  title={On the Refinement of Liveness Properties of Distributed Systems},
+  journal={Formal Methods in System Design},
+  volume={39},
+  number={1},
+  pages={1--46},
+  year={2011},
+  doi={10.1007/s10703-011-0117-1},
+  eprint={0801.0949},
+  archivePrefix={arXiv},
+  file={Towers/Liveness/Base.agda;
+        Towers/Skew/Liveness.agda;
+        Towers/Appendix/Simulation.agda;
+        Towers/Examples/Residual.agda},
+  note={
+    Liveness-preserving simulations relate live executions of the two
+    automata. In Towers.Examples.Residual, Spinning can match every
+    finite move in either direction while taking silent steps forever.
+    Towers.Liveness.Base specifies separately what counts as progress
+    in each computation.}}
 
 @InProceedings{Golab2011,
   author={Wojciech Golab and Lisa Higham and Philipp Woelfel},
@@ -692,6 +757,26 @@
     Cubical paths let the composite of two implementations retain the
     identification of their intermediate states. Towers can transport
     transitions along that path without assuming that states form a set.}}
+
+@InProceedings{Koenig2021,
+  author={Jérémie Koenig and Zhong Shao},
+  title={{CompCertO}: Compiling Certified Open {C} Components},
+  booktitle={Proceedings of the 42nd ACM SIGPLAN International Conference
+             on Programming Language Design and Implementation (PLDI 2021)},
+  pages={1095--1109},
+  publisher={ACM},
+  year={2021},
+  doi={10.1145/3453483.3454097},
+  url={https://flint.cs.yale.edu/flint/publications/compcerto.pdf},
+  file={Towers/Skew/Composition.agda;
+        Towers/Appendix/CompCert.agda;
+        Towers/Examples/DisjointCrossingPoints.agda},
+  note={
+    {CompCertO} composes open simulations vertically across compiler
+    passes. Compare the intermediate states used in that proof with
+    the common future in Towers.Skew.Composition. What information
+    must we retain to interrupt and resume through the stack when
+    the layers have disjoint crossing points?}}
 
 @Misc{Clarke2024,
   author={Bryce Clarke},

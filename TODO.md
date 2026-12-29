@@ -89,23 +89,19 @@ NB: Largely clanker-maintained, with some occasional human cleanup.
 
 - [ ] Show who chooses. Use the same [fork](Towers/Examples/BranchChoice.agda)
   twice. A compiler may settle an internal choice, but must honor either
-  branch if the caller chooses. Compare both directions of simulation
-  with alternating simulation and interface automata. Can we accept
-  every admissible input from every role and still finish observing
-  without consuming another input?
+  branch if the caller chooses. Can we accept every admissible input
+  from every role and still finish observing without consuming another
+  input?
 
 - [ ] Show what counts as progress. [Spinning](Towers/Examples/Residual.agda)
   admits simulations both ways while the machine can spin forever.
-  Compare with [CompCert's decreasing ranks](Towers/Appendix/CompCert.agda)
-  and liveness-preserving simulations. State exactly which guarantees
-  each recovers.
+  Which concrete steps count as work, and when must that work yield
+  abstract progress?
 
 - [ ] Explain why the [common future](Towers/Skew/Composition.agda)
   earns its keep. Derive it from the need to reconcile two accounts
   of the intermediate computation when neither is ahead. Show how the
-  slack recorded at one crossing constrains the next. Compare with
-  vertical composition in CompCertO. Prove a separation under explicit
-  hypotheses or show how to recover the same guarantees there.
+  slack recorded at one crossing constrains the next.
 
 - [ ] Prove an operational soundness theorem for repeated interruption,
   observation and resumption through a stack. What must the caller
@@ -118,6 +114,46 @@ NB: Largely clanker-maintained, with some occasional human cleanup.
   safe points and an externally visible effect. Show what the local
   proofs buy us when either pass is replaced. Identify any additional
   proof needed for the stack as a whole.
+
+### Related work
+
+Use the [annotated bibliography](BIBLIOGRAPHY.md) to find the proofs.
+For each comparison, fix what the caller can request and observe.
+Prove a separation under explicit hypotheses or show how the existing
+theory recovers the same guarantee.
+
+- [ ] **Simulation and bisimulation** (Milner1971, Park1981).
+  In [Endpoints](Towers/Examples/Endpoints.agda), two steps implement
+  three and vice versa. Why does the same bridge fail the bisimulation
+  game at the first internal step? What changes if we hide internal
+  steps or enlarge the relation? Can we actually resume at a related pair?
+
+- [ ] **Alternating simulation** (deAlfaro2001, *Interface Automata*).
+  Compare weakening input assumptions and strengthening output guarantees
+  with selecting the transitions a caller can demand in
+  [Realizability](Towers/Straight/Realizability.agda). Who chooses the
+  outcome when several transitions accept the same input?
+
+- [ ] **Compiler correctness** (Leroy2009Backend, CompCert2026, Koenig2021).
+  Use the [CompCert step diagrams](Towers/Appendix/CompCert.agda) to
+  explain what happens when we interrupt a sequence of target steps
+  implementing one source step. Compare vertical composition in CompCertO
+  with keeping a common future across passes.
+
+- [ ] **Liveness** (Attie2011). Which infinite plays does a decreasing
+  rank in CompCert rule out? Compare liveness-preserving simulations
+  with [the bounds that compose](Towers/Skew/Liveness.agda) when the
+  two layers never synchronize again.
+
+- [ ] **Refinement mappings** (Abadi1991, Lynch1995). Use the
+  [digit machine](Towers/Examples/Prophecy.agda) to distinguish
+  predicting a result in a proof from waiting for it at runtime.
+  Say who controls the wait and where our finite-run comparison ends.
+
+- [ ] **On-stack replacement and deoptimization** (DElia2018,
+  Flueckiger2018). In the case study, identify which state the
+  compensation code must reconstruct and where execution can resume.
+  Which obligations can each compiler pass discharge independently?
 
 ## Comparisons with other formalisms
 
