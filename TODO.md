@@ -75,6 +75,50 @@ NB: Largely clanker-maintained, with some occasional human cleanup.
   interruption point. Check how the two ways of removing successive
   identity layers interact with regrouping.
 
+## Paper
+
+- [ ] Answer Reviewer #2's question up front. What can a debugger or JIT
+  do through two independently verified layers that existing simulation
+  proofs don't already guarantee?
+
+- [ ] Open with [Parity](Towers/Examples/Liveness.agda). Both layers
+  are live, yet their safe points never coincide again after zero.
+  Exact composition loses liveness. Skew composition retains a two-tick
+  bound. Explain why accounting for progress and reaching a point where
+  the debugger can report it are separate obligations.
+
+- [ ] Show who chooses. Use the same [fork](Towers/Examples/BranchChoice.agda)
+  twice. A compiler may settle an internal choice, but must honor either
+  branch if the caller chooses. Compare both directions of simulation
+  with alternating simulation and interface automata. Can we accept
+  every admissible input from every role and still finish observing
+  without consuming another input?
+
+- [ ] Show what counts as progress. [Spinning](Towers/Examples/Residual.agda)
+  admits simulations both ways while the machine can spin forever.
+  Compare with [CompCert's decreasing ranks](Towers/Appendix/CompCert.agda)
+  and liveness-preserving simulations. State exactly which guarantees
+  each recovers.
+
+- [ ] Explain why the [common future](Towers/Skew/Composition.agda)
+  earns its keep. Derive it from the need to reconcile two accounts
+  of the intermediate computation when neither is ahead. Show how the
+  slack recorded at one crossing constrains the next. Compare with
+  vertical composition in CompCertO. Prove a separation under explicit
+  hypotheses or show how to recover the same guarantees there.
+
+- [ ] Prove an operational soundness theorem for repeated interruption,
+  observation and resumption through a stack. What must the caller
+  remember? Who controls the continuation? State when the reports fit
+  one abstract run, which effects are preserved and how much extra
+  work the caller may have to wait for.
+
+- [ ] Work through one realistic [deoptimization case](#comparisons-with-other-formalisms)
+  from source to machine and back. Pick two passes with mismatched
+  safe points and an externally visible effect. Show what the local
+  proofs buy us when either pass is replaced. Identify any additional
+  proof needed for the stack as a whole.
+
 ## Comparisons with other formalisms
 
 - [ ] **Symmetric edit lenses.** Compare propagating edits in both
