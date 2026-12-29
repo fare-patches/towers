@@ -77,12 +77,26 @@ NB: Largely clanker-maintained, with some occasional human cleanup.
 
 ## Paper
 
-- [ ] Answer Reviewer #2's question up front. What can a debugger or JIT
-  do through two independently verified layers that existing simulation
-  proofs don't already guarantee?
+Correctly implementing a computation and providing reflective access
+to its execution are distinct problems. How can a debugger or JIT
+observe and resume a running program through independently verified
+layers that never synchronize?
 
-- [ ] Open with [Parity](Towers/Examples/Liveness.agda). Both layers
-  are live, yet their safe points never coincide again after zero.
+- [ ] Open with [MissingLift.Alternating](Towers/Examples/Observability.agda).
+  The computations are identical and the identity relation is a
+  bisimulation. Yet we can only resume with the flag clear and observe
+  with it set. Both operations work with slack. Neither set of crossing
+  points alone supports simulation. Which of these facts could we
+  deduce from the bisimulation alone?
+
+- [ ] Acknowledge early how alternating simulation distinguishes who
+  chooses a move, how decreasing ranks rule out infinite stuttering
+  and how open simulations compose across compiler passes. If a
+  debugger requests an interruption now, how soon can it obtain
+  a source state, and what can it do with that state?
+
+- [ ] Break exact composition with [Parity](Towers/Examples/Liveness.agda).
+  Both layers are live, yet their safe points never coincide again after zero.
   Exact composition loses liveness. Skew composition retains a two-tick
   bound. Explain why accounting for progress and reaching a point where
   the debugger can report it are separate obligations.
@@ -102,6 +116,20 @@ NB: Largely clanker-maintained, with some occasional human cleanup.
   earns its keep. Derive it from the need to reconcile two accounts
   of the intermediate computation when neither is ahead. Show how the
   slack recorded at one crossing constrains the next.
+
+- [ ] Take on Reviewer #2's objection in the body of the paper
+  (Koenig2020, ch. 9, and Koenig2021). Why can't we add interrupt,
+  observe and resume requests to the semantics and use CompCertO's
+  open simulations? Distinguish resuming after an external call from
+  handling an interruption requested between calls.
+
+- [ ] Try that encoding on two passes with the same allowed requests,
+  visible effects and slack budgets as the skew stack. Do the separate
+  simulation proofs compose vertically to give the same runtime
+  guarantees as the skew stack? If so, show how to derive those proofs
+  from the local crossing procedures. If it fails, isolate the missing
+  hypothesis or exhibit a counterexample. Can recording the common
+  future repair the encoding?
 
 - [ ] Prove an operational soundness theorem for repeated interruption,
   observation and resumption through a stack. What must the caller
@@ -134,11 +162,11 @@ theory recovers the same guarantee.
   [Realizability](Towers/Straight/Realizability.agda). Who chooses the
   outcome when several transitions accept the same input?
 
-- [ ] **Compiler correctness** (Leroy2009Backend, CompCert2026, Koenig2021).
+- [ ] **Compiler correctness** (Leroy2009Backend, CompCert2026).
   Use the [CompCert step diagrams](Towers/Appendix/CompCert.agda) to
   explain what happens when we interrupt a sequence of target steps
-  implementing one source step. Compare vertical composition in CompCertO
-  with keeping a common future across passes.
+  implementing one source step. Under what hypotheses can we finish
+  the sequence within the debugger's slack budget?
 
 - [ ] **Liveness** (Attie2011). Which infinite plays does a decreasing
   rank in CompCert rule out? Compare liveness-preserving simulations
