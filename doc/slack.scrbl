@@ -83,9 +83,21 @@ Slack is the simple work it takes to reach them.
 Four questions: What does it mean? How do I resume it? How do I get results?
 Does it get anywhere?
 
+Each answer is also a program.
+A proof that we can always observe is a function:
+give it a run since we last resumed,
+and it returns the slack to spend, the point we reach, and the run to report.
+Keep the data, discard the witnesses that are mere propositions,
+and together these functions form a protocol to interact with a running program,
+even in a language without dependent types.
+What we discard becomes the contract that each implementer promises to keep.
+@citet{Rideau2018} extracts such a protocol from the properties of straight implementations.
+We do the same for skew ones.
+
 @agda["Bridge" "Test" "Return" "Skew/Base" "Skew/Interpretability" "Liveness/Base"]
 @todo{One figure for the bridge, one for a roundtrip.
       No category theory beyond categories and functors.}
+@todo{A small table with each property next to the signature of its function.}
 
 @section[#:tag "parity"]{Safe Points Do Not Stack}
 @pages[1.5]
@@ -229,7 +241,11 @@ The artifact itself comes after conditional acceptance, and is not anonymous.
         prophecy in the proof, waiting in the program.}
   @item{@bold{Liveness} @~cite{Attie2011}: infinite executions, as opposed to bounds that compose.}
   @item{@bold{PCLSRing, on-stack replacement, deoptimization}
-        @~cite{Bawden1989 DElia2018 Flueckiger2018}: the same problem, one pair of layers at a time.}]
+        @~cite{Bawden1989 DElia2018 Flueckiger2018}: the same problem, one pair of layers at a time.}
+  @item{@bold{First-class implementations} @~cite{Rideau2018}:
+        straight implementations as a runtime protocol, without mechanization.
+        We separate the points where we observe from those where we resume,
+        stack layers whose safe points do not match, and prove it all in Agda.}]
 
 @todo{Check each of these one-line summaries against the cited paper.}
 
