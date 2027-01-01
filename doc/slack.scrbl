@@ -25,8 +25,9 @@
         #:email @email{fahree@"@"gmail.com}]{François-René Rideau}
 
 @abstract{
-  A correct compiler does not tell a debugger how to stop a running program,
-  show its source state, and resume it.
+  Garbage collection, persistence and migration must all stop a running program,
+  make sense of its state, and resume it.
+  That a compiler is correct does not tell us how.
   This takes points where we can cross between the two levels of abstraction.
   When we stack independently written layers,
   these points may never coincide.
@@ -40,12 +41,23 @@
 @section[#:tag "intro"]{Introduction}
 @pages[2]
 
+The semantics of a program should not have to mention
+the garbage collector that scans its memory, the system that saves it to disk,
+or the one that moves it to another machine.
+Can we still prove that they see the true state of the computation and resume it correctly,
+through any number of layers verified independently?
+
 To implement a computation correctly is one problem.
 To provide access to it while it runs is another.
-Debuggers, JIT compilers and live migration need both, through many layers
-written by people who never talked to each other.
+Beside garbage collection, persistence and migration,
+we need such access for just-in-time compilation, exception handling, instrumentation,
+control of I/O, consensus between replicas, or zero-knowledge proofs of execution.
+Each time, we must go through many layers, written by people who never talked to each other.
 Existing solutions align safe points by hand, across all the layers.
 This is our @emph{alignment problem}: the more layers, the fewer points where they all agree.
+
+We assume that from outside the computation, we can stop the machine and run it a few steps further.
+We do not assume that the program cooperates, or that its semantics mentions any of it.
 
 Contributions:
 @itemlist[#:style 'ordered
@@ -175,14 +187,20 @@ Why this relation and not another? It is the most general of its kind.
 Any other way to reconcile the two layers by advancing both, coherently as they run,
 factors through it in exactly one way.
 
-The simulations of CompCertO @~cite{Koenig2021} compose vertically
-because the lower pass must answer every step of the middle language.
-That is strong realizability, which skew implementations do not require.
-Their components interact with the outside when the program makes a call or returns.
-A debugger interrupts whenever it likes, even halfway through the answer to a source step.
+Could we not add such access to the semantics of the program instead?
+The components of CompCertO @~cite{Koenig2021} interact with the outside
+when the program makes a call or returns.
+But we may want to stop the program at any time, even halfway through the answer to a source step.
 We could turn each possible interruption into a call,
 but every pass would then have to preserve every one of them.
 That is aligning safe points by hand.
+We mark crossing points on the bridge instead. They belong to the implementation, not to the program,
+and passes need not preserve them.
+
+Then again, a simulation relation is not part of the semantics either.
+The simulations of CompCertO compose vertically
+because the lower pass must answer every step of the middle language.
+That is strong realizability, which skew implementations do not require.
 
 @agda["Skew/Composition" "Appendix/CompCert" "Appendix/Simulation" "Appendix/StoredContinuations"]
 @todo{@bold{Theorem to prove:} the common future is the most general enlargement,
