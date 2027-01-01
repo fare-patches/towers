@@ -196,16 +196,16 @@ How the definitions on paper match those in the code.
 
 @todo{Table from each theorem to its Agda name. State any axiom or flag beyond Cubical Agda.}
 @todo{@bold{Around May:} write a script that makes the anonymized tarball to submit with the paper.
-      POPL 2027 did not let authors bring up in their response any proof left out of the submission.
-      @itemlist[
-        @item{Copy only the modules that the paper cites and what they import,
-              a short README, and the table of theorems.}
-        @item{Include the pinned Cubical sources, so as not to download them from a personal fork.}
-        @item{Remove names from the license, the comments and the notes in the bibliography.}
-        @item{Leave out the git history. Use a neutral owner and date in the tarball.}
-        @item{Fail if a name remains outside a citation in the third person.
-              Then check the proofs from a fresh copy.}]
-      The artifact itself comes after conditional acceptance, and is not anonymous.}
+      POPL 2027 did not let authors bring up in their response any proof left out of the submission.}
+@itemlist[
+  @item{Copy only the modules that the paper cites and what they import,
+        a short README, and the table of theorems.}
+  @item{Include the pinned Cubical sources, so as not to download them from a personal fork.}
+  @item{Remove names from the license, the comments and the notes in the bibliography.}
+  @item{Leave out the git history. Use a neutral owner and date in the tarball.}
+  @item{Fail if a name remains outside a citation in the third person.
+        Then check the proofs from a fresh copy.}]
+The artifact itself comes after conditional acceptance, and is not anonymous.
 
 @section[#:tag "related"]{Related Work}
 @pages[1.5]
