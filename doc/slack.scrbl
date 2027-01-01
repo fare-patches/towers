@@ -69,12 +69,20 @@ Contributions:
         when they enlarge a relation so that one side may run ahead of the other.}
   @item{Show that a whole session of interruptions, observations and resumptions
         through the stack tells the story of a single run.}
-  @item{Carry out a deoptimization through two passes whose safe points do not match.}
+  @item{Migrate a program from optimized to unoptimized code,
+        through two passes whose safe points do not match.}
   @item{Mechanize it all in Cubical Agda.}]
 
 @section[#:tag "access"]{Correct Is Not Accessible}
 @pages[1.5]
 
+A garbage collector cannot scan the memory just anywhere.
+Between two safe points, a pointer may be in a register that nobody told it about,
+or an object half initialized.
+The compiler may be correct all the same: its theorem is about what the program does,
+not about where we can stop it.
+
+The problem remains when we strip away the collector, the memory and the compiler.
 Take a flag that we can set and clear, implemented by itself.
 Suppose we can only resume with the flag clear, and only observe with it set.
 The identity relation is a bisimulation, yet it says nothing about where we can cross.
@@ -144,7 +152,9 @@ What it costs: we must remember the slack, and it may commit us to a choice.
 @pages[2]
 
 A compiler may settle a choice that the specification leaves open.
-It may not settle a choice that belongs to the caller.
+It may not settle a choice that belongs to someone else.
+It can pick the order in which to evaluate two arguments, but not what the user will type;
+and a replica cannot decide alone what the others have yet to agree on.
 The same fork illustrates both cases.
 As for progress, a machine that spins forever can be bisimilar to one that does useful work.
 We must say which steps count, and when they must pay off.
@@ -154,7 +164,10 @@ We must say which steps count, and when they must pay off.
 @section[#:tag "sessions"]{Sessions}
 @pages[2.5]
 
-Resume, run, interrupt, observe, and start over, as many times as we like.
+Pause a program in a debugger, look at its state, resume, and pause it again a bit later.
+We expect everything we saw to belong to one and the same run.
+The same goes for a program saved to disk every minute, or migrated every night.
+So resume, run, interrupt, observe, and start over, as many times as we like.
 Each roundtrip yields a transition of the bridge that starts where the previous one ended.
 Composed, they make a single run of the bridge,
 hence a single abstract run that all the reports fit,
@@ -211,16 +224,24 @@ That is strong realizability, which skew implementations do not require.
       What do simulations need in addition to give the same guarantee?}
 @todo{Check our account of CompCertO against the paper and its proof of vertical composition.}
 
-@section[#:tag "case"]{Case Study: Deoptimizing Through Two Passes}
+@section[#:tag "case"]{Case Study: Migrating Through Two Passes}
 @pages[2.5]
 
-Two small compiler passes, with safe points that do not match and one visible output.
-Interrupt the optimized code, recover the source state, and resume without repeating the output.
+Migration observes a computation through one implementation, and resumes it through another.
+Saving a program to disk is a migration, and so is loading it back.
+So is deoptimization, which migrates to a less optimized version of the same code.
+That is the instance we prove.
+
+Take two small compiler passes, with safe points that do not match and one visible output.
+Interrupt the optimized code, recover the source state,
+and resume in the unoptimized code without repeating the output.
 Then replace one pass, and count which proofs have to change.
 
 @todo{@bold{To write in Agda.} Choose passes that compiler writers recognize,
       e.g. constant propagation with a guard, then fusion of two instructions.
       Compare with on-stack replacement @~cite{DElia2018 Flueckiger2018}.}
+@todo{The new implementation did not make the observation, so that it can resume after its own is not enough.
+      It must be able to take over wherever the old one may stop.}
 
 @section[#:tag "mechanization"]{Mechanization}
 @pages[1]
