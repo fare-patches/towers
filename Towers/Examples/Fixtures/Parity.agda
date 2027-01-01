@@ -6,13 +6,15 @@
   Examples.Liveness and Examples.Progress stack the layers.
   Examples.Liveness.AtomicSteps also runs the lower span backwards.
   Examples.DeltaLens.Batching rounds requests up to an even tick.
+  Examples.ForwardSimulation uses the same rounding to match steps.
 -}
 module Towers.Examples.Fixtures.Parity where
 
 open import Cubical.Foundations.Prelude hiding (lower)
 open import Cubical.Data.Sigma
-open import Cubical.Data.Unit using (Unit; tt)
-open import Cubical.Data.Empty using (⊥)
+open import Cubical.Data.Sum using (inl; inr)
+open import Cubical.Data.Unit using (Unit; tt; isPropUnit)
+open import Cubical.Data.Empty using (⊥; rec)
 open import Cubical.Data.Nat using (ℕ; zero; suc)
 open import Cubical.Data.Nat.Order
 open import Cubical.Categories.Functor.Base
@@ -20,6 +22,7 @@ open import Cubical.Categories.Instances.FullSubcategory
   using (FullInclusion; FullSubcategory)
 import Cubical.Categories.Span as S
 open import Towers.Straight.Base
+open import Towers.Test using (Test)
 open import Towers.Liveness.Progress using (Progress)
 open import Towers.Examples.Fixtures.Chain using (ticks; rankProgress)
 
@@ -36,6 +39,11 @@ Visible (suc n) = Even n
 
 -- The intermediate computation can advance from any tick to any later tick.
 M = ticks
+
+-- Allow rounding up to the next even tick.
+oneTick : Test M
+oneTick {n} {k} _ = k ≤ suc n
+
 -- Restrict the abstract states to visible ticks.
 A = FullSubcategory M Visible
 -- Restrict the concrete states to even ticks.
@@ -74,6 +82,26 @@ evenAtLeast zero = 0 , tt , ≤-refl
 evenAtLeast (suc zero) = 2 , tt , ≤-sucℕ
 evenAtLeast (suc (suc n)) with evenAtLeast n
 ... | k , e , p = suc (suc k) , e , suc-≤-suc (suc-≤-suc p)
+
+-- The next even tick is never more than one tick away.
+evenBound : (n : ℕ) → evenAtLeast n .fst ≤ suc n
+evenBound zero = ≤-sucℕ
+evenBound (suc zero) = ≤-refl
+evenBound (suc (suc n)) = suc-≤-suc (suc-≤-suc (evenBound n))
+
+-- Any admissible endpoint is the least even tick at or beyond n.
+leastEven : ∀ {n k m} → Even k → n ≤ k → k ≤ suc n → Even m → n ≤ m → k ≤ m
+leastEven {n} {k} {m} ek nk bound em nm with ≤-split nm
+... | inl strictly = ≤-trans bound strictly
+... | inr sameTick with ≤-split nk
+... | inr e = subst (λ j → j ≤ m) e nm
+... | inl strictly = rec (disjoint n (subst Even (sym sameTick) em)
+  (subst Even (≤-antisym bound strictly) ek))
+
+evenProp : ∀ n → isProp (Even n)
+evenProp zero = isPropUnit
+evenProp (suc zero) ()
+evenProp (suc (suc n)) = evenProp n
 
 private module Composite = Bridge (upper I⋆ lower)
 

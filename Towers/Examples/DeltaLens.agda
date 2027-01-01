@@ -375,10 +375,9 @@ module CountedToggles where
 -- layer sees only even ticks. Remembering at most one tick of advance
 -- makes the two ways of issuing requests agree on the whole run.
 module Batching where
-  open import Cubical.Data.Sum using (inl; inr)
-  open import Towers.Examples.Fixtures.Parity using (Even; M; lower; evenAtLeast; disjoint)
-  open import Towers.Test using (Test)
-  open import Cubical.Data.Nat using (ℕ; zero; suc)
+  open import Towers.Examples.Fixtures.Parity
+    using (Even; M; lower; evenAtLeast; evenBound; leastEven; evenProp)
+  open import Towers.Examples.Fixtures.Parity public using (oneTick)
   open import Cubical.Data.Nat.Order
   open import Cubical.Foundations.HLevels using (isProp×; isPropΣ)
   open import Towers.Appendix.SlackSpan using (withSlack)
@@ -389,39 +388,16 @@ module Batching where
   noLens lens with DeltaLens.realize lens (0 , tt) {1} zero-≤ tt*
   ... | (n , en) , _ , _ , p , _ = subst Even p en
 
-  oneTick : Test M
-  oneTick {n} {k} _ = k ≤ suc n
-
   private
     W = withSlack lower oneTick
     module W = Bridge W
-
-    -- The next even tick is never more than one tick away.
-    near : (n : ℕ) → evenAtLeast n .fst ≤ suc n
-    near zero = ≤-sucℕ
-    near (suc zero) = ≤-refl
-    near (suc (suc n)) = suc-≤-suc (suc-≤-suc (near n))
-
-    -- Any admissible endpoint is the least even tick at or beyond n.
-    least : ∀ {n k m} → Even k → n ≤ k → k ≤ suc n → Even m → n ≤ m → k ≤ m
-    least {n} {k} {m} ek nk bound em nm with ≤-split nm
-    ... | inl strictly = ≤-trans bound strictly
-    ... | inr sameTick with ≤-split nk
-    ... | inr e = subst (λ j → j ≤ m) e nm
-    ... | inl strictly = rec (disjoint n (subst Even (sym sameTick) em)
-      (subst Even (≤-antisym bound strictly) ek))
 
     -- Advance from the stored even tick, not from the caller's tick.
     round : StrongRealizabilityForAllTransitions W
     round (((n , (k , ek)) , nk) , bound) {m} f _ =
       let l , el , ml = evenAtLeast m
-          kl = least ek nk bound el (≤-trans f ml)
-      in (((m , (l , el)) , ml) , near m) , ((f , kl) , isProp≤ _ _) , tt* , refl , refl
-
-    evenProp : ∀ n → isProp (Even n)
-    evenProp zero = isPropUnit
-    evenProp (suc zero) ()
-    evenProp (suc (suc n)) = evenProp n
+          kl = leastEven ek nk bound el (≤-trans f ml)
+      in (((m , (l , el)) , ml) , evenBound m) , ((f , kl) , isProp≤ _ _) , tt* , refl , refl
 
     -- The requested endpoint fixes the stored tick. All remaining
     -- evidence consists of inequalities and parity checks.
@@ -431,8 +407,8 @@ module Batching where
         (λ i → p i , Σ≡Prop evenProp {u = k , ek} {v = l , el} sameTick i))
       where
       sameTick : k ≡ l
-      sameTick = ≤-antisym (least ek nk b el (subst (_≤ l) (sym p) ml))
-                     (least el ml c ek (subst (_≤ k) p nk))
+      sameTick = ≤-antisym (leastEven ek nk b el (subst (_≤ l) (sym p) ml))
+                     (leastEven el ml c ek (subst (_≤ k) p nk))
 
     thin : (x y : W.B.ob) → isProp (W.B [ x , y ])
     thin x y = isPropΣ (isProp× isProp≤ isProp≤) (λ _ → M .Category.isSetHom _ _)

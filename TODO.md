@@ -129,6 +129,16 @@ layers that never synchronize?
   bound. Explain why accounting for progress and reaching a point where
   the debugger can report it are separate obligations.
 
+- [ ] Give forward simulation its strongest reading in
+  [Parity](Towers/Examples/ForwardSimulation.agda). Derive the enlarged
+  relation from the [universal property](Towers/Appendix/SkewUniversal.agda)
+  by rounding up to the next even tick. The ranked simulations compose.
+  In InterruptedReply, the proof can see a bit before choosing the
+  silent step. The running machine can commit before the caller supplies
+  it. No matching relation can then support both inputs and observation
+  without further input. The target is nondeterministic. Check how
+  CompCertO handles this example when we expose the input request.
+
 - [ ] Show who chooses. Use the same [fork](Towers/Examples/BranchChoice.agda)
   twice. A compiler may settle an internal choice, but must honor either
   branch if the caller chooses. Can we accept every admissible input

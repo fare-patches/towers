@@ -63,6 +63,7 @@ module Stack {ℓ} {A M C : Computation {ℓ}}
   -- A composite bridge state consists of a state of each bridge,
   -- a common future in M and two slack transitions leading from
   -- the respective accounts of M to that future (see Cicala2019).
+  -- Appendix.SkewUniversal characterizes functors into this bridge.
   -- Neither account need be ahead of the other.
   --
   -- In rewriting terminology the two states in M are joinable.

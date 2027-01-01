@@ -59,6 +59,9 @@ import Towers.Examples.Residual
 import Towers.Examples.Observability
 -- Requiring agreement on the intermediate state can eliminate every crossing.
 import Towers.Examples.ExactComposition
+-- Enlarging the simulation relation works for Parity. In InterruptedReply
+-- no relation can preserve both input choices after a silent commitment.
+import Towers.Examples.ForwardSimulation
 -- With slack we can cross both ways even when the layers never synchronize.
 import Towers.Examples.DisjointCrossingPoints
 -- Even an identity layer can allow extra work that changes the answer.
