@@ -26,8 +26,9 @@
   When we stack independently written layers,
   these points may never coincide.
   We let each layer advance to a common future instead of requiring that they agree on the present.
-  The ability to observe, to resume, and to make progress within a bound then composes,
-  without any coordination between layers.
+  This common future relates the two ends of the stack.
+  We compute it from the layers themselves, without reopening their proofs.
+  The ability to observe, to resume, and to make progress within a bound then composes.
   The theory is mechanized in Cubical Agda.
 }
 
@@ -47,6 +48,8 @@ Contributions:
         and relate them through a common bridge.}
   @item{Compose layers through a common future of the computation between them.
         Observability, realizability and bounded liveness compose without any further hypothesis.}
+  @item{Recognize in this common future what simulation proofs do by hand
+        when they enlarge a relation so that one side may run ahead of the other.}
   @item{Show that a whole session of interruptions, observations and resumptions
         through the stack tells the story of a single run.}
   @item{Carry out a deoptimization through two passes whose safe points do not match.}
@@ -134,19 +137,44 @@ and how long the caller may have to wait.
       Treat separately a caller who observes a copy while the original machine continues:
       the slack spent on the copy may take a branch that the machine never takes.}
 
-@section[#:tag "open"]{Why Not Open Simulations?}
+@section[#:tag "enlarge"]{Enlarging the Relation, in a Principled Way}
 @pages[2]
 
-CompCertO composes simulations between open components
-that interact through questions and answers @~cite{Koenig2021}.
-Could we not add requests to interrupt, observe and resume,
-and reuse its composition theorem?
-An external call happens where the program chooses to make it.
-An interruption happens whenever the debugger asks.
+To prove a compiler pass correct, we often relate states that do not quite match,
+because one side has already done some work that the other has yet to do.
+To compose two simulations, we ask for a middle state that both layers @emph{match}.
+Skew composition asks for a middle state that both layers can @emph{reach}.
+This enlarges the relation, and slack is the evidence.
 
-@todo{@bold{Experiment to run.} Encode the odd and even ticks of @secref["parity"].
-      Report a counterexample, a missing hypothesis, or an equivalence.
-      The title, the abstract and @secref["intro"] depend on the answer.}
+Compared with enlarging the relation by hand:
+@itemlist[
+  @item{We compute it from the two layers, without looking inside their proofs.}
+  @item{Neither side need be ahead.}
+  @item{We cannot enlarge it into nonsense: Interpretability still composes.}
+  @item{It remembers the work that reconciles the two sides, which we must still run or account for.}
+  @item{Which states we relate is one question. Where crossing is cheap enough is another.}]
+
+Why this relation and not another? It is the most general of its kind.
+Any other way to reconcile the two layers by advancing both, coherently as they run,
+factors through it in exactly one way.
+
+The simulations of CompCertO @~cite{Koenig2021} compose vertically
+because the lower pass must answer every step of the middle language.
+That is strong realizability, which skew implementations do not require.
+Their components interact with the outside when the program makes a call or returns.
+A debugger interrupts whenever it likes, even halfway through the answer to a source step.
+We could turn each possible interruption into a call,
+but every pass would then have to preserve every one of them.
+That is aligning safe points by hand.
+
+@agda["Skew/Composition" "Appendix/CompCert" "Appendix/Simulation" "Appendix/StoredContinuations"]
+@todo{@bold{Theorem to prove:} the common future is the most general enlargement,
+      by the universal property of comma categories. Do not claim it until then.}
+@todo{@bold{Example to work out:} derive the enlarged relation for the odd and even ticks
+      of @secref["parity"], and compare it with the one we would write by hand.}
+@todo{@bold{Separation to look for:} interrupt in the middle of an answer, or let the caller own a choice.
+      What do simulations need in addition to give the same guarantee?}
+@todo{Check our account of CompCertO against the paper and its proof of vertical composition.}
 
 @section[#:tag "case"]{Case Study: Deoptimizing Through Two Passes}
 @pages[2.5]
@@ -174,7 +202,8 @@ How the definitions on paper match those in the code.
 
 @itemlist[
   @item{@bold{Simulations and bisimulations} @~cite{Milner1971 Park1981}:
-        they match steps, and do not say where we can cross.}
+        they match steps, and do not say where we can cross.
+        See @secref["enlarge"] for how we enlarge the relation.}
   @item{@bold{Alternating simulation} @~cite{deAlfaro2001}: who chooses each move.}
   @item{@bold{Verified compilers} @~cite{Leroy2009Backend CompCert2026}:
         interrupting the steps that implement a single source step.}
