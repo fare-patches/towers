@@ -75,6 +75,34 @@ NB: Largely clanker-maintained, with some occasional human cleanup.
   interruption point. Check how the two ways of removing successive
   identity layers interact with regrouping.
 
+## Graded categories and slack
+
+- [ ] Try grading by [simplicity tests](Towers/Test.agda) on a single
+  computation. Order tests by implication (`MiddleCompatible`), or keep
+  the maps between witnesses as morphisms. Let `P ⊗ Q` accept a run
+  that splits into a prefix passing `P` and a suffix passing `Q`.
+  Show that a map from `P ⊗ Q` to `R` amounts to `ComposableTests P Q R`.
+  Check associativity and the unit `noSlack`. Which families of
+  admissible tests are closed under this product?
+
+- [ ] Across layers the tests apply to different computations.
+  [Skew composition](Towers/Skew/Composition.agda) stores the intermediate
+  slack and evidence that it passes its test in the crossing point.
+  Only the outer test remains explicit. Weakening an intermediate
+  test can admit new crossing points. Which guarantees survive the
+  new obligations at those points?
+
+- [ ] For an implementation of A in C, try translating budgets by
+  `O : Test A → Test C` for observation and `R : Test C → Test A` for
+  realization. How much concrete slack suffices to accommodate a given
+  abstract advance when observing? Include the cost of executing
+  outstanding slack. Ask the dual question when realizing.
+  Are these total functions? An advance may have no implementation
+  within any admissible budget, or several incomparable budgets may
+  suffice. Start with a relation between tests. When does it admit a
+  least sufficient budget? Check monotonicity and whether composing
+  translations gives a sound bound for the whole tower.
+
 ## Paper
 
 Correctly implementing a computation and providing reflective access
@@ -222,3 +250,26 @@ theory recovers the same guarantee.
   Scheduling with fairness is a back-computation issue.
   A policy can keep serving one client while indefinitely renewing
   another client’s slack, even if each advance stays within budget.
+
+### Inputs, environments and roles
+
+- [ ] For each user, include in the environment every role another
+  user may play, even one they share. For the system, include all user
+  roles. Require realization to support every admissible input from
+  every role. Can we observe without further input from the environment?
+  An output may be autonomous at one level and require an acknowledgement
+  or waiting for the receiver to free a buffer at the next.
+
+- [ ] Describe a role by the nondeterministic computation allowing all
+  behaviors consistent with its protocol. Use implementation to express
+  specialization. A player may resolve its own choices but must still
+  accept the inputs the protocol leaves to others. Work out which
+  forms of Interpretability and Realizability suffice.
+
+- [ ] Distinguish individual from collective coherence. Two users sharing
+  a role may each reply once when the protocol requires exactly one
+  reply between them. When does their parallel composition still
+  implement the role? For each obligation, say who requires it, who
+  undertakes it and who may assume it. What can we prove, enforce at
+  runtime through arbitration or checks, or help users uphold through
+  the interface? State the remaining assumptions explicitly.
