@@ -49,7 +49,7 @@ through any number of layers verified independently?
 
 To implement a computation correctly is one problem.
 To provide access to it while it runs is another.
-Beside garbage collection, persistence and migration,
+Besides garbage collection, persistence and migration,
 we need such access for just-in-time compilation, exception handling, instrumentation,
 control of I/O, consensus between replicas, or zero-knowledge proofs of execution.
 Each time, we must go through many layers, written by people who never talked to each other.
