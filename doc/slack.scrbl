@@ -50,7 +50,7 @@ through any number of layers verified independently?
 To implement a computation correctly is one problem.
 To provide access to it while it runs is another.
 Besides garbage collection, persistence and migration,
-we need such access for just-in-time compilation, exception handling, instrumentation,
+we need such access for just-in-time compilation, exception handling, instrumentation, debugging,
 control of I/O, consensus between replicas, or zero-knowledge proofs of execution.
 Each time, we must go through many layers, written by people who never talked to each other.
 Existing solutions align safe points by hand, across all the layers.
