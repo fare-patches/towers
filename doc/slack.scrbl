@@ -195,14 +195,16 @@ Why Cubical Agda: crossings are programs, and states need not form a set.
 How the definitions on paper match those in the code.
 
 @todo{Table from each theorem to its Agda name. State any axiom or flag beyond Cubical Agda.}
-@todo{@bold{Around May:} write a script that makes the anonymized tarball to submit with the paper.
+@todo{@bold{Around May:} anonymize the files on a branch, and make the tarball to submit with @tt{git archive}.
       POPL 2027 did not let authors bring up in their response any proof left out of the submission.}
 @itemlist[
   @item{Copy only the modules that the paper cites and what they import,
         a short README, and the table of theorems.}
   @item{Include the pinned Cubical sources, so as not to download them from a personal fork.}
   @item{Remove names from the license, the comments and the notes in the bibliography.}
-  @item{Leave out the git history. Use a neutral owner and date in the tarball.}
+  @item{Archive @tt|{HEAD^{tree}}| rather than @tt{HEAD}, or the tarball will contain the commit hash,
+        which leads back to the public repository. Set @tt{--mtime}.}
+  @item{List files to leave out as @tt{export-ignore} in @tt{.gitattributes}.}
   @item{Fail if a name remains outside a citation in the third person.
         Then check the proofs from a fresh copy.}]
 The artifact itself comes after conditional acceptance, and is not anonymous.
