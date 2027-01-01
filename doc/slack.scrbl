@@ -1,4 +1,4 @@
-#lang scribble/acmart @acmsmall @screen @review @anonymous @nonacm
+#lang scribble/acmart @acmsmall @screen @review @nonacm
 @; Skeleton of a paper about Towers. Build with: make -C doc
 @; Each section has a short summary, the Agda files it relies on,
 @; what remains to be done, and a page budget.
@@ -17,7 +17,12 @@
 @title[#:short "A Common Future"]{A Common Future: How Slack Solves the Alignment Problem
   (for Implementation Safe Points)}
 
-@author[#:affiliation "Anonymous"]{Anonymous}
+@; This branch holds the final version, with names. Anonymize in branch paper-anonymous:
+@; add the anonymous option to the first line, remove the author and the acknowledgments.
+@; Refer to previous work in the third person here too, to keep the difference small.
+@author[#:affiliation @affiliation[#:institution "FormalFoundry.ai"
+                                   #:country "USA"]
+        #:email @email{fahree@"@"gmail.com}]{François-René Rideau}
 
 @abstract{
   A correct compiler does not tell a debugger how to stop a running program,
@@ -195,7 +200,8 @@ Why Cubical Agda: crossings are programs, and states need not form a set.
 How the definitions on paper match those in the code.
 
 @todo{Table from each theorem to its Agda name. State any axiom or flag beyond Cubical Agda.}
-@todo{@bold{Around May:} anonymize the files on a branch, and make the tarball to submit with @tt{git archive}.
+@todo{@bold{Around May:} anonymize the paper and the proofs on branch @tt{paper-anonymous},
+      never to be merged, and make the tarball to submit with @tt{git archive}.
       POPL 2027 did not let authors bring up in their response any proof left out of the submission.}
 @itemlist[
   @item{Copy only the modules that the paper cites and what they import,
