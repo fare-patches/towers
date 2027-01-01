@@ -4,10 +4,12 @@
   would reach an observation point. When we realize, it records how
   the abstract computation would reach a realization point.
 
-  The caller can now cross where it stopped. The next roundtrip
-  must account for the work we recorded (Examples.Residual).
+  Adding an identity layer at each end makes both original
+  computations intermediate. The new crossing points thus
+  internalize even the two outermost simplicity tests. The caller
+  can now observe or realize where it stopped (noSlack). The next
+  roundtrip must account for the work we recorded (Examples.Residual).
 
-  We add an identity layer at each end to hold these continuations.
   We can recover each original guarantee if the opposite crossing
   allows an empty continuation.
 -}

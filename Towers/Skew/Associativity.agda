@@ -3,10 +3,12 @@
   and get the same answers to the same requests for observation
   or realization, provided we use the same procedures at each layer.
 
-  Each intermediate computation has its own common future.
-  Regrouping the layers merely rearranges how we store those futures,
-  the advances leading to them and the evidence that the advances
-  fit their respective budgets at the crossings.
+  Each time we add a layer, the new crossing point includes
+  the previous one. Thus either grouping internalizes the same
+  simplicity tests, one per intermediate computation in each
+  direction. Regrouping merely rearranges the common futures,
+  the advances leading to them and the evidence that each
+  advance passes its own test at the crossing.
 -}
 module Towers.Skew.Associativity where
 

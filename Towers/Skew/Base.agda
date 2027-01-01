@@ -14,6 +14,11 @@
   Both crossings allow forward-only computational slack.
   Deriving both relations from B ensures their coherence.
 
+  In a stack, whether we can cross at a given bridge state
+  depends on the slack between layers. We can change the
+  simplicity tests for that slack without changing the bridge.
+  Only the crossing points need change (Skew.Composition).
+
   A run in B from R to O can be seen as a roundtrip from the
   abstract computation A through the concrete computation C and back.
   A run in B from O to R can likewise be seen as a roundtrip

@@ -23,9 +23,17 @@
   layer must be able to advance in M to where the upper layer
   can take over. Each direction has its own test for admissible slack.
 
-  We prove that Observability and Realizability each compose.
-  The crossing points of the composite implementation record
-  the slack in the middle computation.
+  Composition internalizes the simplicity tests on M by making
+  them part of what qualifies a bridge state as a crossing point.
+  An observation point of the stack includes an observation point
+  of each layer, the advance in M from the lower layer to the upper
+  and evidence that this advance passes the observation test.
+  A realization point records the reverse handoff, again by a
+  forward advance in M, subject to the realization test.
+
+  Thus when we compose proofs of Observability, only the test
+  on C remains for the caller to supply. For Realizability,
+  only the test on A remains.
 -}
 module Towers.Skew.Composition where
 
