@@ -15,7 +15,7 @@
   (define (todo . x) (para (bold "To do: ") x)))
 
 @title[#:short "A Common Future"]{A Common Future: How Slack Solves the Alignment Problem
-  (in a Compositional Theory of Implementations)}
+  (for Implementation Safe Points)}
 
 @author[#:affiliation "Anonymous"]{Anonymous}
 
