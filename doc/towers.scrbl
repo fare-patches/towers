@@ -1,0 +1,199 @@
+#lang scribble/acmart @acmsmall @screen @review @anonymous @nonacm
+@; Skeleton of a paper about Towers. Build with: make -C doc
+@; Each section has a short summary, the Agda files it relies on,
+@; what remains to be done, and a page budget.
+@; Budgets add up to 24 pages. POPL 2027 allowed 25, without bibliography or appendices.
+@;
+@; These are notes, not prose to polish. The author writes the text of the paper,
+@; and personally reviews every definition and theorem that it cites.
+
+@(begin
+  (require racket/list scriblib/bibtex)
+  (define-bibtex-cite "build/references.bib" ~cite citet generate-bibliography)
+  (define (pages n) (emph (format "[~a pages]" n)))
+  (define (agda . files) (para (bold "Agda: ") (add-between files ", ")))
+  (define (todo . x) (para (bold "To do: ") x)))
+
+@title[#:short "A Common Future"]{A Common Future: How Slack Solves the Alignment Problem
+  (in a Compositional Theory of Implementations)}
+
+@author[#:affiliation "Anonymous"]{Anonymous}
+
+@abstract{
+  A correct compiler does not tell a debugger how to stop a running program,
+  show its source state, and resume it.
+  This takes points where we can cross between the two levels of abstraction.
+  When we stack independently written layers,
+  these points may never coincide.
+  We let each layer advance to a common future instead of requiring that they agree on the present.
+  The ability to observe, to resume, and to make progress within a bound then composes,
+  without any coordination between layers.
+  The theory is mechanized in Cubical Agda.
+}
+
+@section[#:tag "intro"]{Introduction}
+@pages[2]
+
+To implement a computation correctly is one problem.
+To provide access to it while it runs is another.
+Debuggers, JIT compilers and live migration need both, through many layers
+written by people who never talked to each other.
+Existing solutions align safe points by hand, across all the layers.
+This is our @emph{alignment problem}: the more layers, the fewer points where they all agree.
+
+Contributions:
+@itemlist[#:style 'ordered
+  @item{Separate the points where we can observe from those where we can resume,
+        and relate them through a common bridge.}
+  @item{Compose layers through a common future of the computation between them.
+        Observability, realizability and bounded liveness compose without any further hypothesis.}
+  @item{Show that a whole session of interruptions, observations and resumptions
+        through the stack tells the story of a single run.}
+  @item{Carry out a deoptimization through two passes whose safe points do not match.}
+  @item{Mechanize it all in Cubical Agda.}]
+
+@section[#:tag "access"]{Correct Is Not Accessible}
+@pages[1.5]
+
+Take a flag that we can set and clear, implemented by itself.
+Suppose we can only resume with the flag clear, and only observe with it set.
+The identity relation is a bisimulation, yet it says nothing about where we can cross.
+Neither set of crossing points supports a simulation by itself.
+With a little slack, we can nevertheless always observe and always resume.
+
+@agda["Examples/Observability (MissingLift.Alternating)"
+      "Appendix/Simulation"]
+
+@section[#:tag "bridges"]{Implementations as Bridges}
+@pages[3]
+
+A computation is a category of states and transitions.
+An implementation relates two computations through a bridge,
+each transition of which accounts for a run on both sides.
+Mark the states of the bridge where we can realize, and those where we can observe.
+Slack is the simple work it takes to reach them.
+Four questions: What does it mean? How do I resume it? How do I get results?
+Does it get anywhere?
+
+@agda["Bridge" "Test" "Return" "Skew/Base" "Skew/Interpretability" "Liveness/Base"]
+@todo{One figure for the bridge, one for a roundtrip.
+      No category theory beyond categories and functors.}
+
+@section[#:tag "parity"]{Safe Points Do Not Stack}
+@pages[1.5]
+
+The upper layer has safe points at odd ticks, the lower one at even ticks.
+Each layer is live, yet after the start they never agree again.
+If we require that they agree, the stack never reports any progress.
+Accounting for progress and reaching a point where we can report it are two distinct obligations.
+
+@agda["Examples/Liveness (Parity)" "Straight/Composition"]
+
+@section[#:tag "common-future"]{Agree on a Future, Not on the Present}
+@pages[4]
+
+Neither layer is ahead of the other, so neither can wait for the other.
+Record instead how each can advance to a state that both can reach.
+This common future may advance, but it cannot be revised.
+Tests on intermediate slack become part of what qualifies as a crossing point,
+so that only the outermost test remains visible.
+
+Main theorem: all grades of Interpretability, Observability, Realizability,
+Bounded Liveness and Halted Soundness compose. Stacking is associative.
+The odd and even ticks now make progress within two ticks.
+
+What it costs: we must remember the slack, and it may commit us to a choice.
+
+@agda["Skew/Composition" "Skew/Interpretability" "Skew/Liveness" "Skew/Progress"
+      "Skew/Associativity" "Examples/BranchChoice (PrematureChoice)"]
+@todo{One figure for the composition, one for the odd and even ticks.}
+
+@section[#:tag "who"]{Who Chooses, and What Counts as Progress}
+@pages[2]
+
+A compiler may settle a choice that the specification leaves open.
+It may not settle a choice that belongs to the caller.
+The same fork illustrates both cases.
+As for progress, a machine that spins forever can be bisimilar to one that does useful work.
+We must say which steps count, and when they must pay off.
+
+@agda["Examples/BranchChoice" "Examples/Residual (Spinning)" "Liveness/Progress"]
+
+@section[#:tag "sessions"]{Sessions}
+@pages[2.5]
+
+Resume, run, interrupt, observe, and start over, as many times as we like.
+Each roundtrip yields a transition of the bridge that starts where the previous one ended.
+Composed, they make a single run of the bridge,
+hence a single abstract run that all the reports fit,
+and a single concrete run with the matching effects.
+State what the caller must remember, who controls each segment,
+and how long the caller may have to wait.
+
+@todo{@bold{Theorem to state and prove.}
+      Treat separately a caller who observes a copy while the original machine continues:
+      the slack spent on the copy may take a branch that the machine never takes.}
+
+@section[#:tag "open"]{Why Not Open Simulations?}
+@pages[2]
+
+CompCertO composes simulations between open components
+that interact through questions and answers @~cite{Koenig2021}.
+Could we not add requests to interrupt, observe and resume,
+and reuse its composition theorem?
+An external call happens where the program chooses to make it.
+An interruption happens whenever the debugger asks.
+
+@todo{@bold{Experiment to run.} Encode the odd and even ticks of @secref["parity"].
+      Report a counterexample, a missing hypothesis, or an equivalence.
+      The title, the abstract and @secref["intro"] depend on the answer.}
+
+@section[#:tag "case"]{Case Study: Deoptimizing Through Two Passes}
+@pages[2.5]
+
+Two small compiler passes, with safe points that do not match and one visible output.
+Interrupt the optimized code, recover the source state, and resume without repeating the output.
+Then replace one pass, and count which proofs have to change.
+
+@todo{@bold{To write in Agda.} Choose passes that compiler writers recognize,
+      e.g. constant propagation with a guard, then fusion of two instructions.
+      Compare with on-stack replacement @~cite{DElia2018 Flueckiger2018}.}
+
+@section[#:tag "mechanization"]{Mechanization}
+@pages[1]
+
+What is proved, in how many lines, and under which assumptions.
+Why Cubical Agda: crossings are programs, and states need not form a set.
+How the definitions on paper match those in the code.
+
+@todo{Table from each theorem to its Agda name. State any axiom or flag beyond Cubical Agda.
+      Prepare an anonymized archive.}
+
+@section[#:tag "related"]{Related Work}
+@pages[1.5]
+
+@itemlist[
+  @item{@bold{Simulations and bisimulations} @~cite{Milner1971 Park1981}:
+        they match steps, and do not say where we can cross.}
+  @item{@bold{Alternating simulation} @~cite{deAlfaro2001}: who chooses each move.}
+  @item{@bold{Verified compilers} @~cite{Leroy2009Backend CompCert2026}:
+        interrupting the steps that implement a single source step.}
+  @item{@bold{Refinement mappings} @~cite{Abadi1991 Lynch1995}:
+        prophecy in the proof, waiting in the program.}
+  @item{@bold{Liveness} @~cite{Attie2011}: infinite executions, as opposed to bounds that compose.}
+  @item{@bold{PCLSRing, on-stack replacement, deoptimization}
+        @~cite{Bawden1989 DElia2018 Flueckiger2018}: the same problem, one pair of layers at a time.}]
+
+@todo{Check each of these one-line summaries against the cited paper.}
+
+@section[#:tag "conclusion"]{Conclusion}
+@pages[0.5]
+
+Layers need not agree on the present, as long as they share a possible future.
+Next: who decides when to interrupt, and what to resume with.
+
+@; In an appendix, as supplementary material if at all: batching and delta lenses,
+@; history and prophecy, linearizability, mutual implementation, unitors,
+@; independent tasks in parallel.
+
+@(generate-bibliography)
